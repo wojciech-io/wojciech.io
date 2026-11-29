@@ -3936,5 +3936,32 @@ if(window.gsap&&!(typeof RM!=='undefined'&&RM)){gsap.from('.nl .lc',{y:40,opacit
 /* ---- /v4 menu scenes ---- */
 </script>
 <script src="assets/motion/ui.js" defer></script>
+<script>
+/* err motion: pointer depth, 404 count-up, typed placeholder, ticking feed. Runs only when motion.js set html.m-on. */
+(function(){
+ var root=document.documentElement;
+ function go(){
+  if(!root.classList.contains('m-on')||matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  var hero=document.querySelector('.errh');if(!hero)return;
+  var raf=0,tx=0,ty=0,cx=0,cy=0;
+  function tick(){cx+=(tx-cx)*.08;cy+=(ty-cy)*.08;root.style.setProperty('--px',cx.toFixed(3));root.style.setProperty('--py',cy.toFixed(3));raf=(Math.abs(tx-cx)>.002||Math.abs(ty-cy)>.002)?requestAnimationFrame(tick):0}
+  document.addEventListener('pointermove',function(e){var r=hero.getBoundingClientRect();if(e.clientY<r.top||e.clientY>r.bottom){tx=0;ty=0}else{tx=(e.clientX-r.left)/r.width-.5;ty=(e.clientY-r.top)/r.height-.5}if(!raf)raf=requestAnimationFrame(tick)},{passive:true});
+  document.documentElement.addEventListener('pointerleave',function(){tx=0;ty=0;if(!raf)raf=requestAnimationFrame(tick)});
+  addEventListener('scroll',function(){root.style.setProperty('--sy',Math.min(scrollY,400)*.12)},{passive:true});
+  var big=hero.querySelector('.errh__big');
+  if(big){var end=parseInt(big.textContent,10),t0=0;big.textContent='0';
+   (function step(t){if(!t0)t0=t;var p=Math.min((t-t0)/1300,1),e=1-Math.pow(1-p,4);big.textContent=String(Math.round(end*e));if(p<1)requestAnimationFrame(step)})(performance.now())}
+  var q=document.getElementById('nfq');
+  if(q){var words=['GTM','Claude','CRM','Newsletter'],wi=0,ci=0,del=false,base='Try ';
+   (function type(){if(document.activeElement===q||q.value){setTimeout(type,1200);return}
+    var w=words[wi];ci+=del?-1:1;q.placeholder=base+w.slice(0,ci)+(ci?'':'…');
+    var d=del?45:90;if(!del&&ci===w.length){del=true;d=1400}else if(del&&ci===0){del=false;wi=(wi+1)%words.length;d=350}
+    setTimeout(type,d)})()}
+  var items=hero.querySelectorAll('.err__it li');
+  if(items.length){var k=0;(function hot(){items.forEach(function(li,i){li.classList.toggle('is-hot',i===k)});k=(k+1)%items.length;setTimeout(hot,2600)})()}
+ }
+ if(document.readyState==='complete')setTimeout(go,60);else addEventListener('load',function(){setTimeout(go,60)});
+})();
+</script>
 </body>
 </html>
