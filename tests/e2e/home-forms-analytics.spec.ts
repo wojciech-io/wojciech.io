@@ -24,7 +24,9 @@ type Call = [string, Record<string, unknown>?];
 
 // The Home animates a lot (WebGL, pinned sections). Reduced motion turns that off, which keeps these
 // checks fast and deterministic on a CI runner without a GPU; clicks, forms and consent behave the same.
-test.use({ reducedMotion: 'reduce' });
+test.beforeEach(async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+});
 // The Home is a large page and a shared CI runner is slow; the default 30 s is tight for a page load plus clicks.
 test.setTimeout(60_000);
 

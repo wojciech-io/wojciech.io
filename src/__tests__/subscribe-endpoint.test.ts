@@ -9,6 +9,15 @@ import { onRequestGet, onRequestOptions, onRequestPost } from '../../functions/a
  * sent, no address is real.
  */
 
+// The main tsconfig has no Workers types (functions/ is checked by tsconfig.workers.json), and the
+// function under test only names this one. A structural stand-in is enough to import it here.
+declare global {
+  interface KVNamespace {
+    get(key: string): Promise<string | null>;
+    put(key: string, value: string, options?: { expirationTtl?: number }): Promise<void>;
+  }
+}
+
 const UPSTREAM = 'https://upstream.test/api/subscribe';
 const FAKE = 'forms-check@example.invalid';
 
