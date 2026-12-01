@@ -1,0 +1,238 @@
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { join } from 'node:path';
+import { describe, expect, it } from 'vitest';
+import { PREVIEW_LOCALES, TRANSLATED_LOCALES, TRANSLATED_PAGES } from '../data/revolution-i18n/locales';
+import {
+  keysOf,
+  normalise,
+  numbersOf,
+  parse,
+  parseScriptEntry,
+  scriptHasEntry,
+  scriptTextOf,
+  segmentsOf,
+  tagSkeleton,
+  translateScripts,
+  translateSegments,
+} from '../lib/revolutionI18n';
+import { buildEnglishPreviewPage, buildLocalePage, finishedLocales, languageHrefs, loadRevolutionI18n, previewPath, renderLanguageLists } from '../lib/revolutionLocalePages';
+
+/**
+ * The translations of the /revolution/ preview are string tables keyed by the English text. They only
+ * stay true to the page while a test says so: every English string must have an entry, no entry may
+ * outlive its English string, and the numbers must not move. A failing test here means the English page
+ * changed: add or update the entry in src/data/revolution-i18n/<lang>.json (or _invariant.json for text
+ * that is never translated, such as a name).
+ */
+
+const root = process.cwd();
+const i18n = loadRevolutionI18n(root);
+const sources = new Map(TRANSLATED_PAGES.map((p) => [p, readFileSync(join(root, 'public/revolution', p), 'utf8')]));
+
+/** Every string a table has to cover, with the page it comes from. */
+function requiredKeys(): Set<string> {
+  const keys = new Set<string>();
+  for (const html of sources.values()) for (const k of keysOf(html)) keys.add(k);
+  for (const entry of i18n.script) keys.add(scriptTextOf(entry));
+  for (const entry of i18n.css) keys.add(entry.text);
+  return keys;
+}
+
+const required = requiredKeys();
+const show = (list: string[]) => list.slice(0, 12).map((s) => `  ${JSON.stringify(s.length > 110 ? `${s.slice(0, 110)}...` : s)}`).join('\n') + (list.length > 12 ? `\n  ... and ${list.length - 12} more` : '');
+
+describe('revolution i18n: segments', () => {
+  it('finds text, inline segments and attributes, and skips strings without a letter', () => {
+    const html = '<html><head><title>Hi</title><meta name="description" content="Desc"><meta name="robots" content="noindex"></head><body><h2>Is there a <em>system</em><br>worth <em>fixing</em>?</h2><a href="#" aria-label="Menu">+25%</a><p>one</p><button><svg></svg>Dark</button><script>var a="Hello world"</script></body></html>';
+    expect(segmentsOf(html).map((s) => [s.kind, s.key])).toEqual([
+      ['title', 'Hi'],
+      ['attr', 'Desc'],
+      ['inline', 'Is there a <em>system</em><br>worth <em>fixing</em>?'],
+      ['attr', 'Menu'],
+      ['inline', 'one'],
+      ['text', 'Dark'],
+    ]);
+  });
+
+  it('replaces only the trimmed segment and leaves the markup around it alone', () => {
+    const html = '<p class="x">\n  Open the repo\n</p><img alt="A photo" src="a.png">';
+    const out = translateSegments(html, { 'Open the repo': 'Otwórz repo', 'A photo': 'Zdjęcie' }, new Set());
+    expect(out.html).toBe('<p class="x">\n  Otwórz repo\n</p><img alt="Zdjęcie" src="a.png">');
+    expect(out.missing).toEqual([]);
+  });
+
+  it('reports strings with no entry and leaves them English; invariant strings stay silently', () => {
+    const out = translateSegments('<p>Tekhuset</p><p>Unknown words</p>', {}, new Set(['Tekhuset']));
+    expect(out.html).toBe('<p>Tekhuset</p><p>Unknown words</p>');
+    expect(out.missing).toEqual(['Unknown words']);
+  });
+
+  it('fails on unbalanced markup instead of guessing', () => {
+    expect(() => parse('<div><p>one</div>')).toThrow(/unbalanced|never closed/);
+  });
+
+  it('collapses whitespace in keys', () => {
+    expect(normalise('  a \n  b\t c ')).toBe('a b c');
+  });
+
+  it('compares numbers and tags', () => {
+    expect(numbersOf('6 December, 18:00 CET')).toEqual(numbersOf('6 grudnia, 18:00 CET'));
+    expect(numbersOf('Index 100, to 180')).not.toEqual(numbersOf('Indeks 100, do 108'));
+    expect(tagSkeleton('a<br><b>b</b>c<br>')).toEqual(tagSkeleton('<b>b</b><br>'));
+  });
+});
+
+describe('revolution i18n: script strings', () => {
+  const html = '<body><script>const a={t:"List built"},b=[\'Score\',\'x\'];btn.setAttribute(\'aria-label\',\'Menu\');</script><script src="x.js"></script></body>';
+  it('replaces a registered string only where its context stands', () => {
+    const out = translateScripts(html, ['t:"{{List built}}"', "'aria-label','{{Menu}}'"], { 'List built': 'Lista', Menu: 'Menü' }, new Set());
+    expect(out.html).toContain('t:"Lista"');
+    expect(out.html).toContain("'aria-label','Menü'");
+    expect(out.html).toContain("'Score'");
+  });
+  it('knows whether an entry is still in the page', () => {
+    expect(scriptHasEntry(html, 't:"{{List built}}"')).toBe(true);
+    expect(scriptHasEntry(html, 't:"{{Gone}}"')).toBe(false);
+    expect(parseScriptEntry("a'{{b}}'c")).toEqual({ before: "a'", text: 'b', after: "'c" });
+  });
+});
+
+describe('revolution i18n: the language list', () => {
+  const home = sources.get('index.html') as string;
+  const hrefs = (map: Record<string, string>) => new Map(Object.entries(map)) as ReturnType<typeof languageHrefs>;
+
+  it('links every language that has a href, marks the rest soon, keeps the old order', () => {
+    const out = renderLanguageLists(home, 'pl', hrefs({ en: '/revolution/', pl: '/revolution/pl/', de: '/revolution/de/', es: '/es/' }));
+    expect(out).toContain('<a href="/revolution/de/" hreflang="de-DE" lang="de-DE" data-lang="de"><b>DE</b>');
+    expect(out).toContain('<a href="/es/" hreflang="es-ES" lang="es-ES" data-lang="es"><b>ES</b>');
+    expect(out).toContain('<a href="/revolution/" hreflang="en" lang="en" data-lang="en"><b>EN</b>');
+    expect(out).toMatch(/<a href="\/revolution\/pl\/"[^>]*aria-current="true"><b>PL<\/b>/);
+    expect(out).toMatch(/<span class="soon" lang="it-IT" aria-disabled="true"><b>IT<\/b><span>Italiano<\/span><em>Soon<\/em>/);
+    expect(out).toMatch(/<button class="lang__b"[\s\S]*?<b>PL<\/b>/);
+    expect(out).toContain('<span>2 / 9</span>');
+    expect(out).toContain('<a href="/revolution/pl/" hreflang="pl" lang="pl" data-lang="pl" title="Polski" aria-current="true">PL</a>');
+    expect(out).toContain('<span lang="it-IT" title="Italiano · Soon" aria-disabled="true">IT</span>');
+  });
+
+  it('has no "Soon" left when every language has a href', () => {
+    const all = Object.fromEntries(PREVIEW_LOCALES.map((l) => [l.key, `/x/${l.key}/`]));
+    const out = renderLanguageLists(home, 'en', hrefs(all));
+    expect(out).not.toMatch(/class="soon"| · Soon"/);
+    expect(out).toContain('<span>1 / 9</span>');
+  });
+
+  it('points finished languages at their preview home and the rest at the old home of that language', () => {
+    const map = languageHrefs(i18n);
+    for (const l of finishedLocales(i18n)) expect(map.get(l.key)).toBe(previewPath(l.key, 'index.html'));
+    for (const l of PREVIEW_LOCALES.filter((x) => !finishedLocales(i18n).includes(x))) expect(map.get(l.key)).toBe(`/${l.key === 'dk' ? 'dk' : l.key}/`);
+  });
+});
+
+describe.each(TRANSLATED_LOCALES.filter((l) => i18n.tables[l.key]))('revolution i18n: $key table', (locale) => {
+  const table = i18n.tables[locale.key] as Record<string, string>;
+  const entries = Object.entries(table);
+
+  it('covers every English string of the page (nothing is left in English by accident)', () => {
+    const missing = [...required].filter((k) => !(k in table) && !i18n.invariant.has(k));
+    expect(missing, `strings without a ${locale.key} translation or an invariant entry:\n${show(missing)}`).toEqual([]);
+  });
+
+  it('holds no string that is no longer in the English page', () => {
+    const stale = entries.map(([k]) => k).filter((k) => !required.has(k));
+    expect(stale, `${locale.key} entries whose English string changed or is gone:\n${show(stale)}`).toEqual([]);
+  });
+
+  it('does not translate what is declared invariant', () => {
+    expect(entries.map(([k]) => k).filter((k) => i18n.invariant.has(k))).toEqual([]);
+  });
+
+  it('carries every number over unchanged', () => {
+    const drift = entries.filter(([k, v]) => numbersOf(k).join('|') !== numbersOf(v).join('|')).map(([k, v]) => `${k}  =>  ${v}`);
+    expect(drift, `numbers differ between English and ${locale.key}:\n${show(drift)}`).toEqual([]);
+  });
+
+  it('keeps the markup of every segment (tags, links and their attributes)', () => {
+    const drift = entries.filter(([k, v]) => tagSkeleton(k).join('') !== tagSkeleton(v).join('')).map(([k, v]) => `${k}  =>  ${v}`);
+    expect(drift, `tags differ between English and ${locale.key}:\n${show(drift)}`).toEqual([]);
+  });
+
+  it('has no empty value, no em dash, no leftover whitespace and no banned word', () => {
+    const bad = entries.filter(([, v]) => v.trim() === '' || v !== v.trim() || /\s{2,}/.test(v) || v.includes('—') || /definic/i.test(v)).map(([k]) => k);
+    expect(bad).toEqual([]);
+  });
+
+  it('writes script strings that are safe inside a JavaScript string', () => {
+    const scripty = i18n.script.map(scriptTextOf);
+    const bad = [...scripty, ...i18n.css.map((e) => e.text)].filter((k) => /['"`\\<>]|\$\{/.test(table[k] ?? ''));
+    expect(bad, `script strings with a quote, backslash, backtick or angle bracket in ${locale.key}:\n${show(bad)}`).toEqual([]);
+  });
+
+  it('builds a complete page: no string left English, language and direction set', () => {
+    const built = buildLocalePage('index.html', sources.get('index.html') as string, locale, i18n);
+    expect(built.missing).toEqual([]);
+    expect(built.html).toContain(`<html lang="${locale.htmlLang}" dir="${locale.dir}">`);
+    expect(built.html).toContain('<meta name="robots" content="noindex, nofollow">');
+    expect(built.html).toContain(`<link rel="alternate" hreflang="${locale.hreflang}" href="https://wojciech.io/revolution/${locale.key}/">`);
+    expect(built.html).toContain('<link rel="alternate" hreflang="x-default" href="https://wojciech.io/revolution/">');
+    expect(built.html).not.toMatch(/\b(?:src|href)="(?:assets|fonts|vendor)\//);
+    expect(built.html).toMatch(/<link rel="stylesheet" href="\/revolution\/assets\/g22\/g22\.css\?v=[0-9a-f]{10}"/);
+  });
+});
+
+if (locales().includes('de')) {
+  describe('revolution i18n: German register', () => {
+    it('addresses the reader as Sie, never du', () => {
+      const table = i18n.tables.de as Record<string, string>;
+      const du = Object.values(table).filter((v) => /\b(du|dich|dir|dein|deine|deinen|deinem|deiner|euch)\b/.test(v.replace(/<[^>]+>/g, '')));
+      expect(du).toEqual([]);
+    });
+  });
+}
+
+function cssFiles(dir = join(root, 'public/revolution/assets')): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? cssFiles(join(dir, e.name)) : e.name.endsWith('.css') ? [join(dir, e.name)] : []));
+}
+
+function locales(): string[] {
+  return Object.keys(i18n.tables);
+}
+
+describe('revolution i18n: registry', () => {
+  it('has a table file only for a registered language and none for English', () => {
+    const files = readdirSync(join(root, 'src/data/revolution-i18n')).filter((f) => f.endsWith('.json') && !f.startsWith('_'));
+    const known = new Set(TRANSLATED_LOCALES.map((l) => `${l.key}.json`));
+    expect(files.filter((f) => !known.has(f))).toEqual([]);
+  });
+
+  it('keeps every invariant string and every script entry in the page', () => {
+    const goneInvariant = [...i18n.invariant].filter((k) => !required.has(k));
+    expect(goneInvariant, `invariant entries no longer in the English page:\n${show(goneInvariant)}`).toEqual([]);
+    const html = sources.get('index.html') as string;
+    const goneScript = i18n.script.filter((e) => !scriptHasEntry(html, e));
+    expect(goneScript, `script entries whose code changed or is gone:\n${show(goneScript)}`).toEqual([]);
+    const css = cssFiles().map((f) => readFileSync(f, 'utf8')).join('\n') + html;
+    const goneCss = i18n.css.filter((e) => !css.includes(`content:"${e.text}"`)).map((e) => e.text);
+    expect(goneCss, `css strings no longer in a stylesheet of the preview:\n${show(goneCss)}`).toEqual([]);
+  });
+
+  it('keeps the list of languages in step with the language list of the page', () => {
+    const home = sources.get('index.html') as string;
+    const codes = [...(/<div class="lang__p"[\s\S]*?<ul>([\s\S]*?)<\/ul>/.exec(home)?.[1] ?? '').matchAll(/<b>([A-Z]{2})<\/b>/g)].map((m) => m[1]);
+    expect(codes).toEqual(PREVIEW_LOCALES.map((l) => l.code));
+  });
+
+  it('links the English page to the translated previews and no unfinished language into /revolution/', () => {
+    const out = buildEnglishPreviewPage('index.html', sources.get('index.html') as string, i18n);
+    for (const l of finishedLocales(i18n)) expect(out).toContain(`href="${previewPath(l.key, 'index.html')}"`);
+    for (const l of PREVIEW_LOCALES.filter((x) => !finishedLocales(i18n).includes(x))) expect(out).not.toContain(`href="${previewPath(l.key, 'index.html')}"`);
+  });
+
+  it('has the page curtain pattern the build adapts (cosmetic; update revolutionLocalePages.ts if the script changed)', () => {
+    const html = sources.get('index.html') as string;
+    expect(html.includes(String.raw`/^(\.\.\/)?([a-z]{2}\/)?[\w-]+\.html(#.*)?$/`)).toBe(true);
+  });
+
+  it('only registers translated pages that exist', () => {
+    for (const p of TRANSLATED_PAGES) expect(existsSync(join(root, 'public/revolution', p))).toBe(true);
+  });
+});
