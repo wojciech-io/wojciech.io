@@ -20,12 +20,20 @@ export const PAGES = [
 
 /** End index (after the closing tag) of the element that opens at `start`. */
 function elementEnd(s, start, tag) {
-  const re = new RegExp(`<(/?)${tag}\\b[^>]*>`, 'g');
-  re.lastIndex = start;
+  const open = `<${tag}`;
+  const close = `</${tag}>`;
+  // A tag name is followed by a space, `>` or `/`: that keeps `<nav` from matching `<navigation`.
+  const isOpen = (i) => s.startsWith(open, i) && /[\s>/]/.test(s[i + open.length] ?? '');
   let depth = 0;
-  for (let m; (m = re.exec(s)); ) {
-    depth += m[1] ? -1 : 1;
-    if (depth === 0) return m.index + m[0].length;
+  let i = start;
+  while (i < s.length) {
+    const lt = s.indexOf('<', i);
+    if (lt < 0) break;
+    if (s.startsWith(close, lt)) {
+      depth -= 1;
+      if (depth === 0) return lt + close.length;
+    } else if (isOpen(lt)) depth += 1;
+    i = lt + 1;
   }
   throw new Error(`unbalanced <${tag}>`);
 }
