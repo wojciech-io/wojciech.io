@@ -1,0 +1,64 @@
+import { describe, it, expect } from 'vitest';
+import { html, requireDist } from './helpers';
+import { COUNTDOWN_COPY, COUNTDOWN_STORAGE_KEY, COUNTDOWN_TARGET } from '../../src/data/countdown';
+
+/**
+ * The countdown bar must be in the built HTML of the home page and of every other page, in every
+ * language, carrying the one target from src/data/countdown.ts. `/` is the static home (its bar is
+ * hand-written markup, kept equal by src/__tests__/countdown.test.ts); the rest render
+ * AnnouncementBar.astro. The old hero band with the 1 December copy must be gone everywhere.
+ */
+
+const HOMES = [
+  { path: '/', locale: 'en' },
+  { path: '/pl/', locale: 'pl' },
+  { path: '/de/', locale: 'de' },
+  { path: '/dk/', locale: 'dk' },
+  { path: '/no/', locale: 'no' },
+  { path: '/jp/', locale: 'jp' },
+  { path: '/it/', locale: 'it' },
+  { path: '/es/', locale: 'es' },
+  { path: '/ar/', locale: 'ar' },
+];
+const OTHER_PAGES = ['/gtm/', '/about/', '/work/', '/insights/', '/pl/about/', '/de/about/'];
+
+const attr = (doc: string, name: string) => doc.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1];
+
+describe('countdown bar in the built site', () => {
+  it('builds first', () => {
+    requireDist();
+  });
+
+  it('/ ships viewport-fit=cover once, and the bar above the header', () => {
+    const home = html('/');
+    expect(home.match(/<meta name="viewport"/g)).toHaveLength(1);
+    expect(home).toMatch(/<meta name="viewport" content="[^"]*viewport-fit=cover[^"]*"/);
+    expect(home.match(/<meta name="theme-color"/g)).toHaveLength(2);
+    const aside = home.match(/<aside class="cdb"[^>]*>/)?.[0] ?? '';
+    expect(attr(aside, 'data-target')).toBe(COUNTDOWN_TARGET);
+    expect(attr(aside, 'data-key')).toBe(COUNTDOWN_STORAGE_KEY);
+    expect(home.indexOf('<aside class="cdb"')).toBeLessThan(home.indexOf('<nav class="nav"'));
+    expect(home).toMatch(/role="timer" aria-live="off"/);
+  });
+
+  it.each(HOMES.filter((h) => h.path !== '/'))('$path carries the strip in its own language, no hero band', ({ path, locale }) => {
+    const doc = html(path);
+    const bar = doc.match(/<aside[^>]*id="wio-announcement"[^>]*>[\s\S]*?<\/aside>/)?.[0] ?? '';
+    expect(bar, 'no countdown strip').not.toBe('');
+    expect(attr(bar, 'data-target')).toBe(COUNTDOWN_TARGET);
+    expect(attr(bar, 'data-key')).toBe(COUNTDOWN_STORAGE_KEY);
+    const copy = COUNTDOWN_COPY[locale];
+    expect(bar).toContain(copy.date);
+    expect(bar).toContain(copy.dateShort);
+    expect(bar).toContain(copy.sr);
+    expect(bar).toContain(`aria-label="${copy.close}"`);
+    expect(bar).toMatch(/role="timer" aria-live="off"/);
+    expect(doc).not.toMatch(/data-countdown=|class="rv /);
+  });
+
+  it.each(OTHER_PAGES)('%s carries the strip', (path) => {
+    const doc = html(path);
+    expect(doc).toContain('id="wio-announcement"');
+    expect(doc).toContain(`data-target="${COUNTDOWN_TARGET}"`);
+  });
+});
