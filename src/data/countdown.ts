@@ -1,29 +1,48 @@
-/* One date drives the hero countdown and the top strip. After it passes both
-   hide themselves, so nothing needs a follow-up deploy. */
-export const COUNTDOWN_TARGET = '2026-12-01T00:00:00+01:00';
+/* One source of truth for the countdown bar. The Astro bar (AnnouncementBar.astro, every page that
+   uses Layout.astro, including the localised homes) renders from this file. The static home bar in
+   public/revolution/index.html cannot import it, so it carries the same values as data-* attributes
+   and src/__tests__/countdown.test.ts fails if they drift. After the date every bar hides itself,
+   so nothing needs a follow-up deploy. */
+
+/** 6 December 2026, 18:00 in Berlin (CET, UTC+1) = 17:00 UTC. */
+export const COUNTDOWN_TARGET = '2026-12-06T18:00:00+01:00';
+
+/** Name of what happens on that date, shown before the date. Empty on purpose until it is
+    announced: the bar then shows the date and time only. One string for every language, so a
+    name that needs translating is a decision to make before filling this in. When it changes,
+    change data-event and the .cdb__ev text in public/revolution/index.html too (the test says so). */
+export const COUNTDOWN_EVENT = '';
+
+/** localStorage flag for a dismissed bar. A new date or event gets a new key, so people who
+    dismissed an earlier bar see the new one. */
+export const COUNTDOWN_STORAGE_KEY = 'wio-countdown-2026-12-06';
 
 type Copy = {
+  /** Name of the landmark, read by screen readers. */
   label: string;
-  title: string;
+  /** Date and time, as long as it needs to be on a wide screen. */
   date: string;
+  /** The same on a phone. */
+  dateShort: string;
+  /** Sentence a screen reader gets before the time left. */
+  sr: string;
+  /** Unit marks next to the digits: days, hours, minutes, seconds. */
   d: string;
   h: string;
   m: string;
   s: string;
-  strip: string;
-  sr: string;
-  sub: string;
-  tick: string;
+  /** Name of the dismiss button. */
+  close: string;
 };
 
 export const COUNTDOWN_COPY: Record<string, Copy> = {
-  en: { label: 'Countdown', title: 'Revolution, 1 December', date: '1 December', d: 'days', h: 'hrs', m: 'min', s: 'sec', strip: 'Revolution on 1 December', sr: 'Time left until 1 December', sub: 'I\'m not saying more yet. Come back and see.', tick: 'Revolution' },
-  pl: { label: 'Odliczanie', title: 'Rewolucja, 1 grudnia', date: '1 grudnia', d: 'dni', h: 'godz', m: 'min', s: 'sek', strip: 'Rewolucja 1 grudnia', sr: 'Czas do 1 grudnia', sub: 'Na razie nic więcej nie powiem. Wróć i zobacz.', tick: 'Rewolucja' },
-  it: { label: 'Conto alla rovescia', title: 'Rivoluzione, 1° dicembre', date: '1° dicembre', d: 'giorni', h: 'ore', m: 'min', s: 'sec', strip: 'Rivoluzione il 1° dicembre', sr: 'Tempo rimasto al 1° dicembre', sub: 'Per ora non dico altro. Torna a vedere.', tick: 'Rivoluzione' },
-  de: { label: 'Countdown', title: 'Revolution, 1. Dezember', date: '1. Dezember', d: 'Tage', h: 'Std', m: 'Min', s: 'Sek', strip: 'Revolution am 1. Dezember', sr: 'Zeit bis zum 1. Dezember', sub: 'Mehr verrate ich noch nicht. Schau wieder vorbei.', tick: 'Revolution' },
-  dk: { label: 'Nedtælling', title: 'Revolution, 1. december', date: '1. december', d: 'dage', h: 'timer', m: 'min', s: 'sek', strip: 'Revolution den 1. december', sr: 'Tid til 1. december', sub: 'Mere siger jeg ikke endnu. Kom tilbage og se.', tick: 'Revolution' },
-  no: { label: 'Nedtelling', title: 'Revolusjon, 1. desember', date: '1. desember', d: 'dager', h: 'timer', m: 'min', s: 'sek', strip: 'Revolusjon 1. desember', sr: 'Tid til 1. desember', sub: 'Mer sier jeg ikke ennå. Kom tilbake og se.', tick: 'Revolusjon' },
-  jp: { label: 'カウントダウン', title: '革命、12月1日', date: '12月1日', d: '日', h: '時間', m: '分', s: '秒', strip: '12月1日、革命', sr: '12月1日までの残り時間', sub: '今はまだ多くを語りません。またのぞいてください。', tick: '革命' },
-  es: { label: 'Cuenta atrás', title: 'Revolución, 1 de diciembre', date: '1 de diciembre', d: 'días', h: 'h', m: 'min', s: 's', strip: 'Revolución el 1 de diciembre', sr: 'Tiempo hasta el 1 de diciembre', sub: 'Aún no digo más. Vuelve a verlo.', tick: 'Revolución' },
-  ar: { label: 'العد التنازلي', title: 'ثورة، 1 ديسمبر', date: '1 ديسمبر', d: 'يوم', h: 'ساعة', m: 'دقيقة', s: 'ثانية', strip: 'ثورة في 1 ديسمبر', sr: 'الوقت المتبقي حتى 1 ديسمبر', sub: 'لن أقول المزيد الآن. عد لتشاهد.', tick: 'ثورة' },
+  en: { label: 'Countdown', date: '6 December, 18:00 CET', dateShort: '6 Dec, 18:00 CET', sr: 'Time left until 6 December, 18:00 CET', d: 'd', h: 'h', m: 'm', s: 's', close: 'Dismiss' },
+  pl: { label: 'Odliczanie', date: '6 grudnia, 18:00 CET', dateShort: '6 gru, 18:00 CET', sr: 'Czas do 6 grudnia, 18:00 CET', d: 'd', h: 'godz', m: 'min', s: 's', close: 'Zamknij' },
+  it: { label: 'Conto alla rovescia', date: '6 dicembre, 18:00 CET', dateShort: '6 dic, 18:00 CET', sr: 'Tempo rimasto fino al 6 dicembre, 18:00 CET', d: 'g', h: 'h', m: 'm', s: 's', close: 'Chiudi' },
+  de: { label: 'Countdown', date: '6. Dezember, 18:00 MEZ', dateShort: '6. Dez., 18:00 MEZ', sr: 'Zeit bis zum 6. Dezember, 18:00 MEZ', d: 'T', h: 'Std', m: 'Min', s: 'Sek', close: 'Schließen' },
+  dk: { label: 'Nedtælling', date: '6. december, 18:00 CET', dateShort: '6. dec., 18:00 CET', sr: 'Tid til 6. december, 18:00 CET', d: 'd', h: 't', m: 'm', s: 's', close: 'Luk' },
+  no: { label: 'Nedtelling', date: '6. desember, 18:00 CET', dateShort: '6. des., 18:00 CET', sr: 'Tid til 6. desember, 18:00 CET', d: 'd', h: 't', m: 'm', s: 's', close: 'Lukk' },
+  jp: { label: 'カウントダウン', date: '12月6日 18:00 CET', dateShort: '12月6日 18:00 CET', sr: '12月6日 18:00 CETまでの残り時間', d: '日', h: '時間', m: '分', s: '秒', close: '閉じる' },
+  es: { label: 'Cuenta atrás', date: '6 de diciembre, 18:00 CET', dateShort: '6 dic, 18:00 CET', sr: 'Tiempo hasta el 6 de diciembre, 18:00 CET', d: 'd', h: 'h', m: 'min', s: 's', close: 'Cerrar' },
+  ar: { label: 'العد التنازلي', date: '6 ديسمبر، 18:00 CET', dateShort: '6 ديسمبر، 18:00 CET', sr: 'الوقت المتبقي حتى 6 ديسمبر، 18:00 CET', d: 'ي', h: 'س', m: 'د', s: 'ث', close: 'إغلاق' },
 };

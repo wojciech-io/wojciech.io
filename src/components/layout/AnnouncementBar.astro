@@ -1,102 +1,149 @@
 ---
-// Site-wide strip above the sticky header: countdown to 1 December. Scrolls away,
-// dismissible (localStorage). Hides itself once the date passes. Bump STORAGE_KEY for a new drop.
+// Countdown bar above the sticky header on every page that uses Layout.astro, the localised
+// homes included. Scrolls away with the page, can be dismissed (localStorage), hides itself
+// once the date has passed. Date, event name and storage key come from data/countdown.ts; the
+// static home (public/revolution/index.html) carries the same values and a test keeps them equal.
 import { getLocaleFromPath } from '../../data/uiStrings';
-import { COUNTDOWN_COPY } from '../../data/countdown';
+import { COUNTDOWN_COPY, COUNTDOWN_EVENT, COUNTDOWN_STORAGE_KEY, COUNTDOWN_TARGET } from '../../data/countdown';
 import Icon from '../ui/Icon.astro';
 
-const STORAGE_KEY = 'wio-anno-countdown-24-nov';
-// The homepage carries the full countdown band, so the strip is for every other page.
-const isHome = /^\/([a-z]{2}\/)?$/.test(Astro.url.pathname);
 const locale = getLocaleFromPath(Astro.url.pathname);
 const c = COUNTDOWN_COPY[locale] ?? COUNTDOWN_COPY.en;
-const closeLabel = locale === 'pl' ? 'Zamknij' : locale === 'de' ? 'Schließen' : locale === 'es' ? 'Cerrar' : locale === 'it' ? 'Chiudi' : locale === 'jp' ? '閉じる' : locale === 'dk' ? 'Luk' : locale === 'no' ? 'Lukk' : locale === 'ar' ? 'إغلاق' : 'Dismiss';
+const units = [c.d, c.h, c.m, c.s];
 ---
 
-{!isHome && (
 <aside
   id="wio-announcement"
-  data-anno-key={STORAGE_KEY}
   data-countdown-strip
+  data-target={COUNTDOWN_TARGET}
+  data-key={COUNTDOWN_STORAGE_KEY}
+  data-units={units.join(',')}
   class="relative border-b border-[var(--color-border)] bg-[var(--color-surface-2)]"
   aria-label={c.label}
 >
   <div class="mx-auto max-w-6xl px-6">
-    <div class="t-caption flex items-center justify-center gap-3 py-2 pr-8 text-center text-[var(--color-text-muted)]">
-      <span class="inline-flex shrink-0 items-center gap-1.5">
-        <span class="h-1.5 w-1.5 rounded-full bg-[var(--color-accent-cta)]" style="box-shadow:0 0 10px rgb(235 255 0 / 0.6);" aria-hidden="true"></span>
-        <span class="t-label text-[var(--color-accent-hi)]">{c.date}</span>
-      </span>
-      <span>{c.strip}</span>
-      <span class="hidden sm:inline font-semibold text-[var(--color-text)]" style="font-family:var(--font-mono);font-variant-numeric:tabular-nums;" data-cd-strip aria-hidden="true"></span>
+    <div class="t-caption flex min-h-10 flex-wrap items-center justify-center gap-x-4 py-1.5 pr-9 text-center text-[var(--color-text-muted)]">
+      <p class="m-0 font-semibold text-[var(--color-accent-hi)]">
+        {COUNTDOWN_EVENT && <span class="text-[var(--color-text)]">{COUNTDOWN_EVENT}<span aria-hidden="true"> · </span></span>}
+        <span class="hidden sm:inline">{c.date}</span><span class="sm:hidden">{c.dateShort}</span>
+      </p>
+      <p class="m-0" role="timer" aria-live="off">
+        <span class="sr-only" data-cd-sr>{c.sr}</span>
+        <span
+          class="font-semibold text-[var(--color-text)]"
+          style="font-family:var(--font-mono);font-variant-numeric:tabular-nums;"
+          dir="ltr"
+          data-cd-strip
+          aria-hidden="true"
+        >--{c.d} --{c.h} --{c.m} --{c.s}</span>
+      </p>
     </div>
   </div>
   <button
     type="button"
     id="wio-announcement-close"
-    class="t-button absolute right-3 top-1/2 -translate-y-1/2 grid h-6 w-6 place-items-center rounded-[var(--radius-btn)] text-[var(--color-text-dim)] transition-colors hover:text-[var(--color-text)]"
-    aria-label={closeLabel}
+    class="absolute right-1 top-0 grid h-10 w-10 place-items-center rounded-[var(--radius-btn)] text-[var(--color-text-dim)] hover:text-[var(--color-text)]"
+    aria-label={c.close}
   >
-    <Icon name="close" class="h-3 w-3" />
+    <Icon name="close" class="h-4 w-4" />
   </button>
 </aside>
-)}
 
 <script is:inline>
-  // Hide synchronously if previously dismissed (runs during parse, before paint).
+  // Hide before first paint when dismissed or when the date has passed.
   (function () {
     try {
       var el = document.getElementById('wio-announcement');
-      if (el && localStorage.getItem(el.dataset.annoKey || '') === '1') {
-        el.style.display = 'none';
+      if (!el) return;
+      if (Date.parse(el.dataset.target || '') <= Date.now() || localStorage.getItem(el.dataset.key || '') === '1') {
+        el.hidden = true;
       }
     } catch (_) {}
   })();
 </script>
 
 <script>
-  function initAnnouncement() {
-    const el = document.getElementById('wio-announcement');
-    const btn = document.getElementById('wio-announcement-close');
-    if (!el || !btn) return;
-    const key = el.dataset.annoKey || '';
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)');
+  let timer = 0;
+
+  const pad = (n: number) => String(n).padStart(2, '0');
+
+  // "3 days", "5 hours" in the page language, plural rules included; the browser knows them.
+  const spoken = (unit: string, n: number) => {
     try {
-      if (localStorage.getItem(key) === '1') { el.style.display = 'none'; return; }
-    } catch (_) {}
-    el.style.display = '';
-    btn.addEventListener('click', () => {
-      el.style.display = 'none';
-      try { localStorage.setItem(key, '1'); } catch (_) {}
-    });
-  }
-  initAnnouncement();
-  document.addEventListener('astro:page-load', initAnnouncement);
-</script>
+      return new Intl.NumberFormat(document.documentElement.lang || 'en', { style: 'unit', unit, unitDisplay: 'long' }).format(n);
+    } catch {
+      return `${n} ${unit}`;
+    }
+  };
 
-<script>
-  import { COUNTDOWN_TARGET } from '../../data/countdown';
+  function initCountdownBar() {
+    window.clearInterval(timer);
+    const bar = document.getElementById('wio-announcement');
+    const out = bar?.querySelector<HTMLElement>('[data-cd-strip]');
+    const sr = bar?.querySelector<HTMLElement>('[data-cd-sr]');
+    const close = bar?.querySelector<HTMLButtonElement>('#wio-announcement-close');
+    if (!bar || !out || !sr || !close) return;
 
-  let stripTimer = 0;
-  const initStripClock = () => {
-    window.clearInterval(stripTimer);
-    const strip = document.getElementById('wio-announcement');
-    const out = strip?.querySelector<HTMLElement>('[data-cd-strip]');
-    if (!strip || !out) return;
-    const end = new Date(COUNTDOWN_TARGET).getTime();
-    const pad = (n: number) => String(n).padStart(2, '0');
+    const key = bar.dataset.key ?? '';
+    const end = Date.parse(bar.dataset.target ?? '');
+    const [d, h, m, s] = (bar.dataset.units ?? 'd,h,m,s').split(',');
+    let dismissed = false;
+    try {
+      dismissed = localStorage.getItem(key) === '1';
+    } catch {
+      /* private mode: the bar simply comes back on the next page */
+    }
+    if (dismissed || Number.isNaN(end) || end <= Date.now()) {
+      bar.hidden = true;
+      return;
+    }
+    bar.hidden = false;
+
+    // The sentence before the time left is rendered by the server; keep it as the lead.
+    sr.dataset.lead ??= sr.textContent ?? '';
+    const lead = sr.dataset.lead;
+
+    const stop = () => {
+      window.clearInterval(timer);
+      bar.hidden = true;
+    };
     const tick = () => {
       const left = end - Date.now();
       if (left <= 0) {
-        window.clearInterval(stripTimer);
-        strip.style.display = 'none';
+        stop();
         return;
       }
-      const s = Math.floor(left / 1000);
-      out.textContent = `${Math.floor(s / 86400)}d ${pad(Math.floor((s % 86400) / 3600))}h ${pad(Math.floor((s % 3600) / 60))}m ${pad(s % 60)}s`;
+      const t = Math.floor(left / 1000);
+      const days = Math.floor(t / 86400);
+      const hours = Math.floor((t % 86400) / 3600);
+      const mins = Math.floor((t % 3600) / 60);
+      // Reduced motion: digits that change every second are motion. Show minutes and update about twice a minute.
+      out.textContent = `${days}${d} ${pad(hours)}${h} ${pad(mins)}${m}${reduce.matches ? '' : ` ${pad(t % 60)}${s}`}`;
+      const spokenNow = `${lead}: ${[spoken('day', days), spoken('hour', hours), spoken('minute', mins)].join(', ')}`;
+      if (sr.textContent !== spokenNow) sr.textContent = spokenNow;
     };
     tick();
-    stripTimer = window.setInterval(tick, 1000);
-  };
-  initStripClock();
-  document.addEventListener('astro:page-load', initStripClock);
+    timer = window.setInterval(tick, reduce.matches ? 30000 : 1000);
+
+    if (bar.dataset.ready !== '1') {
+      bar.dataset.ready = '1';
+      close.addEventListener('click', () => {
+        stop();
+        try {
+          localStorage.setItem(key, '1');
+        } catch {
+          /* ignore */
+        }
+      });
+    }
+  }
+
+  initCountdownBar();
+  reduce.addEventListener('change', initCountdownBar);
+  document.addEventListener('astro:after-swap', initCountdownBar);
+  document.addEventListener('astro:page-load', initCountdownBar);
+  document.addEventListener('visibilitychange', () => {
+    if (!document.hidden) initCountdownBar();
+  });
 </script>

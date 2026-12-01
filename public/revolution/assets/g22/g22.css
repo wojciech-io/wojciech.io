@@ -670,3 +670,74 @@ html .mn__lang:not(:has([aria-disabled]))::after{content:none}
 /* the consent bar waits while the menu is open; the choice and its logic stay as they are */
 html.mn-open .cnb{visibility:hidden}
 /* ==== /MENU R4 ==== */
+/* ==== SAFE AREAS + COUNTDOWN BAR ====
+   Every page sets viewport-fit=cover, so the page runs under the status area, the notch and the home indicator.
+   Anything that touches an edge asks env() for its inset; without that, scrolled content shows between the status
+   area and the header. Header and bar are measured in px (no rem) so the two stay in step on every screen. */
+/* The surfaces at the top edge: --top-dark and --top-light are the two header surfaces (dark and light tone), --top-surface is the one under the
+   status area at the top of the page (the countdown bar), which is the page background there. theme-color in every page head says the same;
+   src/__tests__/countdown.test.ts fails when they differ. The Home takes them from its palette: Paper in light, the hero black in dark. */
+:root{--top-dark:#1C1F16;--top-light:#F4F4ED;--top-surface:var(--top-dark)}
+html[data-mode="light"]{--top-surface:var(--top-light)}
+html[data-mode="light"]:has(.c3h){--top-light:var(--pal-paper)}
+html[data-mode="dark"]:has(.c3h){--top-dark:#0B0D08}
+/* Safari paints the status area with the body background wherever no solid fixed element touches the top edge: at the top of the page, before the
+   header has a surface (the html background is not read, only body's). On the Home that is --sf0, a tint of its own, while the page starts with the
+   hero in Paper (light) or the hero black (dark), so a strip of the wrong colour sat above the bar and the header. On a phone the body takes the top
+   surface; sections paint their own backgrounds, so the page itself looks the same. */
+@media (max-width:767px){html:has(.c3h) body{background:var(--top-surface)}}
+/* landscape phone: content stays out from under the notch, backgrounds still reach the sides of the screen */
+body{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+/* the header owns the top inset as a transparent border: its content sits below the inset. --nt is the gap above the header,
+   set by the countdown bar while the bar is on screen (0 otherwise); the bar covers the inset then, so --sa is what is left of it. */
+.nav{--sa:max(0px,calc(env(safe-area-inset-top,0px) - var(--nt,0px)));top:var(--nt,0px);border:0 solid transparent;border-top-width:var(--sa);border-left-width:env(safe-area-inset-left,0px);border-right-width:env(safe-area-inset-right,0px)}
+html.mn-open .nav{--nt:0px!important}
+/* the strip under the status bar gets a solid surface when the header has one: scrolled content must not show through it.
+   Same colours as the header surface (dark and light tone), which is also what --top-surface and theme-color say. */
+.nav::after{content:"";position:absolute;z-index:-1;top:calc(-1 * var(--sa));height:var(--sa);left:calc(-1 * env(safe-area-inset-left,0px));right:calc(-1 * env(safe-area-inset-right,0px));background:var(--top-dark);opacity:0;pointer-events:none;transition:opacity .35s}
+.nav[data-t="light"]::after{background:var(--top-light)}
+.nav.bar::after{opacity:1}
+html.mn-open .nav::after{opacity:0}
+/* phone: the header surface is solid once it is on. Safari fills the status area with the colour of the fixed element at the top edge:
+   a translucent header lets the scrolled page show (blurred) between the status area and the header, a solid one extends its colour under it.
+   Same two colours as --top-surface: dark, and light for the light tone. */
+@media (max-width:767px){
+  .nav{--nb:var(--top-dark)}
+  .nav[data-t="light"]{--nb:var(--top-light)}
+  .nav.bar{background:var(--top-dark);-webkit-backdrop-filter:none;backdrop-filter:none;pointer-events:auto}
+  .nav.bar[data-t="light"]{background:var(--top-light)}
+  .nav::before{-webkit-backdrop-filter:none;backdrop-filter:none}
+  /* the full-screen grain (fixed, 6% noise) sits above the header; with it there Safari finds no solid colour at the top edge and
+     shows blurred page content under the status bar instead of the header colour */
+  html::after{display:none}
+}
+/* the lime progress line still spans the full width in landscape */
+.nav__pg{left:calc(-1 * env(safe-area-inset-left,0px));right:calc(-1 * env(safe-area-inset-right,0px))}
+/* menu panel: header height plus the inset on top, the home indicator below */
+html .mn.mn{padding-top:calc(96px + env(safe-area-inset-top,0px));padding-bottom:calc(22px + env(safe-area-inset-bottom,0px));padding-left:max(max(var(--gut),4vw),env(safe-area-inset-left,0px));padding-right:max(max(var(--gut),4vw),env(safe-area-inset-right,0px))}
+@media (max-width:767px){
+  html .mn.mn{padding-top:calc(84px + env(safe-area-inset-top,0px));padding-bottom:calc(18px + env(safe-area-inset-bottom,0px));padding-left:max(var(--gut),env(safe-area-inset-left,0px));padding-right:max(var(--gut),env(safe-area-inset-right,0px))}
+}
+
+/* countdown bar: one line above the header. The surface that sits under the status area (--top-surface) and the page ink (--on), both follow the mode,
+   a 1 px rule under it, the date in the accent ink, the time in the page ink. No glow, no gradient. It scrolls away. */
+.cdb{position:relative;z-index:2;background:var(--top-surface);color:rgb(var(--on,244 244 237));border-bottom:var(--g-line) solid rgb(var(--on,244 244 237)/.18)}
+.cdb[hidden]{display:none}
+html[data-mode="light"] .cdb{color:var(--pal-ink)}
+.cdb__in{display:flex;align-items:center;justify-content:center;gap:16px;min-height:calc(40px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) calc(48px + env(safe-area-inset-right,0px)) 0 calc(48px + env(safe-area-inset-left,0px));font:500 14px/1.2 var(--sans);white-space:nowrap}
+.cdb__d,.cdb__c{margin:0}
+.cdb__d{color:var(--lt,#D2FF00);font-weight:600}
+.cdb__ev:empty{display:none}
+.cdb__ev:not(:empty)::after{content:" · "}
+.cdb__ds{display:none}
+.cdb__n{font-weight:600;font-variant-numeric:tabular-nums;letter-spacing:.01em}
+.cdb__sr{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.cdb__x{position:absolute;top:env(safe-area-inset-top,0px);right:calc(4px + env(safe-area-inset-right,0px));width:40px;height:40px;display:grid;place-items:center;padding:0;border:0;border-radius:var(--g-r-ctl);background:none;color:inherit;cursor:pointer}
+.cdb__x::after{content:"";position:absolute;inset:-2px}
+.cdb__x svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:var(--g-ico-stroke);stroke-linecap:round}
+@media (max-width:767px){
+  .cdb__in{justify-content:flex-start;gap:12px;padding-left:max(var(--gut),env(safe-area-inset-left,0px));padding-right:calc(44px + env(safe-area-inset-right,0px));font-size:12px}
+  .cdb__dl{display:none}
+  .cdb__ds{display:inline}
+}
+/* ==== /SAFE AREAS + COUNTDOWN BAR ==== */
