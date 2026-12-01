@@ -42,9 +42,41 @@ describe('countdown target', () => {
     expect(berlin).toBe('06/12, 18:00');
   });
 
-  it('has a storage key of its own, not the one of the earlier bar', () => {
+  it('has a storage key of its own, not the one of the earlier bars', () => {
     expect(COUNTDOWN_STORAGE_KEY).not.toBe('wio-anno-countdown-24-nov');
+    // The bar that gave the date alone had this one; people who closed it should see the bar with the name.
+    expect(COUNTDOWN_STORAGE_KEY).not.toBe('wio-countdown-2026-12-06');
     expect(COUNTDOWN_STORAGE_KEY).toMatch(/^wio-countdown-/);
+  });
+});
+
+describe('countdown event name', () => {
+  const NAMES: Record<string, string> = {
+    en: 'Revolution',
+    pl: 'Rewolucja',
+    de: 'Revolution',
+    dk: 'Revolution',
+    no: 'Revolusjon',
+    it: 'Rivoluzione',
+    es: 'Revolución',
+    jp: '革命',
+    ar: 'ثورة',
+  };
+
+  it('is the Revolution in every language, spelled the way that language spells it', () => {
+    for (const locale of LOCALES) expect(COUNTDOWN_COPY[locale].event, locale).toBe(NAMES[locale]);
+  });
+
+  it('is the English name for the static home, which cannot import the copy', () => {
+    expect(COUNTDOWN_EVENT).toBe(COUNTDOWN_COPY.en.event);
+  });
+
+  it('is a name, not a sentence: short, with no date, no time and no claim about the content', () => {
+    for (const locale of LOCALES) {
+      const name = COUNTDOWN_COPY[locale].event;
+      expect(name.length, locale).toBeLessThanOrEqual(12);
+      expect(name, locale).not.toMatch(/\d|—|:/);
+    }
   });
 });
 
