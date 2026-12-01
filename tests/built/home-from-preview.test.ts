@@ -1,24 +1,34 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { describe, it, expect, beforeAll } from 'vitest';
+import { describe, it, expect } from 'vitest';
+import { buildRevolutionHome } from '../../src/lib/revolutionHome';
+import { homeAlternates } from '../../src/data/locales';
 import { html, jsonLd, requireDist, text } from './helpers';
 
 /**
- * `/` is built from the static preview at public/revolution/index.html (see
- * src/lib/revolutionHome.ts). The preview is written to live under
- * /revolution/, so anything it leaves relative would 404 at `/`, and anything
- * it carries for itself (noindex, "Soon" language pills) must not reach the
- * public page. This reads the built home and fails on either.
+ * The new Home lives at public/revolution/index.html (served, noindex, at /revolution/) and is turned
+ * into a public page by src/lib/revolutionHome.ts + layouts/RevolutionLayout.astro. While it is being
+ * polished, `/` serves the previous Home (src/pages/index.astro), so these checks run on two things:
+ *
+ *  - `home`: what the module makes of the preview (head + body markup). Always checked, so the new
+ *    Home can be switched back onto `/` without a surprise. The preview is written to live under
+ *    /revolution/, so anything it leaves relative would 404 at `/`, and anything it carries for itself
+ *    (noindex, "Soon" language pills) must not reach the public page.
+ *  - the built `/` page: when `/` is built from the preview (it carries the preview's stylesheet), the
+ *    page-level checks below (SEO head, JSON-LD, consent) run on it; otherwise they are skipped and
+ *    the previous Home's identity is checked instead. Nothing needs un-parking on the day it switches.
  */
 
-let home = '';
+const root = process.cwd();
 
-beforeAll(() => {
-  requireDist();
-  home = html('/');
-});
+// Read at import time: which suites run depends on what is on `/`, and that is decided while collecting.
+requireDist();
+const built = buildRevolutionHome(readFileSync(join(root, 'public/revolution/index.html'), 'utf8'), homeAlternates);
+const home = `${built.headHtml}\n${built.bodyHtml}`;
+const page = html('/');
+const newHomeOnRoot = page.includes('/revolution/assets/g22/g22.css');
 
-describe('home page built from the preview', () => {
+describe('new Home: what the module makes of the preview', () => {
   it('leaves no relative URL in src, href, poster, srcset or url()', () => {
     const bad = new Set<string>();
     const absolute = /^(\/|#|https?:|mailto:|tel:|data:|javascript:|blob:|%23)/;
@@ -47,19 +57,6 @@ describe('home page built from the preview', () => {
     expect(home).not.toMatch(/href="(?:\.\/)?(?:gtm|marketing|growth|about|work|insights|newsletter|privacy|index)\.html/);
   });
 
-  it('is indexable and carries the SEO head SEOHead owns', () => {
-    expect(home).not.toMatch(/<meta[^>]+name="robots"[^>]+noindex/i);
-    expect(home.match(/<link rel="canonical"/g)).toHaveLength(1);
-    expect(home).toContain('<link rel="canonical" href="https://wojciech.io/">');
-    expect(home.match(/<title>[^<]*<\/title>/)?.[0]).toBe(
-      '<title>Wojciech Luszczynski · AI-native GTM operator · wojciech.io</title>',
-    );
-    expect(home.match(/<link[^>]+rel="alternate"[^>]+hreflang=/g)).toHaveLength(10);
-    expect(home).toMatch(/<meta property="og:image" content="https:\/\/wojciech\.io\//);
-    // Person, WebSite (SEOHead), ProfessionalService, WebPage, FAQPage, Periodical.
-    expect(jsonLd(home)).toHaveLength(6);
-  });
-
   it('has exactly one <h1> and no image-less sections of lazy hero art', () => {
     expect(home.match(/<h1\b/g)).toHaveLength(1);
     expect(home).toMatch(/<h1 class="hh"/);
@@ -69,19 +66,6 @@ describe('home page built from the preview', () => {
     expect(home.match(/<img loading="lazy"/g)?.length ?? 0).toBeGreaterThan(20);
   });
 
-  it('ties the JSON-LD blocks together by @id and answers FAQs from the page', () => {
-    const blocks = jsonLd(home) as Array<Record<string, any>>;
-    const byType = (t: string) => blocks.find((b) => b['@type'] === t);
-    expect(byType('Person')?.['@id']).toBe('https://wojciech.io/#person');
-    expect(byType('WebSite')?.['@id']).toBe('https://wojciech.io/#website');
-    expect(byType('ProfessionalService')?.provider?.['@id']).toBe('https://wojciech.io/#person');
-    expect(byType('WebPage')?.isPartOf?.['@id']).toBe('https://wojciech.io/#website');
-    const faq = byType('FAQPage');
-    expect(faq?.mainEntity.length).toBeGreaterThanOrEqual(5);
-    expect(faq?.mainEntity.length).toBeLessThanOrEqual(7);
-    expect(JSON.stringify(blocks)).not.toContain('SearchAction');
-  });
-
   it('turns the "Soon" languages into links to the existing homes', () => {
     expect(home).not.toMatch(/Soon<\/em>|· Soon"/);
     for (const code of ['pl', 'de', 'es', 'it', 'dk', 'no', 'jp', 'ar']) {
@@ -89,14 +73,13 @@ describe('home page built from the preview', () => {
     }
   });
 
-  it('wires consent and click tracking', () => {
-    expect(home).toContain('id="cookie-banner"');
+  it('tags the booking and newsletter links for click tracking', () => {
     expect(home).toMatch(/data-mp-cta="Book a call"/);
     expect(home).toMatch(/data-mp-cta="AI Espresso"/);
   });
 });
 
-describe('home measurement wiring', () => {
+describe('new Home: measurement wiring', () => {
   const anchors = () =>
     [...home.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map((m) => ({
       attrs: m[1],
@@ -142,7 +125,7 @@ describe('home measurement wiring', () => {
   });
 });
 
-describe('home newsletter form', () => {
+describe('new Home: newsletter form', () => {
   it('has one sign-up form with a real address field, a consent box and a hidden honeypot', () => {
     expect(home.match(/<form\b[^>]*data-nl/g)).toHaveLength(1);
     expect(home).toMatch(/<input type="email" name="email" required[^>]*autocomplete="email"/);
@@ -163,5 +146,63 @@ describe('Cal.com booking frame', () => {
     const headers = text('/_headers');
     const csp = headers.split('\n').find((l) => l.includes('Content-Security-Policy')) ?? '';
     expect(csp).toMatch(/frame-src[^;]*https:\/\/cal\.com(?:[\s;]|$)/);
+  });
+});
+
+/**
+ * Page-level checks of the new Home as the public `/`: the SEO head, the JSON-LD graph and the consent
+ * bar come from RevolutionLayout, SEOHead and index.astro, so they exist only on a build where `/` is
+ * made from the preview. They switch on by themselves when it is.
+ */
+describe('which Home is on `/`', () => {
+  it('is exactly one of them, so a skipped suite below is skipped for a reason', () => {
+    const previous = page.includes('id="wio-announcement"') && !page.includes('/revolution/assets/');
+    expect([newHomeOnRoot, previous].filter(Boolean), 'neither or both Homes recognised on /').toHaveLength(1);
+  });
+});
+
+describe('previous Home on `/`', () => {
+  it.skipIf(newHomeOnRoot)('is the Layout.astro Home: indexable, one canonical, one <h1>, no preview assets', () => {
+    expect(page).not.toMatch(/<meta[^>]+name="robots"[^>]+noindex/i);
+    expect(page.match(/<link rel="canonical"/g)).toHaveLength(1);
+    expect(page).toContain('<link rel="canonical" href="https://wojciech.io/">');
+    expect(page.match(/<h1\b/g)).toHaveLength(1);
+    expect(page).not.toContain('/revolution/assets/');
+    expect(page).toContain('id="wio-announcement"');
+  });
+});
+
+describe('new Home as `/`', () => {
+  it.skipIf(!newHomeOnRoot)('is indexable and carries the SEO head SEOHead owns', () => {
+    expect(page).not.toMatch(/<meta[^>]+name="robots"[^>]+noindex/i);
+    expect(page.match(/<link rel="canonical"/g)).toHaveLength(1);
+    expect(page).toContain('<link rel="canonical" href="https://wojciech.io/">');
+    expect(page.match(/<title>[^<]*<\/title>/)?.[0]).toBe(
+      '<title>Wojciech Luszczynski · AI-native GTM operator · wojciech.io</title>',
+    );
+    expect(page.match(/<link[^>]+rel="alternate"[^>]+hreflang=/g)).toHaveLength(10);
+    expect(page).toMatch(/<meta property="og:image" content="https:\/\/wojciech\.io\//);
+    // Person, WebSite (SEOHead), ProfessionalService, WebPage, FAQPage, Periodical.
+    expect(jsonLd(page)).toHaveLength(6);
+  });
+
+  it.skipIf(!newHomeOnRoot)('ties the JSON-LD blocks together by @id and answers FAQs from the page', () => {
+    const blocks = jsonLd(page) as Array<Record<string, any>>;
+    const byType = (t: string) => blocks.find((b) => b['@type'] === t);
+    expect(byType('Person')?.['@id']).toBe('https://wojciech.io/#person');
+    expect(byType('WebSite')?.['@id']).toBe('https://wojciech.io/#website');
+    expect(byType('ProfessionalService')?.provider?.['@id']).toBe('https://wojciech.io/#person');
+    expect(byType('WebPage')?.isPartOf?.['@id']).toBe('https://wojciech.io/#website');
+    const faq = byType('FAQPage');
+    expect(faq?.mainEntity.length).toBeGreaterThanOrEqual(5);
+    expect(faq?.mainEntity.length).toBeLessThanOrEqual(7);
+    expect(JSON.stringify(blocks)).not.toContain('SearchAction');
+  });
+
+  it.skipIf(!newHomeOnRoot)('wires consent and the same analytics rules', () => {
+    expect(page).toContain('id="cookie-banner"');
+    expect(page).not.toMatch(
+      /<script[^>]+src="https?:\/\/(?:www\.googletagmanager\.com|www\.google-analytics\.com|eu-assets\.i\.posthog\.com|static\.cloudflareinsights\.com)/i,
+    );
   });
 });

@@ -9,13 +9,10 @@ async function openMobileNav(page: Page) {
   await expect(page.locator('#mobile-nav-open')).toHaveAttribute('aria-expanded', 'true');
 }
 
-// The site header and its hamburger live on every page that uses Layout.astro.
-// The home page (`/`) is built from the /revolution/ preview and has its own
-// menu, covered by the separate describe block at the bottom.
 test.describe('Mobile nav', () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto(pageUrl('/about/'));
+    await page.goto(pageUrl('/'));
   });
 
   test('opens when hamburger is clicked', async ({ page }) => {
@@ -53,10 +50,13 @@ test.describe('Mobile nav', () => {
   });
 });
 
-test.describe('Home menu (built from the preview)', () => {
+// The new Home (static preview at /revolution/) has its own menu. The links from its language entries
+// to the existing homes are made by lib/revolutionHome.ts and are checked on its output in
+// tests/built/home-from-preview.test.ts; the preview itself still shows them as "Soon".
+test.describe('New Home menu (the /revolution/ preview)', () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto(pageUrl('/'));
+    await page.goto(pageUrl('/revolution/'));
   });
 
   test('opens from the Menu button and closes with Escape', async ({ page }) => {
@@ -70,11 +70,5 @@ test.describe('Home menu (built from the preview)', () => {
       await page.keyboard.press('Escape');
       await expect(menu).toHaveAttribute('aria-hidden', 'true', { timeout: 1500 });
     }).toPass({ timeout: 8000 });
-  });
-
-  test('lists the existing language homes as links', async ({ page }) => {
-    for (const code of ['pl', 'de', 'es', 'it', 'dk', 'no', 'jp', 'ar']) {
-      await expect(page.locator(`#mn a[href="/${code}/"]`)).toHaveCount(1);
-    }
   });
 });
