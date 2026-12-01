@@ -748,6 +748,72 @@ html[data-mode="light"] .cdb{color:var(--pal-ink)}
 }
 /* ==== /SAFE AREAS + COUNTDOWN BAR ==== */
 
+/* ==== MENU R5 / short screens and the phone foot ====
+   The menu is a fixed full-screen layer, so whatever does not fit must scroll and never be cut. Two cases did not work:
+   a phone on its side (874x402 and wider than the 767px phone breakpoint, with Safari taking half of the height) got the desktop grid:
+   a 96px top pad, 40px links, the foot pushed below the fold with no way to reach it on a fine pointer, and the preview panel squeezed to a strip.
+   And in portrait the language and mode switches were centred while every other line of the foot sits on the left gutter. */
+@media (min-width:768px) and (max-height:560px){
+  /* list on the left, the foot as a column on the right, no preview; the panel scrolls if the screen is shorter still */
+  html .mn.mn{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto;align-content:start;column-gap:40px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;height:100vh;height:100dvh;max-height:100dvh;padding:calc(88px + env(safe-area-inset-top,0px)) max(var(--gut),env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(var(--gut),env(safe-area-inset-left,0px))}
+  html .mn .mn__ph{display:none!important}
+  html .mn .mn__links{grid-column:1;grid-row:1;align-self:start}
+  html .mn .mn__links a{font-size:clamp(22px,8vh,32px);line-height:1.04}
+  html .mn .mn__links a span{transform:translateY(-.9em)}
+  html .mn .mn__foot{grid-column:2;grid-row:1;align-self:start;flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:14px;padding-top:0;border-top:0}
+  html .mn .mn__set{flex:none;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:10px}
+  html .mn .mn__lang{flex-wrap:nowrap}
+  html .mn .mn__lang a{min-width:36px;min-height:36px}
+  /* the header carries Book a call and the mode switch on wide screens and hides them while the menu is open, so on a short screen they live here */
+  html .mn .mn__foot>.btn,html .mn .mn__mode{display:inline-flex!important}
+}
+/* the "More languages soon" note sits on the middle of the chip, not on its top edge */
+html .mn .mn__lang{align-items:center}
+@media (max-width:767px){
+  html .mn .mn__set{justify-content:flex-start}
+}
+/* ==== /MENU R5 ==== */
+
+/* ==== MENU R6 / modal behaviour and tap targets ====
+   Scroll lock: the page script stops Lenis, which does not stop a native wheel or touch scroll on a page that is not the scroll
+   container of the menu, so the page moved behind the open menu. The menu scrolls on its own where it needs to. Focus and the
+   inert page behind the menu live in assets/g22/menu-a11y.js. */
+html.mn-open{overflow:hidden;overscroll-behavior:none}
+/* the footer links of the menu are inline text on a wide screen; on touch and on tablets they are 44px targets */
+@media (pointer:coarse),(max-width:1024px){
+  html .mn .mn__so a,html .mn .mn__set a{display:inline-flex;align-items:center;min-height:44px;padding-top:0;padding-bottom:0}
+  html .mn .mn__lang a{min-width:44px;min-height:44px}
+}
+/* ==== /MENU R6 ==== */
+
+/* ==== HERO R1 / short landscape screens ====
+   The headline is sized from the width and starts 12 to 21svh from the top. On a phone on its side (300 to 400px of height once the
+   browser bars are counted) its first line ran under the header and the last line fell off the screen. On a short landscape
+   screen it is sized from the height and starts below the header. */
+@media (orientation:landscape) and (max-height:480px){
+  html .hero .hh{font-size:clamp(26px,13svh,52px)}
+  html .hero .hh .l1{top:max(68px,19svh)}
+  html .hero .hh .l2{top:calc(max(68px,19svh) + .95em)}
+}
+/* under 600px the two parts stack (the second under the first, three lines down) instead of sitting side by side */
+@media (orientation:landscape) and (max-height:480px) and (max-width:599px){
+  html .hero .hh .l2{top:calc(max(68px,19svh) + 2.95em)}
+}
+/* below 768px the phone type scale pins the headline at 56px (!important, rule above); on a short landscape phone it takes the next step of the
+   scale, 28px. The two :not() only raise the specificity over that rule. */
+@media (orientation:landscape) and (max-width:767px) and (max-height:340px){
+  html body .hero h1.hh:not(.z1):not(.z2){font-size:28px!important}
+}
+/* ==== /HERO R1 ==== */
+
+/* ==== SHARED R7 / one progress line, hidden overlays out of reach ====
+   The header draws the reading progress (.nav__pg, under the header surface). motion/ui.js adds a second one, fixed at the top edge
+   of every page with a lime shadow, so two lines moved together. The header one stays. */
+html:has(.nav__pg) .m-prog{display:none}
+/* the search layer of /work has the hidden attribute while it is closed, but its own display:grid overrides it: 23 controls stayed
+   reachable by Tab and by a screen reader behind the page. visibility keeps the opening transition (display would drop it). */
+.sx[hidden]{visibility:hidden}
+/* ==== /SHARED R7 ==== */
 
 /* ---------- HOME R8: the career as a time-proportional rail (Home only, .crb--tl) ----------
    Each role is a bar on one 2005 to 2026 axis, so the rail shows how long and when, not only a list.

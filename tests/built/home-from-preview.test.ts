@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it, expect } from 'vitest';
@@ -204,5 +205,49 @@ describe('new Home as `/`', () => {
     expect(page).not.toMatch(
       /<script[^>]+src="https?:\/\/(?:www\.googletagmanager\.com|www\.google-analytics\.com|eu-assets\.i\.posthog\.com|static\.cloudflareinsights\.com)/i,
     );
+  });
+});
+
+describe('new Home: stylesheet and script addresses (module output)', () => {
+  const tagUrls = (): string[] => {
+    const urls: string[] = [];
+    for (const m of home.matchAll(/<link\b[^>]*\brel="stylesheet"[^>]*\bhref="([^"]+)"[^>]*>|<script\b[^>]*\bsrc="([^"]+)"[^>]*>/g)) {
+      urls.push(m[1] ?? m[2]);
+    }
+    return urls.filter((u) => u.startsWith('/revolution/'));
+  };
+
+  it('links the preview stylesheets and scripts (the check below is not vacuous)', () => {
+    const urls = tagUrls();
+    expect(urls.filter((u) => /\.css(\?|$)/.test(u)).length).toBeGreaterThanOrEqual(7);
+    expect(urls.filter((u) => /\.js(\?|$)/.test(u)).length).toBeGreaterThanOrEqual(10);
+  });
+
+  it('gives every one a ?v= that is the first 10 hex chars of the sha256 of the file', () => {
+    const wrong: string[] = [];
+    for (const url of tagUrls()) {
+      const m = /^(\/revolution\/[^?#]+\.(?:css|js))\?v=([0-9a-f]{10})$/.exec(url);
+      if (!m) {
+        wrong.push(`${url} has no ?v=<10 hex>`);
+        continue;
+      }
+      const file = join(process.cwd(), 'public', m[1]);
+      if (!existsSync(file)) {
+        wrong.push(`${url} points at a missing file`);
+        continue;
+      }
+      const hash = createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 10);
+      if (hash !== m[2]) wrong.push(`${url} should be ?v=${hash}`);
+    }
+    expect(wrong, wrong.join('\n')).toEqual([]);
+  });
+
+  it('keeps the data-g22 flag on the g22 stylesheet', () => {
+    expect(home).toMatch(/<link rel="stylesheet" href="\/revolution\/assets\/g22\/g22\.css\?v=[0-9a-f]{10}" data-g22>/);
+  });
+
+  it('versions nothing but stylesheets and scripts: no ?v= on fonts, images or video', () => {
+    const bad = [...home.matchAll(/(?:src|href|poster)="(\/revolution\/[^"?]+\.(?!css|js)[a-z0-9]+)\?v=/g)].map((m) => m[1]);
+    expect(bad).toEqual([]);
   });
 });
