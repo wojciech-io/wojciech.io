@@ -1,8 +1,8 @@
-import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it, expect } from 'vitest';
 import { buildRevolutionHome } from '../../src/lib/revolutionHome';
+import { versionOfFile } from '../../src/lib/previewAssetVersions';
 import { homeAlternates } from '../../src/data/locales';
 import { html, jsonLd, requireDist, text } from './helpers';
 
@@ -223,7 +223,7 @@ describe('new Home: stylesheet and script addresses (module output)', () => {
     expect(urls.filter((u) => /\.js(\?|$)/.test(u)).length).toBeGreaterThanOrEqual(10);
   });
 
-  it('gives every one a ?v= that is the first 10 hex chars of the sha256 of the file', () => {
+  it('gives every one a ?v= that is the version of the file (first 10 hex chars of its sha256, plus the files it loads)', () => {
     const wrong: string[] = [];
     for (const url of tagUrls()) {
       const m = /^(\/revolution\/[^?#]+\.(?:css|js))\?v=([0-9a-f]{10})$/.exec(url);
@@ -231,12 +231,7 @@ describe('new Home: stylesheet and script addresses (module output)', () => {
         wrong.push(`${url} has no ?v=<10 hex>`);
         continue;
       }
-      const file = join(process.cwd(), 'public', m[1]);
-      if (!existsSync(file)) {
-        wrong.push(`${url} points at a missing file`);
-        continue;
-      }
-      const hash = createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 10);
+      const hash = versionOfFile(join(process.cwd(), 'public/revolution'), m[1].slice('/revolution/'.length));
       if (hash !== m[2]) wrong.push(`${url} should be ?v=${hash}`);
     }
     expect(wrong, wrong.join('\n')).toEqual([]);

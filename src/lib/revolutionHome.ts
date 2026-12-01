@@ -1,6 +1,5 @@
-import { createHash } from 'node:crypto';
-import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { versionOfFile, withVersion } from './previewAssetVersions';
 
 /**
  * The public home page (`/`) is built from the static preview at
@@ -109,23 +108,22 @@ function between(html: string, open: string, close: string, from = 0): [number, 
  * different URL and can never be paired with HTML that expects another version.
  * Fonts and images are not touched. A missing file fails the build.
  */
-const VERSIONED_ASSET = /(<(?:link|script)\b[^>]*?\b(?:href|src)=")(\/revolution\/(?:assets|vendor)\/[^"?#]+\.(?:css|js))(")/g;
+const VERSIONED_ASSET = /(<(?:link|script)\b[^>]*?\b(?:href|src)=")(\/revolution\/(?:assets|vendor)\/[^"?#]+\.(?:css|js))(\?[^"#]*)?(")/g;
 
 const hashes = new Map<string, string>();
 
 function versionOf(urlPath: string): string {
   const hit = hashes.get(urlPath);
   if (hit) return hit;
-  const file = join(process.cwd(), 'public', urlPath);
-  if (!existsSync(file)) fail(`${urlPath} is linked from the preview but ${file} does not exist`);
-  const hash = createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 10);
+  // A missing file throws, which fails the build.
+  const hash = versionOfFile(join(process.cwd(), 'public', BASE), urlPath.slice(BASE.length + 1));
   hashes.set(urlPath, hash);
   return hash;
 }
 
 /** `/revolution/assets/x.css` -> `/revolution/assets/x.css?v=<hash>` in <link> and <script> tags. */
 export function versionAssets(html: string): string {
-  return html.replace(VERSIONED_ASSET, (_whole, open: string, url: string, close: string) => `${open}${url}?v=${versionOf(url)}${close}`);
+  return html.replace(VERSIONED_ASSET, (_whole, open: string, url: string, query: string | undefined, close: string) => `${open}${withVersion(url, query, versionOf(url))}${close}`);
 }
 
 /** `assets/`, `fonts/`, `vendor/` -> `/revolution/…`, in attributes, url() and JS strings. */
