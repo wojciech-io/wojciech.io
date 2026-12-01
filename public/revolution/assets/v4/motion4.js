@@ -4,7 +4,7 @@
   const STILL = new URLSearchParams(location.search).has('still') || matchMedia('(prefers-reduced-motion: reduce)').matches;
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-  const tickDoc = (doc, now) => $$('li', doc).forEach((li, i) => setTimeout(() => li.classList.add('tick'), now ? 0 : 500 + i * 320));
+  const tickDoc = (doc, now) => doc.hasAttribute('data-live') ? 0 : $$('li', doc).forEach((li, i) => setTimeout(() => li.classList.add('tick'), now ? 0 : 500 + i * 320));
 
   if (STILL) { $$('.doc').forEach((d) => tickDoc(d, true)); return; }
   document.documentElement.classList.add('mo');
