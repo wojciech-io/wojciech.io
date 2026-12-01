@@ -165,9 +165,11 @@ function keepPageCurtain(html: string): string {
 
 /**
  * Tag the booking and newsletter CTAs for the shared click tracking
- * (ConsentAnalytics.astro). Labels and locations follow the site header and
- * CTA band: header, mobile_nav, cta_band. Where the preview has no counterpart
- * the link is left untagged rather than invented.
+ * (ConsentAnalytics.astro). Labels follow the site header ("Book a call",
+ * "AI Espresso"); locations are header, mobile_nav and cta_band as on the
+ * existing site, plus footer, newsletter_band and espresso_card for the
+ * newsletter links the preview has in those places. A link that matches no
+ * rule is left untagged rather than invented.
  */
 function tagCtas(body: string): string {
   const at = (needle: string) => {
@@ -190,25 +192,41 @@ function tagCtas(body: string): string {
   };
 
   let booking = 0;
-  let espresso = 0;
+  let espressoMenu = 0;
   // One pass over the original string, so every offset above stays valid.
   const out = body.replace(/<a\b([^>]*)>([\s\S]*?)<\/a\b[^>]*>/g, (whole, attrs: string, inner: string, pos: number) => {
     const text = textOf(inner);
-    if (/\bhref="#book"/.test(attrs) && /^book a call/i.test(text)) {
+    // The footer band also has a plain-text "Book a call" link whose href is
+    // "#": the preview's booking handler opens the window on its text, so it is
+    // a booking CTA like the buttons.
+    if (/\bhref="(?:#book|#)"/.test(attrs) && /^book a call/i.test(text)) {
       booking += 1;
       return `<a${attrs} data-mp-cta="Book a call" data-mp-location="${location(pos)}">${inner}</a>`;
     }
-    // Newsletter link in the menu, named "AI Espresso" like the site's mobile nav.
-    // Matched by target, not label: the preview has called it both "Newsletter"
-    // and "AI Espresso".
-    if (/\bhref="newsletter\.html"/.test(attrs) && pos >= menu && text !== '') {
-      espresso += 1;
-      return `<a${attrs} data-mp-cta="AI Espresso" data-mp-location="mobile_nav">${inner}</a>`;
+    // Newsletter links, named "AI Espresso" like the site's mobile nav. Matched
+    // by target, not label: the preview has called it both "Newsletter" and
+    // "AI Espresso". Locations: the menu, the footer link list, the "See a real
+    // issue" link of the sign-up section and the reel card.
+    if (/\bhref="newsletter\.html"/.test(attrs) && text !== '') {
+      const where =
+        pos >= menu
+          ? 'mobile_nav'
+          : pos >= book && pos < bk
+            ? 'footer'
+            : /^see a real issue/i.test(text)
+              ? 'newsletter_band'
+              : /\brl__x--es\b/.test(attrs)
+                ? 'espresso_card'
+                : null;
+      if (where) {
+        if (where === 'mobile_nav') espressoMenu += 1;
+        return `<a${attrs} data-mp-cta="AI Espresso" data-mp-location="${where}">${inner}</a>`;
+      }
     }
     return whole;
   });
   if (booking === 0) fail('found no "Book a call" links to tag');
-  if (espresso === 0) fail('found no newsletter link in the menu to tag');
+  if (espressoMenu === 0) fail('found no newsletter link in the menu to tag');
   return out;
 }
 

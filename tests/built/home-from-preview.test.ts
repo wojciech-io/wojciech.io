@@ -1,3 +1,5 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { describe, it, expect, beforeAll } from 'vitest';
 import { html, jsonLd, requireDist, text } from './helpers';
 
@@ -91,6 +93,68 @@ describe('home page built from the preview', () => {
     expect(home).toContain('id="cookie-banner"');
     expect(home).toMatch(/data-mp-cta="Book a call"/);
     expect(home).toMatch(/data-mp-cta="AI Espresso"/);
+  });
+});
+
+describe('home measurement wiring', () => {
+  const anchors = () =>
+    [...home.matchAll(/<a\b([^>]*)>([\s\S]*?)<\/a>/g)].map((m) => ({
+      attrs: m[1],
+      text: m[2].replace(/<[^>]*>/g, '').replace(/\s+/g, ' ').trim(),
+    }));
+
+  it('tags every "Book a call" link, whatever its href', () => {
+    const booking = anchors().filter((a) => /\bhref="(?:#book|#)"/.test(a.attrs) && /^book a call/i.test(a.text));
+    // Header, footer band (button and text link) and menu.
+    expect(booking.length).toBeGreaterThanOrEqual(4);
+    for (const a of booking) {
+      expect(a.attrs, `untagged booking link: ${a.text}`).toMatch(
+        /data-mp-cta="Book a call" data-mp-location="(?:header|cta_band|mobile_nav)"/,
+      );
+    }
+  });
+
+  it('tags every link to the newsletter with the AI Espresso label and a location', () => {
+    const news = anchors().filter((a) => /\bhref="\/subscribe\/"/.test(a.attrs) && a.text !== '');
+    expect(news.length).toBeGreaterThanOrEqual(4);
+    for (const a of news) {
+      expect(a.attrs, `untagged newsletter link: ${a.text}`).toMatch(
+        /data-mp-cta="AI Espresso" data-mp-location="(?:mobile_nav|footer|newsletter_band|espresso_card)"/,
+      );
+    }
+  });
+
+  it('ships no analytics tag in the HTML: nothing loads before consent', () => {
+    // dns-prefetch hints are fine; a script that loads a tag is not. The beacon of Cloudflare is
+    // added at the edge and is cookieless, so it is not in the build either.
+    expect(home).not.toMatch(
+      /<script[^>]+src="https?:\/\/(?:www\.googletagmanager\.com|www\.google-analytics\.com|eu-assets\.i\.posthog\.com|static\.cloudflareinsights\.com)/i,
+    );
+    expect(home).not.toMatch(/gtag\(\s*['"]config['"]/);
+    expect(home).not.toContain('data-cf-beacon');
+  });
+
+  it('keeps the /revolution/ preview out of the index and out of analytics', () => {
+    const preview = text('/revolution/index.html');
+    expect(preview).toMatch(/<meta name="robots" content="noindex, nofollow">/);
+    expect(preview).not.toMatch(/<script[^>]+src="https?:\/\/(?:www\.googletagmanager|eu-assets\.i\.posthog)/i);
+    expect(preview).not.toContain('cookie-consent');
+  });
+});
+
+describe('home newsletter form', () => {
+  it('has one sign-up form with a real address field, a consent box and a hidden honeypot', () => {
+    expect(home.match(/<form\b[^>]*data-nl/g)).toHaveLength(1);
+    expect(home).toMatch(/<input type="email" name="email" required[^>]*autocomplete="email"/);
+    expect(home).toMatch(/<input type="checkbox" name="consent" required>/);
+    expect(home).toMatch(/<input class="nlf__hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">/);
+    expect(home).toMatch(/<p class="nlf__s" role="status" aria-live="polite">/);
+  });
+
+  it('posts to the endpoint the build ships and sends the keys it validates', () => {
+    expect(home).toContain("fetch('/api/subscribe'");
+    expect(home).toMatch(/JSON\.stringify\(\{email:v,consent:true,website:f\.website\.value\|\|'',elapsed:Date\.now\(\)-t0\}\)/);
+    expect(existsSync(join(process.cwd(), 'functions/api/subscribe.ts'))).toBe(true);
   });
 });
 

@@ -3113,12 +3113,15 @@ addEventListener('load',()=>{ScrollTrigger.sort();ScrollTrigger.refresh()});
 })();
 
 /* book a call: every "Book a call" opens the booking window with the live calendar */
-(function(){const bk=document.getElementById('bk'),fr=bk.querySelector('iframe');let last=null;
-  const open=()=>{last=document.activeElement;if(!fr.src)fr.src=fr.dataset.src;bk.hidden=false;lenis.stop();document.documentElement.style.overflow='hidden';bk.querySelector('.bk__x').focus()};
-  const close=()=>{bk.hidden=true;lenis.start();document.documentElement.style.overflow='';if(last)last.focus()};
+(function(){const bk=document.getElementById('bk'),fr=bk.querySelector('iframe');let last=null,back=[];
+  const open=()=>{last=document.activeElement;if(!fr.src)fr.src=fr.dataset.src;bk.hidden=false;back=[...document.body.children].filter(x=>x!==bk&&!x.inert);back.forEach(x=>x.inert=true);lenis.stop();document.documentElement.style.overflow='hidden';bk.querySelector('.bk__x').focus()};
+  const close=()=>{bk.hidden=true;back.forEach(x=>x.inert=false);back=[];lenis.start();document.documentElement.style.overflow='';if(last)last.focus()};
   document.addEventListener('click',e=>{const a=e.target.closest('a,button');if(!a||bk.contains(a))return;if(a.getAttribute('href')==='#book'||/book a call/i.test(a.textContent)){e.preventDefault();e.stopPropagation();const m=document.getElementById('mn');if(m&&m.getAttribute('aria-hidden')==='false'){const c=document.querySelector('#nav .menu');if(c)c.click()}open()}},true);
   bk.addEventListener('click',e=>{if(e.target===bk||e.target.closest('.bk__x'))close()});
-  addEventListener('keydown',e=>{if(e.key==='Escape'&&!bk.hidden)close()});})();
+  /* the page behind is inert while the window is open (it is aria-modal); Escape closes, and Tab wraps inside where it can */
+  addEventListener('keydown',e=>{if(bk.hidden)return;if(e.key==='Escape'){close();return}
+    if(e.key==='Tab'){const f=[...bk.querySelectorAll('button,a[href]')].filter(x=>x.offsetParent!==null),a=f[0],z=f[f.length-1],i=document.activeElement;
+      if(!bk.contains(i)){e.preventDefault();a.focus()}else if(e.shiftKey&&i===a){e.preventDefault();z.focus()}else if(!e.shiftKey&&i===z){e.preventDefault();a.focus()}}});})();
 
 /* nav: colour follows the section under it, buttons scale 1.2 > 1 over the first screen */
 const nav=document.getElementById('nav');
@@ -3691,13 +3694,19 @@ const MPV={work:['assets/menu/work-apps.webp','Work','Apps, demos and repos with
 
   /* newsletter forms: check the address and the consent, then post to the live endpoint on wojciech.io;
      anywhere else (local preview) it only shows the confirmation step and sends nothing */
-  (()=>{document.querySelectorAll('form[data-nl]').forEach(f=>{const st=f.querySelector('.nlf__s'),ok=f.nextElementSibling,t0=Date.now();
-    f.addEventListener('submit',async e=>{e.preventDefault();const em=f.email.value.trim();st.textContent='';
-      if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(em)){st.textContent=f.dataset.e1;f.email.focus();return}
-      if(!f.consent.checked){st.textContent=f.dataset.e2;return}
-      const b=f.querySelector('button[type=submit]');b.disabled=true;
-      try{if(/(^|\.)wojciech\.io$/.test(location.hostname)){const r=await fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:em,consent:true,website:f.website.value||'',elapsed:Date.now()-t0})});if(!r.ok)throw 0}
-        f.hidden=true;if(ok&&ok.classList.contains('nlf__ok')){ok.hidden=false;ok.classList.add('in')}}catch(_){st.textContent=f.dataset.e3;b.disabled=false}})})})();
+  (()=>{document.querySelectorAll('form[data-nl]').forEach((f,n)=>{const st=f.querySelector('.nlf__s'),ok=f.nextElementSibling,t0=Date.now(),em=f.email,cb=f.consent,b=f.querySelector('button[type=submit]');
+    /* no autocorrect on an address; the message is tied to both fields for screen readers */
+    em.setAttribute('inputmode','email');em.setAttribute('autocapitalize','off');em.setAttribute('spellcheck','false');
+    st.id='nlf-s'+n;em.setAttribute('aria-describedby',st.id);cb.setAttribute('aria-describedby',st.id);
+    const bad=(el,msg)=>{st.textContent=msg;el.setAttribute('aria-invalid','true');el.focus()};
+    em.addEventListener('input',()=>em.removeAttribute('aria-invalid'));cb.addEventListener('change',()=>cb.removeAttribute('aria-invalid'));
+    f.addEventListener('submit',async e=>{e.preventDefault();if(b.disabled)return;const v=em.value.trim();st.textContent='';em.removeAttribute('aria-invalid');cb.removeAttribute('aria-invalid');
+      if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)){bad(em,f.dataset.e1);return}
+      if(!cb.checked){bad(cb,f.dataset.e2);return}
+      b.disabled=true;f.setAttribute('aria-busy','true');
+      try{if(/(^|\.)wojciech\.io$/.test(location.hostname)){const r=await fetch('/api/subscribe',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email:v,consent:true,website:f.website.value||'',elapsed:Date.now()-t0})});if(!r.ok)throw 0}
+        f.hidden=true;if(ok&&ok.classList.contains('nlf__ok')){ok.hidden=false;ok.classList.add('in');ok.tabIndex=-1;ok.focus({preventScroll:true})}}catch(_){st.textContent=f.dataset.e3;b.disabled=false}
+      f.removeAttribute('aria-busy')})})})();
 
   /* blog post cover: drifts a little slower than the page */
   (()=>{const im=document.querySelector('.ar2__cv img');if(!im||matchMedia('(prefers-reduced-motion: reduce)').matches)return;const f=im.parentNode;
