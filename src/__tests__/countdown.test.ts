@@ -105,6 +105,27 @@ describe('static home bar', () => {
   });
 });
 
+/** The two colours at the top edge, read out of g22.css: the older pages keep :root's, the Home takes its palette's. */
+function topColours() {
+  const css = read('public', 'revolution', 'assets', 'g22', 'g22.css');
+  const hex = (m: RegExpMatchArray | null, label: string) => {
+    expect(m, label).not.toBeNull();
+    return (m as RegExpMatchArray)[1].toUpperCase();
+  };
+  const base = css.match(/:root\{--top-dark:(#[0-9A-Fa-f]{6});--top-light:(#[0-9A-Fa-f]{6});--top-surface:var\(--top-dark\)\}/);
+  expect(base, ':root top tokens').not.toBeNull();
+  expect(css).toMatch(/html\[data-mode="light"\]\{--top-surface:var\(--top-light\)\}/);
+  // The Home: light is its Paper, dark is the black of its hero.
+  expect(css).toMatch(/html\[data-mode="light"\]:has\(\.c3h\)\{--top-light:var\(--pal-paper\)\}/);
+  const paper = hex(css.match(/html\[data-mode="light"\]:has\(\.c3h\)\{\s*--pal-paper:(#[0-9A-Fa-f]{6})/), 'Home --pal-paper');
+  const heroBlack = hex(css.match(/html\[data-mode="dark"\]:has\(\.c3h\)\{--top-dark:(#[0-9A-Fa-f]{6})\}/), 'Home --top-dark');
+  return {
+    css,
+    older: { dark: base![1].toUpperCase(), light: base![2].toUpperCase() },
+    home: { dark: heroBlack, light: paper },
+  };
+}
+
 describe('status area and safe areas', () => {
   const pages = readdirSync(revolution).filter((f) => f.endsWith('.html'));
 
@@ -114,30 +135,34 @@ describe('status area and safe areas', () => {
 
   it.each(pages)('%s: viewport-fit=cover and a theme-color for each mode', (page) => {
     const html = readFileSync(join(revolution, page), 'utf8');
+    const { older, home: homeTop } = topColours();
+    const want = page === 'index.html' ? homeTop : older;
     expect(html).toMatch(/<meta name="viewport" content="[^"]*viewport-fit=cover[^"]*">/);
-    expect(html).toMatch(/<meta name="theme-color" media="\(prefers-color-scheme: light\)" content="#F4F4ED">/);
-    expect(html).toMatch(/<meta name="theme-color" media="\(prefers-color-scheme: dark\)" content="#1C1F16">/);
+    expect(html).toMatch(new RegExp(`<meta name="theme-color" media="\\(prefers-color-scheme: light\\)" content="${want.light}">`, 'i'));
+    expect(html).toMatch(new RegExp(`<meta name="theme-color" media="\\(prefers-color-scheme: dark\\)" content="${want.dark}">`, 'i'));
     // The one-colour meta the page used to carry is gone.
     expect(html.match(/<meta name="theme-color"/g)).toHaveLength(2);
-    // Manual light/dark switch re-colours it.
+    // Manual light/dark switch re-colours it, with the same two colours.
     expect(html).toMatch(/addEventListener\("wl:mode",tc\)/);
+    expect(html.toUpperCase()).toContain(`D.DATASET.MODE==="DARK"?"${want.dark}":"${want.light}"`);
   });
 
   it('theme-color is --top-surface, the colour under the status area, in both modes', () => {
-    const css = read('public', 'revolution', 'assets', 'g22', 'g22.css');
-    const dark = css.match(/:root\{--top-surface:(#[0-9A-Fa-f]{6})\}/)?.[1];
-    const light = css.match(/html\[data-mode="light"\]\{--top-surface:(#[0-9A-Fa-f]{6})\}/)?.[1];
-    expect(dark?.toUpperCase()).toBe('#1C1F16');
-    expect(light?.toUpperCase()).toBe('#F4F4ED');
-    for (const page of pages) {
-      const html = readFileSync(join(revolution, page), 'utf8');
-      expect(html, `${page} light`).toContain(`(prefers-color-scheme: light)" content="${light}"`);
-      expect(html, `${page} dark`).toContain(`(prefers-color-scheme: dark)" content="${dark}"`);
-      expect(html, `${page} script`).toContain(`d.dataset.mode==="dark"?"${dark}":"${light}"`);
-    }
-    // The solid strip under the status bar uses the same two colours as the header surface.
-    expect(css).toMatch(/\.nav::after\{[^}]*background:#1C1F16/);
-    expect(css).toMatch(/\.nav\[data-t="light"\]::after\{background:#F4F4ED\}/);
+    const { css, older, home: homeTop } = topColours();
+    expect(older).toEqual({ dark: '#1C1F16', light: '#F4F4ED' });
+    // The Home's dark is the black its hero is painted with.
+    const heroCss = read('public', 'revolution', 'assets', 'g22', 'home-r7.css');
+    expect(heroCss.toUpperCase()).toContain(`HTML[DATA-MODE="DARK"] .HERO{BACKGROUND:${homeTop.dark}}`);
+    // Above the header Safari shows the body background: on a phone the Home's body is the top surface, so no strip of another colour sits above the bar.
+    expect(css).toMatch(/@media \(max-width:767px\)\{html:has\(\.c3h\) body\{background:var\(--top-surface\)\}\}/);
+    // The solid strip and the header surface read the same two tokens.
+    expect(css).toMatch(/\.nav::after\{[^}]*background:var\(--top-dark\)/);
+    expect(css).toMatch(/\.nav\[data-t="light"\]::after\{background:var\(--top-light\)\}/);
+    // The bar itself has no colour of its own: surface from --top-surface, ink from the palette or the page ink.
+    const bar = css.slice(css.indexOf('/* countdown bar:'), css.indexOf('/* ==== /SAFE AREAS + COUNTDOWN BAR ==== */')).replace(/\/\*[\s\S]*?\*\//g, '');
+    expect(bar).toMatch(/\.cdb\{[^}]*background:var\(--top-surface\)/);
+    expect(bar).toMatch(/html\[data-mode="light"\] \.cdb\{color:var\(--pal-ink\)\}/);
+    expect(bar).not.toMatch(/#1C1F16|#F4F4ED|#0B0D08|#F6F8EA/i);
   });
 
   it('the home layout ships viewport-fit=cover (it drops the preview viewport meta)', () => {
@@ -156,9 +181,9 @@ describe('status area and safe areas', () => {
     // full-screen grain layered above it, makes it show the scrolled page there instead (the strip above the menu).
     const css = read('public', 'revolution', 'assets', 'g22', 'g22.css');
     const phone = css.slice(css.indexOf('/* phone: the header surface is solid'));
-    expect(phone).toMatch(/\.nav\.bar\{background:#1C1F16;[^}]*backdrop-filter:none/);
-    expect(phone).toMatch(/\.nav\.bar\[data-t="light"\]\{background:#F4F4ED\}/);
-    expect(phone).toMatch(/\.nav\{--nb:#1C1F16\}/);
+    expect(phone).toMatch(/\.nav\.bar\{background:var\(--top-dark\);[^}]*backdrop-filter:none/);
+    expect(phone).toMatch(/\.nav\.bar\[data-t="light"\]\{background:var\(--top-light\)\}/);
+    expect(phone).toMatch(/\.nav\{--nb:var\(--top-dark\)\}/);
     expect(phone).toMatch(/html::after\{display:none\}/);
     expect(home).toMatch(/html::after\{content:"";position:fixed;inset:0;z-index:118/);
   });

@@ -80,7 +80,13 @@
     }));
   });
 
-  // Track internal CTAs tagged with data-mp-cta globally via event delegation
+  // Track internal CTAs tagged with data-mp-cta globally via event delegation.
+  // Capture phase on purpose, like OutboundTelemetry: the home page's own script
+  // handles every "Book a call" click in the capture phase and calls
+  // stopPropagation() (it opens the booking window), and its menu links stop
+  // immediate propagation too. A bubble-phase listener on document never saw
+  // those clicks, so no booking CTA was counted. Capture runs first and still
+  // fires when a later handler stops the event.
   document.addEventListener('click', (e) => {
     const a = (e.target as Element)?.closest('a');
     if (!a) return;
@@ -96,6 +102,6 @@
         loadAnalytics().then((analytics) => analytics?.trackCtaClicked({ label: cta, href, location }));
       }
     }
-  });
+  }, { capture: true });
 </script>
 
