@@ -25,6 +25,25 @@ describe('menu as a modal layer', () => {
     expect(html).toContain('<script src="assets/g22/menu-a11y.js" defer></script>');
   });
 
+  const detail = ['work', 'apps', 'insights'].flatMap((d) => readdirSync(join(dir, d)).filter((f) => f.endsWith('.html')).map((f) => `${d}/${f}`));
+
+  it('the detail pages (work, apps, insights) carry the menu too', () => {
+    expect(detail.length).toBeGreaterThanOrEqual(19);
+  });
+
+  it.each(detail)('%s has the menu, loads the shared focus trap once, and runs the chrome script', (page) => {
+    const html = readFileSync(join(dir, page), 'utf8');
+    expect(html).toContain('id="mn"');
+    expect(html.split('assets/g22/menu-a11y.js').length - 1).toBe(1);
+    expect(html).toContain('<script src="../assets/g22/menu-a11y.js" defer></script>');
+    expect(html.split('assets/g22/chrome.js').length - 1).toBe(1);
+    expect(html).toContain('<link rel="stylesheet" href="../assets/g22/chrome.css">');
+    // the old header, menu and footer built at runtime are gone
+    expect(html).not.toContain('data-nav');
+    expect(html).not.toContain('data-ftr');
+    expect(html).not.toContain('assets/g22/modes4.js');
+  });
+
   it('the script isolates everything but the header and the menu, and traps Tab', () => {
     expect(js).toContain('sib.inert = true');
     expect(js).toContain('el.inert = false');
