@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import { html, requireDist } from './helpers';
-import { COUNTDOWN_COPY, COUNTDOWN_STORAGE_KEY, COUNTDOWN_TARGET } from '../../src/data/countdown';
+import { COUNTDOWN_COPY, COUNTDOWN_EVENT, COUNTDOWN_STORAGE_KEY, COUNTDOWN_TARGET } from '../../src/data/countdown';
 
 /**
  * The countdown bar must be in the built HTML of the home page and of every other page, in every
@@ -41,6 +41,8 @@ describe('countdown bar in the built site', () => {
     const aside = home.match(/<aside class="cdb"[^>]*>/)?.[0] ?? '';
     expect(attr(aside, 'data-target')).toBe(COUNTDOWN_TARGET);
     expect(attr(aside, 'data-key')).toBe(COUNTDOWN_STORAGE_KEY);
+    expect(attr(aside, 'data-event')).toBe(COUNTDOWN_EVENT);
+    expect(home).toContain(`<span class="cdb__ev">${COUNTDOWN_EVENT}</span>`);
     expect(home.indexOf('<aside class="cdb"')).toBeLessThan(home.indexOf('<nav class="nav"'));
     expect(home).toMatch(/role="timer" aria-live="off"/);
   });
@@ -52,6 +54,10 @@ describe('countdown bar in the built site', () => {
     expect(attr(bar, 'data-target')).toBe(COUNTDOWN_TARGET);
     expect(attr(bar, 'data-key')).toBe(COUNTDOWN_STORAGE_KEY);
     const copy = COUNTDOWN_COPY[locale];
+    // The name of the event comes first, then the date, so nobody has to guess what happens on it.
+    expect(bar).toContain(`<strong class="cd-bar__ev"`);
+    expect(bar).toContain(`>${copy.event}</strong>`);
+    expect(bar.indexOf(copy.event)).toBeLessThan(bar.indexOf(copy.date));
     expect(bar).toContain(copy.date);
     expect(bar).toContain(copy.dateShort);
     expect(bar).toContain(copy.sr);
@@ -60,9 +66,11 @@ describe('countdown bar in the built site', () => {
     expect(doc).not.toMatch(/data-countdown=|class="rv /);
   });
 
-  it.each(OTHER_PAGES)('%s carries the strip', (path) => {
+  it.each(OTHER_PAGES)('%s carries the strip, named', (path) => {
     const doc = html(path);
     expect(doc).toContain('id="wio-announcement"');
     expect(doc).toContain(`data-target="${COUNTDOWN_TARGET}"`);
+    const locale = path.startsWith('/pl/') ? 'pl' : path.startsWith('/de/') ? 'de' : 'en';
+    expect(doc).toContain(`>${COUNTDOWN_COPY[locale].event}</strong>`);
   });
 });
