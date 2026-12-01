@@ -1,3 +1,7 @@
+import { createHash } from 'node:crypto';
+import { existsSync, readFileSync } from 'node:fs';
+import { join } from 'node:path';
+
 /**
  * The public home page (`/`) is built from the static preview at
  * `public/revolution/index.html`, so a change to the preview reaches `/` with
@@ -12,6 +16,8 @@
  *             script, the g22 stylesheet). Everything SEO-ish is dropped here
  *             because SEOHead emits it for `/`.
  *   bodyHtml  the preview body, with paths and links made absolute.
+ *
+ * Stylesheet and script URLs also get a content hash (`?v=`), see `versionAssets`.
  *
  * It changes mechanics only: no copy, no markup structure, no CSS. Every
  * assumption is asserted, so a preview change that breaks one fails the build
@@ -91,6 +97,35 @@ function between(html: string, open: string, close: string, from = 0): [number, 
   const end = html.indexOf(close, start);
   if (end < 0) fail(`preview has no ${close}`);
   return [start, end];
+}
+
+/**
+ * Every stylesheet and script of the preview is served from a stable address and
+ * Cloudflare Pages gives static files `max-age=14400, must-revalidate`. After a
+ * deploy a repeat visitor got the new HTML with the old CSS for up to four hours
+ * (the new countdown bar's screen-reader text drawn over the logo). So each
+ * `<link rel="stylesheet">` and `<script src>` that points into /revolution/
+ * carries `?v=<first 10 hex chars of the file's sha256>`: a changed file is a
+ * different URL and can never be paired with HTML that expects another version.
+ * Fonts and images are not touched. A missing file fails the build.
+ */
+const VERSIONED_ASSET = /(<(?:link|script)\b[^>]*?\b(?:href|src)=")(\/revolution\/(?:assets|vendor)\/[^"?#]+\.(?:css|js))(")/g;
+
+const hashes = new Map<string, string>();
+
+function versionOf(urlPath: string): string {
+  const hit = hashes.get(urlPath);
+  if (hit) return hit;
+  const file = join(process.cwd(), 'public', urlPath);
+  if (!existsSync(file)) fail(`${urlPath} is linked from the preview but ${file} does not exist`);
+  const hash = createHash('sha256').update(readFileSync(file)).digest('hex').slice(0, 10);
+  hashes.set(urlPath, hash);
+  return hash;
+}
+
+/** `/revolution/assets/x.css` -> `/revolution/assets/x.css?v=<hash>` in <link> and <script> tags. */
+export function versionAssets(html: string): string {
+  return html.replace(VERSIONED_ASSET, (_whole, open: string, url: string, close: string) => `${open}${url}?v=${versionOf(url)}${close}`);
 }
 
 /** `assets/`, `fonts/`, `vendor/` -> `/revolution/…`, in attributes, url() and JS strings. */
@@ -324,8 +359,8 @@ export function buildRevolutionHome(preview: string, alternates: HomeAlternate[]
   body = absolutizePageLinks(body);
   body = keepPageCurtain(body);
 
-  const headHtml = absolutizeAssets(kept);
-  const bodyHtml = absolutizeAssets(body);
+  const headHtml = versionAssets(absolutizeAssets(kept));
+  const bodyHtml = versionAssets(absolutizeAssets(body));
 
   assertNoRelativeUrls(headHtml, 'head');
   assertNoRelativeUrls(bodyHtml, 'body');
