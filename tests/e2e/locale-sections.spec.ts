@@ -48,11 +48,19 @@ for (const loc of LOCALE_SECTIONS) {
   });
 }
 
-// The EN home is the new page built from the /revolution/ preview (see
-// lib/revolutionHome.ts), so it has its own section names, not the old
-// "Selected work / Writing" headings the localized homes still use.
-test('EN homepage is English and carries the new section eyebrows', async ({ page }) => {
+test('EN homepage still uses English section headings', async ({ page }) => {
   await page.goto('/');
+  const body = await page.textContent('body');
+  expect(body).toContain('Selected work');
+  expect(body).toContain('AI systems');
+  expect(body).toContain('Writing');
+  expect(body).toContain('Testimonials');
+});
+
+// The new Home is the static preview at /revolution/ (noindex) until it is polished and put back on `/`.
+// It has its own section names, not the "Selected work / Writing" headings of the page above.
+test('the new Home preview is English and carries the new section eyebrows', async ({ page }) => {
+  await page.goto('/revolution/');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   const body = await page.textContent('body');
   expect(body).toContain('What I do');

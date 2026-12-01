@@ -4,9 +4,10 @@ import { COUNTDOWN_COPY, COUNTDOWN_STORAGE_KEY, COUNTDOWN_TARGET } from '../../s
 
 /**
  * The countdown bar must be in the built HTML of the home page and of every other page, in every
- * language, carrying the one target from src/data/countdown.ts. `/` is the static home (its bar is
- * hand-written markup, kept equal by src/__tests__/countdown.test.ts); the rest render
- * AnnouncementBar.astro. The old hero band with the 1 December copy must be gone everywhere.
+ * language, carrying the one target from src/data/countdown.ts. Every page that uses Layout.astro,
+ * `/` included, renders AnnouncementBar.astro. The new Home is the static preview at /revolution/
+ * (its bar is hand-written markup, kept equal by src/__tests__/countdown.test.ts). The old hero band
+ * with the 1 December copy must be gone everywhere.
  */
 
 const HOMES = [
@@ -32,8 +33,8 @@ describe('countdown bar in the built site', () => {
     requireDist();
   });
 
-  it('/ ships viewport-fit=cover once, and the bar above the header', () => {
-    const home = html('/');
+  it('/revolution/ (the new Home) ships viewport-fit=cover once, and the bar above the header', () => {
+    const home = html('/revolution/');
     expect(home.match(/<meta name="viewport"/g)).toHaveLength(1);
     expect(home).toMatch(/<meta name="viewport" content="[^"]*viewport-fit=cover[^"]*"/);
     expect(home.match(/<meta name="theme-color"/g)).toHaveLength(2);
@@ -44,7 +45,7 @@ describe('countdown bar in the built site', () => {
     expect(home).toMatch(/role="timer" aria-live="off"/);
   });
 
-  it.each(HOMES.filter((h) => h.path !== '/'))('$path carries the strip in its own language, no hero band', ({ path, locale }) => {
+  it.each(HOMES)('$path carries the strip in its own language, no hero band', ({ path, locale }) => {
     const doc = html(path);
     const bar = doc.match(/<aside[^>]*id="wio-announcement"[^>]*>[\s\S]*?<\/aside>/)?.[0] ?? '';
     expect(bar, 'no countdown strip').not.toBe('');
