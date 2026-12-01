@@ -3,13 +3,15 @@
 (function () {
   'use strict';
   var me = document.currentScript, base = me && me.src ? me.src.replace(/ui\.js(\?.*)?$/, '') : null;
+  // The build gives this script a ?v= that covers the files it loads (scripts/ version step, src/lib/previewAssetVersions.ts); pass it on so a changed file is a new address.
+  var ver = me && me.src ? (me.src.match(/\?[^#]*$/) || [''])[0] : '';
   function css(name) {
     if (!base || document.querySelector('link[href*="motion/' + name + '"]')) return;
-    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = base + name; document.head.appendChild(l);
+    var l = document.createElement('link'); l.rel = 'stylesheet'; l.href = base + name + ver; document.head.appendChild(l);
   }
   function js(name) {
     if (!base || document.querySelector('script[src*="motion/' + name + '"]')) return;
-    var s = document.createElement('script'); s.src = base + name; s.defer = true; document.head.appendChild(s);
+    var s = document.createElement('script'); s.src = base + name + ver; s.defer = true; document.head.appendChild(s);
   }
   css('motion.css'); css('ui.css'); css('rhythm.css');
   if (document.querySelector('.rc__vp,.crs__tr,.rs__rail,.mk-strip,.rl__vp,.c3h__track')) { css('carousel.css'); js('carousel.js'); }

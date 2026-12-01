@@ -3,13 +3,16 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { versionAssets } from '../lib/revolutionHome';
+import { versionOfFile } from '../lib/previewAssetVersions';
 
 /**
  * The home page links its stylesheets and scripts by content hash, so a deploy
  * can never pair new HTML with an old cached stylesheet (see versionAssets).
  */
 
-const hashOf = (urlPath: string) =>
+// The version of a file: its sha256, plus the files it loads at run time (none for these).
+const hashOf = (urlPath: string) => versionOfFile(join(process.cwd(), 'public/revolution'), urlPath.slice('/revolution/'.length));
+const sha = (urlPath: string) =>
   createHash('sha256').update(readFileSync(join(process.cwd(), 'public', urlPath))).digest('hex').slice(0, 10);
 
 describe('versionAssets', () => {
@@ -17,6 +20,7 @@ describe('versionAssets', () => {
     const out = versionAssets('<link rel="stylesheet" href="/revolution/assets/g22/g22.css" data-g22>');
     expect(out).toBe(`<link rel="stylesheet" href="/revolution/assets/g22/g22.css?v=${hashOf('/revolution/assets/g22/g22.css')}" data-g22>`);
     expect(hashOf('/revolution/assets/g22/g22.css')).toMatch(/^[0-9a-f]{10}$/);
+    expect(hashOf('/revolution/assets/g22/g22.css'), 'a file with no companions is versioned by its own sha256').toBe(sha('/revolution/assets/g22/g22.css'));
   });
 
   it('versions scripts, deferred or not, and the vendor scripts', () => {
@@ -40,9 +44,14 @@ describe('versionAssets', () => {
     expect(versionAssets(html)).toBe(html);
   });
 
-  it('does not stack a second version on a URL that already has a query', () => {
-    const html = '<link rel="stylesheet" href="/revolution/assets/g22/g22.css?v=abc">';
-    expect(versionAssets(html)).toBe(html);
+  it('replaces a hand-kept ?v= with the content hash instead of stacking a second one, and keeps other parameters', () => {
+    const hash = hashOf('/revolution/assets/g22/g22.css');
+    expect(versionAssets('<link rel="stylesheet" href="/revolution/assets/g22/g22.css?v=abc">')).toBe(
+      `<link rel="stylesheet" href="/revolution/assets/g22/g22.css?v=${hash}">`,
+    );
+    expect(versionAssets('<link rel="stylesheet" href="/revolution/assets/g22/g22.css?x=1&v=abc">')).toBe(
+      `<link rel="stylesheet" href="/revolution/assets/g22/g22.css?x=1&v=${hash}">`,
+    );
   });
 
   it('fails the build when a linked file does not exist', () => {

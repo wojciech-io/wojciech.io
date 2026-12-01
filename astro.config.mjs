@@ -5,11 +5,33 @@ import mdx from '@astrojs/mdx';
 import sitemap from '@astrojs/sitemap';
 import sentry from '@sentry/astro';
 import { readFileSync, readdirSync, existsSync } from 'fs';
+import { fileURLToPath } from 'url';
 import { ALL_LOCALES } from './src/data/locale-codes.ts';
+import { versionPreviewTree } from './src/lib/previewAssetVersions.ts';
 
 const sentryAuthToken = process.env.SENTRY_AUTH_TOKEN;
 const sentryDsn = process.env.PUBLIC_SENTRY_DSN ?? 'https://eeed3e8af9a62f73f7ae309873dddc50@o4511411558678528.ingest.de.sentry.io/4511411564314704';
 const noindexSitemapPaths = new Set(['/cv/', '/privacy/', '/stack/', '/status/', '/subscribe/', '/bites/']);
+
+/**
+ * The static /revolution/ preview links its CSS and JS by bare path, and the zone's Browser Cache TTL
+ * keeps those files in browsers for four hours whatever _headers says. After the build every local
+ * stylesheet and script URL in its pages gets ?v=<content hash>, so a deploy is never paired with an old
+ * file. See src/lib/previewAssetVersions.ts.
+ */
+function versionRevolutionAssets() {
+  return {
+    name: 'version-revolution-assets',
+    hooks: {
+      /** @param {{ dir: URL, logger: { info: (message: string) => void } }} options */
+      'astro:build:done': ({ dir, logger }) => {
+        const root = fileURLToPath(new URL('revolution/', dir));
+        if (!existsSync(root)) return;
+        logger.info(`versioned the CSS and JS URLs of ${versionPreviewTree(root)} preview pages`);
+      },
+    },
+  };
+}
 
 const articleLocales = ALL_LOCALES;
 /** @returns {Map<string, string>} locale:slug → ISO date string (YYYY-MM-DD) */
@@ -93,6 +115,7 @@ export default defineConfig({
     defaultStrategy: 'viewport',
   },
   integrations: [
+    versionRevolutionAssets(),
     mdx(),
     sitemap({
       filter: isIndexableSitemapUrl,

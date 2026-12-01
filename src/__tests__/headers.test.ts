@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const headersContent = readFileSync(resolve('./public/_headers'), 'utf8');
@@ -57,29 +57,71 @@ describe('public/_headers', () => {
       }
     }
   });
-  it('makes the home page and preview CSS and JS revalidate within minutes, not the 4 h Pages default', () => {
-    const lines = headersContent.split('\n');
-    const cacheFor = (path: string): string => {
-      const start = lines.findIndex((l) => l.trim() === path);
-      expect(start, `${path} has no block in _headers`).toBeGreaterThanOrEqual(0);
-      for (const line of lines.slice(start + 1)) {
-        if (line.trim() !== '' && !/^\s/.test(line)) break;
-        if (/^\s+Cache-Control:/i.test(line)) return line;
-      }
-      return '';
-    };
-    for (const path of ['/revolution/assets/*.css', '/revolution/assets/*.js', '/revolution/vendor/*.js']) {
-      const value = cacheFor(path);
-      expect(value, `${path} needs a Cache-Control`).not.toBe('');
-      expect(value).toContain('must-revalidate');
-      expect(value).not.toContain('immutable');
-      const maxAge = Number(/max-age=(\d+)/.exec(value)?.[1]);
-      expect(maxAge, `${path} max-age`).toBeLessThanOrEqual(300);
-    }
-  });
+  describe('CSS and JS under /revolution/', () => {
+    // Cloudflare Pages _headers: `*` is a splat that matches anything, slashes included; `:name` matches one
+    // path segment. Everything else is literal. (developers.cloudflare.com/pages/configuration/headers)
+    const toRegExp = (pattern: string) =>
+      new RegExp(
+        '^' +
+          pattern
+            .split(/(\*|:\w+)/)
+            .map((part) => (part === '*' ? '.*' : /^:\w+$/.test(part) ? '[^/]+' : part.replace(/[.+?^${}()|[\]\\]/g, '\\$&')))
+            .join('') +
+          '$',
+      );
 
-  it('adds no catch-all cache rule under /revolution/ that would shorten images, fonts or video', () => {
-    const paths = headersContent.split('\n').filter((l) => l.startsWith('/revolution/'));
-    for (const path of paths) expect(path).toMatch(/\.(css|js)$/);
+    const rules = (() => {
+      const out: Array<{ path: string; headers: Record<string, string> }> = [];
+      for (const line of headersContent.split('\n')) {
+        if (!line.trim() || line.trim().startsWith('#')) continue;
+        if (!/^\s/.test(line)) out.push({ path: line.trim(), headers: {} });
+        else {
+          const i = line.indexOf(':');
+          out[out.length - 1].headers[line.slice(0, i).trim().toLowerCase()] = line.slice(i + 1).trim();
+        }
+      }
+      return out;
+    })();
+    const cacheControlFor = (urlPath: string) =>
+      rules.filter((r) => toRegExp(r.path).test(urlPath) && r.headers['cache-control']).map((r) => r.headers['cache-control']);
+
+    const walk = (dir: string): string[] =>
+      readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
+        e.isDirectory() ? walk(resolve(dir, e.name)) : [resolve(dir, e.name)],
+      );
+    const publicRoot = resolve('./public');
+    const files = walk(resolve('./public/revolution')).map((f) => f.slice(publicRoot.length));
+
+    it('every stylesheet and script of the preview gets exactly one rule, and it is no-cache', () => {
+      const code = files.filter((f) => /\.(css|js)$/.test(f));
+      expect(code.length, 'no preview CSS or JS found').toBeGreaterThan(30);
+      for (const file of code) {
+        const found = cacheControlFor(file);
+        expect(found, `${file} must match one Cache-Control rule`).toEqual(['no-cache']);
+      }
+    });
+
+    it('matches the real nested sample paths', () => {
+      expect(cacheControlFor('/revolution/assets/g22/g22.css')).toEqual(['no-cache']);
+      expect(cacheControlFor('/revolution/assets/career/career.js')).toEqual(['no-cache']);
+      expect(cacheControlFor('/revolution/vendor/lenis.min.js')).toEqual(['no-cache']);
+    });
+
+    it('leaves images, fonts and video under /revolution/ to the defaults, and keeps pages revalidating', () => {
+      const other = files.filter((f) => !/\.(css|js|html)$/.test(f));
+      expect(other.length).toBeGreaterThan(100);
+      for (const file of other) expect(cacheControlFor(file), `${file} must not get a cache rule`).toEqual([]);
+      for (const page of files.filter((f) => f.endsWith('.html'))) {
+        expect(cacheControlFor(page), `${page} must keep the page rule`).toEqual(['public, max-age=0, must-revalidate']);
+      }
+    });
+
+    it('does not rely on a max-age: the zone raises anything below four hours', () => {
+      for (const path of ['/revolution/assets/*.css', '/revolution/assets/*.js', '/revolution/vendor/*.js']) {
+        const rule = rules.find((r) => r.path === path);
+        expect(rule, `${path} has no block`).toBeTruthy();
+        expect(rule!.headers['cache-control']).toBe('no-cache');
+      }
+    });
   });
 });
