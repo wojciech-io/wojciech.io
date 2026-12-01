@@ -48,6 +48,23 @@
 /images/*
   Cache-Control: public, max-age=2592000, s-maxage=2592000, stale-while-revalidate=86400
 
+# Stylesheets and scripts of the home page and its /revolution/ preview. Without a
+# rule here Cloudflare Pages serves them with max-age=14400, so a repeat visitor
+# got new HTML with up to four hours of old CSS (a deploy changed markup and
+# styles together; the browser kept the old stylesheet). `/` links them with a
+# content hash (`?v=`, src/lib/revolutionHome.ts), which makes a changed file a new
+# address; the preview pages link them by bare path, so for them the cache must
+# revalidate quickly. A path rule cannot see the query string, so both get the
+# same short lifetime. Images, fonts and video under /revolution/ are untouched.
+/revolution/assets/*.css
+  Cache-Control: public, max-age=300, must-revalidate
+
+/revolution/assets/*.js
+  Cache-Control: public, max-age=300, must-revalidate
+
+/revolution/vendor/*.js
+  Cache-Control: public, max-age=300, must-revalidate
+
 # Pagefind search index (served from /search/, relocated from /pagefind/ to escape a
 # stale CF edge-cached worker that pinned an outdated CSP). Short edge TTL so header
 # changes (e.g. CSP) can never get stuck on the stable-named entry files again.

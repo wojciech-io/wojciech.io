@@ -57,4 +57,29 @@ describe('public/_headers', () => {
       }
     }
   });
+  it('makes the home page and preview CSS and JS revalidate within minutes, not the 4 h Pages default', () => {
+    const lines = headersContent.split('\n');
+    const cacheFor = (path: string): string => {
+      const start = lines.findIndex((l) => l.trim() === path);
+      expect(start, `${path} has no block in _headers`).toBeGreaterThanOrEqual(0);
+      for (const line of lines.slice(start + 1)) {
+        if (line.trim() !== '' && !/^\s/.test(line)) break;
+        if (/^\s+Cache-Control:/i.test(line)) return line;
+      }
+      return '';
+    };
+    for (const path of ['/revolution/assets/*.css', '/revolution/assets/*.js', '/revolution/vendor/*.js']) {
+      const value = cacheFor(path);
+      expect(value, `${path} needs a Cache-Control`).not.toBe('');
+      expect(value).toContain('must-revalidate');
+      expect(value).not.toContain('immutable');
+      const maxAge = Number(/max-age=(\d+)/.exec(value)?.[1]);
+      expect(maxAge, `${path} max-age`).toBeLessThanOrEqual(300);
+    }
+  });
+
+  it('adds no catch-all cache rule under /revolution/ that would shorten images, fonts or video', () => {
+    const paths = headersContent.split('\n').filter((l) => l.startsWith('/revolution/'));
+    for (const path of paths) expect(path).toMatch(/\.(css|js)$/);
+  });
 });
