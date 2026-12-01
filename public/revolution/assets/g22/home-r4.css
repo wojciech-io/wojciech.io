@@ -105,15 +105,17 @@ html body .ms .ms__t em{font:inherit;font-style:normal;letter-spacing:inherit;co
 
 html body .ms .ms__lz{
   grid-column:1/-1;margin-top:80px;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;row-gap:0;align-items:stretch;
-  --lz-bg:#FBFBF6;--lz-line:rgb(40 44 32/.08);--lz-bar0:rgb(40 44 32/.14);--lz-bar0-fg:#565C49;
-  --lz-bar1:#4D5C00;--lz-bar1-fg:#F5F6EE;--lz-num:#4D5C00;
-  --lz-shadow:0 36px 60px -34px rgb(40 44 32/.5),0 10px 22px -14px rgb(40 44 32/.3);
-  --lz-chip:#EEF0E3;--lz-mute:#565C49;--lz-soft:#3d4231;
+  --lz-bg:var(--pal-card);--lz-line:rgb(40 44 32/.16);--lz-bar0:rgb(40 44 32/.14);--lz-bar0-fg:var(--pal-mute);
+  --lz-bar1:var(--pal-moss);--lz-bar1-fg:var(--pal-ink);--lz-num:var(--pal-moss);
+  --lz-cap:var(--pal-lime);--lz-cap-ring:var(--pal-moss);--lz-bar1-ring:var(--pal-moss);--lz-base:rgb(40 44 32/.6);
+  --lz-shadow:0 0 0 0 transparent;
+  --lz-chip:var(--pal-tint1);--lz-mute:var(--pal-mute);--lz-soft:#3d4231;
 }
 html[data-mode="dark"] body .ms .ms__lz{
   --lz-bg:#22271a;--lz-line:rgb(210 255 0/.16);--lz-bar0:rgb(244 244 237/.16);--lz-bar0-fg:#d6d9c8;
-  --lz-bar1:#D2FF00;--lz-bar1-fg:#1c1f16;--lz-num:#D2FF00;
-  --lz-shadow:0 40px 60px -30px #000,inset 0 1px 0 rgb(255 255 255/.06);
+  --lz-bar1:rgb(210 255 0/.34);--lz-bar1-fg:#D2FF00;--lz-num:#D2FF00;
+  --lz-cap:#D2FF00;--lz-cap-ring:transparent;--lz-bar1-ring:#D2FF00;--lz-base:rgb(244 244 237/.4);
+  --lz-shadow:0 0 0 0 transparent;
   --lz-chip:#F1F2E6;--lz-mute:#b6baa8;--lz-soft:#d6d9c8;
 }
 
@@ -130,7 +132,7 @@ html body .ms .lz--b{grid-column:7/span 3}
 html body .ms .lz--c{grid-column:10/span 3}
 
 .lz__hd{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:36px}
-.lz__logo{display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:10px;background:var(--lz-chip);color:#23261B;font:700 15px/1 var(--sans);letter-spacing:-.01em}
+.lz__logo{display:inline-flex;align-items:center;height:36px;padding:0 12px;border-radius:10px;background:var(--lz-chip);color:var(--pal-ink);font:700 15px/1 var(--sans);letter-spacing:-.01em}
 .lz__logo img{display:block;height:18px;width:auto}
 .lz__tag{font:600 12px/1.2 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--lz-mute)}
 
@@ -139,11 +141,16 @@ html body .ms .lz--c{grid-column:10/span 3}
 .lz__n{align-self:end;font:600 56px/.9 var(--sans);font-stretch:100%;letter-spacing:-.05em;color:var(--lz-num);margin:0 0 4px -.03em}
 .lz--a .lz__n{font-size:clamp(72px,7.6vw,112px)}
 .lz__chart{display:flex;flex-direction:column;height:100%}
-.lz__bars{display:flex;align-items:flex-end;gap:8px;flex:1;min-height:0;padding-bottom:0}
-.lz__bar{position:relative;display:block;width:44px;height:calc(var(--h) * 1%);border-radius:8px 8px 2px 2px;background:var(--lz-bar0);transform-origin:50% 100%}
+/* one scale for all three: the line is the starting level (100), the lime cap is what was added on top of it */
+.lz__bars{position:relative;display:flex;align-items:flex-end;gap:8px;flex:1;min-height:0;margin-top:24px}
+.lz__bars::before{content:"";position:absolute;left:-8px;right:-8px;bottom:55.6%;height:1px;background:var(--lz-base);z-index:2}
+.lz__bar{--f:calc((var(--h) - 55.6) / var(--h));position:relative;display:block;width:44px;height:calc(var(--h) * 1%)}
 .lz--a .lz__bar{width:68px}
-.lz__bar--1{background:var(--lz-bar1)}
-.lz__bar b{position:absolute;left:0;right:0;top:8px;text-align:center;font:600 14px/1 var(--sans);font-variant-numeric:tabular-nums;color:var(--lz-bar0-fg)}
+.lz__bar::before,.lz__bar::after{content:"";position:absolute;left:0;right:0;transform-origin:50% 100%}
+.lz__bar::before{top:0;bottom:0;border-radius:8px 8px 2px 2px;background:var(--lz-bar0);box-shadow:inset 0 0 0 1px var(--lz-base)}
+.lz__bar--1::before{background:var(--lz-bar1);box-shadow:inset 0 0 0 1px var(--lz-bar1-ring)}
+.lz__bar--1::after{top:0;height:calc(var(--f) * 100%);border-radius:8px 8px 0 0;background:var(--lz-cap);box-shadow:inset 0 0 0 1px var(--lz-cap-ring);transform-origin:50% calc(100% / var(--f))}
+.lz__bar b{position:absolute;left:0;right:0;bottom:calc(100% + 6px);text-align:center;font:600 14px/1 var(--sans);font-variant-numeric:tabular-nums;color:var(--lz-bar0-fg)}
 .lz__bar--1 b{color:var(--lz-bar1-fg)}
 .lz__ax{display:flex;gap:8px;margin-top:8px;font:500 12px/1.2 var(--sans);color:var(--lz-mute)}
 .lz__ax span{width:44px;text-align:center}
@@ -160,22 +167,23 @@ html body .ms .lz--a .lz__go{left:28px}
 
 /* bars grow while the card scrolls into view; without support they simply stand */
 @supports (animation-timeline:view()){
-  .lz__bar{animation:lz-grow linear both;animation-timeline:view();animation-range:entry 5% entry 70%}
-  .lz__bar--1{animation-range:entry 15% entry 90%}
+  .lz__bar::before,.lz__bar::after{animation:lz-grow linear both;animation-timeline:view(block);animation-range:entry 5% entry 70%}
+  .lz__bar--1::before,.lz__bar--1::after{animation-range:entry 15% entry 90%}
   @keyframes lz-grow{from{transform:scaleY(.04)}to{transform:scaleY(1)}}
 }
 
 /* the note: paper on ink, raised under the cards and offset to the right */
 html body .ms .ms__q{
   grid-column:4/span 9;grid-row:2;position:relative;z-index:2;justify-self:stretch;max-width:none;margin:40px 0 0;padding:40px 48px 44px;text-align:left;
-  background:#F1F2E6;color:#23261B;border-radius:4px;
+  background:#F1F2E6;color:var(--pal-ink);border-radius:4px;
   box-shadow:0 56px 80px -36px #000,0 14px 28px -14px rgb(0 0 0/.55),0 0 0 1px rgb(255 255 255/.06);
 }
 html body .ms .ms__q::before{content:none}
-html body .ms .ms__q p{font:500 clamp(22px,2.1vw,28px)/1.35 var(--serif);letter-spacing:-.005em;color:#23261B;text-wrap:pretty}
+html body .ms .ms__q p{font:500 clamp(22px,2.1vw,28px)/1.35 var(--serif);letter-spacing:-.005em;color:var(--pal-ink);text-wrap:pretty}
 html[data-mode="light"] body .ms .ms__q,html[data-mode="light"] .ms .ms__q{
-  background:#FFFFFF;box-shadow:0 44px 70px -34px rgb(40 44 32/.5),0 12px 26px -14px rgb(40 44 32/.35),0 0 0 1px rgb(40 44 32/.06);
+  background:var(--pal-card);box-shadow:0 0 0 1px rgb(40 44 32/.16);
 }
+html[data-mode="light"] body .ms .ms__t em{color:var(--pal-moss)}
 
 @media (max-width:1100px) and (min-width:768px){
   html body .ms .ms__in{padding:104px 32px 96px}
@@ -200,7 +208,7 @@ html[data-mode="light"] body .ms .ms__q,html[data-mode="light"] .ms .ms__q{
   html body .ms .ms__q{grid-column:1/-1;grid-row:auto;margin:16px 0 0;padding:24px 24px 28px}
   html body .ms .ms__q p{font-size:18px;line-height:1.4}
 }
-@media (prefers-reduced-motion:reduce){html body .ms .lz{transition:none}.lz__bar{animation:none!important}}
+@media (prefers-reduced-motion:reduce){html body .ms .lz{transition:none}.lz__bar::before,.lz__bar::after{animation:none!important}}
 /* /HOME R4 */
 
 /* ==== HOME DARK R6: the dark mode of Home as "Ink" (touches Home) ====
@@ -209,7 +217,7 @@ html[data-mode="light"] body .ms .ms__q,html[data-mode="light"] .ms .ms__q{
    Two grounds only, alternating: A #10120C and B #171A11. A card sits on the other ground and is drawn with a hairline.
    Order on Home: hero A, c3h B, ms A, bf B, fix A, apps B, showcase A, cl A, promo (paper, kept on purpose), about B, career A,
    socials B, references A, newsletter B, footer A. */
-html[data-mode="dark"]{--hd-a:#10120C;--hd-b:#171A11;--hd-line:rgb(210 255 0/.16);--hd-line2:rgb(210 255 0/.26)}
+html[data-mode="dark"]{--hd-a:var(--pal-d-base);--hd-b:var(--pal-d-raise);--hd-line:var(--pal-d-line);--hd-line2:var(--pal-d-line2)}
 
 /* grounds */
 html[data-mode="dark"] .s.c3h{background:var(--hd-b)}
@@ -229,12 +237,11 @@ html[data-mode="dark"] .c3h__bar{background:rgb(244 244 237/.2)}
 /* ms: client cards are flat ink surfaces with a hairline; the bars are flat lime, no gradient, no shadow */
 html[data-mode="dark"] body .ms .ms__lz{
   --lz-bg:var(--hd-b);--lz-line:var(--hd-line2);--lz-bar0:rgb(244 244 237/.2);--lz-bar0-fg:#F4F4ED;
-  --lz-bar1:#D2FF00;--lz-bar1-fg:#10120C;--lz-num:#D2FF00;--lz-shadow:none;
+  --lz-bar1:rgb(210 255 0/.34);--lz-bar1-fg:#D2FF00;--lz-num:#D2FF00;--lz-shadow:none;
   --lz-chip:#F4F4ED;--lz-mute:#C9CDBE;--lz-soft:#E4E7D8;
 }
 html[data-mode="dark"] body .ms .lz{border-radius:12px;box-shadow:0 0 0 1px var(--lz-line)}
 html[data-mode="dark"] body .ms .lz:hover{box-shadow:0 0 0 1px #D2FF00}
-html[data-mode="dark"] .lz__bar--1{box-shadow:none}
 html[data-mode="dark"] .lz__ix{color:#C9CDBE}
 html[data-mode="dark"] body .ms .ms__q{background:var(--hd-b);box-shadow:inset 0 0 0 1px var(--hd-line2);border-radius:12px}
 html[data-mode="dark"] body .ms .ms__q p{color:#F4F4ED}
