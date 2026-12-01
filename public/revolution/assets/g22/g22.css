@@ -741,3 +741,29 @@ html[data-mode="light"] .cdb{color:var(--pal-ink)}
   .cdb__ds{display:inline}
 }
 /* ==== /SAFE AREAS + COUNTDOWN BAR ==== */
+
+/* ==== MENU R5 / short screens and the phone foot ====
+   The menu is a fixed full-screen layer, so whatever does not fit must scroll and never be cut. Two cases did not work:
+   a phone on its side (874x402 and wider than the 767px phone breakpoint, with Safari taking half of the height) got the desktop grid:
+   a 96px top pad, 40px links, the foot pushed below the fold with no way to reach it on a fine pointer, and the preview panel squeezed to a strip.
+   And in portrait the language and mode switches were centred while every other line of the foot sits on the left gutter. */
+@media (min-width:768px) and (max-height:560px){
+  /* list on the left, the foot as a column on the right, no preview; the panel scrolls if the screen is shorter still */
+  html .mn.mn{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto;align-content:start;column-gap:40px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;height:100vh;height:100dvh;max-height:100dvh;padding:calc(88px + env(safe-area-inset-top,0px)) max(var(--gut),env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(var(--gut),env(safe-area-inset-left,0px))}
+  html .mn .mn__ph{display:none!important}
+  html .mn .mn__links{grid-column:1;grid-row:1;align-self:start}
+  html .mn .mn__links a{font-size:clamp(22px,8vh,32px);line-height:1.04}
+  html .mn .mn__links a span{transform:translateY(-.9em)}
+  html .mn .mn__foot{grid-column:2;grid-row:1;align-self:start;flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:14px;padding-top:0;border-top:0}
+  html .mn .mn__set{flex:none;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:10px}
+  html .mn .mn__lang{flex-wrap:nowrap}
+  html .mn .mn__lang a{min-width:36px;min-height:36px}
+  /* the header carries Book a call and the mode switch on wide screens and hides them while the menu is open, so on a short screen they live here */
+  html .mn .mn__foot>.btn,html .mn .mn__mode{display:inline-flex!important}
+}
+/* the "More languages soon" note sits on the middle of the chip, not on its top edge */
+html .mn .mn__lang{align-items:center}
+@media (max-width:767px){
+  html .mn .mn__set{justify-content:flex-start}
+}
+/* ==== /MENU R5 ==== */
