@@ -58,17 +58,26 @@ describe('public/_headers', () => {
     }
   });
   describe('CSS and JS under /revolution/', () => {
-    // Cloudflare Pages _headers: `*` is a splat that matches anything, slashes included; `:name` matches one
-    // path segment. Everything else is literal. (developers.cloudflare.com/pages/configuration/headers)
-    const toRegExp = (pattern: string) =>
-      new RegExp(
-        '^' +
-          pattern
-            .split(/(\*|:\w+)/)
-            .map((part) => (part === '*' ? '.*' : /^:\w+$/.test(part) ? '[^/]+' : part.replace(/[.+?^${}()|[\]\\]/g, '\\$&')))
-            .join('') +
-          '$',
-      );
+    // Cloudflare Pages _headers: `*` is a splat that matches anything, slashes included; the rest of a
+    // path is literal. (developers.cloudflare.com/pages/configuration/headers) Plain string logic: split on
+    // the splats, then the first piece must start the path, the last must end it, the others must appear in
+    // order in between. The rules of this file use no `:placeholder`, which a test below keeps true.
+    const matches = (pattern: string, urlPath: string): boolean => {
+      const parts = pattern.split('*');
+      if (parts.length === 1) return urlPath === pattern;
+      const first = parts[0];
+      const last = parts[parts.length - 1];
+      if (!urlPath.startsWith(first) || !urlPath.endsWith(last)) return false;
+      const end = urlPath.length - last.length;
+      let pos = first.length;
+      if (pos > end) return false;
+      for (const middle of parts.slice(1, -1)) {
+        const at = urlPath.indexOf(middle, pos);
+        if (at < 0 || at + middle.length > end) return false;
+        pos = at + middle.length;
+      }
+      return true;
+    };
 
     const rules = (() => {
       const out: Array<{ path: string; headers: Record<string, string> }> = [];
@@ -83,7 +92,7 @@ describe('public/_headers', () => {
       return out;
     })();
     const cacheControlFor = (urlPath: string) =>
-      rules.filter((r) => toRegExp(r.path).test(urlPath) && r.headers['cache-control']).map((r) => r.headers['cache-control']);
+      rules.filter((r) => matches(r.path, urlPath) && r.headers['cache-control']).map((r) => r.headers['cache-control']);
 
     const walk = (dir: string): string[] =>
       readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
@@ -99,6 +108,22 @@ describe('public/_headers', () => {
         const found = cacheControlFor(file);
         expect(found, `${file} must match one Cache-Control rule`).toEqual(['no-cache']);
       }
+    });
+
+    it('the matcher follows the splat rules: greedy, slashes included, literal otherwise', () => {
+      expect(matches('/revolution/assets/*.css', '/revolution/assets/g22/g22.css')).toBe(true);
+      expect(matches('/revolution/assets/*.css', '/revolution/assets/g22/g22.css.map')).toBe(false);
+      expect(matches('/revolution/assets/*.css', '/revolution/vendor/x.css')).toBe(false);
+      expect(matches('/insights/*', '/insights/')).toBe(true);
+      expect(matches('/*.html', '/revolution/apps/adsai.html')).toBe(true);
+      expect(matches('/a/*/b/*', '/a/x/y/b/z')).toBe(true);
+      expect(matches('/a/*/b/*', '/a/b/z')).toBe(false);
+      expect(matches('/feed.json', '/feed.json')).toBe(true);
+      expect(matches('/feed.json', '/feed.jsonx')).toBe(false);
+    });
+
+    it('uses no :placeholder in any path, which the matcher does not implement', () => {
+      for (const rule of rules) expect(rule.path, rule.path).not.toMatch(/:\w/);
     });
 
     it('matches the real nested sample paths', () => {

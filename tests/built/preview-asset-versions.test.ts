@@ -52,7 +52,9 @@ describe('/revolution/ pages version their CSS and JS', () => {
   it('versions the Home preview (index.html) in the first place', () => {
     const html = readFileSync(join(root, 'index.html'), 'utf8');
     for (const name of ['assets/g22/g22.css', 'assets/g22/home-r7.css', 'assets/g22/home-r7.js', 'assets/motion/ui.js', 'vendor/gsap.min.js']) {
-      expect(html, name).toMatch(new RegExp(`${name.replace(/[./]/g, '\\$&')}\\?v=[0-9a-f]{10}"`));
+      const at = html.indexOf(`${name}?v=`);
+      expect(at, `${name} has no ?v=`).toBeGreaterThan(-1);
+      expect(html.slice(at + name.length + 3, at + name.length + 14), name).toMatch(/^[0-9a-f]{10}"$/);
     }
   });
 
