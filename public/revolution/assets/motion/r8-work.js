@@ -89,27 +89,26 @@
     pick(+root.dataset.start || 1);
   }
 
-  /* ---- form to CRM: send one test submission through ---- */
+  /* ---- a run of steps that land one by one (form to CRM, the lead review agent) ---- */
   function trace(root) {
     var rows = $$('.r8-row', root), foot = $('.r8o__ft', root), res = $('.r8-res', root);
     var done = rows.map(function (r) { return $('.r8-chip', r).textContent; });
-    var running = false;
-    var go = button('Send the submission again', '', run);
+    var texts = JSON.parse(root.dataset.texts), start = root.dataset.begin || 'Running.', end = $('.r8o__st', root).textContent;
+    var resText = res.textContent, running = false;
+    var go = button(root.dataset.go || 'Run it again', '', run);
     foot.appendChild(go);
     function run() {
       if (running) return;
       running = true; go.disabled = true;
       rows.forEach(function (r) { r.classList.add('is-wait'); chip($('.r8-chip', r), 'Waiting', 'is-wait'); });
       chip(res, 'Running', 'is-wait');
-      say(root, 'Submitting a demo request on the website.');
-      var texts = ['The form received it.', 'Six of six fields went to the matching CRM fields.', 'The routing rule picked the owner.', 'The measurement event was recorded.'];
+      say(root, start);
       rows.forEach(function (r, i) {
         wait(reduce ? 0 : 450 * (i + 1), function () {
           r.classList.remove('is-wait'); chip($('.r8-chip', r), done[i], i === rows.length - 1 ? 'is-on' : '');
           flash(r); say(root, texts[i]);
           if (i === rows.length - 1) {
-            chip(res, '1 record, 1 owner', 'is-dark');
-            say(root, 'One submission ended as one CRM record with one owner.');
+            chip(res, resText, 'is-dark'); say(root, end);
             running = false; go.disabled = false;
           }
         });
@@ -215,7 +214,96 @@
     pick(cols.length - 1);
   }
 
-  var types = { redirects: redirects, funnel: funnel, trace: trace, segments: segments, scenarios: scenarios, feeds: feeds, growth: growth };
+  /* ---- AdsAI: a decision queue, decide each alert ---- */
+  function queue(root) {
+    var rows = $$('.r8-row', root), count = $('.r8-count', root), foot = $('.r8o__ft', root);
+    function paint() {
+      var open = rows.filter(function (r) { return r.dataset.done !== '1'; }).length;
+      count.textContent = open + ' open';
+      say(root, open ? 'Decide what to do with each alert. The queue shrinks as you go.' : 'The queue is empty. Nothing is waiting for a decision today.');
+    }
+    rows.forEach(function (r) {
+      $$('.r8-act', r).forEach(function (a) {
+        a.addEventListener('click', function () {
+          r.dataset.done = '1'; r.classList.add('is-done');
+          $$('.r8-act', r).forEach(function (x) { x.hidden = true; });
+          chip($('.r8-chip', r), a.dataset.say, 'is-dark'); flash(r); paint();
+        });
+      });
+    });
+    foot.appendChild(button('Start over', 'is-o', function () {
+      rows.forEach(function (r) {
+        r.dataset.done = '0'; r.classList.remove('is-done');
+        $$('.r8-act', r).forEach(function (x) { x.hidden = false; });
+        var c = $('.r8-chip', r); chip(c, c.dataset.was, c.dataset.cls || '');
+      });
+      paint();
+    }));
+    paint();
+  }
+
+  /* ---- Performance hub: which figures survive a late source ---- */
+  function lineage(root) {
+    var late = { spend: false, leads: true };
+    var srcs = $$('.r8-src', root), mets = $$('.r8-met', root);
+    function paint(animate) {
+      srcs.forEach(function (b) {
+        var l = late[b.dataset.k], c = $('.r8-chip', b);
+        b.setAttribute('aria-pressed', l ? 'true' : 'false');
+        c.textContent = l ? 'Late' : 'Current';
+        c.className = 'r8-chip ' + (l ? 'is-dark' : 'is-on');
+      });
+      mets.forEach(function (m) {
+        var blocked = m.dataset.need.split(' ').filter(function (k) { return late[k]; });
+        var c = $('.r8-chip', m), v = $('.v', m);
+        if (blocked.length) { chip(c, 'Waiting for ' + (blocked[0] === 'leads' ? 'lead data' : 'campaign spend'), 'is-wait'); v.textContent = 'Pending'; v.classList.add('is-pend'); }
+        else { chip(c, 'Supports a decision', 'is-on'); v.textContent = m.dataset.val; v.classList.remove('is-pend'); }
+        if (animate) flash(m);
+      });
+      var n = mets.filter(function (m) { return m.dataset.need.split(' ').every(function (k) { return !late[k]; }); }).length;
+      say(root, n === 3 ? 'Both sources are current, so all three figures support a decision.' : n === 0 ? 'Both sources are late. No figure is safe to act on.' : n + ' of 3 figures support a decision today. The rest wait for their source instead of showing a wrong number.');
+    }
+    srcs.forEach(function (b) { b.addEventListener('click', function () { late[b.dataset.k] = !late[b.dataset.k]; paint(true); }); });
+    paint(false);
+  }
+
+  /* ---- Service growth analytics: the denominator behind one rate ---- */
+  function cohort(root) {
+    var modes = $$('.r8-seg button', root), rate = $('.r8-rate', root), den = $('.r8-den', root);
+    var data = {
+      all: { n: 36, d: 200, t: 'Counting everyone: 36 of 200 activated is 18%. It treats the 80 still in observation as failures.' },
+      mature: { n: 36, d: 120, t: 'Counting only users who completed the window: 36 of 120 activated is 30%. The 80 still in observation wait.' }
+    };
+    function set(k) {
+      root.dataset.mode = k;
+      modes.forEach(function (b) { b.setAttribute('aria-pressed', b.dataset.mode === k ? 'true' : 'false'); });
+      var d = data[k];
+      rate.textContent = Math.round(d.n / d.d * 100) + '%';
+      den.textContent = d.n + ' of ' + d.d;
+      say(root, d.t);
+    }
+    modes.forEach(function (b) { b.addEventListener('click', function () { set(b.dataset.mode); }); });
+    set(root.dataset.mode || 'mature');
+  }
+
+  /* ---- Team task board: what a card keeps when it moves ---- */
+  function card(root) {
+    var cols = ['Queued', 'In progress', 'Done'], at = +root.dataset.at || 0;
+    var slots = $$('.r8-colm', root), cardEl = $('.r8-card', root), exp = $('.r8-exp', root);
+    var back = button('Move back', 'is-o', function () { go(at - 1); }), fwd = button('Move forward', '', function () { go(at + 1); });
+    var foot = $('.r8o__ft', root); foot.appendChild(back); foot.appendChild(fwd);
+    function go(i) {
+      at = Math.max(0, Math.min(cols.length - 1, i));
+      slots[at].appendChild(cardEl); flash(cardEl);
+      slots.forEach(function (c, k) { c.classList.toggle('is-here', k === at); });
+      $('.r8-where', exp).textContent = cols[at];
+      back.disabled = at === 0; fwd.disabled = at === cols.length - 1;
+      say(root, 'The card is ' + (at === 0 ? 'queued' : at === 1 ? 'in progress' : 'done') + '. Its owner and its due date did not change.');
+    }
+    go(at);
+  }
+
+  var types = { redirects: redirects, funnel: funnel, trace: trace, segments: segments, scenarios: scenarios, feeds: feeds, growth: growth, queue: queue, lineage: lineage, cohort: cohort, card: card };
   $$('[data-r8]').forEach(function (n) { var f = types[n.dataset.r8]; if (f) f(n); });
 
   /* reveal once when the object enters the viewport */
@@ -228,5 +316,24 @@
       }, { threshold: 0.3 });
       reveal.forEach(function (n) { io.observe(n); });
     }
+  }
+
+  /* a figure counts up once when it enters the viewport */
+  var counts = $$('[data-count]');
+  if (counts.length && !reduce && 'IntersectionObserver' in window) {
+    var co = new IntersectionObserver(function (es) {
+      es.forEach(function (e) {
+        if (!e.isIntersecting) return;
+        co.unobserve(e.target);
+        var n = e.target, to = +n.dataset.count, pre = n.dataset.pre || '', t0 = null;
+        (function step(t) {
+          if (t0 === null) t0 = t;
+          var k = Math.min(1, (t - t0) / 700);
+          n.textContent = pre + Math.round(to * (1 - Math.pow(1 - k, 3)));
+          if (k < 1) requestAnimationFrame(step);
+        })(performance.now());
+      });
+    }, { threshold: 0.6 });
+    counts.forEach(function (n) { co.observe(n); });
   }
 })();

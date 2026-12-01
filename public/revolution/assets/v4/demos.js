@@ -1,4 +1,11 @@
 const element = (id) => document.getElementById(id);
+const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+function flash(node) {
+  if (!node || reduceMotion) return;
+  node.classList.remove('r8-flash');
+  void node.offsetWidth;
+  node.classList.add('r8-flash');
+}
 
 function setupBoard() {
   const columns = ['Queued', 'In progress', 'Done'];
@@ -35,6 +42,7 @@ function setupBoard() {
     card.status = event.target.value;
     renderCards();
     (element(`task-${card.id}`) || dueOnly).focus();
+    flash(element(`task-${card.id}`)?.closest('li'));
     notice.textContent = `${card.title} moved to ${card.status}.`;
   });
   dueOnly.addEventListener('change', renderCards);
@@ -70,6 +78,7 @@ function setupDashboard() {
       : 'Campaign spend and lead data cover the same example period.';
     element('source-leads').textContent = lateFeed.checked ? 'Delayed' : 'Current';
     element('source-leads').classList.toggle('badge-warn', lateFeed.checked);
+    document.querySelectorAll('.metric strong').forEach(flash);
     element('segment-data').innerHTML = rows.map(({ segment, spend: value }) => `<li>
       <span>${segment}</span><progress aria-label="${segment} spend" value="${value}" max="600"></progress><strong>${value}</strong></li>`).join('');
   }
@@ -122,6 +131,7 @@ function setupAgent() {
     approved.textContent = draft.value.trim();
     approved.hidden = false;
     notice.textContent = 'This version is approved for the demonstration handoff.';
+    flash(approved);
     approve.disabled = true;
   });
   loadScenario();
