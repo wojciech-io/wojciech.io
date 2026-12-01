@@ -1,15 +1,26 @@
 ---
-// Countdown bar above the sticky header on every page that uses Layout.astro, the localised
-// homes included. Scrolls away with the page, can be dismissed (localStorage), hides itself
-// once the date has passed. Date, event name and storage key come from data/countdown.ts; the
-// static home (public/revolution/index.html) carries the same values and a test keeps them equal.
+// Countdown strip above the sticky header on every page that uses Layout.astro, `/` and the localised
+// homes included. Scrolls away with the page, can be dismissed (localStorage), hides itself once the
+// date has passed. Event name, date and storage key come from data/countdown.ts; the static home
+// (public/revolution/index.html) carries the same values and a test keeps them equal.
+//
+// It has to read at a glance: what (the name, as a lime highlighter), when (date and time), how long
+// (the clock, each number with its unit). No glow, no gradient. Two lines on a phone, one on a wide screen.
 import { getLocaleFromPath } from '../../data/uiStrings';
-import { COUNTDOWN_COPY, COUNTDOWN_EVENT, COUNTDOWN_STORAGE_KEY, COUNTDOWN_TARGET } from '../../data/countdown';
+import { COUNTDOWN_COPY, COUNTDOWN_STORAGE_KEY, COUNTDOWN_TARGET } from '../../data/countdown';
 import Icon from '../ui/Icon.astro';
 
 const locale = getLocaleFromPath(Astro.url.pathname);
 const c = COUNTDOWN_COPY[locale] ?? COUNTDOWN_COPY.en;
+// Unit marks from the copy are what shows without JavaScript; the script swaps in the browser's own
+// short unit names ("day", "days", "hr", "min", "sec"), which come with the right plural per language.
 const units = [c.d, c.h, c.m, c.s];
+const cells = [
+  { key: 'd', mark: c.d },
+  { key: 'h', mark: c.h },
+  { key: 'm', mark: c.m },
+  { key: 's', mark: c.s },
+];
 ---
 
 <aside
@@ -18,36 +29,151 @@ const units = [c.d, c.h, c.m, c.s];
   data-target={COUNTDOWN_TARGET}
   data-key={COUNTDOWN_STORAGE_KEY}
   data-units={units.join(',')}
-  class="relative border-b border-[var(--color-border)] bg-[var(--color-surface-2)]"
+  class="cd-bar"
   aria-label={c.label}
 >
-  <div class="mx-auto max-w-6xl px-6">
-    <div class="t-caption flex min-h-10 flex-wrap items-center justify-center gap-x-4 py-1.5 pr-9 text-center text-[var(--color-text-muted)]">
-      <p class="m-0 font-semibold text-[var(--color-accent-hi)]">
-        {COUNTDOWN_EVENT && <span class="text-[var(--color-text)]">{COUNTDOWN_EVENT}<span aria-hidden="true"> · </span></span>}
-        <span class="hidden sm:inline">{c.date}</span><span class="sm:hidden">{c.dateShort}</span>
-      </p>
-      <p class="m-0" role="timer" aria-live="off">
-        <span class="sr-only" data-cd-sr>{c.sr}</span>
-        <span
-          class="font-semibold text-[var(--color-text)]"
-          style="font-family:var(--font-mono);font-variant-numeric:tabular-nums;"
-          dir="ltr"
-          data-cd-strip
-          aria-hidden="true"
-        >--{c.d} --{c.h} --{c.m} --{c.s}</span>
-      </p>
-    </div>
+  <div class="cd-bar__in">
+    <p class="cd-bar__what">
+      <strong class="cd-bar__ev">{c.event}</strong>
+      <span class="cd-bar__date">
+        <span class="cd-bar__long">{c.date}</span><span class="cd-bar__short">{c.dateShort}</span>
+      </span>
+    </p>
+    <p class="cd-bar__clock" role="timer" aria-live="off">
+      <span class="sr-only" data-cd-sr>{c.sr}</span>
+      <span class="cd-bar__n" dir="ltr" data-cd-strip aria-hidden="true">
+        {cells.map((u) => (
+          <span class="cd-bar__u" data-cd-unit={u.key}><b data-cd-num>--</b><i data-cd-mark>{u.mark}</i></span>
+        ))}
+      </span>
+    </p>
   </div>
-  <button
-    type="button"
-    id="wio-announcement-close"
-    class="absolute right-1 top-0 grid h-10 w-10 place-items-center rounded-[var(--radius-btn)] text-[var(--color-text-dim)] hover:text-[var(--color-text)]"
-    aria-label={c.close}
-  >
+  <button type="button" id="wio-announcement-close" class="cd-bar__x" aria-label={c.close}>
     <Icon name="close" class="h-4 w-4" />
   </button>
 </aside>
+
+<style>
+  .cd-bar {
+    position: relative;
+    background: var(--color-surface-2);
+    color: var(--color-text);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .cd-bar[hidden] {
+    display: none;
+  }
+  .cd-bar__in {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem 1.5rem;
+    /* Room for the 44 px close target on the inline end, mirrored on the start so the text stays centred. */
+    padding: 0.5rem 3.25rem;
+    min-height: 2.75rem;
+    font-size: 0.875rem;
+    line-height: 1.25;
+  }
+  .cd-bar__what,
+  .cd-bar__clock {
+    margin: 0;
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 0.75rem;
+  }
+  /* The name: a lime highlighter on dark ink, the one mark of the strip. */
+  .cd-bar__ev {
+    padding: 0.125rem 0.5rem;
+    border-radius: 2px;
+    background: var(--color-accent-cta);
+    color: var(--color-accent-text);
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    line-height: 1.3;
+    text-transform: uppercase;
+  }
+  .cd-bar__date {
+    font-weight: 600;
+    color: var(--color-text);
+  }
+  .cd-bar__short {
+    display: none;
+  }
+  .cd-bar__n {
+    display: inline-flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.125rem 0.875rem;
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    color: var(--color-text);
+  }
+  .cd-bar__u {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.3em;
+    white-space: nowrap;
+  }
+  .cd-bar__u[hidden] {
+    display: none;
+  }
+  .cd-bar__u b {
+    min-width: 2ch;
+    text-align: end;
+    font-weight: 700;
+  }
+  .cd-bar__u i {
+    font-style: normal;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+  }
+  /* A hairline between "what and when" and the clock, wide screens only. */
+  @media (min-width: 40rem) {
+    .cd-bar__clock {
+      padding-inline-start: 1.5rem;
+      border-inline-start: 1px solid var(--color-border-2);
+    }
+  }
+  /* Phone: name and date on the first line, the clock on the second. */
+  @media (max-width: 39.99rem) {
+    .cd-bar__in {
+      flex-direction: column;
+      gap: 0.25rem;
+      padding: 0.5rem 3rem 0.5rem 1rem;
+      font-size: 0.8125rem;
+    }
+    .cd-bar__long {
+      display: none;
+    }
+    .cd-bar__short {
+      display: inline;
+    }
+  }
+  .cd-bar__x {
+    position: absolute;
+    inset-block-start: 50%;
+    inset-inline-end: 0;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: var(--radius-btn);
+    color: var(--color-text-dim);
+  }
+  .cd-bar__x:hover {
+    color: var(--color-text);
+  }
+  .cd-bar__x:focus-visible {
+    outline: 2px solid var(--color-text);
+    outline-offset: -4px;
+  }
+</style>
 
 <script is:inline>
   // Hide before first paint when dismissed or when the date has passed.
@@ -77,17 +203,28 @@ const units = [c.d, c.h, c.m, c.s];
     }
   };
 
+  // The unit word next to a number ("day"/"days", "hr", "min", "sec"), also from the browser. Null when it has none.
+  const mark = (unit: string, n: number): string | null => {
+    try {
+      const parts = new Intl.NumberFormat(document.documentElement.lang || 'en', { style: 'unit', unit, unitDisplay: 'short' }).formatToParts(n);
+      return parts.find((p) => p.type === 'unit')?.value ?? null;
+    } catch {
+      return null;
+    }
+  };
+
+  const UNITS: Record<string, string> = { d: 'day', h: 'hour', m: 'minute', s: 'second' };
+
   function initCountdownBar() {
     window.clearInterval(timer);
     const bar = document.getElementById('wio-announcement');
-    const out = bar?.querySelector<HTMLElement>('[data-cd-strip]');
+    const strip = bar?.querySelector<HTMLElement>('[data-cd-strip]');
     const sr = bar?.querySelector<HTMLElement>('[data-cd-sr]');
     const close = bar?.querySelector<HTMLButtonElement>('#wio-announcement-close');
-    if (!bar || !out || !sr || !close) return;
+    if (!bar || !strip || !sr || !close) return;
 
     const key = bar.dataset.key ?? '';
     const end = Date.parse(bar.dataset.target ?? '');
-    const [d, h, m, s] = (bar.dataset.units ?? 'd,h,m,s').split(',');
     let dismissed = false;
     try {
       dismissed = localStorage.getItem(key) === '1';
@@ -99,6 +236,17 @@ const units = [c.d, c.h, c.m, c.s];
       return;
     }
     bar.hidden = false;
+
+    const cell = (k: string) => strip.querySelector<HTMLElement>(`[data-cd-unit="${k}"]`);
+    const put = (k: string, value: number, text: string) => {
+      const el = cell(k);
+      if (!el) return;
+      const num = el.querySelector<HTMLElement>('[data-cd-num]');
+      const label = el.querySelector<HTMLElement>('[data-cd-mark]');
+      if (num && num.textContent !== text) num.textContent = text;
+      const word = mark(UNITS[k], value);
+      if (label && word && label.textContent !== word) label.textContent = word;
+    };
 
     // The sentence before the time left is rendered by the server; keep it as the lead.
     sr.dataset.lead ??= sr.textContent ?? '';
@@ -118,8 +266,14 @@ const units = [c.d, c.h, c.m, c.s];
       const days = Math.floor(t / 86400);
       const hours = Math.floor((t % 86400) / 3600);
       const mins = Math.floor((t % 3600) / 60);
+      const secs = t % 60;
+      put('d', days, String(days));
+      put('h', hours, pad(hours));
+      put('m', mins, pad(mins));
       // Reduced motion: digits that change every second are motion. Show minutes and update about twice a minute.
-      out.textContent = `${days}${d} ${pad(hours)}${h} ${pad(mins)}${m}${reduce.matches ? '' : ` ${pad(t % 60)}${s}`}`;
+      const secCell = cell('s');
+      if (secCell) secCell.hidden = reduce.matches;
+      if (!reduce.matches) put('s', secs, pad(secs));
       const spokenNow = `${lead}: ${[spoken('day', days), spoken('hour', hours), spoken('minute', mins)].join(', ')}`;
       if (sr.textContent !== spokenNow) sr.textContent = spokenNow;
     };
