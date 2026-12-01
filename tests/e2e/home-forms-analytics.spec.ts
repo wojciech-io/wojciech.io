@@ -1,16 +1,17 @@
 import { test, expect, type Page, type Route } from '@playwright/test';
 
 /**
- * The new Home (built from the /revolution/ preview) has to measure and its
- * forms have to work, and neither shows in a green build:
+ * Measurement on `/` and the forms of the new Home have to work, and neither shows in a green build:
  *
- * - The home page's own script handles every "Book a call" click in the capture
- *   phase and stops it, so a bubble-phase click tracker never saw one. These
- *   tests click every tagged CTA and read what reaches the tracker.
- * - The newsletter form only posts when the page runs on wojciech.io, so the
- *   page is shown to the browser as https://wojciech.io (served from the local
- *   build) and every third party is answered by a stub. Nothing leaves the
- *   machine and no real address is used.
+ * - `/` serves the previous Home (Layout.astro) while the new Home is polished at /revolution/. The
+ *   consent gate and the click delegation (ConsentAnalytics.astro) are shared by both, so those tests
+ *   run on whatever is on `/`. The checks that depend on the new Home's own markup (its home script
+ *   handles every "Book a call" click in the capture phase and stops it, so a bubble-phase tracker never
+ *   saw one) run when `/` is the new Home and are skipped, with the reason, otherwise.
+ * - The booking window and the newsletter form of the new Home are tested on /revolution/, where they live.
+ *   The form only posts when the page runs on wojciech.io, so the page is shown to the browser as
+ *   https://wojciech.io (served from the local build) and every third party is answered by a stub.
+ *   Nothing leaves the machine and no real address is used.
  *
  * PostHog has no project key in CI, so the analytics module is replaced by a
  * recorder with the same exports. That keeps the check on what this repo owns:
@@ -112,8 +113,11 @@ async function asProduction(
 
 const calls = (page: Page): Promise<Call[]> => page.evaluate(() => (window as any).__calls ?? []);
 
-test.describe('Home: click tracking', () => {
-  test('every tagged CTA reaches the click tracker after consent', async ({ page }) => {
+/** The new Home (built from the preview) has a `.c3h` section; the previous Home does not. */
+const newHomeOnRoot = async (page: Page) => (await page.locator('.c3h').count()) > 0;
+
+test.describe('`/`: click tracking and consent', () => {
+  test('every tagged CTA on `/` reaches the click tracker after consent', async ({ page }) => {
     await stubThirdParties(page);
     await page.addInitScript(() => localStorage.setItem('cookie-consent', 'accepted'));
     await page.goto('/');
@@ -127,10 +131,14 @@ test.describe('Home: click tracking', () => {
         location: a.dataset.mpLocation,
       })),
     );
-    // Booking in the header, the footer band (button and text link) and the menu; newsletter in
-    // the menu, the footer, the sign-up section and the reel card.
-    expect(tagged.filter((t) => t.label === 'Book a call').length).toBeGreaterThanOrEqual(4);
-    expect(tagged.filter((t) => t.label === 'AI Espresso').length).toBeGreaterThanOrEqual(4);
+    if (await newHomeOnRoot(page)) {
+      // Booking in the header, the footer band (button and text link) and the menu; newsletter in
+      // the menu, the footer, the sign-up section and the reel card.
+      expect(tagged.filter((t) => t.label === 'Book a call').length).toBeGreaterThanOrEqual(4);
+      expect(tagged.filter((t) => t.label === 'AI Espresso').length).toBeGreaterThanOrEqual(4);
+    } else {
+      expect(tagged.length, 'the previous Home has no tagged CTA at all').toBeGreaterThanOrEqual(1);
+    }
 
     // The page navigates and opens the booking window on these clicks. Neither matters here.
     await page.evaluate(() => {
@@ -152,6 +160,7 @@ test.describe('Home: click tracking', () => {
     await stubThirdParties(page);
     await page.addInitScript(() => localStorage.setItem('cookie-consent', 'accepted'));
     await page.goto('/');
+    test.skip(!(await newHomeOnRoot(page)), 'The new Home is at /revolution/ for now; this click is on its footer band.');
     const button = page.locator('a.ft__lap');
     await button.scrollIntoViewIfNeeded();
     await button.click();
@@ -205,11 +214,11 @@ test.describe('Home: click tracking', () => {
   });
 });
 
-test.describe('Home: booking window', () => {
+test.describe('New Home (/revolution/): booking window', () => {
   test('keeps focus off the page behind, closes on Escape and gives focus back', async ({ page, browserName }) => {
     await stubThirdParties(page);
     await page.addInitScript(() => localStorage.setItem('cookie-consent', 'declined'));
-    await page.goto('/');
+    await page.goto('/revolution/');
     const button = page.locator('a.ft__lap');
     await button.scrollIntoViewIfNeeded();
     await button.click();
@@ -239,13 +248,13 @@ test.describe('Home: booking window', () => {
   });
 });
 
-test.describe('Home: newsletter form', () => {
+test.describe('New Home (/revolution/): newsletter form', () => {
   const form = (page: Page) => page.locator('form[data-nl]');
 
   async function open(page: Page, baseURL: string, api?: (route: Route) => Promise<void> | void) {
     const wire = await asProduction(page, baseURL, api);
     await page.addInitScript(() => localStorage.setItem('cookie-consent', 'declined'));
-    await page.goto(`${ORIGIN}/`);
+    await page.goto(`${ORIGIN}/revolution/`);
     await form(page).scrollIntoViewIfNeeded();
     return wire;
   }
