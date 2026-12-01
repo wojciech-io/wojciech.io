@@ -480,6 +480,39 @@ html .lz__ph i,html .lz__co,html .bf__no,html .nli__lb,html .nlh__nt small,html 
     html.lenis .hero{--mh:min(86svh,1100px);--ht:max(calc(100svh - var(--mh) * .92),110px)}
   }
 }
+/* ==== AFTER R5 / the six-stage flow fits its columns below 1200 px ====
+   Tiles were a fixed 7.2rem (phone) or 14.2rem (tablet) in columns a third or a sixth of the stage: names were cut,
+   the 16 px icon sat on a 1rem grid column over the first letters, and "Human check" / "Review queue" spilled out of their head.
+   Now the width follows the stage (container units), the icon gets its own 16 px column and stage names wrap to two lines.
+   The script reads offsetWidth and offsetHeight, so the lanes follow whatever these rules give. Desktop (1200+) is untouched
+   apart from the one 1.5 px icon stroke on the tiles.
+   The cluttered "before" names (.n1) stay one line and may be cut: the mess is the point of that half. */
+.bf__it svg.st{stroke-width:var(--g-ico-stroke)}
+@supports (width:1cqw){
+  @media (max-width:1199px){
+    html .bf__st{container-type:size;--bf-n:6;--bf-ih:36px}
+    html .bf__it,html .bf__sh{box-sizing:border-box;width:calc(100cqw / var(--bf-n) - 12px);height:var(--bf-ih);padding:0 4px;border-radius:8px;font-size:12px}
+    html .bf__it{grid-template-columns:16px minmax(0,1fr);grid-template-rows:minmax(0,1fr);align-content:normal;align-items:center;column-gap:4px}
+    html .bf__it>svg,html .bf__it>img,html .bf__it .nm{grid-row:1}
+    html .bf__it svg,html .bf__it img{width:16px;height:16px}
+    html .bf__it .nm span{white-space:normal;line-height:1.1}
+    html .bf__it .nm .n1{white-space:nowrap}
+    html .bf__it .nm .n2,html .bf__it .nm .n1:only-child{white-space:normal;max-height:2.2em;overflow-wrap:break-word}
+    html .bf__it em{display:none!important}
+    html .bf__sh{gap:5px;padding:0 4px;font:700 12px/1.1 var(--sans)}
+    html .bf__sh span{flex:none;width:20px;height:20px;border-radius:8px}
+    html .bf__sh b{min-width:0;font:inherit;overflow-wrap:break-word}
+    html .bf__no{display:none}
+  }
+  @media (max-width:767px){
+    /* three columns, two rows: a tile is as tall as half the stage allows (6 tiles + head + lane padding = 7 tiles + 52 px).
+       The stage takes what is left of the screen but never less than 500 px, so a two-line name always fits. On a short
+       screen the pin grows past the fold and the buttons wait just below it until the pin lets go. */
+    html .bf__pin,html.lenis .bf__pin{height:auto;min-height:100svh;padding-top:max(5.5rem,72px)}
+    html .bf__st{flex:none;margin:1rem 0;height:max(500px,calc(100svh - 25.6rem));--bf-n:3;--bf-ih:clamp(28px,calc((50cqh - 52px) / 7),34px)}
+  }
+}
+
 /* 4. covers and frames on a phone */
 @media (max-width:767px){
   /* Work: stacked project cards fill the column instead of shrinking to their picture */
