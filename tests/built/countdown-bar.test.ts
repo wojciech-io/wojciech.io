@@ -22,7 +22,10 @@ const HOMES = [
 ];
 const OTHER_PAGES = ['/gtm/', '/about/', '/work/', '/insights/', '/pl/about/', '/de/about/'];
 
-const attr = (doc: string, name: string) => doc.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1];
+const attr = (doc: string, name: string) => {
+  for (const m of doc.matchAll(/\b([\w-]+)="([^"]*)"/g)) if (m[1] === name) return m[2];
+  return undefined;
+};
 
 describe('countdown bar in the built site', () => {
   it('builds first', () => {

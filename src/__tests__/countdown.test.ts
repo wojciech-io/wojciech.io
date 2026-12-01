@@ -17,12 +17,14 @@ const home = readFileSync(join(revolution, 'index.html'), 'utf8');
 
 const LOCALES = ['en', 'pl', 'it', 'de', 'dk', 'no', 'jp', 'es', 'ar'];
 
-/** The text and attributes of the static bar, read out of the home markup. */
+/** The text and attributes of the static bar, read out of the home markup (first occurrence wins). */
 function staticBar() {
   const aside = home.match(/<aside class="cdb"[^>]*>[\s\S]*?<\/aside>/)?.[0] ?? '';
-  const attr = (name: string) => aside.match(new RegExp(`\\b${name}="([^"]*)"`))?.[1];
-  const text = (cls: string) => aside.match(new RegExp(`<span class="${cls}"[^>]*>([^<]*)</span>`))?.[1];
-  return { aside, attr, text };
+  const attrs = new Map<string, string>();
+  for (const m of aside.matchAll(/\b([\w-]+)="([^"]*)"/g)) if (!attrs.has(m[1])) attrs.set(m[1], m[2]);
+  const texts = new Map<string, string>();
+  for (const m of aside.matchAll(/<span class="([^"]*)"[^>]*>([^<]*)<\/span>/g)) if (!texts.has(m[1])) texts.set(m[1], m[2]);
+  return { aside, attr: (name: string) => attrs.get(name), text: (cls: string) => texts.get(cls) };
 }
 
 describe('countdown target', () => {
@@ -138,8 +140,9 @@ describe('status area and safe areas', () => {
     const { older, home: homeTop } = topColours();
     const want = page === 'index.html' ? homeTop : older;
     expect(html).toMatch(/<meta name="viewport" content="[^"]*viewport-fit=cover[^"]*">/);
-    expect(html).toMatch(new RegExp(`<meta name="theme-color" media="\\(prefers-color-scheme: light\\)" content="${want.light}">`, 'i'));
-    expect(html).toMatch(new RegExp(`<meta name="theme-color" media="\\(prefers-color-scheme: dark\\)" content="${want.dark}">`, 'i'));
+    const upper = html.toUpperCase();
+    expect(upper).toContain(`<META NAME="THEME-COLOR" MEDIA="(PREFERS-COLOR-SCHEME: LIGHT)" CONTENT="${want.light}">`);
+    expect(upper).toContain(`<META NAME="THEME-COLOR" MEDIA="(PREFERS-COLOR-SCHEME: DARK)" CONTENT="${want.dark}">`);
     // The one-colour meta the page used to carry is gone.
     expect(html.match(/<meta name="theme-color"/g)).toHaveLength(2);
     // Manual light/dark switch re-colours it, with the same two colours.
