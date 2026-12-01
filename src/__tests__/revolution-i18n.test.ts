@@ -183,7 +183,7 @@ if (locales().includes('de')) {
   describe('revolution i18n: German register', () => {
     it('addresses the reader as Sie, never du', () => {
       const table = i18n.tables.de as Record<string, string>;
-      const du = Object.values(table).filter((v) => /\b(du|dich|dir|dein|deine|deinen|deinem|deiner|euch)\b/.test(v.replace(/<[^>]+>/g, '')));
+      const du = Object.values(table).filter((v) => /\b(du|dich|dir|dein|deine|deinen|deinem|deiner|euch)\b/.test(v));
       expect(du).toEqual([]);
     });
   });
