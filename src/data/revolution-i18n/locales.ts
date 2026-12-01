@@ -15,6 +15,8 @@ export interface PreviewLocale {
   hreflang: string;
   dir: 'ltr' | 'rtl';
   review: 'source' | 'voice' | 'machine-draft';
+  /** True where numbers are normally written as digits and dates are ordered differently ("six" -> 6, "6 December" -> 12月6日), so a translation may hold digits the English spells out. */
+  extraDigits?: boolean;
 }
 
 export const PREVIEW_LOCALES: readonly PreviewLocale[] = [
@@ -25,11 +27,27 @@ export const PREVIEW_LOCALES: readonly PreviewLocale[] = [
   { key: 'it', code: 'IT', name: 'Italiano', htmlLang: 'it-IT', hreflang: 'it-IT', dir: 'ltr', review: 'machine-draft' },
   { key: 'dk', code: 'DK', name: 'Dansk', htmlLang: 'da-DK', hreflang: 'da-DK', dir: 'ltr', review: 'machine-draft' },
   { key: 'no', code: 'NO', name: 'Norsk', htmlLang: 'nb-NO', hreflang: 'nb-NO', dir: 'ltr', review: 'machine-draft' },
-  { key: 'jp', code: 'JP', name: '日本語', htmlLang: 'ja-JP', hreflang: 'ja-JP', dir: 'ltr', review: 'machine-draft' },
-  { key: 'ar', code: 'AR', name: 'العربية', htmlLang: 'ar', hreflang: 'ar', dir: 'rtl', review: 'machine-draft' },
+  { key: 'jp', code: 'JP', name: '日本語', htmlLang: 'ja-JP', hreflang: 'ja-JP', dir: 'ltr', review: 'machine-draft', extraDigits: true },
+  { key: 'ar', code: 'AR', name: 'العربية', htmlLang: 'ar', hreflang: 'ar', dir: 'rtl', review: 'machine-draft', extraDigits: true },
 ];
 
 export const TRANSLATED_LOCALES = PREVIEW_LOCALES.filter((l) => l.key !== 'en');
 
 /** Preview pages that go through the translation build. Others stay English. */
 export const TRANSLATED_PAGES: readonly string[] = ['index.html'];
+
+/**
+ * A script of the preview that misbehaves in one language is patched in a per-language copy, written to
+ * `assets/i18n/<name>.<lang>.js` at build time, with the page pointed at the copy. The shared file is never
+ * edited. A test fails when `find` is no longer in the file.
+ */
+export interface ScriptPatch {
+  file: string;
+  find: string;
+  replace: string;
+}
+
+export const SCRIPT_PATCHES: Partial<Record<PreviewLocaleKey, ScriptPatch[]>> = {
+  // The hero claims animate letter by letter; separate letter elements cannot join, so Arabic animates per word.
+  ar: [{ file: 'assets/g22/home-r7.js', find: "part.split('')", replace: '[part]' }],
+};

@@ -1,6 +1,7 @@
+import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { join } from 'node:path';
-import { PREVIEW_LOCALES, TRANSLATED_LOCALES, TRANSLATED_PAGES, type PreviewLocale, type PreviewLocaleKey } from '../data/revolution-i18n/locales';
+import { basename, dirname, join } from 'node:path';
+import { PREVIEW_LOCALES, SCRIPT_PATCHES, TRANSLATED_LOCALES, TRANSLATED_PAGES, type PreviewLocale, type PreviewLocaleKey } from '../data/revolution-i18n/locales';
 import { cssContentOverrides, keysOf, translateScripts, translateSegments, type CssEntry, type Table } from './revolutionI18n';
 import { versionAssets } from './revolutionHome';
 import { homeAlternates } from '../data/locales';
@@ -18,6 +19,8 @@ const SITE = 'https://wojciech.io';
 const BASE = '/revolution';
 
 export interface RevolutionI18n {
+  /** Project root the tables were read from. */
+  root: string;
   invariant: Set<string>;
   script: string[];
   css: CssEntry[];
@@ -35,6 +38,7 @@ export function loadRevolutionI18n(root: string = process.cwd()): RevolutionI18n
     if (existsSync(file)) tables[l.key] = readJson<Table>(file);
   }
   return {
+    root,
     invariant: new Set(readJson<string[]>(join(dir, '_invariant.json'))),
     script: readJson<string[]>(join(dir, '_script.json')),
     css: readJson<CssEntry[]>(join(dir, '_css.json')),
@@ -190,6 +194,23 @@ function addLanguageStyles(html: string, overrides: string): string {
   return html.replace('</head>', () => `<link rel="stylesheet" href="${BASE}/assets/i18n/i18n.css">\n${overrides}\n</head>`);
 }
 
+/** Point the page at per-language copies of the scripts that need a patch (see SCRIPT_PATCHES). */
+function patchScripts(html: string, locale: PreviewLocaleKey, root: string): { html: string; files: Array<{ path: string; content: string }> } {
+  const files: Array<{ path: string; content: string }> = [];
+  let out = html;
+  for (const patch of SCRIPT_PATCHES[locale] ?? []) {
+    const source = readFileSync(join(root, 'public/revolution', patch.file), 'utf8');
+    // The test keeps `find` in the file; if it is gone anyway the shared script is used as it is.
+    if (!source.includes(patch.find)) continue;
+    const content = source.split(patch.find).join(patch.replace);
+    const path = `assets/i18n/${basename(patch.file, '.js')}.${locale}.js`;
+    const version = createHash('sha256').update(content).digest('hex').slice(0, 10);
+    out = out.replace(/\/revolution\/([^"?]+)\?v=[0-9a-f]{10}/g, (whole, file: string) => (file === patch.file ? `${BASE}/${path}?v=${version}` : whole));
+    files.push({ path, content });
+  }
+  return { html: out, files };
+}
+
 /** The footer "Book a call" link has href="#" and is recognised by its English text; give it the booking hash. */
 function markBookingLinks(html: string): string {
   return html.replace(/<a([^>]*?)href="#"([^>]*)>(\s*Book a call\s*)<\/a>/g, '<a$1href="#book"$2>$3</a>');
@@ -197,6 +218,8 @@ function markBookingLinks(html: string): string {
 
 export interface BuildResult {
   html: string;
+  /** Files the page needs besides itself, by path under `revolution/`. */
+  files: Array<{ path: string; content: string }>;
   /** Strings with no translation and no invariant entry; they stay English. */
   missing: string[];
 }
@@ -229,7 +252,8 @@ export function buildLocalePage(page: string, source: string, locale: PreviewLoc
   html = absolutizeAssets(html);
   html = keepPageCurtain(html);
   html = versionAssets(html);
-  return { html, missing: [...new Set([...text.missing, ...scripts.missing, ...css.missing])] };
+  const patched = patchScripts(html, locale.key, i18n.root);
+  return { html: patched.html, files: patched.files, missing: [...new Set([...text.missing, ...scripts.missing, ...css.missing])] };
 }
 
 /** Every key the English page needs a table entry for: segments plus registered script strings. */
@@ -254,6 +278,10 @@ export function buildPreviewLocales(dist: string, root: string = process.cwd()):
       const out = join(dist, 'revolution', locale.key, page);
       mkdirSync(join(dist, 'revolution', locale.key), { recursive: true });
       writeFileSync(out, built.html);
+      for (const f of built.files) {
+        mkdirSync(join(dist, 'revolution', dirname(f.path)), { recursive: true });
+        writeFileSync(join(dist, 'revolution', f.path), f.content);
+      }
       pages += 1;
       if (built.missing.length) missing[`${locale.key}/${page}`] = built.missing;
     }

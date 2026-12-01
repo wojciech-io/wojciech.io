@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { PREVIEW_LOCALES, TRANSLATED_LOCALES, TRANSLATED_PAGES } from '../data/revolution-i18n/locales';
+import { PREVIEW_LOCALES, SCRIPT_PATCHES, TRANSLATED_LOCALES, TRANSLATED_PAGES } from '../data/revolution-i18n/locales';
 import {
   keysOf,
   normalise,
@@ -147,7 +147,18 @@ describe.each(TRANSLATED_LOCALES.filter((l) => i18n.tables[l.key]))('revolution 
   });
 
   it('carries every number over unchanged', () => {
-    const drift = entries.filter(([k, v]) => numbersOf(k).join('|') !== numbersOf(v).join('|')).map(([k, v]) => `${k}  =>  ${v}`);
+    // Where the language writes digits for spelled-out numbers, extra digits are fine; none may be lost or changed.
+    const contains = (have: string[], need: string[]) => {
+      const rest = [...have];
+      return need.every((n) => {
+        const i = rest.indexOf(n);
+        if (i < 0) return false;
+        rest.splice(i, 1);
+        return true;
+      });
+    };
+    const same = (k: string, v: string) => (locale.extraDigits ? contains(numbersOf(v), numbersOf(k)) : numbersOf(k).join('|') === numbersOf(v).join('|'));
+    const drift = entries.filter(([k, v]) => !same(k, v)).map(([k, v]) => `${k}  =>  ${v}`);
     expect(drift, `numbers differ between English and ${locale.key}:\n${show(drift)}`).toEqual([]);
   });
 
@@ -230,6 +241,20 @@ describe('revolution i18n: registry', () => {
   it('has the page curtain pattern the build adapts (cosmetic; update revolutionLocalePages.ts if the script changed)', () => {
     const html = sources.get('index.html') as string;
     expect(html.includes(String.raw`/^(\.\.\/)?([a-z]{2}\/)?[\w-]+\.html(#.*)?$/`)).toBe(true);
+  });
+
+  it('keeps the code that each script patch changes, and builds the patched copy', () => {
+    for (const [key, patches] of Object.entries(SCRIPT_PATCHES)) {
+      for (const p of patches ?? []) {
+        expect(readFileSync(join(root, 'public/revolution', p.file), 'utf8').includes(p.find), `${p.file} no longer has ${p.find}`).toBe(true);
+      }
+      const locale = PREVIEW_LOCALES.find((l) => l.key === key);
+      if (!locale || !i18n.tables[locale.key]) continue;
+      const built = buildLocalePage('index.html', sources.get('index.html') as string, locale, i18n);
+      expect(built.files.length).toBe(patches?.length);
+      for (const p of patches ?? []) expect(built.html).not.toContain(`/revolution/${p.file}`);
+      expect(built.html).toMatch(/\/revolution\/assets\/i18n\/home-r7\.ar\.js\?v=[0-9a-f]{10}/);
+    }
   });
 
   it('only registers translated pages that exist', () => {
