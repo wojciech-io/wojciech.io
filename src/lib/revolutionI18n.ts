@@ -284,8 +284,17 @@ export function parseScriptEntry(entry: string): ScriptEntry {
 /** The part of a script string that has to be translated: the text between the braces. */
 export const scriptTextOf = (entry: string): string => parseScriptEntry(entry).text;
 
-/** Raw `<script>` bodies without `src`, with their offsets. */
+let scriptCache: { html: string; scripts: Array<{ start: number; end: number }> } | undefined;
+
+/** Raw `<script>` bodies without `src`, with their offsets. Parsing a 600 KB page is slow, so the last page is remembered. */
 function inlineScripts(html: string): Array<{ start: number; end: number }> {
+  if (scriptCache?.html === html) return scriptCache.scripts;
+  const scripts = findInlineScripts(html);
+  scriptCache = { html, scripts };
+  return scripts;
+}
+
+function findInlineScripts(html: string): Array<{ start: number; end: number }> {
   const out: Array<{ start: number; end: number }> = [];
   const walkNodes = (n: Node) => {
     for (const c of n.children) {

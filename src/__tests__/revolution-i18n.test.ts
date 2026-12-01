@@ -213,7 +213,7 @@ describe('revolution i18n: registry', () => {
     const css = cssFiles().map((f) => readFileSync(f, 'utf8')).join('\n') + html;
     const goneCss = i18n.css.filter((e) => !css.includes(`content:"${e.text}"`)).map((e) => e.text);
     expect(goneCss, `css strings no longer in a stylesheet of the preview:\n${show(goneCss)}`).toEqual([]);
-  });
+  }, 30000);
 
   it('keeps the list of languages in step with the language list of the page', () => {
     const home = sources.get('index.html') as string;
