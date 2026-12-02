@@ -1,0 +1,64 @@
+/* r8-polish: spacing, ledger, hero fan and contrast fixes for /revolution/work.html and the case pages.
+   Loaded after r8-work.css. Spacing comes from the g22 scale (rem steps), colours from existing tokens. No motion. */
+
+/* --- Work hero: the title block sits in the flow (the photo behind it is switched off by mono.css,
+   so the absolutely placed block ended up above the page, under the banner) --- */
+.hm.lb>.c2{position:relative;left:auto;right:auto;bottom:auto;padding:9rem var(--gut,24px) 0;color:inherit}
+html body .hm.lb>.c2{padding-bottom:0!important}
+.hm.lb>.c2 h1,.hm.lb>.c2 h1 span{font-size:var(--fs-80,8rem);line-height:.9}
+.hm.lb>.c2 .tl{align-items:end}
+.hm.lb>.c2 h1{color:rgb(var(--on,244 244 237))}
+.hm.lb>.c2 h1 span{color:var(--lt,#D2FF00)}
+.hm.lb>.c2 .pp{color:var(--tgt,#B9BBAD)}
+.hm.lb>.c2 .sxb{color:rgb(var(--on,244 244 237));border-color:rgb(var(--on,244 244 237)/.35)}
+.hm.lb>.c2 .lb__bar{margin:2.4rem 0 0}
+
+/* --- Built and running: tighter rhythm around the fan --- */
+.so.fs .lay{gap:2rem}
+html body .so.fs .lay{padding-top:3.2rem!important}
+.fs{padding-bottom:3.2rem}
+#fsin{margin-top:1.6rem}
+/* the fan overlaps its cards: keep each side card's words inside the part that stays visible */
+@media (min-width:768px){
+  .so.fs .card:not(:nth-child(4)) .ap__t{max-width:50%}
+  .so.fs .card:nth-child(n+5) .ap__t{margin-left:auto;align-items:flex-end;text-align:right}
+}
+
+/* --- Beyond the screens: the figure sits next to its description --- */
+.r8-led{margin-top:3.2rem}
+@media (min-width:768px){
+  .r8-led a{grid-template-columns:minmax(0,27rem) minmax(0,3fr) minmax(0,4fr);gap:1rem 2.4rem;align-items:center;padding:2.2rem 0}
+  .r8-led .l{max-width:16em}
+  .r8-led--q a{grid-template-columns:minmax(0,27rem) minmax(0,1fr)}
+  .r8-bs .c2{padding-bottom:5.6rem}
+}
+
+/* --- Contrast: the word-by-word dimming left words below 4.5:1 (3:1 for large text) at rest.
+   Words stay at full strength, the quote keeps its two-tone colouring. --- */
+.stm .st .w,.ftr__pn .st .w,.st .w{opacity:1!important}
+.stm .st .s,.stm .st .s.w{color:var(--moss,#4D5C00)}
+html[data-mode="dark"] .stm .st .s,html[data-mode="dark"] .stm .st .s.w{color:var(--lt,#D2FF00)}
+
+/* --- Phone: hero cards as a swipe row with a clear peek, no empty card faces --- */
+@media (max-width:767px){
+  html body .so.fs .lay{padding-top:2.4rem!important;gap:1.4rem}
+  .fs{padding-bottom:2.4rem}
+  body:not(:has(.c3h)) .so .card{aspect-ratio:auto!important;flex-basis:min(76%,300px)}
+  body:not(:has(.c3h)) .so .card.ap--p{justify-content:flex-start}
+  html body .so .card.ap--p .ap__d{font-size:18px!important;line-height:1.3!important}
+  .r8-led{margin-top:2.4rem}
+}
+
+/* --- Case hero: the tool window sits under the title across the whole column, as in the 20 and 23 November builds.
+   The #885 layout squeezed it into a 740px column beside the title. --- */
+@media (min-width:768px){
+  .hero--c .hero__grid,.hero--c.hero--wide .hero__grid{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);grid-template-areas:"tx side" "fig fig";column-gap:3vw;row-gap:4vw;align-items:end}
+  .hero--c .hero__grid>div:first-child{align-self:end}
+  .hero--c .hero__side{justify-self:end;max-width:460px;padding-top:0}
+  .hero--c .hero__fig{align-self:stretch}
+  .hero--c .hero__obj,.hero--c.hero--wide .hero__obj{aspect-ratio:1200/750}
+  .hero--c .hero__grid h1.d1{--fs:9vw!important}
+}
+@media (min-width:768px){
+  .hero--c .hero__obj[data-ui="p_cohort"]{aspect-ratio:1200/520}
+}
