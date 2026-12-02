@@ -1,0 +1,110 @@
+import { test, expect } from '@playwright/test';
+
+/**
+ * Contrast of every text node on the /revolution/ preview pages, in both modes (WCAG 2.x: 4.5:1, large text 3:1).
+ * Catches the family of bug where a block keeps the ink colour of the other mode: dark ink on a near-black section
+ * (a cream block inside a dark page, or a light-mode ink rule left on a dark band).
+ * Effective colours are computed: opacity of the text and of every ancestor, background of the first opaque ancestor.
+ * Text on images (photo heroes, .lb), gradients drawn by pseudo-elements and the app screens inside mock-ups is skipped; newsletter and
+ * maintenance are left out because their colour blocks are pseudo-elements.
+ */
+const PAGES = [
+  '/revolution/work/content-studio.html',
+  '/revolution/apps/adsai.html',
+  '/revolution/insights/measure-mature-cohorts.html',
+  '/revolution/article.html',
+  '/revolution/about.html',
+  '/revolution/work.html',
+  '/revolution/gtm.html',
+  '/revolution/marketing.html',
+  '/revolution/growth.html',
+  '/revolution/insights.html',
+];
+
+for (const mode of ['light', 'dark'] as const) {
+  for (const path of PAGES) {
+    test(`text contrast, ${mode} mode: ${path}`, async ({ page }, testInfo) => {
+      test.skip(testInfo.project.name !== 'chromium-desktop', 'Measured once, at desktop width.');
+      await page.emulateMedia({ colorScheme: mode, reducedMotion: 'reduce' });
+      await page.addInitScript((m) => {
+        try { localStorage.setItem('wl-mode', m); localStorage.setItem('v4theme', m); } catch { /* storage blocked */ }
+      }, mode);
+      await page.goto(path, { waitUntil: 'load' });
+      const height = await page.evaluate(() => document.documentElement.scrollHeight);
+      for (let y = 0; y < height; y += 600) await page.evaluate((yy) => window.scrollTo(0, yy), y);
+      await page.waitForTimeout(400);
+
+      const fails = await page.evaluate(() => {
+        type C = { r: number; g: number; b: number; a: number };
+        const parse = (s: string): C => { const m = (s.match(/[\d.]+/g) ?? ['0', '0', '0']).map(Number); return { r: m[0], g: m[1], b: m[2], a: m.length > 3 ? m[3] : 1 }; };
+        const lum = ({ r, g, b }: C) => { const f = (v: number) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+        const over = (top: C, bot: C): C => ({ r: top.r * top.a + bot.r * (1 - top.a), g: top.g * top.a + bot.g * (1 - top.a), b: top.b * top.a + bot.b * (1 - top.a), a: 1 });
+        const out: string[] = [];
+        const seen = new Set<string>();
+        const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+        let n: Node | null;
+        while ((n = walker.nextNode())) {
+          const t = (n.nodeValue ?? '').trim();
+          const el = n.parentElement;
+          if (t.length < 2 || !el) continue;
+          if (el.closest('script,style,noscript,template,svg,[hidden],[aria-hidden="true"],picture,.scr,[data-ui],.u-app,.doc,.cv,.lb,.hero__obj')) continue;
+          const box = el.getBoundingClientRect();
+          if (box.width < 2 || box.height < 2) continue;
+          let op = 1, hidden = false, image = false;
+          const chain: CSSStyleDeclaration[] = [];
+          for (let node: Element | null = el; node; node = node.parentElement) {
+            const c = getComputedStyle(node);
+            op *= Number(c.opacity);
+            if (c.display === 'none' || c.visibility === 'hidden') hidden = true;
+            if (c.backgroundImage !== 'none') image = true;
+            chain.push(c);
+          }
+          if (hidden || op < 0.05 || image) continue;
+          const layers: C[] = [];
+          for (const c of chain) { const col = parse(c.backgroundColor); if (col.a > 0) layers.push(col); if (col.a >= 1) break; }
+          let bg: C = { r: 255, g: 255, b: 255, a: 1 };
+          for (let i = layers.length - 1; i >= 0; i--) bg = over(layers[i], bg);
+          const cs = getComputedStyle(el);
+          const fg0 = parse(cs.color);
+          const fg = over({ ...fg0, a: fg0.a * op }, bg);
+          const ratio = (Math.max(lum(fg), lum(bg)) + 0.05) / (Math.min(lum(fg), lum(bg)) + 0.05);
+          const size = parseFloat(cs.fontSize);
+          const large = size >= 24 || (size >= 18.66 && Number(cs.fontWeight) >= 700);
+          if (ratio < (large ? 3 : 4.5)) {
+            const key = `${el.tagName}.${el.className}${t.slice(0, 20)}`;
+            if (seen.has(key)) continue;
+            seen.add(key);
+            out.push(`${ratio.toFixed(2)}:1 ${size}px <${el.tagName.toLowerCase()} class="${String(el.className).slice(0, 40)}"> "${t.slice(0, 40)}" fg=${cs.color} bg=rgb(${Math.round(bg.r)},${Math.round(bg.g)},${Math.round(bg.b)})`);
+          }
+        }
+        return out;
+      });
+      expect(fails, `${path} (${mode}) has text under the WCAG ratio:\n${fails.join('\n')}`).toEqual([]);
+    });
+  }
+}
+
+/**
+ * Logos are drawn with filter:brightness(0) in light mode. A background on the <img> turns into a solid black box under that filter
+ * (the IVISKIN and Neatsvor row on About did exactly that when a "white ground for every .s" rule matched img.s).
+ */
+for (const mode of ['light', 'dark'] as const) {
+  for (const path of ['/revolution/about.html', '/revolution/work.html', '/revolution/gtm.html', '/revolution/marketing.html', '/revolution/growth.html']) {
+    test(`logo images have no background, ${mode} mode: ${path}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: mode, reducedMotion: 'reduce' });
+      await page.addInitScript((m) => {
+        try { localStorage.setItem('wl-mode', m); localStorage.setItem('v4theme', m); } catch { /* storage blocked */ }
+      }, mode);
+      await page.goto(path, { waitUntil: 'load' });
+      const boxed = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLImageElement>('img[src*="logos/"]')]
+          .filter((img) => {
+            const m = getComputedStyle(img).backgroundColor.match(/[\d.]+/g) ?? [];
+            return (m.length > 3 ? Number(m[3]) : 1) > 0;
+          })
+          .map((img) => img.getAttribute('src')),
+      );
+      expect(boxed, `${path} (${mode}): logo <img> with a background`).toEqual([]);
+    });
+  }
+}
