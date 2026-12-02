@@ -78,8 +78,9 @@
     (root || document).querySelectorAll('[data-r9-money]').forEach(function (el) {
       var v = parseFloat(el.getAttribute('data-r9-money')), dec = parseInt(el.getAttribute('data-dec') || '2', 10);
       var cur = el.getAttribute('data-cur') || '', suf = el.getAttribute('data-suf') || '';
-      var p = fmt(v, dec), sign = v < 0 ? '−' : (el.hasAttribute('data-plus') ? '+' : '');
-      el.innerHTML = sign + cur + p[0] + (p[1] ? '<span class="d">.' + p[1] + suf + '</span>' : (suf ? '<span class="d">' + suf + '</span>' : ''));
+      var p = fmt(v, dec), sign = v < 0 ? '\u2212' : (el.hasAttribute('data-plus') ? '+' : '');
+      el.textContent = sign + cur + p[0];
+      if (p[1] || suf) { var d = document.createElement('span'); d.className = 'd'; d.textContent = (p[1] ? '.' + p[1] : '') + suf; el.appendChild(d); }
     });
   }
 

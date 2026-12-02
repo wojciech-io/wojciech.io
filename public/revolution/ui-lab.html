@@ -9,7 +9,7 @@
 <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1C1F16">
 <title>UI lab · Wojciech Luszczynski</title>
 <meta name="description" content="Component set and three pilot screens for the Revolution preview. Internal, not indexed.">
-<script>(function(){var d=document.documentElement,m=null;try{m=localStorage.getItem("wl-mode")}catch(e){}if(m!=="light"&&m!=="dark")m=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";d.dataset.mode=m;d.style.colorScheme=m})()</script>
+<script>(function(){var d=document.documentElement,m=null;try{m=localStorage.getItem("wl-mode")}catch(e){}if(m!=="light"&&m!=="dark")m=matchMedia("(prefers-color-scheme: light)").matches?"light":"dark";d.dataset.mode=m;d.style.colorScheme=m;var tc=function(){var c=d.dataset.mode==="dark"?"#1C1F16":"#F4F4ED";document.querySelectorAll('meta[name="theme-color"]').forEach(function(e){e.content=c})};tc();addEventListener("wl:mode",tc)})()</script>
 <style>
 @font-face{font-family:"Mona Sans";src:url(fonts/mona-latin.woff2) format("woff2");font-weight:200 900;font-stretch:75% 125%;font-display:swap;unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 @font-face{font-family:"Mona Sans";src:url(fonts/mona-latin-ext.woff2) format("woff2");font-weight:200 900;font-stretch:75% 125%;font-display:swap;unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
@@ -300,7 +300,7 @@ body{margin:0;font:400 16px/1.5 "Mona Sans",ui-sans-serif,system-ui,sans-serif;b
   /* theme switch for the lab page */
   var mb = $('#lab-mode'), root = document.documentElement;
   function syncMode() { var d = root.dataset.mode === 'dark'; mb.textContent = d ? 'Light' : 'Dark'; mb.setAttribute('aria-pressed', String(d)); }
-  mb.addEventListener('click', function () { var m = root.dataset.mode === 'dark' ? 'light' : 'dark'; root.dataset.mode = m; root.style.colorScheme = m; try { localStorage.setItem('wl-mode', m); } catch (e) {} syncMode(); });
+  mb.addEventListener('click', function () { var m = root.dataset.mode === 'dark' ? 'light' : 'dark'; root.dataset.mode = m; root.style.colorScheme = m; try { localStorage.setItem('wl-mode', m); } catch (e) {} dispatchEvent(new Event('wl:mode')); syncMode(); });
   syncMode();
 
   /* =================== A. approval =================== */
@@ -454,7 +454,6 @@ body{margin:0;font:400 16px/1.5 "Mona Sans",ui-sans-serif,system-ui,sans-serif;b
       { k: 'deal', t: 'Deal', id: d.id, dt: '', m: d.co },
       { k: 'rev', t: 'Revenue', id: 'inv_2611_' + d.id.slice(-4), dt: '', m: amt + ' closed won' }
     ];
-    var LOST = ['Click to form', 'Form to CRM', 'CRM to deal'];
     return '<ol class="r9-chain" aria-label="Chain from click to revenue">' + nodes.map(function (n, k) {
       var cls = '', chip = '';
       if (lostAt !== null && lostAt !== undefined && lostAt >= 0) {
