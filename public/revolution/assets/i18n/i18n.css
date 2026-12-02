@@ -14,7 +14,49 @@ html[lang="pl"] { --hh-d: 5.4; }
 html[lang="de-DE"] { --hh-d: 5; }
 html[lang="es-ES"] { --hh-d: 4.4; }
 html[lang="it-IT"] { --hh-d: 4.4; }
+html[lang="da-DK"] { --hh-d: 4.2; }
+html[lang="nb-NO"] { --hh-d: 4.2; }
+html[lang="ja-JP"] { --hh-d: 6.3; }
+html[lang="ar"] { --hh-d: 4.8; }
 
 @media (min-width: 768px) and (min-aspect-ratio: 1001/1000) {
   html[lang] .hero .hh { font-size: clamp(30px, calc((50vw - var(--mw) * .5 - 2vw - var(--gut)) / var(--hh-d, 3.5)), 112px); }
 }
+
+/* ---- fonts ---------------------------------------------------------------------------------------
+   The page fonts (Mona Sans, Playfair Display) cover Latin only. Japanese and Arabic text falls back to
+   the system fonts of the platform, named here so the fallback is a good one and not the browser default.
+   No font files are added. */
+html[lang^="ja"] {
+  --sans: "Mona Sans", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", Meiryo, ui-sans-serif, system-ui, sans-serif;
+  --serif: "Playfair Display", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", ui-serif, Georgia, serif;
+}
+html[lang="ar"] {
+  --sans: "Mona Sans", "Geeza Pro", "Noto Sans Arabic", "Segoe UI", Tahoma, ui-sans-serif, system-ui, sans-serif;
+  --serif: "Playfair Display", "Geeza Pro", "Noto Naskh Arabic", "Segoe UI", Tahoma, ui-serif, Georgia, serif;
+}
+
+/* ---- Arabic: joined letters, right to left ---------------------------------------------------------
+   Letter spacing and a narrower font stretch break the joins of a cursive script. */
+html[lang="ar"] *, html[lang="ar"] *::before, html[lang="ar"] *::after {
+  letter-spacing: 0 !important;
+  font-stretch: 100% !important;
+  text-transform: none !important;
+  font-style: normal !important;
+}
+
+/* Right to left: the first claim goes on the right of the photo, the second on the left.
+   Same room and positions as the English layout, mirrored. Landscape screens only; the phone and
+   portrait layouts stack the claims and flip with the document direction. */
+@media (min-width: 768px) and (min-aspect-ratio: 1001/1000) {
+  html[dir="rtl"] .hero .hh .l1 { right: auto; left: calc(50% + var(--mw) * .5 + 2vw); text-align: right; }
+  html[dir="rtl"] .hero .hh .l2 { left: auto; right: calc(50% + var(--mw) * .5 + 2vw); text-align: right; }
+}
+
+/* ---- Right to left: parts of the page positioned with physical left and right ----------------------- */
+/* apps: the list starts on the right, so the chosen screen stands on the left, level with the first row */
+@media (min-width: 901px) {
+  html[dir="rtl"] .ap__d { right: auto; left: 0; }
+}
+html[dir="rtl"] .ap__bt { text-align: right; }
+html[dir="rtl"] .ap__bt::before { left: auto; right: 0; }
