@@ -61,7 +61,7 @@
       };
     }
   };
-  document.querySelectorAll("[data-rw]").forEach(function (root) {
+  document.querySelectorAll('[data-rw="cohort"]').forEach(function (root) {
     var rows = Array.prototype.slice.call(root.querySelectorAll("tbody tr"));
     var st = root.querySelector("[data-rw-st]"), sortBtn = root.querySelector("[data-rw-sort]"), tbody = root.querySelector("tbody");
     var set = {};
@@ -109,6 +109,104 @@
       });
     }
     paint();
+  });
+
+  /* ---- shared: copy button of a note's closing section ---- */
+  function wireCopy(root, getText) {
+    var wrap = root.closest(".lm"), cp = wrap && wrap.querySelector("[data-copy]");
+    if (!cp) { return; }
+    var lab = cp.querySelector("span"), base = lab.textContent, t;
+    cp.addEventListener("click", function () {
+      function done(ok) {
+        lab.textContent = ok ? "Copied" : "Copy failed, select the text instead";
+        cp.classList.toggle("is-ok", ok);
+        clearTimeout(t);
+        t = setTimeout(function () { lab.textContent = base; cp.classList.remove("is-ok"); }, 2200);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(getText()).then(function () { done(true); }, function () { done(false); });
+      } else { done(false); }
+    });
+  }
+  function tweenText(el, to) {
+    var from = parseInt(el.textContent.replace(/\D/g, ""), 10) || 0;
+    if (calm || from === to) { el.textContent = to; return; }
+    var t0 = null;
+    (function step(t) {
+      if (t0 === null) { t0 = t; }
+      var k = Math.min(1, (t - t0) / 500), e = 1 - Math.pow(1 - k, 3);
+      el.textContent = Math.round(from + (to - from) * e);
+      if (k < 1) { requestAnimationFrame(step); }
+    })(performance.now());
+  }
+
+  /* ---- Notes: funnel review. Pick the step, fill the brief, see how many of the five checks are met. ---- */
+  document.querySelectorAll('[data-rw="funnel"]').forEach(function (root) {
+    var steps = Array.prototype.slice.call(root.querySelectorAll(".rw__step"));
+    var head = root.querySelector("[data-fn-h]"), meta = root.querySelector("[data-fn-m]"), status = root.querySelector("[data-fn-s]");
+    var inputs = {};
+    root.querySelectorAll("[data-k]").forEach(function (el) { inputs[el.getAttribute("data-k")] = el; });
+    var cur = 0, store = steps.map(function () { return { change: "", gain: "", win: "", guard: "Refunds", owner: "", stop: "" }; });
+    store[0].change = inputs.change.value;
+    function read() { Object.keys(inputs).forEach(function (k) { store[cur][k] = inputs[k].value.trim(); }); }
+    function write() { Object.keys(inputs).forEach(function (k) { inputs[k].value = store[cur][k]; }); }
+    function paint() {
+      var s = steps[cur], d = store[cur];
+      head.textContent = s.getAttribute("data-from") + " → " + s.getAttribute("data-to").toLowerCase();
+      meta.textContent = s.getAttribute("data-lost") + " of " + s.getAttribute("data-a") + " stop here (" + s.getAttribute("data-pct") + ").";
+      var miss = [];
+      if (!d.change) { miss.push("one change"); }
+      if (!d.gain || !d.win) { miss.push("expected improvement and window"); }
+      if (!d.owner || !d.stop) { miss.push("owner and stop rule"); }
+      var met = 2 + (d.change ? 1 : 0) + (d.gain && d.win ? 1 : 0) + (d.owner && d.stop ? 1 : 0);
+      status.textContent = miss.length ? met + " of 5 checks met. Missing: " + miss.join(", ") + "." : "5 of 5 checks met. Ready to run.";
+      status.classList.toggle("is-ready", !miss.length);
+    }
+    steps.forEach(function (b, i) {
+      b.addEventListener("click", function () {
+        read(); cur = i;
+        steps.forEach(function (o, k) { o.setAttribute("aria-checked", k === i ? "true" : "false"); });
+        write(); paint();
+      });
+    });
+    root.addEventListener("input", function () { read(); paint(); });
+    root.addEventListener("change", function () { read(); paint(); });
+    wireCopy(root, function () {
+      read();
+      var s = steps[cur], d = store[cur];
+      return ["Funnel test brief", "Step: " + head.textContent, "Change: " + d.change, "Expected improvement: " + d.gain,
+        "Decision window: " + d.win, "Guardrail: " + d.guard, "Owner: " + d.owner, "Stop rule: " + d.stop].join("\n");
+    });
+    write(); paint();
+  });
+
+  /* ---- Notes: audience review. Change who gets the overlap, the assigned counts follow. ---- */
+  document.querySelectorAll('[data-rw="audience"]').forEach(function (root) {
+    var btns = root.querySelectorAll(".rw__seg button");
+    var on = root.querySelector('[data-au="on"]'), re = root.querySelector('[data-au="re"]');
+    var both = root.querySelector("[data-au-both]"), rule = root.querySelector("[data-au-rule]");
+    var mode = "on";
+    function paint(flash) {
+      tweenText(on, mode === "on" ? 300 : 250);
+      tweenText(re, mode === "on" ? 90 : 140);
+      both.textContent = mode === "on" ? "Onboarding" : "Renewal";
+      rule.textContent = mode === "on" ? "onboarding first" : "renewal first";
+      if (flash) {
+        [on, re, both, rule].forEach(function (el) { el.classList.remove("is-flash"); void el.offsetWidth; el.classList.add("is-flash"); });
+      }
+    }
+    btns.forEach(function (b) {
+      b.addEventListener("click", function () {
+        mode = b.getAttribute("data-p");
+        btns.forEach(function (o) { o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+        paint(true);
+      });
+    });
+    wireCopy(root, function () {
+      var d = root.querySelector(".rw__def").textContent.replace(/\n$/, "");
+      return "Audience review\nOnboarding: raw 300, assigned " + on.textContent + "\nRenewal: raw 140, assigned " + re.textContent + "\nIn both: 50, counted once in " + both.textContent.toLowerCase() + "\n\n" + d;
+    });
+    paint(false);
   });
 
   /* ---- Notes: the checklist sheet ticks, counts and copies ---- */
