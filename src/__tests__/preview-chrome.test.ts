@@ -1,17 +1,24 @@
 import { describe, it, expect } from 'vitest';
 import { spawnSync } from 'node:child_process';
-import { readFileSync } from 'node:fs';
+import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 
 /**
  * The static preview pages under public/revolution/ share one chrome: the countdown bar, the header
  * with the language pill, the modal menu and the footer. The Home (index.html) is the source and
- * scripts/sync-preview-chrome.mjs copies it onto the other pages. A page that drifted fails here;
- * fix it by running `node scripts/sync-preview-chrome.mjs` and committing the result.
+ * scripts/sync-preview-chrome.mjs copies it onto the 12 top-level pages and the 19 detail pages in
+ * work/, apps/ and insights/. A page that drifted fails here; fix it by running
+ * `node scripts/sync-preview-chrome.mjs` and committing the result.
  */
 const root = process.cwd();
+const rev = join(root, 'public', 'revolution');
 const run = (...args: string[]) =>
   spawnSync(process.execPath, [join(root, 'scripts', 'sync-preview-chrome.mjs'), ...args], { encoding: 'utf8' });
+
+const top = ['404', 'about', 'article', 'cookies', 'growth', 'gtm', 'insights', 'maintenance', 'marketing', 'newsletter', 'privacy', 'work'].map((p) => `${p}.html`);
+const detail = ['work', 'apps', 'insights'].flatMap((d) => readdirSync(join(rev, d)).filter((f) => f.endsWith('.html')).map((f) => `${d}/${f}`));
+const all = [...top, ...detail];
+const html = (page: string) => readFileSync(join(rev, page), 'utf8');
 
 describe('preview chrome', () => {
   it('every preview page carries the same chrome as the Home', () => {
@@ -20,15 +27,69 @@ describe('preview chrome', () => {
     expect(r.status).toBe(0);
   });
 
-  it('the footer carries the grouped link columns and the RSS feed', () => {
-    for (const page of ['gtm', 'about', 'privacy', '404']) {
-      const html = readFileSync(join(root, 'public', 'revolution', `${page}.html`), 'utf8');
-      expect(html, page).toContain('<b>Pages</b>');
-      expect(html, page).toContain('<b>Follow on</b>');
-      expect(html, page).toContain('<b class="g2">Subscribe</b>');
-      expect(html, page).toContain('href="/rss.xml"');
-      expect(html.indexOf('<aside class="cdb"'), page).toBeGreaterThan(-1);
-      expect(html.indexOf('<aside class="cdb"'), page).toBeLessThan(html.indexOf('<nav class="nav" id="nav"'));
+  it('covers all 31 pages', () => {
+    expect(top).toHaveLength(12);
+    expect(detail.length).toBeGreaterThanOrEqual(19);
+    expect(all.length).toBeGreaterThanOrEqual(31);
+  });
+
+  it.each(all)('%s: bar above the header, grouped footer links with the RSS feed, menu, language pill, book dialog', (page) => {
+    const doc = html(page);
+    const up = page.includes('/') ? '../' : '';
+    // maintenance keeps its own one-line footer
+    if (page !== 'maintenance.html') {
+      expect(doc).toContain('<b>Pages</b>');
+      expect(doc).toContain('<b>Follow on</b>');
+      expect(doc).toContain('<b class="g2">Subscribe</b>');
+      expect(doc).toContain('href="/rss.xml"');
+      expect(doc).toContain(`<a href="${up}gtm.html">GTM</a>`);
+    }
+    expect(doc.indexOf('<aside class="cdb"')).toBeGreaterThan(-1);
+    expect(doc.indexOf('<aside class="cdb"')).toBeLessThan(doc.indexOf('<nav class="nav" id="nav"'));
+    expect(doc).toContain('id="mn"');
+    expect(doc).toContain('id="bk"');
+    expect(doc).toContain('data-lang-sel');
+    expect(doc).toContain(`<a class="brand" href="${up}index.html"`);
+    // the language pill links to the page itself
+    expect(doc).toContain(`hreflang="en" lang="en" data-lang="en"`);
+    expect(doc).toContain(`href="${page.split('/').pop()}" hreflang="en"`);
+  });
+
+  it.each(detail)('%s: every relative path of the chrome leads to a file that exists', (page) => {
+    const doc = html(page);
+    const dir = join(rev, page.split('/')[0]);
+    const chrome = [doc.slice(doc.indexOf('<nav class="nav" id="nav"'), doc.indexOf('</nav>', doc.indexOf('<nav class="nav" id="nav"'))), doc.slice(doc.indexOf('<div class="mn" id="mn"'))].join('');
+    const refs = [...chrome.matchAll(/\b(?:href|src|poster)="((?!https?:|\/|#|mailto:|data:|javascript:)[^"#?]+)/g)].map((m) => m[1]);
+    expect(refs.length).toBeGreaterThan(10);
+    for (const ref of refs) {
+      if (ref.endsWith('.html') && !ref.includes('/')) continue; // the page's own file in the language links
+      expect(ref.startsWith('../'), `${page}: ${ref} must start from the site root`).toBe(true);
+      expect(() => readFileSync(join(dir, ref)), `${page}: ${ref} is missing`).not.toThrow();
+    }
+  });
+
+  it('the hero and the note header are never held back by a reveal that waits for a script', () => {
+    const js = readFileSync(join(rev, 'assets', 'v4', 'motion4.js'), 'utf8');
+    const groups = /const groups = \[([\s\S]*?)\];/.exec(js)?.[1] ?? '';
+    expect(groups).not.toContain("'.hero__grid>*'");
+    expect(groups).not.toContain('.art__hd');
+    const css = readFileSync(join(rev, 'assets', 'v4', 'v4.css'), 'utf8');
+    expect(css).toMatch(/\.mo :is\(\.hero__grid,\.art__hd\)>\*[^{]*\{animation:m4-rise/);
+    // the safety net for whatever else is on the first screen
+    expect(js).toContain("$$('.rv:not(.in)')");
+  });
+  it('from 900px the header shows the language pill, Book a call and the day/night switch; below that they live in the menu', () => {
+    const css = readFileSync(join(rev, 'assets', 'g22', 'g22.css'), 'utf8');
+    // the hiding rule is bounded to tablets (768 to 899) and to phones; nothing hides the controls from 900px up
+    expect(css).toMatch(/@media \(min-width:768px\) and \(max-width:899px\)\{\s*\.nav \.btns>\.btn,\.nav \.btns>\.mode,\.nav \.btns>\.lang/);
+    expect(css).not.toMatch(/@media \(min-width:768px\)\{[^}]*\.nav \.btns>\.lang[^}]*display:none/);
+    // the footer logo strip must not widen the page on the detail pages, where body is the only clip
+    expect(css).toContain('html .s.ft{overflow-x:clip}');
+    for (const page of all) {
+      const html = readFileSync(join(rev, page), 'utf8');
+      expect(html, `${page}: language pill`).toContain('data-lang-sel');
+      expect(html, `${page}: Book a call`).toContain('<a class="btn" href="#book">Book a call');
+      expect(html, `${page}: mode switch`).toContain('data-mode-toggle');
     }
   });
 });

@@ -1,5 +1,7 @@
 import { describe, it, expect } from 'vitest';
-import { html, requireDist } from './helpers';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+import { DIST, html, requireDist } from './helpers';
 import { COUNTDOWN_COPY, COUNTDOWN_EVENT, COUNTDOWN_STORAGE_KEY, COUNTDOWN_TARGET } from '../../src/data/countdown';
 
 /**
@@ -72,5 +74,45 @@ describe('countdown bar in the built site', () => {
     expect(doc).toContain(`data-target="${COUNTDOWN_TARGET}"`);
     const locale = path.startsWith('/pl/') ? 'pl' : path.startsWith('/de/') ? 'de' : 'en';
     expect(doc).toContain(`>${COUNTDOWN_COPY[locale].event}</strong>`);
+  });
+});
+
+/**
+ * Every static preview page, the top-level ones and the detail pages in work/, apps/ and insights/, carries the same
+ * bar above the same header, with the one target from src/data/countdown.ts. They are copies of the Home's chrome
+ * (scripts/sync-preview-chrome.mjs); this reads them as built.
+ */
+const source = join(process.cwd(), 'public', 'revolution');
+const previewPages = [
+  ...readdirSync(source).filter((f) => f.endsWith('.html') && f !== 'index.html' && f !== 'system.html'),
+  ...['work', 'apps', 'insights'].flatMap((d) => readdirSync(join(source, d)).filter((f) => f.endsWith('.html')).map((f) => `${d}/${f}`)),
+];
+
+describe('countdown bar on every static preview page', () => {
+  it('covers the 12 top-level and the 19 detail pages', () => {
+    expect(previewPages.length).toBeGreaterThanOrEqual(31);
+  });
+
+  it.each(previewPages)('/revolution/%s carries the bar above the header', (page) => {
+    requireDist();
+    const doc = readFileSync(join(DIST, 'revolution', page), 'utf8');
+    const aside = doc.match(/<aside class="cdb"[^>]*>/)?.[0] ?? '';
+    expect(attr(aside, 'data-target')).toBe(COUNTDOWN_TARGET);
+    expect(attr(aside, 'data-key')).toBe(COUNTDOWN_STORAGE_KEY);
+    expect(attr(aside, 'data-event')).toBe(COUNTDOWN_EVENT);
+    expect(doc).toContain(`<span class="cdb__ev">${COUNTDOWN_EVENT}</span>`);
+    expect(doc).toMatch(/role="timer" aria-live="off"/);
+    expect(doc.indexOf('<aside class="cdb"')).toBeLessThan(doc.indexOf('<nav class="nav" id="nav"'));
+    // one bar, one header, one menu
+    expect(doc.match(/<aside class="cdb"/g)).toHaveLength(1);
+    expect(doc.match(/<nav class="nav" id="nav"/g)).toHaveLength(1);
+    expect(doc.match(/<div class="mn" id="mn"/g)).toHaveLength(1);
+  });
+
+  it.each(previewPages.filter((p) => p.includes('/')))('/revolution/%s loads its chrome from assets built with a version', (page) => {
+    requireDist();
+    const doc = readFileSync(join(DIST, 'revolution', page), 'utf8');
+    expect(doc).toMatch(/assets\/g22\/chrome\.css\?v=[0-9a-f]{8,}/);
+    expect(doc).toMatch(/assets\/g22\/chrome\.js\?v=[0-9a-f]{8,}/);
   });
 });
