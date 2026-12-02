@@ -865,7 +865,7 @@ html.sx-open{overflow:hidden}
 .fx__sys{font:600 var(--fs-12)/1 var(--sans);letter-spacing:.06em;text-transform:uppercase;color:rgb(var(--on,244 244 237)/.55)}.fx__sys b{color:rgb(var(--on,244 244 237))}
 /* before / after: grey chaos turns into the six step flow while the section is pinned */
 .bf{position:relative;background:var(--pal-bf);color:#282C20;overflow:hidden}
-.bf__pin{position:relative;height:100vh;min-height:44rem;display:flex;flex-direction:column;padding:8.6rem 3rem 2.4rem}
+.bf__pin{position:relative;height:100vh;min-height:44rem;display:flex;flex-direction:column;padding:7.2rem 3rem 2.4rem}
 .bf__hd{display:flex;flex-direction:column;align-items:flex-start;gap:1.1rem}
 .bf__tag{position:relative;display:inline-grid;font:600 var(--fs-12)/1 var(--sans);letter-spacing:.06em;text-transform:uppercase}
 .bf__tag i{grid-area:1/1;font-style:normal;padding:.55rem .9rem;border-radius:2rem}
@@ -3024,7 +3024,8 @@ if(RM)gsap.globalTimeline.timeScale(60); // entrances finish at once, nothing dr
  const ws=h.querySelectorAll('.w'),pl=h.querySelectorAll('.pl');
  pl.forEach(p=>{const v=p.querySelector('video');if(v)ScrollTrigger.create({trigger:p,start:'top bottom',end:'bottom top',onToggle:s=>{if(s.isActive){v.play().catch(()=>{})}else v.pause()}})});
  if(RM){ws.forEach(w=>w.style.opacity=1);return}
- gsap.set(ws,{opacity:.4});gsap.set(pl,{width:0,opacity:0});
+ /* the words rise from a floor that already reads (4.5:1 on both grounds), not from a ghost: the serif accent sits higher because moss on lime is the softer pair */
+ gsap.set(ws,{opacity:(i,w)=>w.tagName==='EM'?.85:.72});gsap.set(pl,{width:0,opacity:0});
  const tl=gsap.timeline({scrollTrigger:{trigger:h,start:'top 82%',end:'bottom 45%',scrub:.6}});
  tl.to(ws,{opacity:1,stagger:.12,ease:'none',duration:.3},0);
  pl.forEach((p,i)=>{const at=[...ws].indexOf(p.previousElementSibling)*.12;tl.to(p,{width:'var(--pw)',opacity:1,duration:.5,ease:'power2.out'},Math.max(0,at))});

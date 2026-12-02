@@ -41,8 +41,12 @@ html[data-mode="light"] .c3h__chips button[aria-pressed="true"]{color:var(--ink)
 /* right column: counter above, then the caption, then the screen that bleeds off the right edge and the bottom */
 .c3h__res{align-self:end;display:flex;flex-direction:column;min-width:0}
 .c3h__nav{order:-1;margin:0 120px 24px 0;gap:16px}
-.c3h__track{gap:24px;padding:0 0 0 2px;margin:0;scroll-padding-left:2px;
-  -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 140px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 140px),transparent)}
+.c3h__track{gap:24px;padding:0 0 0 2px;margin:0;scroll-padding-left:2px}
+/* The next card is a peek: a clean strip of its screen, crisp at the page edge. No fade, and no half a sentence of its caption:
+   once the script has marked the current card, the others keep their caption hidden until they are the one you are on. */
+.c3h--js .c3h__p:not(.is-cur) figcaption{opacity:0;pointer-events:none;transition:opacity .2s var(--e,ease)}
+.c3h--js .c3h__p:not(.is-cur):focus-within figcaption{opacity:1;pointer-events:auto}
+.c3h--js .c3h__p.is-cur figcaption{transition:opacity .3s var(--e,ease) .1s}
 .c3h__p{flex:0 0 calc(100% - 120px);max-width:880px;display:flex;flex-direction:column}
 .c3h__p figcaption{order:-1;display:grid;grid-template-columns:minmax(0,1fr);align-content:start;gap:8px;min-height:112px;margin:0 0 24px;padding-right:24px;font:400 16px/1.5 "Mona Sans",system-ui,sans-serif;color:var(--mute);max-width:62ch}
 .c3h__p figcaption a{margin:0;min-height:44px;font-size:14px;align-self:start}
@@ -63,8 +67,8 @@ html[data-mode="light"] .c3h__ui{box-shadow:none}
 
 @media (max-width:1100px) and (min-width:768px){
   .c3h__in{grid-template-columns:minmax(0,300px) minmax(0,1fr);column-gap:32px;padding:120px 0 0 32px}
-  .c3h__p{flex-basis:calc(100% - 72px)}
-  .c3h__nav{margin-right:72px}
+  .c3h__p{flex-basis:calc(100% - 88px)}
+  .c3h__nav{margin-right:88px}
   .c3h__p figcaption{font-size:14px;min-height:128px}
 }
 
@@ -79,26 +83,25 @@ html[data-mode="light"] .c3h__ui{box-shadow:none}
   .c3h__chips{gap:0 20px;margin:0 -16px;padding:0 16px}
   .c3h__res{margin:16px -16px 0}
   .c3h__nav{margin:0 16px 8px}
-  .c3h__track{gap:12px;padding:0 16px;scroll-padding:0 16px;
-    -webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}
-  .c3h__p{flex-basis:calc(100% - 40px)}
+  .c3h__track{gap:12px;padding:0 16px;scroll-padding:0 16px}
+  .c3h__p{flex-basis:calc(100% - 48px)}
   .c3h__p figcaption{font-size:14px;line-height:1.45;min-height:136px;margin-bottom:12px;padding-right:0}
 }
-@media (prefers-reduced-motion:reduce){.c3h__chips button::after{transition:none!important}}
+@media (prefers-reduced-motion:reduce){.c3h__chips button::after,.c3h__p figcaption{transition:none!important}}
 
 /* ---------- ms: one big number, two smaller ones, a note on top ---------- */
 html body .ms{min-height:0}
 html body .ms .ms__in{
   display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;row-gap:0;align-items:start;
-  max-width:1344px;margin:0 auto;padding:120px 48px 128px;
+  max-width:1344px;margin:0 auto;padding:96px 48px;
 }
-html body .ms .ms__top{grid-column:1/-1;margin-bottom:48px}
+html body .ms .ms__top{grid-column:1/-1;margin-bottom:32px}
 html body .ms .ms__t{
   grid-column:1/span 9;max-width:none;font-family:var(--sans);font-weight:500;font-stretch:100%;
   font-size:clamp(32px,3.9vw,56px);line-height:1.06;letter-spacing:-.028em;text-transform:none;color:rgb(var(--on,244 244 237)/.96);text-wrap:balance;
 }
-html body .ms .ms__t em{font:inherit;font-style:normal;letter-spacing:inherit;color:rgb(var(--on,244 244 237)/.5)}
-.ms__tools{grid-column:1/span 9;display:flex;flex-wrap:wrap;gap:4px 40px;margin:32px 0 0;font:400 14px/1.5 var(--sans);color:rgb(var(--on,244 244 237)/.72)}
+html body .ms .ms__t em{font:inherit;font-style:normal;letter-spacing:inherit;color:rgb(var(--on,244 244 237)/.62)}
+.ms__tools{grid-column:1/span 9;display:flex;flex-wrap:wrap;gap:4px 40px;margin:32px 0 0;font:400 14px/1.5 var(--sans);color:rgb(var(--on,244 244 237)/.8)}
 .ms__tools span::before{display:block;margin-bottom:2px;font:600 12px/1.2 var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--lt,#D2FF00)}
 .ms__tools span:first-child::before{content:"Wire"}
 .ms__tools span:last-child::before{content:"Run"}
@@ -106,7 +109,7 @@ html body .ms .ms__t em{font:inherit;font-style:normal;letter-spacing:inherit;co
 /* What I do, proof per lens: a real photo from a talk sits behind each result. One flat ink scrim over the photo (no gradient, no glow),
    the client mark on a light plate, the number as type. Phone scale: 12 / 14 / 18 / 28 / 56. */
 html body .ms .ms__lz{
-  grid-column:1/-1;margin-top:80px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch;
+  grid-column:1/-1;margin-top:64px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;align-items:stretch;
   --lz-rule:var(--pal-ink);
 }
 html[data-mode="dark"] body .ms .ms__lz{--lz-rule:#F4F4ED}
@@ -154,7 +157,7 @@ html body .ms .ms__q p{font:500 clamp(22px,2.1vw,28px)/1.35 var(--serif);letter-
 html[data-mode="light"] body .ms .ms__t em{color:var(--pal-moss)}
 
 @media (max-width:1100px){
-  html body .ms .ms__in{padding:104px 32px 96px}
+  html body .ms .ms__in{padding:80px 32px}
   html body .ms .ms__t,.ms__tools{grid-column:1/-1}
   html body .ms .ms__q{grid-row:auto;margin-top:48px}
 }
@@ -170,7 +173,7 @@ html[data-mode="light"] body .ms .ms__t em{color:var(--pal-moss)}
 }
 
 @media (max-width:767px){
-  html body .ms .ms__in{display:block;padding:96px 16px 64px}
+  html body .ms .ms__in{display:block;padding:80px 16px}
   html body .ms .ms__top{margin-bottom:24px}
   html body .ms .ms__t{font-size:28px;line-height:1.14;letter-spacing:-.02em}
   .ms__tools{display:grid;gap:16px;margin-top:24px}
