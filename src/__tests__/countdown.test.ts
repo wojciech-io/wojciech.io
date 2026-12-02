@@ -202,6 +202,8 @@ describe('status area and safe areas', () => {
     expect(bar).toMatch(/\.cdb\{[^}]*background:var\(--top-surface\)/);
     expect(bar).toMatch(/html\[data-mode="light"\] \.cdb\{color:var\(--pal-ink\)\}/);
     expect(bar).not.toMatch(/#1C1F16|#F4F4ED|#0B0D08|#F6F8EA/i);
+    // The date is never lime on the light surface (1.05:1); dark olive keeps it above 4.5:1 on every page.
+    expect(bar).toContain('html[data-mode="light"] .cdb__d{color:#435600}');
   });
 
   it('the home layout ships viewport-fit=cover (it drops the preview viewport meta)', () => {
