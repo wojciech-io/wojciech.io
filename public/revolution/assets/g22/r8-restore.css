@@ -1,0 +1,110 @@
+/* r8-restore: the strong 20.11 rhythm, back on the preview pages. Loaded last, after g22.css and the page CSS.
+   What went wrong between 20.11 (#775/#776) and now, and what this layer undoes:
+   - light mode: one flat olive-beige tint on every section, no dark bands, no lime block, grey statements on grey.
+   - hero: the window under the title shrank to a small box on the right.
+   Light = white ground, near-black bands carrying the big statements, one bright lime block, ink text.
+   Dark = near-black ground, lime accents, the lime serif second line in titles.
+   Contrast: every text pair below is >= 4.5:1 (paper #F4F4ED on band #121410 is 17:1, lime #D2FF00 on band 15:1,
+   ink #111112 on lime 16:1, ink on white 18:1). No contour texture, no photos. */
+
+:root{
+  --r8-white:#FBFBF7;      /* light ground */
+  --r8-soft:#F2F3EC;      /* second light surface, barely off the ground */
+  --r8-band:#121410;       /* near-black band, light mode */
+  --r8-paper:#F4F4ED;      /* text on a band */
+  --r8-lime:#D2FF00;       /* the lime from 20.11 */
+  --r8-ink:#111112;
+}
+
+/* ---------------------------------------------------------------------------
+   A. v4 pages (work/*, apps/*, insights/* notes). v4.js flips the authored classes in light mode:
+      olive -> cream (white ground), cream -> olive (near-black band), black -> paper, statements and lime stay.
+   --------------------------------------------------------------------------- */
+html[data-theme="light"] .sec.cream{background:var(--r8-white)}
+html[data-theme="light"] .sec.paper{background:var(--r8-soft)}
+html[data-theme="light"] .sec.lime{background:var(--r8-lime);color:var(--r8-ink)}
+html[data-theme="light"] .sec.olive{
+  background:var(--r8-band);color:var(--r8-paper);
+  --line:rgba(244,244,237,.28);--grey:#C9CCBC;
+}
+html[data-theme="light"] .sec.olive :is(.st,.d1,.h2){color:var(--r8-paper)}
+html[data-theme="light"] .sec.olive :is(.st,.d1,.h2) .s,html[data-theme="light"] .sec.olive .s{color:var(--r8-lime)}
+html[data-theme="light"] .sec.olive :is(.p,.q,.cap){color:#C9CCBC}
+html[data-theme="light"] .sec.olive .q b{color:var(--r8-paper)}
+html[data-theme="light"] .sec.olive .cap b{color:var(--r8-lime)}
+/* the statement: words still to be lit stay readable (.5 read as grey on grey) */
+html.mo .stm.olive .st .w:not(.lit),html.mo .sec.olive .st .w:not(.lit){opacity:.66}
+html[data-theme="light"] .sec.olive .big__n,html[data-theme="light"] .sec.olive .nums dt{color:var(--r8-paper)}
+html[data-theme="light"] .sec.olive .mtr dt{color:var(--r8-paper)}
+html[data-theme="light"] .sec.olive .mtr dd{color:#D3D7C7}
+/* ink on white keeps full strength */
+html[data-theme="light"] :is(.cream,.paper) :is(.d1,.h2,.st){color:var(--r8-ink)}
+html[data-theme="light"] :is(.cream,.paper) :is(.p,.q){color:#2B2E22}
+
+/* hero of a study with a whole app screen: title and one sentence on the first row, the window full width under them */
+@media (min-width:768px){
+  .hero--c.hero--wide .d1{--fs:8.6vw!important}
+  .hero--c.hero--wide .hero__grid{
+    grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);
+    grid-template-areas:"tx side" "fig fig";
+    column-gap:3vw;row-gap:clamp(28px,3.6vw,56px);align-items:end;
+  }
+  .hero--c.hero--wide .hero__grid>div:first-child{align-self:end}
+  .hero--c.hero--wide .hero__side{justify-self:end;max-width:440px;padding-top:0}
+  .hero--c.hero--wide .hero__fig{align-self:stretch}
+  .hero--c.hero--wide .hero__obj{aspect-ratio:1200/750;border-radius:14px}
+}
+
+/* ---------------------------------------------------------------------------
+   B. older pages (article, about, work, insights, lenses, newsletter, utility pages): surfaces come from tokens
+   --------------------------------------------------------------------------- */
+html[data-mode="light"]:root{--sf0:var(--r8-white);--sf1:var(--r8-soft);--sf2:#FFFFFF;--sfb:#FFFFFF;--sh:251 251 247}
+/* white ground under every section; the bands below take over where a page has a statement */
+html[data-mode="light"] main.pg .s:not(.ft):not(.nlb):not(.mk-pov):not(.gt-rail):not(.gr-pov):not(.ar2__hd):not(.abk):not(.abh):not(#beyond),
+html[data-mode="light"] article.ar>.ar4n~.s:not(.nlb):not(.ft){background-color:var(--r8-white)}
+/* near-black bands, the tokens the sections already read (--on text, --lt lime, --tgt muted text) */
+html[data-mode="light"] :is(.ar2__hd,.ar4n,.abk,.abh,#beyond,.gt-rail,.gr-pov){
+  background:var(--r8-band);color:var(--r8-paper);
+  --on:244 244 237;--lt:#D2FF00;--lo:#C9E23A;--tgt:#C9CCBC;--sf0:#121410;--sh:18 20 16;--mute:#C9CCBC;
+}
+html[data-mode="light"] .abk .eyebrow{color:var(--r8-lime)}
+html[data-mode="light"] .abk h2{color:var(--r8-paper)}
+html[data-mode="light"] .abk h2 span{color:var(--r8-lime)}
+
+/* the header sits at y=41 under the countdown bar, so the nav tone script finds no section at y=40 and paints dark-on-light:
+   two px of overlap hand it the dark hero */
+html[data-mode="light"] .ar2__hd{margin-top:-2px;padding-top:calc(clamp(116px,13vw,190px) + 2px)}
+
+/* the olive colour blocks of the newsletter, 404 and maintenance heroes: near-black with a lime glow, as in the dark mode */
+html[data-mode="light"] .nlh__ph::before,html[data-mode="light"] .errh__ph::before{
+  background:radial-gradient(70% 50% at 90% 10%,rgb(210 255 0/.22),transparent 65%),linear-gradient(165deg,#1B1E14 0%,var(--r8-band) 70%);
+}
+
+/* ---------------------------------------------------------------------------
+   Dark mode: near-black ground, lime accents, the lime serif second line. Two regressions of the light-mode work:
+   - authored-cream blocks (product, numbers) kept ink headings on a near-black ground
+   - the "Built and running" hero kept its cream ground
+   --------------------------------------------------------------------------- */
+html[data-mode="dark"] .sec.cream :is(.d1,.h2,.st){color:var(--r8-paper)}
+html[data-mode="dark"] .sec.cream :is(.d1,.h2,.st) .s,html[data-mode="dark"] .sec.cream .s{color:var(--r8-lime)}
+html[data-mode="dark"] .sec.cream :is(.p,.q){color:#C9CDBE}
+html[data-mode="dark"] .sec.cream .q b{color:var(--r8-paper)}
+html[data-mode="dark"] .s.so.lt.fs{background:#0F110B;color:var(--r8-paper);--on:244 244 237;--lt:#D2FF00;--tgt:#C9CCBC}
+html[data-mode="dark"] .s.so.lt.fs h2{color:var(--r8-paper)}
+html[data-mode="dark"] .s.so.lt.fs h2 span{color:var(--r8-lime)}
+html[data-mode="dark"] .fs :is(.fs__k,.fs__m span){color:#C9CCBC}
+html[data-mode="dark"] .fs :is(.fs__t,.fs__m b){color:var(--r8-paper)}
+
+/* small text on the near-black bands and cards: 4.5:1 or better */
+html[data-mode="light"] .ar2__hd :is(.ar__bk,.ar2__by span){color:#C9CCBC!important}
+html[data-mode="dark"] .fs__go{color:var(--r8-lime)}
+.lib.nl .lc__f span{color:rgb(244 244 237/.8)}
+.gt-st li i{color:rgb(244 244 237/.78)}
+.gt-st li span{color:rgb(244 244 237/.86)}
+
+/* About hero: the near-black band opens the page, the sample window sits on it */
+html[data-mode="light"] .abh{margin-top:-2px}
+html[data-mode="light"] .abh :is(h1,.abh__lead){color:var(--r8-paper)}
+html[data-mode="light"] .abh .eyebrow{color:var(--r8-lime)}
+html[data-mode="light"] .abh .btn{background:var(--r8-lime);color:var(--r8-ink)}
+html[data-mode="light"] .abh figcaption{color:#C9CCBC}
