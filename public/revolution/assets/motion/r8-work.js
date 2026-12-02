@@ -215,7 +215,62 @@
     pick(cols.length - 1);
   }
 
-  var types = { redirects: redirects, funnel: funnel, trace: trace, segments: segments, scenarios: scenarios, feeds: feeds, growth: growth };
+  /* ---- work.html: the register of project files (sort, filter, open one) ---- */
+  function register(root) {
+    var data = JSON.parse($('#r8-reg', root).textContent);
+    var tbody = $('tbody', root), rows = $$('tr', tbody), detail = $('.r8-dt', root), cnt = $('.r8-cnt', root);
+    var filter = '*', sortKey = 'order', dir = 1, cur = $('[aria-current="true"]', root).closest('tr').dataset.slug;
+    function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function paint(slug, animate) {
+      var e = data[slug]; cur = slug;
+      rows.forEach(function (r) { $('.r8-pk', r).setAttribute('aria-current', r.dataset.slug === slug ? 'true' : 'false'); });
+      var chips = '<span class="r8-chip">' + esc(e.cluster) + '</span>' + (e.featured ? '<span class="r8-chip is-on">featured: true</span>' : '') + (e.draft ? '<span class="r8-chip is-dark">draft: true</span>' : '');
+      var chain = ['problem', 'system', 'artifact', 'outcome'].map(function (k) { return '<li><code>' + k + '</code><p>' + esc(e[k]) + '</p></li>'; }).join('');
+      var mt = e.metrics.length ? '<table class="r8-mt"><caption>metrics</caption><tbody>' + e.metrics.map(function (m) { return '<tr><th scope="row">' + esc(m.label) + '</th><td>' + esc(m.value) + '</td></tr>'; }).join('') + '</tbody></table>' : '';
+      var link = e.href ? '<a class="r8-btn is-o" href="' + esc(e.href) + '" target="_blank" rel="noopener">Open ↗</a>' : '';
+      detail.innerHTML = '<p class="r8-dt__p"><code>src/content/work/' + esc(slug) + '.json</code><span>json</span></p><div class="r8-dt__b"><h3>' + esc(e.title) + '</h3><p class="r8-dt__d">' + esc(e.description) + '</p><div class="r8-dt__c">' + chips + '</div><ol class="r8-chain">' + chain + '</ol>' + mt + link + '</div>';
+      detail.scrollTop = 0;
+      if (animate && !reduce) { detail.classList.remove('is-new'); void detail.offsetWidth; detail.classList.add('is-new'); }
+    }
+    function layout() {
+      var vis = rows.filter(function (r) { return filter === '*' || r.dataset.cluster === filter; });
+      rows.sort(function (a, b) {
+        var x = sortKey === 'order' ? +a.dataset.order : a.dataset[sortKey], y = sortKey === 'order' ? +b.dataset.order : b.dataset[sortKey];
+        if (x < y) return -dir; if (x > y) return dir;
+        return a.dataset.title < b.dataset.title ? -1 : 1;
+      });
+      rows.forEach(function (r) { tbody.appendChild(r); r.hidden = !(filter === '*' || r.dataset.cluster === filter); });
+      cnt.textContent = vis.length + ' of ' + rows.length + ' files';
+      if (vis.length && !vis.some(function (r) { return r.dataset.slug === cur; })) paint(vis[0].dataset.slug, true);
+    }
+    $$('.r8-flt button', root).forEach(function (b) {
+      b.addEventListener('click', function () {
+        filter = b.dataset.f;
+        $$('.r8-flt button', root).forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        layout();
+      });
+    });
+    $$('thead th', root).forEach(function (th) {
+      var b = $('button', th); if (!b) return;
+      b.addEventListener('click', function () {
+        dir = sortKey === b.dataset.s ? -dir : 1; sortKey = b.dataset.s;
+        $$('thead th', root).forEach(function (x) { if ($('button', x)) x.setAttribute('aria-sort', 'none'); });
+        th.setAttribute('aria-sort', dir === 1 ? 'ascending' : 'descending');
+        layout();
+      });
+    });
+    rows.forEach(function (r) {
+      var b = $('.r8-pk', r);
+      b.addEventListener('click', function () { paint(r.dataset.slug, true); });
+      b.addEventListener('keydown', function (e) {
+        var list = rows.filter(function (x) { return !x.hidden; }), i = list.indexOf(r), j = e.key === 'ArrowDown' ? i + 1 : e.key === 'ArrowUp' ? i - 1 : -1;
+        if (j < 0 || j >= list.length) return;
+        e.preventDefault(); $('.r8-pk', list[j]).focus(); paint(list[j].dataset.slug, true);
+      });
+    });
+  }
+
+  var types = { redirects: redirects, funnel: funnel, trace: trace, segments: segments, scenarios: scenarios, feeds: feeds, growth: growth, register: register };
   $$('[data-r8]').forEach(function (n) { var f = types[n.dataset.r8]; if (f) f(n); });
 
   /* reveal once when the object enters the viewport */
