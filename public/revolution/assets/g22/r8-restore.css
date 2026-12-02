@@ -1,8 +1,7 @@
 /* r8-restore: the strong 20.11 rhythm, back on the preview pages. Loaded last, after g22.css and the page CSS.
    What went wrong between 20.11 (#775/#776) and now, and what this layer undoes:
    - light mode: one flat olive-beige tint on every section, no dark bands, no lime block, grey statements on grey.
-   - hero: the window under the title shrank to a small box on the right.
-   Light = white ground, near-black bands carrying the big statements, one bright lime block, ink text.
+      Light = white ground, near-black bands carrying the big statements, one bright lime block, ink text.
    Dark = near-black ground, lime accents, the lime serif second line in titles.
    Contrast: every text pair below is >= 4.5:1 (paper #F4F4ED on band #121410 is 17:1, lime #D2FF00 on band 15:1,
    ink #111112 on lime 16:1, ink on white 18:1). No contour texture, no photos. */
@@ -34,20 +33,6 @@ html[data-theme="light"] .sec.olive .mtr dd{color:#D3D7C7}
 html[data-theme="light"] :is(.cream,.paper) :is(.d1,.h2,.st){color:var(--r8-ink)}
 html[data-theme="light"] :is(.cream,.paper) :is(.p,.q){color:#2B2E22}
 
-/* hero of a study with a whole app screen: title and one sentence on the first row, the window full width under them */
-@media (min-width:768px){
-  .hero--c.hero--wide .d1{--fs:8.6vw!important}
-  .hero--c.hero--wide .hero__grid{
-    grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);
-    grid-template-areas:"tx side" "fig fig";
-    column-gap:3vw;row-gap:clamp(28px,3.6vw,56px);align-items:end;
-  }
-  .hero--c.hero--wide .hero__grid>div:first-child{align-self:end}
-  .hero--c.hero--wide .hero__side{justify-self:end;max-width:440px;padding-top:0}
-  .hero--c.hero--wide .hero__fig{align-self:stretch}
-  .hero--c.hero--wide .hero__obj{aspect-ratio:1200/750;border-radius:14px}
-}
-
 /* ---------------------------------------------------------------------------
    B. older pages (article, about, work, insights, lenses, newsletter, utility pages): surfaces come from tokens
    --------------------------------------------------------------------------- */
@@ -76,21 +61,21 @@ html[data-mode="light"] .nlh__ph::before,html[data-mode="light"] .errh__ph::befo
 /* ---------------------------------------------------------------------------
    Dark mode: near-black ground, lime accents, the lime serif second line. Two regressions of the light-mode work:
    - authored-cream blocks (product, numbers) kept ink headings on a near-black ground
-   - the "Built and running" hero kept its cream ground
+   - the "Built and running" hero kept its cream ground (the Insights fan, .fs.sheet, is cream on purpose and left alone)
    --------------------------------------------------------------------------- */
 html[data-mode="dark"] .sec.cream :is(.d1,.h2,.st){color:var(--r8-paper)}
 html[data-mode="dark"] .sec.cream :is(.d1,.h2,.st) .s,html[data-mode="dark"] .sec.cream .s{color:var(--r8-lime)}
 html[data-mode="dark"] .sec.cream :is(.p,.q){color:#C9CDBE}
 html[data-mode="dark"] .sec.cream .q b{color:var(--r8-paper)}
-html[data-mode="dark"] .s.so.lt.fs{background:#0F110B;color:var(--r8-paper);--on:244 244 237;--lt:#D2FF00;--tgt:#C9CCBC}
-html[data-mode="dark"] .s.so.lt.fs h2{color:var(--r8-paper)}
-html[data-mode="dark"] .s.so.lt.fs h2 span{color:var(--r8-lime)}
-html[data-mode="dark"] .fs :is(.fs__k,.fs__m span){color:#C9CCBC}
-html[data-mode="dark"] .fs :is(.fs__t,.fs__m b){color:var(--r8-paper)}
+html[data-mode="dark"] .s.so.lt.fs:not(.sheet){background:#0F110B;color:var(--r8-paper);--on:244 244 237;--lt:#D2FF00;--tgt:#C9CCBC}
+html[data-mode="dark"] .s.so.lt.fs:not(.sheet) h2{color:var(--r8-paper)}
+html[data-mode="dark"] .s.so.lt.fs:not(.sheet) h2 span{color:var(--r8-lime)}
+html[data-mode="dark"] .fs:not(.sheet) :is(.fs__k,.fs__m span){color:#C9CCBC}
+html[data-mode="dark"] .fs:not(.sheet) :is(.fs__t,.fs__m b){color:var(--r8-paper)}
 
 /* small text on the near-black bands and cards: 4.5:1 or better */
 html[data-mode="light"] .ar2__hd :is(.ar__bk,.ar2__by span){color:#C9CCBC!important}
-html[data-mode="dark"] .fs__go{color:var(--r8-lime)}
+html[data-mode="dark"] .fs:not(.sheet) .fs__go{color:var(--r8-lime)}
 .lib.nl .lc__f span{color:rgb(244 244 237/.8)}
 .gt-st li i{color:rgb(244 244 237/.78)}
 .gt-st li span{color:rgb(244 244 237/.86)}
@@ -105,3 +90,7 @@ html[data-mode="light"] .lk__t span{color:#4B5435!important}
 /* the filter bar on Insights is a dark glass bar: solid band colour under it so its labels keep 4.5:1 on a white page */
 html[data-mode="light"] .lib__bar{background-color:var(--r8-band)}
 html[data-mode="light"] .lib__bar .fseg small{color:#C9CCBC}
+
+/* countdown bar on the v4 pages (work/*, apps/*, insights notes): they never set --lt, so the lime date sat on the light bar at 1.05:1.
+   Same olive the g22 pages already give it (7:1 on #F4F4ED) */
+html[data-mode="light"] .cdb{--lt:#4D5C00}

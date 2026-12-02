@@ -10,8 +10,8 @@
   document.documentElement.classList.add('mo');
 
   // 1. things arrive as you reach them, siblings one after another
-  const groups = ['.hero__grid>*', '.hero__obj', '.trk__intro', '.sl', '.prod__tx', '.prod__a', '.spl__img', '.spl__half', '.doc', '.lm__tx', '.cell', '.fc', '.vc',
-    '.cvr__in', '.cmp>div', '.feat__tx', '.feat__m', '.mtr>div', '.big>*', '.built__cv', '.take', '.demo__win', '.demo__ft', '.gal__hd>*', '.rel>h2', '.built__grid>*', '.art__hd>*:not(.nav):not(svg)', '.ftr__pn>*:not(svg)'];
+  const groups = ['.hero__obj', '.trk__intro', '.sl', '.prod__tx', '.prod__a', '.spl__img', '.spl__half', '.doc', '.lm__tx', '.cell', '.fc', '.vc',
+    '.cvr__in', '.cmp>div', '.feat__tx', '.feat__m', '.mtr>div', '.big>*', '.built__cv', '.take', '.demo__win', '.demo__ft', '.gal__hd>*', '.rel>h2', '.built__grid>*'];
   const seen = new IntersectionObserver((es) => es.forEach((e) => {
     if (!e.isIntersecting) return; e.target.classList.add('in'); seen.unobserve(e.target);
     if (e.target.classList.contains('doc')) tickDoc(e.target);
@@ -21,6 +21,9 @@
     const i = [...el.parentElement.children].filter((c) => c.matches(g.split('>').pop().trim() === '*' ? '*' : g.split(' ').pop().split('>').pop())).indexOf(el);
     el.classList.add('rv'); el.style.setProperty('--d', Math.min(Math.max(i, 0), 5) * 80 + 'ms'); seen.observe(el);
   }));
+
+  // safety net: whatever is on the first screen after 1.5 s shows, even if the observer never reported
+  setTimeout(() => $$('.rv:not(.in)').forEach((el) => { const r = el.getBoundingClientRect(); if (r.top < innerHeight && r.bottom > 0) el.classList.add('in'); }), 1500);
 
   // 2. statements light up word by word as they cross the screen
   const sts = $$('.st').map((st) => {

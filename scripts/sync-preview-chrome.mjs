@@ -1,22 +1,41 @@
 #!/usr/bin/env node
 /**
  * Copies the shared chrome of public/revolution/index.html (countdown bar, header with the
- * language pill, book-a-call dialog, modal menu, footer) onto every other static preview page.
+ * language pill, book-a-call dialog, modal menu, footer) onto every other static preview page:
+ * the 12 top-level pages and the detail pages in work/, apps/ and insights/.
  * The Home is the source. What stays per page: the footer headline (`.stm`), which link of the
- * menu is current, and the page's own file name in the language links.
+ * menu is current, and the page's own file name in the language links. On the detail pages
+ * every relative link and asset path in the chrome gets the `../` that leads back to the root.
+ *
+ * A detail page that still carries the old `<i data-nav></i>` / `<i data-ftr></i>` markers is
+ * moved over once: the markers go, the chrome blocks come in, and its head gets chrome.css,
+ * the phone viewport meta, the two theme-colour metas and the script that follows the mode.
  *
  *   node scripts/sync-preview-chrome.mjs           # rewrite the pages
  *   node scripts/sync-preview-chrome.mjs --check   # exit 1 when a page drifted
  */
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', 'public', 'revolution');
-export const PAGES = [
+export const TOP = [
   '404', 'about', 'article', 'cookies', 'growth', 'gtm', 'insights', 'maintenance',
   'marketing', 'newsletter', 'privacy', 'work',
 ];
+export const DETAIL_DIRS = ['work', 'apps', 'insights'];
+
+/** Every page that carries the chrome: `{ id, path, dir }` with `dir` empty for the top-level pages. */
+export function pages() {
+  const top = TOP.map((id) => ({ id, path: `${id}.html`, dir: '' }));
+  const detail = DETAIL_DIRS.flatMap((dir) =>
+    readdirSync(join(root, dir))
+      .filter((f) => f.endsWith('.html'))
+      .sort()
+      .map((f) => ({ id: `${dir}/${f.slice(0, -5)}`, path: `${dir}/${f}`, dir })),
+  );
+  return [...top, ...detail];
+}
 
 /** End index (after the closing tag) of the element that opens at `start`. */
 function elementEnd(s, start, tag) {
@@ -38,7 +57,7 @@ function elementEnd(s, start, tag) {
   throw new Error(`unbalanced <${tag}>`);
 }
 
-/** The five chrome blocks of a page as [start, end) ranges. `ft` is null on pages with their own footer. */
+/** The chrome blocks of a page as [start, end) ranges; a block the page does not have is left out. `ft` is null on pages with their own footer. */
 export function blocks(s) {
   const out = {};
   const cdb = s.indexOf('<aside class="cdb"');
@@ -47,14 +66,16 @@ export function blocks(s) {
     out.cdb = [cdb - c < 400 ? c : cdb, s.indexOf('</script>', cdb) + '</script>'.length];
   }
   const nav = s.indexOf('<nav class="nav" id="nav"');
-  let navEnd = elementEnd(s, nav, 'nav');
-  const tail = /^\s*<script>[^<]*getElementById\("nav"\)\.dataset\.t[^<]*<\/script>/.exec(s.slice(navEnd));
-  if (tail) navEnd += tail[0].length;
-  out.nav = [nav, navEnd];
+  if (nav >= 0) {
+    let navEnd = elementEnd(s, nav, 'nav');
+    const tail = /^\s*<script>[^<]*getElementById\("nav"\)\.dataset\.t[^<]*<\/script>/.exec(s.slice(navEnd));
+    if (tail) navEnd += tail[0].length;
+    out.nav = [nav, navEnd];
+  }
   const bk = s.indexOf('<div class="bk" id="bk"');
-  out.bk = [bk, elementEnd(s, bk, 'div')];
+  if (bk >= 0) out.bk = [bk, elementEnd(s, bk, 'div')];
   const mn = s.indexOf('<div class="mn" id="mn"');
-  out.mn = [mn, elementEnd(s, mn, 'div')];
+  if (mn >= 0) out.mn = [mn, elementEnd(s, mn, 'div')];
   const ft = s.indexOf('<section class="s ft"');
   out.ft = ft >= 0 ? [ft, elementEnd(s, ft, 'section')] : null;
   return out;
@@ -62,14 +83,22 @@ export function blocks(s) {
 
 const slice = (s, r) => s.slice(r[0], r[1]);
 const STM = /<div class="stm">[\s\S]*?<\/div>/;
+const REL_ATTR = /\b(href|src|poster|data-src)="(?!https?:|\/|#|mailto:|data:|javascript:|\.\.\/)([^"]*)"/g;
+
+/** `assets/x.webp` becomes `../assets/x.webp` in every attribute that points at a file of the site. */
+const withBase = (x, dir) => (dir ? x.replace(REL_ATTR, (m, a, v) => `${a}="../${v}"`) : x);
 
 /** Home's block, with the three per-page bits swapped for the target's own. */
 function adapt(ref, page, own) {
-  const file = `${page}.html`;
-  const lang = (x) => x.replaceAll('href="index.html" hreflang="en"', `href="${file}" hreflang="en"`);
-  const nav = lang(ref.nav);
-  const current = /<a href="([^"]+)" data-p="[^"]*" aria-current="page"/.exec(own.mn)?.[1];
-  let mn = lang(ref.mn).replace(' aria-current="page"', '');
+  const file = page.path.split('/').pop();
+  const rel = (x) => withBase(x, page.dir);
+  const home = page.dir ? '../index.html' : 'index.html';
+  const lang = (x) => x.replaceAll(`href="${home}" hreflang="en"`, `href="${file}" hreflang="en"`);
+  // the detail pages are dark until v4.js flips them, so their header starts light-on-dark; chrome.js then follows the real ground
+  const nav = lang(rel(ref.nav)).replace('document.documentElement.dataset.mode==="dark"?"dark":"light"', page.dir ? '"dark"' : 'document.documentElement.dataset.mode==="dark"?"dark":"light"');
+  const current = /<a href="([^"]+)" data-p="[^"]*" aria-current="page"/.exec(own.mn ?? '')?.[1]
+    ?? (page.dir === 'insights' ? '../insights.html' : page.dir ? '../work.html' : undefined);
+  let mn = lang(rel(ref.mn)).replace(' aria-current="page"', '');
   if (current) {
     const open = `<a href="${current}" data-p="`;
     const at = mn.indexOf(open);
@@ -78,12 +107,37 @@ function adapt(ref, page, own) {
       mn = mn.slice(0, close) + ' aria-current="page"' + mn.slice(close);
     }
   }
-  let ft = ref.ft;
+  let ft = rel(ref.ft);
   if (own.ft) {
     const mine = STM.exec(own.ft);
     if (mine) ft = ft.replace(STM, () => mine[0]);
   }
-  return { nav, mn, ft, cdb: ref.cdb, bk: ref.bk };
+  return { nav, mn, ft, cdb: rel(ref.cdb), bk: rel(ref.bk) };
+}
+
+/** Head work for a detail page that is moved over for the first time. */
+function migrateHead(s) {
+  const css = '<link rel="stylesheet" href="../assets/g22/chrome.css">';
+  if (!s.includes('assets/g22/chrome.css')) {
+    s = s.replace('<link rel="stylesheet" href="../assets/g22/g22.css"', `${css}<link rel="stylesheet" href="../assets/g22/g22.css"`);
+  }
+  s = s.replace(/<meta name="viewport" content="[^"]*">/, '<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">');
+  if (!s.includes('name="theme-color"')) {
+    const metas = '<meta name="theme-color" media="(prefers-color-scheme: light)" content="#F4F4ED"><meta name="theme-color" media="(prefers-color-scheme: dark)" content="#1C1F16">';
+    s = s.replace(/(<meta name="viewport"[^>]*>)/, `$1${metas}`);
+  }
+  if (!s.includes('addEventListener("wl:mode",tc)')) {
+    const tc = 'var tc=function(){var c=d.dataset.mode==="dark"?"#1C1F16":"#F4F4ED";document.querySelectorAll(\'meta[name="theme-color"]\').forEach(function(e){e.content=c})};tc();addEventListener("wl:mode",tc)';
+    s = s.replace('localStorage.setItem("wl-mode",m)}catch(e){}})()</script>', `localStorage.setItem("wl-mode",m)}catch(e){}${tc}})()</script>`);
+  }
+  // scripts: the old light/dark switch goes, the shared chrome script and the focus trap come in
+  s = s.replace('<script src="../assets/g22/modes4.js"></script>', '');
+  // chrome.js runs right after v4.js, which flips the page to light, so the header is never read against the wrong ground
+  if (!s.includes('assets/g22/chrome.js')) {
+    s = s.replace('<script src="../assets/v4/v4.js"></script>', '<script src="../assets/v4/v4.js"></script><script src="../assets/g22/chrome.js"></script>');
+    s = s.replace('<script src="../assets/motion/ui.js" defer></script>', '<script src="../assets/motion/ui.js" defer></script>\n<script src="../assets/g22/menu-a11y.js" defer></script>');
+  }
+  return s;
 }
 
 export function sync({ check = false } = {}) {
@@ -97,26 +151,36 @@ export function sync({ check = false } = {}) {
     ft: slice(homeSrc, hb.ft),
   };
   const drift = [];
-  for (const page of PAGES) {
-    const path = join(root, `${page}.html`);
-    let s = readFileSync(path, 'utf8');
-    const b = blocks(s);
-    const own = {
-      mn: slice(s, b.mn),
-      ft: b.ft ? slice(s, b.ft) : null,
-    };
-    const next = adapt(ref, page, own);
-    // Replace from the end of the file backwards so earlier offsets stay valid.
-    const edits = [
-      [b.mn, next.mn],
-      ...(b.ft ? [[b.ft, next.ft]] : []),
-      [b.bk, next.bk],
-      [b.cdb ? [b.cdb[0], b.nav[1]] : b.nav, next.cdb + '\n' + next.nav],
-    ].sort((x, y) => y[0][0] - x[0][0]);
-    for (const [r, text] of edits) s = s.slice(0, r[0]) + text + s.slice(r[1]);
+  for (const page of pages()) {
+    const path = join(root, page.path);
     const before = readFileSync(path, 'utf8');
+    let s = before;
+    if (s.includes('<i data-nav></i>')) {
+      // first move of a detail page: drop the old markers, put placeholders where the blocks go
+      s = migrateHead(s).replace('<i data-nav></i>', '');
+      s = s.replace(/<body([^>]*)>/, '<body$1>\n<!--r8-nav-->\n');
+      s = s.replace('<i data-ftr></i>', '<!--r8-ft-->');
+    }
+    if (s.includes('<!--r8-nav-->')) {
+      const own = { mn: null, ft: null };
+      const next = adapt(ref, page, own);
+      s = s.replace('<!--r8-nav-->', `${next.cdb}\n${next.nav}`);
+      s = s.replace('<!--r8-ft-->', `${next.ft}\n${next.bk}\n${next.mn}`);
+    } else {
+      const b = blocks(s);
+      const own = { mn: slice(s, b.mn), ft: b.ft ? slice(s, b.ft) : null };
+      const next = adapt(ref, page, own);
+      // Replace from the end of the file backwards so earlier offsets stay valid.
+      const edits = [
+        [b.mn, next.mn],
+        ...(b.ft ? [[b.ft, next.ft]] : []),
+        [b.bk, next.bk],
+        [b.cdb ? [b.cdb[0], b.nav[1]] : b.nav, next.cdb + '\n' + next.nav],
+      ].sort((x, y) => y[0][0] - x[0][0]);
+      for (const [r, text] of edits) s = s.slice(0, r[0]) + text + s.slice(r[1]);
+    }
     if (s !== before) {
-      drift.push(page);
+      drift.push(page.id);
       if (!check) writeFileSync(path, s);
     }
   }
