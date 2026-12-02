@@ -77,3 +77,52 @@
     paint();
   });
 })();
+
+/* insights: on a phone the line under the fan follows the card in view (text swap only, nothing moves by itself),
+   and a filter that is not on its default value is marked on the bar */
+(function () {
+  "use strict";
+  var wrap = document.getElementById("cards"), inf = document.getElementById("fsin");
+  var tpl = [].slice.call(document.querySelectorAll("template[data-fi]"));
+  var mq = window.matchMedia("(max-width:767px)"), cur = -1, busy = false;
+  function show(i) {
+    if (i === cur || !tpl[i]) { return; }
+    cur = i;
+    inf.innerHTML = tpl[i].innerHTML;
+    inf.classList.remove("in"); void inf.offsetWidth; inf.classList.add("in");
+  }
+  function index() {
+    var cards = wrap.querySelectorAll(".card"), max = wrap.scrollWidth - wrap.clientWidth;
+    if (cards.length < 2) { return 0; }
+    if (max > 8 && wrap.scrollLeft >= max - 4) { return cards.length - 1; }
+    var step = cards[1].offsetLeft - cards[0].offsetLeft;
+    if (step < 1) { return 0; }
+    return Math.max(0, Math.min(cards.length - 1, Math.round(wrap.scrollLeft / step)));
+  }
+  if (wrap && inf && tpl.length) {
+    var first = function () { if (mq.matches) { show(index()); } };
+    first(); window.addEventListener("load", first);
+    wrap.addEventListener("scroll", function () {
+      if (!mq.matches || busy) { return; }
+      busy = true;
+      requestAnimationFrame(function () { busy = false; show(index()); });
+    }, { passive: true });
+  }
+
+  var bi = document.querySelector(".lib__bi");
+  if (bi) {
+    var defs = [[".fseg--cat", "All"], [".fseg--cov", "All"], [".fseg--srt", "Newest"]];
+    var mark = function () {
+      defs.forEach(function (d) {
+        var b = bi.querySelector(d[0]), v = b && b.querySelector("b");
+        if (v) { b.classList.toggle("is-set", v.textContent.trim() !== d[1]); }
+      });
+    };
+    [".fseg--cat", ".fseg--cov"].forEach(function (s) {
+      var b = bi.querySelector(s);
+      if (b) { b.setAttribute("aria-haspopup", "dialog"); }
+    });
+    mark();
+    new MutationObserver(mark).observe(bi, { childList: true, characterData: true, subtree: true });
+  }
+})();

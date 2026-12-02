@@ -244,3 +244,49 @@ html[data-mode="light"] .arc__a:focus-visible{outline-color:#4D5C00}
   .arc__g{grid-row:1/span 2;grid-column:3;align-self:center}
 }
 @media (prefers-reduced-motion:reduce){.arc__a,.arc__g{transition:none}.arc__a:hover .arc__g{transform:none}}
+
+/* ---- insights: fan covers and filter bar ---- */
+/* Desktop fan: a neighbour hides part of every side card, so the cover mark moves to the visible side and the band text shows
+   only on the centre card and on the card under the pointer or keyboard focus (its full title also sits under the fan). */
+@media (min-width:768px){
+  .so .card.nv .cv__row,.so .card.nv .cv--one>.cv__m,.so .card.nv .cv--vs>.cv__m[style*="left:0"]{transition:translate .35s cubic-bezier(.2,.7,.1,1)}
+  .so .card.nv:not(:nth-child(4)){left:31.5rem;right:31.5rem}
+  .so .card.nv:is(:nth-child(2),:nth-child(3)) .cv--one>.cv__m{translate:-5cqw 0}
+  .so .card.nv:nth-child(5) .cv--one>.cv__m{translate:5cqw 0}
+  .so .card.nv:is(:nth-child(6),:nth-child(7)) .cv--vs>.cv__m[style*="left:0"]{translate:4cqw 0}
+  .so .card.nv:nth-child(1) .cv__m small{visibility:hidden}
+  .so .card.nv:nth-child(1):is(:hover,:focus-visible) .cv__m small{visibility:visible}
+  .so .card.nv .nv__b b{-webkit-line-clamp:4}
+  .so .card.nv:not(:nth-child(4)) .nv__b>*{opacity:0;transition:opacity .25s}
+  .so .card.nv:is(:hover,:focus-visible){z-index:20!important}
+  .so .card.nv:is(:hover,:focus-visible) .nv__b>*{opacity:1}
+  .so .card.nv:is(:hover,:focus-visible) :is(.cv__row,.cv__m){translate:0 0}
+  .so .card.nv:focus-visible{outline:2px solid #4D5C00;outline-offset:4px}
+}
+@media (prefers-reduced-motion:reduce){.so .card.nv .nv__b>*,.so .card.nv :is(.cv__row,.cv__m){transition:none}}
+
+/* Filter bar: a solid ink bar with readable labels, a visible active state */
+html .lib--dock .lib__bi{background:#1c1f16!important;-webkit-backdrop-filter:none;backdrop-filter:none;box-shadow:inset 0 0 0 1px rgb(244 243 239/.22),0 30px 60px -30px rgb(0 0 0/.5)}
+html .lib--dock .lib__q input,html .lib--dock .lib__bi #lq{color:#F4F4ED!important}
+html .lib--dock .lib__q input::placeholder{color:rgb(244 243 239/.74);opacity:1}
+html .lib--dock .lib__q kbd{color:rgb(244 243 239/.74);box-shadow:inset 0 0 0 1px rgb(244 243 239/.4)}
+html .lib--dock .lib__q svg{stroke:#D2FF00}
+html .fseg small{color:rgb(244 243 239/.74)}
+html .fseg:hover{background:rgb(244 243 239/.1)}
+html .fseg.is-set b{color:#D2FF00}
+html .fseg small{position:relative}
+html .fseg.is-set small::after{content:"";position:absolute;left:calc(100% + 6px);top:1px;width:6px;height:6px;border-radius:50%;background:#D2FF00}
+html .lib--dock .lib__q:focus-within{background:rgb(244 243 239/.1);box-shadow:inset 0 -2px 0 #D2FF00}
+html .fseg:focus-visible,html .lib--dock .lib__q input:focus-visible{outline:2px solid #D2FF00;outline-offset:-3px}
+html .fcount{color:#D2FF00}
+@media (max-width:899px){html .fseg{min-height:44px}html .fseg b{max-width:100%}}
+/* Reduced motion on desktop: the script leaves the cards unplaced, so the fan is set statically (same positions as the animated one) */
+@media (min-width:768px) and (prefers-reduced-motion:reduce){
+  .so .card.nv:nth-child(1){transform:translate(-40rem,7.3rem) rotate(-21deg) scale(.7756);z-index:1}
+  .so .card.nv:nth-child(2){transform:translate(-28rem,4rem) rotate(-14deg) scale(.8498);z-index:2}
+  .so .card.nv:nth-child(3){transform:translate(-15rem,1.3rem) rotate(-7deg) scale(.9346);z-index:3}
+  .so .card.nv:nth-child(4){z-index:10}
+  .so .card.nv:nth-child(5){transform:translate(15rem,1.3rem) rotate(7deg) scale(.9346);z-index:3}
+  .so .card.nv:nth-child(6){transform:translate(28rem,4rem) rotate(14deg) scale(.8498);z-index:2}
+  .so .card.nv:nth-child(7){transform:translate(40rem,7.3rem) rotate(21deg) scale(.7756);z-index:1}
+}
