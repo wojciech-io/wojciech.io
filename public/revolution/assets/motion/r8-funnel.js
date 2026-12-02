@@ -18,10 +18,9 @@
     function inspector(i) {
       var s = steps[i];
       var head = '<div class="r8-insp__hd"><span>step ' + (i + 1) + ' of ' + steps.length + '</span><span>' + s.ev + '</span></div><div class="r8-insp__b"><dl>' +
-        '<dt>users</dt><dd>' + fmt(s.n) + '</dd>' +
-        '<dt>of previous</dt><dd>' + (i ? s.from : 'start') + '</dd>' +
-        '<dt>of viewers</dt><dd>' + s.start + '</dd>' +
-        '<dt>stopped here</dt><dd>' + (i ? fmt(s.drop) : 'none') + '</dd></dl>';
+        '<dt>reached</dt><dd>' + (i ? fmt(s.n) + ' of ' + fmt(steps[0].n) + ' viewers' : fmt(s.n) + ' viewers') + '</dd>' +
+        '<dt>carried on</dt><dd>' + (i ? s.from + ' of ' + s.unit : '–') + '</dd>' +
+        '<dt>stopped</dt><dd>' + (i ? fmt(s.drop) + ' ' + s.unit : '–') + '</dd></dl>';
       if (i === 1) head += '<ul><li>unclear price</li><li>missing information</li><li>event quality</li></ul><p>Rule out these three before a change is chosen.</p>';
       else if (i === 0) head += '<p>Every comparison starts from the same period and the same viewers.</p>';
       else head += '<p>Not the largest drop, so no change is chosen for this step.</p>';
