@@ -83,3 +83,28 @@ for (const mode of ['light', 'dark'] as const) {
     });
   }
 }
+
+/**
+ * Logos are drawn with filter:brightness(0) in light mode. A background on the <img> turns into a solid black box under that filter
+ * (the IVISKIN and Neatsvor row on About did exactly that when a "white ground for every .s" rule matched img.s).
+ */
+for (const mode of ['light', 'dark'] as const) {
+  for (const path of ['/revolution/about.html', '/revolution/work.html', '/revolution/gtm.html', '/revolution/marketing.html', '/revolution/growth.html']) {
+    test(`logo images have no background, ${mode} mode: ${path}`, async ({ page }) => {
+      await page.emulateMedia({ colorScheme: mode, reducedMotion: 'reduce' });
+      await page.addInitScript((m) => {
+        try { localStorage.setItem('wl-mode', m); localStorage.setItem('v4theme', m); } catch { /* storage blocked */ }
+      }, mode);
+      await page.goto(path, { waitUntil: 'load' });
+      const boxed = await page.evaluate(() =>
+        [...document.querySelectorAll<HTMLImageElement>('img[src*="logos/"]')]
+          .filter((img) => {
+            const m = getComputedStyle(img).backgroundColor.match(/[\d.]+/g) ?? [];
+            return (m.length > 3 ? Number(m[3]) : 1) > 0;
+          })
+          .map((img) => img.getAttribute('src')),
+      );
+      expect(boxed, `${path} (${mode}): logo <img> with a background`).toEqual([]);
+    });
+  }
+}
