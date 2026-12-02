@@ -78,4 +78,18 @@ describe('preview chrome', () => {
     // the safety net for whatever else is on the first screen
     expect(js).toContain("$$('.rv:not(.in)')");
   });
+  it('from 900px the header shows the language pill, Book a call and the day/night switch; below that they live in the menu', () => {
+    const css = readFileSync(join(rev, 'assets', 'g22', 'g22.css'), 'utf8');
+    // the hiding rule is bounded to tablets (768 to 899) and to phones; nothing hides the controls from 900px up
+    expect(css).toMatch(/@media \(min-width:768px\) and \(max-width:899px\)\{\s*\.nav \.btns>\.btn,\.nav \.btns>\.mode,\.nav \.btns>\.lang/);
+    expect(css).not.toMatch(/@media \(min-width:768px\)\{[^}]*\.nav \.btns>\.lang[^}]*display:none/);
+    // the footer logo strip must not widen the page on the detail pages, where body is the only clip
+    expect(css).toContain('html .s.ft{overflow-x:clip}');
+    for (const page of all) {
+      const html = readFileSync(join(rev, page), 'utf8');
+      expect(html, `${page}: language pill`).toContain('data-lang-sel');
+      expect(html, `${page}: Book a call`).toContain('<a class="btn" href="#book">Book a call');
+      expect(html, `${page}: mode switch`).toContain('data-mode-toggle');
+    }
+  });
 });
