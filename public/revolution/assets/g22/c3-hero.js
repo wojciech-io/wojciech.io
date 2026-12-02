@@ -24,6 +24,8 @@
     if (i === cur) return;
     cur = i;
     var s = slides[i];
+    root.classList.add('c3h--js');
+    slides.forEach(function (el, j) { el.classList.toggle('is-cur', j === i); });
     count.textContent = (i < 9 ? '0' : '') + (i + 1);
     bar.style.width = ((i + 1) / slides.length * 100) + '%';
     chips.forEach(function (c) {
