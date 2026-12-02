@@ -10,7 +10,7 @@
 
   $$('[data-r8f="funnel"]').forEach(function (root) {
     var steps = JSON.parse(root.dataset.steps);              // [{ev, n, from, start, drop, pc}]
-    var tabs = $$('[role="tab"]', root), panels = $$('[role="tabpanel"]', root);
+    var tabs = $$('[role="tab"]', root);
     var cols = $$('.r8-fcol', root), rows = $$('.r8-ev tbody tr', root);
     var insp = $('.r8-insp', root), brStep = $('[data-br="step"]', root), brChange = $('[data-br="change"]', root);
     var cur = +root.dataset.start || 1;
