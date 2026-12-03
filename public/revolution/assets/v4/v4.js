@@ -89,5 +89,8 @@ function draw() {
   });
   document.documentElement.dataset.ready = '1';
 }
+// fit the redrawn screens right away: lazy images below the fold may not load until a scroll, and draw() waits for them
+fitUI();
+document.fonts.ready.then(fitUI);
 const imgs = [...document.images].map((im) => im.complete ? 0 : new Promise((ok) => { im.onload = im.onerror = ok; }));
 Promise.all([document.fonts.ready, ...imgs]).then(draw);
