@@ -8,7 +8,8 @@ import { describe, expect, it } from 'vitest';
  * A ratchet: no file may use more of either than the baseline in preview-typography.baseline.json, and a file that is
  * not in the baseline may use none. Lower a number when you remove a use; raise one never (run
  * `UPDATE_TYPO_BASELINE=1 npx vitest run src/__tests__/preview-typography.test.ts` to write the lower numbers).
- * Out of the guard on purpose: the Home preview (index.html, home-r*.css, home-r*.js), vendor files and fonts.
+ * Out of the guard on purpose: the Home preview (index.html, home-r*.css, home-r*.js), the AI Espresso landing
+ * stylesheet (assets/nl/espresso.css), vendor files and fonts.
  * The token file and the restore layer (assets/g22/r8-*.css) are strict: zero uses.
  */
 const ROOT = join(process.cwd(), 'public', 'revolution');
@@ -25,11 +26,13 @@ function files(dir: string): string[] {
 }
 const rel = (p: string) => relative(ROOT, p).split(sep).join('/');
 const isHome = (r: string) => r === 'index.html' || /^assets\/g22\/home-r\d+\.(css|js)$/.test(r);
+/* The AI Espresso landing shares the Home's condensed headline voice (approved by the owner, 3.12.2026). */
+const isLanding = (r: string) => r === 'assets/nl/espresso.css';
 
 const counts: Record<string, { condensed: number; mono: number }> = {};
 for (const f of files(ROOT)) {
   const r = rel(f);
-  if (isHome(r)) continue;
+  if (isHome(r) || isLanding(r)) continue;
   const text = readFileSync(f, 'utf8');
   const condensed = (text.match(CONDENSED) ?? []).length;
   const mono = (text.match(MONO) ?? []).length;
