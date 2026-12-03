@@ -104,43 +104,6 @@
     } else { r.textContent = "30%"; }
   }
 
-  /* hero lenses on a phone: the key figures of the screen that is showing, at a size a phone can read */
-  var FIGURES = {
-    "ui-trace": [["11 min 40 s", "from the form to the first reply, 2 h allowed"], ["12%", "of submissions arrived without a UTM"]],
-    "ui-lead": [["4 of 5", "checks pass: tone, facts, no promise"], ["2 gaps", "flagged, nothing is sent before approval"]],
-    "ui-hub": [["4 of 5", "sources are final for the month"], ["≈ 289 PLN", "cost per SQL, with one feed still late"]],
-    "ui-ads-roas": [["6.80", "Brand, Search: hold, no change"], ["2.64", "Competitor, PMAX: under the 3.0 target, budget ends 14:00"]],
-    "ui-scenarios": [["600–660", "SQLs if the budget holds, 272–300 each"], ["680–790", "SQLs with 20% more budget, 273–318 each"]],
-    "ui-sources": [["0.91", "voice match on 20 held-out posts"], ["0 found", "phrases the author never uses"]],
-    "ui-funnel": [["41%", "lost on mobile at shipping options, 18% on desktop"], ["826 vs 1,603", "orders per 10,000 sessions, mobile vs desktop"]],
-    "ui-cohort": [["30%", "mature rate: 36 of 120 users whose 8 weeks are over"], ["18%", "naive rate, with unfinished cohorts as failures"]],
-    "ui-mature": [["36 / 120", "is 30%: only users past the 8-week window"], ["26 Dec", "October is final; until then the observed share shows"]]
-  };
-  function heroFigures(fig) {
-    var cap = $("figcaption", fig);
-    if (!cap) { return; }
-    var ul = doc.createElement("ul");
-    ul.className = "r8-read";
-    ul.setAttribute("aria-label", "Key figures on this screen");
-    fig.insertBefore(ul, cap);
-    var last = "";
-    function sync() {
-      var on = $(".lh__s.is-on", fig);
-      var m = on && /ui-[a-z-]+/.exec(on.getAttribute("src") || "");
-      var key = m ? m[0] : "";
-      if (key === last) { return; }
-      last = key;
-      var rows = FIGURES[key] || [];
-      ul.innerHTML = "";
-      rows.forEach(function (r) {
-        var li = doc.createElement("li"), b = doc.createElement("b"), s = doc.createElement("span");
-        b.textContent = r[0]; s.textContent = r[1]; li.appendChild(b); li.appendChild(s); ul.appendChild(li);
-      });
-    }
-    sync();
-    new MutationObserver(sync).observe(fig, { attributes: true, subtree: true, attributeFilter: ["class"] });
-  }
-
   /* 404: say which address was asked for, when the browser really did ask for a missing one */
   function notFound() {
     root.classList.add("r8-404");
@@ -225,7 +188,6 @@
     $$("[data-r8=cost]").forEach(cost);
     $$("[data-r8=trace]").forEach(trace);
     $$("[data-r8=count]").forEach(count);
-    $$("[data-lh]").forEach(heroFigures);
     if ($(".errh.nf")) { notFound(); }
     $$("[data-r8=status]").forEach(status);
     $$("[data-r8=storage]").forEach(storage);
