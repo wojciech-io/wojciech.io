@@ -23,7 +23,10 @@
   var pinPhone = one('.ae-pin .ae-ph');
   var fit = function () {
     /* the story phone keeps real iPhone 17 Pro proportions (402 x 874) and is zoomed to the room left on screen */
-    pinPhone.style.setProperty('--pk', String(Math.min(1, Math.max(0.5, (innerHeight - (innerWidth <= 980 ? 315 : 170)) / 898))));
+    var flat = innerHeight <= 560 && innerWidth > innerHeight;
+    var room = innerHeight - (flat ? 84 : innerWidth <= 980 ? 272 : 170);
+    /* never larger than the other phones on the page: a 300 px screen (0.745) */
+    pinPhone.style.setProperty('--pk', String(Math.min(0.745, Math.max(flat ? 0.3 : 0.46, room / 898))));
     app.style.setProperty('--ak', String(hold.clientWidth * Number(hold.dataset.screen) / 390));
   };
 
@@ -49,8 +52,8 @@
   var index = all('.ae-idx button'), tints = all('.ae-space__tint');
   var cta = one('.ae-dockcta'), join = one('.ae-end');
   var scroll = function () {
-    var r = stories.getBoundingClientRect();
-    var at = Math.min(0.999, Math.max(0, -r.top / (r.height - innerHeight))) * slides.length, i = Math.floor(at);
+    var r = stories.getBoundingClientRect(); /* zero when small screens swipe instead */
+    var at = r.height ? Math.min(0.999, Math.max(0, -r.top / (r.height - innerHeight))) * slides.length : 0, i = Math.floor(at);
     only(slides, i);
     only(whys, i);
     only(index, i);
@@ -59,7 +62,7 @@
     bars.forEach(function (b, k) { b.classList.toggle('ae-on', k <= i); });
     var top = root.getBoundingClientRect().top;
     var pinned = innerWidth <= 980 && r.top <= 0 && r.bottom >= innerHeight; /* on a small screen the pill would cover the story */
-    var covering = all('.ae-h, .ae-chips, .ae-why > div.ae-on').some(function (el) {
+    var covering = all('.ae-h, .ae-chips, .ae-swipe').some(function (el) {
       var q = el.getBoundingClientRect();
       return q.bottom > innerHeight - 110 && q.top < innerHeight - 12;
     });
