@@ -126,7 +126,7 @@
     var last = "";
     function sync() {
       var on = $(".lh__s.is-on", fig);
-      var m = on && /ui-[a-z-]+/.exec(on.getAttribute("src") || "");
+      var m = on && /ui-[a-z]+(?:-(?!v\d)[a-z]+)*/.exec(on.getAttribute("src") || "");
       var key = m ? m[0] : "";
       if (key === last) { return; }
       last = key;
