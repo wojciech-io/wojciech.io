@@ -300,11 +300,24 @@
   var lg = $("#lg");
   if (lg) {
     var LG = [
-      ["sentione.png", "SentiOne", "https://sentione.com"], ["getresponse.svg", "GetResponse", "https://www.getresponse.com"],
-      ["symfonia.webp", "Symfonia", "https://symfonia.pl"], ["webwave.svg", "WebWave", "https://webwave.me"],
-      ["mbank.svg", "mBank", "https://www.mbank.pl"], ["gigroup.png", "Gi Group", "https://www.gigroup.com"],
-      ["lodz.png", "City of Łódź", "https://uml.lodz.pl"], ["marquard.svg", "Marquard Media Group", "https://www.marquardmedia.com"],
-      ["lilla.png", "Lilla House Digital", ""],
+      ["definic.svg", "Definic", "https://definic.ai?utm_source=wojciech.io&utm_medium=referral&utm_campaign=logo_strip&utm_content=footer"],
+      ["sentione.png", "SentiOne", "https://sentione.com?utm_source=wojciech.io&utm_medium=referral&utm_campaign=logo_strip&utm_content=footer"],
+      ["getresponse.svg", "GetResponse", "https://www.getresponse.com?utm_source=wojciech.io&utm_medium=referral&utm_campaign=logo_strip&utm_content=footer"],
+      ["symfonia.webp", "Symfonia", "https://symfonia.pl?utm_source=wojciech.io&utm_medium=referral&utm_campaign=logo_strip&utm_content=footer"],
+      ["webwave.svg", "WebWave", "https://webwave.me?utm_source=wojciech.io&utm_medium=referral&utm_campaign=logo_strip&utm_content=footer"],
+      ["codilime.svg", "CodiLime", "https://codilime.com?utm_source=wojciech.io&utm_medium=referral&utm_campaign=logo_strip&utm_content=footer"],
+      ["mbank.svg", "mBank", "https://www.mbank.pl?utm_source=wojciech.io&utm_medium=referral&utm_campaign=logo_strip&utm_content=footer"],
+      ["gigroup.png", "Gi Group", "https://www.gigroup.com?utm_source=wojciech.io&utm_medium=referral&utm_campaign=logo_strip&utm_content=footer"],
+      ["iviskin.webp", "IVISKIN", "https://iviskin.com?utm_source=wojciech.io&utm_medium=referral&utm_campaign=logo_strip&utm_content=footer"],
+      ["neatsvor.webp", "Neatsvor", "https://neatsvor.com?utm_source=wojciech.io&utm_medium=referral&utm_campaign=logo_strip&utm_content=footer"],
+      ["mq-cosmopolitan.svg", "Cosmopolitan Polska", ""],
+      ["mq-harpersbazaar.svg", "Harper's Bazaar Polska", ""],
+      ["mq-esquire.svg", "Esquire Polska", ""],
+      ["mq-playboy.svg", "Playboy Polska", ""],
+      ["mq-joy.webp", "JOY", ""],
+      ["title-ckm.svg", "CKM", "https://www.ckm.pl?utm_source=wojciech.io&utm_medium=referral&utm_campaign=logo_strip&utm_content=footer"],
+      ["lodz.png", "City of Łódź", "https://uml.lodz.pl?utm_source=wojciech.io&utm_medium=referral&utm_campaign=logo_strip&utm_content=footer"],
+      ["lilla.png", "Lilla House Digital", "https://lhdigital.pl?utm_source=wojciech.io&utm_medium=referral&utm_campaign=logo_strip&utm_content=footer"],
     ];
     var tr = doc.createElement("div");
     tr.className = "mq2__t";
