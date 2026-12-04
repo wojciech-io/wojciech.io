@@ -18,7 +18,7 @@
   tabs.forEach((t, i) => t.addEventListener('click', () => show(i)));
   root.querySelectorAll('.shelf__arr').forEach((a) => a.addEventListener('click', () => show(on + Number(a.dataset.d))));
   row.addEventListener('keydown', (e) => {
-    const to = { ArrowRight: on + 1, ArrowLeft: on - 1, Home: 0, End: tabs.length - 1 }[e.key];
+    const to = { ArrowRight: on + 1, ArrowLeft: on - 1, ArrowDown: on + 1, ArrowUp: on - 1, Home: 0, End: tabs.length - 1 }[e.key];
     if (to === undefined) return;
     e.preventDefault();
     show(to, true);
