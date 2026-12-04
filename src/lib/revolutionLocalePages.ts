@@ -175,8 +175,11 @@ function absolutizePageLinks(html: string, locale: PreviewLocaleKey, translatedP
 }
 
 /** `assets/`, `fonts/`, `vendor/` -> `/revolution/…`, in attributes, url() and script strings. */
-function absolutizeAssets(html: string): string {
-  return html.replace(/(["'`(])(assets|fonts|vendor)\//g, `$1${BASE}/$2/`);
+export function absolutizeAssets(html: string): string {
+  // every candidate of a srcset, not only the one that follows the quote
+  const sets = html.replace(/\bsrcset="([^"]*)"/g, (_, list: string) =>
+    `srcset="${list.replace(/(^|,\s*)(assets|fonts|vendor)\//g, `$1${BASE}/$2/`)}"`);
+  return sets.replace(/(["'`(])(assets|fonts|vendor)\//g, `$1${BASE}/$2/`);
 }
 
 /**

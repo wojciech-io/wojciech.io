@@ -15,7 +15,7 @@ import {
   translateScripts,
   translateSegments,
 } from '../lib/revolutionI18n';
-import { buildEnglishPreviewPage, buildLocalePage, finishedLocales, languageHrefs, loadRevolutionI18n, previewPath, renderLanguageLists } from '../lib/revolutionLocalePages';
+import { absolutizeAssets, buildEnglishPreviewPage, buildLocalePage, finishedLocales, languageHrefs, loadRevolutionI18n, previewPath, renderLanguageLists } from '../lib/revolutionLocalePages';
 
 /**
  * The translations of the /revolution/ preview are string tables keyed by the English text. They only
@@ -259,5 +259,14 @@ describe('revolution i18n: registry', () => {
 
   it('only registers translated pages that exist', () => {
     for (const p of TRANSLATED_PAGES) expect(existsSync(join(root, 'public/revolution', p))).toBe(true);
+  });
+});
+
+describe('asset paths on translated pages', () => {
+  it('makes every candidate of a srcset absolute, not only the first', () => {
+    const img = '<img src="assets/a.webp" srcset="assets/a-m.webp 600w, assets/a-1200.webp 1200w,assets/a.webp 1800w" alt="">';
+    expect(absolutizeAssets(img)).toBe(
+      '<img src="/revolution/assets/a.webp" srcset="/revolution/assets/a-m.webp 600w, /revolution/assets/a-1200.webp 1200w,/revolution/assets/a.webp 1800w" alt="">',
+    );
   });
 });
