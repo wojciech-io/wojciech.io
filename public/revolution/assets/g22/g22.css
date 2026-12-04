@@ -755,32 +755,6 @@ html[data-mode="light"] .cdb__d{color:#435600}
 }
 /* ==== /SAFE AREAS + COUNTDOWN BAR ==== */
 
-/* ==== MENU R5 / short screens and the phone foot ====
-   The menu is a fixed full-screen layer, so whatever does not fit must scroll and never be cut. Two cases did not work:
-   a phone on its side (874x402 and wider than the 767px phone breakpoint, with Safari taking half of the height) got the desktop grid:
-   a 96px top pad, 40px links, the foot pushed below the fold with no way to reach it on a fine pointer, and the preview panel squeezed to a strip.
-   And in portrait the language and mode switches were centred while every other line of the foot sits on the left gutter. */
-@media (min-width:768px) and (max-height:560px){
-  /* list on the left, the foot as a column on the right, no preview; the panel scrolls if the screen is shorter still */
-  html .mn.mn{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto;align-content:start;column-gap:40px;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;height:100vh;height:100dvh;max-height:100dvh;padding:calc(88px + env(safe-area-inset-top,0px)) max(var(--gut),env(safe-area-inset-right,0px)) calc(16px + env(safe-area-inset-bottom,0px)) max(var(--gut),env(safe-area-inset-left,0px))}
-  html .mn .mn__ph{display:none!important}
-  html .mn .mn__links{grid-column:1;grid-row:1;align-self:start}
-  html .mn .mn__links a{font-size:clamp(22px,8vh,32px);line-height:1.04}
-  html .mn .mn__links a span{transform:translateY(-.9em)}
-  html .mn .mn__foot{grid-column:2;grid-row:1;align-self:start;flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:14px;padding-top:0;border-top:0}
-  html .mn .mn__set{flex:none;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:10px}
-  html .mn .mn__lang{flex-wrap:nowrap}
-  html .mn .mn__lang a{min-width:36px;min-height:36px}
-  /* the header carries Book a call and the mode switch on wide screens and hides them while the menu is open, so on a short screen they live here */
-  html .mn .mn__foot>.btn,html .mn .mn__mode{display:inline-flex!important}
-}
-/* the "More languages soon" note sits on the middle of the chip, not on its top edge */
-html .mn .mn__lang{align-items:center}
-@media (max-width:767px){
-  html .mn .mn__set{justify-content:flex-start}
-}
-/* ==== /MENU R5 ==== */
-
 /* ==== MENU R6 / modal behaviour and tap targets ====
    Scroll lock: the page script stops Lenis, which does not stop a native wheel or touch scroll on a page that is not the scroll
    container of the menu, so the page moved behind the open menu. The menu scrolls on its own where it needs to. Focus and the
@@ -853,24 +827,6 @@ html:has(.nav__pg) .m-prog{display:none}
   .crb--tl .crb__rail::after{display:none}
 }
 
-/* ==== MENU R5: the list fills the panel, the preview sits next to it, the rest steps back on hover ====
-   Tall screens only; landscape phones keep their own layout. */
-@media (min-width:768px) and (min-height:640px){
-  html .mn.mn{grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(32px,5vw,96px)}
-  html .mn .mn__links{gap:.3vh}
-  html .mn .mn__links a{font-size:clamp(48px,min(8.4vh,8vw),112px);gap:clamp(14px,1.8vw,28px)}
-  html .mn .mn__links a span{font-size:var(--fs-14)}
-}
-@media (max-width:767px){
-  /* an older phone rule caps the links at 46px with !important, so this one has to match it */
-  html .mn .mn__links a{font-size:min(56px,7.4vh)!important}
-}
-/* a tall phone has room: the rows breathe and the list reaches the foot */
-@media (max-width:767px) and (min-height:760px){
-  html .mn .mn__links a{padding-block:.17em}
-}
-html .mn .mn__links:has(a:hover,a:focus-visible) a:not(:hover):not(:focus-visible){opacity:.42!important;transition:opacity .25s}
-/* ==== /MENU R5 ==== */
 
 /* ==== F1 / footer: a grounded card on lime. The portrait stands on the bottom edge, the logos run behind it,
    the button sits on it and the legal line lives on the lime band under the card. ==== */
@@ -933,3 +889,100 @@ html body .s.ft .ft__sub{color:#C9CBC5}
 html body .s.ft .mq2__t{animation-duration:110s;gap:56px}
 /* menu collage: app captures are 1200x714, fill the 1280x840 slot from the top left */
 html .mn .mns__fr img[src*="real/app-"]{object-fit:cover!important;object-position:left top}
+
+/* ==== MENU W / workshop menu ====
+   The still life of a section fills the panel, the list sits on the left, the shortcuts open under the entry. Content behaviour
+   (which still life, where it sits, which row is open) lives in assets/nav/menu.js. The menu is dark in both modes. */
+html .mn.mn[data-menu]{display:flex;flex-direction:column;justify-content:flex-start;gap:0;background:#0d0e0a!important;color:#F4F4ED!important;overflow-x:hidden;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;height:100vh;height:100dvh;max-height:100dvh;padding:calc(84px + env(safe-area-inset-top,0px)) max(var(--gut),env(safe-area-inset-right,0px)) calc(22px + env(safe-area-inset-bottom,0px)) max(var(--gut),env(safe-area-inset-left,0px))}
+html [data-menu] .mnw__art{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+html [data-menu] .mnw__sc{position:absolute;inset:0;opacity:0;transition:opacity .45s}
+html [data-menu] .mnw__sc.on{opacity:1}
+html [data-menu] .mnw__sc img{position:absolute;max-width:none;display:block}
+html [data-menu] .mnw__sc img:not([src]){visibility:hidden}
+html [data-menu] .mnw__sc--sg{background:radial-gradient(60% 70% at 70% 45%,#2a3013 0,#0d0e0a 70%)}
+html [data-menu] .mnw__sc--sg img{right:12vw;top:50%;width:34vw;transform:translateY(-50%)}
+html [data-menu] .mnw__art::after{content:"";position:absolute;inset:0;background:linear-gradient(0deg,#0a0b07e0 0,#0a0b0700 16%),linear-gradient(90deg,#0a0b07f5 0,#0a0b07d9 24%,#0a0b0700 46%)}
+html [data-menu] .mnw__nav{position:relative;z-index:1;flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;width:min(420px,100%);margin:0;padding:0 0 16px}
+html [data-menu] .mnw__li{border-bottom:1px solid rgb(244 244 237/.14)}
+html [data-menu] .mnw__li:last-child{border-bottom:0}
+html [data-menu] .mnw__row{display:flex;align-items:center;gap:10px}
+html [data-menu] .mnw__a{flex:1;display:grid;grid-template-columns:30px auto;justify-content:start;align-items:center;gap:8px;padding:3px 0;color:#F4F4ED;text-decoration:none}
+html [data-menu] .mnw__n{font:700 12px/1 var(--sans);letter-spacing:.06em;color:#AEB39C}
+html [data-menu] .mnw__li.on :is(.mnw__t,.mnw__n),html [data-menu] .mnw__a:hover :is(.mnw__t,.mnw__n){color:#D2FF00}
+html [data-menu] .mnw__a[aria-current="page"] .mnw__t{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:.12em}
+html [data-menu] .mnw__tg{display:none}
+html [data-menu] .mnw__more{max-height:0;overflow:hidden;visibility:hidden;padding:0 0 0 38px;transition:max-height .35s,padding .35s,visibility 0s .35s}
+html [data-menu] .mnw__li.on .mnw__more{max-height:170px;visibility:visible;padding-bottom:10px;transition:max-height .35s,padding .35s,visibility 0s}
+html [data-menu] .mnw__more p{margin:2px 0 9px;font:400 14px/1.4 var(--sans);color:#D9DCCB}
+html [data-menu] .mnw__sub{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:3px;list-style:none;margin-left:-3px}
+html [data-menu] .mnw__sub a{display:inline-flex;align-items:center;min-height:32px;padding:0 11px;border:1px solid rgb(244 244 237/.3);border-radius:8px;background:#0a0b0780;font:600 13px/1.2 var(--sans);color:#F4F4ED;white-space:nowrap;text-decoration:none}
+html [data-menu] .mnw__sub a:hover{background:#D2FF00;border-color:#D2FF00;color:#14160F}
+html .mn.mn[data-menu] .mn__foot{position:relative;z-index:1;inset:auto;flex:none;display:flex;flex-direction:row;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:14px 28px;padding:0;border:0;color:rgb(244 244 237/.78)!important}
+@media (pointer:coarse),(max-width:1024px){
+  html [data-menu] .mnw__sub a{min-height:44px}
+}
+html .mn.mn[data-menu] .mn__foot>.btn::before{background:#F4F4ED}
+html .mn.mn[data-menu] .mn__foot>.btn:hover{color:#14160F}
+/* phones and upright tablets: a list with a small still life per row; the picture button opens the shortcuts */
+@media (max-width:767px),(max-width:1023px) and (orientation:portrait){
+  html .mn.mn[data-menu]{padding-top:calc(70px + env(safe-area-inset-top,0px));padding-bottom:calc(24px + env(safe-area-inset-bottom,0px))}
+  html [data-menu] .mnw__art{display:none}
+  html [data-menu] .mnw__nav{width:100%;justify-content:flex-start;padding-bottom:14px}
+  html.mn-open body .nav.nav.nav{background:#0d0e0a!important}
+  html [data-menu] .mnw__a{grid-template-columns:20px auto;align-self:stretch;align-content:center;min-height:58px}
+  html [data-menu] .mnw__t{font-size:32px}
+  html [data-menu] .mnw__tg{position:relative;flex:none;display:block;width:96px;height:58px;margin:4px 0;padding:0;border:0;border-radius:10px;background:#16180f;color:inherit;cursor:pointer}
+  html [data-menu] .mnw__tg img{display:block;width:100%;height:100%;object-fit:cover;border-radius:10px;box-shadow:0 0 0 1px rgb(244 244 237/.14)}
+  html [data-menu] .mnw__li.on .mnw__tg img{box-shadow:0 0 0 2px #D2FF00}
+  html [data-menu] .mnw__tg i{position:absolute;right:4px;bottom:4px;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#0d0e0acc;font:700 15px/1 var(--sans);font-style:normal;color:#F4F4ED}
+  html [data-menu] .mnw__tg i::before{content:"+"}
+  html [data-menu] .mnw__li.on .mnw__tg i{background:#D2FF00;color:#14160F}
+  html [data-menu] .mnw__li.on .mnw__tg i::before{content:"\2212"}
+  html [data-menu] .mnw__more{padding-left:28px}
+  html [data-menu] .mnw__li.on .mnw__more{max-height:120px;padding-bottom:6px}
+  html [data-menu] .mnw__more p{display:none}
+  html [data-menu] .mnw__sub a{flex:none;min-height:44px}
+  /* the foot in three rows: book and day/night, the languages, the links */
+  html .mn.mn[data-menu] .mn__foot{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}
+  html .mn.mn[data-menu] .mn__foot>.btn{grid-column:1;grid-row:1;width:100%;height:44px;justify-content:center}
+  html .mn.mn[data-menu] .mn__set{display:contents}
+  html .mn.mn[data-menu] .mn__mode{grid-column:2;grid-row:1;align-self:center}
+  html .mn.mn[data-menu] .mn__mode button{height:38px}
+  html .mn.mn[data-menu] .mn__lang{grid-column:1/-1;grid-row:2;flex-wrap:nowrap;justify-content:space-between;gap:0}
+  html .mn.mn[data-menu] .mn__lang>*{flex:1 1 0;min-width:0;height:44px;border-radius:8px}
+  /* a page that offers one language keeps a chip-sized chip */
+  html .mn.mn[data-menu] .mn__lang:has([aria-disabled]){justify-content:flex-start;gap:10px}
+  html .mn.mn[data-menu] .mn__lang:has([aria-disabled])>a{flex:0 0 56px}
+  html .mn.mn[data-menu] .mn__so{grid-column:1/-1;grid-row:3;justify-content:space-between;gap:8px}
+}
+@media (min-width:768px) and (max-width:1023px) and (orientation:portrait){
+  html .mn.mn[data-menu]{padding-top:calc(100px + env(safe-area-inset-top,0px))}
+}
+@media (max-width:767px) and (max-height:760px){
+  html [data-menu] .mnw__a{min-height:46px}
+  html [data-menu] .mnw__t{font-size:28px}
+  html [data-menu] .mnw__tg{width:80px;height:46px;margin:2px 0}
+}
+/* a phone on its side: no still life, the list on the left and the foot as a column on the right; the panel scrolls */
+@media (min-width:768px) and (max-height:560px){
+  html .mn.mn[data-menu]{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto;align-content:start;column-gap:40px;padding-top:calc(72px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))}
+  html [data-menu] .mnw__art{display:none}
+  html [data-menu] .mnw__nav{grid-column:1;grid-row:1;width:100%;justify-content:flex-start;padding:0}
+  html [data-menu] .mnw__t{font-size:clamp(24px,8vh,32px)}
+  html [data-menu] .mnw__a{min-height:44px}
+  html [data-menu] .mnw__more p{display:none}
+  html .mn.mn[data-menu] .mn__foot{grid-column:2;grid-row:1;align-self:start;position:sticky;top:0;flex-direction:column;flex-wrap:nowrap;align-items:flex-start;gap:12px}
+  html .mn.mn[data-menu] .mn__set{flex:none;flex-direction:column;align-items:flex-start;gap:10px}
+  html .mn.mn[data-menu] .mn__lang{flex-wrap:nowrap}
+  html .mn.mn[data-menu] .mn__lang a{min-width:36px;min-height:36px}
+  html .mn.mn[data-menu] .mn__so{flex-direction:column;align-items:flex-start;gap:0}
+}
+/* the "More languages soon" note sits on the middle of the chip, not on its top edge */
+html .mn .mn__lang{align-items:center}
+@media (max-width:767px){
+  html .mn .mn__set{justify-content:flex-start}
+}
+@media (prefers-reduced-motion:reduce){
+  html [data-menu] .mnw__sc,html [data-menu] .mnw__more,html [data-menu] .mnw__li.on .mnw__more{transition:none}
+}
+/* ==== /MENU W ==== */
