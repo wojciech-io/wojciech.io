@@ -51,7 +51,7 @@
   // 4. the cover leans after the pointer
   $$('.cv--lg').forEach((cv) => cv.addEventListener('pointermove', (e) => { const r = cv.getBoundingClientRect(); cv.style.setProperty('--px', ((e.clientX - r.left) / r.width - .5).toFixed(3)); cv.style.setProperty('--py', ((e.clientY - r.top) / r.height - .5).toFixed(3)); }));
 
-  // 5. Content Studio types its one sentence, then the app proposes the rest
+  // 5. Woody types its one sentence, then the app proposes the rest
   $$('.hero__obj').forEach((host) => host.addEventListener('arrive', async () => {
     const big = host.querySelector('.u-big'); if (!big) return; const txt = big.textContent; host.classList.add('typing');
     big.style.minHeight = big.offsetHeight + 'px'; big.textContent = ''; await wait(500);

@@ -109,7 +109,7 @@
     "ui-trace": [["11 min 40 s", "from the form to the first reply, 2 h allowed"], ["12%", "of submissions arrived without a UTM"]],
     "ui-lead": [["4 of 5", "checks pass: tone, facts, no promise"], ["2 gaps", "flagged, nothing is sent before approval"]],
     "ui-hub": [["4 of 5", "sources are final for the month"], ["≈ 289 PLN", "cost per SQL, with one feed still late"]],
-    "ui-ads-roas": [["6.80", "Brand, Search: hold, no change"], ["2.64", "Competitor, PMAX: under the 3.0 target, budget ends 14:00"]],
+    "app-adsai-campaigns": [["5.81x", "Brand search: ROAS on 150 PLN a day"], ["38", "fit score of the generic software search, outside ICP"]],
     "ui-scenarios": [["600–660", "SQLs if the budget holds, 272–300 each"], ["680–790", "SQLs with 20% more budget, 273–318 each"]],
     "ui-sources": [["0.91", "voice match on 20 held-out posts"], ["0 found", "phrases the author never uses"]],
     "ui-funnel": [["41%", "lost on mobile at shipping options, 18% on desktop"], ["826 vs 1,603", "orders per 10,000 sessions, mobile vs desktop"]],
@@ -126,7 +126,8 @@
     var last = "";
     function sync() {
       var on = $(".lh__s.is-on", fig);
-      var m = on && /ui-[a-z]+(?:-(?!v\d)[a-z]+)*/.exec(on.getAttribute("src") || "");
+      var shown = on && (on.tagName === "IMG" ? on : on.querySelector("img"));
+      var m = shown && /(?:ui|app)-[a-z]+(?:-(?!v\d)[a-z]+)*/.exec(shown.getAttribute("src") || "");
       var key = m ? m[0] : "";
       if (key === last) { return; }
       last = key;
