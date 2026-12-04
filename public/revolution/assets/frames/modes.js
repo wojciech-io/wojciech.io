@@ -6,32 +6,37 @@
   var root = document.documentElement;
   var RE = /(app-(?:woody|recruitify|starter)-[a-z-]+?)(?:-dk)?(\.webp)/;
   function fit(src) { return src.replace(RE, '$1' + (root.dataset.mode === 'dark' ? '-dk' : '') + '$2'); }
-  function swap(img) {
-    var src = img.getAttribute('src');
-    if (!src || !RE.test(src)) return;
-    var next = fit(src);
-    if (next === src) return;
-    if (!img.complete || !img.naturalWidth) { img.setAttribute('src', next); return; }
+  // an <img>, or a <source> of a <picture> that carries its own crop for narrow screens
+  function swap(el) {
+    var attr = el.nodeName === 'IMG' ? 'src' : 'srcset';
+    var url = el.getAttribute(attr);
+    if (!url || !RE.test(url)) return;
+    var next = fit(url);
+    if (next === url) return;
+    var img = attr === 'src' ? el : el.parentNode && el.parentNode.querySelector('img');
+    var onScreen = img && img.complete && img.naturalWidth && img.currentSrc === new URL(url, document.baseURI).href;
+    if (!onScreen) { el.setAttribute(attr, next); return; }
     // already on screen: keep it until the other capture is decoded, so the switch never blinks
     var pre = new Image();
     pre.src = next;
     var show = function () {
-      if (fit(img.getAttribute('src')) !== next) return; // the mode changed again meanwhile
+      if (fit(el.getAttribute(attr)) !== next) return; // the mode changed again meanwhile
       img.decoding = 'sync';
-      img.setAttribute('src', next);
+      el.setAttribute(attr, next);
     };
     pre.decode().then(show, show);
   }
+  function isPicture(node) { return node.nodeName === 'IMG' || (node.nodeName === 'SOURCE' && node.hasAttribute('srcset')); }
   function scan(node) {
-    if (node.nodeName === 'IMG') swap(node);
-    else if (node.querySelectorAll) node.querySelectorAll('img').forEach(swap);
+    if (isPicture(node)) swap(node);
+    else if (node.querySelectorAll) node.querySelectorAll('img, source[srcset]').forEach(swap);
   }
   new MutationObserver(function (list) {
     list.forEach(function (m) {
       if (m.type === 'childList') m.addedNodes.forEach(scan);
       else if (m.attributeName === 'data-mode') { if (m.target === root) scan(root); }
-      else if (m.target.nodeName === 'IMG') swap(m.target);
+      else if (isPicture(m.target)) swap(m.target);
     });
-  }).observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-mode', 'src'] });
+  }).observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-mode', 'src', 'srcset'] });
   scan(root);
 })();
