@@ -197,7 +197,7 @@
     paint(false);
   }
 
-  /* ---- Content Studio: tests at each recorded run, and the layout shift ---- */
+  /* ---- Woody: tests at each recorded run, and the layout shift ---- */
   function growth(root) {
     var cols = $$('.r8-col', root), read = $('.r8-read', root);
     var notes = [

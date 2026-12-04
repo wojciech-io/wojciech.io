@@ -21,6 +21,8 @@
         slides[k].classList.toggle("is-on", on);
       });
       if (cap) { cap.textContent = tabs[cur].getAttribute("data-cap") || ""; }
+      var name = fig.querySelector(".frm-name");
+      if (name && tabs[cur].getAttribute("data-name")) { name.textContent = tabs[cur].getAttribute("data-name"); }
       if (focus) { tabs[cur].focus(); }
     }
     function manual() { fig.classList.add("is-manual"); }
