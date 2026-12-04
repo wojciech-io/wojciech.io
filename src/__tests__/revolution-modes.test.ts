@@ -5,6 +5,7 @@ import { join, relative } from 'node:path';
 /** Tools with a real dark mode have a second capture that assets/frames/modes.js swaps in. */
 const root = join(__dirname, '..', '..', 'public', 'revolution');
 const DUAL = /<img\b[^>]*src="(?:\.\.\/)?assets\/real\/(app-(?:woody|recruitify|starter)-[a-z-]+)\.webp"[^>]*>/g;
+const SOURCE = /<source\b[^>]*srcset="(?:\.\.\/)?assets\/real\/(app-(?:woody|recruitify|starter)-[a-z-]+)\.webp"/g;
 const pages = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? pages(join(dir, e.name)) : e.name.endsWith('.html') ? [join(dir, e.name)] : [],
@@ -20,6 +21,12 @@ describe('revolution preview: interfaces follow the page mode', () => {
     const missing = found.flatMap((p) => p.imgs.map((m) => m[1]!))
       .filter((name) => !existsSync(join(root, 'assets', 'real', `${name}-dk.webp`)));
     expect([...new Set(missing)]).toEqual([]);
+  });
+
+  it('has a dark file for every narrow-screen crop in a <source>', () => {
+    const crops = checked.flatMap((f) => [...readFileSync(f, 'utf8').matchAll(SOURCE)].map((m) => m[1]!));
+    expect(crops.length).toBeGreaterThan(0);
+    expect([...new Set(crops.filter((name) => !existsSync(join(root, 'assets', 'real', `${name}-dk.webp`))))]).toEqual([]);
   });
 
   it('loads the switcher in the head and keeps those images lazy, so one variant is requested', () => {
