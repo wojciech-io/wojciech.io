@@ -4,7 +4,7 @@ import { Fragment, useReducer } from "react"
 import { BorderBeam } from "@/magicui/border-beam"
 import { Bar, Stage } from "@/shared/Stage"
 import { ANSWERS, METRICS, QUESTIONS, count, initial, reduce, rowCount, total, word, type Action, type Run, type State, type Verdict } from "./model"
-import { mount, useDemoRoot } from "@/shared/embed"
+import { mount } from "@/shared/embed"
 import stageCss from "@/shared/stage.css?inline"
 import css from "./styles.css?inline"
 

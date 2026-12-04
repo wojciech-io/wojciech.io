@@ -5,7 +5,7 @@ import { useReducer, useState } from "react"
 import { BorderBeam } from "@/magicui/border-beam"
 import { Bar, Segmented, Stage } from "@/shared/Stage"
 import { FEEDS, OCTOBER, RULES, SEGMENTS, compute, daily, fmt, initial, reduce, type Action, type State } from "./model"
-import { mount, useDemoRoot } from "@/shared/embed"
+import { mount } from "@/shared/embed"
 import stageCss from "@/shared/stage.css?inline"
 import css from "./styles.css?inline"
 
