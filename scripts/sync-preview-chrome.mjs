@@ -6,6 +6,8 @@
  * The Home is the source. What stays per page: the footer headline (`.stm`), which link of the
  * menu is current, and the page's own file name in the language links. On the detail pages
  * every relative link and asset path in the chrome gets the `../` that leads back to the root.
+ * The copies also get smaller renditions of the footer portrait. The Home does not: its hero
+ * already loads the full file, so a second rendition there would be an extra download.
  *
  * A detail page that still carries the old `<i data-nav></i>` / `<i data-ftr></i>` markers is
  * moved over once: the markers go, the chrome blocks come in, and its head gets chrome.css,
@@ -88,6 +90,13 @@ const REL_ATTR = /\b(href|src|poster|data-src)="(?!https?:|\/|#|mailto:|data:|ja
 /** `assets/x.webp` becomes `../assets/x.webp` in every attribute that points at a file of the site. */
 const withBase = (x, dir) => (dir ? x.replace(REL_ATTR, (m, a, v) => `${a}="../${v}"`) : x);
 
+const PORTRAIT = /(<img class="ft__me" src="((?:\.\.\/)?assets\/real\/)loft-head\.webp")/;
+
+/** Phones and 1x screens take a smaller footer portrait; wide retina screens keep the full one. */
+const lightPortrait = (ft) =>
+  ft.replace(PORTRAIT, (m, img, base) =>
+    `${img} srcset="${base}loft-head-m.webp 600w, ${base}loft-head-1200.webp 1200w, ${base}loft-head.webp 1800w" sizes="(max-width: 820px) 340px, 706px"`);
+
 /** Home's block, with the three per-page bits swapped for the target's own. */
 function adapt(ref, page, own) {
   const file = page.path.split('/').pop();
@@ -107,7 +116,7 @@ function adapt(ref, page, own) {
       mn = mn.slice(0, close) + ' aria-current="page"' + mn.slice(close);
     }
   }
-  let ft = rel(ref.ft);
+  let ft = lightPortrait(rel(ref.ft));
   if (own.ft) {
     const mine = STM.exec(own.ft);
     if (mine) ft = ft.replace(STM, () => mine[0]);
