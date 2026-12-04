@@ -28,7 +28,7 @@ const CHROME = new Set([
   'nav', 'brand', 'btns', 'btn', 'lang', 'mode', 'mi', 'menu', 'mn', 'mns', 'mnp', 'bk', 'ft', 'flc', 'links', 'legal',
   'lw', 'clip', 'pat', 'grad', 'sp14', 'mq2', 'lgl', 'si', 'sl', 'ico', 'ico-a', 'contours', 'eyebrow', 'cdb',
 ]);
-const FAMILY = ['nav__', 'lang__', 'mn__', 'mns__', 'mnp', 'bk__', 'ft__', 'mq2__', 'legal__', 'mi__', 'soon', 'g2'];
+const FAMILY = ['nav__', 'lang__', 'mn__', 'mns__', 'mnw__', 'mnp', 'bk__', 'ft__', 'mq2__', 'legal__', 'mi__', 'soon', 'g2'];
 const STATE = new Set(['on', 'open', 'sc', 'bar', 'hid', 'mn-open', 'mode-fade', 'sw', 'x', 'r', 'ar', 'off', 'is-on', 'cur']);
 const isChromeClass = (c) => CHROME.has(c) || FAMILY.some((p) => c === p || c.startsWith(p));
 const allowedClass = (c) => isChromeClass(c) || STATE.has(c);

@@ -163,10 +163,10 @@
     tick();
   }
 
-  /* ---- modal menu: an elliptical mask from the top, the links and the preview rise in turn ---- */
+  /* ---- modal menu: an elliptical mask from the top, the links rise in turn ---- */
   var mn = $("#mn"), btn = $(".nav .menu");
   if (mn && btn) {
-    var links = $$(".mn__links a", mn), ph = $$(".mn__ph > div", mn), items = links.concat(ph);
+    var links = $$(".mnw__a", mn), items = $$(".mnw__li", mn);
     var open = false, busy = false, DUR = RM ? 0 : 800;
     btn.setAttribute("aria-expanded", "false");
     btn.setAttribute("aria-controls", "mn");
@@ -188,7 +188,7 @@
       var a = RM ? null : mn.animate([{ clipPath: "ellipse(70% 0% at 50% 0%)" }, { clipPath: "ellipse(150% 130% at 50% 0%)" }], { duration: DUR, easing: "cubic-bezier(.22,1,.36,1)" });
       items.forEach(rise);
       (a ? a.finished.catch(function () {}) : Promise.resolve()).then(function () { busy = false; });
-      setTimeout(function () { if (open) { links[0].focus({ preventScroll: true }); } }, RM ? 0 : 350);
+      setTimeout(function () { if (open) { ($('.mnw__a[aria-current="page"]', mn) || links[0]).focus({ preventScroll: true }); } }, RM ? 0 : 350);
     };
     var closeMenu = function (then) {
       if (!open || busy) { return; }
@@ -230,24 +230,6 @@
       }, true);
     });
     window.__closeMenu = closeMenu;
-
-    /* the picture follows the link under the pointer */
-    var sc = $$(".mns__sc", mn);
-    if (sc.length) {
-      var lit = function (t) { sc.forEach(function (s) { s.classList.toggle("on", s === t); }); mn.style.setProperty("--pb", t.dataset.c); };
-      var show = function (p) { var t = sc.filter(function (s) { return s.dataset.p === p; })[0]; if (t && !t.classList.contains("on")) { lit(t); } };
-      $$(".mn__links a[data-p]", mn).forEach(function (a) {
-        a.addEventListener("mouseenter", function () { show(a.dataset.p); });
-        a.addEventListener("focus", function () { show(a.dataset.p); });
-      });
-      mn.addEventListener("pointermove", function (e) {
-        mn.style.setProperty("--px", (e.clientX / innerWidth * 2 - 1).toFixed(3));
-        mn.style.setProperty("--py", (e.clientY / innerHeight * 2 - 1).toFixed(3));
-      });
-      var here = $('.mn__links a[aria-current="page"]', mn);
-      var start = here ? sc.filter(function (x) { return x.dataset.p === here.dataset.p; })[0] : null;
-      lit(start || sc[0]);
-    }
   }
 
   /* ---- book a call: every "Book a call" opens the booking window with the live calendar ---- */
