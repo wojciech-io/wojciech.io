@@ -127,7 +127,7 @@
   }
 })();
 
-/* insights: covers keep their generated colour, a category row above the library, and a New strip with the latest three notes */
+/* insights: covers keep their generated colour, and a category row above the library */
 (function () {
   "use strict";
   var lib = document.getElementById("library"), g = document.getElementById("notesg");
@@ -169,32 +169,4 @@
     new MutationObserver(sync).observe(tabs[0].parentNode, { attributes: true, childList: true, characterData: true, subtree: true });
   }
 
-  /* New: the three most recent notes, taken from the library cards */
-  var cards = [].slice.call(g.querySelectorAll(".lc"));
-  cards.sort(function (a, b) { return a.dataset.d < b.dataset.d ? 1 : a.dataset.d > b.dataset.d ? -1 : (+a.dataset.i) - (+b.dataset.i); });
-  var fan = document.querySelector("section.fs");
-  if (fan && cards.length >= 3 && !document.querySelector(".nw")) {
-    var sec = document.createElement("section");
-    sec.className = "s nw lt";
-    sec.setAttribute("data-theme", "light");
-    sec.setAttribute("aria-label", "New");
-    var inn = document.createElement("div"); inn.className = "nw__in";
-    var h = document.createElement("h2"); h.className = "nw__h"; h.textContent = "New"; inn.appendChild(h);
-    cards.slice(0, 3).forEach(function (c) {
-      var a = document.createElement("a");
-      a.className = "nw__i"; a.href = c.getAttribute("href"); a.target = "_blank"; a.rel = "noopener";
-      var cv = c.querySelector(".lc__cv > .cv");
-      var wrap = document.createElement("span"); wrap.className = "nw__c";
-      if (cv) { wrap.appendChild(cv.cloneNode(true)); }
-      var t = document.createElement("span"); t.className = "nw__t";
-      var k = document.createElement("span"); k.className = "nw__k"; k.textContent = c.dataset.c || "";
-      var n = document.createElement("b"); n.className = "nw__n"; n.textContent = (c.querySelector(".lc__t") || {}).textContent || "";
-      var d = document.createElement("span"); d.className = "nw__d";
-      var f = c.querySelectorAll(".lc__f span"); d.textContent = [f[1] && f[1].textContent, f[0] && f[0].textContent].filter(Boolean).join(" · ");
-      t.appendChild(k); t.appendChild(n); t.appendChild(d);
-      a.appendChild(wrap); a.appendChild(t); inn.appendChild(a);
-    });
-    sec.appendChild(inn);
-    fan.parentNode.insertBefore(sec, fan.nextSibling);
-  }
 })();
