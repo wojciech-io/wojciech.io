@@ -20,14 +20,14 @@ describe('menu on short screens and phones', () => {
   });
 
   it('whatever does not fit scrolls, at every size', () => {
-    expect(block).toMatch(/html \.mn\.mn\.mnw\{display:flex;[^}]*overflow-y:auto;[^}]*height:100dvh;/);
+    expect(block).toMatch(/html \.mn\.mn\[data-menu\]\{display:flex;[^}]*overflow-y:auto;[^}]*height:100dvh;/);
   });
 
   it('short and wide: list left, foot column right, no still life', () => {
     const short = block.slice(block.indexOf('@media (min-width:768px) and (max-height:560px){'));
-    expect(short).toMatch(/html \.mn\.mn\.mnw\{display:grid;grid-template-columns:minmax\(0,1fr\) auto;/);
-    expect(short).toMatch(/html \.mnw \.mnw__art\{display:none\}/);
-    expect(short).toMatch(/html \.mn\.mn\.mnw \.mn__foot\{grid-column:2;grid-row:1;[^}]*flex-direction:column/);
+    expect(short).toMatch(/html \.mn\.mn\[data-menu\]\{display:grid;grid-template-columns:minmax\(0,1fr\) auto;/);
+    expect(short).toMatch(/html \[data-menu\] \.mnw__art\{display:none\}/);
+    expect(short).toMatch(/html \.mn\.mn\[data-menu\] \.mn__foot\{grid-column:2;grid-row:1;[^}]*flex-direction:column/);
   });
 
   it('keeps the notch and the home indicator clear', () => {
@@ -37,7 +37,7 @@ describe('menu on short screens and phones', () => {
   });
 
   it('phone: shortcuts are 44px targets and the switches sit on the left gutter', () => {
-    expect(block).toMatch(/html \.mnw \.mnw__sub a\{flex:none;min-height:44px\}/);
+    expect(block).toMatch(/html \[data-menu\] \.mnw__sub a\{flex:none;min-height:44px\}/);
     expect(block).toMatch(/@media \(max-width:767px\)\{\s*html \.mn \.mn__set\{justify-content:flex-start\}/);
     expect(block).toMatch(/html \.mn \.mn__lang\{align-items:center\}/);
   });

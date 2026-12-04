@@ -32,7 +32,9 @@
     var frame = art.getBoundingClientRect();
     var cw = frame.width, ch = frame.height;
     var left = Math.max(nav.getBoundingClientRect().right - frame.left, cw * 0.3);
-    var stage = [left, 84, cw, ch - 12];
+    var foot = mn.querySelector(".mn__foot");
+    var floor = foot ? Math.min(ch - 12, foot.getBoundingClientRect().top - frame.top - 6) : ch - 12;
+    var stage = [left, 84, cw, floor];
     var contain = Math.min((stage[2] - stage[0]) / (box[2] - box[0]), (stage[3] - stage[1]) / (box[3] - box[1]));
     var s = Math.min(Math.max(cw / W, ch / H), contain);
     var axis = function (i, size, len) {
