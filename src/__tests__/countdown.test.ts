@@ -28,9 +28,9 @@ function staticBar() {
 }
 
 describe('countdown target', () => {
-  it('is 6 December 2026, 18:00 in Berlin', () => {
-    expect(COUNTDOWN_TARGET).toBe('2026-12-06T18:00:00+01:00');
-    expect(Date.parse(COUNTDOWN_TARGET)).toBe(Date.UTC(2026, 11, 6, 17, 0, 0));
+  it('is 10 December 2026, 12:00 in Berlin', () => {
+    expect(COUNTDOWN_TARGET).toBe('2026-12-10T12:00:00+01:00');
+    expect(Date.parse(COUNTDOWN_TARGET)).toBe(Date.UTC(2026, 11, 10, 11, 0, 0));
     const berlin = new Intl.DateTimeFormat('en-GB', {
       timeZone: 'Europe/Berlin',
       day: 'numeric',
@@ -39,13 +39,14 @@ describe('countdown target', () => {
       minute: 'numeric',
       hour12: false,
     }).format(new Date(COUNTDOWN_TARGET));
-    expect(berlin).toBe('06/12, 18:00');
+    expect(berlin).toBe('10/12, 12:00');
   });
 
   it('has a storage key of its own, not the one of the earlier bars', () => {
     expect(COUNTDOWN_STORAGE_KEY).not.toBe('wio-anno-countdown-24-nov');
     // The bar that gave the date alone had this one; people who closed it should see the bar with the name.
     expect(COUNTDOWN_STORAGE_KEY).not.toBe('wio-countdown-2026-12-06');
+    expect(COUNTDOWN_STORAGE_KEY).not.toBe('wio-countdown-2026-12-06-revolution');
     expect(COUNTDOWN_STORAGE_KEY).toMatch(/^wio-countdown-/);
   });
 });
@@ -95,8 +96,8 @@ describe('countdown copy', () => {
     for (const locale of LOCALES) {
       const c = COUNTDOWN_COPY[locale];
       for (const field of ['date', 'dateShort', 'sr'] as const) {
-        expect(c[field], `${locale}.${field}`).toMatch(/18:00/);
-        expect(c[field], `${locale}.${field}`).toMatch(/6|12月6日/);
+        expect(c[field], `${locale}.${field}`).toMatch(/12:00/);
+        expect(c[field], `${locale}.${field}`).toMatch(/10|12月10日/);
         expect(c[field], `${locale}.${field}`).not.toMatch(/revol|1\.? ?(dec|dez|dic|grud|des|12月1日)/i);
       }
     }
