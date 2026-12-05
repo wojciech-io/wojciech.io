@@ -76,7 +76,7 @@ describe('revolution i18n: segments', () => {
   });
 
   it('compares numbers and tags', () => {
-    expect(numbersOf('6 December, 18:00 CET')).toEqual(numbersOf('6 grudnia, 18:00 CET'));
+    expect(numbersOf('10 December, 12:00 CET')).toEqual(numbersOf('10 grudnia, 12:00 CET'));
     expect(numbersOf('Index 100, to 180')).not.toEqual(numbersOf('Indeks 100, do 108'));
     expect(tagSkeleton('a<br><b>b</b>c<br>')).toEqual(tagSkeleton('<b>b</b><br>'));
   });
