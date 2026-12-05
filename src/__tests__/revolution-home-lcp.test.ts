@@ -13,7 +13,12 @@ import { absolutizeAssets } from '../lib/revolutionLocalePages';
 
 const root = join(process.cwd(), 'public/revolution');
 const html = readFileSync(join(root, 'index.html'), 'utf8');
-const attr = (tag: string, name: string) => new RegExp(`\\s${name}="([^"]*)"`).exec(tag)?.[1];
+const attr = (tag: string, name: string): string | undefined => {
+  const start = tag.indexOf(` ${name}="`);
+  if (start < 0) return undefined;
+  const from = start + name.length + 3;
+  return tag.slice(from, tag.indexOf('"', from));
+};
 
 const hero = /<img class="hero__me"[^>]*>/.exec(html)?.[0] ?? '';
 const preload = /<link rel="preload" as="image"[^>]*>/.exec(html)?.[0] ?? '';
