@@ -16,7 +16,7 @@
  *   node scripts/sync-preview-chrome.mjs           # rewrite the pages
  *   node scripts/sync-preview-chrome.mjs --check   # exit 1 when a page drifted
  */
-import { readFileSync, writeFileSync, readdirSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
