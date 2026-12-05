@@ -25,10 +25,10 @@ describe('menu as a modal layer', () => {
     expect(html).toContain('<script src="assets/g22/menu-a11y.js" defer></script>');
   });
 
-  const detail = ['work', 'apps', 'insights'].flatMap((d) => readdirSync(join(dir, d)).filter((f) => f.endsWith('.html')).map((f) => `${d}/${f}`));
+  const detail = ['work', 'apps'].flatMap((d) => readdirSync(join(dir, d)).filter((f) => f.endsWith('.html')).map((f) => `${d}/${f}`));
 
-  it('the detail pages (work, apps, insights) carry the menu too', () => {
-    expect(detail.length).toBeGreaterThanOrEqual(19);
+  it('the detail pages (work, apps) carry the menu too', () => {
+    expect(detail.length).toBeGreaterThanOrEqual(12);
   });
 
   it.each(detail)('%s has the menu, loads the shared focus trap once, and runs the chrome script', (page) => {

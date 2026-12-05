@@ -164,11 +164,11 @@ describe('status area and safe areas', () => {
   // the top-level pages and the detail pages in work/, apps/ and insights/
   const pages = [
     ...readdirSync(revolution).filter((f) => f.endsWith('.html')),
-    ...['work', 'apps', 'insights'].flatMap((d) => readdirSync(join(revolution, d)).filter((f) => f.endsWith('.html')).map((f) => `${d}/${f}`)),
+    ...['work', 'apps'].flatMap((d) => readdirSync(join(revolution, d)).filter((f) => f.endsWith('.html')).map((f) => `${d}/${f}`)),
   ];
 
   it('has preview pages to check', () => {
-    expect(pages.length).toBeGreaterThanOrEqual(33);
+    expect(pages.length).toBeGreaterThanOrEqual(26);
   });
 
   it.each(pages)('%s: viewport-fit=cover and a theme-color for each mode', (page) => {

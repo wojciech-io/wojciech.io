@@ -85,7 +85,9 @@ describe('countdown bar in the built site', () => {
 const source = join(process.cwd(), 'public', 'revolution');
 const previewPages = [
   ...readdirSync(source).filter((f) => f.endsWith('.html') && f !== 'index.html' && f !== 'system.html'),
-  ...['work', 'apps', 'insights'].flatMap((d) => readdirSync(join(source, d)).filter((f) => f.endsWith('.html')).map((f) => `${d}/${f}`)),
+  ...['work', 'apps'].flatMap((d) => readdirSync(join(source, d)).filter((f) => f.endsWith('.html')).map((f) => `${d}/${f}`)),
+  // the notes are built by Astro and land at the same addresses
+  ...readdirSync(join(process.cwd(), 'src', 'revolution', 'notes')).filter((f) => f.endsWith('.html')).map((f) => `insights/${f}`),
 ];
 
 describe('countdown bar on every static preview page', () => {

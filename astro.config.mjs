@@ -9,6 +9,7 @@ import { fileURLToPath } from 'url';
 import { ALL_LOCALES } from './src/data/locale-codes.ts';
 import { versionPreviewTree } from './src/lib/previewAssetVersions.ts';
 import { buildPreviewLocales } from './src/lib/revolutionLocalePages.ts';
+import { flattenPreviewPages } from './src/lib/revolutionBuiltPages.ts';
 
 const sentryAuthToken = process.env.SENTRY_AUTH_TOKEN;
 const sentryDsn = process.env.PUBLIC_SENTRY_DSN ?? 'https://eeed3e8af9a62f73f7ae309873dddc50@o4511411558678528.ingest.de.sentry.io/4511411564314704';
@@ -53,6 +54,19 @@ function buildRevolutionLocales() {
   };
 }
 
+/** Preview pages rendered by Astro go back to their .html addresses. Must run before the two above. */
+function flattenRevolutionPages() {
+  return {
+    name: 'flatten-revolution-pages',
+    hooks: {
+      /** @param {{ dir: URL, logger: { info: (message: string) => void } }} options */
+      'astro:build:done': ({ dir, logger }) => {
+        logger.info(`moved ${flattenPreviewPages(fileURLToPath(dir))} preview pages to .html`);
+      },
+    },
+  };
+}
+
 const articleLocales = ALL_LOCALES;
 /** @returns {Map<string, string>} locale:slug → ISO date string (YYYY-MM-DD) */
 function buildArticleDateMap() {
@@ -89,6 +103,7 @@ const isIndexableSitemapUrl = (/** @type {string} */ page) => {
   if (url.hostname !== 'wojciech.io') return false;
   if (path.startsWith('/en/') || path === '/en/') return false;
   if (path.startsWith('/decks/')) return false;
+  if (path.startsWith('/revolution/')) return false;
   if (path.startsWith('/og/')) return false;
   if (path.endsWith('/cv/')) return false;
   if (noindexSitemapPaths.has(path)) return false;
@@ -135,6 +150,7 @@ export default defineConfig({
     defaultStrategy: 'viewport',
   },
   integrations: [
+    flattenRevolutionPages(),
     buildRevolutionLocales(),
     versionRevolutionAssets(),
     mdx(),

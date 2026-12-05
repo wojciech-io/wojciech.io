@@ -2,7 +2,7 @@
 /**
  * Copies the shared chrome of public/revolution/index.html (countdown bar, header with the
  * language pill, book-a-call dialog, modal menu, footer) onto every other static preview page:
- * the 12 top-level pages and the detail pages in work/, apps/ and insights/.
+ * the 12 top-level pages and the detail pages in work/ and apps/.
  * The Home is the source. What stays per page: the footer headline (`.stm`), which link of the
  * menu is current, and the page's own file name in the language links. On the detail pages
  * every relative link and asset path in the chrome gets the `../` that leads back to the root.
@@ -25,7 +25,8 @@ export const TOP = [
   '404', 'about', 'article', 'cookies', 'growth', 'gtm', 'insights', 'maintenance',
   'marketing', 'newsletter', 'privacy', 'work',
 ];
-export const DETAIL_DIRS = ['work', 'apps', 'insights'];
+// insights/ is built by Astro from src/revolution/notes, with the chrome cut from the Home at build time.
+export const DETAIL_DIRS = ['work', 'apps'];
 
 /** Every page that carries the chrome: `{ id, path, dir }` with `dir` empty for the top-level pages. */
 export function pages() {
@@ -98,7 +99,7 @@ const lightPortrait = (ft) =>
     `${img} srcset="${base}loft-head-m.webp 600w, ${base}loft-head-1200.webp 1200w, ${base}loft-head.webp 1800w" sizes="(max-width: 820px) 340px, 706px"`);
 
 /** Home's block, with the three per-page bits swapped for the target's own. */
-function adapt(ref, page, own) {
+export function adapt(ref, page, own) {
   const file = page.path.split('/').pop();
   const rel = (x) => withBase(x, page.dir);
   const home = page.dir ? '../index.html' : 'index.html';
