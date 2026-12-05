@@ -16,7 +16,7 @@ const run = (...args: string[]) =>
   spawnSync(process.execPath, [join(root, 'scripts', 'sync-preview-chrome.mjs'), ...args], { encoding: 'utf8' });
 
 const top = ['404', 'about', 'article', 'cookies', 'growth', 'gtm', 'insights', 'maintenance', 'marketing', 'newsletter', 'privacy', 'work'].map((p) => `${p}.html`);
-const detail = ['work', 'apps', 'insights'].flatMap((d) => readdirSync(join(rev, d)).filter((f) => f.endsWith('.html')).map((f) => `${d}/${f}`));
+const detail = ['work', 'apps'].flatMap((d) => readdirSync(join(rev, d)).filter((f) => f.endsWith('.html')).map((f) => `${d}/${f}`));
 const all = [...top, ...detail];
 const html = (page: string) => readFileSync(join(rev, page), 'utf8');
 
@@ -27,10 +27,10 @@ describe('preview chrome', () => {
     expect(r.status).toBe(0);
   });
 
-  it('covers all 31 pages', () => {
+  it('covers every static page (the notes are built by Astro)', () => {
     expect(top).toHaveLength(12);
-    expect(detail.length).toBeGreaterThanOrEqual(19);
-    expect(all.length).toBeGreaterThanOrEqual(31);
+    expect(detail.length).toBeGreaterThanOrEqual(12);
+    expect(all.length).toBeGreaterThanOrEqual(24);
   });
 
   it.each(all)('%s: bar above the header, grouped footer links with the RSS feed, menu, language pill, book dialog', (page) => {

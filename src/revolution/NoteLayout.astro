@@ -1,0 +1,23 @@
+---
+import RevLayout from './RevLayout.astro';
+import type { RevolutionNote } from '../lib/revolutionNotes';
+
+interface Props { note: RevolutionNote }
+const { note } = Astro.props;
+---
+<RevLayout
+  title={note.title}
+  description={note.description}
+  path={`insights/${note.slug}.html`}
+  bodyClass="r9-short"
+  pageStyles={['assets/v4/note-proof.css', 'assets/g22/r8-notes.css']}
+  footline={note.footline}
+>
+  <Fragment set:html={note.main} />
+  <Fragment slot="scripts">
+    {note.demo
+      ? <script is:inline type="module" src={`../assets/demos/${note.demo}.js`}></script>
+      : <script is:inline src="../assets/v4/note-proof.js" defer></script>}
+    <script is:inline src="../assets/motion/r8-notes.js" defer></script>
+  </Fragment>
+</RevLayout>
