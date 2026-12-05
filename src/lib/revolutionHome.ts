@@ -128,7 +128,10 @@ export function versionAssets(html: string): string {
 
 /** `assets/`, `fonts/`, `vendor/` -> `/revolution/…`, in attributes, url() and JS strings. */
 function absolutizeAssets(html: string): string {
-  return html.replace(/(["'`(])(assets|fonts|vendor)\//g, `$1${BASE}/$2/`);
+  // every candidate of a srcset (and of the `imagesrcset` of a preload link), not only the one after the quote
+  const sets = html.replace(/\b((?:image)?)srcset="([^"]*)"/g, (_, image: string, list: string) =>
+    `${image}srcset="${list.replace(/(^|,\s*)(assets|fonts|vendor)\//g, `$1${BASE}/$2/`)}"`);
+  return sets.replace(/(["'`(])(assets|fonts|vendor)\//g, `$1${BASE}/$2/`);
 }
 
 function mapHref(href: string): string | null {
@@ -273,7 +276,7 @@ function assertNoRelativeUrls(html: string, where: string): void {
     if (/^['"+\s]/.test(v) || /['"]$/.test(v)) continue;
     bad.add(v);
   }
-  for (const m of html.matchAll(/\bsrcset="([^"]*)"/g)) {
+  for (const m of html.matchAll(/\b(?:image)?srcset="([^"]*)"/g)) {
     for (const part of m[1].split(',')) {
       const v = part.trim().split(/\s+/)[0];
       if (v && !/^(\/|https?:|data:)/.test(v)) bad.add(`srcset ${v}`);
