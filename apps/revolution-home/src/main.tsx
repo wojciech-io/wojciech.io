@@ -12,7 +12,7 @@ import { ContactPage } from './contact';
 class Safe extends Component<{ children: RN }, { bad: boolean }> { state = { bad: false }; static getDerivedStateFromError() { return { bad: true }; } render() { return this.state.bad ? null : this.props.children; } }
 import { ICONS } from './icons.js';
 
-const PROMPT = '../../prompt-2026-12-10/index.html';
+const PROMPT = '/revolution/contact.html';
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const vars = (o: Record<string, string | number>) => o as CSSProperties;
 
