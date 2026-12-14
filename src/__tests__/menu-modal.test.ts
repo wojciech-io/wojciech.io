@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { pages as syncedPages } from '../../scripts/sync-preview-chrome.mjs';
 
 /*
  * While the menu of a preview page is open it is a modal layer: the page behind it is inert, Tab cycles through the header and the
@@ -15,8 +16,10 @@ const pages = readdirSync(dir).filter((f) => f.endsWith('.html'));
 const withMenu = pages.filter((f) => readFileSync(join(dir, f), 'utf8').includes('id="mn"'));
 
 describe('menu as a modal layer', () => {
-  it('finds the pages that carry the menu', () => {
-    expect(withMenu.length).toBeGreaterThanOrEqual(13);
+  it('finds the menu on every static top-level page (the React pages render their own)', () => {
+    const synced = (syncedPages() as Array<{ path: string }>).map((p) => p.path).filter((p) => !p.includes('/'));
+    expect(synced.length).toBeGreaterThan(0);
+    expect([...withMenu].sort()).toEqual([...synced].sort());
   });
 
   it.each(withMenu)('%s loads the shared script once', (page) => {
