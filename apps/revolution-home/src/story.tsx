@@ -37,9 +37,9 @@ export function Scorer({ before, after }: { before: { title: string; body: strin
     <figure ref={ref} className={`s-box s-score${inn ? ' in' : ''}`}>
       <header className="s-box__h"><div><Tag>Try it</Tag><b>Same five leads, two ways to score them</b></div>
         <div className="s-seg" role="tablist">{[false, true].map((v) => <button key={String(v)} role="tab" aria-selected={fit === v} className={fit === v ? 'on' : ''} onClick={() => setFit(v)}>{v ? after.title : before.title}</button>)}<i style={{ translate: fit ? '100% 0' : '0 0' }} /></div></header>
-      <div className="s-score__list" style={{ height: LEADS.length * 64 }}>
+      <div className="s-score__list" style={{ '--n': LEADS.length } as CSSProperties}>
         {LEADS.map((l) => { const i = order.indexOf(l); const s = score(l); const hot = s >= LINE; return (
-          <div key={l.n} className={`s-lead${hot ? ' hot' : ''}`} style={{ translate: `0 ${i * 64}px` } as CSSProperties}>
+          <div key={l.n} className={`s-lead${hot ? ' hot' : ''}`} style={{ '--i': i } as CSSProperties}>
             <i className="s-av">{l.n}</i>
             <span className="s-lead__t"><b>{l.who}</b><small>{l.sig.map((x) => <em key={x}>{x}</em>)}</small></span>
             <span className="s-lead__bar"><i style={{ width: inn ? `${s}%` : 0 }} /><u style={{ left: `${LINE}%` }} /></span>

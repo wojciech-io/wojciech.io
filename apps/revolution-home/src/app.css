@@ -2172,8 +2172,8 @@ a:hover .x-arr { translate: 4px 0; }
 .s-av { flex: none; width: 36px; height: 36px; border-radius: 50%; display: grid; place-items: center; font-style: normal; font-size: 12px; font-weight: 600; background: color-mix(in srgb, var(--ink) 8%, transparent); }
 
 /* scorer */
-.s-score__list { position: relative; }
-.s-lead { position: absolute; left: 0; right: 0; top: 0; height: 56px; display: grid; grid-template-columns: 36px minmax(0, 1.4fr) 1fr 34px 118px; align-items: center; gap: 14px; padding: 0 12px; border-radius: var(--r-md); transition: translate .7s cubic-bezier(.3,1.2,.4,1), background var(--d-2); }
+.s-score__list { --pitch: 64px; --row: 56px; position: relative; height: calc(var(--n) * var(--pitch)); }
+.s-lead { position: absolute; left: 0; right: 0; top: 0; height: var(--row); translate: 0 calc(var(--i) * var(--pitch)); display: grid; grid-template-columns: 36px minmax(0, 2fr) minmax(0, 1fr) 34px 118px; align-items: center; gap: 14px; padding: 0 12px; border-radius: var(--r-md); transition: translate .7s cubic-bezier(.3,1.2,.4,1), background var(--d-2); }
 .s-lead.hot { background: color-mix(in srgb, var(--lime) 18%, transparent); }
 .s-lead.hot .s-av { background: var(--black); color: var(--lime); }
 .s-lead__t { min-width: 0; display: grid; gap: 4px; }
@@ -3185,3 +3185,21 @@ a:hover .x-arr { translate: 4px 0; }
 /* r45 the bar says the domain, like Ramp says "ramp"; the full name stays in the link's label, title, meta, schema and footer */
 .nav .logo .wm--dom { display: inline; font: 600 16px/1 var(--font) !important; letter-spacing: -.02em; text-transform: none; color: var(--ink); }
 .nav .logo .wm--dom em { font-style: normal; color: var(--ink-3); }
+
+/* r47 phone: the lead names and their signals wrap instead of trailing off, the rows grow to hold them,
+   and the scoring tabs split into two equal halves that wrap their labels. */
+@media (max-width: 760px) {
+  .s-score__list { --pitch: 88px; --row: 80px; }
+  .s-lead { gap: 10px; }
+  .s-lead__t b { white-space: normal; overflow: visible; text-overflow: clip; font-size: 13px; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .s-lead__t small { display: block; overflow: visible; font-size: 12px; line-height: 1.3; color: var(--mut); }
+  .s-lead__t em { display: inline; padding: 0; background: none; font-size: inherit; }
+  .s-lead__t em + em::before { content: " · "; }
+  .s-score .s-seg { display: grid; grid-template-columns: 1fr 1fr; width: 100%; }
+  .s-score .s-seg button { white-space: normal; line-height: 1.25; padding: 8px 10px; text-align: center; }
+}
+
+/* r47 phone: the rotating prompt hints wrap to a second line instead of trailing off. */
+@media (max-width: 520px) {
+  .ask__ph span, .ask--big .ask__ph span { display: flex; align-items: center; white-space: normal; text-overflow: clip; line-height: 1.2; font-size: 15px; padding-right: 4px; }
+}
