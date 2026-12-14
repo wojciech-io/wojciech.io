@@ -82,8 +82,11 @@ describe('ds tokens', () => {
     expect(css).not.toMatch(/monospace|Menlo|Courier|SF Mono/);
   });
 
-  it('loads after every older stylesheet on the Home', () => {
+  it('loads after every older stylesheet on the Home, and before the ds section files', () => {
     const links = [...home.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((m) => m[1]);
-    expect(links.at(-1)).toBe('assets/ds/tokens.css');
+    const at = links.indexOf('assets/ds/tokens.css');
+    expect(at, 'tokens.css linked').toBeGreaterThan(-1);
+    expect(links.slice(0, at).filter((l) => l.startsWith('assets/ds/')), 'ds files before the tokens').toEqual([]);
+    expect(links.slice(at + 1).filter((l) => !l.startsWith('assets/ds/')), 'older layers after the tokens').toEqual([]);
   });
 });
