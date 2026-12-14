@@ -39,7 +39,7 @@ mark { display: inline-block; background: var(--lime); color: var(--black); padd
 :root[data-theme="dark"] .nav .logo__bg { fill: #fff; } :root[data-theme="dark"] .nav .logo__fg { fill: var(--black); }
 
 /* ---------- nav: floating island ---------- */
-.nav { position: fixed; z-index: 50; top: 16px; left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 4px; height: 56px; padding: 6px 6px 6px 18px; border-radius: var(--r-pill); background: var(--glass); backdrop-filter: blur(20px) saturate(1.8); -webkit-backdrop-filter: blur(20px) saturate(1.8); box-shadow: var(--glass-edge), 0 0 0 1px var(--line), 0 12px 32px -14px rgb(0 0 0 / .28); transition: background var(--d-2) var(--ui), box-shadow var(--d-2) var(--ui); }
+.nav { position: fixed; z-index: var(--z-nav); top: 16px; left: 50%; translate: -50% 0; display: flex; align-items: center; gap: 4px; height: 56px; padding: 6px 6px 6px 18px; border-radius: var(--r-pill); background: var(--glass); backdrop-filter: blur(20px) saturate(1.8); -webkit-backdrop-filter: blur(20px) saturate(1.8); box-shadow: var(--glass-edge), 0 0 0 1px var(--line), 0 12px 32px -14px rgb(0 0 0 / .28); transition: background var(--d-2) var(--ui), box-shadow var(--d-2) var(--ui); }
 .nav.is-up { background: var(--glass-hi); box-shadow: var(--glass-edge), 0 0 0 1px var(--line), 0 18px 44px -16px rgb(0 0 0 / .4); }
 .nav .logo { gap: 9px; padding-right: 16px; margin-right: 6px; border-right: 1px solid var(--line); height: 24px; }
 .nav nav { display: flex; gap: 2px; }
@@ -273,7 +273,7 @@ mark { display: inline-block; background: var(--lime); color: var(--black); padd
   .nav.is-open .nav__menu i::after { rotate: -45deg; }
   .nav.is-open { background: var(--bg); box-shadow: 0 0 0 1px var(--line); }
   .menu-open, .menu-open body { overflow: hidden; }
-  .sheet { position: fixed; z-index: 40; inset: 0; display: flex; flex-direction: column; padding: 96px 20px 28px; background: var(--bg); overscroll-behavior: contain; }
+  .sheet { position: fixed; z-index: calc(var(--z-nav) - 1); inset: 0; display: flex; flex-direction: column; padding: 96px 20px 28px; background: var(--bg); overscroll-behavior: contain; }
   .sheet nav { display: flex; flex-direction: column; }
   .sheet nav a { display: flex; align-items: center; justify-content: space-between; min-height: 72px; border-bottom: 1px solid var(--line); font: 850 44px/1 "Mona"; font-stretch: 75%; text-transform: uppercase; text-decoration: none; }
   .sheet nav a i { font: 600 22px/1 "Mona"; color: var(--mut); font-style: normal; }
@@ -388,7 +388,7 @@ mark { display: inline-block; background: var(--lime); color: var(--black); padd
 @keyframes beam { 0%, 35% { background-position: 120% 0; } 75%, 100% { background-position: -40% 0; } }
 
 /* round 12: material and light. Film grain over the page, a lit floor under the arch, slabs with thickness, cards that catch light and tilt, no flat grid at the end. */
-body::after { content: ""; position: fixed; inset: 0; z-index: 90; pointer-events: none; opacity: .07; mix-blend-mode: overlay;
+body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-top); pointer-events: none; opacity: .07; mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 1 0'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23n)'/%3E%3C/svg%3E"); }
 :root[data-theme="dark"] body::after { opacity: .11; }
 /* hero light */
@@ -790,7 +790,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 90; pointer-event
 @keyframes mk-yes { from { stroke-dashoffset: 26; } to { stroke-dashoffset: 0; } }
 
 /* r21c: preview-only clip picker */
-.takes { position: fixed; left: 16px; bottom: 16px; z-index: 60; display: flex; align-items: center; gap: 4px; padding: 5px; border-radius: var(--r-pill); background: rgb(11 11 11 / .86); color: #fff; font: 600 12px/1 "Mona"; backdrop-filter: blur(10px); box-shadow: var(--sh-float); }
+.takes { position: fixed; left: 16px; bottom: 16px; z-index: var(--z-toast); display: flex; align-items: center; gap: 4px; padding: 5px; border-radius: var(--r-pill); background: rgb(11 11 11 / .86); color: #fff; font: 600 12px/1 "Mona"; backdrop-filter: blur(10px); box-shadow: var(--sh-float); }
 .takes span { padding: 0 8px 0 10px; opacity: .6; text-transform: uppercase; letter-spacing: var(--track-eyebrow); font-size: 10px; }
 .takes button { min-width: 30px; height: 30px; padding: 0 9px; border: 0; border-radius: var(--r-pill); background: transparent; color: inherit; font: inherit; cursor: pointer; }
 .takes button:hover { background: rgb(255 255 255 / .12); }
@@ -1213,7 +1213,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: 90; pointer-event
 .pg .end { margin-top: 120px; }
 
 /* one insight */
-.prog { position: fixed; z-index: 60; left: 0; right: 0; top: 0; height: 3px; background: var(--lime); transform-origin: 0 50%; }
+.prog { position: fixed; z-index: var(--z-overlay); left: 0; right: 0; top: 0; height: 3px; background: var(--lime); transform-origin: 0 50%; }
 .art__head { max-width: 900px; }
 .art__h1 { margin: 0; font: 600 clamp(44px, 4.6vw, 68px)/1.02 "Mona"; letter-spacing: -.03em; text-wrap: balance; }
 .art__dek { margin: 22px 0 0; font-size: 20px; line-height: 1.5; color: var(--mut); max-width: 760px; }
@@ -1433,7 +1433,7 @@ a:hover .x-arr { translate: 4px 0; }
 
 /* article hero */
 .x-pg--art { padding-top: 0; }
-.x-prog { position: fixed; z-index: 60; inset: 0 0 auto; height: 4px; background: var(--lime); transform-origin: 0 50%; }
+.x-prog { position: fixed; z-index: var(--z-overlay); inset: 0 0 auto; height: 4px; background: var(--lime); transform-origin: 0 50%; }
 .x-ahero { position: relative; isolation: isolate; min-height: 100vh; display: flex; align-items: flex-end; padding: 160px 0 64px; color: #fff; background: var(--dark); }
 .x-ahero > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; }
 .x-ahero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgb(8 8 8 / .96) 10%, rgb(8 8 8 / .55) 55%, rgb(8 8 8 / .3)); }
