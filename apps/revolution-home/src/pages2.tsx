@@ -190,7 +190,8 @@ export function StackPage({ Mark }: { Mark: ComponentType<{ n: string }> }) {
 /* ---------- one app, after perk.com/platform/travel: centred hero, a lime panel with phone and window,
    stacked sticky cards per screen, then the other apps ---------- */
 
-const sentences = (t = '') => t.match(/[^.!?]+[.!?]+/g)?.map((s) => s.trim()) ?? [t];
+/** Sentences of a text; a point between digits ("3.38 times") is not an end. */
+const sentences = (t = '') => t.match(/(?:[^.!?]|[.!?](?=\d))+[.!?]+/g)?.map((s) => s.trim()) ?? [t];
 export function AppPage({ theme }: { theme: string }) {
   const k = new URLSearchParams(location.search).get('app') ?? 'relora';
   const a = APPS.find((x) => x.k === k) ?? APPS[0];

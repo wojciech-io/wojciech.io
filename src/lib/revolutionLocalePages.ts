@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { PREVIEW_LOCALES, SCRIPT_PATCHES, TRANSLATED_LOCALES, TRANSLATED_PAGES, type PreviewLocale, type PreviewLocaleKey } from '../data/revolution-i18n/locales';
 import { cssContentOverrides, keysOf, translateScripts, translateSegments, type CssEntry, type Table } from './revolutionI18n';
@@ -294,14 +294,14 @@ export function buildPreviewLocales(dist: string, root: string = process.cwd()):
   const i18n = loadRevolutionI18n(root);
   const missing: Record<string, string[]> = {};
   let pages = 0;
-  for (const page of readdirSync(join(root, 'public/revolution')).filter((f) => TRANSLATED_PAGES.includes(f))) {
+  for (const page of TRANSLATED_PAGES.filter((f) => existsSync(join(root, 'public/revolution', f)))) {
     const source = readFileSync(join(root, 'public/revolution', page), 'utf8');
     // Translated pages first: they read the source, not the built English copy.
     for (const locale of finishedLocales(i18n)) {
       if (locale.key === 'en') continue;
       const built = buildLocalePage(page, source, locale, i18n);
       const out = join(dist, 'revolution', locale.key, page);
-      mkdirSync(join(dist, 'revolution', locale.key), { recursive: true });
+      mkdirSync(dirname(out), { recursive: true });
       writeFileSync(out, built.html);
       for (const f of built.files) {
         mkdirSync(join(dist, 'revolution', dirname(f.path)), { recursive: true });

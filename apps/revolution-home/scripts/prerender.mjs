@@ -4,7 +4,7 @@
  *
  *   npm run build:home && node apps/revolution-home/scripts/prerender.mjs [index.html about.html ...]
  *
- * Every `public/revolution/*.html` that loads assets/home/home.js is opened in headless Chromium at
+ * Every `public/revolution/*.html` (and one folder down: work/, insights/, apps/) that loads assets/home/home.js is opened in headless Chromium at
  * 1440×900. The rendered `#root` is written back into the shell, so crawlers, readers without JavaScript and
  * the translation build (src/lib/revolutionLocalePages.ts) see the real content. The output is committed;
  * run this after a change to the app's text or markup.
@@ -24,6 +24,7 @@ import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { keysOf, shapeOf } from '../../../src/lib/revolutionI18n.ts';
+import { TRANSLATED_PAGES } from '../../../src/data/revolution-i18n/locales.ts';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const PUBLIC = join(ROOT, 'public');
@@ -36,7 +37,10 @@ if (!existsSync(join(PUBLIC, ENTRY))) {
   process.exit(1);
 }
 
-const shells = readdirSync(PAGES).filter((f) => f.endsWith('.html') && readFileSync(join(PAGES, f), 'utf8').includes(ENTRY));
+/** Shells at the top and one folder down (work/, insights/, apps/), as `gtm.html` or `work/x.html`. */
+const shells = readdirSync(PAGES, { withFileTypes: true })
+  .flatMap((e) => (e.isDirectory() ? readdirSync(join(PAGES, e.name)).map((f) => `${e.name}/${f}`) : [e.name]))
+  .filter((f) => f.endsWith('.html') && readFileSync(join(PAGES, f), 'utf8').includes(ENTRY));
 const wanted = process.argv.slice(2);
 const pages = wanted.length ? shells.filter((p) => wanted.includes(p)) : shells;
 
@@ -177,7 +181,7 @@ for (const page of pages) {
   }
   writeShell(page, markup);
   console.log(`${page}: ${(markup.length / 1024).toFixed(0)} KB of markup`);
-  if (full) {
+  if (full && TRANSLATED_PAGES.includes(page)) {
     for (const k of keysOf(readFileSync(join(PAGES, page), 'utf8'))) base.add(k);
     for (const s of await statesOf(tab)) snaps.add(s);
     for (const v of VARIANTS[page] ?? []) {
