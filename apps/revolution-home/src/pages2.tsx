@@ -9,7 +9,8 @@ import { AppUI } from './ui';
 
 type Item = { slug: string; type: string; kind: string; title: string; summary: string; status?: string; preview?: { kind: string; src?: string; srcDark?: string }; open?: { kind: string; href?: string; label: string; size?: string; command?: string }; app?: { mark?: string } };
 const ITEMS = (LIB as { items: Item[] }).items;
-const PASTEL = ['#F7E1E4', '#F5CFB6', '#EEEBE1', '#DCEFE2', '#E5DFF4', '#DAE8F4'];
+/* neutral greys only: no pastel, no cream (lime is the one colour of the site) */
+const PASTEL = ['#F3F3F3', '#E8E8E8', '#EFEFEF', '#E4E4E4', '#F3F3F3', '#E8E8E8'];
 const ext = (h?: string) => (h && /^https?:/.test(h) ? { target: '_blank', rel: 'noopener' } : {});
 const Arrow = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>;
 

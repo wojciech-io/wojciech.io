@@ -590,7 +590,7 @@ function Quote() {
 }
 
 /* r42 AI Espresso mark: a coffee bean and a small spark on the lime tile */
-const EspMark = () => <svg className="espmark" aria-hidden="true" viewBox="0 0 48 48"><rect width="48" height="48" rx="13" fill="#D2FF00" /><g transform="rotate(-38 23 25)"><ellipse cx="23" cy="25" rx="10.5" ry="14.5" fill="#0A0B07" /><path d="M23 14c-3.2 4.6 3.2 8.6 0 11s-3.2 6.4 0 11" fill="none" stroke="#D2FF00" strokeWidth="2.3" strokeLinecap="round" /></g><path d="M37.5 6.5c.4 2.6 1.5 3.7 4 4.1-2.5.4-3.6 1.5-4 4.1-.4-2.6-1.5-3.7-4-4.1 2.5-.4 3.6-1.5 4-4.1Z" fill="#0A0B07" /></svg>;
+const EspMark = () => <svg className="espmark" aria-hidden="true" viewBox="0 0 48 48"><rect width="48" height="48" rx="13" fill="#D2FF00" /><g transform="rotate(-38 23 25)"><ellipse cx="23" cy="25" rx="10.5" ry="14.5" fill="#090909" /><path d="M23 14c-3.2 4.6 3.2 8.6 0 11s-3.2 6.4 0 11" fill="none" stroke="#D2FF00" strokeWidth="2.3" strokeLinecap="round" /></g><path d="M37.5 6.5c.4 2.6 1.5 3.7 4 4.1-2.5.4-3.6 1.5-4 4.1-.4-2.6-1.5-3.7-4-4.1 2.5-.4 3.6-1.5 4-4.1Z" fill="#090909" /></svg>;
 
 const SOC: [string, string, string][] = [['LinkedIn', 'https://www.linkedin.com/in/wojciech-luszczynski', 'LinkedIn'], ['GitHub', 'https://github.com/wojciechluszczynski', 'GitHub'], ['X', 'https://twitter.com/w_luszczynski', 'X'], ['Substack', 'https://substack.com/@wojciechluszczynski', 'Substack']];
 const FOOT: [string, [string, string, boolean?][]][] = [

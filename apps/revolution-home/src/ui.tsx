@@ -4,7 +4,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type 
 
 type Tone = { a: string; d: string; d2: string; on: string };
 /* one palette for every app: the site's black slab and lime, so the apps read as one family */
-const SITE: Tone = { a: '#D2FF00', d: '#0A0B07', d2: '#23271A', on: '#0A0B07' };
+const SITE: Tone = { a: '#D2FF00', d: '#090909', d2: '#212121', on: '#090909' };
 const TONE: Record<string, Tone> = { relora: SITE, adsai: SITE, growth: SITE, woody: SITE };
 
 function useIn<T extends HTMLElement>() {
