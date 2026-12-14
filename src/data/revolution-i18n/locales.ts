@@ -34,8 +34,7 @@ export const PREVIEW_LOCALES: readonly PreviewLocale[] = [
 export const TRANSLATED_LOCALES = PREVIEW_LOCALES.filter((l) => l.key !== 'en');
 
 /**
- * Preview pages that go through the translation build. Others stay English: 404.html, and the legal
- * pages (privacy.html, cookies.html), which should not be translated without a legal review.
+ * Preview pages that go through the translation build. 404.html stays English.
  */
 export const TRANSLATED_PAGES: readonly string[] = [
   'index.html',
@@ -43,6 +42,7 @@ export const TRANSLATED_PAGES: readonly string[] = [
   'app.html',
   'cases.html',
   'contact.html',
+  'cookies.html',
   'gtm.html',
   'growth.html',
   'marketing.html',
@@ -50,6 +50,7 @@ export const TRANSLATED_PAGES: readonly string[] = [
   'insights.html',
   'library.html',
   'newsletter.html',
+  'privacy.html',
   'stack.html',
   'apps/inbound-lead-review-agent.html',
   'apps/marketing-performance-hub.html',

@@ -10,8 +10,9 @@ id="rev-i18n">`. In the browser `apps/revolution-home/src/i18n.ts` finds the sam
 and translates them in place, so the English never shows.
 
 Every page in `TRANSLATED_PAGES` (`locales.ts`) is built this way, folders included (`work/`, `insights/`,
-`apps/`), and the language switch keeps the reader on the same page. `404.html` and the legal pages
-(`privacy.html`, `cookies.html`) stay English until a translation has had a legal review.
+`apps/`), and the language switch keeps the reader on the same page. `404.html` stays English. The
+legal pages (`privacy.html`, `cookies.html`) are translated too, but like every table they are machine drafts:
+the English page is the binding text until a translation has had a legal review.
 
 ## Files
 

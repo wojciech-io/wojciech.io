@@ -72,9 +72,10 @@ const browser = await chromium.launch();
 /** Same people order and same picks on every run, so the committed markup only changes with the app. */
 const SEEDED = `(() => { let s = 20261214; Math.random = () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648); try { localStorage.setItem('ws-theme', 'light'); } catch {} })()`;
 
-async function open(page, width, height) {
+async function open(page, width, height, stored = '') {
   const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: 'light', reducedMotion: 'no-preference' });
   await ctx.addInitScript(SEEDED);
+  if (stored) await ctx.addInitScript(stored);
   await ctx.route('**/*', serve);
   const tab = await ctx.newPage();
   const errors = [];
@@ -152,8 +153,18 @@ async function statesOf(tab) {
   return snaps;
 }
 
-/** Pages that draw other content from a query: each variant is toured for its strings, not written. */
-const VARIANTS = { 'app.html': ['adsai', 'growth', 'woody'].map((k) => `app.html?app=${k}`) };
+/**
+ * Pages that draw other content from a query or from what the browser has stored: each variant, a page and a
+ * script run before the app, is toured for its strings, not written.
+ */
+const VARIANTS = {
+  'app.html': ['adsai', 'growth', 'woody'].map((k) => [`app.html?app=${k}`]),
+  'cookies.html': [
+    `try { localStorage.setItem('cookie-consent', 'accepted'); localStorage.removeItem('ws-theme'); } catch {}`,
+    `try { localStorage.setItem('cookie-consent', 'declined'); localStorage.setItem('ws-theme', 'dark'); } catch {}`,
+    `Storage.prototype.getItem = () => { throw new Error('blocked'); };`,
+  ].map((stored) => ['cookies.html', stored]),
+};
 /** Strings are only collected on a full run, so a partial run never shrinks _states.json. */
 const full = process.argv.length <= 2;
 const base = new Set();
@@ -184,8 +195,8 @@ for (const page of pages) {
   if (full && TRANSLATED_PAGES.includes(page)) {
     for (const k of keysOf(readFileSync(join(PAGES, page), 'utf8'))) base.add(k);
     for (const s of await statesOf(tab)) snaps.add(s);
-    for (const v of VARIANTS[page] ?? []) {
-      const other = await open(v, 1440, 900);
+    for (const [v, stored] of VARIANTS[page] ?? []) {
+      const other = await open(v, 1440, 900, stored);
       for (const s of await statesOf(other.tab)) snaps.add(s);
       await other.ctx.close();
     }
