@@ -23,6 +23,10 @@
 * { box-sizing: border-box; margin: 0; padding: 0; }
 html { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
 body { background: var(--bg); color: var(--ink); font: 600 17px/1.5 "Mona", system-ui, sans-serif; overflow-x: clip; }
+/* Line breaks: titles balance their lines, running text never ends on one lonely word.
+   :where() keeps these at zero specificity, so a component that sets its own wrap wins. */
+:where(h1, h2, h3, h4, h5, h6, blockquote, figcaption, dt, dd, legend, summary, button, label, small, b, strong, [class*="__h"], [class*="__t"], [class*="title"]) { text-wrap: balance; }
+:where(p, li, td, th) { text-wrap: pretty; }
 a { color: inherit; } button, input { font: inherit; color: inherit; } img { display: block; max-width: 100%; }
 button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 :focus-visible { outline: 2px solid var(--hot); outline-offset: 3px; }
@@ -3109,3 +3113,48 @@ a:hover .x-arr { translate: 4px 0; }
 
 /* contrast: labels on the lime band read at .72 of the ink (the accent-ink green was 4.21:1) */
 .v-lime__tx dt { color: rgb(10 10 10 / .72); }
+
+/* ---------- Phones: the inner pages (insights, article, cases, library, stack, app) ----------
+   The prototype laid these out for desktop only; under 900 px every multi-column block stacks,
+   and the article reads first with its rail (share, contents, call, newsletter) after it. */
+@media (max-width: 899px) {
+  .z-feat { grid-template-columns: minmax(0, 1fr); gap: 24px; min-height: 0; padding: 28px 22px; }
+  .z-feat__tx { max-width: none; }
+  .z-promos { grid-template-columns: minmax(0, 1fr); }
+  .z-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 16px; }
+  .z-ahero { grid-template-columns: minmax(0, 1fr); gap: 28px; padding-block: 8px 40px; }
+  .z-agrid { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .z-agrid > .z-rail { position: static; order: 2; }
+  .z-row__h h2 { font-size: 28px; }
+  .z-vs { grid-template-columns: minmax(0, 1fr); }
+  .y-lib, .y-feat, .y-cases, .y-cases--3 { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .y-tools { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .v-lime, .v-card, .v-card.v-card { grid-template-columns: minmax(0, 1fr) !important; gap: 28px; min-height: 0; padding: 28px 22px 0; }
+  .v-card { position: relative; }
+  .v-more { grid-template-columns: minmax(0, 1fr); }
+  .u-dark--split { grid-template-columns: minmax(0, 1fr); }
+  .ba-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: "run" "s0" "s1" "s2" "s3" "s4" "s5"; }
+  .x-hero { grid-template-columns: minmax(0, 1fr); gap: 28px; }
+  .x-ab { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .x-ab .x-h1 { font-size: clamp(56px, 17vw, 80px); }
+  .x-ab__cta { flex-wrap: wrap; }
+  .x-ab__me { height: 420px; }
+  .x-facts div + div { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); margin-top: 20px; }
+  .x-facts b { font-size: 104px; }
+  .x-role { min-height: 340px; }
+  .x-role__tx > b { font-size: 44px; }
+  .x-facts { grid-template-columns: minmax(0, 1fr); margin-top: 48px; }
+  .x-roles { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 74%; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; scroll-padding-inline: 16px; }
+  .x-role { scroll-snap-align: start; }
+  .y-sec__top { flex-direction: column; align-items: start; gap: 12px; }
+  .y-filter { flex-direction: column; align-items: stretch; }
+  .y-filter .y-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; }
+  .y-filter .y-chips button { flex: none; white-space: nowrap; }
+  .z-promo { flex-direction: column; }
+}
+@media (max-width: 560px) {
+  .z-grid, .y-tools { grid-template-columns: minmax(0, 1fr); }
+  /* the floating logos sit on the title at phone width */
+  .y-band--float .y-float { display: none; }
+  .y-band--float { min-height: 0; padding-block: 40px; }
+}
