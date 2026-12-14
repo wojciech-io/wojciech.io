@@ -388,7 +388,7 @@ export function Stack({ theme }: { theme: string }) {
         <div className="ap__win">
           <div className="ap__bar"><span><i /><i /><i /></span><em>{host}</em><b>{app.data || 'Sample data'}</b></div>
           <div className="ap__shot">{APPS.map((x, i) => x.shots.map((y, k) => (
-            <img key={x.k + y.id} className={i === a && k === s ? 'on' : ''} src={`/revolution/h/shots/${x.k}-${y.id}-${theme === 'dark' ? 'dark' : 'light'}.webp`} alt={i === a && k === s ? `${x.name}: ${y.title}` : ''} width="2400" height="1500" loading={i ? 'lazy' : 'eager'} decoding="async" />)))}
+            <img key={x.k + y.id} className={i === a && k === s ? 'on' : ''} src={`/revolution/h/screens/${x.k}/${x.k}-${y.id}-${theme === 'dark' ? 'dark' : 'light'}.webp`} alt={i === a && k === s ? `${x.name}: ${y.title}` : ''} width="2400" height="1500" loading={i ? 'lazy' : 'eager'} decoding="async" />)))}
           </div>
         </div>
       </article>
