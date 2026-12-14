@@ -47,7 +47,4 @@ export interface ScriptPatch {
   replace: string;
 }
 
-export const SCRIPT_PATCHES: Partial<Record<PreviewLocaleKey, ScriptPatch[]>> = {
-  // The hero claims animate letter by letter; separate letter elements cannot join, so Arabic animates per word.
-  ar: [{ file: 'assets/g22/home-r7.js', find: "part.split('')", replace: '[part]' }],
-};
+export const SCRIPT_PATCHES: Partial<Record<PreviewLocaleKey, ScriptPatch[]>> = {};
