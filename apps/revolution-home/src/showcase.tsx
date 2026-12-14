@@ -94,7 +94,7 @@ const SHAPE = {
 const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const wrap = (t: string, n = 12) => t.split(' ').reduce<string[]>((l, w) => { const last = l[l.length - 1]; if (last && (last + ' ' + w).length <= n) l[l.length - 1] = last + ' ' + w; else l.push(w); return l; }, []);
 function Drawn({ name, issuer }: { name: string; issuer: string }) {
-  const s = ISSUER[issuer] ?? { c: '#0A0B07', c2: '#000', shape: 'shield' as const, short: issuer };
+  const s = ISSUER[issuer] ?? { c: '#090909', c2: '#000', shape: 'shield' as const, short: issuer };
   const id = 'g' + slug(name);
   const lines = wrap(name.replace(/ Certificate$/, '').replace(/ Accredited Professional$/, ' Accredited')).slice(0, 3);
   const fs = Math.min(10.5, 92 / (Math.max(...lines.map((l) => l.length)) * 0.6));
@@ -388,7 +388,7 @@ export function Stack({ theme }: { theme: string }) {
         <div className="ap__win">
           <div className="ap__bar"><span><i /><i /><i /></span><em>{host}</em><b>{app.data || 'Sample data'}</b></div>
           <div className="ap__shot">{APPS.map((x, i) => x.shots.map((y, k) => (
-            <img key={x.k + y.id} className={i === a && k === s ? 'on' : ''} src={`/revolution/h/shots/${x.k}-${y.id}-${theme === 'dark' ? 'dark' : 'light'}.webp`} alt={i === a && k === s ? `${x.name}: ${y.title}` : ''} width="2400" height="1500" loading={i ? 'lazy' : 'eager'} decoding="async" />)))}
+            <img key={x.k + y.id} className={i === a && k === s ? 'on' : ''} src={`/revolution/h/screens/${x.k}/${x.k}-${y.id}-${theme === 'dark' ? 'dark' : 'light'}.webp`} alt={i === a && k === s ? `${x.name}: ${y.title}` : ''} width="2400" height="1500" loading={i ? 'lazy' : 'eager'} decoding="async" />)))}
           </div>
         </div>
       </article>

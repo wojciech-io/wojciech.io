@@ -1,23 +1,29 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { chromeSource } from '../../scripts/sync-preview-chrome.mjs';
+import { previewPages } from './revolution-pages';
 import { COUNTDOWN_COPY, COUNTDOWN_EVENT, COUNTDOWN_STORAGE_KEY, COUNTDOWN_TARGET } from '../data/countdown';
 
 /*
  * The countdown has one source of truth, src/data/countdown.ts. The Astro bar renders from it. The
- * static home (public/revolution/index.html) cannot import it, so it carries the same values as
- * data-* attributes and text; these tests fail when the two drift, and when a preview page loses
- * what keeps the header clear of the status area on a phone.
+ * static preview pages cannot import it, so their shared chrome (scripts/sync-preview-chrome.mjs, read
+ * here from the page it takes the chrome from) carries the same values as data-* attributes and text;
+ * these tests fail when the two drift, and when a preview page loses what keeps the header clear of the
+ * status area on a phone. The React Home has no countdown bar.
  */
 
 const root = join(__dirname, '..', '..');
 const revolution = join(root, 'public', 'revolution');
 const read = (...p: string[]) => readFileSync(join(root, ...p), 'utf8');
-const home = readFileSync(join(revolution, 'index.html'), 'utf8');
+/** The static page the shared chrome is copied from (it used to be the Home). */
+const source = chromeSource();
+if (!source) throw new Error('no static preview page left to read the countdown bar from');
+const home = source.html;
 
 const LOCALES = ['en', 'pl', 'it', 'de', 'dk', 'no', 'jp', 'es', 'ar'];
 
-/** The text and attributes of the static bar, read out of the home markup (first occurrence wins). */
+/** The text and attributes of the static bar, read out of the chrome source (first occurrence wins). */
 function staticBar() {
   const aside = home.match(/<aside class="cdb"[^>]*>[\s\S]*?<\/aside>/)?.[0] ?? '';
   const attrs = new Map<string, string>();
@@ -104,10 +110,10 @@ describe('countdown copy', () => {
   });
 });
 
-describe('static home bar', () => {
+describe('static preview bar', () => {
   it('carries the same target, key and event as countdown.ts', () => {
     const { aside, attr, text } = staticBar();
-    expect(aside, 'no <aside class="cdb"> in public/revolution/index.html').not.toBe('');
+    expect(aside, `no <aside class="cdb"> in public/revolution/${source.id}.html`).not.toBe('');
     expect(attr('data-target')).toBe(COUNTDOWN_TARGET);
     expect(attr('data-key')).toBe(COUNTDOWN_STORAGE_KEY);
     expect(attr('data-event')).toBe(COUNTDOWN_EVENT);
@@ -161,21 +167,42 @@ function topColours() {
   };
 }
 
+/** The page colour of the React pages in each mode: `--paper` of apps/revolution-home/src/tokens.css. */
+function reactPaper() {
+  const css = read('apps', 'revolution-home', 'src', 'tokens.css');
+  const light = css.match(/:root\s*\{[\s\S]*?--paper:\s*(#[0-9A-Fa-f]{6})/)?.[1];
+  const dark = css.match(/:root\[data-theme="dark"\]\s*\{[\s\S]*?--paper:\s*(#[0-9A-Fa-f]{6})/)?.[1];
+  expect(light, 'light --paper').toBeTruthy();
+  expect(dark, 'dark --paper').toBeTruthy();
+  return { light: light!.toUpperCase(), dark: dark!.toUpperCase() };
+}
+
 describe('status area and safe areas', () => {
   // the top-level pages and the detail pages in work/, apps/ and insights/
-  const pages = [
-    ...readdirSync(revolution).filter((f) => f.endsWith('.html')),
-    ...['work', 'apps', 'insights'].flatMap((d) => readdirSync(join(revolution, d)).filter((f) => f.endsWith('.html')).map((f) => `${d}/${f}`)),
-  ];
+  const all = previewPages();
+  const pages = all.filter((p) => !p.react).map((p) => p.page);
+  const react = all.filter((p) => p.react).map((p) => p.page);
 
-  it('has preview pages to check', () => {
-    expect(pages.length).toBeGreaterThanOrEqual(33);
+  it('has preview pages of both kinds to check', () => {
+    expect(all.length).toBeGreaterThanOrEqual(33);
+    expect(react).toContain('index.html');
+  });
+
+  it.each(react)('%s (React): viewport-fit=cover and a theme-color for each mode, the page colour of that mode', (page) => {
+    const html = readFileSync(join(revolution, page), 'utf8');
+    const paper = reactPaper();
+    expect(html.match(/<meta name="viewport"/g)).toHaveLength(1);
+    expect(html).toMatch(/<meta name="viewport" content="[^"]*viewport-fit=cover[^"]*">/);
+    expect(html.match(/<meta name="theme-color"/g)).toHaveLength(2);
+    const upper = html.toUpperCase();
+    expect(upper).toContain(`<META NAME="THEME-COLOR" MEDIA="(PREFERS-COLOR-SCHEME: LIGHT)" CONTENT="${paper.light}">`);
+    expect(upper).toContain(`<META NAME="THEME-COLOR" MEDIA="(PREFERS-COLOR-SCHEME: DARK)" CONTENT="${paper.dark}">`);
   });
 
   it.each(pages)('%s: viewport-fit=cover and a theme-color for each mode', (page) => {
     const html = readFileSync(join(revolution, page), 'utf8');
-    const { older, home: homeTop } = topColours();
-    const want = page === 'index.html' ? homeTop : older;
+    const { older } = topColours();
+    const want = older;
     expect(html).toMatch(/<meta name="viewport" content="[^"]*viewport-fit=cover[^"]*">/);
     const upper = html.toUpperCase();
     expect(upper).toContain(`<META NAME="THEME-COLOR" MEDIA="(PREFERS-COLOR-SCHEME: LIGHT)" CONTENT="${want.light}">`);
@@ -227,7 +254,6 @@ describe('status area and safe areas', () => {
     expect(phone).toMatch(/\.nav\.bar\[data-t="light"\]\{background:var\(--top-light\)\}/);
     expect(phone).toMatch(/\.nav\{--nb:var\(--top-dark\)\}/);
     expect(phone).toMatch(/html::after\{display:none\}/);
-    expect(home).toMatch(/html::after\{content:"";position:fixed;inset:0;z-index:118/);
   });
 
   it('the consent bar keeps clear of the home indicator', () => {

@@ -40,18 +40,21 @@ describe('/revolution/ pages version their CSS and JS', () => {
       const wrong: string[] = [];
       for (const m of html.matchAll(LOCAL)) {
         const url = m[1];
-        if (/^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(url)) continue; // external or absolute
         const [path, query = ''] = url.split('?');
-        const want = `v=${versionOfFile(root, posix.normalize(posix.join(pageDir, path)))}`;
+        // Links by site path into the preview (the React bundle) are versioned like relative ones.
+        const inPreview = path.startsWith('/revolution/');
+        if (!inPreview && /^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(url)) continue; // external or absolute elsewhere
+        const rel = inPreview ? path.slice('/revolution/'.length) : posix.normalize(posix.join(pageDir, path));
+        const want = `v=${versionOfFile(root, rel)}`;
         if (query !== want) wrong.push(`${url} should end in ?${want}`);
       }
       expect(wrong, wrong.join('\n')).toEqual([]);
     },
   );
 
-  it('versions the Home preview (index.html) in the first place', () => {
+  it('versions the Home (index.html, a React page) in the first place: its bundle and stylesheet', () => {
     const html = readFileSync(join(root, 'index.html'), 'utf8');
-    for (const name of ['assets/g22/g22.css', 'assets/g22/home-r7.css', 'assets/g22/home-r7.js', 'assets/motion/ui.js', 'vendor/gsap.min.js']) {
+    for (const name of ['/revolution/assets/home/home.css', '/revolution/assets/home/home.js']) {
       const at = html.indexOf(`${name}?v=`);
       expect(at, `${name} has no ?v=`).toBeGreaterThan(-1);
       expect(html.slice(at + name.length + 3, at + name.length + 14), name).toMatch(/^[0-9a-f]{10}"$/);

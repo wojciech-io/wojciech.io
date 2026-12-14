@@ -10,6 +10,7 @@ import { InsightsPage, InsightPage, AboutPage } from './pages';
 import { Showcase, Badges, BeforeAfter, Pipeline, Stack } from './showcase';
 import { LibraryPage, CasesPage, StackPage, AppPage } from './pages2';
 import { ContactPage } from './contact';
+import { LensPage, NotePage, NewsletterPage, LegalPage, NotFound } from './pages3';
 class Safe extends Component<{ children: RN }, { bad: boolean }> { state = { bad: false }; static getDerivedStateFromError() { return { bad: true }; } render() { return this.state.bad ? null : this.props.children; } }
 import { ICONS } from './icons.js';
 
@@ -117,9 +118,9 @@ const grp = (k: string, label: string, cols: MCol[], feat: MGroup['feat']): MGro
 const MENU: MGroup[] = [
   grp('work', 'Work', [
     { h: 'What I fix', items: [
-      { g: 'pipe', t: 'GTM', d: 'CRM, outbound and paid in one pipeline', href: 'https://wojciech.io/gtm/', ext: true },
-      { g: 'mega', t: 'Marketing', d: 'Demand you can trace to revenue', href: 'https://wojciech.io/marketing/', ext: true },
-      { g: 'up', t: 'Growth', d: 'One test a week, measured in revenue', href: 'https://wojciech.io/growth/', ext: true },
+      { g: 'pipe', t: 'GTM', d: 'CRM, outbound and paid in one pipeline', href: 'gtm.html' },
+      { g: 'mega', t: 'Marketing', d: 'Demand you can trace to revenue', href: 'marketing.html' },
+      { g: 'up', t: 'Growth', d: 'One test a week, measured in revenue', href: 'growth.html' },
       { g: 'flow', t: 'The system', d: 'Before and after, one pipeline', href: './index.html#system' },
     ] },
     { h: 'Apps I built', items: [
@@ -136,7 +137,7 @@ const MENU: MGroup[] = [
       { g: 'list', t: 'Operator playbooks', d: 'What I run, step by step', href: 'insights.html' },
     ] },
     { h: 'Use', items: [
-      { g: 'cup', t: 'AI Espresso', d: 'One short note on what changed in AI', href: 'https://substack.com/@wojciechluszczynski', ext: true },
+      { g: 'cup', t: 'AI Espresso', d: 'One short note on what changed in AI', href: 'newsletter.html' },
       { g: 'shelf', t: 'Library', d: 'Free tools, repos, prompts and demos', href: 'library.html' },
       { g: 'stack', t: 'Stack', d: 'The tools that power my CLI', href: 'stack.html' },
     ] },
@@ -589,19 +590,19 @@ function Quote() {
 }
 
 /* r42 AI Espresso mark: a coffee bean and a small spark on the lime tile */
-const EspMark = () => <svg className="espmark" aria-hidden="true" viewBox="0 0 48 48"><rect width="48" height="48" rx="13" fill="#D2FF00" /><g transform="rotate(-38 23 25)"><ellipse cx="23" cy="25" rx="10.5" ry="14.5" fill="#0A0B07" /><path d="M23 14c-3.2 4.6 3.2 8.6 0 11s-3.2 6.4 0 11" fill="none" stroke="#D2FF00" strokeWidth="2.3" strokeLinecap="round" /></g><path d="M37.5 6.5c.4 2.6 1.5 3.7 4 4.1-2.5.4-3.6 1.5-4 4.1-.4-2.6-1.5-3.7-4-4.1 2.5-.4 3.6-1.5 4-4.1Z" fill="#0A0B07" /></svg>;
+const EspMark = () => <svg className="espmark" aria-hidden="true" viewBox="0 0 48 48"><rect width="48" height="48" rx="13" fill="#D2FF00" /><g transform="rotate(-38 23 25)"><ellipse cx="23" cy="25" rx="10.5" ry="14.5" fill="#090909" /><path d="M23 14c-3.2 4.6 3.2 8.6 0 11s-3.2 6.4 0 11" fill="none" stroke="#D2FF00" strokeWidth="2.3" strokeLinecap="round" /></g><path d="M37.5 6.5c.4 2.6 1.5 3.7 4 4.1-2.5.4-3.6 1.5-4 4.1-.4-2.6-1.5-3.7-4-4.1 2.5-.4 3.6-1.5 4-4.1Z" fill="#090909" /></svg>;
 
 const SOC: [string, string, string][] = [['LinkedIn', 'https://www.linkedin.com/in/wojciech-luszczynski', 'LinkedIn'], ['GitHub', 'https://github.com/wojciechluszczynski', 'GitHub'], ['X', 'https://twitter.com/w_luszczynski', 'X'], ['Substack', 'https://substack.com/@wojciechluszczynski', 'Substack']];
 const FOOT: [string, [string, string, boolean?][]][] = [
-  ['Work', [['Selected work', './index.html#work'], ['Cases', 'cases.html'], ['GTM', 'https://wojciech.io/gtm/', true], ['Marketing', 'https://wojciech.io/marketing/', true], ['Growth', 'https://wojciech.io/growth/', true]]],
-  ['Read', [['Insights', 'insights.html'], ['AI Espresso', 'https://subscribe.wojciech.io/', true], ['AI Academy', 'https://wojciech.io/apps/academy/', true], ['Library', 'library.html']]],
+  ['Work', [['Selected work', './index.html#work'], ['Cases', 'cases.html'], ['GTM', 'gtm.html'], ['Marketing', 'marketing.html'], ['Growth', 'growth.html']]],
+  ['Read', [['Insights', 'insights.html'], ['AI Espresso', 'newsletter.html'], ['AI Academy', 'https://wojciech.io/apps/academy/', true], ['Library', 'library.html']]],
   ['About', [['About me', 'about.html'], ['Stack', 'stack.html'], ['Certificates', 'about.html#certs'], ['NotchCue', 'https://wojciech.io/apps/notch/', true]]],
-  ['Talk', [['How can I help', PROMPT], ['Book a call', 'https://cal.com/wojciech-luszczynski/30-minutes', true], ['Contact', 'contact.html']]],
+  ['Talk', [['How can I help', PROMPT], ['Book a call', 'https://cal.com/wojciech-luszczynski/30-minutes', true], ['Contact', 'contact.html'], ['Privacy', 'privacy.html'], ['Cookies', 'cookies.html']]],
 ];
 
 /* r21: the end is the hero again, at night: dark room, quiet photo, the question on the lime slab, then a real footer */
 const READS: [string, string, string, string, string, boolean][] = [
-  ['espresso', 'AI Espresso', 'Short notes on the AI tools I use for real work.', 'Read the newsletter', 'https://substack.com/@wojciechluszczynski', true],
+  ['espresso', 'AI Espresso', 'Short notes on the AI tools I use for real work.', 'Read the newsletter', 'newsletter.html', false],
   ['insights', 'Insights', 'Longer pieces on GTM, CRM data and AI adoption.', 'Read the articles', 'insights.html', false],
   ['work', 'Library', 'Tools, files and demos I use with clients.', 'Open the Library', 'library.html', false],
 ];
@@ -641,7 +642,7 @@ function End() {
             </div>
             <div className="pf__cols">{FOOT.map(([h, items]) => <nav key={h} aria-label={h}><h3>{h}</h3>{items.map(([t, u, ext]) => <a key={t} href={R(u)} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}>{t}</a>)}</nav>)}</div>
           </div>
-          <a className="pf__esp" href="https://substack.com/@wojciechluszczynski" target="_blank" rel="noopener">
+          <a className="pf__esp" href={R("newsletter.html")}>
             <span className="pf__cup" aria-hidden="true"><EspMark /></span>
             <span className="pf__esp-t"><b>AI Espresso</b><span>One short note a week on the AI tools I use for real work.</span></span>
             <span className="pf__sub">Subscribe <i aria-hidden="true">→</i></span>
@@ -701,7 +702,7 @@ function Page() {
   const pg = document.body.dataset.page;
   if (pg) return (<>
     <Nav theme={theme} flip={flip} />
-    {pg === 'insights' ? <InsightsPage /> : pg === 'insight' ? <InsightPage /> : pg === 'library' ? <LibraryPage theme={theme} /> : pg === 'cases' ? <CasesPage /> : pg === 'stack' ? <StackPage Mark={Mark} /> : pg === 'app' ? <AppPage theme={theme} /> : pg === 'contact' ? <ContactPage /> : <AboutPage Mark={Mark} Quote={Quote} />}
+    {pg === 'insights' ? <InsightsPage /> : pg === 'insight' ? <InsightPage /> : pg === 'library' ? <LibraryPage theme={theme} /> : pg === 'cases' ? <CasesPage /> : pg === 'stack' ? <StackPage Mark={Mark} /> : pg === 'app' ? <AppPage theme={theme} /> : pg === 'contact' ? <ContactPage /> : pg === 'lens' ? <LensPage Mark={Mark} /> : pg === 'note' ? <NotePage /> : pg === 'newsletter' ? <NewsletterPage Mark={Mark} Cup={EspMark} /> : pg === 'privacy' || pg === 'cookies' ? <LegalPage kind={pg} /> : pg === '404' ? <NotFound /> : <AboutPage Mark={Mark} Quote={Quote} />}
     <End />
   </>);
   return (<>

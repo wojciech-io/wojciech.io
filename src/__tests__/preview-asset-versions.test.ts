@@ -5,7 +5,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { versionOfFile, versionPreviewHtml, versionPreviewTree } from '../lib/previewAssetVersions';
 
 /**
- * The static /revolution/ preview links CSS and JS by bare relative path, and the zone keeps those files
+ * The static /revolution/ preview links CSS and JS by bare relative path (the React pages by site path), and the zone keeps those files
  * in browsers for four hours whatever `_headers` says. The build adds `?v=<content hash>` to them.
  */
 
@@ -90,6 +90,19 @@ describe('versionPreviewHtml', () => {
       '<link rel="stylesheet" href="../../elsewhere.css">' +
       '<a href="assets/g22/g22.css">a link, not a stylesheet</a>';
     expect(versionPreviewHtml(html, '', root)).toBe(html);
+  });
+
+  it('versions links by site path into /revolution/ (the React bundle) from a page in any folder', () => {
+    put('assets/home/home.js', 'react()');
+    put('assets/home/home.css', 'r{}');
+    const tags = '<link rel="stylesheet" href="/revolution/assets/home/home.css"><script type="module" src="/revolution/assets/home/home.js"></script>';
+    const want =
+      `<link rel="stylesheet" href="/revolution/assets/home/home.css?v=${v('assets/home/home.css')}">` +
+      `<script type="module" src="/revolution/assets/home/home.js?v=${v('assets/home/home.js')}"></script>`;
+    expect(versionPreviewHtml(tags, '', root)).toBe(want);
+    expect(versionPreviewHtml(tags, 'apps', root)).toBe(want);
+    expect(versionPreviewHtml(want, '', root), 'idempotent').toBe(want);
+    expect(() => versionPreviewHtml('<script type="module" src="/revolution/assets/home/gone.js"></script>', '', root)).toThrow(/gone\.js/);
   });
 
   it('replaces a hand-kept ?v= by the content hash, keeps other parameters and is idempotent', () => {

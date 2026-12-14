@@ -1,15 +1,16 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { DIST, html, requireDist } from './helpers';
+import { staticPages } from '../../src/__tests__/revolution-pages';
 import { COUNTDOWN_COPY, COUNTDOWN_EVENT, COUNTDOWN_STORAGE_KEY, COUNTDOWN_TARGET } from '../../src/data/countdown';
 
 /**
  * The countdown bar must be in the built HTML of the home page and of every other page, in every
  * language, carrying the one target from src/data/countdown.ts. Every page that uses Layout.astro,
- * `/` included, renders AnnouncementBar.astro. The new Home is the static preview at /revolution/
- * (its bar is hand-written markup, kept equal by src/__tests__/countdown.test.ts). The old hero band
- * with the 1 December copy must be gone everywhere.
+ * `/` included, renders AnnouncementBar.astro. The static preview pages carry a hand-written copy of
+ * the bar (kept equal by src/__tests__/countdown.test.ts). The new Home at /revolution/ is a React page
+ * without a bar. The old hero band with the 1 December copy must be gone everywhere.
  */
 
 const HOMES = [
@@ -35,18 +36,11 @@ describe('countdown bar in the built site', () => {
     requireDist();
   });
 
-  it('/revolution/ (the new Home) ships viewport-fit=cover once, and the bar above the header', () => {
+  it('/revolution/ (the new Home, React) ships viewport-fit=cover once and two theme colours', () => {
     const home = html('/revolution/');
     expect(home.match(/<meta name="viewport"/g)).toHaveLength(1);
     expect(home).toMatch(/<meta name="viewport" content="[^"]*viewport-fit=cover[^"]*"/);
     expect(home.match(/<meta name="theme-color"/g)).toHaveLength(2);
-    const aside = home.match(/<aside class="cdb"[^>]*>/)?.[0] ?? '';
-    expect(attr(aside, 'data-target')).toBe(COUNTDOWN_TARGET);
-    expect(attr(aside, 'data-key')).toBe(COUNTDOWN_STORAGE_KEY);
-    expect(attr(aside, 'data-event')).toBe(COUNTDOWN_EVENT);
-    expect(home).toContain(`<span class="cdb__ev">${COUNTDOWN_EVENT}</span>`);
-    expect(home.indexOf('<aside class="cdb"')).toBeLessThan(home.indexOf('<nav class="nav"'));
-    expect(home).toMatch(/role="timer" aria-live="off"/);
   });
 
   it.each(HOMES)('$path carries the strip in its own language, no hero band', ({ path, locale }) => {
@@ -79,18 +73,16 @@ describe('countdown bar in the built site', () => {
 
 /**
  * Every static preview page, the top-level ones and the detail pages in work/, apps/ and insights/, carries the same
- * bar above the same header, with the one target from src/data/countdown.ts. They are copies of the Home's chrome
- * (scripts/sync-preview-chrome.mjs); this reads them as built.
+ * bar above the same header, with the one target from src/data/countdown.ts. They share one chrome
+ * (scripts/sync-preview-chrome.mjs); this reads them as built. Pages that moved to React leave the list.
  */
-const source = join(process.cwd(), 'public', 'revolution');
-const previewPages = [
-  ...readdirSync(source).filter((f) => f.endsWith('.html') && f !== 'index.html' && f !== 'system.html'),
-  ...['work', 'apps', 'insights'].flatMap((d) => readdirSync(join(source, d)).filter((f) => f.endsWith('.html')).map((f) => `${d}/${f}`)),
-];
+const previewPages = staticPages()
+  .map((p) => p.page)
+  .filter((p) => p !== 'system.html');
 
 describe('countdown bar on every static preview page', () => {
-  it('covers the 12 top-level and the 19 detail pages', () => {
-    expect(previewPages.length).toBeGreaterThanOrEqual(31);
+  it('covers the static pages left: the detail pages are React pages or forward to one', () => {
+    expect(previewPages.filter((p) => !p.includes('/')).length).toBeGreaterThan(0);
   });
 
   it.each(previewPages)('/revolution/%s carries the bar above the header', (page) => {

@@ -1,9 +1,13 @@
 #!/usr/bin/env node
 /**
- * Copies the shared chrome of public/revolution/index.html (countdown bar, header with the
- * language pill, book-a-call dialog, modal menu, footer) onto every other static preview page:
- * the 12 top-level pages and the detail pages in work/, apps/ and insights/.
- * The Home is the source. What stays per page: the footer headline (`.stm`), which link of the
+ * Copies the shared chrome of the static preview pages (countdown bar, header with the language
+ * pill, book-a-call dialog, modal menu, footer) onto every other static preview page: the top-level
+ * pages in TOP and the detail pages in work/, apps/ and insights/.
+ *
+ * The Home used to be the source. It is a React page now (apps/revolution-home), so the source is the
+ * first static page of SOURCE_ORDER, read as if it were the Home (see `chromeSource`). A page that has
+ * moved to React (it loads /revolution/assets/home/home.js) has its own chrome and is skipped. When no
+ * static page is left there is nothing to sync. What stays per page: the footer headline (`.stm`), which link of the
  * menu is current, and the page's own file name in the language links. On the detail pages
  * every relative link and asset path in the chrome gets the `../` that leads back to the root.
  * The copies also get smaller renditions of the footer portrait. The Home does not: its hero
@@ -16,7 +20,7 @@
  *   node scripts/sync-preview-chrome.mjs           # rewrite the pages
  *   node scripts/sync-preview-chrome.mjs --check   # exit 1 when a page drifted
  */
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -27,8 +31,21 @@ export const TOP = [
 ];
 export const DETAIL_DIRS = ['work', 'apps', 'insights'];
 
-/** Every page that carries the chrome: `{ id, path, dir }` with `dir` empty for the top-level pages. */
+/** The entry of the React pages: a page that loads it is not a static page any more. */
+const REACT_BUNDLE = 'src="/revolution/assets/home/home.js';
+const isReact = (path) => readFileSync(join(root, path), 'utf8').includes(REACT_BUNDLE);
+/** A page that only forwards to its replacement (meta refresh) carries no chrome either. */
+const isRedirect = (path) => /<meta http-equiv="refresh"/i.test(readFileSync(join(root, path), 'utf8'));
+
+/** Pages whose chrome may stand in for the old Home's, in order of preference. */
+export const SOURCE_ORDER = ['gtm', 'marketing', 'growth', 'work', ...TOP];
+
+/** Every static page that carries the chrome: `{ id, path, dir }` with `dir` empty for the top-level pages. */
 export function pages() {
+  return allPages().filter((page) => !isReact(page.path) && !isRedirect(page.path));
+}
+
+function allPages() {
   const top = TOP.map((id) => ({ id, path: `${id}.html`, dir: '' }));
   const detail = DETAIL_DIRS.flatMap((dir) =>
     readdirSync(join(root, dir))
@@ -149,8 +166,27 @@ function migrateHead(s) {
   return s;
 }
 
+/**
+ * The chrome as the Home carried it, taken from the first static page of SOURCE_ORDER: its language
+ * links point at index.html again and its footer portrait loses the smaller renditions, which `adapt`
+ * adds back. Which menu link is current is reset by `adapt` too. Null when every page is React.
+ */
+export function chromeSource() {
+  const id = SOURCE_ORDER.find((name) => existsSync(join(root, `${name}.html`)) && !isReact(`${name}.html`) && !isRedirect(`${name}.html`));
+  if (!id) return null;
+  const file = `${id}.html`;
+  const html = readFileSync(join(root, file), 'utf8')
+    .replaceAll(`href="${file}" hreflang="en"`, 'href="index.html" hreflang="en"')
+    .replace(/(<img class="ft__me" src="assets\/real\/loft-head\.webp") srcset="[^"]*" sizes="[^"]*"/, '$1');
+  return { id, html };
+}
+
 export function sync({ check = false } = {}) {
-  const homeSrc = readFileSync(join(root, 'index.html'), 'utf8');
+  const source = chromeSource();
+  if (!source) return [];
+  // Every content page is a React page now; when the source is the only static page left, there is nothing to copy to.
+  if (!pages().some((page) => page.path !== `${source.id}.html`)) return [];
+  const homeSrc = source.html;
   const hb = blocks(homeSrc);
   const ref = {
     cdb: slice(homeSrc, hb.cdb),

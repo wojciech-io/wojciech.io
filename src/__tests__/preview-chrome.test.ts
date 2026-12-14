@@ -1,23 +1,27 @@
 import { describe, it, expect } from 'vitest';
 import { spawnSync } from 'node:child_process';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { TOP, chromeSource, pages } from '../../scripts/sync-preview-chrome.mjs';
+import { staticPages } from './revolution-pages';
 
 /**
  * The static preview pages under public/revolution/ share one chrome: the countdown bar, the header
- * with the language pill, the modal menu and the footer. The Home (index.html) is the source and
- * scripts/sync-preview-chrome.mjs copies it onto the 12 top-level pages and the 19 detail pages in
- * work/, apps/ and insights/. A page that drifted fails here; fix it by running
- * `node scripts/sync-preview-chrome.mjs` and committing the result.
+ * with the language pill, the modal menu and the footer. scripts/sync-preview-chrome.mjs copies it
+ * onto the static top-level pages and the detail pages in work/, apps/ and insights/. The Home used to
+ * be the source; it is a React page now, so the source is the first static page of SOURCE_ORDER. Pages
+ * that moved to React have their own chrome and leave this list by themselves. A page that drifted
+ * fails here; fix it by running `node scripts/sync-preview-chrome.mjs` and committing the result.
  */
 const root = process.cwd();
 const rev = join(root, 'public', 'revolution');
 const run = (...args: string[]) =>
   spawnSync(process.execPath, [join(root, 'scripts', 'sync-preview-chrome.mjs'), ...args], { encoding: 'utf8' });
 
-const top = ['404', 'about', 'article', 'cookies', 'growth', 'gtm', 'insights', 'maintenance', 'marketing', 'newsletter', 'privacy', 'work'].map((p) => `${p}.html`);
-const detail = ['work', 'apps', 'insights'].flatMap((d) => readdirSync(join(rev, d)).filter((f) => f.endsWith('.html')).map((f) => `${d}/${f}`));
-const all = [...top, ...detail];
+const synced: string[] = (pages() as Array<{ path: string }>).map((p) => p.path);
+const top = synced.filter((p) => !p.includes('/'));
+const detail = synced.filter((p) => p.includes('/'));
+const all = synced;
 const html = (page: string) => readFileSync(join(rev, page), 'utf8');
 
 describe('preview chrome', () => {
@@ -27,10 +31,20 @@ describe('preview chrome', () => {
     expect(r.status).toBe(0);
   });
 
-  it('covers all 31 pages', () => {
-    expect(top).toHaveLength(12);
-    expect(detail.length).toBeGreaterThanOrEqual(19);
-    expect(all.length).toBeGreaterThanOrEqual(31);
+  it('covers every static page, and only those', () => {
+    // system.html is a design-system sheet with no site chrome; it was never synced.
+    const expected = staticPages().map((p) => p.page).filter((p) => p !== 'system.html');
+    expect([...all].sort()).toEqual(expected);
+    // React pages (index.html among them) are left to their own chrome.
+    expect(all).not.toContain('index.html');
+    expect(top.every((p) => (TOP as string[]).includes(p.replace(/\.html$/, '')))).toBe(true);
+    // work, apps and insights moved to React or forward to their replacement: no static detail page has to be left.
+  });
+
+  it('takes the chrome from a static page while one is left', () => {
+    const source = chromeSource();
+    expect(source, 'no static page left to take the chrome from').not.toBeNull();
+    expect(all).toContain(`${source!.id}.html`);
   });
 
   it.each(all)('%s: bar above the header, grouped footer links with the RSS feed, menu, language pill, book dialog', (page) => {

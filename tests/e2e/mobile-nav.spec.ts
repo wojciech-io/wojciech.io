@@ -50,9 +50,8 @@ test.describe('Mobile nav', () => {
   });
 });
 
-// The new Home (static preview at /revolution/) has its own menu. The links from its language entries
-// to the existing homes are made by lib/revolutionHome.ts and are checked on its output in
-// tests/built/home-from-preview.test.ts; the preview itself still shows them as "Soon".
+// The new Home at /revolution/ is a React page with its own menu: a "Menu" button in the header that opens a
+// sheet (role="dialog"). The static menu (#mn, aria-hidden, mask animation) went with the static Home.
 test.describe('New Home menu (the /revolution/ preview)', () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
@@ -60,15 +59,19 @@ test.describe('New Home menu (the /revolution/ preview)', () => {
   });
 
   test('opens from the Menu button and closes with Escape', async ({ page }) => {
-    const menu = page.locator('#mn');
-    await expect(menu).toHaveAttribute('aria-hidden', 'true');
-    await page.getByRole('button', { name: 'Menu' }).first().click();
-    await expect(menu).toHaveAttribute('aria-hidden', 'false');
-    // The menu ignores keys while its mask animation runs, so retry until it
-    // has finished opening and takes the Escape.
-    await expect(async () => {
-      await page.keyboard.press('Escape');
-      await expect(menu).toHaveAttribute('aria-hidden', 'true', { timeout: 1500 });
-    }).toPass({ timeout: 8000 });
+    const button = page.locator('header button[aria-controls="menu"]');
+    const sheet = page.locator('#menu');
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await expect(sheet).toHaveCount(0);
+    await button.click();
+    await expect(button).toHaveAttribute('aria-expanded', 'true');
+    await expect(sheet).toBeVisible();
+    await expect(sheet).toHaveAttribute('role', 'dialog');
+    await expect(sheet).toHaveAttribute('aria-label', 'Menu');
+    // The sheet lists the main pages and the contact call to action.
+    expect(await sheet.locator('nav[aria-label="Main"] a').count()).toBeGreaterThanOrEqual(4);
+    await page.keyboard.press('Escape');
+    await expect(sheet).toHaveCount(0);
+    await expect(button).toHaveAttribute('aria-expanded', 'false');
   });
 });

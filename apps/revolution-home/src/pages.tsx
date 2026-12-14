@@ -5,6 +5,7 @@ import { roles, facts, education, languages } from './data/about';
 import ART from './data/article.json';
 import { Scorer, Video, Routing, Dash, useStepSpy } from './story';
 import { Badges } from './showcase';
+import { SignUp } from './pages3';
 import { ICONS } from './icons.js';
 
 const SCENES = ['insights', 'gtm', 'marketing', 'growth', 'work', 'espresso', 'call'];
@@ -195,14 +196,13 @@ export function InsightPage() {
             <b>Scoring ignored by sales?</b><span>Thirty minutes on your funnel. You leave with one next step.</span>
             <i>Book a call</i>
           </a>
-          <form className="z-esp" onSubmit={(e) => e.preventDefault()}>
+          <div className="z-esp">
             <span className="z-esp__top"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Z" /><path d="M17 11h1.5a2.5 2.5 0 0 1 0 5H17" /><path d="M8 3v2M12 3v2" /></svg><b>AI Espresso</b><small>1 min</small></span>
             <span className="z-esp__more">
               <span>Have a minute? One short note a week on what changed in AI for revenue teams.</span>
-              <input type="email" required placeholder="you@company.com" aria-label="Email for AI Espresso" />
-              <button type="submit">Grab an espresso</button>
+              <SignUp id="esp-rail" />
             </span>
-          </form>
+          </div>
         </aside>
         <article className="z-art">
           <aside className="z-tldr"><small>In short</small><ul>{ART.tldr.map((t) => <li key={t}>{t}</li>)}</ul></aside>
