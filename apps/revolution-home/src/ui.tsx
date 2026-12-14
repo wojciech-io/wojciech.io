@@ -1,6 +1,7 @@
 /* r31: the apps' interface rebuilt as live HTML, element by element, the way Perk shows its product.
    Numbers and labels are the sample data visible on each app's own screens (public/screens/*). */
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { Ph } from './ph';
 
 type Tone = { a: string; d: string; d2: string; on: string };
 /* one palette for every app: the site's black slab and lime, so the apps read as one family */
@@ -34,7 +35,7 @@ const Bar = ({ who, title, sub, k, v, cta, outline, extra }: { who: ReactNode; t
     <span className="u-bar__t"><b>{title}</b><small>{sub}</small></span>
     <span className="u-bar__k"><small>{k}</small><b>{v}</b></span>
     {extra && <span className="u-btn u-btn--ghost">{extra}</span>}
-    <span className={`u-btn${outline ? ' u-btn--ghost' : ''}`}>{cta}<i>→</i></span>
+    <span className={`u-btn${outline ? ' u-btn--ghost' : ''}`}>{cta}<i aria-hidden="true"><Ph n="arrow-right" /></i></span>
   </div>
 );
 function Seg({ items, wide }: { items: string[]; wide?: boolean }) {
@@ -79,7 +80,7 @@ function Relora({ id, inn }: { id: string; inn: boolean }) {
   return {
     main: <Dark label="Line weight is touchpoints in the last 60 days" cls="u-dark--net"><svg className={`u-net${inn ? ' in' : ''}`} viewBox="0 0 100 100" preserveAspectRatio="none">{EDGES.map(([a, b, w], i) => <line key={i} x1={NET[a][2]} y1={NET[a][3]} x2={NET[b][2]} y2={NET[b][3]} className={w ? 'w' : ''} style={{ animationDelay: `${i * 90}ms` }} />)}</svg>
       {NET.map(([t, n, x, y], i) => <span key={t} className={`u-node${t === 'AL' ? ' me' : ''}`} style={{ left: `${x}%`, top: `${y}%`, transitionDelay: `${300 + i * 70}ms` }}><i>{t}</i>{n && <small>{n}</small>}</span>)}</Dark>,
-    side: <div className="u-note"><p className="u-note__h"><b>Warm ways in</b></p><div className="u-path"><small>Harbor Property Group</small><p><Av t="AL" dark /><i>→</i><Av t="JR" /><i>→</i><Av t="MH" /></p><b>1 introduction away</b><span>Jonas worked with Marcus on a past project.</span></div></div>,
+    side: <div className="u-note"><p className="u-note__h"><b>Warm ways in</b></p><div className="u-path"><small>Harbor Property Group</small><p><Av t="AL" dark /><i aria-hidden="true"><Ph n="arrow-right" /></i><Av t="JR" /><i aria-hidden="true"><Ph n="arrow-right" /></i><Av t="MH" /></p><b>1 introduction away</b><span>Jonas worked with Marcus on a past project.</span></div></div>,
     bar: <Bar who={<Av t="MH" dark />} title="Marcus Hale" sub="Harbor Property Group" k="Shortest way in" v="1 introduction" cta="Open Marcus" />,
   } as never;
 }
@@ -100,7 +101,7 @@ function AdsAI({ id, inn }: { id: string; inn: boolean }) {
   } as never;
   if (id === 'campaigns') return {
     chips: <Seg items={['30 days', '7 days']} />,
-    main: <Dark cls="u-dark--cols"><div className="u-kpis">{[['Conversion value', 70310, '12.3%'], ['Spend', 20780, '4.2%'], ['Conversions', 608, '12.4%']].map(([k, v, d]) => <span key={k as string}><small>{k}</small><b>{k === 'Conversions' ? '' : '€'}<Count to={v as number} inn={inn} /></b><em>↗ {d}</em></span>)}</div>
+    main: <Dark cls="u-dark--cols"><div className="u-kpis">{[['Conversion value', 70310, '12.3%'], ['Spend', 20780, '4.2%'], ['Conversions', 608, '12.4%']].map(([k, v, d]) => <span key={k as string}><small>{k}</small><b>{k === 'Conversions' ? '' : '€'}<Count to={v as number} inn={inn} /></b><em><Ph n="arrow-up-right" /> {d}</em></span>)}</div>
       <div className={`u-cols${inn ? ' in' : ''}`}>{DAYS.map((h, i) => <i key={i} className={i === DAYS.length - 1 ? 'hot' : ''} style={{ height: `${h}%`, transitionDelay: `${i * 18}ms` }} />)}</div></Dark>,
     bar: <Bar who={<Glyph d={Lines} />} title="Generic software" sub="Lowest return of the running campaigns" k="Return, 30 days" v={<><Count to={3.38} dec={2} inn={inn} />×</>} cta="Open Generic software" />,
   } as never;

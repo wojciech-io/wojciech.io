@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AppUI } from './ui';
 import APPS_DATA from './data/apps.json';
 import { cvData } from './data/cv';
+import { Ph } from './ph';
 
 type Shot = { id: string; title: string; text?: string };
 type App = { more?: [string, string]; k: string; name: string; icon: string; tag: string; sum: string; url: string; state: string; stack: string[]; data: string; shots: Shot[] };
@@ -53,7 +54,7 @@ export function Showcase({ theme }: { theme: string }) {
             <p>{app.sum}</p>
             <ol className="pk__steps">{app.shots.map((x, i) => (
               <li key={x.id}><button type="button" className={i === s ? 'on' : ''} onClick={() => setS(i)}><span>{String(i + 1).padStart(2, '0')}</span>{x.title}</button></li>))}</ol>
-            <span className="pk__acts"><a className="pk__go" href={app.url} target="_blank" rel="noopener">Open {app.name} <i aria-hidden="true">→</i></a><a className="pk__more" href={`app.html?app=${app.k}`}>How it works</a></span>
+            <span className="pk__acts"><a className="pk__go" href={app.url} target="_blank" rel="noopener">Open {app.name} <i aria-hidden="true"><Ph n="arrow-right" /></i></a><a className="pk__more" href={`app.html?app=${app.k}`}>How it works</a></span>
           </div>
         </div>
         <div className="pk__stage" aria-live="polite">
@@ -67,7 +68,7 @@ export function Showcase({ theme }: { theme: string }) {
           <div><dt>Data</dt><dd>{app.data || 'Sample data'}</dd></div>
           {app.stack.length ? <div><dt>Built with</dt><dd>{app.stack.join(', ')}</dd></div> : app.more && <div><dt>{app.more[0]}</dt><dd>{app.more[1]}</dd></div>}
         </dl>
-        <a href="library.html">All apps in the Library <i aria-hidden="true">→</i></a>
+        <a href="library.html">All apps in the Library <i aria-hidden="true"><Ph n="arrow-right" /></i></a>
       </div>
     </div>
   );
@@ -132,7 +133,7 @@ export function Badges({ Mark }: { Mark?: (p: { n: string }) => JSX.Element }) {
   const list = TOP.map((t) => cvData.certifications.find((c) => c.name === t)).filter(Boolean) as { name: string; issuer: string }[];
   return (
     <section className="bdgs wrap" id="certs" aria-labelledby="certs-h">
-      <div className="bdgs__top"><p className="bdgs__h" id="certs-h">Certified in growth, analytics and AI</p><a href={CERTS_URL} target="_blank" rel="noopener">Verify on LinkedIn ↗</a></div>
+      <div className="bdgs__top"><p className="bdgs__h" id="certs-h">Certified in growth, analytics and AI</p><a href={CERTS_URL} target="_blank" rel="noopener">Verify on LinkedIn <Ph n="arrow-up-right" /></a></div>
       <ul className="bdgs__row">{list.map((c) => <Badge key={c.name} name={c.name} issuer={c.issuer} Mark={Mark} />)}</ul>
     </section>
   );
@@ -174,12 +175,8 @@ const RUNS = [
     { i: 'pen', l: 'Drafted the answer with the sources it used', tag: 'Waiting for your yes', n: 5 },
   ] },
 ];
-const IC: Record<string, string> = {
-  mail: 'M4 6h16v12H4ZM4 7l8 6 8-6', link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
-  plus: 'M12 5v14M5 12h14', gauge: 'M5 17a7 7 0 1 1 14 0M12 17l4-5', pen: 'M5 19l1-4L16 5l3 3L9 18ZM14 7l3 3',
-  chart: 'M5 19V9M10 19V5M15 19v-7M20 19v-4', alert: 'M12 4l9 16H3ZM12 10v4M12 17h.01', check: 'M5 12l5 5L19 7',
-};
-const Ic = ({ i }: { i: string }) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={IC[i]} /></svg>;
+const IC_PH = { mail: 'envelope-simple', link: 'link-simple', plus: 'plus', gauge: 'gauge', pen: 'pencil-simple', chart: 'chart-bar', alert: 'warning-circle', check: 'check', user: 'user' } as const;
+const Ic = ({ i }: { i: string }) => <Ph n={IC_PH[i as keyof typeof IC_PH]} s={16} />;
 const SIDE: { h: string; body: (M: MarkT) => JSX.Element }[] = [
   { h: 'Inbox', body: (M) => <div className="ba-rows">{['Eastgate Utilities', 'Northwind', 'Brightline'].map((c, k) => <span key={c}><M n={k ? 'LinkedIn' : 'Gmail'} />{c}<em>{['now', '2h', '1d'][k]}</em></span>)}</div> },
   { h: 'Account match', body: (M) => <div className="ba-rows"><span><M n="HubSpot" />Eastgate Utilities<em>1 deal</em></span><span><M n="HubSpot" />Daniel Park<em>Ops lead</em></span></div> },
@@ -244,7 +241,6 @@ const LOG: { mk?: string; i: string; t: string; chip: string }[] = [
 const RUN = LOG;
 const BARS: [string, number][] = [['Fit with the ICP', 82], ['Buying intent', 64], ['Company size', 70], ['Timing', 48]];
 const PPL = ['A', 'M', 'J', 'K', 'T'];
-IC.user = 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 20a8 8 0 0 1 16 0';
 const SIDE2: { h: string; body: (M: MarkT) => JSX.Element }[] = [
   SIDE[0], SIDE[1], SIDE[2], SIDE[3],
   { h: 'Owner', body: (M) => <div className="ba-rows"><span><span className="ba-av" style={{ width: 22, height: 22, fontSize: 11 }}>A</span>Anna Kowal<em>Sales</em></span><span><M n="Slack" />#deals-dach<em>now</em></span></div> },

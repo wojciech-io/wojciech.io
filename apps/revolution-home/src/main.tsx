@@ -14,6 +14,7 @@ import { ContactPage } from './contact';
 import { LensPage, NotePage, NewsletterPage, LegalPage, NotFound } from './pages3';
 class Safe extends Component<{ children: RN }, { bad: boolean }> { state = { bad: false }; static getDerivedStateFromError() { return { bad: true }; } render() { return this.state.bad ? null : this.props.children; } }
 import { ICONS } from './icons.js';
+import { Ph } from './ph';
 
 const PROMPT = '/revolution/contact.html';
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -104,8 +105,8 @@ function Me() {
 const LINKS: [string, string, boolean?][] = [['Work', '#work'], ['About', 'about.html'], ['Library', 'library.html'], ['Insights', 'https://wojciech.io/insights/', true]];
 
 /* ---------- nav: a floating island ---------- */
-const Sun = () => <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" /></svg>;
-const Moon = () => <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></svg>;
+const Sun = () => <Ph n="sun" s={18} />;
+const Moon = () => <Ph n="moon" s={18} />;
 const LogoMark = () => <svg viewBox="0 0 32 32" aria-hidden="true"><rect className="logo__bg" width="32" height="32" rx="9" /><g className="logo__fg" fillRule="evenodd"><rect x="4.45" y="20.925" width="3.6" height="3.6" rx=".6" /><rect x="9.65" y="12.125" width="3.6" height="12.4" /><rect x="9.65" y="7.225" width="3.6" height="3.6" rx=".6" /><path d="M14.65 18.325a6.45 6.45 0 1 0 12.9 0a6.45 6.45 0 1 0 -12.9 0ZM18.25 18.325a2.85 2.85 0 1 0 5.7 0a2.85 2.85 0 1 0 -5.7 0Z" /></g></svg>;
 
 
@@ -205,7 +206,7 @@ function Mega({ at, close }: { at: string; close: () => void }) {
         <a className="rp__feat" href={f.href} {...ext(f.ext)} onClick={close} key={'f' + at}>
           <p className="rp__h">{f.k}</p>
           <span className={`rp__pic${f.img.endsWith('me.webp') ? ' rp__pic--me' : ''}`}><img src={f.img} alt="" decoding="async" /></span>
-          <b>{f.t}</b><span>{f.d}</span><i>{f.cta} <em aria-hidden="true">→</em></i>
+          <b>{f.t}</b><span>{f.d}</span><i>{f.cta} <em aria-hidden="true"><Ph n="arrow-right" /></em></i>
         </a>
       </div>
     </div>
@@ -228,7 +229,7 @@ function Sheet({ close }: { close: () => void }) {
               <section key={g.k} className={`sg${on ? ' is-on' : ''}`} style={vars({ '--i': gi })}>
                 <h2><button ref={gi === 0 ? first : undefined} type="button" aria-expanded={on} aria-controls={id} onClick={() => setAt(on ? null : g.k)}>
                   {g.label}
-                  <svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                  <Ph n="caret-down" s={18} />
                 </button></h2>
                 <div className="sg__fold" id={id} inert={!on}>
                   <div className="sg__in">
@@ -243,7 +244,7 @@ function Sheet({ close }: { close: () => void }) {
                       </div>))}
                     <a className="sg__feat" href={g.feat.href} {...ext(g.feat.ext)} onClick={close}>
                       <span className={`sg__pic${g.feat.img.endsWith('me.webp') ? ' sg__pic--me' : ''}`}><img src={g.feat.img} alt="" loading="lazy" decoding="async" /></span>
-                      <span className="sg__ft"><small>{g.feat.k}</small><b>{g.feat.t}</b><span>{g.feat.d}</span><i>{g.feat.cta} <em aria-hidden="true">→</em></i></span>
+                      <span className="sg__ft"><small>{g.feat.k}</small><b>{g.feat.t}</b><span>{g.feat.d}</span><i>{g.feat.cta} <em aria-hidden="true"><Ph n="arrow-right" /></em></i></span>
                     </a>
                   </div>
                 </div>
@@ -286,9 +287,9 @@ function Nav({ theme, flip }: { theme: string; flip: () => void }) {
   }, []);
   return (<>
     <header className={`nav${up || mm ? ' is-up' : ''}${mm ? ' has-mm' : ''}${lime && !open ? ' on-lime' : ''}${open ? ' is-open' : ''}`}>
-      <a className="logo" href="./index.html" translate="no" aria-label="Wojciech Luszczynski, home"><Mk /><LogoMark /><span className="wm"><i>Wojciech</i><b>Luszczynski</b></span></a>
+      <a className="logo" href="./index.html" translate="no" aria-label="Wojciech Luszczynski, home"><Mk /><LogoMark /><span className="wm wm--dom" aria-hidden="true">wojciech<em>.io</em></span></a>
       <nav aria-label="Main" className="nav__groups" onPointerLeave={() => show(null, 260)} onPointerEnter={() => mm && show(mm)}>
-        {MENU.map((g) => <button key={g.k} type="button" className={mm === g.k ? 'on' : ''} aria-expanded={mm === g.k} onPointerEnter={(e) => { if (e.pointerType !== 'mouse') return; setMx(e.currentTarget.getBoundingClientRect().left + e.currentTarget.offsetWidth / 2 - (e.currentTarget.closest('.nav') as HTMLElement).getBoundingClientRect().left); show(g.k, mm ? 0 : 90); }} onClick={(e) => { setMx(e.currentTarget.getBoundingClientRect().left + e.currentTarget.offsetWidth / 2 - (e.currentTarget.closest('.nav') as HTMLElement).getBoundingClientRect().left); show(mm === g.k ? null : g.k); }}>{g.label}<svg viewBox="0 0 10 6" width="9" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>)}
+        {MENU.map((g) => <button key={g.k} type="button" className={mm === g.k ? 'on' : ''} aria-expanded={mm === g.k} onPointerEnter={(e) => { if (e.pointerType !== 'mouse') return; setMx(e.currentTarget.getBoundingClientRect().left + e.currentTarget.offsetWidth / 2 - (e.currentTarget.closest('.nav') as HTMLElement).getBoundingClientRect().left); show(g.k, mm ? 0 : 90); }} onClick={(e) => { setMx(e.currentTarget.getBoundingClientRect().left + e.currentTarget.offsetWidth / 2 - (e.currentTarget.closest('.nav') as HTMLElement).getBoundingClientRect().left); show(mm === g.k ? null : g.k); }}>{g.label}<Ph n="caret-down" s={12} /></button>)}
         <div className={`mm__wrap${mm ? ' is-open' : ''}`} style={vars({ '--mx': `${mx}px` })} onPointerEnter={() => show(mm)}>
           <i className="mm__caret" aria-hidden="true" />
           {mm && <Mega at={mm} close={() => setMm(null)} />}
@@ -298,7 +299,7 @@ function Nav({ theme, flip }: { theme: string; flip: () => void }) {
       <button className="nav__theme" onClick={flip} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
         <span className={theme === 'dark' ? '' : 'on'}><Moon /></span><span className={theme === 'dark' ? 'on' : ''}><Sun /></span>
       </button>
-      <a className="nav__cta" href={PROMPT}>How can I help<i aria-hidden="true">→</i></a>
+      <a className="nav__cta" href={PROMPT}>How can I help<i aria-hidden="true"><Ph n="arrow-right" /></i></a>
       <button className="nav__menu" aria-expanded={open} aria-controls="menu" onClick={() => setOpen((v) => !v)}><span>{open ? 'Close' : 'Menu'}</span><i aria-hidden="true" /></button>
     </header>
     {open && <Sheet close={() => setOpen(false)} />}
@@ -355,7 +356,7 @@ function Prompt({ big, flow }: { big?: boolean; flow?: boolean }) {
         {turns.map((t, k) => t.role === 'user'
           ? <p key={k} className="chat__q">{t.content}</p>
           : <div key={k} className="chat__a">{t.content ? linkify(t.content) : <i className="chat__dots" aria-label="Thinking"><b /><b /><b /></i>}</div>)}
-        {off && <p className="chat__off"><span>Live answers are off in this preview.</span> <a href={`${PROMPT}?q=${encodeURIComponent(off)}`}>See the matching plan and tools →</a></p>}
+        {off && <p className="chat__off"><span>Live answers are off in this preview.</span> <a href={`${PROMPT}?q=${encodeURIComponent(off)}`}>See the matching plan and tools <Ph n="arrow-right" /></a></p>}
       </div>}
       <form className="ask__box" onSubmit={send}>
         <span className="ask__caret" aria-hidden="true">›</span>
@@ -376,7 +377,7 @@ type Turn = { role: 'user' | 'assistant'; content: string };
 /* only a link whose host is cal.com becomes the booking button; a URL that merely contains 'cal.com/' stays a plain link */
 const isCal = (u: string) => { try { const h = new URL(u.replace(/[.,]$/, '')).hostname; return h === 'cal.com' || h.endsWith('.cal.com'); } catch { return false; } };
 const linkify = (t: string) => t.split(/(https?:\/\/[^\s)]+)/g).map((p, k) => !/^https?:\/\//.test(p) ? p
-  : isCal(p) ? <a key={k} className="chat__book" href={p.replace(/[.,]$/, '')} target="_blank" rel="noopener">Book a 30-minute call<i aria-hidden="true">→</i></a>
+  : isCal(p) ? <a key={k} className="chat__book" href={p.replace(/[.,]$/, '')} target="_blank" rel="noopener">Book a 30-minute call<i aria-hidden="true"><Ph n="arrow-right" /></i></a>
   : <a key={k} href={p.replace(/[.,]$/, '')} target="_blank" rel="noopener">{p.replace(/^https?:\/\//, '').replace(/[.,]$/, '')}</a>);
 
 /* ---------- hero: one 1440×900 composition, scaled as a whole, so nothing collides at any desktop width ---------- */
@@ -602,7 +603,7 @@ function App({ a: [k, name, line, url, c], i, theme }: { a: (typeof APPS)[number
       onPointerMove={(e) => { if (e.pointerType !== 'mouse' || calm()) return; const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--tx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3)); e.currentTarget.style.setProperty('--ty', ((e.clientY - r.top) / r.height - 0.5).toFixed(3)); }}
       onPointerLeave={(e) => { e.currentTarget.style.setProperty('--tx', '0'); e.currentTarget.style.setProperty('--ty', '0'); }}>
       <span className="app__shot app__shot--clean"><img className="app__ico" src={`/revolution/h/screen/${k}-icon.svg`} alt="" width="40" height="40" /><img className="app__scr" src={`/revolution/h/screen/${k}-${theme}.webp`} alt={`${name}: ${line}`} width="1400" height="875" loading="lazy" decoding="async" /></span>
-      <span className="app__foot"><span><b translate="no">{name}</b><small>{line}</small></span><i aria-hidden="true">→</i></span>
+      <span className="app__foot"><span><b translate="no">{name}</b><small>{line}</small></span><i aria-hidden="true"><Ph n="arrow-right" /></i></span>
     </a>
   );
 }
@@ -633,8 +634,8 @@ function Quote() {
         </div>
         <figure className="ppl__say" key={who.name}>
           <blockquote className={who.text.length > 240 ? "is-long" : who.text.length > 150 ? "is-mid" : ""}>“{who.text}”</blockquote>
-          <figcaption><b>{who.name}</b><span>{who.role}</span><span>{who.rel}</span><a href={who.li} target="_blank" rel="noopener">LinkedIn ↗</a></figcaption>
-          <div className="ppl__nav"><button type="button" aria-label="Previous person" onClick={() => setAt((at + n - 1) % n)}>←</button><button type="button" aria-label="Next person" onClick={() => setAt((at + 1) % n)}>→</button><i>{at + 1} / {n}</i></div>
+          <figcaption><b>{who.name}</b><span>{who.role}</span><span>{who.rel}</span><a href={who.li} target="_blank" rel="noopener">LinkedIn <Ph n="arrow-up-right" /></a></figcaption>
+          <div className="ppl__nav"><button type="button" aria-label="Previous person" onClick={() => setAt((at + n - 1) % n)}><Ph n="arrow-left" /></button><button type="button" aria-label="Next person" onClick={() => setAt((at + 1) % n)}><Ph n="arrow-right" /></button><i>{at + 1} / {n}</i></div>
         </figure>
       </div>
     </section>
@@ -667,7 +668,7 @@ function Reads() {
         {READS.map(([k, h, p, cta, url, ext], i) => (
           <a key={k} className={`read read--${k}`} href={R(url)} style={vars({ '--i': i })} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}>
             <img src={`/revolution/h/scene/${k}.webp`} alt="" width="1280" height="720" loading="lazy" decoding="async" />
-            <span className="read__txt">{k === 'espresso' && <EspMark />}<b>{h}</b><span>{p}</span><i>{cta} <em aria-hidden="true">→</em></i></span>
+            <span className="read__txt">{k === 'espresso' && <EspMark />}<b>{h}</b><span>{p}</span><i>{cta} <em aria-hidden="true"><Ph n="arrow-right" /></em></i></span>
           </a>
         ))}
       </div>
@@ -689,7 +690,7 @@ function End() {
           <div className="pf__grid">
             <div className="pf__id">
               <b>Revenue systems for B2B teams. I build them, then run them with you.</b>
-              <span className="pf__acts"><a className="pf__btn" href={CAL} target="_blank" rel="noopener">Book a call <i aria-hidden="true">→</i></a><a className="pf__btn pf__btn--ghost" href={R("contact.html")}>Write a brief</a></span>
+              <span className="pf__acts"><a className="pf__btn" href={CAL} target="_blank" rel="noopener">Book a call <i aria-hidden="true"><Ph n="arrow-right" /></i></a><a className="pf__btn pf__btn--ghost" href={R("contact.html")}>Write a brief</a></span>
               <span className="pf__socs">{SOC.map(([t, u, mk]) => <a key={t} href={u} target="_blank" rel="noopener" aria-label={t} title={t}><Mark n={mk} /></a>)}</span>
             </div>
             <div className="pf__cols">{FOOT.map(([h, items]) => <nav key={h} aria-label={h}><h3>{h}</h3>{items.map(([t, u, ext]) => <a key={t} href={R(u)} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}>{t}</a>)}</nav>)}</div>
@@ -697,7 +698,7 @@ function End() {
           <a className="pf__esp" href={R("newsletter.html")}>
             <span className="pf__cup" aria-hidden="true"><EspMark /></span>
             <span className="pf__esp-t"><b>AI Espresso</b><span>One short note a week on the AI tools I use for real work.</span></span>
-            <span className="pf__sub">Subscribe <i aria-hidden="true">→</i></span>
+            <span className="pf__sub">Subscribe <i aria-hidden="true"><Ph n="arrow-right" /></i></span>
           </a>
           <p className="pf__big" aria-hidden="true">Revenue, built and run</p>
         </div>
@@ -729,7 +730,7 @@ export function HomeBlocks({ theme }: { theme?: string }) {
     <section className="apps wrap" id="work">
       <div className="sec__top">
         <h2 className="h2">Apps I <mark>built</mark></h2>
-        <a className="btn" href={R('library.html')}>Everything in the Library<i aria-hidden="true">→</i></a>
+        <a className="btn" href={R('library.html')}>Everything in the Library<i aria-hidden="true"><Ph n="arrow-right" /></i></a>
       </div>
       <Apps />
     </section>

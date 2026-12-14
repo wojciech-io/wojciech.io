@@ -6,13 +6,14 @@ import { roles } from './data/about';
 import { featured, latest, playbooks, type Post } from './data/insights';
 import { APPS } from './showcase';
 import { AppUI } from './ui';
+import { Ph } from './ph';
 
 type Item = { slug: string; type: string; kind: string; title: string; summary: string; status?: string; preview?: { kind: string; src?: string; srcDark?: string }; open?: { kind: string; href?: string; label: string; size?: string; command?: string }; app?: { mark?: string } };
 const ITEMS = (LIB as { items: Item[] }).items;
 /* neutral greys only: no pastel, no cream (lime is the one colour of the site) */
 const PASTEL = ['#F3F3F3', '#E8E8E8', '#EFEFEF', '#E4E4E4', '#F3F3F3', '#E8E8E8'];
 const ext = (h?: string) => (h && /^https?:/.test(h) ? { target: '_blank', rel: 'noopener' } : {});
-const Arrow = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>;
+const Arrow = () => <Ph n="caret-right" s={14} />;
 
 /* ---------- Library ---------- */
 const SHELVES: [string, (i: Item) => boolean][] = [
@@ -171,7 +172,7 @@ export function StackPage({ Mark }: { Mark: ComponentType<{ n: string }> }) {
       <section className="wrap y-stack">
         <div className="y-filter">
           <div className="y-chips">{CATS.map((k) => <button key={k} className={k === c ? 'on' : ''} onClick={() => setC(k)}>{k}</button>)}</div>
-          <label className="y-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the stack" /></label>
+          <label className="y-search"><Ph n="magnifying-glass" s={16} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the stack" /></label>
         </div>
         <div className="y-tools">{list.map((t) => (
           <a key={t.n} className="y-tool" href={t.url} target="_blank" rel="noopener">
