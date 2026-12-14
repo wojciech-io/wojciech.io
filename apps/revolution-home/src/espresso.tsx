@@ -1,7 +1,7 @@
 /* AI Espresso sign-up in the article rail. Same contract as the production
    footer form (src/components/layout/FooterNewsletter.astro): POST /api/subscribe
    with the email, the mandatory consent, the honeypot and the time since load. */
-import { useRef, useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 
 type State = { k: 'idle' | 'sending' | 'error'; msg?: string } | { k: 'done'; email: string };
 
@@ -13,6 +13,16 @@ export function Espresso() {
   const email = useRef<HTMLInputElement>(null);
   const consent = useRef<HTMLInputElement>(null);
   const trap = useRef<HTMLInputElement>(null);
+  const status = useRef<HTMLSpanElement>(null);
+  const msg = s.k === 'error' ? s.msg : '';
+  /* The rail scrolls when it is taller than the window: bring a new message into view, again once the
+     form has finished opening (.45s), since the part still folded away does not count as scrollable. */
+  useEffect(() => {
+    if (!msg) return;
+    const show = () => status.current?.scrollIntoView({ block: 'nearest' });
+    show(); const t = setTimeout(show, 500);
+    return () => clearTimeout(t);
+  }, [msg]);
 
   const fail = (msg: string, el?: HTMLInputElement | null) => { setS({ k: 'error', msg }); el?.focus(); };
 
@@ -54,7 +64,7 @@ export function Espresso() {
         <span className="z-esp__hp" aria-hidden="true"><label htmlFor="z-esp-website">Leave this field empty</label><input ref={trap} id="z-esp-website" type="text" name="website" tabIndex={-1} autoComplete="off" /></span>
         <label className="z-esp__consent"><input ref={consent} type="checkbox" name="consent" required /><span>I agree to receive the AI Espresso newsletter by email from Wojciech Łuszczyński and accept the <a href="/terms/">Terms</a> and <a href="/privacy/">Privacy policy</a>. Unsubscribe anytime.</span></label>
         <button type="submit" disabled={s.k === 'sending'} data-mp-cta="AI Espresso" data-mp-location="insight_rail">{s.k === 'sending' ? 'Sending...' : 'Grab an espresso'}</button>
-        <span className="z-esp__status" role="status" aria-live="polite">{s.k === 'error' ? s.msg : ''}</span>
+        <span ref={status} className="z-esp__status" role="status" aria-live="polite">{msg}</span>
       </span>
     </form>
   );

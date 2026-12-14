@@ -212,6 +212,12 @@ test.describe('New Home (/revolution/): AI Espresso form on the article page', (
     await form.getByRole('button', { name: 'Grab an espresso' }).click();
     await expect(form.getByRole('status')).toContainText('consent');
     expect(posts).toEqual([]);
+    // The message is on screen even when the open form makes the sticky rail taller than the window.
+    await expect.poll(() => page.evaluate(() => {
+      const rail = document.querySelector('.z-rail')!.getBoundingClientRect();
+      const msg = document.querySelector('.z-esp__status')!.getBoundingClientRect();
+      return msg.bottom <= Math.min(rail.bottom, innerHeight) + 1;
+    })).toBe(true);
   });
 
   test('with consent it posts what /api/subscribe expects and asks to confirm by email', async ({ page }) => {
