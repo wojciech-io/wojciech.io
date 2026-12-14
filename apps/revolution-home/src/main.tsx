@@ -210,6 +210,58 @@ function Mega({ at, close }: { at: string; close: () => void }) {
   );
 }
 
+/* ---------- phone menu: Ramp/Perk pattern. Three groups fold open one at a time, every row has an icon, a name and one
+   line on what is behind it, and the two actions sit in a bar at the bottom where the thumb is. ---------- */
+function Sheet({ close }: { close: () => void }) {
+  const [at, setAt] = useState<string | null>(null);
+  const first = useRef<HTMLButtonElement>(null);
+  useEffect(() => { first.current?.focus({ preventScroll: true }); }, []);
+  return (
+    <div className="sheet" id="menu" role="dialog" aria-modal="true" aria-label="Menu">
+      <div className="sheet__body">
+        <nav aria-label="Main" className="sheet__nav">
+          {MENU.map((g, gi) => {
+            const on = at === g.k, id = `sheet-${g.k}`;
+            return (
+              <section key={g.k} className={`sg${on ? ' is-on' : ''}`} style={vars({ '--i': gi })}>
+                <h2><button ref={gi === 0 ? first : undefined} type="button" aria-expanded={on} aria-controls={id} onClick={() => setAt(on ? null : g.k)}>
+                  {g.label}
+                  <svg viewBox="0 0 12 8" width="12" height="8" aria-hidden="true"><path d="M1 1.5l5 5 5-5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></svg>
+                </button></h2>
+                <div className="sg__fold" id={id} inert={!on}>
+                  <div className="sg__in">
+                    {g.cols.map((c) => (
+                      <div key={c.h} className="sg__col">
+                        <p className="sg__h">{c.h}</p>
+                        <ul>{c.items.map((m) => (
+                          <li key={m.t}><a href={m.href} {...ext(m.ext)} onClick={close}>
+                            <span className={`sg__ic${m.icon ? ' sg__ic--app' : ''}`}>{m.icon ? <img src={m.icon} alt="" width="36" height="36" /> : m.mk ? <Mark n={m.mk} /> : <Glyph g={m.g!} />}</span>
+                            <span className="sg__t"><b>{m.t}</b><small>{m.d}</small></span>
+                          </a></li>))}</ul>
+                      </div>))}
+                    <a className="sg__feat" href={g.feat.href} {...ext(g.feat.ext)} onClick={close}>
+                      <span className={`sg__pic${g.feat.img.endsWith('me.webp') ? ' sg__pic--me' : ''}`}><img src={g.feat.img} alt="" loading="lazy" decoding="async" /></span>
+                      <span className="sg__ft"><small>{g.feat.k}</small><b>{g.feat.t}</b><span>{g.feat.d}</span><i>{g.feat.cta} <em aria-hidden="true">→</em></i></span>
+                    </a>
+                  </div>
+                </div>
+              </section>
+            );
+          })}
+        </nav>
+        <div className="sheet__meta">
+          <LangRow />
+          <p className="sheet__foot"><a href="https://www.linkedin.com/in/wojciech-luszczynski" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/wojciechluszczynski" target="_blank" rel="noopener">GitHub</a></p>
+        </div>
+      </div>
+      <div className="sheet__bar">
+        <a className="sheet__btn" href={CAL} target="_blank" rel="noopener" onClick={close}>Book a call</a>
+        <a className="sheet__btn sheet__btn--go" href={PROMPT} onClick={close}>How can I help</a>
+      </div>
+    </div>
+  );
+}
+
 function Nav({ theme, flip }: { theme: string; flip: () => void }) {
   const [up, setUp] = useState(false);
   const [lime, setLime] = useState(false);
@@ -247,12 +299,7 @@ function Nav({ theme, flip }: { theme: string; flip: () => void }) {
       <a className="nav__cta" href={PROMPT}>How can I help<i aria-hidden="true">→</i></a>
       <button className="nav__menu" aria-expanded={open} aria-controls="menu" onClick={() => setOpen((v) => !v)}><span>{open ? 'Close' : 'Menu'}</span><i aria-hidden="true" /></button>
     </header>
-    {open && <div className="sheet" id="menu" role="dialog" aria-modal="true" aria-label="Menu">
-      <nav aria-label="Main">{MENU.flatMap((g) => g.items.slice(0, 2).map((m) => [g, m] as const)).map(([g, m], i) => <a key={g.k + m.t} href={m.href} style={vars({ '--i': i })} onClick={() => setOpen(false)} {...ext(m.ext)}><small>{g.label}</small>{m.t}<i aria-hidden="true">→</i></a>)}</nav>
-      <a className="sheet__cta" href={PROMPT}>How can I help<i aria-hidden="true">→</i></a>
-      <LangRow />
-      <p className="sheet__foot"><a href="https://www.linkedin.com/in/wojciech-luszczynski">LinkedIn</a><a href="https://github.com/wojciechluszczynski">GitHub</a></p>
-    </div>}
+    {open && <Sheet close={() => setOpen(false)} />}
   </>);
 }
 
