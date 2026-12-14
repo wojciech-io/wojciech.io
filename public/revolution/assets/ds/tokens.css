@@ -1,0 +1,108 @@
+/* ds: the token set of the new Home sections (proposal r1, built from what Ramp and Perk do: few values,
+   role names, depth from borders). Scoped to .ds, not :root, because the older /revolution layers already
+   use --ink, --lime, --line, --dark and --r-pill with other values, and .eyebrow on seven elements.
+   A section that is moved onto this system gets class="ds"; nothing outside it changes.
+   Components inside .ds use only these variables. A value that is not here does not go into a component;
+   if one is really needed, it is added here first. See docs/revolution-design-system.md. */
+
+.ds {
+  /* ---- Colour: one ink, one paper, one accent ---- */
+  --ink-rgb: 10 11 7;
+
+  --ink: rgb(var(--ink-rgb));               /* text, dark fills */
+  --ink-2: rgb(var(--ink-rgb) / .62);       /* secondary text, the quieter half of a two-tone heading */
+  --ink-3: rgb(var(--ink-rgb) / .45);       /* eyebrows, captions, placeholders */
+  --paper: #FFFFFF;                         /* page */
+  --paper-2: #F4F4EF;                       /* card fill, section band (the only off-white) */
+  --paper-3: #E9EAE4;                       /* pressed, track of bars */
+  --dark: #0C0D0B;                          /* dark sections and footer base */
+
+  --lime: #D2FF00;                          /* primary action, one highlight per section */
+  --lime-ink: #7A9600;                      /* lime as text on white */
+
+  /* alpha ramp from one ink: hovers, lines, fills */
+  --a-4: rgb(var(--ink-rgb) / .04);
+  --a-6: rgb(var(--ink-rgb) / .06);
+  --a-10: rgb(var(--ink-rgb) / .10);
+  --a-16: rgb(var(--ink-rgb) / .16);
+  --line: var(--a-10);
+  --line-strong: var(--a-16);
+  --hover: var(--a-6);
+  --press: var(--a-10);
+
+  /* semantic pairs: text shade and its background */
+  --ok: #0B7A4B;   --ok-bg: #DDF7EA;
+  --bad: #D2283C;  --bad-bg: #FDE8EB;
+  --warn: #B87800; --warn-bg: #FFF1CC;
+
+  /* small icon tints only, never fills of large areas */
+  --tint-orange: #FF8C5F; --tint-violet: #B79BFF; --tint-cyan: #7FD3F5; --tint-pink: #F7B4EF;
+
+  /* ---- Type: Mona Sans (already loaded by the page), three weights ---- */
+  --font: "Mona Sans", system-ui, sans-serif;   /* numbers use .ds-num (tabular-nums), never a second family */
+  --w-text: 400;
+  --w-ui: 600;
+  --w-display: 850;            /* with --stretch-display, uppercase, section headings only */
+  --stretch-display: 75%;
+
+  /* size / line-height pairs at 1440; clamp() down on small screens */
+  --t-display: clamp(56px, 7vw, 112px)/.92;
+  --t-h2: clamp(44px, 6.4vw, 96px)/.94;
+  --t-h3: 28px/1.12;
+  --t-h4: 22px/1.2;
+  --t-lead: 18px/1.5;
+  --t-body: 16px/1.55;
+  --t-ui: 14px/1.4;
+  --t-small: 13px/1.4;
+  --t-eyebrow: 12px/1.2;
+
+  --track-display: -.008em;
+  --track-tight: -.02em;
+  --track-eyebrow: .08em;
+
+  /* ---- Shape ---- */
+  --r-xs: 6px;      /* chips, small controls, inputs */
+  --r-sm: 10px;     /* buttons inside cards, list rows */
+  --r-md: 16px;     /* cards */
+  --r-lg: 24px;     /* panels, sections, media */
+  --r-pill: 999px;  /* buttons, tags, nav */
+
+  /* ---- Depth: borders first, a shadow only for things that float ---- */
+  --edge: 0 0 0 1px var(--line);
+  --sh-float: 0 0 0 1px var(--a-6), 0 1px 2px var(--a-6), 0 12px 32px -16px rgb(var(--ink-rgb) / .28);
+  --sh-pop: 0 0 0 1px var(--a-6), 0 2px 4px var(--a-6), 0 24px 56px -24px rgb(var(--ink-rgb) / .36);
+
+  /* ---- Space: 4 px base ---- */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px;
+  --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px; --s-10: 128px;
+  --section: clamp(72px, 9vw, 128px);
+
+  /* ---- Layout ---- */
+  --max: 1440px;
+  --gutter: clamp(20px, 3.4vw, 40px);
+
+  /* ---- Motion ---- */
+  --d-1: 150ms;     /* hover, press, colour */
+  --d-2: 300ms;     /* open, swap, fade */
+  --d-3: 600ms;     /* entrance, one scroll-story step */
+  --ease-ui: cubic-bezier(.4, 0, .2, 1);
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+
+  /* ---- Focus ---- */
+  --focus-w: 2px; --focus-offset: 2px; --focus-color: var(--ink);
+}
+
+html[data-mode="dark"] .ds {
+  --ink-rgb: 244 245 240;
+  --paper: #0C0D0B;
+  --paper-2: #151613;
+  --paper-3: #1F201C;
+  --lime-ink: #D2FF00;
+  --focus-color: var(--lime);
+}
+
+/* The few shared primitives everything inside .ds is built from */
+.ds .ds-eyebrow { font: var(--w-ui) var(--t-eyebrow) var(--font); letter-spacing: var(--track-eyebrow); text-transform: uppercase; color: var(--ink-3); }
+.ds .ds-two > span { color: var(--ink-2); }   /* "Scale the team. <span>Shrink the paperwork.</span>" */
+.ds .ds-num { font-variant-numeric: tabular-nums; }
+.ds :focus-visible { outline: var(--focus-w) solid var(--focus-color); outline-offset: var(--focus-offset); }
