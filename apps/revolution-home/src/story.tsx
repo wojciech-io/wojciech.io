@@ -64,7 +64,7 @@ export function Video() {
   return (
     <figure className="s-video">
       <div className={`s-video__stage${play ? ' is-play' : ''}`} onClick={toggle}>
-        <video ref={v} src="/revolution/h/video/me-1.webm" poster="/revolution/h/video/start-frame.jpg" muted loop playsInline preload="metadata"
+        <video ref={v} src="/revolution/h/video/me-1.webm" poster="/revolution/h/video/start-frame.webp" muted loop playsInline preload="metadata"
           onPlay={() => setPlay(true)} onPause={() => setPlay(false)} onTimeUpdate={(e) => setT(e.currentTarget.currentTime)} onLoadedMetadata={(e) => setD(e.currentTarget.duration || 5)} />
         <button className="s-video__play" aria-label={play ? 'Pause' : 'Play'}>{play ? <svg viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z" /></svg> : <svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" /></svg>}</button>
         <span className="s-video__k"><Tag>Video</Tag> The scoring workshop, step by step</span>
