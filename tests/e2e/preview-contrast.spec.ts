@@ -161,12 +161,9 @@ for (const mode of ['light', 'dark'] as const) {
 /**
  * axe leaves the footer of the React pages "incomplete" (it cannot resolve the band behind the column headings),
  * so the headings are measured directly: ink at the opacity it is drawn with, over the colour of the band.
- * Known failure: rgb(10 11 7 / .5) on the lime band is 3.59:1 (apps/revolution-home/src/app.css, `.pf__cols h3`).
- * Marked as expected to fail, so the day it is fixed this test turns red and the marker has to go.
  */
 test('footer column headings of the React pages meet 4.5:1 on their band', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'chromium-desktop', 'Measured once, at desktop width.');
-  test.fail(true, 'Known: .pf__cols h3 is 3.59:1 on the lime band. Fix the colour in app.css, then remove this line.');
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto('/revolution/');
   await page.locator('.pf__cols h3').first().scrollIntoViewIfNeeded();
