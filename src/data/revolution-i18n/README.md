@@ -9,6 +9,10 @@ prerendered text is translated, and the table goes into the page as `<script typ
 id="rev-i18n">`. In the browser `apps/revolution-home/src/i18n.ts` finds the same segments in what React renders
 and translates them in place, so the English never shows.
 
+Every page in `TRANSLATED_PAGES` (`locales.ts`) is built this way, folders included (`work/`, `insights/`,
+`apps/`), and the language switch keeps the reader on the same page. `404.html` and the legal pages
+(`privacy.html`, `cookies.html`) stay English until a translation has had a legal review.
+
 ## Files
 
 | File | What it holds |
@@ -29,10 +33,15 @@ A segment of the page: the inner HTML of an element that has its own text and on
 letter (`+25%`, `01`, `→`) is skipped. A translation keeps the tags of its key, links and their attributes
 included; only `<br>` may move.
 
+A string whose numbers change while the page runs (a ticking spend "€113 today", a count) needs one entry:
+`lookup()` in `src/lib/revolutionI18n.ts` matches it by shape (numbers taken out) and puts the live numbers into
+the translation. So every number of a key must appear, written the same way, in its translation.
+
 ## When the English page changes
 
 After a change to the app's text or markup, run `npm run build:home` and
-`node apps/revolution-home/scripts/prerender.mjs`; it rewrites the shells and `_states.json`. Then
+`node apps/revolution-home/scripts/prerender.mjs` (unsandboxed: it starts Chromium); it rewrites the shells and,
+on a full run without page names, `_states.json`. Then
 `npx vitest run src/__tests__/revolution-i18n.test.ts` fails with the strings that are missing or no longer
 in the page, per language. Add them to every `<lang>.json` (or to `_invariant.json`), delete the stale ones.
 The test also fails when a number differs between English and a translation, when markup changed, and
