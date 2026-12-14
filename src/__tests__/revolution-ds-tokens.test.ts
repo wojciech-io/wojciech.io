@@ -76,10 +76,20 @@ describe('ds tokens', () => {
     });
   }
 
-  it('uses the font the page already loads, and no monospace', () => {
+  it('uses the font the page already loads: no monospace, no serif', () => {
     expect(light['--font']).toMatch(/^"Mona Sans"/);
     expect(home).toContain('font-family:"Mona Sans"');
     expect(css).not.toMatch(/monospace|Menlo|Courier|SF Mono/);
+    expect(css).not.toMatch(/(?<!sans-)serif|Playfair|Georgia|Times/);
+  });
+
+  it('has no muted cream, olive or moss surface: neutral greys, near black, lime', () => {
+    for (const set of [light, dark]) {
+      for (const k of ['--paper', '--tint', '--card', '--card-2', '--shade', '--shade-2']) {
+        const [r, g, b] = hex(set[k]);
+        expect(Math.max(r, g, b) - Math.min(r, g, b), `${k} ${set[k]} is tinted`).toBeLessThanOrEqual(2);
+      }
+    }
   });
 
   it('loads after every older stylesheet on the Home', () => {
