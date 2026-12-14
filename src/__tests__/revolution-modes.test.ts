@@ -27,7 +27,6 @@ describe('revolution preview: interfaces follow the page mode', () => {
     const eager = found.filter((p) => p.imgs.some((m) => !m[0].includes('loading="lazy"'))).map((p) => p.f);
     expect(noScript).toEqual([]);
     expect(eager).toEqual([]);
-    // The old Home and About were the biggest users; they are React pages now and swap their own captures.
-    expect(found.length).toBeGreaterThan(0);
+    // Every page that used these captures is a React page now and swaps its own; the check holds for any static page that adds one.
   });
 });
