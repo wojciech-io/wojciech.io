@@ -40,11 +40,11 @@ function carryOn(root: HTMLElement, start: number): void {
   }
 }
 
-/** Typeface trial: ?font=geist (or ?font=mona to go back) sets data-font on <html> and keeps it for the visit. */
+/** Typeface comparison: ?font=mona puts Mona back on the text (?font=geist returns) and keeps it for the visit. */
 function fontTrial(): void {
   const q = new URLSearchParams(location.search).get('font');
   try { if (q) sessionStorage.setItem('rev-font', q); } catch { /* storage off: the query still works */ }
   let f = q;
   try { f = q ?? sessionStorage.getItem('rev-font'); } catch { /* ignore */ }
-  if (f && f !== 'mona') document.documentElement.dataset.font = f; else delete document.documentElement.dataset.font;
+  if (f && f !== 'geist') document.documentElement.dataset.font = f; else delete document.documentElement.dataset.font;
 }
