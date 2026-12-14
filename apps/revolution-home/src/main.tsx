@@ -1,6 +1,7 @@
 import './tokens.css';
 import './app.css';
-import { createRoot } from 'react-dom/client';
+import { mount } from './boot';
+import { LangPick, LangRow } from './lang';
 import { useId, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent as RPE } from 'react';
 import { roles, references } from './data/about';
 import { lazy, Suspense, Component, type ReactNode as RN } from 'react';
@@ -237,6 +238,7 @@ function Nav({ theme, flip }: { theme: string; flip: () => void }) {
           {mm && <Mega at={mm} close={() => setMm(null)} />}
         </div>
       </nav>
+      <LangPick />
       <button className="nav__theme" onClick={flip} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
         <span className={theme === 'dark' ? '' : 'on'}><Moon /></span><span className={theme === 'dark' ? 'on' : ''}><Sun /></span>
       </button>
@@ -246,6 +248,7 @@ function Nav({ theme, flip }: { theme: string; flip: () => void }) {
     {open && <div className="sheet" id="menu" role="dialog" aria-modal="true" aria-label="Menu">
       <nav aria-label="Main">{MENU.flatMap((g) => g.items.slice(0, 2).map((m) => [g, m] as const)).map(([g, m], i) => <a key={g.k + m.t} href={m.href} style={vars({ '--i': i })} onClick={() => setOpen(false)} {...ext(m.ext)}><small>{g.label}</small>{m.t}<i aria-hidden="true">→</i></a>)}</nav>
       <a className="sheet__cta" href={PROMPT}>How can I help<i aria-hidden="true">→</i></a>
+      <LangRow />
       <p className="sheet__foot"><a href="https://www.linkedin.com/in/wojciech-luszczynski">LinkedIn</a><a href="https://github.com/wojciechluszczynski">GitHub</a></p>
     </div>}
   </>);
@@ -301,7 +304,7 @@ function Prompt({ big, flow }: { big?: boolean; flow?: boolean }) {
         {turns.map((t, k) => t.role === 'user'
           ? <p key={k} className="chat__q">{t.content}</p>
           : <div key={k} className="chat__a">{t.content ? linkify(t.content) : <i className="chat__dots" aria-label="Thinking"><b /><b /><b /></i>}</div>)}
-        {off && <p className="chat__off">Live answers are off in this preview. <a href={`${PROMPT}?q=${encodeURIComponent(off)}`}>See the matching plan and tools →</a></p>}
+        {off && <p className="chat__off"><span>Live answers are off in this preview.</span> <a href={`${PROMPT}?q=${encodeURIComponent(off)}`}>See the matching plan and tools →</a></p>}
       </div>}
       <form className="ask__box" onSubmit={send}>
         <span className="ask__caret" aria-hidden="true">›</span>
@@ -711,4 +714,4 @@ function Page() {
     </main>
   </>);
 }
-if (!LIB) createRoot(document.getElementById('root')!).render(<Page />);
+if (!LIB) mount(<Page />);

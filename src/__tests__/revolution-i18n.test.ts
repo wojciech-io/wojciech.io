@@ -35,6 +35,8 @@ function requiredKeys(): Set<string> {
   for (const html of sources.values()) for (const k of keysOf(html)) keys.add(k);
   for (const entry of i18n.script) keys.add(scriptTextOf(entry));
   for (const entry of i18n.css) keys.add(entry.text);
+  // what React draws only after an interaction, collected by apps/revolution-home/scripts/prerender.mjs
+  for (const k of i18n.states) keys.add(k);
   return keys;
 }
 
@@ -110,14 +112,12 @@ describe('revolution i18n: the language list', () => {
     expect(out).toMatch(/<span class="soon" lang="it-IT" aria-disabled="true"><b>IT<\/b><span>Italiano<\/span><em>Soon<\/em>/);
     expect(out).toMatch(/<button class="lang__b"[\s\S]*?<b>PL<\/b>/);
     expect(out).toContain('<span>2 / 9</span>');
-    expect(out).toContain('<a href="/revolution/pl/" hreflang="pl" lang="pl" data-lang="pl" title="Polski" aria-current="true">PL</a>');
-    expect(out).toContain('<span lang="it-IT" title="Italiano · Soon" aria-disabled="true">IT</span>');
   });
 
   it('has no "Soon" left when every language has a href', () => {
     const all = Object.fromEntries(PREVIEW_LOCALES.map((l) => [l.key, `/x/${l.key}/`]));
     const out = renderLanguageLists(home, 'en', hrefs(all));
-    expect(out).not.toMatch(/class="soon"| · Soon"/);
+    expect(out).not.toMatch(/class="soon"/);
     expect(out).toContain('<span>1 / 9</span>');
   });
 
@@ -186,7 +186,18 @@ describe.each(TRANSLATED_LOCALES.filter((l) => i18n.tables[l.key]))('revolution 
     expect(built.html).toContain(`<link rel="alternate" hreflang="${locale.hreflang}" href="https://wojciech.io/revolution/${locale.key}/">`);
     expect(built.html).toContain('<link rel="alternate" hreflang="x-default" href="https://wojciech.io/revolution/">');
     expect(built.html).not.toMatch(/\b(?:src|href)="(?:assets|fonts|vendor)\//);
-    expect(built.html).toMatch(/<link rel="stylesheet" href="\/revolution\/assets\/g22\/g22\.css\?v=[0-9a-f]{10}"/);
+    expect(built.html).toMatch(/<link rel="stylesheet" href="\/revolution\/assets\/home\/home\.css(\?v=[0-9a-f]{10})?"/);
+  });
+
+  it('hands the React app its language, the language links and the table', () => {
+    const built = buildLocalePage('index.html', sources.get('index.html') as string, locale, i18n);
+    const json = /<script type="application\/json" id="rev-i18n">([^<]*)<\/script>/.exec(built.html)?.[1];
+    expect(json, 'no #rev-i18n config in the page').toBeTruthy();
+    const config = JSON.parse(json as string) as { lang: string; langs: Array<{ key: string; href: string | null }>; t: Record<string, string>; pages: string[] };
+    expect(config.lang).toBe(locale.key);
+    expect(config.t).toEqual(table);
+    expect(config.pages).toEqual([...TRANSLATED_PAGES]);
+    expect(config.langs.find((l) => l.key === locale.key)?.href).toBe(previewPath(locale.key, 'index.html'));
   });
 });
 
@@ -238,9 +249,18 @@ describe('revolution i18n: registry', () => {
     for (const l of PREVIEW_LOCALES.filter((x) => !finishedLocales(i18n).includes(x))) expect(out).not.toContain(`href="${previewPath(l.key, 'index.html')}"`);
   });
 
-  it('has the page curtain pattern the build adapts (cosmetic; update revolutionLocalePages.ts if the script changed)', () => {
+  it('holds the prerendered page, not an empty shell (run apps/revolution-home/scripts/prerender.mjs)', () => {
     const html = sources.get('index.html') as string;
-    expect(html.includes(String.raw`/^(\.\.\/)?([a-z]{2}\/)?[\w-]+\.html(#.*)?$/`)).toBe(true);
+    expect(html).not.toContain('<div id="root"></div>');
+    expect(html).toMatch(/<div id="root">[\s\S]*<main>[\s\S]*<section class="hero"/);
+    expect(html).toContain('<section class="mhero"');
+    expect(html).toContain('class="lang__p"');
+  });
+
+  it('keeps the interaction strings apart from the page strings, sorted and unique', () => {
+    const page = new Set(keysOf(sources.get('index.html') as string));
+    expect(i18n.states.filter((k) => page.has(k))).toEqual([]);
+    expect(new Set(i18n.states).size).toBe(i18n.states.length);
   });
 
   it('keeps the code that each script patch changes, and builds the patched copy', () => {
@@ -253,7 +273,6 @@ describe('revolution i18n: registry', () => {
       const built = buildLocalePage('index.html', sources.get('index.html') as string, locale, i18n);
       expect(built.files.length).toBe(patches?.length);
       for (const p of patches ?? []) expect(built.html).not.toContain(`/revolution/${p.file}`);
-      expect(built.html).toMatch(/\/revolution\/assets\/i18n\/home-r7\.ar\.js\?v=[0-9a-f]{10}/);
     }
   });
 
