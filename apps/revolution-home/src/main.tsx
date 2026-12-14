@@ -7,7 +7,7 @@ import { roles, references } from './data/about';
 import { lazy, Suspense, Component, type ReactNode as RN } from 'react';
 const Arch3D = (() => null) as unknown as React.FC; /* the 3D arch stays in the workshop */
 import { InsightsPage, InsightPage, AboutPage } from './pages';
-import { Showcase, Badges, BeforeAfter, Pipeline } from './showcase';
+import { Badges, Pipeline } from './showcase';
 import { Apps } from './apps';
 import { LibraryPage, CasesPage, StackPage, AppPage } from './pages2';
 import { ContactPage } from './contact';
@@ -324,8 +324,10 @@ function Prompt({ big, flow }: { big?: boolean; flow?: boolean }) {
 }
 type Turn = { role: 'user' | 'assistant'; content: string };
 /* plain text from the model; URLs become links, the calendar link becomes the call button */
+/* only a link whose host is cal.com becomes the booking button; a URL that merely contains 'cal.com/' stays a plain link */
+const isCal = (u: string) => { try { const h = new URL(u.replace(/[.,]$/, '')).hostname; return h === 'cal.com' || h.endsWith('.cal.com'); } catch { return false; } };
 const linkify = (t: string) => t.split(/(https?:\/\/[^\s)]+)/g).map((p, k) => !/^https?:\/\//.test(p) ? p
-  : p.includes('cal.com/') ? <a key={k} className="chat__book" href={p.replace(/[.,]$/, '')} target="_blank" rel="noopener">Book a 30-minute call<i aria-hidden="true">→</i></a>
+  : isCal(p) ? <a key={k} className="chat__book" href={p.replace(/[.,]$/, '')} target="_blank" rel="noopener">Book a 30-minute call<i aria-hidden="true">→</i></a>
   : <a key={k} href={p.replace(/[.,]$/, '')} target="_blank" rel="noopener">{p.replace(/^https?:\/\//, '').replace(/[.,]$/, '')}</a>);
 
 /* ---------- hero: one 1440×900 composition, scaled as a whole, so nothing collides at any desktop width ---------- */
