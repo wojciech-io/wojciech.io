@@ -16,6 +16,9 @@ export default defineConfig({
     emptyOutDir: true,
     modulePreload: false,
     cssCodeSplit: false,
+    // Both CSS minifiers fold `font-stretch: 75%` into the `font` shorthand. Chrome rejects a percentage there and
+    // drops the whole declaration, so every condensed heading lost its size and line height.
+    cssMinify: false,
     rollupOptions: {
       input: { home: path("./src/main.tsx") },
       output: { entryFileNames: "[name].js", chunkFileNames: "chunks/[name]-[hash].js", assetFileNames: (a) => (a.names?.[0]?.endsWith(".css") ? "home.css" : "[name][extname]") },
