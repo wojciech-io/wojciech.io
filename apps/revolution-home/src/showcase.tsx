@@ -207,7 +207,7 @@ export function BeforeAfter({ Mark }: { Mark: MarkT }) {
         <div className="ba-head"><h2 className="h2">Tools that <mark>never talk</mark></h2><p>This is what one lead looks like before I come in: five tools, three owners, no answer.</p></div>
         <div className="ba-chaos" aria-hidden="true">
           <svg className="ba-lines" viewBox="0 0 100 100" preserveAspectRatio="none">{[[22, 20, 36, 10], [48, 12, 62, 16], [70, 18, 84, 10], [50, 44, 80, 38], [24, 60, 38, 46], [52, 48, 66, 62], [42, 74, 64, 70], [86, 46, 88, 78], [16, 36, 10, 52]].map(([a, b, c, d], k) => <path key={k} d={`M${a} ${b} Q ${(a + c) / 2 + (k % 2 ? 8 : -8)} ${(b + d) / 2 + (k % 2 ? -10 : 10)} ${c} ${d}`} />)}</svg>
-          {CHAOS.map((c, k) => <div key={k} className="ba-chaos__it" style={{ left: `${c.x}%`, top: `${c.y}%`, width: c.w, rotate: `${c.r ?? 0}deg`, animationDelay: `${k * -0.9}s` }}>{c.el(Mark)}</div>)}
+          {CHAOS.map((c, k) => <div key={k} className="ba-chaos__it" style={{ left: `${c.x}%`, top: `${c.y}%`, width: c.w, animationDelay: `${k * -0.9}s` }}>{c.el(Mark)}</div>)}
         </div>
       </section>
       <section className="ba-sec wrap" ref={ref}>
@@ -285,7 +285,7 @@ export function Pipeline({ Mark }: { Mark: MarkT }) {
               {HAND.map(([f, t], i) => { const [a, b] = ctr(f), [c, d] = ctr(t); return <path key={i} d={`M${a} ${b} Q ${(a + c) / 2} ${(b + d) / 2 - 8} ${c} ${d}`} />; })}
             </svg>
             {CHAOS.map((c, i) => (
-              <div key={i} className="pq__it" style={{ left: `${c.x + (40 - c.x) * k}%`, top: `${c.y + (30 - c.y) * k}%`, width: c.w, rotate: `${(c.r ?? 0) * (1 - k)}deg`, scale: `${1 - 0.45 * k}` }}>{c.el(Mark)}</div>
+              <div key={i} className="pq__it" style={{ left: `${c.x + (40 - c.x) * k}%`, top: `${c.y + (30 - c.y) * k}%`, width: c.w, scale: `${1 - 0.45 * k}` }}>{c.el(Mark)}</div>
             ))}
             {HAND.map(([f, t, l, lx, ly], i) => { const [a, b] = ctr(f), [c, d] = ctr(t); return <em key={i} className="pq__hand" style={{ left: `${lx ?? (a + c) / 2}%`, top: `${ly ?? (b + d) / 2 - 4}%`, opacity: 1 - clamp01(k * 2.5) }}>{l}</em>; })}
           </div>
