@@ -214,13 +214,31 @@ function Nav({ theme, flip }: { theme: string; flip: () => void }) {
   const [mm, setMm] = useState<string | null>(null);
   const [mx, setMx] = useState(0);
   const t = useRef<number>(0);
+  const menuBtn = useRef<HTMLButtonElement>(null);
+  const menuSheet = useRef<HTMLDivElement>(null);
   const show = (k: string | null, d = 0) => { clearTimeout(t.current); t.current = window.setTimeout(() => setMm(k), d); };
   useEffect(() => { if (!mm) return; const esc = (e: KeyboardEvent) => e.key === 'Escape' && setMm(null); const out = (e: PointerEvent) => !(e.target as Element).closest('.nav') && setMm(null); addEventListener('keydown', esc); addEventListener('pointerdown', out); return () => { removeEventListener('keydown', esc); removeEventListener('pointerdown', out); }; }, [mm]);
   useEffect(() => {
     document.documentElement.classList.toggle('menu-open', open);
     if (!open) return;
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
-    addEventListener('keydown', esc); return () => removeEventListener('keydown', esc);
+    /* The sheet is a modal: focus moves into it, Tab cycles through the sheet and the Close button
+       (it lives in the header, outside the sheet), and closing hands focus back to that button. */
+    const btn = menuBtn.current, sheet = menuSheet.current;
+    sheet?.querySelector<HTMLElement>('a[href], button')?.focus();
+    const key = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') { setOpen(false); return; }
+      if (e.key !== 'Tab' || !btn || !sheet) return;
+      const ring = [btn, ...sheet.querySelectorAll<HTMLElement>('a[href], button, input, [tabindex]:not([tabindex="-1"])')];
+      const at = ring.indexOf(document.activeElement as HTMLElement);
+      const next = at === -1 ? 0 : (at + (e.shiftKey ? -1 : 1) + ring.length) % ring.length;
+      e.preventDefault(); ring[next].focus();
+    };
+    addEventListener('keydown', key);
+    return () => {
+      removeEventListener('keydown', key);
+      const a = document.activeElement;
+      if (!a || a === document.body || sheet?.contains(a)) btn?.focus();
+    };
   }, [open]);
   useEffect(() => {
     const end = document.querySelector('.end');
@@ -241,9 +259,9 @@ function Nav({ theme, flip }: { theme: string; flip: () => void }) {
         <span className={theme === 'dark' ? '' : 'on'}><Moon /></span><span className={theme === 'dark' ? 'on' : ''}><Sun /></span>
       </button>
       <a className="nav__cta" href={PROMPT}>How can I help<i aria-hidden="true">→</i></a>
-      <button className="nav__menu" aria-expanded={open} aria-controls="menu" onClick={() => setOpen((v) => !v)}><span>{open ? 'Close' : 'Menu'}</span><i aria-hidden="true" /></button>
+      <button ref={menuBtn} className="nav__menu" aria-expanded={open} aria-controls="menu" onClick={() => setOpen((v) => !v)}><span>{open ? 'Close' : 'Menu'}</span><i aria-hidden="true" /></button>
     </header>
-    {open && <div className="sheet" id="menu" role="dialog" aria-modal="true" aria-label="Menu">
+    {open && <div ref={menuSheet} className="sheet" id="menu" role="dialog" aria-modal="true" aria-label="Menu">
       <nav aria-label="Main">{MENU.flatMap((g) => g.items.slice(0, 2).map((m) => [g, m] as const)).map(([g, m], i) => <a key={g.k + m.t} href={m.href} style={vars({ '--i': i })} onClick={() => setOpen(false)} {...ext(m.ext)}><small>{g.label}</small>{m.t}<i aria-hidden="true">→</i></a>)}</nav>
       <a className="sheet__cta" href={PROMPT}>How can I help<i aria-hidden="true">→</i></a>
       <p className="sheet__foot"><a href="https://www.linkedin.com/in/wojciech-luszczynski">LinkedIn</a><a href="https://github.com/wojciechluszczynski">GitHub</a></p>
@@ -687,6 +705,12 @@ export function HomeBlocks({ theme }: { theme?: string }) {
 function Page() {
   const phone = useMQ(PHONE);
   const [theme, setTheme] = useState(document.documentElement.dataset.theme!);
+  /* The shell's theme-color metas follow the system scheme. A saved or toggled theme can differ from it,
+     so both metas take the page colour of the theme actually shown. */
+  useEffect(() => {
+    const paper = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim();
+    if (paper) document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => { m.content = paper; });
+  }, [theme]);
   const flip = () => {
     const next = theme === 'dark' ? 'light' : 'dark';
     const run = () => { document.documentElement.dataset.theme = next; setTheme(next); };

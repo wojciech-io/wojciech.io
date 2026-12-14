@@ -1,0 +1,27 @@
+import { test, expect, type Page } from '@playwright/test';
+
+// The React shells ship two theme-color metas keyed to the system scheme. When the reader picks the other
+// theme (toggle, or a choice saved from an earlier visit), the browser bar must follow the page, not the system.
+const LIGHT = '#FFFFFF';
+const DARK = '#0C0D0B';
+// The CSS minifier may shorten #FFFFFF to #FFF; both are the same colour, so compare the long form.
+const long = (c: string) => (/^#[0-9A-F]{3}$/.test(c) ? `#${[...c.slice(1)].map((x) => x + x).join('')}` : c);
+const colours = async (page: Page) => (await page.$$eval('meta[name="theme-color"]', (ms) => ms.map((m) => (m as HTMLMetaElement).content.trim().toUpperCase()))).map(long);
+
+test('theme-color follows the theme toggle and the saved choice', async ({ page }) => {
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/revolution/');
+  const toggle = page.locator('header .nav__theme');
+  test.skip(!(await toggle.isVisible()), 'no theme toggle on this viewport');
+  await expect.poll(() => colours(page)).toEqual([LIGHT, LIGHT]);
+
+  await toggle.click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect.poll(() => colours(page)).toEqual([DARK, DARK]);
+
+  await page.reload();
+  await expect.poll(() => colours(page)).toEqual([DARK, DARK]);
+
+  await page.locator('header .nav__theme').click();
+  await expect.poll(() => colours(page)).toEqual([LIGHT, LIGHT]);
+});

@@ -74,4 +74,24 @@ test.describe('New Home menu (the /revolution/ preview)', () => {
     await expect(sheet).toHaveCount(0);
     await expect(button).toHaveAttribute('aria-expanded', 'false');
   });
+
+  test('the React menu takes focus, keeps Tab inside and gives focus back on close', async ({ page }) => {
+    const button = page.locator('header button[aria-controls="menu"]');
+    const sheet = page.locator('#menu');
+    await button.click();
+    // Focus lands on the first link of the sheet.
+    await expect(sheet.locator('a').first()).toBeFocused();
+    // Tab never leaves the sheet and its Close button, in either direction.
+    const stops = await sheet.locator('a[href], button').count() + 1;
+    const inRing = () => page.evaluate(() => {
+      const a = document.activeElement;
+      return !!a && (!!a.closest('#menu') || a.matches('header button[aria-controls="menu"]'));
+    });
+    for (let i = 0; i < stops + 2; i++) { await page.keyboard.press('Tab'); expect(await inRing(), `Tab ${i + 1}`).toBe(true); }
+    for (let i = 0; i < stops + 2; i++) { await page.keyboard.press('Shift+Tab'); expect(await inRing(), `Shift+Tab ${i + 1}`).toBe(true); }
+    // Escape closes and returns focus to the button that opened the sheet.
+    await page.keyboard.press('Escape');
+    await expect(sheet).toHaveCount(0);
+    await expect(button).toBeFocused();
+  });
 });
