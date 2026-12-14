@@ -34,7 +34,7 @@ export const PREVIEW_LOCALES: readonly PreviewLocale[] = [
 export const TRANSLATED_LOCALES = PREVIEW_LOCALES.filter((l) => l.key !== 'en');
 
 /** Preview pages that go through the translation build. Others stay English. */
-export const TRANSLATED_PAGES: readonly string[] = ['index.html'];
+export const TRANSLATED_PAGES: readonly string[] = ['index.html', 'about.html', 'app.html', 'cases.html', 'contact.html', 'insight.html', 'insights.html', 'library.html', 'stack.html'];
 
 /**
  * A script of the preview that misbehaves in one language is patched in a per-language copy, written to

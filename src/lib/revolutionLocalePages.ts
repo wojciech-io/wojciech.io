@@ -55,15 +55,15 @@ export function finishedLocales(i18n: RevolutionI18n): PreviewLocale[] {
 }
 
 /**
- * Where each language of the list points. Finished languages go to the translated preview Home; the rest
+ * Where each language of the list points. Finished languages go to the same page in that language (the Home if the page is not translated); the rest
  * keep the link to the existing (old design) home of that language, as `/` has always done, and only a
  * language with no home at all stays a "Soon" mark.
  */
-export function languageHrefs(i18n: RevolutionI18n): Map<PreviewLocaleKey, string> {
+export function languageHrefs(i18n: RevolutionI18n, page = 'index.html'): Map<PreviewLocaleKey, string> {
   const old = new Map(homeAlternates.map((a) => [a.lang, new URL(a.href).pathname]));
   const out = new Map<PreviewLocaleKey, string>();
   for (const l of PREVIEW_LOCALES) {
-    if (l.key === 'en' || i18n.tables[l.key] !== undefined) out.set(l.key, previewPath(l.key, 'index.html'));
+    if (l.key === 'en' || i18n.tables[l.key] !== undefined) out.set(l.key, previewPath(l.key, TRANSLATED_PAGES.includes(page) ? page : 'index.html'));
     else {
       const home = old.get(l.hreflang);
       if (home) out.set(l.key, home);
@@ -228,8 +228,8 @@ function markBookingLinks(html: string): string {
  * other languages live, which pages exist in every language, and the string table that translates what
  * React renders. Inserted last, so nothing else rewrites it.
  */
-function embedConfig(html: string, locale: PreviewLocaleKey, i18n: RevolutionI18n, table?: Table): string {
-  const hrefs = languageHrefs(i18n);
+function embedConfig(html: string, page: string, locale: PreviewLocaleKey, i18n: RevolutionI18n, table?: Table): string {
+  const hrefs = languageHrefs(i18n, page);
   const config = {
     lang: locale,
     langs: PREVIEW_LOCALES.map((l) => ({ key: l.key, code: l.code, name: l.name, lang: l.htmlLang, href: hrefs.get(l.key) ?? null })),
@@ -255,8 +255,8 @@ export interface BuildResult {
  */
 export function buildEnglishPreviewPage(page: string, source: string, i18n: RevolutionI18n): string {
   const finished = finishedLocales(i18n);
-  let html = renderLanguageLists(source, 'en', languageHrefs(i18n));
-  if (TRANSLATED_PAGES.includes(page)) html = embedConfig(addAlternates(html, page, finished), 'en', i18n);
+  let html = renderLanguageLists(source, 'en', languageHrefs(i18n, page));
+  if (TRANSLATED_PAGES.includes(page)) html = embedConfig(addAlternates(html, page, finished), page, 'en', i18n);
   return html;
 }
 
@@ -268,7 +268,7 @@ export function buildLocalePage(page: string, source: string, locale: PreviewLoc
 
   const text = translateSegments(markBookingLinks(source), table, i18n.invariant);
   const scripts = translateScripts(text.html, i18n.script, table, i18n.invariant);
-  let html = renderLanguageLists(scripts.html, locale.key, languageHrefs(i18n));
+  let html = renderLanguageLists(scripts.html, locale.key, languageHrefs(i18n, page));
   html = setRoot(html, locale);
   html = addAlternates(html, page, finished);
   const css = cssContentOverrides(i18n.css, table, i18n.invariant);
@@ -278,7 +278,7 @@ export function buildLocalePage(page: string, source: string, locale: PreviewLoc
   html = keepPageCurtain(html);
   html = versionAssets(html);
   const patched = patchScripts(html, locale.key, i18n.root);
-  return { html: embedConfig(patched.html, locale.key, i18n, table), files: patched.files, missing: [...new Set([...text.missing, ...scripts.missing, ...css.missing])] };
+  return { html: embedConfig(patched.html, page, locale.key, i18n, table), files: patched.files, missing: [...new Set([...text.missing, ...scripts.missing, ...css.missing])] };
 }
 
 /** Every key the English page needs a table entry for: segments plus registered script strings. */
