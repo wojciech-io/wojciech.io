@@ -189,3 +189,48 @@ test.describe('New Home (/revolution/): booking links', () => {
     }
   });
 });
+
+test.describe('New Home (/revolution/): AI Espresso form on the article page', () => {
+  async function openForm(page: Page) {
+    await stubThirdParties(page);
+    const posts: Array<Record<string, unknown>> = [];
+    let reply = { status: 200, body: { ok: true, already: false } as Record<string, unknown> };
+    await page.route('**/api/subscribe', async (route) => {
+      posts.push(route.request().postDataJSON());
+      await route.fulfill({ status: reply.status, contentType: 'application/json', body: JSON.stringify(reply.body) });
+    });
+    await page.goto('/revolution/insight.html');
+    const form = page.locator('form.z-esp');
+    await expect(form).toBeAttached();
+    test.skip(!(await form.isVisible()), 'the article rail is hidden on this viewport');
+    await form.getByRole('textbox', { name: 'Email for AI Espresso' }).fill('reader@example.com');
+    return { form, posts, setReply: (status: number, body: Record<string, unknown>) => { reply = { status, body }; } };
+  }
+
+  test('without consent nothing is sent and the reader is told why', async ({ page }) => {
+    const { form, posts } = await openForm(page);
+    await form.getByRole('button', { name: 'Grab an espresso' }).click();
+    await expect(form.getByRole('status')).toContainText('consent');
+    expect(posts).toEqual([]);
+  });
+
+  test('with consent it posts what /api/subscribe expects and asks to confirm by email', async ({ page }) => {
+    const { form, posts } = await openForm(page);
+    await form.getByRole('checkbox').check();
+    await form.getByRole('button', { name: 'Grab an espresso' }).click();
+    await expect(page.getByText('One click left')).toBeVisible();
+    await expect(page.getByText('reader@example.com')).toBeVisible();
+    expect(posts).toHaveLength(1);
+    expect(posts[0]).toMatchObject({ email: 'reader@example.com', consent: true, website: '' });
+    expect(typeof posts[0].elapsed).toBe('number');
+  });
+
+  test('a server error is shown and the form stays usable', async ({ page }) => {
+    const { form, setReply } = await openForm(page);
+    setReply(400, { ok: false, error: 'Please enter a valid email address.' });
+    await form.getByRole('checkbox').check();
+    await form.getByRole('button', { name: 'Grab an espresso' }).click();
+    await expect(form.getByRole('status')).toHaveText('Please enter a valid email address.');
+    await expect(form.getByRole('button', { name: 'Grab an espresso' })).toBeEnabled();
+  });
+});
