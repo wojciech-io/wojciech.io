@@ -11,6 +11,8 @@
  * text into a node it is translated again from that.
  */
 
+import { lookup, normalise } from '../../../src/lib/revolutionI18n';
+
 export interface LangLink {
   key: string;
   code: string;
@@ -46,7 +48,6 @@ const INLINE = new Set(['a', 'abbr', 'b', 'bdi', 'br', 'cite', 'code', 'em', 'kb
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
 const RAW = new Set(['script', 'style']);
 const ATTRS = ['alt', 'aria-label', 'title', 'placeholder', 'aria-description', 'aria-roledescription'];
-const normalise = (s: string) => s.replace(/\s+/g, ' ').trim();
 const hasLetter = (s: string) => /\p{L}/u.test(s);
 
 /* ---------------------------------------------------------------- English memory */
@@ -183,7 +184,7 @@ function translateAttrs(el: Element, t: Record<string, string>): void {
   for (const name of ATTRS) {
     const en = englishAttr(el, name);
     if (en === null || !hasLetter(en)) continue;
-    const tr = t[normalise(en)];
+    const tr = lookup(t, normalise(en));
     if (tr !== undefined) setAttr(el, name, tr);
   }
 }
@@ -208,7 +209,7 @@ function walk(el: Element, cfg: I18nConfig): void {
   if (RAW.has(el.localName)) return;
   if (isSegment(el)) {
     el.querySelectorAll('*').forEach((c) => { translateAttrs(c, t); fixLink(c, cfg); });
-    const tr = t[normalise(serialise(el))];
+    const tr = lookup(t, normalise(serialise(el)));
     if (tr !== undefined) applySegment(el, tr);
     return;
   }
@@ -217,7 +218,7 @@ function walk(el: Element, cfg: I18nConfig): void {
     else if (c.nodeType === 3) {
       const en = englishOf(c as Text);
       if (!hasLetter(en)) continue;
-      const tr = t[normalise(en)];
+      const tr = lookup(t, normalise(en));
       if (tr === undefined) continue;
       setText(c as Text, en.slice(0, en.length - en.trimStart().length) + tr + en.slice(en.trimEnd().length));
     }

@@ -15,15 +15,15 @@
  *   - the desktop hero is scaled to the window by a small inline script, as React does;
  *   - the hero video, pointer parallax and scroll reveals are left out (React starts them).
  *
- * For index.html it also walks every state React can draw (menus, the answer panel, the scroll story, the
- * carousels) and writes the strings that only show there to src/data/revolution-i18n/_states.json, so the
- * string tables cover them too.
+ * A full run (no page names) also walks every state React can draw on each page (menus, the answer panel,
+ * the scroll story, the carousels, the other apps of app.html) and writes the strings that only show there
+ * to src/data/revolution-i18n/_states.json, so the string tables cover them too.
  */
 import { readFileSync, writeFileSync, readdirSync, existsSync, statSync } from 'node:fs';
 import { extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
-import { keysOf } from '../../../src/lib/revolutionI18n.ts';
+import { keysOf, shapeOf } from '../../../src/lib/revolutionI18n.ts';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const PUBLIC = join(ROOT, 'public');
@@ -113,7 +113,7 @@ function writeShell(page, markup) {
   writeFileSync(file, `${html.slice(0, open)}<div id="root">${markup}</div>\n${html.slice(script)}`);
 }
 
-/** Every string React draws on index.html in any state: menus, the answer panel, the scroll story, carousels. */
+/** Every string React draws on a page in any state: menus, the answer panel, the scroll story, carousels. */
 async function statesOf(tab) {
   const snaps = new Set();
   const snap = async () => snaps.add(await tab.evaluate(() => document.getElementById('root').innerHTML));
@@ -148,8 +148,12 @@ async function statesOf(tab) {
   return snaps;
 }
 
+/** Pages that draw other content from a query: each variant is toured for its strings, not written. */
+const VARIANTS = { 'app.html': ['adsai', 'growth', 'woody'].map((k) => `app.html?app=${k}`) };
+/** Strings are only collected on a full run, so a partial run never shrinks _states.json. */
+const full = process.argv.length <= 2;
 const base = new Set();
-let states = null;
+const snaps = new Set();
 for (const page of pages) {
   const { ctx, tab } = await open(page, 1440, 900);
   let phoneHero = '';
@@ -173,18 +177,25 @@ for (const page of pages) {
   }
   writeShell(page, markup);
   console.log(`${page}: ${(markup.length / 1024).toFixed(0)} KB of markup`);
-  if (page === 'index.html') {
+  if (full) {
     for (const k of keysOf(readFileSync(join(PAGES, page), 'utf8'))) base.add(k);
-    const snaps = await statesOf(tab);
-    states = new Set();
-    for (const s of snaps) for (const k of keysOf(`<div id="root">${s}</div>`)) if (!base.has(k)) states.add(k);
+    for (const s of await statesOf(tab)) snaps.add(s);
+    for (const v of VARIANTS[page] ?? []) {
+      const other = await open(v, 1440, 900);
+      for (const s of await statesOf(other.tab)) snaps.add(s);
+      await other.ctx.close();
+    }
   }
   await ctx.close();
 }
 
-if (states) {
-  const list = [...states].sort((a, b) => a.localeCompare(b, 'en'));
+if (full) {
+  const found = new Set();
+  for (const s of snaps) for (const k of keysOf(`<div id="root">${s}</div>`)) if (!base.has(k)) found.add(k);
+  // a number that ticks ("€113 today", "€127 today") needs one entry: the tables match the rest by shape
+  const seen = new Set([...base].map(shapeOf));
+  const list = [...found].sort((a, b) => a.localeCompare(b, 'en')).filter((k) => !seen.has(shapeOf(k)) && seen.add(shapeOf(k)));
   writeFileSync(STATES, `${JSON.stringify(list, null, 1)}\n`);
-  console.log(`_states.json: ${list.length} strings that only show after an interaction`);
+  console.log(`_states.json: ${list.length} strings that only show after an interaction or in a page variant`);
 }
 await browser.close();
