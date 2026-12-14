@@ -1,0 +1,89 @@
+/* ds · kit: the parts every rebuilt Home section is composed from. Values only from tokens.css.
+   Each part names the pattern it takes from Ramp or Perk (nowa-strona/design-system/DESIGN-SYSTEM.md,
+   INTERFEJSY-PERK-SPEC.md). A section file only lays these out; it does not restyle them.
+
+   Layout   .ds-wrap · .ds-sec (--tint, --shade) · .ds-head
+   Type     .ds-h2 (+ <mark> lime block) · .ds-lede
+   Actions  .ds-btn (--lime, --ghost, --sm, --on-dark)
+   Surface  .ds-card (--link) · .ds-media · .ds-tag · .ds-strip
+   Data     .ds-row · .ds-kpi · .ds-frag                                                                  */
+
+/* ---- Layout ---- */
+.ds .ds-wrap { max-width: var(--w); margin-inline: auto; padding-inline: var(--pad); }
+.ds.ds-sec { background: var(--paper); padding-block: var(--section); }
+.ds.ds-sec--tint { background: var(--tint); }
+.ds.ds-sec--shade { --paper: var(--shade); --tint: var(--shade-2); --card: var(--shade-2); --ink-rgb: 244 245 240; --accent-ink: var(--lime); }
+/* Ramp: the section heading on the left, one action on the right; on a phone the action drops under it */
+.ds .ds-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: var(--sp-4) var(--sp-6); margin-bottom: var(--sp-6); }
+.ds .ds-head > :first-child { margin: 0; }
+
+/* ---- Type ---- */
+/* Home voice: condensed caps, one word on a lime block (Ramp's acid highlight, used once per section) */
+.ds .ds-h2 { margin: 0; font: var(--dp-weight) var(--fs-1)/var(--dp-lead-caps) var(--font-display); font-stretch: var(--dp-wdth-caps); letter-spacing: var(--dp-track-caps); text-transform: uppercase; color: var(--ink); }
+.ds .ds-h2 mark { padding: 0 .08em; background: var(--lime); color: var(--on-lime); box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.ds .ds-lede { margin: 0; max-width: var(--w-read); font: var(--w-text) var(--fs-lede)/1.45 var(--font-text); color: var(--ink-2); }
+
+/* ---- Actions ---- */
+/* Ramp: one black pill per screen; Perk: the lime pill for the main conversion. Two words, an arrow that nudges. */
+.ds .ds-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2);
+  min-height: 48px; padding-inline: var(--sp-5); border: 0; border-radius: var(--r-pill);
+  background: var(--ink); color: var(--paper); font: var(--w-ui) var(--fs-body)/1 var(--font); text-decoration: none; white-space: nowrap; cursor: pointer;
+}
+.ds .ds-btn > i { display: inline-grid; place-items: center; font-style: normal; color: currentColor; opacity: .7; }
+.ds .ds-btn > i > svg { display: block; }  /* arrows are drawn: Mona Sans has no ↗ */
+.ds .ds-btn--lime { background: var(--lime); color: var(--on-lime); }
+.ds .ds-btn--ghost { background: none; color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-2); }
+.ds .ds-btn--ghost > i { color: var(--muted); opacity: 1; }
+.ds .ds-btn--sm { min-height: 40px; padding-inline: var(--sp-4); font-size: var(--fs-s); }
+
+/* ---- Surfaces ---- */
+.ds .ds-card { display: block; border-radius: var(--r); background: var(--tint); padding: var(--sp-5); color: var(--ink); text-decoration: none; }
+/* Ramp and Perk photo tiles: the picture fills the card, a scrim only where the text sits, text at the foot */
+.ds .ds-media {
+  position: relative; display: flex; flex-direction: column; justify-content: end; gap: var(--sp-2);
+  min-height: 320px; padding: var(--sp-5); border-radius: var(--r-l); overflow: hidden; isolation: isolate;
+  background: var(--shade); color: var(--on-shade); text-decoration: none;
+}
+.ds .ds-media > img { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; }
+.ds .ds-media::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, color-mix(in srgb, var(--shade) 92%, transparent) 0, color-mix(in srgb, var(--shade) 40%, transparent) 45%, transparent 72%); }
+.ds .ds-media :is(p, small) { margin: 0; color: var(--on-shade-2); }
+/* Perk: the outlined pill label on top of a feature card ("+ Approval context") */
+.ds .ds-tag { display: inline-flex; align-items: center; gap: var(--sp-1); align-self: start; padding: 5px 11px; border-radius: var(--r-pill); box-shadow: inset 0 0 0 1px currentColor; font: var(--w-ui) var(--fs-xs)/1 var(--font); letter-spacing: .06em; text-transform: uppercase; }
+/* Phone pattern: one swipeable row, the next item peeking, keyboard scroll when focused. 600 px and up the section lays it out. */
+.ds .ds-strip {
+  list-style: none; margin: 0 calc(var(--pad) * -1); padding: 0 var(--pad) var(--sp-2);
+  display: grid; grid-auto-flow: column; grid-auto-columns: var(--strip-col, 148px); gap: var(--sp-3);
+  overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad); scrollbar-width: none;
+}
+.ds .ds-strip::-webkit-scrollbar { display: none; }
+.ds .ds-strip > * { scroll-snap-align: start; }
+.ds .ds-strip:focus-visible { box-shadow: inset var(--focus); }
+
+/* ---- Data (Perk's realism: dated, unrounded, a state on every screen) ---- */
+/* list row: 44 px monogram, name over context, a status pill and a chevron; 1 px rule, no zebra */
+.ds .ds-row { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; align-items: center; gap: var(--sp-3); padding-block: var(--sp-3); border-bottom: 1px solid var(--line); }
+.ds .ds-row > :first-child { display: grid; place-items: center; width: 44px; aspect-ratio: 1; border-radius: var(--r-pill); background: var(--lime); color: var(--on-lime); font: var(--w-ui) var(--fs-s)/1 var(--font); flex-shrink: 0; }
+.ds .ds-row b { display: block; font: var(--w-ui) var(--fs-body)/1.3 var(--font); }
+.ds .ds-row small { display: block; font-size: var(--fs-s); color: var(--muted); }
+/* KPI: the label over the number, muted decimals, the delta beside it, not under it */
+.ds .ds-kpi { display: grid; gap: var(--sp-1); }
+.ds .ds-kpi > small { font: var(--w-ui) var(--fs-xs)/1.2 var(--font); color: var(--muted); }
+.ds .ds-kpi > b { display: flex; align-items: baseline; flex-wrap: wrap; gap: var(--sp-2); font: var(--w-ui) var(--fs-2)/1 var(--font); letter-spacing: var(--dp-track); }
+.ds .ds-kpi .ds-pill { font-size: var(--fs-xs); letter-spacing: 0; text-transform: none; }
+/* product fragment: one isolated card, 3 to 6 rows, large type, on the shade (Perk's feature images) */
+.ds .ds-frag { display: grid; gap: var(--sp-2); padding: var(--sp-5); border-radius: var(--r-l); background: var(--shade); color: var(--on-shade); }
+.ds .ds-frag .ds-row { border-color: color-mix(in srgb, var(--on-shade) 12%, transparent); }
+.ds .ds-frag small { color: var(--on-shade-2); }
+
+/* ---- Response ---- */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ds .ds-btn, .ds .ds-card { transition: background-color var(--t-1) var(--ease-ui), color var(--t-1) var(--ease-ui), scale var(--t-1) var(--ease-ui); }
+  .ds .ds-btn > i { transition: translate var(--t-2) var(--ease-out); }
+  .ds .ds-btn:hover > i { translate: 3px 0; }
+  .ds .ds-btn:active { scale: .97; }
+  .ds .ds-btn--ghost:hover, .ds .ds-card--link:hover { background: var(--hover); }
+  .ds .ds-btn:not(.ds-btn--ghost):hover { filter: brightness(1.08); }
+  .ds .ds-media > img { transition: scale var(--t-3) var(--ease-out); }
+  .ds .ds-media:hover > img { scale: 1.04; }
+}

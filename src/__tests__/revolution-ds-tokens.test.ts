@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
+import { readFileSync, readdirSync } from 'node:fs';
+import { join, resolve } from 'node:path';
 
 /**
  * The new Home sections take every value from `public/revolution/assets/ds/tokens.css`.
@@ -81,6 +81,30 @@ describe('ds tokens', () => {
     expect(home).toContain('font-family:"Mona Sans"');
     expect(css).not.toMatch(/monospace|Menlo|Courier|SF Mono/);
   });
+
+  /* The kit and every section file take values from the tokens only: no colour, family, weight,
+     radius or duration of their own. Pixel sizes of a part (a 44 px avatar, a 148 px strip column) are allowed. */
+  const dsDir = resolve('./public/revolution/assets/ds');
+  const parts = readdirSync(dsDir).filter((f) => f.endsWith('.css') && f !== 'tokens.css');
+  it('has a kit and at least one section file', () => {
+    expect(parts).toContain('kit.css');
+    expect(parts.length).toBeGreaterThan(1);
+  });
+  for (const f of parts) {
+    it(`${f} uses only token values`, () => {
+      const src = readFileSync(join(dsDir, f), 'utf8').replace(/\/\*[\s\S]*?\*\//g, '');
+      const bad: string[] = [];
+      const check = (re: RegExp, why: string) => { for (const m of src.matchAll(re)) bad.push(`${why}: ${m[0]}`); };
+      check(/:[^;{}]*#[0-9a-f]{3,8}\b/gi, 'hex colour');
+      check(/\brgba?\((?!var\()[^)]*\)/gi, 'literal rgb');
+      check(/\bhsla?\(/gi, 'hsl');
+      check(/font-family\s*:/gi, 'font-family');
+      check(/font-weight\s*:\s*(?![\s]|var\()[^;]+/gi, 'font-weight');
+      check(/border-radius\s*:\s*(?![\s]|var\(|0\b|50%)[^;]+/gi, 'radius');
+      check(/\b\d*\.?\d+m?s\b(?![^(]*\))/g, 'duration');
+      expect(bad, f).toEqual([]);
+    });
+  }
 
   it('loads after every older stylesheet on the Home, and before the ds section files', () => {
     const links = [...home.matchAll(/<link rel="stylesheet" href="([^"]+)"/g)].map((m) => m[1]);
