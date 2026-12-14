@@ -20,7 +20,8 @@ const root = join(process.cwd(), 'public/revolution');
 const shells = reactPages();
 const index = shells.find((p) => p.page === 'index.html')?.html ?? '';
 const head = (html: string) => html.slice(0, html.indexOf('</head>'));
-const attr = (tag: string, name: string): string | undefined => tag.match(new RegExp(`\\s${name}="([^"]*)"`))?.[1];
+/** The href of one tag. A fixed pattern, so no regex is built from a variable. */
+const hrefOf = (tag: string): string | undefined => tag.match(/\shref="([^"]*)"/)?.[1];
 
 describe('the Home hero photo', () => {
   it('is preloaded once in the head of the Home shell, at high priority, from a file that exists', () => {
@@ -29,13 +30,13 @@ describe('the Home hero photo', () => {
     expect(preloads).toHaveLength(1);
     const [preload] = preloads;
     expect(preload).toContain('fetchpriority="high"');
-    const href = attr(preload, 'href') ?? '';
+    const href = hrefOf(preload) ?? '';
     expect(href).toMatch(/^\/revolution\/.+\.(webp|avif|jpg|png)$/);
     expect(existsSync(join(root, href.slice('/revolution/'.length))), href).toBe(true);
   });
 
   it('is the photo of a hero <img> in the bundle source, which the bundle marks high priority', () => {
-    const href = attr(head(index).match(/<link rel="preload"[^>]*as="image"[^>]*>/)?.[0] ?? '', 'href') ?? '';
+    const href = hrefOf(head(index).match(/<link rel="preload"[^>]*as="image"[^>]*>/)?.[0] ?? '') ?? '';
     const main = readFileSync(join(process.cwd(), 'apps/revolution-home/src/main.tsx'), 'utf8');
     expect(main).toMatch(new RegExp(`<img src="${href.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}"[^>]*fetchPriority="high"`));
   });
@@ -47,7 +48,7 @@ describe('the React shells', () => {
     expect(font, 'font preload').not.toBe('');
     expect(font).toContain('crossorigin');
     expect(font).toContain('type="font/woff2"');
-    const href = attr(font, 'href') ?? '';
+    const href = hrefOf(font) ?? '';
     expect(existsSync(join(root, href.replace(/^\/revolution\//, ''))), href).toBe(true);
   });
 
@@ -55,7 +56,7 @@ describe('the React shells', () => {
     const scripts = [...html.matchAll(/<script\b[^>]*\bsrc="([^"]+)"[^>]*>/g)];
     expect(scripts.map((m) => m[1].split('?')[0])).toEqual([HOME_BUNDLE]);
     expect(scripts[0][0]).toContain('type="module"');
-    expect(html.match(/<link rel="stylesheet"[^>]*>/g)?.map((t) => attr(t, 'href')?.split('?')[0])).toEqual([HOME_STYLES]);
+    expect(html.match(/<link rel="stylesheet"[^>]*>/g)?.map((t) => hrefOf(t)?.split('?')[0])).toEqual([HOME_STYLES]);
   });
 });
 
