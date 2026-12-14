@@ -1,108 +1,132 @@
-/* ds: the token set of the new Home sections (proposal r1, built from what Ramp and Perk do: few values,
-   role names, depth from borders). Scoped to .ds, not :root, because the older /revolution layers already
-   use --ink, --lime, --line, --dark and --r-pill with other values, and .eyebrow on seven elements.
-   A section that is moved onto this system gets class="ds"; nothing outside it changes.
-   Components inside .ds use only these variables. A value that is not here does not go into a component;
-   if one is really needed, it is added here first. See docs/revolution-design-system.md. */
+/* ds: the token set of the new Home sections.
+   Names: the canonical names of the prototype system (nowa-strona KONTRAKT.md, src/ds/tokens.css), so a part moves
+   between prototype and production without renaming. Values: the reviewed Home prototype (home-a, light paper).
+   Rules folded in: the Ramp and Perk analysis (design-system/DESIGN-SYSTEM.md), the Perk interface spec of 2 Dec
+   (INTERFEJSY-PERK-SPEC.md), the 34-site benchmark of 10 Dec (depth from surface contrast, ring plus short shadow,
+   one entry curve) and ANTYSLOP-UI (press .97, balance and pretty, hover media, reduced motion).
+
+   Scoped to .ds, not :root, because the older /revolution layers already use --ink, --lime, --line, --dark and
+   --r-pill with other values, and .eyebrow on seven elements. A rebuilt section gets class="ds"; nothing outside it
+   reads these values. A value a section needs that is not here is added here first. See docs/revolution-design-system.md. */
 
 .ds {
-  /* ---- Colour: one ink, one paper, one accent ---- */
+  /* ---- Surfaces: one paper, one tint, one shade ---- */
+  --paper: #FFFFFF;                          /* page */
+  --tint: #F4F4EF;                           /* band, card fill on paper (the only off-white) */
+  --card: #FFFFFF;                           /* card on a tint */
+  --card-2: #E9EAE4;                         /* pressed, track of a bar */
+  --shade: #0C0D0B;                          /* dark band, footer base */
+  --shade-2: #151613;                        /* a card on the shade */
+  --on-shade: #F4F5F0;
+  --on-shade-2: rgb(244 245 240 / .66);
+  --white: #FFFFFF;                          /* text or a ring on a coloured or dark surface */
+
+  /* ---- Ink and lines: one ink, alpha steps (text pairs hold 4.5:1 on paper and tint, see the test) ---- */
   --ink-rgb: 10 11 7;
+  --ink: rgb(var(--ink-rgb));                /* text, dark fills */
+  --ink-2: rgb(var(--ink-rgb) / .64);        /* secondary text, the quieter half of a two-tone heading */
+  --muted: rgb(var(--ink-rgb) / .58);        /* kickers, captions, meta ("Last updated 06:00") */
+  --line: rgb(var(--ink-rgb) / .10);         /* dividers, card ring */
+  --line-2: rgb(var(--ink-rgb) / .16);       /* inputs, strong ring */
+  --line-a: rgb(var(--ink-rgb) / .12);       /* on tinted, glowing or photo surfaces */
+  --line-n: rgb(128 128 128 / .3);           /* a ring that reads on any surface and theme */
+  --hover: rgb(var(--ink-rgb) / .05);
+  --press: rgb(var(--ink-rgb) / .09);
 
-  --ink: rgb(var(--ink-rgb));               /* text, dark fills */
-  --ink-2: rgb(var(--ink-rgb) / .62);       /* secondary text, the quieter half of a two-tone heading */
-  --ink-3: rgb(var(--ink-rgb) / .45);       /* eyebrows, captions, placeholders */
-  --paper: #FFFFFF;                         /* page */
-  --paper-2: #F4F4EF;                       /* card fill, section band (the only off-white) */
-  --paper-3: #E9EAE4;                       /* pressed, track of bars */
-  --dark: #0C0D0B;                          /* dark sections and footer base */
+  /* ---- Accent and states: lime once per screen; colour carries meaning only at the extremes ---- */
+  --lime: #D2FF00;
+  --on-lime: #0A0B07;
+  --accent: var(--lime);                     /* primary action, one highlight per section */
+  --on-accent: var(--on-lime);
+  --accent-ink: #4D5C00;                     /* accent as text on paper (lime text fails contrast) */
+  --danger: #B3261E; --on-danger: #FFFFFF;   /* a stated "no", an error, a bad delta */
+  --ok: #0B6B42;                             /* a good delta, "Confirmed" (proposed, not yet in KONTRAKT) */
+  --warn: #9A3F18;                           /* "Needs approval" text (proposed, Perk spec: decision pending) */
 
-  --lime: #D2FF00;                          /* primary action, one highlight per section */
-  --lime-ink: #7A9600;                      /* lime as text on white */
-
-  /* alpha ramp from one ink: hovers, lines, fills */
-  --a-4: rgb(var(--ink-rgb) / .04);
-  --a-6: rgb(var(--ink-rgb) / .06);
-  --a-10: rgb(var(--ink-rgb) / .10);
-  --a-16: rgb(var(--ink-rgb) / .16);
-  --line: var(--a-10);
-  --line-strong: var(--a-16);
-  --hover: var(--a-6);
-  --press: var(--a-10);
-
-  /* semantic pairs: text shade and its background */
-  --ok: #0B7A4B;   --ok-bg: #DDF7EA;
-  --bad: #D2283C;  --bad-bg: #FDE8EB;
-  --warn: #B87800; --warn-bg: #FFF1CC;
-
-  /* small icon tints only, never fills of large areas */
-  --tint-orange: #FF8C5F; --tint-violet: #B79BFF; --tint-cyan: #7FD3F5; --tint-pink: #F7B4EF;
-
-  /* ---- Type: Mona Sans (already loaded by the page), three weights ---- */
-  --font: "Mona Sans", system-ui, sans-serif;   /* numbers use .ds-num (tabular-nums), never a second family */
+  /* ---- Type: Mona Sans, the face the page already loads. Three weights. Nothing under 12 px ---- */
+  --font: "Mona Sans", system-ui, sans-serif;
+  --font-display: var(--font);
+  --font-text: var(--font);
   --w-text: 400;
   --w-ui: 600;
-  --w-display: 850;            /* with --stretch-display, uppercase, section headings only */
-  --stretch-display: 75%;
+  --dp-weight: 850;                          /* section headings only, with --dp-wdth-caps, uppercase */
+  --dp-wdth-caps: 75%;
+  --dp-lead-caps: .92;
+  --dp-track-caps: -.008em;
+  --dp-track: -.02em;                        /* sentence-case display: tight, size does the work */
 
-  /* size / line-height pairs at 1440; clamp() down on small screens */
-  --t-display: clamp(56px, 7vw, 112px)/.92;
-  --t-h2: clamp(44px, 6.4vw, 96px)/.94;
-  --t-h3: 28px/1.12;
-  --t-h4: 22px/1.2;
-  --t-lead: 18px/1.5;
-  --t-body: 16px/1.55;
-  --t-ui: 14px/1.4;
-  --t-small: 13px/1.4;
-  --t-eyebrow: 12px/1.2;
-
-  --track-display: -.008em;
-  --track-tight: -.02em;
-  --track-eyebrow: .08em;
-
-  /* ---- Shape ---- */
-  --r-xs: 6px;      /* chips, small controls, inputs */
-  --r-sm: 10px;     /* buttons inside cards, list rows */
-  --r-md: 16px;     /* cards */
-  --r-lg: 24px;     /* panels, sections, media */
-  --r-pill: 999px;  /* buttons, tags, nav */
-
-  /* ---- Depth: borders first, a shadow only for things that float ---- */
-  --edge: 0 0 0 1px var(--line);
-  --sh-float: 0 0 0 1px var(--a-6), 0 1px 2px var(--a-6), 0 12px 32px -16px rgb(var(--ink-rgb) / .28);
-  --sh-pop: 0 0 0 1px var(--a-6), 0 2px 4px var(--a-6), 0 24px 56px -24px rgb(var(--ink-rgb) / .36);
+  --fs-hero: clamp(3.5rem, 7vw, 7rem);
+  --fs-1: clamp(2.75rem, 6.4vw, 6rem);
+  --fs-2: clamp(1.75rem, 3vw, 2.5rem);
+  --fs-3: clamp(1.25rem, 1.7vw, 1.5rem);
+  --fs-lede: clamp(1.0625rem, 1.4vw, 1.25rem);
+  --fs-body: 1rem;
+  --fs-s: .875rem;
+  --fs-xs: .75rem;                           /* 12 px: the floor for kickers, pills, captions */
 
   /* ---- Space: 4 px base ---- */
-  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px;
-  --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px; --s-10: 128px;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px;
+  --sp-6: 32px; --sp-7: 48px; --sp-8: 64px; --sp-9: 96px;
   --section: clamp(72px, 9vw, 128px);
+  --w: 1440px;
+  --pad: clamp(20px, 3.4vw, 40px);
+  --w-read: 65ch;
 
-  /* ---- Layout ---- */
-  --max: 1440px;
-  --gutter: clamp(20px, 3.4vw, 40px);
+  /* ---- Shape: nested radius = outer minus padding ---- */
+  --r-xs: 6px;      /* chips, small controls, inputs */
+  --r-s: 10px;      /* buttons inside cards, list rows */
+  --r: 16px;        /* cards */
+  --r-l: 24px;      /* panels, media, sections */
+  --r-pill: 999px;  /* buttons, status pills, nav */
 
-  /* ---- Motion ---- */
-  --d-1: 150ms;     /* hover, press, colour */
-  --d-2: 300ms;     /* open, swap, fade */
-  --d-3: 600ms;     /* entrance, one scroll-story step */
-  --ease-ui: cubic-bezier(.4, 0, .2, 1);
-  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  /* ---- Depth: surface contrast first; a ring plus a short shadow when something floats.
+     The long soft shadow only on product mockups (window frames, phone). ---- */
+  --sh: 0 0 0 1px var(--line), 0 1px 2px rgb(var(--ink-rgb) / .05), 0 8px 16px -8px rgb(var(--ink-rgb) / .16);
+  --sh-up: 0 0 0 1px rgb(var(--ink-rgb) / .06), 0 2px 4px rgb(var(--ink-rgb) / .06), 0 32px 64px -32px rgb(var(--ink-rgb) / .38);
+
+  /* ---- Motion: interface up to 300 ms, one entry curve ---- */
+  --t-1: .15s;      /* hover, press, colour */
+  --t-2: .3s;       /* open, swap, fade */
+  --t-3: .6s;       /* entrance, one step of a scroll story */
+  --ease-out: cubic-bezier(.23, 1, .32, 1);       /* entries */
+  --ease-drawer: cubic-bezier(.32, .72, 0, 1);    /* sheets, drawers, menus */
+  --ease-ui: cubic-bezier(.25, .46, .45, .94);    /* state changes */
+  --ease-io: cubic-bezier(.65, 0, .35, 1);
 
   /* ---- Focus ---- */
-  --focus-w: 2px; --focus-offset: 2px; --focus-color: var(--ink);
+  --focus: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink);
+
+  color: var(--ink);
+  font-family: var(--font-text);
+  -webkit-font-smoothing: antialiased;
 }
 
 html[data-mode="dark"] .ds {
-  --ink-rgb: 244 245 240;
   --paper: #0C0D0B;
-  --paper-2: #151613;
-  --paper-3: #1F201C;
-  --lime-ink: #D2FF00;
-  --focus-color: var(--lime);
+  --tint: #151613;
+  --card: #151613;
+  --card-2: #1F201C;
+  --ink-rgb: 244 245 240;
+  --accent-ink: #D2FF00;
+  --danger: #FF8A80;
+  --ok: #7FD8A4;
+  --warn: #FFB38A;
 }
 
-/* The few shared primitives everything inside .ds is built from */
-.ds .ds-eyebrow { font: var(--w-ui) var(--t-eyebrow) var(--font); letter-spacing: var(--track-eyebrow); text-transform: uppercase; color: var(--ink-3); }
-.ds .ds-two > span { color: var(--ink-2); }   /* "Scale the team. <span>Shrink the paperwork.</span>" */
-.ds .ds-num { font-variant-numeric: tabular-nums; }
-.ds :focus-visible { outline: var(--focus-w) solid var(--focus-color); outline-offset: var(--focus-offset); }
+/* ---- Shared primitives: every part inside .ds is built from these ---- */
+.ds :is(h1, h2, h3, h4) { text-wrap: balance; }
+.ds p { text-wrap: pretty; }
+.ds .ds-kicker { font: var(--w-ui) var(--fs-xs)/1.2 var(--font); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.ds .ds-caps { font: var(--dp-weight) var(--fs-1)/var(--dp-lead-caps) var(--font-display); font-stretch: var(--dp-wdth-caps); letter-spacing: var(--dp-track-caps); text-transform: uppercase; }
+.ds .ds-two > span { color: var(--ink-2); }            /* "Scale the team. <span>Shrink the paperwork.</span>" */
+.ds .ds-num { font-variant-numeric: tabular-nums; }      /* numbers that change or stand in a column, not display figures */
+.ds .ds-cents { font-size: .66em; color: var(--muted); } /* €11,543<span class="ds-cents">.92</span> */
+.ds .ds-pill { display: inline-flex; align-items: center; gap: var(--sp-1); padding: 3px 9px; border-radius: var(--r-pill); font: var(--w-ui) var(--fs-xs)/1.3 var(--font); letter-spacing: .06em; text-transform: uppercase; background: var(--hover); color: var(--ink-2); }
+.ds :focus-visible { outline: none; box-shadow: var(--focus); }
+.ds :is(a, button, [role="button"]) { touch-action: manipulation; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .ds :is(button, .ds-press):active { scale: .97; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ds :is(button, .ds-press) { transition: scale var(--t-1) var(--ease-ui), background-color var(--t-1) var(--ease-ui), color var(--t-1) var(--ease-ui); }
+}
