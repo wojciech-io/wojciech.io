@@ -10,7 +10,8 @@ id="rev-i18n">`. In the browser `apps/revolution-home/src/i18n.ts` finds the sam
 and translates them in place, so the English never shows.
 
 Every page in `TRANSLATED_PAGES` (`locales.ts`) is built this way, folders included (`work/`, `insights/`,
-`apps/`), and the language switch keeps the reader on the same page. `404.html` stays English. The
+`apps/`), and the language switch keeps the reader on the same page. That includes `404.html`: Cloudflare
+Pages serves the nearest `404.html`, so a wrong address under `/revolution/pl/` gets the Polish one. The
 legal pages (`privacy.html`, `cookies.html`) are translated too, but like every table they are machine drafts:
 the English page is the binding text until a translation has had a legal review.
 

@@ -213,6 +213,14 @@ describe.each(TRANSLATED_LOCALES.filter((l) => i18n.tables[l.key]))('revolution 
     expect(config.pages).toEqual([...TRANSLATED_PAGES]);
     expect(config.langs.find((l) => l.key === locale.key)?.href).toBe(previewPath(locale.key, 'index.html'));
   });
+
+  it('sends the language list of the 404 page to each Home, with no hreflang links', () => {
+    const built = buildLocalePage('404.html', sources.get('404.html') as string, locale, i18n);
+    const json = /<script type="application\/json" id="rev-i18n">([^<]*)<\/script>/.exec(built.html)?.[1];
+    const config = JSON.parse(json as string) as { langs: Array<{ key: string; href: string | null }> };
+    expect(config.langs.map((l) => l.href).filter((h) => h?.endsWith('404.html'))).toEqual([]);
+    expect(built.html).not.toContain('rel="alternate"');
+  });
 });
 
 if (locales().includes('de')) {

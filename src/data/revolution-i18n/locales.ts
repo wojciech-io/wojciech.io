@@ -34,9 +34,10 @@ export const PREVIEW_LOCALES: readonly PreviewLocale[] = [
 export const TRANSLATED_LOCALES = PREVIEW_LOCALES.filter((l) => l.key !== 'en');
 
 /**
- * Preview pages that go through the translation build. 404.html stays English.
+ * Preview pages that go through the translation build: every page of the preview.
  */
 export const TRANSLATED_PAGES: readonly string[] = [
+  '404.html',
   'index.html',
   'about.html',
   'app.html',

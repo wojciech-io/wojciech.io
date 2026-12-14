@@ -54,6 +54,9 @@ export function finishedLocales(i18n: RevolutionI18n): PreviewLocale[] {
   return PREVIEW_LOCALES.filter((l) => l.key === 'en' || i18n.tables[l.key] !== undefined);
 }
 
+/** Served for any wrong address, so it has no language versions of its own: its list leads to each Home. */
+const NOT_FOUND = '404.html';
+
 /**
  * Where each language of the list points. Finished languages go to the same page in that language (the Home if the page is not translated); the rest
  * keep the link to the existing (old design) home of that language, as `/` has always done, and only a
@@ -62,8 +65,9 @@ export function finishedLocales(i18n: RevolutionI18n): PreviewLocale[] {
 export function languageHrefs(i18n: RevolutionI18n, page = 'index.html'): Map<PreviewLocaleKey, string> {
   const old = new Map(homeAlternates.map((a) => [a.lang, new URL(a.href).pathname]));
   const out = new Map<PreviewLocaleKey, string>();
+  const target = TRANSLATED_PAGES.includes(page) && page !== NOT_FOUND ? page : 'index.html';
   for (const l of PREVIEW_LOCALES) {
-    if (l.key === 'en' || i18n.tables[l.key] !== undefined) out.set(l.key, previewPath(l.key, TRANSLATED_PAGES.includes(page) ? page : 'index.html'));
+    if (l.key === 'en' || i18n.tables[l.key] !== undefined) out.set(l.key, previewPath(l.key, target));
     else {
       const home = old.get(l.hreflang);
       if (home) out.set(l.key, home);
@@ -161,6 +165,7 @@ function setRoot(html: string, locale: PreviewLocale): string {
 
 function addAlternates(html: string, page: string, locales: readonly PreviewLocale[]): string {
   if (!/<meta name="robots"[^>]*noindex/.test(html)) throw new Error('revolutionLocalePages: the preview page has no noindex robots meta; it must stay');
+  if (page === NOT_FOUND) return html;
   // After the charset meta, which has to stay within the first 1024 bytes.
   const marker = /<meta charset="[^"]*">/;
   if (!marker.test(html)) throw new Error('revolutionLocalePages: the preview page has no charset meta');
