@@ -32,7 +32,7 @@ Token names are the canonical names of the prototype system (`--paper --tint --c
 
 | Group | Values |
 |---|---|
-| Colour | `--paper` white, one off-white `--tint`, `--shade` for dark bands; `--ink` with `--ink-2` (64 %) and `--muted` (58 %), all at 4.5:1 or more on paper and tint in both themes; lime `--accent` for the primary action and one highlight per section, `--accent-ink` olive when it is text |
+| Colour | `--paper` white, one neutral grey `--tint`, near-black `--shade`, no cream, olive or moss (a test checks every surface is neutral); no serif; `--ink` with `--ink-2` (64 %) and `--muted` (58 %), all at 4.5:1 or more on paper and tint in both themes; lime `--accent` for the primary action and one highlight per section, `--accent-ink` olive when it is text |
 | Type | Mona Sans 400 / 600, 850 at `font-stretch: 75%` uppercase for section headings (`.ds-caps`); `--fs-*` steps, 12 px floor |
 | Radius | `--r-xs` 6, `--r-s` 10, `--r` 16, `--r-l` 24, `--r-pill`; nested radius = outer minus padding |
 | Depth | surface contrast first; `--sh` (1 px ring plus a short shadow) for what floats, `--sh-up` only for product mockups |
