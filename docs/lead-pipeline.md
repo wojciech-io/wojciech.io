@@ -64,28 +64,27 @@ Everything goes on the **wojciech-io** Pages project (Settings > Variables and
 Secrets, Production), unless noted. Secrets: type Secret. Names only here;
 values never go into the repo or a chat.
 
-| Name | Type | Where | What |
-|---|---|---|---|
-| `LEADS_DB` | D1 binding | Pages > Settings > Bindings > D1 database | The leads database. Create it (`wojciech_leads`), then run `npx wrangler d1 execute wojciech_leads --remote --file migrations/0004_leads.sql` |
-| `RATE_LIMIT` | KV binding | Pages > Settings > Bindings | Already used by other endpoints. Without it a per-isolate limit applies. |
-| `RESEND_API_KEY` | Secret | Pages | Already used by `/api/contact`. The sending domain must be verified in Resend. |
-| `LEAD_FROM` | Plain text | Pages | Sender of all lead mail, for example `Wojciech Luszczynski <hello@wojciech.io>` (open question 19) |
-| `LEAD_ALERT_TO` | Plain text | Pages | Where alerts go (open question 19) |
-| `LEAD_REPLY_TO` | Plain text, optional | Pages | Reply-to on mail to leads |
-| `LEADS_SHEET_URL` | Plain text, optional | Pages | Link to the sheet, shown in alerts |
-| `ANTHROPIC_API_KEY` | Secret | Pages | Already planned for `/api/ask` |
-| `CALCOM_WEBHOOK_SECRET` | Secret | Pages, and the same value in Cal.com > Settings > Developer > Webhooks | Subscriber URL `https://wojciech.io/api/cal-webhook`, events Booking created, rescheduled, cancelled |
-| `LEADS_CSV_TOKEN` | Secret | Pages | Long random string for the sheet formula |
-| `LEAD_ACTION_SECRET` | Secret | Pages | Signs the draft page links. Changing it invalidates old links. |
-| `LEAD_CRON_SECRET` | Secret | Pages, and the same value on the `lead-cron` Worker | Authorises the queue run |
-| `SITE_URL` | Plain text | `lead-cron` Worker | `https://wojciech.io` |
+Required means the pipeline does not work end to end without it. The last
+column says what happens when it is missing.
+
+| Name | Required | Type | Where | What | When missing |
+|---|---|---|---|---|---|
+| `LEADS_DB` | Required | D1 binding | Pages > Settings > Bindings > D1 database | The leads database. Create it (`wojciech_leads`), then run `npx wrangler d1 execute wojciech_leads --remote --file migrations/0004_leads.sql` | The form gets 503 and nothing is stored |
+| `CALCOM_WEBHOOK_SECRET` | Required | Secret | Pages, and the same value in Cal.com > Settings > Developer > Webhooks | Checks the signature of the booking webhook. Subscriber URL `https://wojciech.io/api/cal-webhook`, events Booking created, rescheduled, cancelled | The webhook gets 503 and bookings never reach the lead |
+| `ANTHROPIC_API_KEY` | Required | Secret | Pages | Writes the brief. Also used by `/api/ask` | Every lead ends as `brief_failed`, with an alert |
+| `RESEND_API_KEY` | Required | Secret | Pages | Sends all mail. Already used by `/api/contact`. The sending domain must be verified in Resend | No mail is sent, leads are still stored |
+| `LEAD_FROM` | Required | Plain text | Pages | Sender of all lead mail, for example `Wojciech Luszczynski <hello@wojciech.io>` (open question 19) | No mail is sent, leads are still stored |
+| `LEAD_ALERT_TO` | Required | Plain text | Pages | Where alerts go (open question 19) | No alerts. Mail to the lead still goes out |
+| `LEAD_ACTION_SECRET` | Required | Secret | Pages | Signs the draft page links. Changing it invalidates old links | No draft page and no "Draft ready" alert, so a brief cannot be sent |
+| `LEAD_CRON_SECRET` | Required | Secret | Pages, and the same value on the `lead-cron` Worker | Authorises the queue run | The queue gets 401: no briefs and no confirmation for leads that did not book |
+| `SITE_URL` | Required | Plain text | `lead-cron` Worker only | `https://wojciech.io` | The Worker fails, so the queue never runs |
+| `LEADS_CSV_TOKEN` | Optional | Secret | Pages | Long random string for the sheet formula | The sheet export answers 404. The rest works |
+| `LEAD_REPLY_TO` | Optional | Plain text | Pages | Reply-to on mail to leads | Replies go to `LEAD_FROM` |
+| `LEADS_SHEET_URL` | Optional | Plain text | Pages | Link to the sheet, shown in alerts | The alert has no sheet link |
+| `RATE_LIMIT` | Optional | KV binding | Pages > Settings > Bindings | Shared rate limit, already used by other endpoints | A per-isolate limit applies |
 
 Deploy the cron Worker once from the repo root:
 
 ```bash
 npx wrangler deploy --config apps/lead-cron/wrangler.toml --env production
 ```
-
-Without `RESEND_API_KEY`, `LEAD_FROM` or a recipient nothing is sent, and
-leads are still stored. Without `ANTHROPIC_API_KEY` every lead ends as
-`brief_failed` with an alert.

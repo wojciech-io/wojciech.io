@@ -236,7 +236,7 @@ test.describe('React Home: consent and click tracking', () => {
     expect(wire.analyticsChunk).toEqual([]);
   });
 
-  test('the prompt submit and a chip are counted after consent, without the typed text', async ({ page }) => {
+  test('the prompt submit is counted after consent, without the typed text', async ({ page }) => {
     await serveReactHomeAtRoot(page);
     await page.route('**/api/ask', (route) => route.fulfill({ status: 503, body: 'off' }));
     await page.addInitScript(() => localStorage.setItem('cookie-consent', 'accepted'));
@@ -245,12 +245,9 @@ test.describe('React Home: consent and click tracking', () => {
     const box = page.locator('.ask--big');
     await box.scrollIntoViewIfNeeded();
 
-    await box.locator('.ask__chips button').first().click();
-    await expect.poll(async () => (await ctaCalls(page)).map((c) => `${c.label}|${c.location}`)).toEqual(['Prompt chip|footer']);
-
     await box.locator('input[name="q"]').fill('my private question 4711');
     await box.locator('input[name="q"]').press('Enter');
-    await expect.poll(async () => (await ctaCalls(page)).map((c) => `${c.label}|${c.location}`)).toEqual(['Prompt chip|footer', 'Prompt submit|footer']);
+    await expect.poll(async () => (await ctaCalls(page)).map((c) => `${c.label}|${c.location}`)).toEqual(['Prompt submit|footer']);
     expect(JSON.stringify(await calls(page))).not.toContain('4711');
   });
 

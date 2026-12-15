@@ -9,6 +9,9 @@ const Arch3D = (() => null) as unknown as React.FC; /* the 3D arch stays in the 
 import { InsightsPage, InsightPage, AboutPage } from './pages';
 import { Pipeline } from './showcase';
 import { Apps } from './apps';
+import { Broken } from './broken';
+import { HeroB } from './hero-b';
+import { PROBLEMS, ROLES, SOLUTION } from './data/broken';
 import { LibraryPage, CasesPage, StackPage, AppPage } from './pages2';
 import { ContactPage } from './contact';
 import { BookDialog } from './book-dialog';
@@ -88,8 +91,8 @@ function Takes() {
 }
 const idleAfter = (set: (b: boolean) => void) => (e: { currentTarget: HTMLVideoElement }) => {
   /* the point plays once; then the calm-smile loop takes over (its first frame = the intro's last frame = the still) */
-  const el = e.currentTarget; if (!/me-9\.webm/.test(el.src)) return;
-  set(false); el.src = el.src.replace('me-9.webm', 'me-9-idle.webm'); el.loop = true; el.play().catch(() => {});
+  const el = e.currentTarget; if (!/me-9\.(webm|mov)/.test(el.src)) return;
+  set(false); el.src = el.src.replace(/me-9\.(webm|mov)/, 'me-9-idle.$1'); el.loop = true; el.play().catch(() => {});
 };
 function Me() {
   const v = useTake();
@@ -99,12 +102,15 @@ function Me() {
   const [ok, set] = useState(false);
   useEffect(() => set(false), [v]);
   const calm = useMQ('(prefers-reduced-motion: reduce)');
-  const can = /^[1-9]$/.test(v) && !calm && !/^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+  /* Safari plays no transparent webm, so the pointing clip also ships as HEVC with alpha (.mov) */
+  const safari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+  const can = /^[1-9]$/.test(v) && !calm && (!safari || v === '9');
+  const ext = safari ? 'mov' : 'webm';
   if (!can) return still;
   return (
     <span className={'me' + (ok ? ' is-on' : '')}>
       {still}
-      <video key={v} src={`/revolution/h/video/me-${v}.webm`} width={v === '9' ? 1050 : 822} height={v === '9' ? 1350 : 1416} autoPlay muted loop={v !== '9'} playsInline preload="auto" aria-hidden="true" onPlaying={() => set(true)} onEnded={idleAfter(set)} />
+      <video key={v} src={`/revolution/h/video/me-${v}.${ext}`} width={v === '9' ? 1050 : 822} height={v === '9' ? 1350 : 1416} autoPlay muted loop={v !== '9'} playsInline preload="auto" aria-hidden="true" onPlaying={() => set(true)} onEnded={idleAfter(set)} />
     </span>
   );
 }
@@ -119,18 +125,19 @@ const LogoMark = () => <svg viewBox="0 0 32 32" aria-hidden="true"><rect classNa
 
 /* ---------- r28 menu, after Ramp's Products panel: named sections with a hairline, a grey icon tile, a title and one line;
    a grey Featured column on the right. Three triggers, each a panel; the panel morphs height and slides in the direction you move. ---------- */
-type MItem = { g?: string; t: string; d: string; href: string; ext?: boolean; icon?: string; mk?: string };
+type MItem = { g?: string; n?: string; t: string; d: string; href: string; ext?: boolean; icon?: string; mk?: string };
 type MCol = { h: string; items: MItem[] };
-type MGroup = { k: string; label: string; cols: MCol[]; items: MItem[]; feat: { img: string; k: string; t: string; d: string; href: string; cta: string; ext?: boolean } };
+type MFeat = { img: string; k: string; t: string; d: string; href: string; cta: string; ext?: boolean };
+/* a group has either a Featured column (feat) or a row of lenses along the bottom (foot) */
+type MGroup = { k: string; label: string; cols: MCol[]; items: MItem[]; feat?: MFeat; foot?: MCol };
 const CAL = 'https://cal.com/wojciech-luszczynski/30-minutes';
-const grp = (k: string, label: string, cols: MCol[], feat: MGroup['feat']): MGroup => ({ k, label, cols, feat, items: cols.flatMap((c) => c.items) });
+const grp = (k: string, label: string, cols: MCol[], feat?: MFeat, foot?: MCol): MGroup => ({ k, label, cols, feat, foot, items: cols.flatMap((c) => c.items) });
 const MENU: MGroup[] = [
   grp('work', 'Work', [
-    { h: 'What I fix', items: [
-      { g: 'pipe', t: 'GTM', d: 'CRM, outbound and paid in one pipeline', href: 'gtm.html' },
-      { g: 'mega', t: 'Marketing', d: 'Demand you can trace to revenue', href: 'marketing.html' },
-      { g: 'up', t: 'Growth', d: 'One test a week, measured in revenue', href: 'growth.html' },
+    { h: 'Proof', items: [
+      { g: 'case', t: 'Cases', d: 'Problem, build, result', href: 'cases.html' },
       { g: 'flow', t: 'The system', d: 'Before and after, one pipeline', href: './index.html#system' },
+      { g: 'shelf', t: 'Library', d: 'Free tools, repos, prompts and demos', href: 'library.html' },
     ] },
     { h: 'Apps I built', items: [
       { icon: '/revolution/h/screen/relora-icon.svg', t: 'Relora', d: 'Who is waiting for your reply', href: 'app.html?app=relora' },
@@ -139,6 +146,20 @@ const MENU: MGroup[] = [
       { icon: '/revolution/h/screen/woody-icon.svg', t: 'Woody', d: 'Drafts held until you say yes', href: 'app.html?app=woody' },
     ] },
   ], { img: '/revolution/h/scene/gtm.webp', k: 'Start here', t: 'One pipeline from account to reply', d: 'How a lead moves once the tools work as one.', href: './index.html#system', cta: 'See before and after' }),
+  grp('solutions', 'Solutions', [
+    { h: 'By problem', items: PROBLEMS.map((p) => ({ n: p.n, t: p.t, d: p.d, href: SOLUTION(p.slug) })) },
+    { h: 'By role', items: ROLES.map((r) => ({ g: r.g, t: r.menu, d: r.d, href: `./index.html?role=${r.id}#broken` })) },
+    /* team size in sales, marketing and growth; the same thresholds as the contact form, which opens on that answer */
+    { h: 'By stage', items: [
+      { g: 'st1', t: 'Founder-led sales', d: 'Up to 20 people in go-to-market', href: 'contact.html?size=0' },
+      { g: 'st2', t: 'Building the team', d: '20 to 100 people in go-to-market', href: 'contact.html?size=1' },
+      { g: 'st3', t: 'Growth has stalled', d: '100 to 500 people in go-to-market', href: 'contact.html?size=2' },
+    ] },
+  ], undefined, { h: 'Lenses', items: [
+    { g: 'pipe', t: 'GTM', d: 'CRM, outbound and paid in one pipeline', href: 'gtm.html' },
+    { g: 'mega', t: 'Marketing', d: 'Demand you can trace to revenue', href: 'marketing.html' },
+    { g: 'up', t: 'Growth', d: 'One test a week, measured in revenue', href: 'growth.html' },
+  ] }),
   grp('read', 'Read', [
     { h: 'Insights', items: [
       { g: 'book', t: 'All insights', d: '65 notes on GTM, CRM data and AI', href: 'insights.html' },
@@ -147,14 +168,13 @@ const MENU: MGroup[] = [
     ] },
     { h: 'Use', items: [
       { g: 'cup', t: 'AI Espresso', d: 'One short note on what changed in AI', href: 'newsletter.html' },
-      { g: 'shelf', t: 'Library', d: 'Free tools, repos, prompts and demos', href: 'library.html' },
       { g: 'stack', t: 'Stack', d: 'The tools that power my CLI', href: 'stack.html' },
     ] },
   ], { img: '/revolution/h/foto/codilime.webp', k: 'Latest', t: 'Lead scoring that survives contact with sales', d: 'GTM Architecture · 6 min', href: 'insight.html', cta: 'Read the note' }),
   grp('me', 'About', [
     { h: 'Me', items: [
-      { g: 'me', t: 'About me', d: 'Twenty years, twelve roles', href: 'about.html' },
-      { g: 'case', t: 'Cases', d: 'Twelve companies, one result each', href: 'cases.html' },
+      { g: 'me', t: 'About me', d: 'Twenty years in B2B growth', href: 'about.html' },
+      { g: 'case', t: 'Cases', d: 'Problem, build, result', href: 'cases.html' },
       { g: 'cert', t: 'Certificates', d: 'Google, HubSpot, Reforge and more', href: 'about.html#certs' },
       { g: 'quote', t: 'References', d: 'What people I worked with say', href: 'about.html#references' },
     ] },
@@ -187,9 +207,15 @@ const GLYPH: Record<string, string> = {
   mail: 'M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48ZM203.43,64,128,133.15,52.57,64ZM216,192H40V74.19l82.59,75.71a8,8,0,0,0,10.82,0L216,74.19V192Z',
   stack: 'M230.91,172A8,8,0,0,1,228,182.91l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,36,169.09l92,53.65,92-53.65A8,8,0,0,1,230.91,172ZM220,121.09l-92,53.65L36,121.09A8,8,0,0,0,28,134.91l96,56a8,8,0,0,0,8.06,0l96-56A8,8,0,1,0,220,121.09ZM24,80a8,8,0,0,1,4-6.91l96-56a8,8,0,0,1,8.06,0l96,56a8,8,0,0,1,0,13.82l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,24,80Zm23.88,0L128,126.74,208.12,80,128,33.26Z',
 };
+/* team size: one, two or three rising bars, drawn on the same 256 grid */
+const BAR = ['M40,160h48v64H40Z', 'M104,112h48v112H104Z', 'M168,56h48v168H168Z'];
+const BAR_O = ['', 'M104,112h48v112H104ZM116,124V212h24V124Z', 'M168,56h48v168H168ZM180,68V212h24V68Z'];
+['st1', 'st2', 'st3'].forEach((k, n) => { GLYPH[k] = BAR.map((b, i) => (i <= n ? b : BAR_O[i])).join(''); });
+const MIc = ({ m, cls, size }: { m: MItem; cls: string; size: number }) => (
+  <span className={`${cls}${m.icon ? ` ${cls}--app` : ''}${m.n ? ` ${cls}--n` : ''}`}>{m.icon ? <img src={m.icon} alt="" width={size} height={size} /> : m.n ? <b translate="no">{m.n}</b> : m.mk ? <Mark n={m.mk} /> : <Glyph g={m.g!} />}</span>);
 const Glyph = ({ g }: { g: string }) => <svg viewBox="0 0 256 256" width="18" height="18" fill="currentColor" aria-hidden="true"><path d={GLYPH[g]} /></svg>;
 function Mega({ at, close }: { at: string; close: () => void }) {
-  const g = MENU.find((x) => x.k === at)!, f = g.feat;
+  const g = MENU.find((x) => x.k === at)!, f = g.feat, foot = g.foot;
   const idx = MENU.findIndex((x) => x.k === at);
   const prev = useRef(idx), dir = idx === prev.current ? 0 : idx > prev.current ? 1 : -1;
   useEffect(() => { prev.current = idx; }, [idx]);
@@ -198,23 +224,28 @@ function Mega({ at, close }: { at: string; close: () => void }) {
   useLayoutEffect(() => { const el = inner.current; if (!el) return; const ro = new ResizeObserver(() => setH(el.offsetHeight)); ro.observe(el); setH(el.offsetHeight); return () => ro.disconnect(); }, []);
   return (
     <div className="rp__sz" style={{ height: h ?? undefined }}>
-      <div className="rp" ref={inner} role="region" aria-label={g.label} style={vars({ '--dir': dir })}>
-        <div className="rp__cols" key={at}>
+      <div className={`rp${f ? '' : ' rp--wide'}`} ref={inner} role="region" aria-label={g.label} style={vars({ '--dir': dir })}>
+        <div className={`rp__cols rp__cols--${g.cols.length}`} key={at}>
           {g.cols.map((c) => (
             <div key={c.h} className="rp__col">
               <p className="rp__h">{c.h}</p>
               <ul>{c.items.map((m, i) => (
                 <li key={m.t} style={vars({ '--i': i })}><a href={m.href} {...ext(m.ext)} {...mp(m.href, 'header')} onClick={close}>
-                  <span className={`rp__ic${m.icon ? ' rp__ic--app' : ''}`}>{m.icon ? <img src={m.icon} alt="" width="34" height="34" /> : m.mk ? <Mark n={m.mk} /> : <Glyph g={m.g!} />}</span>
+                  <MIc m={m} cls="rp__ic" size={34} />
                   <span className="rp__t"><b>{m.t}</b><small>{m.d}</small></span>
                 </a></li>))}</ul>
             </div>))}
         </div>
-        <a className="rp__feat" href={f.href} {...ext(f.ext)} {...mp(f.href, 'header')} onClick={close} key={'f' + at}>
+        {f && <a className="rp__feat" href={f.href} {...ext(f.ext)} {...mp(f.href, 'header')} onClick={close} key={'f' + at}>
           <p className="rp__h">{f.k}</p>
           <span className={`rp__pic${f.img.endsWith('me.webp') ? ' rp__pic--me' : ''}`}><img src={f.img} alt="" decoding="async" /></span>
           <b>{f.t}</b><span>{f.d}</span><i>{f.cta} <em aria-hidden="true"><Ph n="arrow-right" /></em></i>
-        </a>
+        </a>}
+        {foot && <div className="rp__foot" key={'o' + at}>
+          <p className="rp__h">{foot.h}</p>
+          <ul>{foot.items.map((m) => <li key={m.t}><a href={m.href} onClick={close}><Glyph g={m.g!} /><b>{m.t}</b><small>{m.d}</small></a></li>)}</ul>
+          <span className="rp__talk"><a href="mailto:hello@wojciech.io" onClick={close}>hello@wojciech.io</a><a className="rp__book" href={CAL} target="_blank" rel="noopener" onClick={close}>Book a call <Ph n="arrow-right" /></a></span>
+        </div>}
       </div>
     </div>
   );
@@ -240,19 +271,19 @@ function Sheet({ close }: { close: () => void }) {
                 </button></h2>
                 <div className="sg__fold" id={id} inert={!on}>
                   <div className="sg__in">
-                    {g.cols.map((c) => (
+                    {[...g.cols, ...(g.foot ? [g.foot] : [])].map((c) => (
                       <div key={c.h} className="sg__col">
                         <p className="sg__h">{c.h}</p>
                         <ul>{c.items.map((m) => (
                           <li key={m.t}><a href={m.href} {...ext(m.ext)} {...mp(m.href, 'mobile_nav')} onClick={close}>
-                            <span className={`sg__ic${m.icon ? ' sg__ic--app' : ''}`}>{m.icon ? <img src={m.icon} alt="" width="36" height="36" /> : m.mk ? <Mark n={m.mk} /> : <Glyph g={m.g!} />}</span>
+                            <MIc m={m} cls="sg__ic" size={36} />
                             <span className="sg__t"><b>{m.t}</b><small>{m.d}</small></span>
                           </a></li>))}</ul>
                       </div>))}
-                    <a className="sg__feat" href={g.feat.href} {...ext(g.feat.ext)} {...mp(g.feat.href, 'mobile_nav')} onClick={close}>
+                    {g.feat && <a className="sg__feat" href={g.feat.href} {...ext(g.feat.ext)} {...mp(g.feat.href, 'mobile_nav')} onClick={close}>
                       <span className={`sg__pic${g.feat.img.endsWith('me.webp') ? ' sg__pic--me' : ''}`}><img src={g.feat.img} alt="" loading="lazy" decoding="async" /></span>
                       <span className="sg__ft"><small>{g.feat.k}</small><b>{g.feat.t}</b><span>{g.feat.d}</span><i>{g.feat.cta} <em aria-hidden="true"><Ph n="arrow-right" /></em></i></span>
-                    </a>
+                    </a>}
                   </div>
                 </div>
               </section>
@@ -306,7 +337,7 @@ function Nav({ theme, flip }: { theme: string; flip: () => void }) {
       <button className="nav__theme" onClick={flip} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
         <span className={theme === 'dark' ? '' : 'on'}><Moon /></span><span className={theme === 'dark' ? 'on' : ''}><Sun /></span>
       </button>
-      <a className="nav__cta" href={PROMPT}>How can I help<i aria-hidden="true"><Ph n="arrow-right" /></i></a>
+      <a className="nav__cta" href={CAL} target="_blank" rel="noopener">Book a call<i aria-hidden="true"><Ph n="arrow-right" /></i></a>
       <button className="nav__menu" aria-expanded={open} aria-controls="menu" onClick={() => setOpen((v) => !v)}><span>{open ? 'Close' : 'Menu'}</span><i aria-hidden="true" /></button>
     </header>
     {open && <Sheet close={() => setOpen(false)} />}
@@ -315,7 +346,6 @@ function Nav({ theme, flip }: { theme: string; flip: () => void }) {
 
 /* ---------- prompt: the placeholder rolls through the problems people bring, one whole sentence at a time ---------- */
 const ASKS = ['Leads go cold after the first call…', 'The ad budget leaks somewhere…', 'The funnel drops at sign-up…', 'Nobody trusts the CRM…'];
-const CHIPS = ['Leads go cold', 'Ad budget leaks', 'Funnel drops', 'Build a tool'];
 function Prompt({ big, flow }: { big?: boolean; flow?: boolean }) {
   const [i, set] = useState(0);
   const [val, setVal] = useState('');
@@ -378,7 +408,6 @@ function Prompt({ big, flow }: { big?: boolean; flow?: boolean }) {
         </span>
         <button aria-label="Get an answer" disabled={busy}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg></button>
       </form>
-      {!open && <ul className="ask__chips">{CHIPS.map((q, k) => <li key={q} style={vars({ '--i': k })}><button type="button" onClick={() => void ask(q, 'Prompt chip')}>{q}</button></li>)}</ul>}
     </div>
   );
 }
@@ -433,21 +462,80 @@ function Net() {
   );
 }
 
-/* phone: headline, the photo on the arch, the prompt right under it, the tools as two quiet rows */
+/* one figure, a small line by the portrait (TRESC-HOME 5.1, question 6) */
+
+/* phone: the same map of tools, drawn in the empty corners the headline leaves, every wire running into the portrait */
+const MTOOLS = ['Claude', 'HubSpot', 'Google Ads', 'GA4', 'n8n', 'Salesforce', 'OpenAI', 'Meta', 'PostHog', 'Zapier', 'Figma', 'Supabase'];
+type MNode = { n: string; x: number; y: number };
+const T2 = 13;
+type MGrp = { hub: [number, number]; to: [number, number]; nodes: MNode[] };
+function PhoneNet() {
+  const me = useRef<HTMLDivElement>(null);
+  const [g, setG] = useState<{ w: number; h: number; groups: MGrp[] } | null>(null);
+  useLayoutEffect(() => {
+    const el = me.current?.parentElement; if (!el) return;
+    const lay = () => {
+      const R = el.getBoundingClientRect(), T = 30, GAP = 14;
+      const head = el.querySelector('.mhead')?.getBoundingClientRect(), arch = el.querySelector('.mphoto__arch')?.getBoundingClientRect();
+      if (!head || !arch) return;
+      /* the headline reads as one block; the tools sit in the band under it, a group either side of the head */
+      type Z = [number, number, number, number];
+      const mid = arch.left - R.left + arch.width / 2, y0 = head.bottom - R.top + 20, y1 = y0 + 2 * T + GAP;
+      const A: Z = [16, mid - 64, y0, y1], B: Z = [mid + 64, R.width - 16, y0, y1];
+      const fit = (n: number) => Math.max(0, Math.floor((n + GAP) / (T + GAP)));
+      const cols = Math.min(3, fit(A[1] - A[0]), fit(B[1] - B[0])), rows = Math.min(2, fit(A[3] - A[2]), fit(B[3] - B[2]));
+      const fill = ([x0, x1, y0, y1]: Z) => {
+        const out: [number, number][] = [];
+        const ox = x0 + (x1 - x0 - (cols * T + (cols - 1) * GAP)) / 2, oy = y0 + (y1 - y0 - (rows * T + (rows - 1) * GAP)) / 2;
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) out.push([ox + c * (T + GAP) + T / 2, oy + r * (T + GAP) + T / 2]);
+        return out;
+      };
+      const a = fill(A), b = fill(B);
+      /* as on desktop: each group of tools wires into a hub just below it, and one trunk runs from the hub into its
+         shoulder of the arch, just inside the curve, so it ends behind the arch */
+      const cx = arch.left - R.left + arch.width / 2, ay = arch.top - R.top + arch.width * 0.1 + 8;
+      let k = 0;
+      const grp = (pts: [number, number][], z: Z): MGrp | null => {
+        if (!pts.length) return null;
+        const side = (z[0] + z[1]) / 2 > cx ? 1 : -1;
+        const hx = pts.reduce((s, p) => s + p[0], 0) / pts.length, hy = Math.max(...pts.map((p) => p[1])) + T / 2 + 16;
+        return { hub: [hx, hy], to: [cx + side * arch.width * 0.3, ay], nodes: pts.map(([x, y]) => ({ n: MTOOLS[k++], x, y })) };
+      };
+      const groups = [grp(a, A), grp(b, B)].filter((x): x is MGrp => !!x);
+      setG({ w: R.width, h: ay + 4, groups });
+    };
+    lay();
+    const ro = new ResizeObserver(lay); ro.observe(el);
+    document.fonts?.ready.then(lay);
+    return () => ro.disconnect();
+  }, []);
+  if (!g) return <div className="mnet" ref={me} aria-hidden="true" />;
+  return (
+    <div className="mnet" ref={me} aria-hidden="true" style={{ height: `${g.h}px` }}>
+      <svg width={g.w} height={g.h} viewBox={`0 0 ${g.w} ${g.h}`}>
+        {g.groups.map(({ hub: [hx, hy], to: [tx, ty], nodes }, j) => (
+          <g key={j} style={vars({ '--k': j })}>
+            {nodes.map(({ n, x, y }, i) => { const sy = y + T2; const my = (sy + hy) / 2; return <path key={n} className="mwire" pathLength={1} style={vars({ '--i': i })} d={`M${x.toFixed(1)} ${sy.toFixed(1)} C${x.toFixed(1)} ${my.toFixed(1)} ${hx.toFixed(1)} ${my.toFixed(1)} ${hx.toFixed(1)} ${hy.toFixed(1)}`} />; })}
+            <path className="mtrunk" pathLength={1} d={`M${hx.toFixed(1)} ${hy.toFixed(1)} C${hx.toFixed(1)} ${((hy + ty) / 2).toFixed(1)} ${tx.toFixed(1)} ${((hy + ty) / 2).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`} />
+            <circle className="hub" cx={hx} cy={hy} r="4.5" />
+          </g>))}
+      </svg>
+      {g.groups.flatMap((q) => q.nodes).map(({ n, x, y }, i) => <span key={n} className="mnode" style={vars({ left: `${x}px`, top: `${y}px`, '--i': i })}><Mark n={n} /></span>)}
+    </div>
+  );
+}
+
+/* phone: headline over a map of tools, the photo on the arch, one figure, the prompt */
 function PhoneHero() {
-  const all = CLUSTERS.flatMap((c) => c.nodes.map(([n]) => n));
-  const rows = [all.slice(0, 17), all.slice(17)];
   return (
     <section className="mhero">
+      <PhoneNet />
       <h1 className="mhead">
-        <span className="mhead__l">{['I build', 'revenue', 'systems.'].map((t, i) => <span key={t} className="line" style={vars({ '--i': i })}><b>{t}</b></span>)}</span>
-        <span className="mhead__r">{['Then I', 'run them.'].map((t, i) => <span key={t} className="line" style={vars({ '--i': i + 3 })}><b>{t}</b></span>)}</span>
+        <span className="mhead__l"><span className="line" style={vars({ '--i': 0 })}><b>I build revenue systems.</b></span></span>
+        {' '}<span className="mhead__r"><span className="line" style={vars({ '--i': 1 })}><b>Then I run them.</b></span></span>
       </h1>
       <div className="mphoto"><i className="mphoto__arch" aria-hidden="true" /><Me /></div>
       <Prompt flow />
-      <div className="mtools" aria-label="Tools I work with">
-        {rows.map((r, k) => <div key={k} className="mtools__row" style={vars({ '--k': k })}><div>{[0, 1].flatMap((c) => r.map((n) => <span key={c + n} aria-hidden={c ? true : undefined}><Mark n={n} />{n}</span>))}</div></div>)}
-      </div>
     </section>
   );
 }
@@ -479,12 +567,12 @@ function Hero() {
     <section className="hero" ref={ref} style={{ height: `${Math.round(900 * s)}px` }}>
       <div className="stage" style={vars({ '--s': s })}>
         <div className="arch" aria-hidden="true"><i className="arch__ring arch__ring--far" /><i className="arch__ring" /><i className="arch__ring arch__ring--far2" /><i className="arch__side" /><i className="arch__fill">{[1, 2, 3, 4].map((i) => <i key={i} className="arch__d" style={vars({ '--n': i })} />)}<i className="arch__beam" /><i className="arch__ue" /></i><i className="arch__floor" /></div>
-        <Net />
         <div className="person"><Me /></div>
         <h1 className="head">
           <span className="head__l">{['I build', 'revenue', 'systems.'].map((t, i) => <span key={t} className="line" style={vars({ '--i': i })}><b>{t}</b></span>)}</span>
           <span className="head__r">{['Then', 'I run', 'them.'].map((t, i) => <span key={t} className="line" style={vars({ '--i': i + 3 })}><b>{t}</b></span>)}</span>
         </h1>
+        <Net />
         <Prompt />
       </div>
     </section>
@@ -779,8 +867,12 @@ function Page() {
     <Nav theme={theme} flip={flip} />
       {!phone && new URLSearchParams(location.search).has("takes") && <Takes />}
     <main>
-      {phone ? <PhoneHero /> : <Hero />}
+      {/* variant B (product window instead of the portrait) on trial behind ?hero=b */}
+      {new URLSearchParams(location.search).get('hero') === 'b'
+        ? <HeroB phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} theme={theme} />
+        : phone ? <PhoneHero /> : <Hero />}
       <div className="logos" aria-label="Where I worked"><div>{[0, 1].flatMap((c) => logos.map((l) => <img key={c + l.src} src={l.src} alt={c ? '' : l.alt} aria-hidden={c ? true : undefined} style={vars({ '--k': l.k ?? 1 })} />))}</div></div>
+      <Broken />
       <HomeBlocks theme={theme} />
     </main>
     <BookDialog />
