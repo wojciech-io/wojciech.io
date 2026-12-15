@@ -12,8 +12,9 @@ import { versionOfFile, withVersion } from './previewAssetVersions';
  * pills, the page-curtain pattern). The Home is a React page now (apps/revolution-home) and its shell
  * has none of that markup, so the transform was removed rather than left to fail. `/` is still the
  * Astro Home (src/pages/index.astro) and keeps its CTA tracking from the Astro components. When the
- * React Home moves to `/`, it needs its own mounting step, and its CTAs need the data-mp-* attributes
- * that layouts/Layout.astro and ConsentAnalytics.astro read.
+ * React Home moves to `/`, it needs its own mounting step. Its CTAs already carry the data-mp-* attributes
+ * (apps/revolution-home/src/track.ts) and the bundle brings the consent bar and the consent-gated
+ * analytics (consent.ts, utils/consent-analytics.ts), so no markup transform is needed for measurement.
  */
 
 /**

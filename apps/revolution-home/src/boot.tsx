@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { readConfig, translatePage } from './i18n';
+import { initConsent } from './consent';
 
 /**
  * Mounts a page over its prerendered markup (scripts/prerender.mjs).
@@ -14,6 +15,7 @@ import { readConfig, translatePage } from './i18n';
  */
 export function mount(page: ReactNode): void {
   fontTrial();
+  initConsent();
   const root = document.getElementById('root')!;
   const cfg = readConfig();
   const started = prerenderStart(root);
