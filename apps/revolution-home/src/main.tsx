@@ -132,7 +132,6 @@ const LINKS: [string, string, boolean?][] = [['Work', '#work'], ['About', 'about
 /* ---------- nav: a floating island ---------- */
 const Sun = () => <Ph n="sun" s={18} />;
 const Moon = () => <Ph n="moon" s={18} />;
-const LogoMark = () => <svg viewBox="0 0 32 32" aria-hidden="true"><rect className="logo__bg" width="32" height="32" rx="9" /><g className="logo__fg" fillRule="evenodd"><rect x="4.45" y="20.925" width="3.6" height="3.6" rx=".6" /><rect x="9.65" y="12.125" width="3.6" height="12.4" /><rect x="9.65" y="7.225" width="3.6" height="3.6" rx=".6" /><path d="M14.65 18.325a6.45 6.45 0 1 0 12.9 0a6.45 6.45 0 1 0 -12.9 0ZM18.25 18.325a2.85 2.85 0 1 0 5.7 0a2.85 2.85 0 1 0 -5.7 0Z" /></g></svg>;
 
 
 /* ---------- r28 menu, after Ramp's Products panel: named sections with a hairline, a grey icon tile, a title and one line;
@@ -277,8 +276,10 @@ function Mega({ at, close }: { at: string; close: () => void }) {
    foot: e-mail, socials, language and the lime Book a call in thumb reach. On a tablet the card sits under the button. */
 function Sheet({ close }: { close: () => void }) {
   const [at, setAt] = useState<string | null>(null);
-  const first = useRef<HTMLButtonElement>(null), back = useRef<HTMLButtonElement>(null);
-  useEffect(() => { (at ? back : first).current?.focus({ preventScroll: true }); }, [at]);
+  /* the entry that has focus on the first level: the top one at first, then the group the reader came back from */
+  const [from, setFrom] = useState(MENU[0].k);
+  const entry = useRef<HTMLButtonElement>(null), back = useRef<HTMLButtonElement>(null);
+  useEffect(() => { (at ? back : entry).current?.focus({ preventScroll: true }); }, [at]);
   const g = MENU.find((x) => x.k === at);
   return (
     <div className="sheet" id="menu" role="dialog" aria-modal="true" aria-label="Menu" onClick={(e) => e.target === e.currentTarget && close()}>
@@ -286,7 +287,7 @@ function Sheet({ close }: { close: () => void }) {
         <div className="sm__track">
           <nav aria-label="Main" className="sm__l1" inert={!!g}>
             <ol>{MENU.map((x, i) => (
-              <li key={x.k} style={vars({ '--i': i })}><button ref={i === 0 ? first : undefined} type="button" onClick={() => setAt(x.k)}>
+              <li key={x.k} style={vars({ '--i': i })}><button ref={x.k === from ? entry : undefined} type="button" onClick={() => { setFrom(x.k); setAt(x.k); }}>
                 <small translate="no">{String(i + 1).padStart(2, '0')}</small><span>{x.label}</span><Ph n="arrow-right" s={20} />
               </button></li>))}</ol>
             {MENU[0].feat && <a className="sm__feat sm__feat--l1" href={MENU[0].feat.href} {...ext(MENU[0].feat.ext)} {...mp(MENU[0].feat.href, 'mobile_nav')} onClick={close}>
@@ -331,6 +332,7 @@ function Nav({ theme, flip }: { theme: string; flip: () => void }) {
   const [up, setUp] = useState(false);
   const [lime, setLime] = useState(false);
   const [open, setOpen] = useState(false);
+  const menuBtn = useRef<HTMLButtonElement>(null);
   const [mm, setMm] = useState<string | null>(null);
   const [mx, setMx] = useState(0);
   const t = useRef<number>(0);
@@ -339,7 +341,7 @@ function Nav({ theme, flip }: { theme: string; flip: () => void }) {
   useEffect(() => {
     document.documentElement.classList.toggle('menu-open', open);
     if (!open) return;
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const esc = (e: KeyboardEvent) => { if (e.key !== 'Escape') return; setOpen(false); menuBtn.current?.focus({ preventScroll: true }); };
     addEventListener('keydown', esc); return () => removeEventListener('keydown', esc);
   }, [open]);
   useEffect(() => {
@@ -349,7 +351,7 @@ function Nav({ theme, flip }: { theme: string; flip: () => void }) {
   }, []);
   return (<>
     <header className={`nav${up || mm ? ' is-up' : ''}${mm ? ' has-mm' : ''}${lime && !open ? ' on-lime' : ''}${open ? ' is-open' : ''}`}>
-      <a className="logo" href="./index.html" translate="no" aria-label="Wojciech Luszczynski, home"><Mk /><LogoMark /><span className="wm wm--dom" aria-hidden="true">wojciech<em>.io</em></span></a>
+      <a className="logo" href="./index.html" translate="no" aria-label="Wojciech Luszczynski, home"><Mk /><span className="wm wm--dom" aria-hidden="true">wojciech<em>.io</em></span></a>
       <nav aria-label="Main" className="nav__groups" onPointerLeave={() => show(null, 260)} onPointerEnter={() => mm && show(mm)}>
         {MENU.map((g) => <button key={g.k} type="button" className={mm === g.k ? 'on' : ''} aria-expanded={mm === g.k} onPointerEnter={(e) => { if (e.pointerType !== 'mouse') return; setMx(e.currentTarget.getBoundingClientRect().left + e.currentTarget.offsetWidth / 2 - (e.currentTarget.closest('.nav') as HTMLElement).getBoundingClientRect().left); show(g.k, mm ? 110 : 90); }} onClick={(e) => { setMx(e.currentTarget.getBoundingClientRect().left + e.currentTarget.offsetWidth / 2 - (e.currentTarget.closest('.nav') as HTMLElement).getBoundingClientRect().left); show(mm === g.k ? null : g.k); }}>{mm === g.k && <motion.i layoutId="nav-hi" className="nav__hi" aria-hidden="true" transition={GLIDE} />}<span>{g.label}</span><Ph n="caret-down" s={12} /></button>)}
         <div className={`mm__wrap${mm ? ' is-open' : ''}`} style={vars({ '--mx': `${mx}px` })} onPointerEnter={() => show(mm)}>
@@ -362,7 +364,7 @@ function Nav({ theme, flip }: { theme: string; flip: () => void }) {
         <span className={theme === 'dark' ? '' : 'on'}><Moon /></span><span className={theme === 'dark' ? 'on' : ''}><Sun /></span>
       </button>
       <a className="nav__cta" href={CAL} target="_blank" rel="noopener">Book a call<i aria-hidden="true"><Ph n="arrow-right" /></i></a>
-      <button className="nav__menu" aria-expanded={open} aria-controls="menu" onClick={() => setOpen((v) => !v)}><span>{open ? 'Close' : 'Menu'}</span><i aria-hidden="true" /></button>
+      <button ref={menuBtn} className="nav__menu" aria-expanded={open} aria-controls="menu" onClick={() => setOpen((v) => !v)}><span>{open ? 'Close' : 'Menu'}</span><i aria-hidden="true" /></button>
     </header>
     <i className={`nav__scrim${mm ? ' is-on' : ''}`} aria-hidden="true" />
     {open && <Sheet close={() => setOpen(false)} />}
@@ -774,8 +776,10 @@ function Quote() {
   );
 }
 
-/* r42 AI Espresso mark: a coffee bean and a small spark on the lime tile */
-const EspMark = () => <svg className="espmark" aria-hidden="true" viewBox="0 0 48 48"><rect width="48" height="48" rx="13" fill="#D2FF00" /><g transform="rotate(-38 23 25)"><ellipse cx="23" cy="25" rx="10.5" ry="14.5" fill="#090909" /><path d="M23 14c-3.2 4.6 3.2 8.6 0 11s-3.2 6.4 0 11" fill="none" stroke="#D2FF00" strokeWidth="2.3" strokeLinecap="round" /></g><path d="M37.5 6.5c.4 2.6 1.5 3.7 4 4.1-2.5.4-3.6 1.5-4 4.1-.4-2.6-1.5-3.7-4-4.1 2.5-.4 3.6-1.5 4-4.1Z" fill="#090909" /></svg>;
+/* The 3D tiles (public/revolution/h/brand/3d): the same shapes as the logo, rendered. From 40px up; smaller places use flat icons. */
+const Tile3d = ({ n }: { n: string }) => <img className="tile3d" src={`/revolution/h/brand/3d/${n}.webp`} alt="" width="96" height="96" loading="lazy" decoding="async" />;
+const TILE: Record<string, string> = { espresso: 'espresso', insights: 'insights', work: 'library' };
+const EspMark = () => <Tile3d n="espresso" />;
 
 const SOC: [string, string, string][] = [['LinkedIn', 'https://www.linkedin.com/in/wojciech-luszczynski', 'LinkedIn'], ['GitHub', 'https://github.com/wojciechluszczynski', 'GitHub'], ['X', 'https://twitter.com/w_luszczynski', 'X'], ['Substack', 'https://substack.com/@wojciechluszczynski', 'Substack']];
 const FOOT: [string, [string, string, boolean?][]][] = [
@@ -800,7 +804,7 @@ function Reads() {
         {READS.map(([k, h, p, cta, url, ext], i) => (
           <a key={k} className={`read read--${k}`} href={R(url)} {...mp(url, 'reads')} style={vars({ '--i': i })} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}>
             <img src={`/revolution/h/scene/${k}.webp`} alt="" width="1280" height="720" loading="lazy" decoding="async" />
-            <span className="read__txt">{k === 'espresso' && <EspMark />}<b>{h}</b><span>{p}</span><i>{cta} <em aria-hidden="true"><Ph n="arrow-right" /></em></i></span>
+            <span className="read__txt"><Tile3d n={TILE[k]} /><b>{h}</b><span>{p}</span><i>{cta} <em aria-hidden="true"><Ph n="arrow-right" /></em></i></span>
           </a>
         ))}
       </div>
@@ -835,7 +839,7 @@ function End() {
           <p className="pf__big" aria-hidden="true">Revenue, built and run</p>
         </div>
         <div className="pf__base">
-          <a className="logo" href="./index.html" translate="no" aria-label="Wojciech Luszczynski, home"><Mk /><LogoMark /><span className="wm"><i>Wojciech</i><b>Luszczynski</b></span></a>
+          <a className="logo" href="./index.html" translate="no" aria-label="Wojciech Luszczynski, home"><Mk /><span className="wm"><i>Wojciech</i><b>Luszczynski</b></span></a>
           <span>© 2026</span>
           <a className="pf__llms" href="https://wojciech.io/llms.txt" target="_blank" rel="noopener">llms.txt</a>
           <button type="button" className="pf__up" onClick={() => scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' })}>Back to top <i aria-hidden="true">↑</i></button>
@@ -889,7 +893,10 @@ function Page() {
     const run = () => { document.documentElement.dataset.theme = next; setTheme(next); };
     try { localStorage.setItem('ws-theme', next); } catch {}
     const d = document as Document & { startViewTransition?: (f: () => void) => void };
-    d.startViewTransition && !calm() ? d.startViewTransition(run) : run();
+    /* The crossfade needs a picture of the old page first, and the theme waits for it. WebKit paints that picture on the
+       main thread: on a slow phone the page can freeze for seconds after the tap. So phones and touch screens switch at once. */
+    const fade = !phone && !calm() && matchMedia('(hover: hover) and (pointer: fine)').matches;
+    d.startViewTransition && fade ? d.startViewTransition(run) : run();
   };
   const logos = roles.flatMap((r) => r.logos);
   const pg = document.body.dataset.page;
