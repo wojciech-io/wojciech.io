@@ -138,16 +138,19 @@ async function statesOf(tab) {
     await snap();
   }
   await tab.evaluate(() => scrollTo(0, 0));
-  // every button once, in the order they stand; the list changes as menus open, so it is read again each time
+  // every button once, in the order they stand; the list changes as menus open, so the next unclicked one is looked up
+  // each time (by node, not by position: an opened menu shifts positions and used to make the tour skip buttons)
   const count = await tab.evaluate(() => document.querySelectorAll('#root button').length);
-  for (let i = 0; i < count * 2; i += 1) {
-    const clicked = await tab.evaluate((k) => {
-      const b = document.querySelectorAll('#root button')[k];
-      if (!b || b.disabled) return false;
+  for (let i = 0; i < count * 3; i += 1) {
+    const clicked = await tab.evaluate(() => {
+      window.__toured ??= new WeakSet();
+      const b = [...document.querySelectorAll('#root button')].find((x) => !x.disabled && !window.__toured.has(x));
+      if (!b) return false;
+      window.__toured.add(b);
       b.click();
       return true;
-    }, i);
-    if (!clicked) continue;
+    });
+    if (!clicked) break;
     await tab.waitForTimeout(160);
     await snap();
     await tab.waitForTimeout(700);

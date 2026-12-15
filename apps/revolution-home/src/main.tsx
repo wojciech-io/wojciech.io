@@ -1,5 +1,6 @@
 import './tokens.css';
 import './app.css';
+import './sheet.css';
 import { mount } from './boot';
 import { LangPick, LangRow } from './lang';
 import { useId, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent as RPE } from 'react';
@@ -11,6 +12,9 @@ import { Pipeline } from './showcase';
 import { Apps } from './apps';
 import { Broken } from './broken';
 import { HeroB } from './hero-b';
+import { HeroC, WarmMini } from './hero-c';
+import { motion } from 'motion/react';
+import './mega.css';
 import { PROBLEMS, ROLES, SOLUTION } from './data/broken';
 import { LibraryPage, CasesPage, StackPage, AppPage } from './pages2';
 import { ContactPage } from './contact';
@@ -30,15 +34,13 @@ const PROMPT = '/revolution/contact.html';
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const vars = (o: Record<string, string | number>) => o as CSSProperties;
 
-/* brand colours of the marks; black ones follow the page ink, dim ones get a brighter twin on dark */
-const ON_DARK: Record<string, string> = { LinkedIn: '#3B9BFF', Meta: '#3D8BFF', Slack: '#FF4D86', Pipedrive: '#22D36B', Make: '#B45CFF', Sentry: '#B794F6', 'Tag Manager': '#4C93FF' };
-const BRAND: Record<string, string> = { X: 'var(--ink)', Substack: '#FF6719', Claude: '#D97757', OpenAI: 'var(--ink)', Gemini: '#6E56F8', Perplexity: '#1FB8CD', ElevenLabs: 'var(--ink)', n8n: '#EA4B71', Make: '#6D00CC', Zapier: '#FF4F00', HubSpot: '#FF5C35', Salesforce: '#00A1E0', Pipedrive: '#017737', Smartlead: '#6C4CF1', Lemlist: '#316BFF', Apollo: 'var(--ink)', LinkedIn: '#0A66C2', 'Google Ads': '#4285F4', Meta: '#0866FF', Slack: '#4A154B', Notion: 'var(--ink)', BigQuery: '#4386FA', PostHog: '#F54E00', GA4: '#E37400', Mixpanel: '#7856FF', Looker: '#4285F4', Semrush: '#FF642D', 'Tag Manager': '#246FDB', Cloudflare: '#F38020', Workers: '#F38020', AWS: '#FF9900', GitHub: 'var(--ink)', Actions: '#2088FF', Astro: '#BC52EE', Supabase: '#3FCF8E', Sentry: '#7B52AB' };
+/* marks of tools and companies are grey (15.12): they take the ink they sit on */
 Object.assign(ICONS, {
   X: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.59-6.64 7.59H.47l8.6-9.83L0 1.15h7.6l5.24 6.93Zm-1.29 19.5h2.04L6.49 3.24H4.3Z"/></svg>',
   Substack: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M22.54 8.24H1.46V5.4h21.08v2.84ZM1.46 10.81V24L12 18.11 22.54 24V10.81H1.46ZM22.54 0H1.46v2.84h21.08V0Z"/></svg>',
 });
-const Mark = ({ n, c }: { n: string; c?: string }) => ICONS[n as keyof typeof ICONS]
-  ? <i className="mark" style={vars({ '--bc': BRAND[n] ?? c ?? 'currentColor', '--bd': ON_DARK[n] ?? BRAND[n] ?? c ?? 'currentColor' })} dangerouslySetInnerHTML={{ __html: ICONS[n as keyof typeof ICONS] }} />
+const Mark = ({ n }: { n: string; c?: string }) => ICONS[n as keyof typeof ICONS]
+  ? <i className="mark" dangerouslySetInnerHTML={{ __html: ICONS[n as keyof typeof ICONS] }} />
   : <i className="mark mark--letter">{n[0]}</i>;
 
 function useSeen<T extends HTMLElement>(margin = '-18%') {
@@ -214,31 +216,34 @@ const BAR_O = ['', 'M104,112h48v112H104ZM116,124V212h24V124Z', 'M168,56h48v168H1
 const MIc = ({ m, cls, size }: { m: MItem; cls: string; size: number }) => (
   <span className={`${cls}${m.icon ? ` ${cls}--app` : ''}${m.n ? ` ${cls}--n` : ''}`}>{m.icon ? <img src={m.icon} alt="" width={size} height={size} /> : m.n ? <b translate="no">{m.n}</b> : m.mk ? <Mark n={m.mk} /> : <Glyph g={m.g!} />}</span>);
 const Glyph = ({ g }: { g: string }) => <svg viewBox="0 0 256 256" width="18" height="18" fill="currentColor" aria-hidden="true"><path d={GLYPH[g]} /></svg>;
+const GLIDE = { type: 'spring', stiffness: 520, damping: 42, mass: 0.7 } as const;
 function Mega({ at, close }: { at: string; close: () => void }) {
   const g = MENU.find((x) => x.k === at)!, f = g.feat, foot = g.foot;
   const idx = MENU.findIndex((x) => x.k === at);
   const prev = useRef(idx), dir = idx === prev.current ? 0 : idx > prev.current ? 1 : -1;
   useEffect(() => { prev.current = idx; }, [idx]);
+  const [hov, setHov] = useState<string | null>(null);
   const inner = useRef<HTMLDivElement>(null);
   const [h, setH] = useState<number | null>(null);
   useLayoutEffect(() => { const el = inner.current; if (!el) return; const ro = new ResizeObserver(() => setH(el.offsetHeight)); ro.observe(el); setH(el.offsetHeight); return () => ro.disconnect(); }, []);
   return (
     <div className="rp__sz" style={{ height: h ?? undefined }}>
       <div className={`rp${f ? '' : ' rp--wide'}`} ref={inner} role="region" aria-label={g.label} style={vars({ '--dir': dir })}>
-        <div className={`rp__cols rp__cols--${g.cols.length}`} key={at}>
+        <div className={`rp__cols rp__cols--${g.cols.length}`} key={at} onPointerLeave={() => setHov(null)}>
           {g.cols.map((c) => (
             <div key={c.h} className="rp__col">
               <p className="rp__h">{c.h}</p>
               <ul>{c.items.map((m, i) => (
-                <li key={m.t} style={vars({ '--i': i })}><a href={m.href} {...ext(m.ext)} {...mp(m.href, 'header')} onClick={close}>
-                  <MIc m={m} cls="rp__ic" size={34} />
+                <li key={m.t} style={vars({ '--i': i })}><a href={m.href} {...ext(m.ext)} {...mp(m.href, 'header')} onClick={close} onPointerEnter={() => setHov(c.h + m.t)} onFocus={() => setHov(c.h + m.t)}>
+                  {hov === c.h + m.t && <motion.i layoutId="rp-hi" className="rp__hi" aria-hidden="true" transition={GLIDE} />}
+                  <MIc m={m} cls="rp__ic" size={40} />
                   <span className="rp__t"><b>{m.t}</b><small>{m.d}</small></span>
                 </a></li>))}</ul>
             </div>))}
         </div>
-        {f && <a className="rp__feat" href={f.href} {...ext(f.ext)} {...mp(f.href, 'header')} onClick={close} key={'f' + at}>
+        {f && <a className={`rp__feat rp__feat--${at}`} href={f.href} {...ext(f.ext)} {...mp(f.href, 'header')} onClick={close} key={'f' + at}>
           <p className="rp__h">{f.k}</p>
-          <span className={`rp__pic${f.img.endsWith('me.webp') ? ' rp__pic--me' : ''}`}><img src={f.img} alt="" decoding="async" /></span>
+          {at === 'work' ? <WarmMini /> : at === 'me' ? <span className="rp__pic rp__pic--me"><img src={f.img} alt="" decoding="async" /></span> : null}
           <b>{f.t}</b><span>{f.d}</span><i>{f.cta} <em aria-hidden="true"><Ph n="arrow-right" /></em></i>
         </a>}
         {foot && <div className="rp__foot" key={'o' + at}>
@@ -253,51 +258,54 @@ function Mega({ at, close }: { at: string; close: () => void }) {
 
 /* ---------- phone menu: Ramp/Perk pattern. Three groups fold open one at a time, every row has an icon, a name and one
    line on what is behind it, and the two actions sit in a bar at the bottom where the thumb is. ---------- */
+/* Phone and tablet menu (15.12, after Webb+, Clay, Stripe and NVRMND): a card that grows out of the bar over a dimmed page,
+   numbered top-level entries, a tap drills into the group (Stripe's chevrons) instead of an accordion, and the way in at the
+   foot: e-mail, socials, language and the lime Book a call in thumb reach. On a tablet the card sits under the button. */
 function Sheet({ close }: { close: () => void }) {
   const [at, setAt] = useState<string | null>(null);
-  const first = useRef<HTMLButtonElement>(null);
-  useEffect(() => { first.current?.focus({ preventScroll: true }); }, []);
+  const first = useRef<HTMLButtonElement>(null), back = useRef<HTMLButtonElement>(null);
+  useEffect(() => { (at ? back : first).current?.focus({ preventScroll: true }); }, [at]);
+  const g = MENU.find((x) => x.k === at);
   return (
-    <div className="sheet" id="menu" role="dialog" aria-modal="true" aria-label="Menu">
-      <div className="sheet__body">
-        <nav aria-label="Main" className="sheet__nav">
-          {MENU.map((g, gi) => {
-            const on = at === g.k, id = `sheet-${g.k}`;
-            return (
-              <section key={g.k} className={`sg${on ? ' is-on' : ''}`} style={vars({ '--i': gi })}>
-                <h2><button ref={gi === 0 ? first : undefined} type="button" aria-expanded={on} aria-controls={id} onClick={() => setAt(on ? null : g.k)}>
-                  {g.label}
-                  <Ph n="caret-down" s={18} />
-                </button></h2>
-                <div className="sg__fold" id={id} inert={!on}>
-                  <div className="sg__in">
-                    {[...g.cols, ...(g.foot ? [g.foot] : [])].map((c) => (
-                      <div key={c.h} className="sg__col">
-                        <p className="sg__h">{c.h}</p>
-                        <ul>{c.items.map((m) => (
-                          <li key={m.t}><a href={m.href} {...ext(m.ext)} {...mp(m.href, 'mobile_nav')} onClick={close}>
-                            <MIc m={m} cls="sg__ic" size={36} />
-                            <span className="sg__t"><b>{m.t}</b><small>{m.d}</small></span>
-                          </a></li>))}</ul>
-                      </div>))}
-                    {g.feat && <a className="sg__feat" href={g.feat.href} {...ext(g.feat.ext)} {...mp(g.feat.href, 'mobile_nav')} onClick={close}>
-                      <span className={`sg__pic${g.feat.img.endsWith('me.webp') ? ' sg__pic--me' : ''}`}><img src={g.feat.img} alt="" loading="lazy" decoding="async" /></span>
-                      <span className="sg__ft"><small>{g.feat.k}</small><b>{g.feat.t}</b><span>{g.feat.d}</span><i>{g.feat.cta} <em aria-hidden="true"><Ph n="arrow-right" /></em></i></span>
-                    </a>}
-                  </div>
-                </div>
-              </section>
-            );
-          })}
-        </nav>
-        <div className="sheet__meta">
-          <LangRow />
-          <p className="sheet__foot"><a href="https://www.linkedin.com/in/wojciech-luszczynski" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/wojciechluszczynski" target="_blank" rel="noopener">GitHub</a></p>
+    <div className="sheet" id="menu" role="dialog" aria-modal="true" aria-label="Menu" onClick={(e) => e.target === e.currentTarget && close()}>
+      <div className={`sm${g ? ' is-in' : ''}`}>
+        <div className="sm__track">
+          <nav aria-label="Main" className="sm__l1" inert={!!g}>
+            <ol>{MENU.map((x, i) => (
+              <li key={x.k} style={vars({ '--i': i })}><button ref={i === 0 ? first : undefined} type="button" onClick={() => setAt(x.k)}>
+                <small translate="no">{String(i + 1).padStart(2, '0')}</small><span>{x.label}</span><Ph n="arrow-right" s={20} />
+              </button></li>))}</ol>
+            {MENU[0].feat && <a className="sm__feat sm__feat--l1" href={MENU[0].feat.href} {...ext(MENU[0].feat.ext)} {...mp(MENU[0].feat.href, 'mobile_nav')} onClick={close}>
+              <span className="sm__ft"><small>{MENU[0].feat.k}</small><b>{MENU[0].feat.t}</b><i>{MENU[0].feat.cta} <Ph n="arrow-right" s={14} /></i></span>
+            </a>}
+          </nav>
+          <div className="sm__l2" inert={!g}>
+            {g && <>
+              <button ref={back} type="button" className="sm__back" onClick={() => setAt(null)}><Ph n="arrow-left" s={18} />{g.label}</button>
+              {[...g.cols, ...(g.foot ? [g.foot] : [])].map((c) => (
+                <div key={c.h} className="sm__col">
+                  <p className="sm__h">{c.h}</p>
+                  <ul>{c.items.map((it) => (
+                    <li key={it.t}><a href={it.href} {...ext(it.ext)} {...mp(it.href, 'mobile_nav')} onClick={close}>
+                      <MIc m={it} cls="sm__ic" size={36} />
+                      <span className="sm__t"><b>{it.t}</b><small>{it.d}</small></span>
+                    </a></li>))}</ul>
+                </div>))}
+              {g.feat && <a className="sm__feat" href={g.feat.href} {...ext(g.feat.ext)} {...mp(g.feat.href, 'mobile_nav')} onClick={close}>
+                {g.k === 'me' && <span className="sm__pic sm__pic--me"><img src={g.feat.img} alt="" loading="lazy" decoding="async" /></span>}
+                <span className="sm__ft"><small>{g.feat.k}</small><b>{g.feat.t}</b><i>{g.feat.cta} <Ph n="arrow-right" s={14} /></i></span>
+              </a>}
+            </>}
+          </div>
         </div>
-      </div>
-      <div className="sheet__bar">
-        <a className="sheet__btn" href={CAL} target="_blank" rel="noopener" {...mp(CAL, 'mobile_nav')} onClick={close}>Book a call</a>
-        <a className="sheet__btn sheet__btn--go" href={PROMPT} onClick={close}>How can I help</a>
+        <div className="sm__foot">
+          <p className="sm__reach"><a href="mailto:hello@wojciech.io">hello@wojciech.io</a><span><a href="https://www.linkedin.com/in/wojciech-luszczynski" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/wojciechluszczynski" target="_blank" rel="noopener">GitHub</a></span></p>
+          <LangRow />
+          <div className="sm__bar">
+            <a className="sm__btn sm__btn--go" href={CAL} target="_blank" rel="noopener" {...mp(CAL, 'mobile_nav')} onClick={close}>Book a call<Ph n="arrow-right" s={18} /></a>
+            <a className="sm__btn" href={PROMPT} onClick={close}>How can I help</a>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -327,7 +335,7 @@ function Nav({ theme, flip }: { theme: string; flip: () => void }) {
     <header className={`nav${up || mm ? ' is-up' : ''}${mm ? ' has-mm' : ''}${lime && !open ? ' on-lime' : ''}${open ? ' is-open' : ''}`}>
       <a className="logo" href="./index.html" translate="no" aria-label="Wojciech Luszczynski, home"><Mk /><LogoMark /><span className="wm wm--dom" aria-hidden="true">wojciech<em>.io</em></span></a>
       <nav aria-label="Main" className="nav__groups" onPointerLeave={() => show(null, 260)} onPointerEnter={() => mm && show(mm)}>
-        {MENU.map((g) => <button key={g.k} type="button" className={mm === g.k ? 'on' : ''} aria-expanded={mm === g.k} onPointerEnter={(e) => { if (e.pointerType !== 'mouse') return; setMx(e.currentTarget.getBoundingClientRect().left + e.currentTarget.offsetWidth / 2 - (e.currentTarget.closest('.nav') as HTMLElement).getBoundingClientRect().left); show(g.k, mm ? 0 : 90); }} onClick={(e) => { setMx(e.currentTarget.getBoundingClientRect().left + e.currentTarget.offsetWidth / 2 - (e.currentTarget.closest('.nav') as HTMLElement).getBoundingClientRect().left); show(mm === g.k ? null : g.k); }}>{g.label}<Ph n="caret-down" s={12} /></button>)}
+        {MENU.map((g) => <button key={g.k} type="button" className={mm === g.k ? 'on' : ''} aria-expanded={mm === g.k} onPointerEnter={(e) => { if (e.pointerType !== 'mouse') return; setMx(e.currentTarget.getBoundingClientRect().left + e.currentTarget.offsetWidth / 2 - (e.currentTarget.closest('.nav') as HTMLElement).getBoundingClientRect().left); show(g.k, mm ? 110 : 90); }} onClick={(e) => { setMx(e.currentTarget.getBoundingClientRect().left + e.currentTarget.offsetWidth / 2 - (e.currentTarget.closest('.nav') as HTMLElement).getBoundingClientRect().left); show(mm === g.k ? null : g.k); }}>{mm === g.k && <motion.i layoutId="nav-hi" className="nav__hi" aria-hidden="true" transition={GLIDE} />}<span>{g.label}</span><Ph n="caret-down" s={12} /></button>)}
         <div className={`mm__wrap${mm ? ' is-open' : ''}`} style={vars({ '--mx': `${mx}px` })} onPointerEnter={() => show(mm)}>
           <i className="mm__caret" aria-hidden="true" />
           {mm && <Mega at={mm} close={() => setMm(null)} />}
@@ -340,6 +348,7 @@ function Nav({ theme, flip }: { theme: string; flip: () => void }) {
       <a className="nav__cta" href={CAL} target="_blank" rel="noopener">Book a call<i aria-hidden="true"><Ph n="arrow-right" /></i></a>
       <button className="nav__menu" aria-expanded={open} aria-controls="menu" onClick={() => setOpen((v) => !v)}><span>{open ? 'Close' : 'Menu'}</span><i aria-hidden="true" /></button>
     </header>
+    <i className={`nav__scrim${mm ? ' is-on' : ''}`} aria-hidden="true" />
     {open && <Sheet close={() => setOpen(false)} />}
   </>);
 }
@@ -464,7 +473,6 @@ function Net() {
 
 /* one figure, a small line by the portrait (TRESC-HOME 5.1, question 6) */
 
-/* phone: the same map of tools, drawn in the empty corners the headline leaves, every wire running into the portrait */
 const MTOOLS = ['Claude', 'HubSpot', 'Google Ads', 'GA4', 'n8n', 'Salesforce', 'OpenAI', 'Meta', 'PostHog', 'Zapier', 'Figma', 'Supabase'];
 type MNode = { n: string; x: number; y: number };
 const T2 = 13;
@@ -581,12 +589,12 @@ function Hero() {
 
 /* ---------- before / after: the same 36 things, loose and then in order ---------- */
 const COLS: [string, string, string[]][] = [
-  ['Accounts', '#2F6BFF', ['LinkedIn', 'Apollo', 'Account list', 'ICP brief', 'Trial sign-ups', 'Account store']],
-  ['Enrich', '#00A88F', ['Clearbit', 'Enrichment worker', 'HubSpot', 'Enrichment flow', 'Product usage', 'Data checks']],
-  ['Score', '#8B3DFF', ['Claude', 'GA4', 'Tag Manager', 'Intent query', 'Scoring rules', 'Score reason']],
-  ['Draft', '#FF5C1F', ['Claude Code', 'Intro email', 'Content brief', 'Visual assets', 'Landing variant', 'Landing page']],
-  ['Human check', '#E8286E', ['Slack', 'Review', 'Gmail', 'Owner', 'Voice check', 'Failed runs']],
-  ['Review queue', '#0E8A3E', ['Pipedrive', 'Weekly review', 'Pipeline dashboard', 'Previews', 'Replies', 'Win and loss notes']],
+  ['Accounts', 'var(--ink)', ['LinkedIn', 'Apollo', 'Account list', 'ICP brief', 'Trial sign-ups', 'Account store']],
+  ['Enrich', 'var(--ink)', ['Clearbit', 'Enrichment worker', 'HubSpot', 'Enrichment flow', 'Product usage', 'Data checks']],
+  ['Score', 'var(--ink)', ['Claude', 'GA4', 'Tag Manager', 'Intent query', 'Scoring rules', 'Score reason']],
+  ['Draft', 'var(--ink)', ['Claude Code', 'Intro email', 'Content brief', 'Visual assets', 'Landing variant', 'Landing page']],
+  ['Human check', 'var(--ink)', ['Slack', 'Review', 'Gmail', 'Owner', 'Voice check', 'Failed runs']],
+  ['Review queue', 'var(--ink)', ['Pipedrive', 'Weekly review', 'Pipeline dashboard', 'Previews', 'Replies', 'Win and loss notes']],
 ];
 const MESS = ['LinkedIn', 'Apollo', 'accounts_export (3).csv', 'Who is our ICP?', 'trials_export_old.csv', 'Supabase', 'Clearbit', 'enrich_v7_FINAL', 'HubSpot', 'Make', 'PostHog', 'joins_fixed_maybe.sql', 'Claude', 'GA4', 'tags_final_v2', 'intent_signals.sql', 'Score this 1 to 10?', 'Why is this lead hot?', 'Claude Code', 'Re: Fwd: intro draft', 'brief_FINAL_v3.docx', 'Canva', 'Figma', 'landing_v2_final', 'Slack', 'Can someone check this?', 'Gmail', 'Who owns this account?', 'voice_check.md', 'cron failed at 02:00', 'Pipedrive', 'Monday pipeline review', 'pipeline_v3 (old)', 'localhost:3000', 'Reply missed, 3 days', 'win_loss_notes.md'];
 const rnd = (i: number, s: number) => { const v = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453; return v - Math.floor(v); };
@@ -863,13 +871,14 @@ function Page() {
     <End />
     <BookDialog />
   </>);
+  const variant = new URLSearchParams(location.search).get('hero');
   return (<>
     <Nav theme={theme} flip={flip} />
       {!phone && new URLSearchParams(location.search).has("takes") && <Takes />}
     <main>
-      {/* variant B (product window instead of the portrait) on trial behind ?hero=b */}
-      {new URLSearchParams(location.search).get('hero') === 'b'
-        ? <HeroB phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} theme={theme} />
+      {/* on trial: ?hero=b is the product window, ?hero=c the person inside one lead. Without the flag the Home stays as it was. */}
+      {variant === 'b' ? <HeroB phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} theme={theme} />
+        : variant === 'c' ? <HeroC phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} person={<Me />} />
         : phone ? <PhoneHero /> : <Hero />}
       <div className="logos" aria-label="Where I worked"><div>{[0, 1].flatMap((c) => logos.map((l) => <img key={c + l.src} src={l.src} alt={c ? '' : l.alt} aria-hidden={c ? true : undefined} style={vars({ '--k': l.k ?? 1 })} />))}</div></div>
       <Broken />
