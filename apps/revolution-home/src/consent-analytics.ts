@@ -103,6 +103,15 @@ export function initConsentAnalytics(): void {
     }));
   });
 
+  // Book a call (book.tsx) announces its two steps with wio:book. Only the choices travel, never what was typed.
+  window.addEventListener('wio:book', (event) => {
+    const d = (event as CustomEvent<{ event?: string; problem?: string | null; role?: string | null; path?: string | null; teamSize?: string | null }>).detail;
+    if (!d?.event) return;
+    const props = { problem: d.problem ?? null, role: d.role ?? null, path: d.path ?? null, team_size: d.teamSize ?? null };
+    if (d.event === 'book_step1_submitted') loadAnalytics().then((analytics) => analytics?.trackBookStep1Submitted(props));
+    else if (d.event === 'book_booked') loadAnalytics().then((analytics) => analytics?.trackBookBooked(props));
+  });
+
   // Track internal CTAs tagged with data-mp-cta globally via event delegation.
   // Capture phase on purpose, like OutboundTelemetry: the home page's own script
   // handles every "Book a call" click in the capture phase and calls
