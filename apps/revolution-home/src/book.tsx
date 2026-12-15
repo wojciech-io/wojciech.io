@@ -1,12 +1,16 @@
 /* Book a call, two steps (TRESC-HOME 5.6). Step 1 stores the lead through POST /api/lead; step 2 is Cal.com in the
    same window, prefilled with the name, email and a note built from step 1, and tagged with the lead id so the
-   booking webhook finds the lead. Not mounted anywhere yet: the Home owns where it opens.
+   booking webhook finds the lead. book-dialog.tsx opens it over every React page.
 
    Usage: <BookCall problem="leads-go-cold" role="sales" path="build" question="..." />
    Missing props fall back to ?problem= and ?role= in the address. An empty chip is not rendered.
 
    Analytics: dispatches `wio:book` on window with detail { event: 'book_step1_submitted' | 'book_booked', problem,
-   role, path, teamSize }. No personal data in it. The Home wires it to PostHog and GA4. */
+   role, path, teamSize }. No personal data in it. consent-analytics.ts sends it to PostHog and GA4 after consent.
+
+   Translation: the text is translated in the browser by i18n.ts from the page tables, like the rest of the page.
+   So every visible string is a fixed segment: a chip is its label in <i> and its value as a separate text node,
+   never one combined string. The prerender script opens the dialog in every state to list the strings. */
 import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Ph } from './ph';
 import { site } from './data/site';
@@ -23,6 +27,8 @@ export const BOOK_PROBLEMS: Record<string, string> = {
 export const BOOK_ROLES: Record<string, string> = { founder: 'Founder or CEO', sales: 'Sales', marketing: 'Marketing', revops: 'RevOps' };
 export const BOOK_PATHS: Record<string, string> = { audit: 'Audit', build: 'Build', fractional: 'Fractional' };
 const SIZES = ['1 to 20', '20 to 100', '100 to 500', '500+'] as const;
+/** aria-label of a chip's remove button, per chip label. */
+const REMOVE: Record<string, string> = { Problem: 'Remove the problem', 'I am': 'Remove the role', Path: 'Remove the path' };
 const ERR = { name: 'Add your name', email: 'Add an email I can reply to', company: 'Add the company name', teamSize: 'Pick a team size' } as const;
 type Field = keyof typeof ERR;
 
@@ -222,7 +228,7 @@ export function BookCall(props: BookProps) {
               <p className="bk-label">Already picked on the page</p>
               <ul className="bk-chips">
                 {chips.map(([k, v, drop]) => (
-                  <li key={k}><span>{k}: {v}</span><button type="button" onClick={drop} aria-label={`Remove ${k.toLowerCase()}: ${v}`}><X /></button></li>
+                  <li key={k}><span><i>{k}:</i> {v}</span><button type="button" onClick={drop} aria-label={REMOVE[k]}><X /></button></li>
                 ))}
               </ul>
             </div>

@@ -103,6 +103,22 @@ export function initConsentAnalytics(): void {
     }));
   });
 
+  // The Book a call form (book.tsx) announces its two steps with wio:book. After consent they go to PostHog
+  // and, as GA4 events of the same name, to GA4. The detail holds no personal data; only the known fields
+  // are passed on, so nothing the form adds later leaks out by accident.
+  window.addEventListener('wio:book', (event) => {
+    const d = (event as CustomEvent<{ event?: string; problem?: string | null; role?: string | null; path?: string | null; teamSize?: string | null }>).detail;
+    if (d?.event !== 'book_step1_submitted' && d?.event !== 'book_booked') return;
+    const name = d.event;
+    const props = { problem: d.problem ?? null, role: d.role ?? null, path: d.path ?? null, team_size: d.teamSize ?? null };
+    loadAnalytics().then((analytics) => {
+      if (!analytics) return;
+      if (name === 'book_step1_submitted') analytics.trackBookStep1Submitted(props);
+      else analytics.trackBookBooked(props);
+      w.gtag?.('event', name, props);
+    });
+  });
+
   // Track internal CTAs tagged with data-mp-cta globally via event delegation.
   // Capture phase on purpose, like OutboundTelemetry: the home page's own script
   // handles every "Book a call" click in the capture phase and calls
