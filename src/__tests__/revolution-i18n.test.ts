@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { PREVIEW_LOCALES, SCRIPT_PATCHES, TRANSLATED_LOCALES, TRANSLATED_PAGES } from '../data/revolution-i18n/locales';
 import {
   keysOf,
+  lookup,
   normalise,
   numbersOf,
   parse,
@@ -11,6 +12,7 @@ import {
   scriptHasEntry,
   scriptTextOf,
   segmentsOf,
+  shapeOf,
   tagSkeleton,
   translateScripts,
   translateSegments,
@@ -41,6 +43,8 @@ function requiredKeys(): Set<string> {
 }
 
 const required = requiredKeys();
+/** Shapes of the required keys: an entry for "€113 today" also serves "€127 today" (see lookup). */
+const requiredShapes = new Set([...required].map(shapeOf));
 const show = (list: string[]) => list.slice(0, 12).map((s) => `  ${JSON.stringify(s.length > 110 ? `${s.slice(0, 110)}...` : s)}`).join('\n') + (list.length > 12 ? `\n  ... and ${list.length - 12} more` : '');
 
 describe('revolution i18n: segments', () => {
@@ -75,6 +79,16 @@ describe('revolution i18n: segments', () => {
 
   it('collapses whitespace in keys', () => {
     expect(normalise('  a \n  b\t c ')).toBe('a b c');
+  });
+
+  it('serves a string whose numbers change from the entry of the same shape', () => {
+    const t = { '€113 today': '€113 dziś', '<b>4</b> of 10': '<b>4</b> z 10', 'Up 51 since 1 Dec': 'W górę o 51 od 1 gru' };
+    expect(lookup(t, '€127 today')).toBe('€127 dziś');
+    expect(lookup(t, '<b>7</b> of 12')).toBe('<b>7</b> z 12');
+    expect(lookup(t, 'Up 9 since 3 Dec')).toBe('W górę o 9 od 3 gru');
+    expect(lookup(t, '€127 tomorrow')).toBeUndefined();
+    expect(lookup({ '1 of 1': '1 z 1' }, '2 of 3')).toBeUndefined();
+    expect(shapeOf('a&#8203;b 12')).toBe('a&#8203;b #');
   });
 
   it('compares numbers and tags', () => {
@@ -133,12 +147,12 @@ describe.each(TRANSLATED_LOCALES.filter((l) => i18n.tables[l.key]))('revolution 
   const entries = Object.entries(table);
 
   it('covers every English string of the page (nothing is left in English by accident)', () => {
-    const missing = [...required].filter((k) => !(k in table) && !i18n.invariant.has(k));
+    const missing = [...required].filter((k) => lookup(table, k) === undefined && !i18n.invariant.has(k));
     expect(missing, `strings without a ${locale.key} translation or an invariant entry:\n${show(missing)}`).toEqual([]);
   });
 
   it('holds no string that is no longer in the English page', () => {
-    const stale = entries.map(([k]) => k).filter((k) => !required.has(k));
+    const stale = entries.map(([k]) => k).filter((k) => !required.has(k) && !requiredShapes.has(shapeOf(k)));
     expect(stale, `${locale.key} entries whose English string changed or is gone:\n${show(stale)}`).toEqual([]);
   });
 
@@ -198,6 +212,14 @@ describe.each(TRANSLATED_LOCALES.filter((l) => i18n.tables[l.key]))('revolution 
     expect(config.t).toEqual(table);
     expect(config.pages).toEqual([...TRANSLATED_PAGES]);
     expect(config.langs.find((l) => l.key === locale.key)?.href).toBe(previewPath(locale.key, 'index.html'));
+  });
+
+  it('sends the language list of the 404 page to each Home, with no hreflang links', () => {
+    const built = buildLocalePage('404.html', sources.get('404.html') as string, locale, i18n);
+    const json = /<script type="application\/json" id="rev-i18n">([^<]*)<\/script>/.exec(built.html)?.[1];
+    const config = JSON.parse(json as string) as { langs: Array<{ key: string; href: string | null }> };
+    expect(config.langs.map((l) => l.href).filter((h) => h?.endsWith('404.html'))).toEqual([]);
+    expect(built.html).not.toContain('rel="alternate"');
   });
 });
 

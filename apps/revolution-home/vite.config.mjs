@@ -10,6 +10,10 @@ const path = (p) => fileURLToPath(new URL(p, import.meta.url))
 export default defineConfig({
   base: "/revolution/assets/home/",
   publicDir: false,
+  // The analytics module reads PUBLIC_POSTHOG_KEY (inlined at build, as in the Astro build). Vite only exposes
+  // VITE_* by default and reads .env from this folder, so both are pointed at what the Astro build uses.
+  envPrefix: ['VITE_', 'PUBLIC_'],
+  envDir: path('../..'),
   plugins: [react()],
   build: {
     outDir: path("../../public/revolution/assets/home"),

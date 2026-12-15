@@ -1,0 +1,22 @@
+# Standalone Cloudflare Worker that runs the lead queue of wojciech.io.
+# Pages Functions have no cron triggers, so this Worker calls the Pages
+# Function POST /api/leads/run every three minutes (same pattern as
+# growthhub-cron). A lead's brief starts ten minutes after the form, so a
+# three-minute tick has it ready within about fifteen minutes.
+#
+# Variables (Workers > lead-cron > Settings > Variables and Secrets):
+#   LEAD_CRON_SECRET  secret, the same value as LEAD_CRON_SECRET on the
+#                     wojciech-io Pages project
+#   SITE_URL          plain text, https://wojciech.io
+#
+# Deploy from the repo root:
+#   npx wrangler deploy --config apps/lead-cron/wrangler.toml --env production
+name = "lead-cron"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+
+[env.production]
+name = "lead-cron"
+
+[env.production.triggers]
+crons = ["*/3 * * * *"]

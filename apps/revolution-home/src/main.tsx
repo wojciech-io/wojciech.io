@@ -11,10 +11,12 @@ import { Badges, Pipeline } from './showcase';
 import { Apps } from './apps';
 import { LibraryPage, CasesPage, StackPage, AppPage } from './pages2';
 import { ContactPage } from './contact';
+import { BookDialog } from './book-dialog';
 import { LensPage, NotePage, NewsletterPage, LegalPage, NotFound } from './pages3';
 class Safe extends Component<{ children: RN }, { bad: boolean }> { state = { bad: false }; static getDerivedStateFromError() { return { bad: true }; } render() { return this.state.bad ? null : this.props.children; } }
 import { ICONS } from './icons.js';
 import { Ph } from './ph';
+import { mp, trackCta } from './track';
 
 const PROMPT = '/revolution/contact.html';
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -197,13 +199,13 @@ function Mega({ at, close }: { at: string; close: () => void }) {
             <div key={c.h} className="rp__col">
               <p className="rp__h">{c.h}</p>
               <ul>{c.items.map((m, i) => (
-                <li key={m.t} style={vars({ '--i': i })}><a href={m.href} {...ext(m.ext)} onClick={close}>
+                <li key={m.t} style={vars({ '--i': i })}><a href={m.href} {...ext(m.ext)} {...mp(m.href, 'header')} onClick={close}>
                   <span className={`rp__ic${m.icon ? ' rp__ic--app' : ''}`}>{m.icon ? <img src={m.icon} alt="" width="34" height="34" /> : m.mk ? <Mark n={m.mk} /> : <Glyph g={m.g!} />}</span>
                   <span className="rp__t"><b>{m.t}</b><small>{m.d}</small></span>
                 </a></li>))}</ul>
             </div>))}
         </div>
-        <a className="rp__feat" href={f.href} {...ext(f.ext)} onClick={close} key={'f' + at}>
+        <a className="rp__feat" href={f.href} {...ext(f.ext)} {...mp(f.href, 'header')} onClick={close} key={'f' + at}>
           <p className="rp__h">{f.k}</p>
           <span className={`rp__pic${f.img.endsWith('me.webp') ? ' rp__pic--me' : ''}`}><img src={f.img} alt="" decoding="async" /></span>
           <b>{f.t}</b><span>{f.d}</span><i>{f.cta} <em aria-hidden="true"><Ph n="arrow-right" /></em></i>
@@ -237,12 +239,12 @@ function Sheet({ close }: { close: () => void }) {
                       <div key={c.h} className="sg__col">
                         <p className="sg__h">{c.h}</p>
                         <ul>{c.items.map((m) => (
-                          <li key={m.t}><a href={m.href} {...ext(m.ext)} onClick={close}>
+                          <li key={m.t}><a href={m.href} {...ext(m.ext)} {...mp(m.href, 'mobile_nav')} onClick={close}>
                             <span className={`sg__ic${m.icon ? ' sg__ic--app' : ''}`}>{m.icon ? <img src={m.icon} alt="" width="36" height="36" /> : m.mk ? <Mark n={m.mk} /> : <Glyph g={m.g!} />}</span>
                             <span className="sg__t"><b>{m.t}</b><small>{m.d}</small></span>
                           </a></li>))}</ul>
                       </div>))}
-                    <a className="sg__feat" href={g.feat.href} {...ext(g.feat.ext)} onClick={close}>
+                    <a className="sg__feat" href={g.feat.href} {...ext(g.feat.ext)} {...mp(g.feat.href, 'mobile_nav')} onClick={close}>
                       <span className={`sg__pic${g.feat.img.endsWith('me.webp') ? ' sg__pic--me' : ''}`}><img src={g.feat.img} alt="" loading="lazy" decoding="async" /></span>
                       <span className="sg__ft"><small>{g.feat.k}</small><b>{g.feat.t}</b><span>{g.feat.d}</span><i>{g.feat.cta} <em aria-hidden="true"><Ph n="arrow-right" /></em></i></span>
                     </a>
@@ -258,7 +260,7 @@ function Sheet({ close }: { close: () => void }) {
         </div>
       </div>
       <div className="sheet__bar">
-        <a className="sheet__btn" href={CAL} target="_blank" rel="noopener" onClick={close}>Book a call</a>
+        <a className="sheet__btn" href={CAL} target="_blank" rel="noopener" {...mp(CAL, 'mobile_nav')} onClick={close}>Book a call</a>
         <a className="sheet__btn sheet__btn--go" href={PROMPT} onClick={close}>How can I help</a>
       </div>
     </div>
@@ -328,9 +330,10 @@ function Prompt({ big, flow }: { big?: boolean; flow?: boolean }) {
   const log = useRef<HTMLDivElement>(null);
   useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight }); }, [turns, off]);
   useEffect(() => () => ctl.current?.abort(), []);
-  const ask = async (raw: string) => {
+  const ask = async (raw: string, via = 'Prompt submit') => {
     const q = raw.trim();
     if (!q || busy) return;
+    trackCta(via, flow ? 'hero_mobile' : big ? 'footer' : 'hero');
     const next: Turn[] = [...turns, { role: 'user', content: q }];
     setTurns([...next, { role: 'assistant', content: '' }]); setVal(''); setBusy(true); setOff(null);
     const ac = new AbortController(); ctl.current = ac;
@@ -368,7 +371,7 @@ function Prompt({ big, flow }: { big?: boolean; flow?: boolean }) {
         </span>
         <button aria-label="Get an answer" disabled={busy}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg></button>
       </form>
-      {!open && <ul className="ask__chips">{CHIPS.map((q, k) => <li key={q} style={vars({ '--i': k })}><button type="button" onClick={() => void ask(q)}>{q}</button></li>)}</ul>}
+      {!open && <ul className="ask__chips">{CHIPS.map((q, k) => <li key={q} style={vars({ '--i': k })}><button type="button" onClick={() => void ask(q, 'Prompt chip')}>{q}</button></li>)}</ul>}
     </div>
   );
 }
@@ -377,7 +380,7 @@ type Turn = { role: 'user' | 'assistant'; content: string };
 /* only a link whose host is cal.com becomes the booking button; a URL that merely contains 'cal.com/' stays a plain link */
 const isCal = (u: string) => { try { const h = new URL(u.replace(/[.,]$/, '')).hostname; return h === 'cal.com' || h.endsWith('.cal.com'); } catch { return false; } };
 const linkify = (t: string) => t.split(/(https?:\/\/[^\s)]+)/g).map((p, k) => !/^https?:\/\//.test(p) ? p
-  : isCal(p) ? <a key={k} className="chat__book" href={p.replace(/[.,]$/, '')} target="_blank" rel="noopener">Book a 30-minute call<i aria-hidden="true"><Ph n="arrow-right" /></i></a>
+  : isCal(p) ? <a key={k} className="chat__book" href={p.replace(/[.,]$/, '')} {...mp(p.replace(/[.,]$/, ''), 'prompt_answer')} target="_blank" rel="noopener">Book a 30-minute call<i aria-hidden="true"><Ph n="arrow-right" /></i></a>
   : <a key={k} href={p.replace(/[.,]$/, '')} target="_blank" rel="noopener">{p.replace(/^https?:\/\//, '').replace(/[.,]$/, '')}</a>);
 
 /* ---------- hero: one 1440×900 composition, scaled as a whole, so nothing collides at any desktop width ---------- */
@@ -666,7 +669,7 @@ function Reads() {
       <div className="sec__top"><h2 className="h2" id="reads-h">Read <mark>more</mark></h2></div>
       <div className="reads__grid">
         {READS.map(([k, h, p, cta, url, ext], i) => (
-          <a key={k} className={`read read--${k}`} href={R(url)} style={vars({ '--i': i })} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}>
+          <a key={k} className={`read read--${k}`} href={R(url)} {...mp(url, 'reads')} style={vars({ '--i': i })} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}>
             <img src={`/revolution/h/scene/${k}.webp`} alt="" width="1280" height="720" loading="lazy" decoding="async" />
             <span className="read__txt">{k === 'espresso' && <EspMark />}<b>{h}</b><span>{p}</span><i>{cta} <em aria-hidden="true"><Ph n="arrow-right" /></em></i></span>
           </a>
@@ -690,12 +693,12 @@ function End() {
           <div className="pf__grid">
             <div className="pf__id">
               <b>Revenue systems for B2B teams. I build them, then run them with you.</b>
-              <span className="pf__acts"><a className="pf__btn" href={CAL} target="_blank" rel="noopener">Book a call <i aria-hidden="true"><Ph n="arrow-right" /></i></a><a className="pf__btn pf__btn--ghost" href={R("contact.html")}>Write a brief</a></span>
+              <span className="pf__acts"><a className="pf__btn" href={CAL} target="_blank" rel="noopener" {...mp(CAL, 'footer')}>Book a call <i aria-hidden="true"><Ph n="arrow-right" /></i></a><a className="pf__btn pf__btn--ghost" href={R("contact.html")}>Write a brief</a></span>
               <span className="pf__socs">{SOC.map(([t, u, mk]) => <a key={t} href={u} target="_blank" rel="noopener" aria-label={t} title={t}><Mark n={mk} /></a>)}</span>
             </div>
-            <div className="pf__cols">{FOOT.map(([h, items]) => <nav key={h} aria-label={h}><h3>{h}</h3>{items.map(([t, u, ext]) => <a key={t} href={R(u)} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}>{t}</a>)}</nav>)}</div>
+            <div className="pf__cols">{FOOT.map(([h, items]) => <nav key={h} aria-label={h}><h3>{h}</h3>{items.map(([t, u, ext]) => <a key={t} href={R(u)} {...mp(u, 'footer')} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}>{t}</a>)}</nav>)}</div>
           </div>
-          <a className="pf__esp" href={R("newsletter.html")}>
+          <a className="pf__esp" href={R("newsletter.html")} {...mp("newsletter.html", 'footer')}>
             <span className="pf__cup" aria-hidden="true"><EspMark /></span>
             <span className="pf__esp-t"><b>AI Espresso</b><span>One short note a week on the AI tools I use for real work.</span></span>
             <span className="pf__sub">Subscribe <i aria-hidden="true"><Ph n="arrow-right" /></i></span>
@@ -766,6 +769,7 @@ function Page() {
       <div className="logos" aria-label="Where I worked"><div>{[0, 1].flatMap((c) => logos.map((l) => <img key={c + l.src} src={l.src} alt={c ? '' : l.alt} aria-hidden={c ? true : undefined} style={vars({ '--k': l.k ?? 1 })} />))}</div></div>
       <HomeBlocks theme={theme} />
     </main>
+    <BookDialog />
   </>);
 }
 if (!LIB) mount(<Page />);

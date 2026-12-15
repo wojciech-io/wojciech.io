@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { PREVIEW_LOCALES, SCRIPT_PATCHES, TRANSLATED_LOCALES, TRANSLATED_PAGES, type PreviewLocale, type PreviewLocaleKey } from '../data/revolution-i18n/locales';
 import { cssContentOverrides, keysOf, translateScripts, translateSegments, type CssEntry, type Table } from './revolutionI18n';
@@ -54,16 +54,20 @@ export function finishedLocales(i18n: RevolutionI18n): PreviewLocale[] {
   return PREVIEW_LOCALES.filter((l) => l.key === 'en' || i18n.tables[l.key] !== undefined);
 }
 
+/** Served for any wrong address, so it has no language versions of its own: its list leads to each Home. */
+const NOT_FOUND = '404.html';
+
 /**
- * Where each language of the list points. Finished languages go to the translated preview Home; the rest
+ * Where each language of the list points. Finished languages go to the same page in that language (the Home if the page is not translated); the rest
  * keep the link to the existing (old design) home of that language, as `/` has always done, and only a
  * language with no home at all stays a "Soon" mark.
  */
-export function languageHrefs(i18n: RevolutionI18n): Map<PreviewLocaleKey, string> {
+export function languageHrefs(i18n: RevolutionI18n, page = 'index.html'): Map<PreviewLocaleKey, string> {
   const old = new Map(homeAlternates.map((a) => [a.lang, new URL(a.href).pathname]));
   const out = new Map<PreviewLocaleKey, string>();
+  const target = TRANSLATED_PAGES.includes(page) && page !== NOT_FOUND ? page : 'index.html';
   for (const l of PREVIEW_LOCALES) {
-    if (l.key === 'en' || i18n.tables[l.key] !== undefined) out.set(l.key, previewPath(l.key, 'index.html'));
+    if (l.key === 'en' || i18n.tables[l.key] !== undefined) out.set(l.key, previewPath(l.key, target));
     else {
       const home = old.get(l.hreflang);
       if (home) out.set(l.key, home);
@@ -161,6 +165,7 @@ function setRoot(html: string, locale: PreviewLocale): string {
 
 function addAlternates(html: string, page: string, locales: readonly PreviewLocale[]): string {
   if (!/<meta name="robots"[^>]*noindex/.test(html)) throw new Error('revolutionLocalePages: the preview page has no noindex robots meta; it must stay');
+  if (page === NOT_FOUND) return html;
   // After the charset meta, which has to stay within the first 1024 bytes.
   const marker = /<meta charset="[^"]*">/;
   if (!marker.test(html)) throw new Error('revolutionLocalePages: the preview page has no charset meta');
@@ -228,8 +233,8 @@ function markBookingLinks(html: string): string {
  * other languages live, which pages exist in every language, and the string table that translates what
  * React renders. Inserted last, so nothing else rewrites it.
  */
-function embedConfig(html: string, locale: PreviewLocaleKey, i18n: RevolutionI18n, table?: Table): string {
-  const hrefs = languageHrefs(i18n);
+function embedConfig(html: string, page: string, locale: PreviewLocaleKey, i18n: RevolutionI18n, table?: Table): string {
+  const hrefs = languageHrefs(i18n, page);
   const config = {
     lang: locale,
     langs: PREVIEW_LOCALES.map((l) => ({ key: l.key, code: l.code, name: l.name, lang: l.htmlLang, href: hrefs.get(l.key) ?? null })),
@@ -255,8 +260,8 @@ export interface BuildResult {
  */
 export function buildEnglishPreviewPage(page: string, source: string, i18n: RevolutionI18n): string {
   const finished = finishedLocales(i18n);
-  let html = renderLanguageLists(source, 'en', languageHrefs(i18n));
-  if (TRANSLATED_PAGES.includes(page)) html = embedConfig(addAlternates(html, page, finished), 'en', i18n);
+  let html = renderLanguageLists(source, 'en', languageHrefs(i18n, page));
+  if (TRANSLATED_PAGES.includes(page)) html = embedConfig(addAlternates(html, page, finished), page, 'en', i18n);
   return html;
 }
 
@@ -268,7 +273,7 @@ export function buildLocalePage(page: string, source: string, locale: PreviewLoc
 
   const text = translateSegments(markBookingLinks(source), table, i18n.invariant);
   const scripts = translateScripts(text.html, i18n.script, table, i18n.invariant);
-  let html = renderLanguageLists(scripts.html, locale.key, languageHrefs(i18n));
+  let html = renderLanguageLists(scripts.html, locale.key, languageHrefs(i18n, page));
   html = setRoot(html, locale);
   html = addAlternates(html, page, finished);
   const css = cssContentOverrides(i18n.css, table, i18n.invariant);
@@ -278,7 +283,7 @@ export function buildLocalePage(page: string, source: string, locale: PreviewLoc
   html = keepPageCurtain(html);
   html = versionAssets(html);
   const patched = patchScripts(html, locale.key, i18n.root);
-  return { html: embedConfig(patched.html, locale.key, i18n, table), files: patched.files, missing: [...new Set([...text.missing, ...scripts.missing, ...css.missing])] };
+  return { html: embedConfig(patched.html, page, locale.key, i18n, table), files: patched.files, missing: [...new Set([...text.missing, ...scripts.missing, ...css.missing])] };
 }
 
 /** Every key the English page needs a table entry for: segments plus registered script strings. */
@@ -294,14 +299,14 @@ export function buildPreviewLocales(dist: string, root: string = process.cwd()):
   const i18n = loadRevolutionI18n(root);
   const missing: Record<string, string[]> = {};
   let pages = 0;
-  for (const page of readdirSync(join(root, 'public/revolution')).filter((f) => TRANSLATED_PAGES.includes(f))) {
+  for (const page of TRANSLATED_PAGES.filter((f) => existsSync(join(root, 'public/revolution', f)))) {
     const source = readFileSync(join(root, 'public/revolution', page), 'utf8');
     // Translated pages first: they read the source, not the built English copy.
     for (const locale of finishedLocales(i18n)) {
       if (locale.key === 'en') continue;
       const built = buildLocalePage(page, source, locale, i18n);
       const out = join(dist, 'revolution', locale.key, page);
-      mkdirSync(join(dist, 'revolution', locale.key), { recursive: true });
+      mkdirSync(dirname(out), { recursive: true });
       writeFileSync(out, built.html);
       for (const f of built.files) {
         mkdirSync(join(dist, 'revolution', dirname(f.path)), { recursive: true });

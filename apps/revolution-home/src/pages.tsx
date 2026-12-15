@@ -101,7 +101,7 @@ export function InsightsPage() {
           </div>
         </section>
         <section className="wrap z-promos">
-          <a className="z-promo z-promo--dark" href="https://substack.com/@wojciechluszczynski" target="_blank" rel="noopener">
+          <a className="z-promo z-promo--dark" href="https://substack.com/@wojciechluszczynski" target="_blank" rel="noopener" data-mp-cta="AI Espresso" data-mp-location="insights_promo">
             <b>One short note a week on AI work</b><span>AI Espresso. Free, no spam, leave any time.</span>
             <i className="z-promo__btn">Subscribe on Substack</i>
           </a>
@@ -193,7 +193,7 @@ export function InsightPage() {
             <button aria-label="Copy link" onClick={() => { navigator.clipboard?.writeText('https://wojciech.io/insights/lead-scoring-that-survives-sales/'); setCopied(true); setTimeout(() => setCopied(false), 1600); }}>{copied ? <small>Copied</small> : <Ph n="link-simple" s={17} />}</button></div>
           <p className="z-rail__h">In this article</p>
           <ol className="z-toc">{heads.map((h) => <li key={h}><a href={`#${anchor(h)}`} className={on === h ? 'on' : ''}>{h}</a></li>)}<li><a href="#faq">Questions</a></li></ol>
-          <a className="z-railcard" href="https://cal.com/wojciech-luszczynski/30-minutes" target="_blank" rel="noopener">
+          <a className="z-railcard" href="https://cal.com/wojciech-luszczynski/30-minutes" target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="insight_rail">
             <b>Scoring ignored by sales?</b><span>Thirty minutes on your funnel. You leave with one next step.</span>
             <i>Book a call</i>
           </a>
@@ -235,7 +235,7 @@ export function AboutPage({ Mark, Quote }: { Mark: ComponentType<{ n: string }>;
           <Crumbs items={[['Home', './index.html'], ['About']]} />
           <h1 className="x-h1">Twenty years.<br /><mark>Twelve roles.</mark><br />One job.</h1>
           <p className="x-ab__lede">Find where revenue leaks, build the system that stops it, then run it. From city hall press rooms to growth at SaaS companies across five markets. In English or Polish.</p>
-          <div className="x-ab__cta"><a className="btn btn--lime x-btn" href="https://cal.com/wojciech-luszczynski/30-minutes" target="_blank" rel="noopener">Book a 30-minute call<i aria-hidden="true"><Ph n="arrow-right" /></i></a><a className="btn" href="https://www.linkedin.com/in/wojciech-luszczynski" target="_blank" rel="noopener">LinkedIn<i aria-hidden="true"><Ph n="arrow-up-right" /></i></a></div>
+          <div className="x-ab__cta"><a className="btn btn--lime x-btn" href="https://cal.com/wojciech-luszczynski/30-minutes" target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="about_hero">Book a 30-minute call<i aria-hidden="true"><Ph n="arrow-right" /></i></a><a className="btn" href="https://www.linkedin.com/in/wojciech-luszczynski" target="_blank" rel="noopener">LinkedIn<i aria-hidden="true"><Ph n="arrow-up-right" /></i></a></div>
         </div>
         <figure className="x-ab__me"><img src="/revolution/h/me.webp" alt="Wojciech Luszczynski" /></figure>
       </header>
