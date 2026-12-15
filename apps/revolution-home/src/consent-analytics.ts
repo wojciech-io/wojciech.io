@@ -92,6 +92,17 @@ export function initConsentAnalytics(): void {
     }));
   });
 
+  // A CTA that is not a link (the prompt submit) announces itself with wio:cta-clicked (track.ts).
+  window.addEventListener('wio:cta-clicked', (event) => {
+    const detail = (event as CustomEvent<{ label?: string; location?: string }>).detail;
+    if (!detail?.label) return;
+    loadAnalytics().then((analytics) => analytics?.trackCtaClicked({
+      label: detail.label!,
+      href: '',
+      location: detail.location ?? 'unknown',
+    }));
+  });
+
   // Track internal CTAs tagged with data-mp-cta globally via event delegation.
   // Capture phase on purpose, like OutboundTelemetry: the home page's own script
   // handles every "Book a call" click in the capture phase and calls

@@ -9,6 +9,15 @@
  */
 const CAL_HOST = 'cal.com';
 
+/**
+ * A click that is not on a link, e.g. the prompt submit. The delegation only sees <a>, so such a click
+ * is announced as an event; consent-analytics.ts counts it after consent, like a tagged link. Send no
+ * free text the visitor typed: label and location only.
+ */
+export function trackCta(label: string, location: string): void {
+  window.dispatchEvent(new CustomEvent('wio:cta-clicked', { detail: { label, location } }));
+}
+
 /** The data-mp-* props for a link, derived from where it goes; none for every other link. */
 export function mp(href: string, location: string): { 'data-mp-cta'?: string; 'data-mp-location'?: string } {
   let label: string | null = null;

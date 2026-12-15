@@ -15,7 +15,7 @@ import { LensPage, NotePage, NewsletterPage, LegalPage, NotFound } from './pages
 class Safe extends Component<{ children: RN }, { bad: boolean }> { state = { bad: false }; static getDerivedStateFromError() { return { bad: true }; } render() { return this.state.bad ? null : this.props.children; } }
 import { ICONS } from './icons.js';
 import { Ph } from './ph';
-import { mp } from './track';
+import { mp, trackCta } from './track';
 
 const PROMPT = '/revolution/contact.html';
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -329,9 +329,10 @@ function Prompt({ big, flow }: { big?: boolean; flow?: boolean }) {
   const log = useRef<HTMLDivElement>(null);
   useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight }); }, [turns, off]);
   useEffect(() => () => ctl.current?.abort(), []);
-  const ask = async (raw: string) => {
+  const ask = async (raw: string, via = 'Prompt submit') => {
     const q = raw.trim();
     if (!q || busy) return;
+    trackCta(via, flow ? 'hero_mobile' : big ? 'footer' : 'hero');
     const next: Turn[] = [...turns, { role: 'user', content: q }];
     setTurns([...next, { role: 'assistant', content: '' }]); setVal(''); setBusy(true); setOff(null);
     const ac = new AbortController(); ctl.current = ac;
@@ -369,7 +370,7 @@ function Prompt({ big, flow }: { big?: boolean; flow?: boolean }) {
         </span>
         <button aria-label="Get an answer" disabled={busy}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg></button>
       </form>
-      {!open && <ul className="ask__chips">{CHIPS.map((q, k) => <li key={q} style={vars({ '--i': k })}><button type="button" onClick={() => void ask(q)}>{q}</button></li>)}</ul>}
+      {!open && <ul className="ask__chips">{CHIPS.map((q, k) => <li key={q} style={vars({ '--i': k })}><button type="button" onClick={() => void ask(q, 'Prompt chip')}>{q}</button></li>)}</ul>}
     </div>
   );
 }
