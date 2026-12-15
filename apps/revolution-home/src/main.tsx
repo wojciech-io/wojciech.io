@@ -7,17 +7,21 @@ import { roles, references } from './data/about';
 import { lazy, Suspense, Component, type ReactNode as RN } from 'react';
 const Arch3D = (() => null) as unknown as React.FC; /* the 3D arch stays in the workshop */
 import { InsightsPage, InsightPage, AboutPage } from './pages';
-import { Badges, Pipeline } from './showcase';
+import { Pipeline } from './showcase';
 import { Apps } from './apps';
 import { LibraryPage, CasesPage, StackPage, AppPage } from './pages2';
 import { ContactPage } from './contact';
 import { BookDialog } from './book-dialog';
 import { LensPage, NotePage, NewsletterPage, LegalPage, NotFound } from './pages3';
 import { SolutionPage, SolutionsIndex } from './solutions';
+import { Paths } from './paths';
+import { Cases } from './cases';
+import { Receipts } from './receipts';
+import { People } from './people';
 class Safe extends Component<{ children: RN }, { bad: boolean }> { state = { bad: false }; static getDerivedStateFromError() { return { bad: true }; } render() { return this.state.bad ? null : this.props.children; } }
 import { ICONS } from './icons.js';
 import { Ph } from './ph';
-import { mp, trackCta } from './track';
+import { mp, trackCta, tag } from './track';
 
 const PROMPT = '/revolution/contact.html';
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -353,6 +357,7 @@ function Prompt({ big, flow }: { big?: boolean; flow?: boolean }) {
   const close = () => { ctl.current?.abort(); setTurns([]); setOff(null); setBusy(false); };
   const send = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); void ask(val); };
   const open = turns.length > 0 || !!off;
+  const lastQ = [...turns].reverse().find((t) => t.role === 'user')?.content ?? off;
   return (
     <div className={`ask${big ? ' ask--big' : ''}${flow ? ' ask--flow' : ''}${open ? ' is-chat' : ''}`}>
       {open && <div className="chat" ref={log} role="log" aria-live="polite" aria-label="Answer">
@@ -360,6 +365,7 @@ function Prompt({ big, flow }: { big?: boolean; flow?: boolean }) {
         {turns.map((t, k) => t.role === 'user'
           ? <p key={k} className="chat__q">{t.content}</p>
           : <div key={k} className="chat__a">{t.content ? linkify(t.content) : <i className="chat__dots" aria-label="Thinking"><b /><b /><b /></i>}</div>)}
+        {big && !busy && lastQ && <a className="chat__book" href={CAL} target="_blank" rel="noopener" {...tag('Book a call', 'end_prompt')} data-book-question={lastQ}>Book a call about this<i aria-hidden="true"><Ph n="arrow-right" /></i></a>}
         {off && <p className="chat__off"><span>Live answers are off in this preview.</span> <a href={`${PROMPT}?q=${encodeURIComponent(off)}`}>See the matching plan and tools <Ph n="arrow-right" /></a></p>}
       </div>}
       <form className="ask__box" onSubmit={send}>
@@ -622,11 +628,9 @@ function Quote() {
   const [ref, seen] = useSeen<HTMLElement>('-12%');
   const [PEOPLE] = useState(() => shuffle(references.filter((r) => r.img)));
   const [at, setAt] = useState(0);
-  const [hold, setHold] = useState(false);
   const n = PEOPLE.length, who = PEOPLE[at];
-  useEffect(() => { if (!seen || hold || calm()) return; const t = setTimeout(() => setAt((v) => (v + 1) % n), 6500); return () => clearTimeout(t); }, [seen, hold, at, n]);
   return (
-    <section className={`ppl wrap${seen ? ' in' : ''}`} ref={ref} onPointerEnter={() => setHold(true)} onPointerLeave={() => setHold(false)} onFocus={() => setHold(true)} onBlur={() => setHold(false)}>
+    <section className={`ppl wrap${seen ? ' in' : ''}`} ref={ref}>
       <h2 className="h2">People I <mark>worked with</mark></h2>
       <div className="ppl__row">
         <div className="ppl__stage">
@@ -738,8 +742,10 @@ export function HomeBlocks({ theme }: { theme?: string }) {
       </div>
       <Apps />
     </section>
-    <Quote />
-    <Badges Mark={Mark} />
+    <Cases />
+    <Receipts />
+    <Paths />
+    <People />
     <Reads />
     <End />
   </>);

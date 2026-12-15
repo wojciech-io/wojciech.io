@@ -8,7 +8,12 @@
  * `__wioOutboundTelemetryReady` flag, so a page that loads both wires it once. It has to be registered
  * before consent-analytics.ts: both listen in the capture phase, and the CTA click is counted with the
  * href this one has already given its UTM parameters, as on the Astro pages.
+ *
+ * A plain click on a Book a call link opens the dialog instead of leaving (book-link.ts), so it is not
+ * outbound: no UTM parameters, no event. A modifier click or a page without the dialog still is.
  */
+import { bookClick } from './book-link';
+
 const INTERNAL_ROOT = 'wojciech.io';
 const MAX_LABEL_LENGTH = 72;
 
@@ -38,6 +43,8 @@ export function initOutboundTelemetry(): void {
   document.addEventListener('click', (event) => {
     const anchor = (event.target as Element | null)?.closest?.('a[href]') as HTMLAnchorElement | null;
     if (!anchor) return;
+    // A plain click on Book a call opens the dialog on this page: not outbound (book-link.ts).
+    if (bookClick(event as MouseEvent)) return;
 
     let url: URL;
     try {

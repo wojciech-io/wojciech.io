@@ -96,6 +96,37 @@ function cal(): CalFn {
   return w.Cal;
 }
 
+/**
+ * The site tokens as Cal.com embed variables, read from the page as it stands (light or dark), so the calendar
+ * takes the page's surfaces, greys, borders, radius and the lime accent. The iframe keeps Cal.com's own font:
+ * the embed has no option to load Geist.
+ */
+function calVars(): Record<string, string> {
+  const css = getComputedStyle(document.documentElement);
+  const v = (name: string) => css.getPropertyValue(name).trim();
+  return {
+    'cal-brand': v('--lime'),
+    'cal-brand-emphasis': v('--lime'),
+    'cal-brand-text': 'rgb(10 10 10)',
+    // the dialog's own surface, so the calendar reads as part of it, not as a card on top
+    'cal-bg': v('--paper-2'),
+    'cal-bg-muted': v('--paper-2'),
+    'cal-bg-subtle': v('--paper-3'),
+    'cal-bg-emphasis': v('--paper-3'),
+    'cal-text': v('--ink'),
+    'cal-text-emphasis': v('--ink'),
+    'cal-text-subtle': v('--ink-2'),
+    'cal-text-muted': v('--ink-3'),
+    'cal-border': v('--line-strong'),
+    'cal-border-subtle': v('--line'),
+    'cal-border-emphasis': v('--line-strong'),
+    'cal-border-booker': 'transparent',
+    'cal-radius': v('--r-xs'),
+    'cal-radius-md': v('--r-xs'),
+    'cal-radius-lg': v('--r-xs'),
+  };
+}
+
 const X = () => <svg className="ph" viewBox="0 0 256 256" width="1em" height="1em" fill="currentColor" aria-hidden="true" focusable="false"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z" /></svg>;
 
 export function BookCall(props: BookProps) {
@@ -179,10 +210,13 @@ export function BookCall(props: BookProps) {
     const api = Cal.ns[CAL_NS];
     const id = `book-cal-${uid.replace(/[^a-z0-9]/gi, '')}`;
     calRef.current.id = id;
+    const theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+    const vars = calVars();
+    api('ui', { theme, hideEventTypeDetails: true, layout: 'month_view', styles: { branding: { brandColor: vars['cal-brand'] } }, cssVarsPerTheme: { light: vars, dark: vars } });
     api('inline', {
       elementOrSelector: `#${id}`,
       calLink: CAL_LINK,
-      config: { name: form.name, email: form.email, notes: note, 'metadata[leadId]': leadId, layout: 'month_view', theme: 'light' },
+      config: { name: form.name, email: form.email, notes: note, 'metadata[leadId]': leadId, layout: 'month_view', theme },
     });
     api('on', { action: 'linkReady', callback: () => setCalState('ready') });
     api('on', { action: 'linkFailed', callback: () => setCalState('failed') });

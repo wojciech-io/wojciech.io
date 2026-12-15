@@ -98,6 +98,8 @@ async function stubWire(page: Page, atRoot?: string): Promise<Wire> {
 
 const dialog = (page: Page) => page.locator('dialog.bk-dialog');
 const bookLink = (page: Page) => page.locator(`a[href*="${BOOKING}"] >> visible=true`).first();
+/** The footer Book a call, which carries no path or problem of its own. */
+const footerBook = (page: Page) => page.locator(`a.pf__btn[href*="${BOOKING}"]`);
 const calls = (page: Page): Promise<Call[]> => page.evaluate(() => (window as any).__calls ?? []);
 const bookCalls = async (page: Page) => (await calls(page)).filter((c) => c[0].startsWith('trackBook'));
 /** GA4 hits as gtag queued them: dataLayer holds `arguments` objects. */
@@ -195,8 +197,8 @@ test.describe('Book a call dialog: measurement after consent', () => {
     await expect.poll(async () => (await calls(page)).some((c) => c[0] === 'trackPageViewed')).toBe(true);
     await expect.poll(() => wire.gtm).toEqual(['/gtag/js?id=G-4ED804XJLP']);
 
-    await bookLink(page).scrollIntoViewIfNeeded();
-    await bookLink(page).click();
+    await footerBook(page).scrollIntoViewIfNeeded();
+    await footerBook(page).click();
     await expect(dialog(page)).toHaveAttribute('open', '');
     await fillStep1(page);
 
@@ -219,8 +221,8 @@ test.describe('Book a call dialog: measurement after consent', () => {
     const wire = await stubWire(page, '/revolution/index.html');
     await page.goto('/');
     await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'shown');
-    await bookLink(page).scrollIntoViewIfNeeded();
-    await bookLink(page).click();
+    await footerBook(page).scrollIntoViewIfNeeded();
+    await footerBook(page).click();
     await fillStep1(page);
     await page.evaluate(() => (window as any).__calOn.bookingSuccessfulV2());
     await expect(dialog(page).locator('.bk-done')).toBeVisible();
@@ -237,8 +239,8 @@ test.describe('Book a call dialog: measurement after consent', () => {
     const wire = await stubWire(page, '/revolution/index.html');
     await page.goto('/');
     await page.locator('#cookie-decline').click();
-    await bookLink(page).scrollIntoViewIfNeeded();
-    await bookLink(page).click();
+    await footerBook(page).scrollIntoViewIfNeeded();
+    await footerBook(page).click();
     await fillStep1(page);
     await page.evaluate(() => (window as any).__calOn.bookingSuccessfulV2());
     await page.waitForTimeout(1000);
