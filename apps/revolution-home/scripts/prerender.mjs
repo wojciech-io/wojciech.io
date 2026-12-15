@@ -49,6 +49,7 @@ const pages = wanted.length ? shells.filter((p) => wanted.includes(p)) : shells;
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.woff2': 'font/woff2', '.webm': 'video/webm', '.mp4': 'video/mp4' };
 const origin = 'http://revolution.test';
 let asks = 0;
+let leads = 0;
 async function serve(route) {
   const url = new URL(route.request().url());
   if (url.origin !== origin) return route.abort();
@@ -58,6 +59,14 @@ async function serve(route) {
     asks += 1;
     await new Promise((r) => setTimeout(r, 600));
     return asks === 1 ? route.fulfill({ status: 200, contentType: 'text/plain', body: 'https://cal.com/wojciech-luszczynski/30-minutes' }) : route.fulfill({ status: 503, body: '' });
+  }
+  if (path === '/api/lead') {
+    // The Book a call form: too many tries, a server error, no connection, then the lead is stored (and stays so).
+    leads += 1;
+    if (leads === 1) return route.fulfill({ status: 429, contentType: 'application/json', body: '{}' });
+    if (leads === 2) return route.fulfill({ status: 500, contentType: 'application/json', body: '{}' });
+    if (leads === 3) return route.abort();
+    return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"id":"00000000-0000-4000-8000-000000000000"}' });
   }
   let file = normalize(join(PUBLIC, path));
   if (!file.startsWith(PUBLIC)) return route.fulfill({ status: 403, body: '' });
@@ -166,6 +175,64 @@ async function statesOf(tab) {
 }
 
 /**
+ * Cal.com stand-in for the Book a call tour: book.tsx uses a window.Cal that is already there, so the calendar's
+ * events can be fired by hand and nothing reaches Cal.com.
+ */
+const CAL_STUB = `(() => { window.__calOn = {}; const api = (cmd, o) => { if (cmd === 'on') window.__calOn[o.action] = o.callback; }; const Cal = (cmd, ns) => { if (cmd === 'init') Cal.ns[ns] = api; }; Cal.ns = {}; Cal.q = []; Cal.loaded = true; window.Cal = Cal; })()`;
+/** The keys of BOOK_PROBLEMS, BOOK_ROLES and BOOK_PATHS in src/book.tsx: every chip the dialog can show. */
+const BOOK_CHIPS = {
+  problem: ['leads-go-cold', 'ad-budget-leaks', 'funnel-drops', 'nobody-trusts-the-number', 'crm-is-a-mess', 'internal-tool'],
+  role: ['founder', 'sales', 'marketing', 'revops'],
+  path: ['audit', 'build', 'fractional'],
+};
+
+/** Every string of the Book a call dialog (book-dialog.tsx), which draws nothing until it opens. */
+async function bookStates() {
+  const { ctx, tab } = await open('index.html', 1440, 900, CAL_STUB);
+  const snaps = new Set();
+  const snap = async () => snaps.add(await tab.evaluate(() => document.getElementById('root').innerHTML));
+  const book = (chips) => tab.evaluate((c) => {
+    const a = document.createElement('a');
+    a.href = '#book';
+    Object.assign(a.dataset, c);
+    document.getElementById('root').append(a);
+    a.click();
+    a.remove();
+  }, chips);
+  const close = () => tab.evaluate(() => document.querySelector('.bk-dialog .bk-close')?.click());
+  // every chip once
+  for (let i = 0; i < BOOK_CHIPS.problem.length; i += 1) {
+    await book({ bookProblem: BOOK_CHIPS.problem[i], bookRole: BOOK_CHIPS.role[i % 4], bookPath: BOOK_CHIPS.path[i % 3] });
+    await tab.waitForTimeout(200);
+    await snap();
+    await close();
+  }
+  // step 1: the errors, then the three failures, then step 2 and its fallback, then step 3
+  await book({});
+  await tab.waitForTimeout(200);
+  const submit = async () => {
+    await tab.click('.bk-dialog .bk-btn');
+    await tab.waitForTimeout(400);
+    await snap();
+  };
+  await submit();
+  await tab.fill('.bk-dialog input[name="name"]', 'Ada');
+  await tab.fill('.bk-dialog input[name="email"]', 'ada@example.test');
+  await tab.fill('.bk-dialog input[name="company"]', 'Acme');
+  await tab.click('.bk-dialog .bk-opts label');
+  await tab.click('.bk-dialog .bk-check');
+  for (let i = 0; i < 4; i += 1) await submit();
+  await tab.evaluate(() => window.__calOn.linkFailed?.());
+  await tab.waitForTimeout(200);
+  await snap();
+  await tab.evaluate(() => window.__calOn.bookingSuccessfulV2?.());
+  await tab.waitForTimeout(200);
+  await snap();
+  await ctx.close();
+  return snaps;
+}
+
+/**
  * Pages that draw other content from a query or from what the browser has stored: each variant, a page and a
  * script run before the app, is toured for its strings, not written.
  */
@@ -207,6 +274,7 @@ for (const page of pages) {
   if (full && TRANSLATED_PAGES.includes(page)) {
     for (const k of keysOf(readFileSync(join(PAGES, page), 'utf8'))) base.add(k);
     for (const s of await statesOf(tab)) snaps.add(s);
+    if (page === 'index.html') for (const s of await bookStates()) snaps.add(s);
     for (const [v, stored] of VARIANTS[page] ?? []) {
       const other = await open(v, 1440, 900, stored);
       for (const s of await statesOf(other.tab)) snaps.add(s);
