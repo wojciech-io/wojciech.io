@@ -11,6 +11,7 @@ import { Badges, Pipeline } from './showcase';
 import { Apps } from './apps';
 import { LibraryPage, CasesPage, StackPage, AppPage } from './pages2';
 import { ContactPage } from './contact';
+import { BookDialog } from './book-dialog';
 import { LensPage, NotePage, NewsletterPage, LegalPage, NotFound } from './pages3';
 class Safe extends Component<{ children: RN }, { bad: boolean }> { state = { bad: false }; static getDerivedStateFromError() { return { bad: true }; } render() { return this.state.bad ? null : this.props.children; } }
 import { ICONS } from './icons.js';
@@ -766,6 +767,7 @@ function Page() {
       <div className="logos" aria-label="Where I worked"><div>{[0, 1].flatMap((c) => logos.map((l) => <img key={c + l.src} src={l.src} alt={c ? '' : l.alt} aria-hidden={c ? true : undefined} style={vars({ '--k': l.k ?? 1 })} />))}</div></div>
       <HomeBlocks theme={theme} />
     </main>
+    <BookDialog />
   </>);
 }
 if (!LIB) mount(<Page />);
