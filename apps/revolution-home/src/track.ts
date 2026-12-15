@@ -4,7 +4,8 @@
  * PostHog and GA4 after consent. The React pages use the same attributes and the same labels, so
  * dashboards keep one vocabulary across both Homes. Do not rename the attributes or the labels.
  *
- * Labels in use: "Book a call" (a Cal.com link), "AI Espresso" (the newsletter page).
+ * Labels in use: "Book a call" (a Cal.com link), "AI Espresso" (the newsletter page), "Case" (a page under
+ * work/, or a card on the Cases page).
  * Locations: header, mobile_nav, hero, cta_band, footer, or the page the link sits on.
  */
 const CAL_HOST = 'cal.com';
@@ -21,7 +22,8 @@ export function trackCta(label: string, location: string): void {
 /** The data-mp-* props for a link, derived from where it goes; none for every other link. */
 export function mp(href: string, location: string): { 'data-mp-cta'?: string; 'data-mp-location'?: string } {
   let label: string | null = null;
-  if (/(^|\/)newsletter\.html([?#]|$)/.test(href)) label = 'AI Espresso';
+  if (/(^|\/)work\/[\w-]+\.html([?#]|$)/.test(href)) label = 'Case';
+  else if (/(^|\/)newsletter\.html([?#]|$)/.test(href)) label = 'AI Espresso';
   else {
     try {
       const h = new URL(href).hostname;
@@ -30,3 +32,6 @@ export function mp(href: string, location: string): { 'data-mp-cta'?: string; 'd
   }
   return label ? { 'data-mp-cta': label, 'data-mp-location': location } : {};
 }
+
+/** The same props for a link mp() cannot tell from its address, e.g. the cards that all go to about.html#roles. */
+export const tag = (label: string, location: string) => ({ 'data-mp-cta': label, 'data-mp-location': location });

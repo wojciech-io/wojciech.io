@@ -247,4 +247,31 @@ test.describe('React Home: consent and click tracking', () => {
     expect(await calls(page)).toEqual([]);
     expect(wire.analyticsChunk).toEqual([]);
   });
+
+  test('case links on the Cases page and the lens pages are counted after consent', async ({ page }) => {
+    await serveReactHomeAtRoot(page);
+    await page.addInitScript(() => localStorage.setItem('cookie-consent', 'accepted'));
+    for (const [path, expected] of [
+      ['/revolution/cases.html', [/^Case\|cases_feature$/, /^Case\|cases_grid_[\w-]+$/]],
+      ['/revolution/gtm.html', [/^Case\|lens_(link|related)$/]],
+    ] as const) {
+      const shell = await (await page.request.get(path)).text();
+      await page.unroute(/^https?:\/\/[^/]+\/$/);
+      await page.route(/^https?:\/\/[^/]+\/$/, (route) =>
+        route.request().resourceType() === 'document' ? route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: shell }) : route.fallback(),
+      );
+      await page.goto('/');
+      await expect.poll(async () => (await calls(page)).some((c) => c[0] === 'trackPageViewed')).toBe(true);
+      const tagged = await page.evaluate(() => [...document.querySelectorAll<HTMLAnchorElement>('[data-mp-cta="Case"]')].map((a) => `${a.dataset.mpCta}|${a.dataset.mpLocation}`));
+      for (const re of expected) expect(tagged.some((t) => re.test(t)), `${path}: ${re} in ${tagged.join(', ')}`).toBe(true);
+
+      await swallowNavigation(page);
+      await page.evaluate(() => {
+        for (const a of document.querySelectorAll('[data-mp-cta="Case"]')) a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
+      });
+      const seen = (await ctaCalls(page)).filter((c) => c.label === 'Case').map((c) => `${c.label}|${c.location}`);
+      expect(seen.sort()).toEqual([...tagged].sort());
+      await page.evaluate(() => { (window as any).__calls = []; });
+    }
+  });
 });

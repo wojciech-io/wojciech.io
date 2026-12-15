@@ -297,7 +297,7 @@ function Related({ items, h = 'Read next' }: { items: [string, string, string][]
     <In className="wrap q-sec q-rel">
       <h2 className="q-h3">{h}</h2>
       <div className="q-rel__grid">{items.map(([c, t, href], i) => (
-        <a key={href} className="q-relc" href={href} {...ext(href)} style={{ ['--i' as string]: i }}><small>{c}</small><b>{t}</b><Arrow /></a>))}</div>
+        <a key={href} className="q-relc" href={href} {...ext(href)} {...mp(href, 'lens_related')} style={{ ['--i' as string]: i }}><small>{c}</small><b>{t}</b><Arrow /></a>))}</div>
     </In>
   );
 }
@@ -328,7 +328,7 @@ export function LensPage({ Mark }: { Mark: MarkT }) {
             <ul className="q-ticks">{b.pts.map((x) => <li key={x}><Tick />{x}</li>)}</ul>
             <div className="q-build__ft">
               <span className="q-build__tools" aria-label={`Built with ${b.tools.join(', ')}`}>{b.tools.map((t) => <span key={t} title={t}><Mark n={t} /></span>)}</span>
-              {b.link && <a className="q-link" href={b.link[1]}>{b.link[0]}<Arrow /></a>}
+              {b.link && <a className="q-link" href={b.link[1]} {...mp(b.link[1], 'lens_link')}>{b.link[0]}<Arrow /></a>}
             </div>
           </article>))}</div>
       </In>
