@@ -36,7 +36,7 @@ if (!existsSync(join(PUBLIC, ENTRY))) {
   process.exit(1);
 }
 
-const shells = readdirSync(PAGES).filter((f) => f.endsWith('.html') && readFileSync(join(PAGES, f), 'utf8').includes(ENTRY));
+const shells = [...readdirSync(PAGES), ...readdirSync(join(PAGES, 'solutions')).map((f) => `solutions/${f}`)].filter((f) => f.endsWith('.html') && readFileSync(join(PAGES, f), 'utf8').includes(ENTRY));
 const wanted = process.argv.slice(2);
 const pages = wanted.length ? shells.filter((p) => wanted.includes(p)) : shells;
 

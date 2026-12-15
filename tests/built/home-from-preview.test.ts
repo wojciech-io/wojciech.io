@@ -89,7 +89,10 @@ describe('React preview pages (/revolution/)', () => {
   it.each(shells)('%s stays out of the index and out of analytics', (p) => {
     const doc = builtShell(p);
     expect(doc).toMatch(/<meta name="robots" content="noindex, nofollow">/);
-    expect(doc).not.toMatch(/<link rel="canonical"/);
+    // A canonical may only name the page itself (the problem pages under solutions/ carry one for when the
+    // preview goes live); it must never point a preview page at another URL.
+    const canonical = doc.match(/<link rel="canonical" href="([^"]+)">/)?.[1];
+    if (canonical !== undefined) expect(canonical).toBe(`https://wojciech.io/revolution/${p}`);
     expect(doc).not.toMatch(/<script[^>]+src="https?:\/\/(?:www\.googletagmanager|www\.google-analytics|eu-assets\.i\.posthog|static\.cloudflareinsights)/i);
     expect(doc).not.toMatch(/gtag\(|posthog\.init/);
     expect(doc).not.toContain('cookie-consent');
