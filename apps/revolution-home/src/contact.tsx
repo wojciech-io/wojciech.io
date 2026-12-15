@@ -36,7 +36,8 @@ export function ContactPage() {
   const { hm, open } = useBerlin();
   const [step, setStep] = useState(0);
   const [areas, setAreas] = useState<string[]>([]);
-  const [size, setSize] = useState(-1);
+  /* ?size=0..3 comes from the menu's By stage column and answers the team-size step in advance */
+  const [size, setSize] = useState(() => { const v = new URLSearchParams(location.search).get('size'); const n = v === null ? -1 : Number(v); return n >= 0 && n < SIZE.length ? n : -1; });
   const [when, setWhen] = useState(-1);
   const [note, setNote] = useState('');
   const [copied, setCopied] = useState(false);

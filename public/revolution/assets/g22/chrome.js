@@ -285,7 +285,6 @@
       ["definic.svg", "Definic", "https://definic.ai?utm_source=wojciech.io&utm_medium=referral&utm_campaign=logo_strip&utm_content=footer"],
       ["sentione.png", "SentiOne", "https://sentione.com?utm_source=wojciech.io&utm_medium=referral&utm_campaign=logo_strip&utm_content=footer"],
       ["getresponse.svg", "GetResponse", "https://www.getresponse.com?utm_source=wojciech.io&utm_medium=referral&utm_campaign=logo_strip&utm_content=footer"],
-      ["symfonia.webp", "Symfonia", "https://symfonia.pl?utm_source=wojciech.io&utm_medium=referral&utm_campaign=logo_strip&utm_content=footer"],
       ["webwave.svg", "WebWave", "https://webwave.me?utm_source=wojciech.io&utm_medium=referral&utm_campaign=logo_strip&utm_content=footer"],
       ["codilime.svg", "CodiLime", "https://codilime.com?utm_source=wojciech.io&utm_medium=referral&utm_campaign=logo_strip&utm_content=footer"],
       ["mbank.svg", "mBank", "https://www.mbank.pl?utm_source=wojciech.io&utm_medium=referral&utm_campaign=logo_strip&utm_content=footer"],

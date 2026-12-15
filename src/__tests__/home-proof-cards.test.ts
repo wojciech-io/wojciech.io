@@ -17,8 +17,9 @@ const figures = [...about.matchAll(/\bbig: '([^']+)'/g)].map((m) => m[1]);
 const percentages = figures.filter((f) => /%$/.test(f));
 
 describe('result figures of the new pages', () => {
-  it('keeps the three lens results', () => {
-    for (const f of ['+80%', '+25%', '+30%']) expect(percentages, f).toContain(f);
+  /* Symfonia's +30% left the site outside Insights (Wojciech, 15.12.2026), so two results remain */
+  it('keeps the lens results', () => {
+    for (const f of ['+80%', '+25%']) expect(percentages, f).toContain(f);
   });
 
   it.each([...new Set(percentages)])('%s is stated in the CV, the source of every result figure', (figure) => {

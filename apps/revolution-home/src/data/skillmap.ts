@@ -55,7 +55,6 @@ export const sources: Source[] = [
   src('sentione', 'SentiOne', [['Growth strategy', 'Lifted new customers'], ['Lifecycle marketing', 'Lifted new customers'], ['SEO', 'Grew brand'], ['Brand management', 'Grew brand'], ['CRO', 'Delivered revenue'], ['GTM systems', 'Built international GTM'], ['Outbound', 'Built international GTM']]),
   src('gigroup', 'Gi Group', [['AI workflows', 'Led enterprise AI'], ['Project management', 'Mapped HR processes'], ['Leadership', 'Ran AI adoption']]),
   src('tekhuset', 'Tekhuset', [['CRO', 'Improved conversion'], ['SEO', 'Owned Nordic growth'], ['PPC', 'Owned Nordic growth'], ['Data analysis', 'Rebuilt performance analytics'], ['UX / UI', 'Improved checkout']]),
-  src('symfonia', 'Symfonia', [['CRO', 'Lifted lead generation'], ['CRM', 'Lifted lead generation'], ['SEO', 'Improved organic visibility'], ['UX / UI', 'Led web strategy'], ['Project management', 'Ran a website migration']]),
   src('webwave', 'WebWave', [['AI workflows', 'Reframed AI GTM'], ['GTM systems', 'Reframed AI GTM'], ['PPC', 'Ran acquisition sprints'], ['Lifecycle marketing', 'Ran acquisition sprints'], ['Data analysis', 'Built growth reporting'], ['B2B SaaS', 'Aligned website funnels']]),
   src('codilime', 'CodiLime', [['GTM systems', 'Structured enterprise GTM'], ['Outbound', 'Structured enterprise GTM'], ['Lifecycle marketing', 'Structured enterprise GTM'], ['CRO', 'Shipped technical buyer'], ['Data analysis', 'Deployed a lead scoring'], ['Revenue architecture', 'Turned campaign data']]),
 ];

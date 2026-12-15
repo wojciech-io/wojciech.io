@@ -278,8 +278,10 @@ mark { display: inline-block; background: var(--lime); color: var(--black); padd
   .mhero { padding: 92px 20px 0; overflow: hidden; }
   .mhead { font: 850 clamp(42px, 12.6vw, 54px)/.92 var(--font-display); font-stretch: 75%; text-transform: uppercase; letter-spacing: -.006em; }
   .mhead__l, .mhead__r { display: block; }
-  .mhead__r { text-align: right; }
-  .mhead__r .line b { display: inline-block; background: var(--lime); color: var(--black); padding: .02em .09em 0; }
+  .mhead__l, .mhead__r { text-wrap: balance; }
+  .mhead__r { margin-top: .08em; }
+  .mhead__r .line, .mhead__l .line { display: block; }
+  .mhead__r .line b { display: inline-block; background: var(--lime); color: var(--black); padding: .02em .09em 0; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   .mphoto { position: relative; width: min(300px, 80vw); aspect-ratio: 300 / 300; margin: 14px auto 0; overflow: hidden; }
   .mphoto__arch { position: absolute; left: 0; right: 0; top: 17%; bottom: 0; border-radius: 999px 999px 0 0; background: var(--lime); }
   .mphoto img { position: absolute; left: 4%; top: 0; width: 92%; height: auto; filter: drop-shadow(0 20px 26px rgb(10 10 10 / .2)); }
@@ -3204,4 +3206,75 @@ a:hover .x-arr { translate: 4px 0; }
 /* r47 phone: the rotating prompt hints wrap to a second line instead of trailing off. */
 @media (max-width: 520px) {
   .ask__ph span, .ask--big .ask__ph span { display: flex; align-items: center; white-space: normal; text-overflow: clip; line-height: 1.2; font-size: 15px; padding-right: 4px; }
+}
+
+/* ---------- hero after the tool network: who it is for, and one figure with its source line ---------- */
+
+/* ---------- Solutions panel: three columns and a row of lenses, no Featured column ---------- */
+.rp.rp--wide { grid-template-columns: 1fr; }
+.rp__cols.rp__cols--3 { grid-template-columns: 1.15fr 1fr 1fr; }
+.rp__ic--n b { font: var(--w-ui) 12px var(--font-mono, var(--font)); font-variant-numeric: tabular-nums; letter-spacing: 0; }
+.sg__ic--n b { font: var(--w-ui) 12px var(--font-mono, var(--font)); font-variant-numeric: tabular-nums; }
+.rp__foot { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 20px; padding: 14px 28px; border-top: 1px solid var(--line); background: color-mix(in srgb, var(--ink) 3.5%, transparent); }
+.rp__foot .rp__h { margin: 0; padding: 0; border: 0; }
+.rp__foot ul { display: flex; gap: 4px; margin: 0; padding: 0; list-style: none; }
+.nav .nav__groups .rp__foot ul a { display: inline-flex; align-items: center; gap: 8px; height: 36px; margin: 0; padding: 0 12px; border-radius: var(--r-sm); color: var(--ink); }
+.nav .nav__groups .rp__foot ul a:hover { background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.rp__foot ul svg { color: var(--ink-3); }
+.rp__foot ul b { font: 600 14px var(--font); }
+.rp__foot ul small { display: none; }
+.rp__talk { display: flex; align-items: center; gap: 16px; }
+.nav .nav__groups .rp__talk a { display: inline-flex; align-items: center; gap: 8px; height: 36px; margin: 0; padding: 0; color: var(--ink-2); font: 600 14px var(--font); }
+.nav .nav__groups .rp__talk a.rp__book { padding: 0 14px; border-radius: var(--r-sm); background: var(--ink); color: var(--paper); }
+/* the desktop hero stays a light photo in both themes, so its small text keeps dark ink like the headline */
+
+/* the one figure: a small line by the portrait, not a second block */
+/* desktop: centred under the prompt, where the chips were, clear of every tool on the map */
+
+/* phone bar: logo on the left, the two buttons on the right edge */
+@media (max-width: 899px) { .nav .nav__theme { margin-inline-start: auto !important; } }
+
+/* phone map of tools: behind the headline and the photo */
+.mhero { position: relative; }
+.mnet { position: absolute; left: 0; right: 0; top: 0; z-index: 0; pointer-events: none; }
+.mnet svg { position: absolute; inset: 0; overflow: visible; }
+.mhead, .mhero .ask { position: relative; z-index: 1; }
+/* the photo box clips the head at its top edge; it sits over the wires, which end inside the arch */
+.mphoto { z-index: 1; }
+.mwire, .mtrunk { fill: none; stroke: var(--wire); stroke-width: 1; }
+.mtrunk { stroke-width: 1.5; }
+/* the icons as on the desktop map: monochrome, no tile */
+.mnode { position: absolute; display: grid; place-items: center; width: 22px; height: 22px; margin: -11px 0 0 -11px; }
+.mnode .mark, .mnode .mark svg, :root[data-theme="dark"] .mnode .mark { width: 20px; height: 20px; color: var(--icon); filter: grayscale(1); opacity: .9; }
+@media (prefers-reduced-motion: no-preference) {
+  .mwire { animation: draw 1s var(--out) calc(.5s + var(--i) * .05s) backwards; }
+  .mnode { animation: pop .7s var(--spring) calc(.45s + var(--i) * .05s) backwards; }
+  .mtrunk { animation: draw 1s var(--out) .9s backwards; }
+}
+
+/* 15.12: the desktop hero on a plain page (no grey photo behind it) and the lime lines flat and flush, one under
+   another (Wojciech: "krzywo", "szara bleee") */
+.hero, :root[data-bg]:not([data-bg=clean]) .hero { background: var(--paper) !important; }
+.hero::after, :root[data-bg]:not([data-bg=clean]) .hero::after { content: none !important; }
+.head__r .line b, .head__r .line:nth-child(2) b { translate: none; box-shadow: none; border-radius: 0; background: var(--lime); }
+/* dark: the hero was a light island over the photo; on a plain dark page its ink turns light */
+:root[data-theme="dark"] .hero .stage, :root[data-theme="dark"] .head, :root[data-theme="dark"] .head__l .line b, :root[data-theme="dark"] .hero .net { color: #F2F2F2; }
+:root[data-theme="dark"] .hero .node small { color: rgb(255 255 255 / .62); }
+:root[data-theme="dark"] .hero .net .wire { stroke: rgb(255 255 255 / .16) !important; }
+:root[data-theme="dark"] .hero .net svg path:not(.wire) { stroke: rgb(255 255 255 / .38) !important; }
+:root[data-theme="dark"] .hero .net .node .mark { color: #E6E6E6 !important; }
+:root[data-theme="dark"] .hero .hub { fill: var(--dark) !important; color: rgb(255 255 255 / .5) !important; }
+/* phone: the arch is one flat, even shape, and the person stands on its centre line (the clip frames him left of
+   the middle, so the video moves right by that much) */
+@media (max-width: 899px) {
+  .mphoto__arch { background: radial-gradient(circle at 50% 100%, #E4FF4D 0 30%, var(--lime) 30.5%) !important; box-shadow: none !important; }
+  .mphoto .me video, .mphoto img { translate: 7% 0; }
+}
+/* phone: no arch behind the person, as on desktop (Wojciech: "krypta za mną"); the box stays for the map's
+   measurements, the person stands on the page with a soft floor under him */
+@media (max-width: 899px) {
+  .mphoto__arch { visibility: hidden; }
+  .mphoto { overflow: hidden; }
+  .mphoto::after { content: ""; position: absolute; left: 6%; right: 6%; bottom: -6px; height: 28px; z-index: -1; border-radius: 50%; background: radial-gradient(closest-side, rgb(10 10 10 / .16), transparent); }
+  :root[data-theme="dark"] .mphoto::after { background: radial-gradient(closest-side, rgb(210 255 0 / .22), transparent); }
 }
