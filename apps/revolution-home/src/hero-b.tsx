@@ -22,73 +22,52 @@ const P: Record<string, string> = {
 };
 const I = ({ n }: { n: string }) => <svg className="lw-i" viewBox="0 0 24 24" aria-hidden="true"><path d={P[n]} /></svg>;
 
+/* warmth of Daniel over five weeks, smooth; replies lift it, silence cools it */
+const CURVE = 'M0 196 C60 200 90 206 120 204 C150 202 160 150 190 140 C230 128 250 170 290 166 C320 162 330 110 360 104 C400 96 430 150 480 148 C530 146 560 120 600 60 C610 46 620 40 640 38';
+const FC = 'M640 38 C690 44 730 92 780 120';
+const EVENTS: [number, number, string][] = [[190, 140, 'WL'], [360, 104, 'WL'], [640, 38, 'DP']];
+const PEOPLE: [string, string, number, boolean][] = [['DP', 'Daniel Park', 82, true], ['MC', 'Maya Chen', 64, false], ['TO', 'Tomás Ortega', 47, false], ['AK', 'Aisha Khan', 38, false], ['JL', 'Jonas Lind', 21, false]];
+
 function Window({ phone }: { phone: boolean }) {
   return (
-    <figure className="lw" aria-label="Relora, a tool I built, on sample data: Daniel Park asked for a new quote; Relora read three notes, drafted a reply with every line sourced, and waits for approval. His warmth is 82 and cools to 48 by 9 December without an answer.">
+    <figure className="lw" aria-label="Relora, a tool I built, on sample data: Daniel Park's warmth is 82 of 100 and cools to 48 by 9 December without an answer; a reply is drafted from four sourced lines and waits for approval.">
       <div className="lw__in" aria-hidden="true">
-        {!phone && <aside className="lw__side">
-          <div className="lw__ws"><span className="lw__logo"><svg viewBox="0 0 24 24"><path d="M5 6h14v9H10l-5 4z" /></svg></span>Relora<span className="lw__sp" /><I n="search" /><span className="lw__new"><I n="edit" /></span></div>
-          <nav className="lw__nav">
-            <span className="is-on"><I n="inbox" />Inbox<em>2</em></span>
-            <span><I n="wait" />Waiting on them<em className="m">5</em></span>
-            <span><I n="users" />People</span>
-            <span><I n="org" />Companies</span>
-            <span><I n="note" />Notes</span>
-          </nav>
-          <p className="lw__grp">Accounts</p>
-          <nav className="lw__nav lw__acc">
-            <span className="is-sel"><i>E</i>Eastgate Utilities</span>
-            <span><i>N</i>Northbay Clinic</span>
-            <span><i>F</i>Fernwood</span>
-            <span><i>H</i>Halden Freight</span>
-          </nav>
-          <div className="lw__me"><span className="lw__av lw__av--me">WL</span>Wojciech<em>Sample data</em></div>
-        </aside>}
+        {!phone && <nav className="lw__rail">
+          <span className="lw__logo"><svg viewBox="0 0 24 24"><path d="M5 6h14v9H10l-5 4z" /></svg></span>
+          <span className="is-on"><I n="inbox" /></span><span><I n="users" /></span><span><I n="org" /></span><span><I n="note" /></span>
+          <span className="lw__av lw__av--me lw__rme">WL</span>
+        </nav>}
         <section className="lw__main">
           <header className="lw__top">
-            <span className="lw__crumb">Inbox<I n="chev" /><b>Daniel Park</b></span>
+            <span className="lw__av">DP</span>
+            <span className="lw__who"><b>Daniel Park</b><small>Eastgate Utilities</small></span>
             <span className="lw__tag"><i />Draft ready</span>
-            <span className="lw__pg">1 / 2<span><I n="up" /></span><span><I n="down" /></span></span>
+            <span className="lw__sd">Sample data</span>
           </header>
-          <div className="lw__doc">
-            <div className="lw__thread">
-              <h4>Re: Quote for Eastgate, now for 12 technicians</h4>
-              <div className="lw__earlier"><span className="lw__av lw__av--me">WL</span><span><b>You</b>Here is the quote for 20 technicians, with the rollout plan we discussed…</span><time>28 Nov</time></div>
-              <div className="lw__msg">
-                <span className="lw__av">DP</span>
-                <div><p className="lw__from"><b>Daniel Park</b><span className="lw__role">Operations lead, Eastgate · </span>Tue 1 Dec, 14:20</p>
-                  <p>Thanks for the quote. We’d start with 12 technicians, not 20. Can you re-price it, and could you walk our two dispatch leads through it?</p></div>
-              </div>
-              <ul className="lw__act">
-                <li><I n="spark" /><span><b>Relora</b> read <u>Call notes, 28 Nov</u> and <u>Quote v2</u></span><time>2 min</time></li>
-                <li><I n="spark" /><span><b>Relora</b> found Thursday 10:00 free for both dispatch leads</span><time>2 min</time></li>
-              </ul>
-              <div className="lw__draft">
-                <div className="lw__dh"><b>Reply</b><span className="lw__ok">4 of 4 lines sourced</span><span className="lw__sp" /><span className="lw__ghost">Edit</span></div>
-                <p>Hi Daniel, yes. The plan for 12 technicians is attached<sup>1</sup>, at the same rate per seat as in the first quote<sup>2</sup>. Thursday at 10:00 works for a call with both dispatch leads<sup>3</sup>.</p>
-                <div className="lw__df">
-                  <span className="lw__src"><I n="note" />Call notes</span><span className="lw__src"><I n="file" />Quote v2</span><span className="lw__src"><I n="cal" />Calendar</span>
-                  <span className="lw__sp" />
-                  <span className="lw__btn">Approve and send<I n="send" /></span>
-                </div>
-              </div>
+          <div className="lw__stage">
+            <div className="lw__big"><b>82</b><span>warmth</span></div>
+            <svg className="lw__chart" viewBox="0 0 800 240" preserveAspectRatio="none">
+              <defs><linearGradient id="lw-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="s0" /><stop offset="1" className="s1" /></linearGradient></defs>
+              {[60, 120, 180].map((y) => <line key={y} x1="0" x2="800" y1={y} y2={y} className="lw__grid" />)}
+              <path d={`${CURVE} L640 240 L0 240 Z`} fill="url(#lw-a)" />
+              <path d={CURVE} className="lw__ln" />
+              <path d={FC} className="lw__fc" />
+              <line x1="640" x2="640" y1="38" y2="240" className="lw__today" />
+            </svg>
+            {EVENTS.map(([x, y, w]) => <span key={x} className={`lw__ev${w === 'DP' ? ' is-now' : ''}`} style={{ left: `${x / 8}%`, top: `calc(${y / 240} * var(--ch))` }}>{w}</span>)}
+            <span className="lw__48" style={{ left: '97.5%', top: 'calc(.5 * var(--ch))' }}>48<small>9 Dec</small></span>
+            <div className="lw__card">
+              <p className="lw__ch"><b>Reply</b><span>4 of 4 lines sourced</span></p>
+              <p className="lw__ct">Hi Daniel, yes. The plan for 12 technicians is attached. Thursday at 10:00 works for both dispatch leads.</p>
+              <span className="lw__btn">Approve and send<I n="send" /></span>
             </div>
-            {!phone && <aside className="lw__props">
-              <p className="lw__ph">Warmth</p>
-              <div className="lw__warm"><b>82</b><span>/100</span>
-                <svg viewBox="0 0 120 32" preserveAspectRatio="none"><path d="M0 24 L22 28 L23 14 L46 20 L47 12 L74 18 L75 4 L100 9" className="a" /><path d="M100 9 L120 22" className="f" /><circle cx="100" cy="9" r="2.6" /></svg>
-              </div>
-              <p className="lw__warn">Cools to 48 by 9 Dec without an answer</p>
-              <dl>
-                <dt>Stage</dt><dd>Proposal</dd>
-                <dt>Company</dt><dd><i>E</i>Eastgate Utilities</dd>
-                <dt>Last reply</dt><dd>1 Dec, from you</dd>
-                <dt>Next step</dt><dd>Call with dispatch leads</dd>
-                <dt>Owner</dt><dd><span className="lw__av lw__av--me s">WL</span>Wojciech</dd>
-              </dl>
-            </aside>}
           </div>
         </section>
+        {!phone && <aside className="lw__people">
+          <p className="lw__ph">Who is cooling</p>
+          {PEOPLE.map(([i, n, w, on]) => (
+            <div key={i} className={`lw__p${on ? ' is-on' : ''}`}><span className="lw__av">{i}</span><span className="lw__pn">{n}</span><span className="lw__bar"><i style={{ width: `${w}%` }} /></span></div>))}
+        </aside>}
       </div>
     </figure>
   );
