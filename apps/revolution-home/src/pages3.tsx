@@ -10,6 +10,7 @@ import { PROOFS, type Proof, type State } from './data/proofs';
 import { APPS } from './showcase';
 import { AppUI } from './ui';
 import { Ph } from './ph';
+import { mp } from './track';
 
 type MarkT = ComponentType<{ n: string }>;
 const CAL = 'https://cal.com/wojciech-luszczynski/30-minutes';
@@ -286,7 +287,7 @@ function Book({ h }: { h: string }) {
     <In className="wrap q-sec">
       <div className="q-book">
         <div><h2>{h}</h2><p>Thirty minutes on your pipeline. You get a written next step the same day.</p></div>
-        <span className="q-book__acts"><a className="q-btn q-btn--ink" href={CAL} target="_blank" rel="noopener">Book a call<Arrow /></a><a className="q-btn q-btn--ghost" href="contact.html">Write a brief</a></span>
+        <span className="q-book__acts"><a className="q-btn q-btn--ink" href={CAL} target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="lens_book">Book a call<Arrow /></a><a className="q-btn q-btn--ghost" href="contact.html">Write a brief</a></span>
       </div>
     </In>
   );
@@ -296,7 +297,7 @@ function Related({ items, h = 'Read next' }: { items: [string, string, string][]
     <In className="wrap q-sec q-rel">
       <h2 className="q-h3">{h}</h2>
       <div className="q-rel__grid">{items.map(([c, t, href], i) => (
-        <a key={href} className="q-relc" href={href} {...ext(href)} style={{ ['--i' as string]: i }}><small>{c}</small><b>{t}</b><Arrow /></a>))}</div>
+        <a key={href} className="q-relc" href={href} {...ext(href)} {...mp(href, 'lens_related')} style={{ ['--i' as string]: i }}><small>{c}</small><b>{t}</b><Arrow /></a>))}</div>
     </In>
   );
 }
@@ -312,7 +313,7 @@ export function LensPage({ Mark }: { Mark: MarkT }) {
           <p className="q-kick">{L.kick}</p>
           <h1 className="q-h1">{L.h1[0]} <mark>{L.h1[1]}</mark></h1>
           <p className="q-lede">{L.lede}</p>
-          <div className="q-acts"><a className="q-btn q-btn--lime" href={CAL} target="_blank" rel="noopener">Book a call<Arrow /></a><Go className="q-btn q-btn--ghost" href="#case">See the case</Go></div>
+          <div className="q-acts"><a className="q-btn q-btn--lime" href={CAL} target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="lens_hero">Book a call<Arrow /></a><Go className="q-btn q-btn--ghost" href="#case">See the case</Go></div>
         </div>
         <Rail {...L.rail} who={L.title} />
       </header>
@@ -327,7 +328,7 @@ export function LensPage({ Mark }: { Mark: MarkT }) {
             <ul className="q-ticks">{b.pts.map((x) => <li key={x}><Tick />{x}</li>)}</ul>
             <div className="q-build__ft">
               <span className="q-build__tools" aria-label={`Built with ${b.tools.join(', ')}`}>{b.tools.map((t) => <span key={t} title={t}><Mark n={t} /></span>)}</span>
-              {b.link && <a className="q-link" href={b.link[1]}>{b.link[0]}<Arrow /></a>}
+              {b.link && <a className="q-link" href={b.link[1]} {...mp(b.link[1], 'lens_link')}>{b.link[0]}<Arrow /></a>}
             </div>
           </article>))}</div>
       </In>
@@ -623,11 +624,11 @@ export function NotFound() {
         <p className="q-nf__code num" aria-hidden="true">404</p>
         <h1 className="q-h1">This page <mark>leads nowhere</mark></h1>
         <p className="q-lede">The link is old or mistyped. Everything else still runs: pick one of the pages below or book a call.</p>
-        <div className="q-acts"><a className="q-btn q-btn--lime" href="./index.html">Homepage<Arrow /></a><a className="q-btn q-btn--ghost" href={CAL} target="_blank" rel="noopener">Book a call</a></div>
+        <div className="q-acts"><a className="q-btn q-btn--lime" href="./index.html">Homepage<Arrow /></a><a className="q-btn q-btn--ghost" href={CAL} target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="not_found">Book a call</a></div>
       </header>
       <In className="wrap q-sec">
         <h2 className="q-h3">Where to next</h2>
-        <ol className="q-where">{WHERE.map(([t, d, h], i) => <li key={h} style={{ ['--i' as string]: i }}><a href={h}><span className="num">{String(i + 1).padStart(2, '0')}</span><b>{t}</b><small>{d}</small><Arrow /></a></li>)}</ol>
+        <ol className="q-where">{WHERE.map(([t, d, h], i) => <li key={h} style={{ ['--i' as string]: i }}><a href={h} {...mp(h, 'not_found')}><span className="num">{String(i + 1).padStart(2, '0')}</span><b>{t}</b><small>{d}</small><Arrow /></a></li>)}</ol>
       </In>
     </main>
   );

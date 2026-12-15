@@ -76,12 +76,12 @@ export function ContactPage() {
           <div className="c-card__acts">
             {step > 0 && <button type="button" className="c-back" onClick={() => setStep(step - 1)}><Ph n="arrow-left" /> Back</button>}
             <button type="submit" className="c-next-btn" disabled={!can}>{done ? 'Send by email' : step === 3 ? 'Review the brief' : 'Next'} <Arrow /></button>
-            {done && <a className="c-alt" href={CAL} target="_blank" rel="noopener">Or book a call with it</a>}
+            {done && <a className="c-alt" href={CAL} target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="contact_brief">Or book a call with it</a>}
           </div>
         </form>
         <div className="c-progress"><span>{done ? 'Ready to send' : 'Write your brief'}</span><i><u style={{ width: `${(Math.min(step, 4) / 4) * 100}%` }} /></i><span>{String(Math.min(step + 1, 4)).padStart(2, '0')} / 04</span></div>
         <div className="c-ways">
-          <a className="c-way" href={CAL} target="_blank" rel="noopener"><small>Skip the brief</small><b>Book a 30-minute call</b><i><Arrow /></i></a>
+          <a className="c-way" href={CAL} target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="contact"><small>Skip the brief</small><b>Book a 30-minute call</b><i><Arrow /></i></a>
           <button className="c-way" onClick={copy}><small>{copied ? 'Copied' : 'Email'}</small><b>{MAIL}</b><i>{copied ? '✓' : <Arrow />}</i></button>
           <a className="c-way" href="https://www.linkedin.com/in/wojciech-luszczynski" target="_blank" rel="noopener"><small>LinkedIn</small><b>Send a message</b><i><Arrow /></i></a>
         </div>
