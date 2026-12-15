@@ -81,6 +81,25 @@ export function trackCtaClicked(props: {
   posthog.capture('cta_clicked', props);
 }
 
+/**
+ * Book a call, the two-step form on the React Home (apps/revolution-home/src/book.tsx). Choices only:
+ * never the name, email or company the visitor typed.
+ */
+export type BookProps = {
+  problem: string | null;
+  role: string | null;
+  path: string | null;
+  team_size: string | null;
+};
+
+export function trackBookStep1Submitted(props: BookProps) {
+  posthog.capture('book_step1_submitted', props);
+}
+
+export function trackBookBooked(props: BookProps) {
+  posthog.capture('book_booked', props);
+}
+
 export function trackNewsletterCtaClicked(props: { location: string }) {
   posthog.capture('newsletter_cta_clicked', props);
 }
