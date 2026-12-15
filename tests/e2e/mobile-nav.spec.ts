@@ -51,27 +51,65 @@ test.describe('Mobile nav', () => {
 });
 
 // The new Home at /revolution/ is a React page with its own menu: a "Menu" button in the header that opens a
-// sheet (role="dialog"). The static menu (#mn, aria-hidden, mask animation) went with the static Home.
+// sheet (role="dialog"). The first level is four group buttons; a tap drills into a group, Back returns.
 test.describe('New Home menu (the /revolution/ preview)', () => {
+  const GROUPS = ['Work', 'Solutions', 'Read', 'About'];
+  const menuButton = (page: Page) => page.locator('header button[aria-controls="menu"]');
+  const sheetOf = (page: Page) => page.locator('#menu');
+  const groupsOf = (page: Page) => sheetOf(page).locator('nav[aria-label="Main"] li button');
+
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
     await page.goto(pageUrl('/revolution/'));
+    await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false');
+    await expect(sheetOf(page)).toHaveCount(0);
+    await menuButton(page).click();
+    await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'true');
+    await expect(sheetOf(page)).toBeVisible();
   });
 
-  test('opens from the Menu button and closes with Escape', async ({ page }) => {
-    const button = page.locator('header button[aria-controls="menu"]');
-    const sheet = page.locator('#menu');
-    await expect(button).toHaveAttribute('aria-expanded', 'false');
-    await expect(sheet).toHaveCount(0);
-    await button.click();
-    await expect(button).toHaveAttribute('aria-expanded', 'true');
-    await expect(sheet).toBeVisible();
+  test('opens as a dialog with four groups and Book a call', async ({ page }) => {
+    const sheet = sheetOf(page);
     await expect(sheet).toHaveAttribute('role', 'dialog');
     await expect(sheet).toHaveAttribute('aria-label', 'Menu');
-    // The sheet lists the main pages and the contact call to action.
-    expect(await sheet.locator('nav[aria-label="Main"] a').count()).toBeGreaterThanOrEqual(4);
-    await page.keyboard.press('Escape');
-    await expect(sheet).toHaveCount(0);
-    await expect(button).toHaveAttribute('aria-expanded', 'false');
+    await expect(groupsOf(page).locator('span')).toHaveText(GROUPS);
+    await expect(groupsOf(page).first()).toBeFocused();
+    const book = sheet.getByRole('link', { name: 'Book a call' });
+    await expect(book).toBeInViewport();
+    await expect(book).toHaveAttribute('href', /^https:\/\/(app\.)?cal\.com\//);
   });
+
+  for (const [i, name] of GROUPS.entries()) {
+    test(`a tap opens ${name} with its links, and Back returns to it`, async ({ page }) => {
+      const sheet = sheetOf(page);
+      const group = groupsOf(page).nth(i);
+      const back = sheet.locator('.sm__back');
+      await group.click();
+      await expect(back).toHaveText(name);
+      await expect(sheet.locator('nav[aria-label="Main"]')).toHaveAttribute('inert', '');
+      await expect(back).toBeFocused();
+      const links = sheet.locator('.sm__l2 li a');
+      expect(await links.count()).toBeGreaterThanOrEqual(2);
+      await expect(links.first()).toBeInViewport();
+      for (const href of await links.evaluateAll((as) => as.map((a) => a.getAttribute('href')))) expect(href).toBeTruthy();
+
+      await back.click();
+      await expect(links).toHaveCount(0);
+      await expect(group).toBeFocused();
+      await expect(group).toBeInViewport();
+    });
+  }
+
+  for (const level of ['the first level', 'a group'] as const) {
+    test(`Escape closes it from ${level} and gives focus back to the Menu button`, async ({ page }) => {
+      if (level === 'a group') {
+        await groupsOf(page).nth(1).click();
+        await expect(sheetOf(page).locator('.sm__back')).toBeFocused();
+      }
+      await page.keyboard.press('Escape');
+      await expect(sheetOf(page)).toHaveCount(0);
+      await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false');
+      await expect(menuButton(page)).toBeFocused();
+    });
+  }
 });
