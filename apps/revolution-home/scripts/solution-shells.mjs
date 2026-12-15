@@ -50,6 +50,7 @@ function shell({ title, description, url, body, graph }) {
 <link rel="icon" href="/revolution/h/brand/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/revolution/h/brand/favicon-32.png" sizes="32x32">
 <link rel="apple-touch-icon" href="/revolution/h/brand/apple-touch-icon.png">
+<link rel="manifest" href="/revolution/h/brand/site.webmanifest">
 <script>(function(){var r=document.documentElement,t=null;try{t=localStorage.getItem('ws-theme')}catch(e){}r.dataset.theme=t==='dark'||t==='light'?t:'light';r.dataset.bg='lobby'})()</script>
 <link rel="preload" href="/revolution/h/geist.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/revolution/assets/home/home.css">
