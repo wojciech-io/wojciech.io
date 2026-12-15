@@ -7,7 +7,8 @@ import { roles, references } from './data/about';
 import { lazy, Suspense, Component, type ReactNode as RN } from 'react';
 const Arch3D = (() => null) as unknown as React.FC; /* the 3D arch stays in the workshop */
 import { InsightsPage, InsightPage, AboutPage } from './pages';
-import { Showcase, Badges, BeforeAfter, Pipeline, Stack } from './showcase';
+import { Showcase, Badges, BeforeAfter, Pipeline } from './showcase';
+import { Apps } from './apps';
 import { LibraryPage, CasesPage, StackPage, AppPage } from './pages2';
 import { ContactPage } from './contact';
 import { LensPage, NotePage, NewsletterPage, LegalPage, NotFound } from './pages3';
@@ -679,7 +680,7 @@ export function HomeBlocks({ theme }: { theme?: string }) {
         <h2 className="h2">Apps I <mark>built</mark></h2>
         <a className="btn" href={R('library.html')}>Everything in the Library<i aria-hidden="true">→</i></a>
       </div>
-      <Stack theme={t} />
+      <Apps />
     </section>
     <Quote />
     <Badges Mark={Mark} />
