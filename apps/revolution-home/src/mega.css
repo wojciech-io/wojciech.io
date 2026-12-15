@@ -7,9 +7,9 @@
    full-page capture) faded the scrim out from full strength over the whole page */
 .nav__scrim { position: fixed; inset: 0; opacity: 0; pointer-events: none; }
 @media (min-width: 900px) {
-  .nav__scrim { z-index: calc(var(--z-nav) - 1); background: rgb(10 10 10 / .36); transition: opacity var(--d-2) var(--ease-out); }
+  .nav__scrim { z-index: calc(var(--z-nav) - 1); background: rgb(10 10 10 / .22); transition: opacity var(--d-2) var(--ease-out); }
   .nav__scrim.is-on { opacity: 1; }
-  :root[data-theme="dark"] .nav__scrim { background: rgb(0 0 0 / .66); }
+  :root[data-theme="dark"] .nav__scrim { background: rgb(0 0 0 / .5); }
 }
 
 /* the bar */
@@ -20,8 +20,8 @@
 /* the panel */
 .mm__caret { display: none; }
 @media (min-width: 900px) {
-  .mm__wrap { width: min(960px, 100vw - 64px) !important; transition: opacity var(--d-2) var(--ease-out), translate .5s var(--glide), width .5s var(--glide) !important; }
-  .mm__wrap:has(.rp--wide) { width: min(1120px, 100vw - 64px) !important; }
+  .mm__wrap { width: min(1000px, 100vw - 64px) !important; transition: opacity var(--d-2) var(--ease-out), translate .5s var(--glide), width .5s var(--glide) !important; }
+  .mm__wrap:has(.rp--wide) { width: min(1160px, 100vw - 64px) !important; }
   .rp__sz { transition: height .5s var(--glide) !important; box-shadow: 0 0 0 1px var(--line-strong), 0 32px 64px -32px rgb(10 10 10 / .3); }
   :root[data-theme="dark"] .rp__sz { background: #121212; box-shadow: 0 0 0 1px rgb(255 255 255 / .1), 0 32px 64px -32px rgb(0 0 0); }
 }
@@ -34,7 +34,7 @@
 .rp__ic, .rp__t { position: relative; z-index: 1; }
 .rp__ic { width: 40px; height: 40px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink); }
 :root[data-theme="dark"] .rp__ic { background: #1A1A1A; }
-.rp__ic--app { box-shadow: none; } .rp__ic--app img { width: 40px; height: 40px; }
+.rp__ic--app { box-shadow: none; } .rp__ic--app img { width: 40px; height: 40px; filter: none; }
 .rp__t { gap: 3px; }
 .rp__t b { font: var(--w-ui) var(--fs-body)/1.2 var(--font); letter-spacing: -.01em; }
 .rp__t small { font: var(--w-text) var(--fs-ui)/1.35 var(--font); color: var(--ink-3); }
@@ -50,25 +50,24 @@
 .rp__foot { padding: 10px 16px; background: none; }
 .rp__foot .rp__h { padding-left: 10px; }
 
-/* no stock pictures (Wojciech, 15.12): Work shows a piece of the product, Read the note's own title, About his photo */
-.rp__feat > .hc-card.hc-mini:not(.rp__pic) { order: -1; display: block; margin: 0 0 12px; padding: 12px 14px; color: var(--ink); box-shadow: 0 0 0 1px var(--line-strong); }
-.hc-mini > span { display: flex; } .hc-mini .hc-big { margin: 8px 0 0; } .hc-mini .hc-big b { font-size: 36px; } .rp__feat > span { text-wrap: pretty; }
-.rp__feat--read { justify-content: flex-start; }
-.nav .nav__groups a.rp__feat--read { padding-top: 14px; }
-.rp__feat--read > b { font-size: var(--fs-h4) !important; line-height: 1.12 !important; letter-spacing: -.03em !important; text-wrap: balance; }
+/* drawn covers (Wojciech, 15.12: no photo of him here): the apps on one line, scored leads, a free slot with his mark */
+.rp__feat > span { text-wrap: pretty; }
 
 /* phone */
 @media (max-width: 899px) {
   .sm__l1 ol { padding: 6px 20px; }
   .sm__l1 button { grid-template-columns: 1fr auto; min-height: 68px; }
-  .sm__l1 button small { display: none; }
   .sm__l1 button span { font-size: 34px; letter-spacing: -.045em; }
-  .sm__l1 li + li { border-top: 0; }
   .sm__h, .sm__ft small { font: var(--w-text) var(--fs-small)/1.4 var(--font); letter-spacing: 0; text-transform: none; }
+  .sm__l1 button small { display: none; }
   .sm__l1 { display: flex; flex-direction: column; }
-  .sm__l1 button { min-height: 80px; } .sm__l1 button span { font-size: 40px; }
+  /* the four entries share the free height, so nothing is left empty above the card */
+  .sm__l1 ol { flex: 1; display: flex; flex-direction: column; } .sm__l1 li { flex: 0 1 112px; display: grid; } .sm__l1 li + li { border-top: 1px solid var(--line); }
+  .sm__l1 button { min-height: 64px; } .sm__l1 button span { font-size: 36px; }
   .sm__feat { grid-template-columns: 1fr; padding: 14px 16px; box-shadow: none; }
-  .sm__feat:has(.sm__pic) { grid-template-columns: 96px 1fr; padding: 8px; }
+  .sm__feat:has(.sm__pic) { grid-template-columns: 120px 1fr; align-items: center; padding: 8px; }
+  .sm__feat .sm__pic { aspect-ratio: 16 / 10; border-radius: var(--r-xs); }
+  .sm__ic--app img { filter: none; }
   .sm__feat--l1 { margin: auto 14px 14px; }
   .sm__ft b { font: var(--w-head) var(--fs-lead)/1.2 var(--font-display); letter-spacing: -.02em; }
   .sm__feat--l1 .sm__ft, .sm__feat--l1 .sm__ft i { letter-spacing: 0; }

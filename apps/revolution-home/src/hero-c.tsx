@@ -4,14 +4,23 @@
    on a hairline. Motion: lines rise out of a mask, each card arrives when the wire reaches it, the system and the person
    sit at different depths under the pointer. Reduced motion shows the end state. */
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
-import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
+import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
+import { LEADS, onBeat, path, pts, tween, vec } from './data/hero-story';
 import './hero-c.css';
 
 
 const P = { send: 'M5 12h14M13 6l6 6-6 6', check: 'M5 12.5l4.5 4.5L19 7' };
 const I = ({ d }: { d: string }) => <svg className="hc-i" viewBox="0 0 24 24" aria-hidden="true"><path d={d} /></svg>;
-const SPARK = 'M0 46 C18 46 26 40 38 38 C52 36 58 44 72 40 C88 36 92 22 108 20 C124 18 130 28 146 24 C162 20 170 8 188 4';
+const sparkY = (v: number) => 50 - v * 0.55;
+const spark = (v: number[]) => path(pts(v), 188 / 640, sparkY);
 const EASE = [0.16, 1, 0.3, 1] as const;
+
+const FIRST = spark(vec(LEADS[0]));
+
+/* one text leaves, the next one takes its place */
+function Swap({ id, children }: { id: string; children: ReactNode }) {
+  return <AnimatePresence mode="wait" initial={false}><motion.div key={id} initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -8 }} transition={{ duration: 0.2, ease: 'easeOut' }}>{children}</motion.div></AnimatePresence>;
+}
 
 function Card({ delay, className, children }: { delay: number; className: string; children: ReactNode }) {
   const calm = useReducedMotion();
@@ -82,16 +91,35 @@ export function HeroC({ phone, ask, person }: { phone: boolean; ask: ReactNode; 
     const ro = new ResizeObserver(on); ro.observe(el); el.querySelectorAll('.hc-frag').forEach((f) => ro.observe(f));
     return () => ro.disconnect();
   }, [phone]);
-  const [n, setN] = useState(calm ? 82 : 0);
+  /* the round: the clip starts, the next person asks, the account redraws, the reply slides in, he points, it goes out.
+     Then the next person, for as long as the hero is on screen. The button works for the visitor too. */
+  const [p, setP] = useState(0);
+  const [inn, setInn] = useState(!!calm);
   const [sent, setSent] = useState(!!calm);
+  const num = useRef<HTMLElement>(null), ln = useRef<SVGPathElement>(null), dot = useRef<SVGGElement>(null);
   useEffect(() => {
     if (calm) return;
-    const t0 = performance.now() + 1500; let raf = 0;
-    const f = (t: number) => { const k = Math.max(0, Math.min(1, (t - t0) / 1100)); setN(Math.round(82 * (1 - (1 - k) ** 3))); if (k < 1) raf = requestAnimationFrame(f); };
-    raf = requestAnimationFrame(f);
-    const s = window.setTimeout(() => setSent(true), 4200);
-    return () => { cancelAnimationFrame(raf); clearTimeout(s); };
+    let k = 0, first = true, stop = () => {}, timers: number[] = [];
+    const later = (ms: number, f: () => void) => timers.push(window.setTimeout(f, ms));
+    stop = tween(1100, (t) => { if (num.current) num.current.textContent = String(Math.round(LEADS[0].w * t)); });
+    later(2300, () => setInn(true));
+    const off = onBeat((b) => {
+      if (b === 'point') { setSent(true); return; }
+      if (first) { first = false; return; }
+      timers.forEach(clearTimeout); timers = []; stop();
+      const a = LEADS[k], n = LEADS[(k = (k + 1) % LEADS.length)], va = vec(a), vb = vec(n);
+      setInn(false);
+      later(500, () => { setP(k); setSent(false); });
+      later(950, () => { stop = tween(1000, (t) => {
+        const v = va.map((q, i) => q + (vb[i] - q) * t);
+        ln.current?.setAttribute('d', spark(v)); dot.current?.setAttribute('transform', `translate(188 ${sparkY(v[15]).toFixed(1)})`);
+        if (num.current) num.current.textContent = String(Math.round(v[15]));
+      }); });
+      later(2100, () => setInn(true));
+    });
+    return () => { off(); stop(); timers.forEach(clearTimeout); };
   }, [calm]);
+  const lead = LEADS[p];
   const move = (e: React.PointerEvent) => {
     if (e.pointerType !== 'mouse' || calm) return;
     const r = e.currentTarget.getBoundingClientRect();
@@ -104,51 +132,45 @@ export function HeroC({ phone, ask, person }: { phone: boolean; ask: ReactNode; 
     <section ref={ref} className={`hc${phone ? ' hc--phone' : ''}`} onPointerMove={move} onPointerLeave={() => { mx.set(0); my.set(0); }}>
       <motion.div className="hc__bg" style={calm ? undefined : { x: bgX }}><Field calm={!!calm} /></motion.div>
       <div className="hc__copy">
-        <h1 className="hc__h">{line(0, 'I build revenue systems.', 'hc__l1')}{' '}{line(1, 'Then I run them.', 'hc__l2')}</h1>
+        <h1 className="hc__h">{line(0, 'Show me the leak.', 'hc__l1')}{' '}{line(1, 'I’ll build the fix.', 'hc__l2')}</h1>
         {!phone && <motion.div className="hc__ask" initial={calm ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE, delay: 0.45 }}>{ask}</motion.div>}
       </div>
       <div className="hc__stage" ref={stage}>
         {wire && <motion.svg className="hc-wire" style={calm ? undefined : { x: sysX, y: sysY }} width={wire.w} height={wire.h} viewBox={`0 0 ${wire.w} ${wire.h}`} aria-hidden="true">
           {wire.a && <motion.path d={wire.a} initial={calm ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.9, ease: EASE, delay: 0.8 }} />}
-          <motion.path d={wire.b} initial={calm ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 0.9, ease: EASE, delay: 1.9 }} />
+          <motion.path d={wire.b} initial={calm ? false : { pathLength: 0, opacity: 0 }} animate={{ pathLength: inn ? 1 : 0, opacity: inn ? 1 : 0 }} transition={{ duration: inn ? 0.7 : 0.35, ease: EASE, opacity: { duration: 0.15, delay: inn ? 0 : 0.2 } }} />
         </motion.svg>}
         <motion.div className="hc__person" style={calm ? undefined : { x: meX }}>
           <motion.div className="hc__me" initial={calm ? false : { opacity: 0, y: 32 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, ease: EASE, delay: 0.15 }}>{person}</motion.div>
         </motion.div>
         <motion.div className="hc__sys" style={calm ? undefined : { x: sysX, y: sysY }}>
           {!phone && <Card delay={0.55} className="hc-frag--ask">
-            <p className="hc-when" translate="no">14:20</p>
-            <p className="hc-say">Daniel asked for a new price for 12 technicians.</p>
+            <Swap id={lead.i}><p className="hc-when" translate="no">{lead.at}</p>
+            <p className="hc-say">{lead.ask}</p></Swap>
           </Card>}
           <Card delay={phone ? 0.6 : 1.35} className="hc-frag--warm">
-            <p className="hc-who"><i>DP</i><span><b>Daniel Park</b><small>Eastgate Utilities</small></span></p>
-            <p className="hc-big"><b>{n}</b><span>warmth</span></p>
+            <Swap id={lead.i}><p className="hc-who"><i>{lead.i}</i><span><b>{lead.n}</b><small>{lead.org}</small></span></p></Swap>
+            <p className="hc-big"><b ref={num}>{LEADS[0].w}</b><span>warmth</span></p>
             <svg className="hc-spark" viewBox="0 0 192 50" aria-hidden="true">
-              <motion.path d={SPARK} initial={calm ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.2, ease: EASE, delay: 1.6 }} />
-              <motion.circle cx="188" cy="4" r="4" initial={calm ? false : { scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 16, delay: 2.5 }} />
+              <motion.path ref={ln} d={FIRST} initial={calm ? false : { pathLength: 0 }} animate={{ pathLength: 1 }} transition={{ duration: 1.2, ease: EASE, delay: 1.6 }} />
+              <g ref={dot} transform={`translate(188 ${sparkY(LEADS[0].w).toFixed(1)})`}><motion.circle r="4" initial={calm ? false : { scale: 0 }} animate={{ scale: 1 }} transition={{ type: 'spring', stiffness: 300, damping: 16, delay: 2.2 }} /></g>
             </svg>
+            <p className="hc-note">Sample data</p>
           </Card>
-          <Card delay={2.4} className="hc-frag--reply">
-            <p className="hc-ch"><b>Reply</b><span>4 of 4 lines sourced</span></p>
-            <p className="hc-ct">Hi Daniel, yes. The plan for 12 technicians is attached. Thursday at 10:00 works for both dispatch leads.</p>
-            <motion.span className={`hc-btn${sent ? ' is-sent' : ''}`} layout transition={{ type: 'spring', stiffness: 400, damping: 32 }}>
-              {sent ? <><I d={P.check} />Sent</> : <>Approve and send<I d={P.send} /></>}
-            </motion.span>
-          </Card>
-          {wire?.ports.map(([x, y], i) => <motion.i key={i} className={`hc-port${sent && i === 1 ? ' is-live' : ''}`} style={{ left: x, top: y }} aria-hidden="true" initial={calm ? false : { scale: 0 }} animate={{ scale: 1 }} transition={{ delay: i < 2 ? 2 + i * 0.6 : 0.8 + (i - 2) * 0.7, type: 'spring', stiffness: 400, damping: 24 }} />)}
+          {/* solid from the first frame: it rises from behind the floor line, never see-through over him */}
+          <div className="hc-frag hc-frag--reply">
+            <motion.div className="hc-card" initial={false} animate={{ y: inn ? '0%' : '135%' }} transition={inn ? { duration: 0.7, ease: EASE } : { duration: 0.45, ease: [0.5, 0, 0.75, 0] }}>
+              <p className="hc-ch"><b>Reply</b><span>4 of 4 lines sourced</span></p>
+              <p className="hc-ct">{lead.reply}</p>
+              <span className={`hc-btn${sent ? ' is-sent' : ''}`} onClick={() => setSent(true)}>
+                {sent ? <><I d={P.check} />Sent</> : <>Approve and send<I d={P.send} /></>}
+              </span>
+            </motion.div>
+          </div>
+          {wire?.ports.map(([x, y], i) => <motion.i key={i} className={`hc-port${sent && i === 1 ? ' is-live' : ''}`} style={{ left: x, top: y }} aria-hidden="true" initial={calm ? false : { scale: 0 }} animate={{ scale: i < 2 && !inn ? 0 : 1 }} transition={{ delay: i < 2 ? (inn ? i * 0.5 : 0) : 0.8 + (i - 2) * 0.7, type: 'spring', stiffness: 400, damping: 30 }} />)}
         </motion.div>
       </div>
       {phone && <div className="hc__ask">{ask}</div>}
     </section>
-  );
-}
-
-export function WarmMini() {
-  return (
-    <span className="hc-card hc-mini" aria-hidden="true">
-      <span className="hc-who"><i>DP</i><span><b>Daniel Park</b><small>Eastgate Utilities</small></span></span>
-      <span className="hc-big"><b>82</b><span>warmth</span></span>
-      <svg className="hc-spark" viewBox="0 0 192 50"><path d={SPARK} /><circle cx="188" cy="4" r="4" /></svg>
-    </span>
   );
 }

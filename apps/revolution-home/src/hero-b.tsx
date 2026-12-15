@@ -4,6 +4,7 @@
    Daniel, what Relora read, the draft with its sources, and the account beside it. The site's neutrals and the lime,
    nothing else. */
 import { useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
+import { at, DUE, LEADS, path, pts, TODAY, tween, vec, Y } from './data/hero-story';
 import './hero-b.css';
 
 type MarkT = ComponentType<{ n: string }>;
@@ -22,38 +23,93 @@ const P: Record<string, string> = {
 };
 const I = ({ n }: { n: string }) => <svg className="lw-i" viewBox="0 0 24 24" aria-hidden="true"><path d={P[n]} /></svg>;
 
-/* warmth of Daniel over five weeks, smooth; replies lift it, silence cools it */
-const CURVE = 'M0 196 C60 200 90 206 120 204 C150 202 160 150 190 140 C230 128 250 170 290 166 C320 162 330 110 360 104 C400 96 430 150 480 148 C530 146 560 120 600 60 C610 46 620 40 640 38';
-const FC = 'M640 38 C690 44 730 92 780 120';   /* cools without an answer */
-const WARM = 'M640 38 C690 34 730 30 780 26';  /* holds once the reply is out */
-const EVENTS: [number, number, string][] = [[190, 140, 'WL'], [360, 104, 'WL'], [640, 38, 'DP']];
-const PEOPLE: [string, string, number, boolean][] = [['DP', 'Daniel Park', 82, true], ['MC', 'Maya Chen', 64, false], ['TO', 'Tomás Ortega', 47, false], ['AK', 'Aisha Khan', 38, false], ['JL', 'Jonas Lind', 21, false]];
+const PEOPLE: [string, string, number][] = [...LEADS.map((l): [string, string, number] => [l.i, l.n, l.w]), ['AK', 'Aisha Khan', 38]];
+const AXIS: [string, number][] = [['2 Nov', 213], ['16 Nov', 427], ['Today', TODAY]];
+const START = Date.UTC(2026, 9, 19), DAY = 864e5;
 
-/* The scene plays once it is on screen, then loops: the warmth line draws, 82 counts up, the cooling forecast appears,
-   the draft rises, a pointer approves it, the forecast turns warm. Reduced motion shows the drafted state, still. */
-const STEPS: [number, number][] = [[1, 0], [2, 1500], [3, 2400], [4, 4200], [5, 5300], [6, 8800]];
-function useScene() {
-  const ref = useRef<HTMLElement>(null);
-  const [s, setS] = useState(0); const [n, setN] = useState(0); const [rs, setRs] = useState(false);
-  useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setS(3); setN(82); return; }
-    let timers: number[] = []; let raf = 0; let on = false;
-    const count = () => { const t0 = performance.now(); const f = (t: number) => { const k = Math.min(1, (t - t0) / 1200); setN(Math.round(82 * (1 - (1 - k) ** 3))); if (k < 1) raf = requestAnimationFrame(f); }; raf = requestAnimationFrame(f); };
-    const run = () => {
-      setRs(false); STEPS.forEach(([k, ms]) => timers.push(window.setTimeout(() => { setS(k); if (k === 1) count(); }, ms)));
-      timers.push(window.setTimeout(() => { setRs(true); setS(0); setN(0); timers.push(window.setTimeout(() => on && run(), 80)); }, 9300));
-    };
-    const stop = () => { timers.forEach(clearTimeout); timers = []; cancelAnimationFrame(raf); };
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting && !on) { on = true; run(); } else if (!e.isIntersecting && on) { on = false; stop(); setRs(true); setS(0); setN(0); } }, { threshold: 0.3 });
-    if (ref.current) io.observe(ref.current);
-    return () => { io.disconnect(); stop(); };
-  }, []);
-  return { ref, s, n, rs };
-}
-
+/* The scene runs on its own once it is on screen: a pointer drags along the warmth line, the reply slides in, the pointer
+   approves it, the forecast lifts, and the next person comes up in the same window. It never empties. A visitor who
+   clicks or drags takes over; the scene picks up again five seconds after the last touch. Reduced motion shows the end. */
 function Window() {
-  const { ref, s, n, rs } = useScene();
-  const cls = 'lw' + [1, 2, 3, 4, 5, 6].filter((k) => s >= k).map((k) => ` a${k}`).join('') + (rs ? ' lw--reset' : '');
+  const ref = useRef<HTMLElement>(null), cur = useRef<HTMLSpanElement>(null), num = useRef<HTMLElement>(null);
+  const [p, setP] = useState(0); const [fc, setFc] = useState(true); const [card, setCard] = useState(true); const [sent, setSent] = useState(false); const [scrub, setScrub] = useState(false);
+  const [done, setDone] = useState<number[]>([]);
+  const api = useRef<{ pick: (k: number) => void; send: () => void; down: (e: React.PointerEvent) => void; move: (e: React.PointerEvent) => void; up: () => void } | null>(null);
+  const lead = LEADS[p];
+
+  useEffect(() => {
+    const el = ref.current!; const $ = <T extends Element>(s: string) => el.querySelector<T>(s)!;
+    const ln = $<SVGPathElement>('.lw__ln'), fill = $<SVGPathElement>('.lw__fill'), fcp = $<SVGPathElement>('.lw__fc'), wm = $<SVGPathElement>('.lw__wm'), today = $<SVGLineElement>('.lw__today');
+    const evs = [...el.querySelectorAll<HTMLElement>('.lw__ev')], dot = $<HTMLElement>('.lw__dot'), day = $<HTMLElement>('.lw__day'), chart = $<SVGSVGElement>('.lw__chart');
+    let v = vec(LEADS[0]), who = 0, run = 0, idle = 0, stop = () => {}, on = false, drag = false;
+    const put = (e: HTMLElement, x: number, w: number) => { e.style.left = `${x / 8}%`; e.style.setProperty('--y', String(Y(w) / 240)); };
+    const draw = () => {
+      const k = pts(v), d = path(k), y = Y(k[7][1]), yf = Y(v[20]), yh = Y(v[21]);
+      ln.setAttribute('d', d); fill.setAttribute('d', `${d} L640 240 L0 240 Z`);
+      fcp.setAttribute('d', `M640 ${y} C690 ${y + 4} 728 ${yf - 14} ${DUE} ${yf}`); wm.setAttribute('d', `M640 ${y} C690 ${y - 3} 728 ${yh + 3} ${DUE} ${yh}`);
+      today.setAttribute('y1', String(y)); el.style.setProperty('--yf', String(yf / 240)); el.style.setProperty('--yh', String(yh / 240)); el.style.setProperty('--yw', String(y / 240));
+      put(evs[0], v[16], v[17]); put(evs[1], v[18], v[19]); put(evs[2], 640, k[7][1]);
+    };
+    const show = (n: number) => { if (num.current) num.current.textContent = String(Math.round(n)); };
+    draw();
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setSent(true); return; }
+
+    const fmt = new Intl.DateTimeFormat(/^en/.test(document.documentElement.lang || 'en') ? 'en-GB' : document.documentElement.lang, { day: 'numeric', month: 'short', timeZone: 'UTC' });
+    const read = (x: number) => { const w = at(pts(v), x); put(dot, x, w); show(w); day.textContent = fmt.format(START + (x / 640) * 42 * DAY); return w; };
+    const turn = (k: number, ms = 900) => new Promise<void>((ok) => {
+      const a = v, b = vec(LEADS[k]), n0 = Number(num.current?.textContent) || 0;
+      who = k; setP(k); setSent(false); stop(); stop = tween(ms, (t) => { v = a.map((q, i) => q + (b[i] - q) * t); draw(); show(n0 + (LEADS[k].w - n0) * t); }, ok);
+    });
+    const wait = (ms: number) => new Promise<void>((ok) => { window.setTimeout(ok, ms); });
+
+    /* the pointer */
+    const hand = cur.current!;
+    const spot = (x: number, y: number, ms: number) => { hand.style.transition = ms ? `translate ${ms}ms cubic-bezier(.45, 0, .15, 1), opacity .25s` : 'opacity .25s'; hand.style.translate = `${x}px ${y}px`; };
+    const over = (s: string, fx: number, fy: number, ms: number) => { const a = el.getBoundingClientRect(), b = el.querySelector(s)?.getBoundingClientRect(); if (b?.width) spot(b.left - a.left + b.width * fx, b.top - a.top + b.height * fy, ms); };
+    const onLine = (x: number, ms: number) => { const a = el.getBoundingClientRect(), b = chart.getBoundingClientRect(); spot(b.left - a.left + (x / 800) * b.width, b.top - a.top + (Y(at(pts(v), x)) / 240) * b.height, ms); };
+    const press = (b: boolean) => hand.classList.toggle('is-down', b);
+    const seen = (b: boolean) => { hand.style.opacity = b ? '1' : '0'; };
+
+    async function play(from: number, fresh: boolean) {
+      const me = ++run, ok = () => me === run;
+      /* on a phone the card fills the lower half, so it leaves only while the person changes */
+      const small = matchMedia('(max-width: 899px)').matches;
+      for (let k = from; ; k = (k + 1) % LEADS.length) {
+        if (!fresh) {
+          setCard(false); seen(true); over(`[data-k="${k}"]`, .62, .62, 850); await wait(900); if (!ok()) return;
+          press(true); await wait(130); if (!ok()) return; press(false);
+          if (k === 0) setDone([]);
+          setFc(false); await turn(k); if (!ok()) return;
+        } else { setCard(small); setFc(false); await wait(1300); if (!ok()) return; }
+        fresh = false; setFc(true); if (small) { setCard(true); await wait(500); if (!ok()) return; }
+        onLine(LEADS[k].ev[0], 800); seen(true); await wait(900); if (!ok()) return;
+        press(true); setScrub(true); read(LEADS[k].ev[0]);
+        await new Promise<void>((r) => { stop(); stop = tween(1900, (t) => { const x = LEADS[k].ev[0] + (640 - LEADS[k].ev[0]) * t; read(x); onLine(x, 0); }, r); }); if (!ok()) return;
+        press(false); setScrub(false); show(LEADS[k].w); await wait(250); if (!ok()) return;
+        setCard(true); await wait(700); if (!ok()) return;
+        over('.lw__btn', .8, .6, 800); await wait(950); if (!ok()) return;
+        press(true); await wait(130); if (!ok()) return; press(false); setSent(true); setDone((d) => [...new Set([...d, k])]);
+        await wait(1900); if (!ok()) return;
+      }
+    }
+    const take = () => { run++; stop(); seen(false); press(false); clearTimeout(idle); idle = window.setTimeout(() => on && play((who + 1) % LEADS.length, false), 5000); };
+    const scrubTo = (e: React.PointerEvent) => { const b = chart.getBoundingClientRect(); read(Math.max(0, Math.min(640, ((e.clientX - b.left) / b.width) * 800))); };
+    api.current = {
+      pick: (k) => { take(); setScrub(false); setCard(false); setFc(false); const me = run; void turn(k).then(() => { if (me === run) { setFc(true); setCard(true); } }); },
+      send: () => { take(); setSent(true); setDone((d) => [...new Set([...d, who])]); },
+      down: (e) => { take(); v = vec(LEADS[who]); draw(); drag = true; setScrub(true); setFc(true); e.currentTarget.setPointerCapture(e.pointerId); scrubTo(e); },
+      move: (e) => { if (drag) { take(); scrubTo(e); } },
+      up: () => { if (drag) { drag = false; setScrub(false); show(LEADS[who].w); setCard(true); } },
+    };
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting && !on) { on = true; const first = !el.classList.contains('is-live'); el.classList.add('is-live'); if (!first) { v = vec(LEADS[who]); draw(); show(LEADS[who].w); } void play(first ? 0 : (who + 1) % LEADS.length, first); }
+      else if (!e.isIntersecting && on) { on = false; run++; stop(); seen(false); setScrub(false); clearTimeout(idle); }
+    }, { threshold: 0.2 });
+    io.observe(el);
+    return () => { io.disconnect(); run++; stop(); clearTimeout(idle); };
+  }, []);
+
+  const cls = `lw${fc ? ' is-fc' : ''}${card ? ' is-card' : ''}${sent ? ' is-sent' : ''}${scrub ? ' is-scrub' : ''}`;
   return (
     <figure ref={ref} className={cls} aria-label="Relora, a tool I built, on sample data: Daniel Park's warmth is 82 of 100 and cools to 48 by 9 December without an answer; a reply is drafted from four sourced lines, approved and sent.">
       <div className="lw__in" aria-hidden="true">
@@ -64,35 +120,41 @@ function Window() {
         </nav>
         <section className="lw__main">
           <header className="lw__top">
-            <span className="lw__av">DP</span>
-            <span className="lw__who"><b>Daniel Park</b><small>Eastgate Utilities</small></span>
+            <span className="lw__id" key={lead.i}><span className="lw__av">{lead.i}</span><span className="lw__who"><b>{lead.n}</b><small>{lead.org}</small></span></span>
             <span className="lw__tag"><span className="lw__t1"><i />Draft ready</span><span className="lw__t2"><I n="check" />Sent</span></span>
             <span className="lw__sd">Sample data</span>
           </header>
           <div className="lw__stage">
-            <div className="lw__big"><b>{n}</b><span>warmth</span></div>
-            <svg className="lw__chart" viewBox="0 0 800 240" preserveAspectRatio="none">
-              <defs><linearGradient id="lw-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="s0" /><stop offset="1" className="s1" /></linearGradient></defs>
-              {[60, 120, 180].map((y) => <line key={y} x1="0" x2="800" y1={y} y2={y} className="lw__grid" />)}
-              <g className="lw__draw"><path d={`${CURVE} L640 240 L0 240 Z`} fill="url(#lw-a)" /><path d={CURVE} className="lw__ln" /></g>
-              <line x1="640" x2="640" y1="38" y2="240" className="lw__today" />
-              <path d={FC} className="lw__fc" /><path d={WARM} className="lw__wm" />
-            </svg>
-            {EVENTS.map(([x, y, w]) => <span key={x} className={`lw__ev${w === 'DP' ? ' is-now' : ''}`} style={{ left: `${x / 8}%`, top: `calc(${y / 240} * var(--ch))`, transitionDelay: `${(x / 800) * 1.2}s` }}>{w}</span>)}
-            <span className="lw__48"><span className="lw__c">48<small>by 9 Dec</small></span><span className="lw__w">Stays warm<small>reply sent</small></span></span>
-            <div className="lw__card">
-              <p className="lw__ch"><b>Reply</b><span>4 of 4 lines sourced</span></p>
-              <p className="lw__ct">Hi Daniel, yes. The plan for 12 technicians is attached. Thursday at 10:00 works for both dispatch leads.</p>
-              <span className="lw__go"><span className="lw__btn"><span className="lw__b1">Approve and send<I n="send" /></span><span className="lw__b2"><I n="check" />Sent</span></span>
-                <svg className="lw__cur" viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.6L10 19z" /></svg></span>
+            <div className="lw__big"><b ref={num}>82</b><span>warmth</span></div>
+            <div className="lw__sw">{LEADS.map((l, k) => <span key={l.i} data-k={k} className={`lw__av${k === p ? ' is-on' : ''}`} onClick={() => api.current?.pick(k)}>{l.i}</span>)}</div>
+            <div className="lw__plot" onPointerDown={(e) => api.current?.down(e)} onPointerMove={(e) => api.current?.move(e)} onPointerUp={() => api.current?.up()} onPointerCancel={() => api.current?.up()}>
+              <svg className="lw__chart" viewBox="0 0 800 240" preserveAspectRatio="none">
+                <defs><linearGradient id="lw-a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" className="s0" /><stop offset="1" className="s1" /></linearGradient></defs>
+                {[75, 50, 25, 0].map((g) => <line key={g} x1="0" x2="800" y1={Y(g)} y2={Y(g)} className="lw__grid" />)}
+                <g className="lw__draw"><path className="lw__fill" fill="url(#lw-a)" /><path className="lw__ln" /></g>
+                <line x1="640" x2="640" y2="236" className="lw__today" />
+                <path className="lw__fc" /><path className="lw__wm" />
+              </svg>
+              {[75, 50, 25].map((g) => <span key={g} className="lw__gy" style={{ top: `${(Y(g) / 240) * 100}%` }}>{g}</span>)}
+              {AXIS.map(([t, x]) => <span key={t} className="lw__gx" style={{ left: `${x / 8}%` }}>{t}</span>)}
+              {['WL', 'WL', ''].map((w, k) => <span key={k} className={`lw__ev${k === 2 ? ' is-now' : ''}`} style={{ animationDelay: `${0.5 + k * 0.35}s` }}>{w || lead.i}</span>)}
+              <span className="lw__dot"><em className="lw__day" /></span>
+              <span className="lw__48"><span className="lw__c">{lead.fc}<small>by 9 Dec</small></span><span className="lw__w">Stays warm<small>reply sent</small></span></span>
             </div>
           </div>
         </section>
         <aside className="lw__people">
           <p className="lw__ph">Who is cooling</p>
-          {PEOPLE.map(([i, nm, w, on], k) => (
-            <div key={i} className={`lw__p${on ? ' is-on' : ''}`} style={{ transitionDelay: `${k * 0.06}s` }}><span className="lw__av">{i}</span><span className="lw__pn">{nm}</span><span className="lw__bar"><i style={{ width: `${w}%`, transitionDelay: `${0.3 + k * 0.08}s` }} /></span></div>))}
+          {PEOPLE.map(([i, nm, w], k) => (
+            <div key={i} data-k={k < LEADS.length ? k : undefined} className={`lw__p${k === p ? ' is-on' : ''}${done.includes(k) ? ' is-done' : ''}`} onClick={k < LEADS.length ? () => api.current?.pick(k) : undefined}>
+              <span className="lw__av">{i}</span><span className="lw__pn">{nm}</span><I n="check" /><span className="lw__bar"><i style={{ width: `${w}%` }} /></span></div>))}
         </aside>
+        <div className="lw__card">
+          <p className="lw__ch"><b>Reply</b><span>4 of 4 lines sourced</span></p>
+          <p className="lw__ct">{lead.reply}</p>
+          <span className="lw__btn" onClick={() => api.current?.send()}><span className="lw__b1">Approve and send<I n="send" /></span><span className="lw__b2"><I n="check" />Sent</span></span>
+        </div>
+        <span className="lw__cur" ref={cur}><svg viewBox="0 0 24 24"><path d="M5 3l14 8-6 1.6L10 19z" /></svg></span>
       </div>
     </figure>
   );
@@ -102,7 +164,7 @@ export function HeroB({ phone, ask }: { phone: boolean; ask: ReactNode; theme?: 
   return (
     <section className={phone ? 'hb hb--phone' : 'hb'}>
       <div className="hb__in">
-        <h1 className="hb__h"><span className="hb__l1">I build revenue systems.</span> <span className="hb__l2"><mark>Then I run them.</mark></span></h1>
+        <h1 className="hb__h"><span className="hb__l1">20 years in growth,</span> <span className="hb__l2"><mark>now built into software.</mark></span></h1>
         <div className="hb__ask">{ask}</div>
       </div>
       <div className="hb__plate"><Window /></div>
