@@ -263,8 +263,10 @@ function Mega({ at, close }: { at: string; close: () => void }) {
    foot: e-mail, socials, language and the lime Book a call in thumb reach. On a tablet the card sits under the button. */
 function Sheet({ close }: { close: () => void }) {
   const [at, setAt] = useState<string | null>(null);
-  const first = useRef<HTMLButtonElement>(null), back = useRef<HTMLButtonElement>(null);
-  useEffect(() => { (at ? back : first).current?.focus({ preventScroll: true }); }, [at]);
+  /* the entry that has focus on the first level: the top one at first, then the group the reader came back from */
+  const [from, setFrom] = useState(MENU[0].k);
+  const entry = useRef<HTMLButtonElement>(null), back = useRef<HTMLButtonElement>(null);
+  useEffect(() => { (at ? back : entry).current?.focus({ preventScroll: true }); }, [at]);
   const g = MENU.find((x) => x.k === at);
   return (
     <div className="sheet" id="menu" role="dialog" aria-modal="true" aria-label="Menu" onClick={(e) => e.target === e.currentTarget && close()}>
@@ -272,7 +274,7 @@ function Sheet({ close }: { close: () => void }) {
         <div className="sm__track">
           <nav aria-label="Main" className="sm__l1" inert={!!g}>
             <ol>{MENU.map((x, i) => (
-              <li key={x.k} style={vars({ '--i': i })}><button ref={i === 0 ? first : undefined} type="button" onClick={() => setAt(x.k)}>
+              <li key={x.k} style={vars({ '--i': i })}><button ref={x.k === from ? entry : undefined} type="button" onClick={() => { setFrom(x.k); setAt(x.k); }}>
                 <small translate="no">{String(i + 1).padStart(2, '0')}</small><span>{x.label}</span><Ph n="arrow-right" s={20} />
               </button></li>))}</ol>
             {MENU[0].feat && <a className="sm__feat sm__feat--l1" href={MENU[0].feat.href} {...ext(MENU[0].feat.ext)} {...mp(MENU[0].feat.href, 'mobile_nav')} onClick={close}>
@@ -315,6 +317,7 @@ function Nav({ theme, flip }: { theme: string; flip: () => void }) {
   const [up, setUp] = useState(false);
   const [lime, setLime] = useState(false);
   const [open, setOpen] = useState(false);
+  const menuBtn = useRef<HTMLButtonElement>(null);
   const [mm, setMm] = useState<string | null>(null);
   const [mx, setMx] = useState(0);
   const t = useRef<number>(0);
@@ -323,7 +326,7 @@ function Nav({ theme, flip }: { theme: string; flip: () => void }) {
   useEffect(() => {
     document.documentElement.classList.toggle('menu-open', open);
     if (!open) return;
-    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const esc = (e: KeyboardEvent) => { if (e.key !== 'Escape') return; setOpen(false); menuBtn.current?.focus({ preventScroll: true }); };
     addEventListener('keydown', esc); return () => removeEventListener('keydown', esc);
   }, [open]);
   useEffect(() => {
@@ -346,7 +349,7 @@ function Nav({ theme, flip }: { theme: string; flip: () => void }) {
         <span className={theme === 'dark' ? '' : 'on'}><Moon /></span><span className={theme === 'dark' ? 'on' : ''}><Sun /></span>
       </button>
       <a className="nav__cta" href={CAL} target="_blank" rel="noopener">Book a call<i aria-hidden="true"><Ph n="arrow-right" /></i></a>
-      <button className="nav__menu" aria-expanded={open} aria-controls="menu" onClick={() => setOpen((v) => !v)}><span>{open ? 'Close' : 'Menu'}</span><i aria-hidden="true" /></button>
+      <button ref={menuBtn} className="nav__menu" aria-expanded={open} aria-controls="menu" onClick={() => setOpen((v) => !v)}><span>{open ? 'Close' : 'Menu'}</span><i aria-hidden="true" /></button>
     </header>
     <i className={`nav__scrim${mm ? ' is-on' : ''}`} aria-hidden="true" />
     {open && <Sheet close={() => setOpen(false)} />}
@@ -861,7 +864,10 @@ function Page() {
     const run = () => { document.documentElement.dataset.theme = next; setTheme(next); };
     try { localStorage.setItem('ws-theme', next); } catch {}
     const d = document as Document & { startViewTransition?: (f: () => void) => void };
-    d.startViewTransition && !calm() ? d.startViewTransition(run) : run();
+    /* The crossfade needs a picture of the old page first, and the theme waits for it. WebKit paints that picture on the
+       main thread: on a slow phone the page can freeze for seconds after the tap. So phones and touch screens switch at once. */
+    const fade = !phone && !calm() && matchMedia('(hover: hover) and (pointer: fine)').matches;
+    d.startViewTransition && fade ? d.startViewTransition(run) : run();
   };
   const logos = roles.flatMap((r) => r.logos);
   const pg = document.body.dataset.page;

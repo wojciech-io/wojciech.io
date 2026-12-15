@@ -27,3 +27,18 @@ test('theme-color follows the theme toggle and the saved choice', async ({ page 
   await page.locator('header .nav__theme').click();
   await expect.poll(() => colours(page)).toEqual([LIGHT, LIGHT]);
 });
+
+// The crossfade holds the new theme back until the browser has painted the old page. On a slow phone that can freeze
+// the page for seconds after the tap, so a phone switches at once.
+test('a phone switches the theme at once, without a crossfade', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.emulateMedia({ colorScheme: 'light' });
+  await page.goto('/revolution/');
+  const after = await page.evaluate(() => {
+    let fades = 0;
+    Object.assign(document, { startViewTransition: () => { fades += 1; } });
+    document.querySelector<HTMLElement>('header .nav__theme')!.click();
+    return { fades, theme: document.documentElement.dataset.theme };
+  });
+  expect(after).toEqual({ fades: 0, theme: 'dark' });
+});
