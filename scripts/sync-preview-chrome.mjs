@@ -20,7 +20,7 @@
  *   node scripts/sync-preview-chrome.mjs           # rewrite the pages
  *   node scripts/sync-preview-chrome.mjs --check   # exit 1 when a page drifted
  */
-import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
+import { existsSync, readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -34,13 +34,15 @@ export const DETAIL_DIRS = ['work', 'apps', 'insights'];
 /** The entry of the React pages: a page that loads it is not a static page any more. */
 const REACT_BUNDLE = 'src="/revolution/assets/home/home.js';
 const isReact = (path) => readFileSync(join(root, path), 'utf8').includes(REACT_BUNDLE);
+/** A page that only forwards to its replacement (meta refresh) carries no chrome either. */
+const isRedirect = (path) => /<meta http-equiv="refresh"/i.test(readFileSync(join(root, path), 'utf8'));
 
 /** Pages whose chrome may stand in for the old Home's, in order of preference. */
 export const SOURCE_ORDER = ['gtm', 'marketing', 'growth', 'work', ...TOP];
 
 /** Every static page that carries the chrome: `{ id, path, dir }` with `dir` empty for the top-level pages. */
 export function pages() {
-  return allPages().filter((page) => !isReact(page.path));
+  return allPages().filter((page) => !isReact(page.path) && !isRedirect(page.path));
 }
 
 function allPages() {
@@ -170,7 +172,7 @@ function migrateHead(s) {
  * adds back. Which menu link is current is reset by `adapt` too. Null when every page is React.
  */
 export function chromeSource() {
-  const id = SOURCE_ORDER.find((name) => !isReact(`${name}.html`));
+  const id = SOURCE_ORDER.find((name) => existsSync(join(root, `${name}.html`)) && !isReact(`${name}.html`) && !isRedirect(`${name}.html`));
   if (!id) return null;
   const file = `${id}.html`;
   const html = readFileSync(join(root, file), 'utf8')
@@ -182,6 +184,8 @@ export function chromeSource() {
 export function sync({ check = false } = {}) {
   const source = chromeSource();
   if (!source) return [];
+  // Every content page is a React page now; when the source is the only static page left, there is nothing to copy to.
+  if (!pages().some((page) => page.path !== `${source.id}.html`)) return [];
   const homeSrc = source.html;
   const hb = blocks(homeSrc);
   const ref = {

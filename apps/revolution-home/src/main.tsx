@@ -1,16 +1,22 @@
 import './tokens.css';
 import './app.css';
-import { createRoot } from 'react-dom/client';
+import { mount } from './boot';
+import { LangPick, LangRow } from './lang';
 import { useId, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent as RPE } from 'react';
 import { roles, references } from './data/about';
 import { lazy, Suspense, Component, type ReactNode as RN } from 'react';
 const Arch3D = (() => null) as unknown as React.FC; /* the 3D arch stays in the workshop */
 import { InsightsPage, InsightPage, AboutPage } from './pages';
-import { Showcase, Badges, BeforeAfter, Pipeline, Stack } from './showcase';
+import { Badges, Pipeline } from './showcase';
+import { Apps } from './apps';
 import { LibraryPage, CasesPage, StackPage, AppPage } from './pages2';
 import { ContactPage } from './contact';
+import { BookDialog } from './book-dialog';
+import { LensPage, NotePage, NewsletterPage, LegalPage, NotFound } from './pages3';
 class Safe extends Component<{ children: RN }, { bad: boolean }> { state = { bad: false }; static getDerivedStateFromError() { return { bad: true }; } render() { return this.state.bad ? null : this.props.children; } }
 import { ICONS } from './icons.js';
+import { Ph } from './ph';
+import { mp, trackCta } from './track';
 
 const PROMPT = '/revolution/contact.html';
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -101,8 +107,8 @@ function Me() {
 const LINKS: [string, string, boolean?][] = [['Work', '#work'], ['About', 'about.html'], ['Library', 'library.html'], ['Insights', 'https://wojciech.io/insights/', true]];
 
 /* ---------- nav: a floating island ---------- */
-const Sun = () => <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><circle cx="12" cy="12" r="4.2" /><path d="M12 2.5v2M12 19.5v2M2.5 12h2M19.5 12h2M5.3 5.3l1.4 1.4M17.3 17.3l1.4 1.4M5.3 18.7l1.4-1.4M17.3 6.7l1.4-1.4" /></svg>;
-const Moon = () => <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" /></svg>;
+const Sun = () => <Ph n="sun" s={18} />;
+const Moon = () => <Ph n="moon" s={18} />;
 const LogoMark = () => <svg viewBox="0 0 32 32" aria-hidden="true"><rect className="logo__bg" width="32" height="32" rx="9" /><g className="logo__fg" fillRule="evenodd"><rect x="4.45" y="20.925" width="3.6" height="3.6" rx=".6" /><rect x="9.65" y="12.125" width="3.6" height="12.4" /><rect x="9.65" y="7.225" width="3.6" height="3.6" rx=".6" /><path d="M14.65 18.325a6.45 6.45 0 1 0 12.9 0a6.45 6.45 0 1 0 -12.9 0ZM18.25 18.325a2.85 2.85 0 1 0 5.7 0a2.85 2.85 0 1 0 -5.7 0Z" /></g></svg>;
 
 
@@ -116,9 +122,9 @@ const grp = (k: string, label: string, cols: MCol[], feat: MGroup['feat']): MGro
 const MENU: MGroup[] = [
   grp('work', 'Work', [
     { h: 'What I fix', items: [
-      { g: 'pipe', t: 'GTM', d: 'CRM, outbound and paid in one pipeline', href: 'https://wojciech.io/gtm/', ext: true },
-      { g: 'mega', t: 'Marketing', d: 'Demand you can trace to revenue', href: 'https://wojciech.io/marketing/', ext: true },
-      { g: 'up', t: 'Growth', d: 'One test a week, measured in revenue', href: 'https://wojciech.io/growth/', ext: true },
+      { g: 'pipe', t: 'GTM', d: 'CRM, outbound and paid in one pipeline', href: 'gtm.html' },
+      { g: 'mega', t: 'Marketing', d: 'Demand you can trace to revenue', href: 'marketing.html' },
+      { g: 'up', t: 'Growth', d: 'One test a week, measured in revenue', href: 'growth.html' },
       { g: 'flow', t: 'The system', d: 'Before and after, one pipeline', href: './index.html#system' },
     ] },
     { h: 'Apps I built', items: [
@@ -135,7 +141,7 @@ const MENU: MGroup[] = [
       { g: 'list', t: 'Operator playbooks', d: 'What I run, step by step', href: 'insights.html' },
     ] },
     { h: 'Use', items: [
-      { g: 'cup', t: 'AI Espresso', d: 'One short note on what changed in AI', href: 'https://substack.com/@wojciechluszczynski', ext: true },
+      { g: 'cup', t: 'AI Espresso', d: 'One short note on what changed in AI', href: 'newsletter.html' },
       { g: 'shelf', t: 'Library', d: 'Free tools, repos, prompts and demos', href: 'library.html' },
       { g: 'stack', t: 'Stack', d: 'The tools that power my CLI', href: 'stack.html' },
     ] },
@@ -156,25 +162,27 @@ const MENU: MGroup[] = [
   ], { img: '/revolution/h/me.webp', k: 'Book a call', t: 'Thirty minutes on your revenue leak', d: 'You leave with one next step.', href: CAL, cta: 'Pick a time', ext: true }),
 ];
 const ext = (e?: boolean) => (e ? { target: '_blank', rel: 'noopener' } : {});
+/* menu glyphs: Phosphor Icons, regular weight. One family, one grid, one stroke.
+   Copyright (c) 2023 Phosphor Icons, MIT License, https://github.com/phosphor-icons/core */
 const GLYPH: Record<string, string> = {
-  pipe: 'M4 7h6m4 0h6M4 17h6m4 0h6M10 7a2 2 0 1 0 4 0a2 2 0 1 0-4 0M10 17a2 2 0 1 0 4 0a2 2 0 1 0-4 0M12 9v6',
-  mega: 'M4 10v4h3l6 4V6L7 10H4ZM17 9a4 4 0 0 1 0 6',
-  up: 'M4 17l5-5 4 3 7-7M15 8h5v5',
-  flow: 'M5 6h4v4H5ZM15 14h4v4h-4ZM9 8h3a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2',
-  book: 'M5 5h6a2 2 0 0 1 2 2v12a2 2 0 0 0-2-2H5ZM19 5h-4a2 2 0 0 0-2 2v12a2 2 0 0 1 2-2h4Z',
-  vs: 'M4 6h7v12H4ZM13 6h7v12h-7ZM7 10v4M17 9v6',
-  list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
-  cup: 'M5 9h11v5a5 5 0 0 1-5 5h-1a5 5 0 0 1-5-5ZM16 10h1.5a2.5 2.5 0 0 1 0 5H16M9 3c0 1.5 1 1.5 1 3M12 3c0 1.5 1 1.5 1 3',
-  shelf: 'M4 20h16M6 20V6m4 14V9m4 11V5l4 1-2 14',
-  me: 'M12 12a4 4 0 1 0 0-8a4 4 0 0 0 0 8ZM4 20a8 8 0 0 1 16 0',
-  case: 'M4 8h16v11H4ZM9 8V5h6v3M4 13h16',
-  cert: 'M12 3l7 3v5c0 4.5-3 8-7 10c-4-2-7-5.5-7-10V6ZM9 12l2 2 4-4',
-  quote: 'M7 7h4v4c0 3-2 5-4 6M14 7h4v4c0 3-2 5-4 6',
-  cal: 'M5 6h14v13H5ZM5 10h14M9 3v4M15 3v4',
-  mail: 'M4 6h16v12H4ZM4 7l8 6 8-6',
-  stack: 'M12 4l8 4-8 4-8-4ZM4 12l8 4 8-4M4 16l8 4 8-4',
+  pipe: 'M230.6,49.53A15.81,15.81,0,0,0,216,40H40A16,16,0,0,0,28.19,66.76l.08.09L96,139.17V216a16,16,0,0,0,24.87,13.32l32-21.34A16,16,0,0,0,160,194.66V139.17l67.74-72.32.08-.09A15.8,15.8,0,0,0,230.6,49.53ZM40,56h0Zm106.18,74.58A8,8,0,0,0,144,136v58.66L112,216V136a8,8,0,0,0-2.16-5.47L40,56H216Z',
+  mega: 'M228.54,86.66l-176.06-54A16,16,0,0,0,32,48V192a16,16,0,0,0,16,16,16,16,0,0,0,4.52-.65L136,181.73V192a16,16,0,0,0,16,16h32a16,16,0,0,0,16-16v-29.9l28.54-8.75A16.09,16.09,0,0,0,240,138V102A16.09,16.09,0,0,0,228.54,86.66ZM136,165,48,192V48l88,27Zm48,27H152V176.82L184,167Zm40-54-.11,0L152,160.08V79.92l71.89,22,.11,0v36Z',
+  up: 'M240,56v64a8,8,0,0,1-16,0V75.31l-82.34,82.35a8,8,0,0,1-11.32,0L96,123.31,29.66,189.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0L136,140.69,212.69,64H168a8,8,0,0,1,0-16h64A8,8,0,0,1,240,56Z',
+  flow: 'M245.66,74.34l-32-32a8,8,0,0,0-11.32,11.32L220.69,72H208c-49.33,0-61.05,28.12-71.38,52.92-9.38,22.51-16.92,40.59-49.48,42.84a40,40,0,1,0,.1,16c43.26-2.65,54.34-29.15,64.14-52.69C161.41,107,169.33,88,208,88h12.69l-18.35,18.34a8,8,0,0,0,11.32,11.32l32-32A8,8,0,0,0,245.66,74.34ZM48,200a24,24,0,1,1,24-24A24,24,0,0,1,48,200Z',
+  book: 'M232,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H24a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h72a8,8,0,0,0,8-8V56A8,8,0,0,0,232,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z',
+  vs: 'M239.43,133l-32-80h0a8,8,0,0,0-9.16-4.84L136,62V40a8,8,0,0,0-16,0V65.58L54.26,80.19A8,8,0,0,0,48.57,85h0v.06L16.57,165a7.92,7.92,0,0,0-.57,3c0,23.31,24.54,32,40,32s40-8.69,40-32a7.92,7.92,0,0,0-.57-3L66.92,93.77,120,82V208H104a8,8,0,0,0,0,16h48a8,8,0,0,0,0-16H136V78.42L187,67.1,160.57,133a7.92,7.92,0,0,0-.57,3c0,23.31,24.54,32,40,32s40-8.69,40-32A7.92,7.92,0,0,0,239.43,133ZM56,184c-7.53,0-22.76-3.61-23.93-14.64L56,109.54l23.93,59.82C78.76,180.39,63.53,184,56,184Zm144-32c-7.53,0-22.76-3.61-23.93-14.64L200,77.54l23.93,59.82C222.76,148.39,207.53,152,200,152Z',
+  list: 'M224,128a8,8,0,0,1-8,8H128a8,8,0,0,1,0-16h88A8,8,0,0,1,224,128ZM128,72h88a8,8,0,0,0,0-16H128a8,8,0,0,0,0,16Zm88,112H128a8,8,0,0,0,0,16h88a8,8,0,0,0,0-16ZM82.34,42.34,56,68.69,45.66,58.34A8,8,0,0,0,34.34,69.66l16,16a8,8,0,0,0,11.32,0l32-32A8,8,0,0,0,82.34,42.34Zm0,64L56,132.69,45.66,122.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Zm0,64L56,196.69,45.66,186.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Z',
+  cup: 'M80,56V24a8,8,0,0,1,16,0V56a8,8,0,0,1-16,0Zm40,8a8,8,0,0,0,8-8V24a8,8,0,0,0-16,0V56A8,8,0,0,0,120,64Zm32,0a8,8,0,0,0,8-8V24a8,8,0,0,0-16,0V56A8,8,0,0,0,152,64Zm96,56v8a40,40,0,0,1-37.51,39.91,96.59,96.59,0,0,1-27,40.09H208a8,8,0,0,1,0,16H32a8,8,0,0,1,0-16H56.54A96.3,96.3,0,0,1,24,136V88a8,8,0,0,1,8-8H208A40,40,0,0,1,248,120ZM200,96H40v40a80.27,80.27,0,0,0,45.12,72h69.76A80.27,80.27,0,0,0,200,136Zm32,24a24,24,0,0,0-16-22.62V136a95.78,95.78,0,0,1-1.2,15A24,24,0,0,0,232,128Z',
+  shelf: 'M231.65,194.55,198.46,36.75a16,16,0,0,0-19-12.39L132.65,34.42a16.08,16.08,0,0,0-12.3,19l33.19,157.8A16,16,0,0,0,169.16,224a16.25,16.25,0,0,0,3.38-.36l46.81-10.06A16.09,16.09,0,0,0,231.65,194.55ZM136,50.15c0-.06,0-.09,0-.09l46.8-10,3.33,15.87L139.33,66Zm6.62,31.47,46.82-10.05,3.34,15.9L146,97.53Zm6.64,31.57,46.82-10.06,13.3,63.24-46.82,10.06ZM216,197.94l-46.8,10-3.33-15.87L212.67,182,216,197.85C216,197.91,216,197.94,216,197.94ZM104,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V48A16,16,0,0,0,104,32ZM56,48h48V64H56Zm0,32h48v96H56Zm48,128H56V192h48v16Z',
+  me: 'M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z',
+  case: 'M216,56H176V48a24,24,0,0,0-24-24H104A24,24,0,0,0,80,48v8H40A16,16,0,0,0,24,72V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V72A16,16,0,0,0,216,56ZM96,48a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96ZM216,72v41.61A184,184,0,0,1,128,136a184.07,184.07,0,0,1-88-22.38V72Zm0,128H40V131.64A200.19,200.19,0,0,0,128,152a200.25,200.25,0,0,0,88-20.37V200ZM104,112a8,8,0,0,1,8-8h32a8,8,0,0,1,0,16H112A8,8,0,0,1,104,112Z',
+  cert: 'M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.28,23.51,138.44,16,128,16s-18.27,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14C88,40.64,82.56,40.72,77.31,40.8c-9.76.15-20.82.31-28.51,8S41,67.55,40.8,77.31c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.72,16,117.56,16,128s7.51,18.27,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.27-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.73,225.86,102.82Zm-11.55,39.29c-4.79,5-9.75,10.17-12.38,16.52-2.52,6.1-2.63,13.07-2.73,19.82-.1,7-.21,14.33-3.32,17.43s-10.39,3.22-17.43,3.32c-6.75.1-13.72.21-19.82,2.73-6.35,2.63-11.52,7.59-16.52,12.38S132,224,128,224s-9.15-4.92-14.11-9.69-10.17-9.75-16.52-12.38c-6.1-2.52-13.07-2.63-19.82-2.73-7-.1-14.33-.21-17.43-3.32s-3.22-10.39-3.32-17.43c-.1-6.75-.21-13.72-2.73-19.82-2.63-6.35-7.59-11.52-12.38-16.52S32,132,32,128s4.92-9.15,9.69-14.11,9.75-10.17,12.38-16.52c2.52-6.1,2.63-13.07,2.73-19.82.1-7,.21-14.33,3.32-17.43S70.51,56.9,77.55,56.8c6.75-.1,13.72-.21,19.82-2.73,6.35-2.63,11.52-7.59,16.52-12.38S124,32,128,32s9.15,4.92,14.11,9.69,10.17,9.75,16.52,12.38c6.1,2.52,13.07,2.63,19.82,2.73,7,.1,14.33.21,17.43,3.32s3.22,10.39,3.32,17.43c.1,6.75.21,13.72,2.73,19.82,2.63,6.35,7.59,11.52,12.38,16.52S224,124,224,128,219.08,137.15,214.31,142.11ZM173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z',
+  quote: 'M100,56H40A16,16,0,0,0,24,72v64a16,16,0,0,0,16,16h60v8a32,32,0,0,1-32,32,8,8,0,0,0,0,16,48.05,48.05,0,0,0,48-48V72A16,16,0,0,0,100,56Zm0,80H40V72h60ZM216,56H156a16,16,0,0,0-16,16v64a16,16,0,0,0,16,16h60v8a32,32,0,0,1-32,32,8,8,0,0,0,0,16,48.05,48.05,0,0,0,48-48V72A16,16,0,0,0,216,56Zm0,80H156V72h60Z',
+  cal: 'M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Z',
+  mail: 'M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48ZM203.43,64,128,133.15,52.57,64ZM216,192H40V74.19l82.59,75.71a8,8,0,0,0,10.82,0L216,74.19V192Z',
+  stack: 'M230.91,172A8,8,0,0,1,228,182.91l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,36,169.09l92,53.65,92-53.65A8,8,0,0,1,230.91,172ZM220,121.09l-92,53.65L36,121.09A8,8,0,0,0,28,134.91l96,56a8,8,0,0,0,8.06,0l96-56A8,8,0,1,0,220,121.09ZM24,80a8,8,0,0,1,4-6.91l96-56a8,8,0,0,1,8.06,0l96,56a8,8,0,0,1,0,13.82l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,24,80Zm23.88,0L128,126.74,208.12,80,128,33.26Z',
 };
-const Glyph = ({ g }: { g: string }) => <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={GLYPH[g]} /></svg>;
+const Glyph = ({ g }: { g: string }) => <svg viewBox="0 0 256 256" width="18" height="18" fill="currentColor" aria-hidden="true"><path d={GLYPH[g]} /></svg>;
 function Mega({ at, close }: { at: string; close: () => void }) {
   const g = MENU.find((x) => x.k === at)!, f = g.feat;
   const idx = MENU.findIndex((x) => x.k === at);
@@ -191,17 +199,69 @@ function Mega({ at, close }: { at: string; close: () => void }) {
             <div key={c.h} className="rp__col">
               <p className="rp__h">{c.h}</p>
               <ul>{c.items.map((m, i) => (
-                <li key={m.t} style={vars({ '--i': i })}><a href={m.href} {...ext(m.ext)} onClick={close}>
+                <li key={m.t} style={vars({ '--i': i })}><a href={m.href} {...ext(m.ext)} {...mp(m.href, 'header')} onClick={close}>
                   <span className={`rp__ic${m.icon ? ' rp__ic--app' : ''}`}>{m.icon ? <img src={m.icon} alt="" width="34" height="34" /> : m.mk ? <Mark n={m.mk} /> : <Glyph g={m.g!} />}</span>
                   <span className="rp__t"><b>{m.t}</b><small>{m.d}</small></span>
                 </a></li>))}</ul>
             </div>))}
         </div>
-        <a className="rp__feat" href={f.href} {...ext(f.ext)} onClick={close} key={'f' + at}>
+        <a className="rp__feat" href={f.href} {...ext(f.ext)} {...mp(f.href, 'header')} onClick={close} key={'f' + at}>
           <p className="rp__h">{f.k}</p>
           <span className={`rp__pic${f.img.endsWith('me.webp') ? ' rp__pic--me' : ''}`}><img src={f.img} alt="" decoding="async" /></span>
-          <b>{f.t}</b><span>{f.d}</span><i>{f.cta} <em aria-hidden="true">→</em></i>
+          <b>{f.t}</b><span>{f.d}</span><i>{f.cta} <em aria-hidden="true"><Ph n="arrow-right" /></em></i>
         </a>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- phone menu: Ramp/Perk pattern. Three groups fold open one at a time, every row has an icon, a name and one
+   line on what is behind it, and the two actions sit in a bar at the bottom where the thumb is. ---------- */
+function Sheet({ close }: { close: () => void }) {
+  const [at, setAt] = useState<string | null>(null);
+  const first = useRef<HTMLButtonElement>(null);
+  useEffect(() => { first.current?.focus({ preventScroll: true }); }, []);
+  return (
+    <div className="sheet" id="menu" role="dialog" aria-modal="true" aria-label="Menu">
+      <div className="sheet__body">
+        <nav aria-label="Main" className="sheet__nav">
+          {MENU.map((g, gi) => {
+            const on = at === g.k, id = `sheet-${g.k}`;
+            return (
+              <section key={g.k} className={`sg${on ? ' is-on' : ''}`} style={vars({ '--i': gi })}>
+                <h2><button ref={gi === 0 ? first : undefined} type="button" aria-expanded={on} aria-controls={id} onClick={() => setAt(on ? null : g.k)}>
+                  {g.label}
+                  <Ph n="caret-down" s={18} />
+                </button></h2>
+                <div className="sg__fold" id={id} inert={!on}>
+                  <div className="sg__in">
+                    {g.cols.map((c) => (
+                      <div key={c.h} className="sg__col">
+                        <p className="sg__h">{c.h}</p>
+                        <ul>{c.items.map((m) => (
+                          <li key={m.t}><a href={m.href} {...ext(m.ext)} {...mp(m.href, 'mobile_nav')} onClick={close}>
+                            <span className={`sg__ic${m.icon ? ' sg__ic--app' : ''}`}>{m.icon ? <img src={m.icon} alt="" width="36" height="36" /> : m.mk ? <Mark n={m.mk} /> : <Glyph g={m.g!} />}</span>
+                            <span className="sg__t"><b>{m.t}</b><small>{m.d}</small></span>
+                          </a></li>))}</ul>
+                      </div>))}
+                    <a className="sg__feat" href={g.feat.href} {...ext(g.feat.ext)} {...mp(g.feat.href, 'mobile_nav')} onClick={close}>
+                      <span className={`sg__pic${g.feat.img.endsWith('me.webp') ? ' sg__pic--me' : ''}`}><img src={g.feat.img} alt="" loading="lazy" decoding="async" /></span>
+                      <span className="sg__ft"><small>{g.feat.k}</small><b>{g.feat.t}</b><span>{g.feat.d}</span><i>{g.feat.cta} <em aria-hidden="true"><Ph n="arrow-right" /></em></i></span>
+                    </a>
+                  </div>
+                </div>
+              </section>
+            );
+          })}
+        </nav>
+        <div className="sheet__meta">
+          <LangRow />
+          <p className="sheet__foot"><a href="https://www.linkedin.com/in/wojciech-luszczynski" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/wojciechluszczynski" target="_blank" rel="noopener">GitHub</a></p>
+        </div>
+      </div>
+      <div className="sheet__bar">
+        <a className="sheet__btn" href={CAL} target="_blank" rel="noopener" {...mp(CAL, 'mobile_nav')} onClick={close}>Book a call</a>
+        <a className="sheet__btn sheet__btn--go" href={PROMPT} onClick={close}>How can I help</a>
       </div>
     </div>
   );
@@ -214,31 +274,13 @@ function Nav({ theme, flip }: { theme: string; flip: () => void }) {
   const [mm, setMm] = useState<string | null>(null);
   const [mx, setMx] = useState(0);
   const t = useRef<number>(0);
-  const menuBtn = useRef<HTMLButtonElement>(null);
-  const menuSheet = useRef<HTMLDivElement>(null);
   const show = (k: string | null, d = 0) => { clearTimeout(t.current); t.current = window.setTimeout(() => setMm(k), d); };
   useEffect(() => { if (!mm) return; const esc = (e: KeyboardEvent) => e.key === 'Escape' && setMm(null); const out = (e: PointerEvent) => !(e.target as Element).closest('.nav') && setMm(null); addEventListener('keydown', esc); addEventListener('pointerdown', out); return () => { removeEventListener('keydown', esc); removeEventListener('pointerdown', out); }; }, [mm]);
   useEffect(() => {
     document.documentElement.classList.toggle('menu-open', open);
     if (!open) return;
-    /* The sheet is a modal: focus moves into it, Tab cycles through the sheet and the Close button
-       (it lives in the header, outside the sheet), and closing hands focus back to that button. */
-    const btn = menuBtn.current, sheet = menuSheet.current;
-    sheet?.querySelector<HTMLElement>('a[href], button')?.focus();
-    const key = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') { setOpen(false); return; }
-      if (e.key !== 'Tab' || !btn || !sheet) return;
-      const ring = [btn, ...sheet.querySelectorAll<HTMLElement>('a[href], button, input, [tabindex]:not([tabindex="-1"])')];
-      const at = ring.indexOf(document.activeElement as HTMLElement);
-      const next = at === -1 ? 0 : (at + (e.shiftKey ? -1 : 1) + ring.length) % ring.length;
-      e.preventDefault(); ring[next].focus();
-    };
-    addEventListener('keydown', key);
-    return () => {
-      removeEventListener('keydown', key);
-      const a = document.activeElement;
-      if (!a || a === document.body || sheet?.contains(a)) btn?.focus();
-    };
+    const esc = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    addEventListener('keydown', esc); return () => removeEventListener('keydown', esc);
   }, [open]);
   useEffect(() => {
     const end = document.querySelector('.end');
@@ -247,25 +289,22 @@ function Nav({ theme, flip }: { theme: string; flip: () => void }) {
   }, []);
   return (<>
     <header className={`nav${up || mm ? ' is-up' : ''}${mm ? ' has-mm' : ''}${lime && !open ? ' on-lime' : ''}${open ? ' is-open' : ''}`}>
-      <a className="logo" href="./index.html" translate="no" aria-label="Wojciech Luszczynski, home"><Mk /><LogoMark /><span className="wm"><i>Wojciech</i><b>Luszczynski</b></span></a>
+      <a className="logo" href="./index.html" translate="no" aria-label="Wojciech Luszczynski, home"><Mk /><LogoMark /><span className="wm wm--dom" aria-hidden="true">wojciech<em>.io</em></span></a>
       <nav aria-label="Main" className="nav__groups" onPointerLeave={() => show(null, 260)} onPointerEnter={() => mm && show(mm)}>
-        {MENU.map((g) => <button key={g.k} type="button" className={mm === g.k ? 'on' : ''} aria-expanded={mm === g.k} onPointerEnter={(e) => { if (e.pointerType !== 'mouse') return; setMx(e.currentTarget.getBoundingClientRect().left + e.currentTarget.offsetWidth / 2 - (e.currentTarget.closest('.nav') as HTMLElement).getBoundingClientRect().left); show(g.k, mm ? 0 : 90); }} onClick={(e) => { setMx(e.currentTarget.getBoundingClientRect().left + e.currentTarget.offsetWidth / 2 - (e.currentTarget.closest('.nav') as HTMLElement).getBoundingClientRect().left); show(mm === g.k ? null : g.k); }}>{g.label}<svg viewBox="0 0 10 6" width="9" height="6" aria-hidden="true"><path d="M1 1l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" /></svg></button>)}
+        {MENU.map((g) => <button key={g.k} type="button" className={mm === g.k ? 'on' : ''} aria-expanded={mm === g.k} onPointerEnter={(e) => { if (e.pointerType !== 'mouse') return; setMx(e.currentTarget.getBoundingClientRect().left + e.currentTarget.offsetWidth / 2 - (e.currentTarget.closest('.nav') as HTMLElement).getBoundingClientRect().left); show(g.k, mm ? 0 : 90); }} onClick={(e) => { setMx(e.currentTarget.getBoundingClientRect().left + e.currentTarget.offsetWidth / 2 - (e.currentTarget.closest('.nav') as HTMLElement).getBoundingClientRect().left); show(mm === g.k ? null : g.k); }}>{g.label}<Ph n="caret-down" s={12} /></button>)}
         <div className={`mm__wrap${mm ? ' is-open' : ''}`} style={vars({ '--mx': `${mx}px` })} onPointerEnter={() => show(mm)}>
           <i className="mm__caret" aria-hidden="true" />
           {mm && <Mega at={mm} close={() => setMm(null)} />}
         </div>
       </nav>
+      <LangPick />
       <button className="nav__theme" onClick={flip} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
         <span className={theme === 'dark' ? '' : 'on'}><Moon /></span><span className={theme === 'dark' ? 'on' : ''}><Sun /></span>
       </button>
-      <a className="nav__cta" href={PROMPT}>How can I help<i aria-hidden="true">→</i></a>
-      <button ref={menuBtn} className="nav__menu" aria-expanded={open} aria-controls="menu" onClick={() => setOpen((v) => !v)}><span>{open ? 'Close' : 'Menu'}</span><i aria-hidden="true" /></button>
+      <a className="nav__cta" href={PROMPT}>How can I help<i aria-hidden="true"><Ph n="arrow-right" /></i></a>
+      <button className="nav__menu" aria-expanded={open} aria-controls="menu" onClick={() => setOpen((v) => !v)}><span>{open ? 'Close' : 'Menu'}</span><i aria-hidden="true" /></button>
     </header>
-    {open && <div ref={menuSheet} className="sheet" id="menu" role="dialog" aria-modal="true" aria-label="Menu">
-      <nav aria-label="Main">{MENU.flatMap((g) => g.items.slice(0, 2).map((m) => [g, m] as const)).map(([g, m], i) => <a key={g.k + m.t} href={m.href} style={vars({ '--i': i })} onClick={() => setOpen(false)} {...ext(m.ext)}><small>{g.label}</small>{m.t}<i aria-hidden="true">→</i></a>)}</nav>
-      <a className="sheet__cta" href={PROMPT}>How can I help<i aria-hidden="true">→</i></a>
-      <p className="sheet__foot"><a href="https://www.linkedin.com/in/wojciech-luszczynski">LinkedIn</a><a href="https://github.com/wojciechluszczynski">GitHub</a></p>
-    </div>}
+    {open && <Sheet close={() => setOpen(false)} />}
   </>);
 }
 
@@ -291,9 +330,10 @@ function Prompt({ big, flow }: { big?: boolean; flow?: boolean }) {
   const log = useRef<HTMLDivElement>(null);
   useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight }); }, [turns, off]);
   useEffect(() => () => ctl.current?.abort(), []);
-  const ask = async (raw: string) => {
+  const ask = async (raw: string, via = 'Prompt submit') => {
     const q = raw.trim();
     if (!q || busy) return;
+    trackCta(via, flow ? 'hero_mobile' : big ? 'footer' : 'hero');
     const next: Turn[] = [...turns, { role: 'user', content: q }];
     setTurns([...next, { role: 'assistant', content: '' }]); setVal(''); setBusy(true); setOff(null);
     const ac = new AbortController(); ctl.current = ac;
@@ -319,7 +359,7 @@ function Prompt({ big, flow }: { big?: boolean; flow?: boolean }) {
         {turns.map((t, k) => t.role === 'user'
           ? <p key={k} className="chat__q">{t.content}</p>
           : <div key={k} className="chat__a">{t.content ? linkify(t.content) : <i className="chat__dots" aria-label="Thinking"><b /><b /><b /></i>}</div>)}
-        {off && <p className="chat__off">Live answers are off in this preview. <a href={`${PROMPT}?q=${encodeURIComponent(off)}`}>See the matching plan and tools →</a></p>}
+        {off && <p className="chat__off"><span>Live answers are off in this preview.</span> <a href={`${PROMPT}?q=${encodeURIComponent(off)}`}>See the matching plan and tools <Ph n="arrow-right" /></a></p>}
       </div>}
       <form className="ask__box" onSubmit={send}>
         <span className="ask__caret" aria-hidden="true">›</span>
@@ -331,14 +371,16 @@ function Prompt({ big, flow }: { big?: boolean; flow?: boolean }) {
         </span>
         <button aria-label="Get an answer" disabled={busy}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg></button>
       </form>
-      {!open && <ul className="ask__chips">{CHIPS.map((q, k) => <li key={q} style={vars({ '--i': k })}><button type="button" onClick={() => void ask(q)}>{q}</button></li>)}</ul>}
+      {!open && <ul className="ask__chips">{CHIPS.map((q, k) => <li key={q} style={vars({ '--i': k })}><button type="button" onClick={() => void ask(q, 'Prompt chip')}>{q}</button></li>)}</ul>}
     </div>
   );
 }
 type Turn = { role: 'user' | 'assistant'; content: string };
 /* plain text from the model; URLs become links, the calendar link becomes the call button */
+/* only a link whose host is cal.com becomes the booking button; a URL that merely contains 'cal.com/' stays a plain link */
+const isCal = (u: string) => { try { const h = new URL(u.replace(/[.,]$/, '')).hostname; return h === 'cal.com' || h.endsWith('.cal.com'); } catch { return false; } };
 const linkify = (t: string) => t.split(/(https?:\/\/[^\s)]+)/g).map((p, k) => !/^https?:\/\//.test(p) ? p
-  : p.includes('cal.com/') ? <a key={k} className="chat__book" href={p.replace(/[.,]$/, '')} target="_blank" rel="noopener">Book a 30-minute call<i aria-hidden="true">→</i></a>
+  : isCal(p) ? <a key={k} className="chat__book" href={p.replace(/[.,]$/, '')} {...mp(p.replace(/[.,]$/, ''), 'prompt_answer')} target="_blank" rel="noopener">Book a 30-minute call<i aria-hidden="true"><Ph n="arrow-right" /></i></a>
   : <a key={k} href={p.replace(/[.,]$/, '')} target="_blank" rel="noopener">{p.replace(/^https?:\/\//, '').replace(/[.,]$/, '')}</a>);
 
 /* ---------- hero: one 1440×900 composition, scaled as a whole, so nothing collides at any desktop width ---------- */
@@ -564,7 +606,7 @@ function App({ a: [k, name, line, url, c], i, theme }: { a: (typeof APPS)[number
       onPointerMove={(e) => { if (e.pointerType !== 'mouse' || calm()) return; const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--tx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3)); e.currentTarget.style.setProperty('--ty', ((e.clientY - r.top) / r.height - 0.5).toFixed(3)); }}
       onPointerLeave={(e) => { e.currentTarget.style.setProperty('--tx', '0'); e.currentTarget.style.setProperty('--ty', '0'); }}>
       <span className="app__shot app__shot--clean"><img className="app__ico" src={`/revolution/h/screen/${k}-icon.svg`} alt="" width="40" height="40" /><img className="app__scr" src={`/revolution/h/screen/${k}-${theme}.webp`} alt={`${name}: ${line}`} width="1400" height="875" loading="lazy" decoding="async" /></span>
-      <span className="app__foot"><span><b translate="no">{name}</b><small>{line}</small></span><i aria-hidden="true">→</i></span>
+      <span className="app__foot"><span><b translate="no">{name}</b><small>{line}</small></span><i aria-hidden="true"><Ph n="arrow-right" /></i></span>
     </a>
   );
 }
@@ -595,8 +637,8 @@ function Quote() {
         </div>
         <figure className="ppl__say" key={who.name}>
           <blockquote className={who.text.length > 240 ? "is-long" : who.text.length > 150 ? "is-mid" : ""}>“{who.text}”</blockquote>
-          <figcaption><b>{who.name}</b><span>{who.role}</span><span>{who.rel}</span><a href={who.li} target="_blank" rel="noopener">LinkedIn ↗</a></figcaption>
-          <div className="ppl__nav"><button type="button" aria-label="Previous person" onClick={() => setAt((at + n - 1) % n)}>←</button><button type="button" aria-label="Next person" onClick={() => setAt((at + 1) % n)}>→</button><i>{at + 1} / {n}</i></div>
+          <figcaption><b>{who.name}</b><span>{who.role}</span><span>{who.rel}</span><a href={who.li} target="_blank" rel="noopener">LinkedIn <Ph n="arrow-up-right" /></a></figcaption>
+          <div className="ppl__nav"><button type="button" aria-label="Previous person" onClick={() => setAt((at + n - 1) % n)}><Ph n="arrow-left" /></button><button type="button" aria-label="Next person" onClick={() => setAt((at + 1) % n)}><Ph n="arrow-right" /></button><i>{at + 1} / {n}</i></div>
         </figure>
       </div>
     </section>
@@ -604,19 +646,19 @@ function Quote() {
 }
 
 /* r42 AI Espresso mark: a coffee bean and a small spark on the lime tile */
-const EspMark = () => <svg className="espmark" aria-hidden="true" viewBox="0 0 48 48"><rect width="48" height="48" rx="13" fill="#D2FF00" /><g transform="rotate(-38 23 25)"><ellipse cx="23" cy="25" rx="10.5" ry="14.5" fill="#0A0B07" /><path d="M23 14c-3.2 4.6 3.2 8.6 0 11s-3.2 6.4 0 11" fill="none" stroke="#D2FF00" strokeWidth="2.3" strokeLinecap="round" /></g><path d="M37.5 6.5c.4 2.6 1.5 3.7 4 4.1-2.5.4-3.6 1.5-4 4.1-.4-2.6-1.5-3.7-4-4.1 2.5-.4 3.6-1.5 4-4.1Z" fill="#0A0B07" /></svg>;
+const EspMark = () => <svg className="espmark" aria-hidden="true" viewBox="0 0 48 48"><rect width="48" height="48" rx="13" fill="#D2FF00" /><g transform="rotate(-38 23 25)"><ellipse cx="23" cy="25" rx="10.5" ry="14.5" fill="#090909" /><path d="M23 14c-3.2 4.6 3.2 8.6 0 11s-3.2 6.4 0 11" fill="none" stroke="#D2FF00" strokeWidth="2.3" strokeLinecap="round" /></g><path d="M37.5 6.5c.4 2.6 1.5 3.7 4 4.1-2.5.4-3.6 1.5-4 4.1-.4-2.6-1.5-3.7-4-4.1 2.5-.4 3.6-1.5 4-4.1Z" fill="#090909" /></svg>;
 
 const SOC: [string, string, string][] = [['LinkedIn', 'https://www.linkedin.com/in/wojciech-luszczynski', 'LinkedIn'], ['GitHub', 'https://github.com/wojciechluszczynski', 'GitHub'], ['X', 'https://twitter.com/w_luszczynski', 'X'], ['Substack', 'https://substack.com/@wojciechluszczynski', 'Substack']];
 const FOOT: [string, [string, string, boolean?][]][] = [
-  ['Work', [['Selected work', './index.html#work'], ['Cases', 'cases.html'], ['GTM', 'https://wojciech.io/gtm/', true], ['Marketing', 'https://wojciech.io/marketing/', true], ['Growth', 'https://wojciech.io/growth/', true]]],
-  ['Read', [['Insights', 'insights.html'], ['AI Espresso', 'https://subscribe.wojciech.io/', true], ['AI Academy', 'https://wojciech.io/apps/academy/', true], ['Library', 'library.html']]],
+  ['Work', [['Selected work', './index.html#work'], ['Cases', 'cases.html'], ['GTM', 'gtm.html'], ['Marketing', 'marketing.html'], ['Growth', 'growth.html']]],
+  ['Read', [['Insights', 'insights.html'], ['AI Espresso', 'newsletter.html'], ['AI Academy', 'https://wojciech.io/apps/academy/', true], ['Library', 'library.html']]],
   ['About', [['About me', 'about.html'], ['Stack', 'stack.html'], ['Certificates', 'about.html#certs'], ['NotchCue', 'https://wojciech.io/apps/notch/', true]]],
-  ['Talk', [['How can I help', PROMPT], ['Book a call', 'https://cal.com/wojciech-luszczynski/30-minutes', true], ['Contact', 'contact.html']]],
+  ['Talk', [['How can I help', PROMPT], ['Book a call', 'https://cal.com/wojciech-luszczynski/30-minutes', true], ['Contact', 'contact.html'], ['Privacy', 'privacy.html'], ['Cookies', 'cookies.html']]],
 ];
 
 /* r21: the end is the hero again, at night: dark room, quiet photo, the question on the lime slab, then a real footer */
 const READS: [string, string, string, string, string, boolean][] = [
-  ['espresso', 'AI Espresso', 'Short notes on the AI tools I use for real work.', 'Read the newsletter', 'https://substack.com/@wojciechluszczynski', true],
+  ['espresso', 'AI Espresso', 'Short notes on the AI tools I use for real work.', 'Read the newsletter', 'newsletter.html', false],
   ['insights', 'Insights', 'Longer pieces on GTM, CRM data and AI adoption.', 'Read the articles', 'insights.html', false],
   ['work', 'Library', 'Tools, files and demos I use with clients.', 'Open the Library', 'library.html', false],
 ];
@@ -627,9 +669,9 @@ function Reads() {
       <div className="sec__top"><h2 className="h2" id="reads-h">Read <mark>more</mark></h2></div>
       <div className="reads__grid">
         {READS.map(([k, h, p, cta, url, ext], i) => (
-          <a key={k} className={`read read--${k}`} href={R(url)} style={vars({ '--i': i })} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}>
+          <a key={k} className={`read read--${k}`} href={R(url)} {...mp(url, 'reads')} style={vars({ '--i': i })} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}>
             <img src={`/revolution/h/scene/${k}.webp`} alt="" width="1280" height="720" loading="lazy" decoding="async" />
-            <span className="read__txt">{k === 'espresso' && <EspMark />}<b>{h}</b><span>{p}</span><i>{cta} <em aria-hidden="true">→</em></i></span>
+            <span className="read__txt">{k === 'espresso' && <EspMark />}<b>{h}</b><span>{p}</span><i>{cta} <em aria-hidden="true"><Ph n="arrow-right" /></em></i></span>
           </a>
         ))}
       </div>
@@ -651,15 +693,15 @@ function End() {
           <div className="pf__grid">
             <div className="pf__id">
               <b>Revenue systems for B2B teams. I build them, then run them with you.</b>
-              <span className="pf__acts"><a className="pf__btn" href={CAL} target="_blank" rel="noopener">Book a call <i aria-hidden="true">→</i></a><a className="pf__btn pf__btn--ghost" href={R("contact.html")}>Write a brief</a></span>
+              <span className="pf__acts"><a className="pf__btn" href={CAL} target="_blank" rel="noopener" {...mp(CAL, 'footer')}>Book a call <i aria-hidden="true"><Ph n="arrow-right" /></i></a><a className="pf__btn pf__btn--ghost" href={R("contact.html")}>Write a brief</a></span>
               <span className="pf__socs">{SOC.map(([t, u, mk]) => <a key={t} href={u} target="_blank" rel="noopener" aria-label={t} title={t}><Mark n={mk} /></a>)}</span>
             </div>
-            <div className="pf__cols">{FOOT.map(([h, items]) => <nav key={h} aria-label={h}><h3>{h}</h3>{items.map(([t, u, ext]) => <a key={t} href={R(u)} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}>{t}</a>)}</nav>)}</div>
+            <div className="pf__cols">{FOOT.map(([h, items]) => <nav key={h} aria-label={h}><h3>{h}</h3>{items.map(([t, u, ext]) => <a key={t} href={R(u)} {...mp(u, 'footer')} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}>{t}</a>)}</nav>)}</div>
           </div>
-          <a className="pf__esp" href="https://substack.com/@wojciechluszczynski" target="_blank" rel="noopener">
+          <a className="pf__esp" href={R("newsletter.html")} {...mp("newsletter.html", 'footer')}>
             <span className="pf__cup" aria-hidden="true"><EspMark /></span>
             <span className="pf__esp-t"><b>AI Espresso</b><span>One short note a week on the AI tools I use for real work.</span></span>
-            <span className="pf__sub">Subscribe <i aria-hidden="true">→</i></span>
+            <span className="pf__sub">Subscribe <i aria-hidden="true"><Ph n="arrow-right" /></i></span>
           </a>
           <p className="pf__big" aria-hidden="true">Revenue, built and run</p>
         </div>
@@ -691,9 +733,9 @@ export function HomeBlocks({ theme }: { theme?: string }) {
     <section className="apps wrap" id="work">
       <div className="sec__top">
         <h2 className="h2">Apps I <mark>built</mark></h2>
-        <a className="btn" href={R('library.html')}>Everything in the Library<i aria-hidden="true">→</i></a>
+        <a className="btn" href={R('library.html')}>Everything in the Library<i aria-hidden="true"><Ph n="arrow-right" /></i></a>
       </div>
-      <Stack theme={t} />
+      <Apps />
     </section>
     <Quote />
     <Badges Mark={Mark} />
@@ -722,7 +764,7 @@ function Page() {
   const pg = document.body.dataset.page;
   if (pg) return (<>
     <Nav theme={theme} flip={flip} />
-    {pg === 'insights' ? <InsightsPage /> : pg === 'insight' ? <InsightPage /> : pg === 'library' ? <LibraryPage theme={theme} /> : pg === 'cases' ? <CasesPage /> : pg === 'stack' ? <StackPage Mark={Mark} /> : pg === 'app' ? <AppPage theme={theme} /> : pg === 'contact' ? <ContactPage /> : <AboutPage Mark={Mark} Quote={Quote} />}
+    {pg === 'insights' ? <InsightsPage /> : pg === 'insight' ? <InsightPage /> : pg === 'library' ? <LibraryPage theme={theme} /> : pg === 'cases' ? <CasesPage /> : pg === 'stack' ? <StackPage Mark={Mark} /> : pg === 'app' ? <AppPage theme={theme} /> : pg === 'contact' ? <ContactPage /> : pg === 'lens' ? <LensPage Mark={Mark} /> : pg === 'note' ? <NotePage /> : pg === 'newsletter' ? <NewsletterPage Mark={Mark} Cup={EspMark} /> : pg === 'privacy' || pg === 'cookies' ? <LegalPage kind={pg} /> : pg === '404' ? <NotFound /> : <AboutPage Mark={Mark} Quote={Quote} />}
     <End />
   </>);
   return (<>
@@ -733,6 +775,7 @@ function Page() {
       <div className="logos" aria-label="Where I worked"><div>{[0, 1].flatMap((c) => logos.map((l) => <img key={c + l.src} src={l.src} alt={c ? '' : l.alt} aria-hidden={c ? true : undefined} style={vars({ '--k': l.k ?? 1 })} />))}</div></div>
       <HomeBlocks theme={theme} />
     </main>
+    <BookDialog />
   </>);
 }
-if (!LIB) createRoot(document.getElementById('root')!).render(<Page />);
+if (!LIB) mount(<Page />);

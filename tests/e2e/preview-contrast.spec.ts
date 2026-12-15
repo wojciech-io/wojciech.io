@@ -29,11 +29,12 @@ const PAGES = [
   '/revolution/library.html',
   '/revolution/insight.html',
   '/revolution/app.html',
-  '/revolution/work/content-studio.html',
-  '/revolution/apps/adsai.html',
+  // work.html, article.html, work/content-studio.html and apps/adsai.html only forward to pages measured here.
+  '/revolution/work/website-migration.html',
+  '/revolution/apps/team-task-board.html',
   '/revolution/insights/measure-mature-cohorts.html',
-  '/revolution/article.html',
-  '/revolution/work.html',
+  '/revolution/newsletter.html',
+  '/revolution/privacy.html',
   '/revolution/gtm.html',
   '/revolution/marketing.html',
   '/revolution/growth.html',
@@ -161,6 +162,7 @@ for (const mode of ['light', 'dark'] as const) {
 /**
  * axe leaves the footer of the React pages "incomplete" (it cannot resolve the band behind the column headings),
  * so the headings are measured directly: ink at the opacity it is drawn with, over the colour of the band.
+ * Fixed: the headings are drawn at .72 of the ink (was .5, 3.59:1).
  */
 test('footer column headings of the React pages meet 4.5:1 on their band', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'chromium-desktop', 'Measured once, at desktop width.');

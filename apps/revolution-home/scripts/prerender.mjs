@@ -1,0 +1,216 @@
+#!/usr/bin/env node
+/**
+ * Prerenders the React pages of the /revolution/ preview into their shells.
+ *
+ *   npm run build:home && node apps/revolution-home/scripts/prerender.mjs [index.html about.html ...]
+ *
+ * Every `public/revolution/*.html` (and one folder down: work/, insights/, apps/) that loads assets/home/home.js is opened in headless Chromium at
+ * 1440×900. The rendered `#root` is written back into the shell, so crawlers, readers without JavaScript and
+ * the translation build (src/lib/revolutionLocalePages.ts) see the real content. The output is committed;
+ * run this after a change to the app's text or markup.
+ *
+ * On load React renders the page again and replaces this markup (src/boot.tsx carries the entrance
+ * animations over, so nothing replays). Until then:
+ *   - phones get the phone hero, prerendered at 390×844 and shown below 900 px instead of the desktop one;
+ *   - the desktop hero is scaled to the window by a small inline script, as React does;
+ *   - the hero video, pointer parallax and scroll reveals are left out (React starts them).
+ *
+ * A full run (no page names) also walks every state React can draw on each page (menus, the answer panel,
+ * the scroll story, the carousels, the other apps of app.html) and writes the strings that only show there
+ * to src/data/revolution-i18n/_states.json, so the string tables cover them too.
+ */
+import { readFileSync, writeFileSync, readdirSync, existsSync, statSync } from 'node:fs';
+import { extname, join, normalize } from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright';
+import { keysOf, shapeOf } from '../../../src/lib/revolutionI18n.ts';
+import { TRANSLATED_PAGES } from '../../../src/data/revolution-i18n/locales.ts';
+
+const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
+const PUBLIC = join(ROOT, 'public');
+const PAGES = join(PUBLIC, 'revolution');
+const STATES = join(ROOT, 'src/data/revolution-i18n/_states.json');
+const ENTRY = '/revolution/assets/home/home.js';
+
+if (!existsSync(join(PUBLIC, ENTRY))) {
+  console.error('assets/home/home.js is missing: run `npm run build:home` first.');
+  process.exit(1);
+}
+
+/** Shells at the top and one folder down (work/, insights/, apps/), as `gtm.html` or `work/x.html`. */
+const shells = readdirSync(PAGES, { withFileTypes: true })
+  .flatMap((e) => (e.isDirectory() ? readdirSync(join(PAGES, e.name)).map((f) => `${e.name}/${f}`) : [e.name]))
+  .filter((f) => f.endsWith('.html') && readFileSync(join(PAGES, f), 'utf8').includes(ENTRY));
+const wanted = process.argv.slice(2);
+const pages = wanted.length ? shells.filter((p) => wanted.includes(p)) : shells;
+
+/* ---------------------------------------------------------------- public/ served from disk, no port */
+
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.woff2': 'font/woff2', '.webm': 'video/webm', '.mp4': 'video/mp4' };
+const origin = 'http://revolution.test';
+let asks = 0;
+async function serve(route) {
+  const url = new URL(route.request().url());
+  if (url.origin !== origin) return route.abort();
+  const path = decodeURIComponent(url.pathname);
+  if (path === '/api/ask') {
+    // The answer panel: one answer that is only the booking link, then "live answers are off".
+    asks += 1;
+    await new Promise((r) => setTimeout(r, 600));
+    return asks === 1 ? route.fulfill({ status: 200, contentType: 'text/plain', body: 'https://cal.com/wojciech-luszczynski/30-minutes' }) : route.fulfill({ status: 503, body: '' });
+  }
+  let file = normalize(join(PUBLIC, path));
+  if (!file.startsWith(PUBLIC)) return route.fulfill({ status: 403, body: '' });
+  if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
+  if (!existsSync(file)) return route.fulfill({ status: 404, body: '' });
+  return route.fulfill({ status: 200, contentType: TYPES[extname(file)] ?? 'application/octet-stream', body: readFileSync(file) });
+}
+
+/* ---------------------------------------------------------------- browser */
+
+const browser = await chromium.launch();
+/** Same people order and same picks on every run, so the committed markup only changes with the app. */
+const SEEDED = `(() => { let s = 20261214; Math.random = () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648); try { localStorage.setItem('ws-theme', 'light'); } catch {} })()`;
+
+async function open(page, width, height, stored = '') {
+  const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: 'light', reducedMotion: 'no-preference' });
+  await ctx.addInitScript(SEEDED);
+  if (stored) await ctx.addInitScript(stored);
+  await ctx.route('**/*', serve);
+  const tab = await ctx.newPage();
+  const errors = [];
+  tab.on('pageerror', (e) => errors.push(e.message));
+  await tab.goto(`${origin}/revolution/${page}`, { waitUntil: 'load' });
+  await tab.evaluate(() => document.fonts.ready);
+  await tab.waitForTimeout(1500);
+  if (errors.length) throw new Error(`${page} at ${width}px: ${errors.join('; ')}`);
+  return { ctx, tab };
+}
+
+/** The markup of #root as it stands, without what React starts on its own. */
+const cleanRoot = (extra) => {
+  const root = document.getElementById('root').cloneNode(true);
+  root.querySelectorAll('video').forEach((v) => v.remove());
+  root.querySelectorAll('.me.is-on').forEach((e) => e.classList.remove('is-on'));
+  root.querySelectorAll('.in').forEach((e) => e.classList.remove('in'));
+  root.querySelectorAll('[style]').forEach((e) => {
+    for (const p of ['--px', '--py', '--sc', '--tx', '--ty']) e.style.removeProperty(p);
+    if (!e.getAttribute('style')) e.removeAttribute('style');
+  });
+  root.querySelectorAll(':scope > style, :scope script').forEach((e) => e.remove());
+  if (extra) root.querySelector('section.hero')?.insertAdjacentHTML('afterend', extra);
+  return root.innerHTML;
+};
+
+/** Pre-mount only (React drops it with the rest): one hero per width, the desktop one scaled like Hero() does. */
+const HERO_CSS = '<style>@media (max-width:899px){#root>main>.hero{display:none}}@media (min-width:900px){#root>main>.mhero{display:none}}</style>';
+const HERO_FIT = `<script>(function(){var h=document.querySelector('#root .hero');if(!h)return;var s=Math.min(document.documentElement.clientWidth/1440,Math.max(innerHeight,640)/900);h.style.height=Math.round(900*s)+'px';h.firstElementChild.style.setProperty('--s',s)})()</script>`;
+/** app.html picks its app from ?app=; another app than the prerendered one waits for React instead of flashing. */
+const APP_GUARD = (k) => `<script>(function(){if((new URLSearchParams(location.search).get('app')||'${k}')!=='${k}')document.documentElement.classList.add('pre-other')})()</script><style>.pre-other #root>*{visibility:hidden}</style>`;
+
+function writeShell(page, markup) {
+  const file = join(PAGES, page);
+  const html = readFileSync(file, 'utf8');
+  const open = html.indexOf('<div id="root">');
+  const script = html.indexOf(`<script type="module" src="${ENTRY}"`);
+  const close = html.lastIndexOf('</div>', script);
+  if (open < 0 || script < 0 || close < open) throw new Error(`${page}: no <div id="root"> before the module script`);
+  writeFileSync(file, `${html.slice(0, open)}<div id="root">${markup}</div>\n${html.slice(script)}`);
+}
+
+/** Every string React draws on a page in any state: menus, the answer panel, the scroll story, carousels. */
+async function statesOf(tab) {
+  const snaps = new Set();
+  const snap = async () => snaps.add(await tab.evaluate(() => document.getElementById('root').innerHTML));
+  const H = await tab.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y <= H; y += 120) {
+    await tab.evaluate((v) => scrollTo(0, v), y);
+    await tab.waitForTimeout(70);
+    await snap();
+  }
+  await tab.evaluate(() => scrollTo(0, 0));
+  // every button once, in the order they stand; the list changes as menus open, so it is read again each time
+  const count = await tab.evaluate(() => document.querySelectorAll('#root button').length);
+  for (let i = 0; i < count * 2; i += 1) {
+    const clicked = await tab.evaluate((k) => {
+      const b = document.querySelectorAll('#root button')[k];
+      if (!b || b.disabled) return false;
+      b.click();
+      return true;
+    }, i);
+    if (!clicked) continue;
+    await tab.waitForTimeout(160);
+    await snap();
+    await tab.waitForTimeout(700);
+    await snap();
+  }
+  // the phone menu and the answer panel's follow-up state
+  await tab.setViewportSize({ width: 390, height: 844 });
+  await tab.waitForTimeout(200);
+  await tab.evaluate(() => document.querySelector('.nav__menu')?.click());
+  await tab.waitForTimeout(300);
+  await snap();
+  return snaps;
+}
+
+/**
+ * Pages that draw other content from a query or from what the browser has stored: each variant, a page and a
+ * script run before the app, is toured for its strings, not written.
+ */
+const VARIANTS = {
+  'app.html': ['adsai', 'growth', 'woody'].map((k) => [`app.html?app=${k}`]),
+  'cookies.html': [
+    `try { localStorage.setItem('cookie-consent', 'accepted'); localStorage.removeItem('ws-theme'); } catch {}`,
+    `try { localStorage.setItem('cookie-consent', 'declined'); localStorage.setItem('ws-theme', 'dark'); } catch {}`,
+    `Storage.prototype.getItem = () => { throw new Error('blocked'); };`,
+  ].map((stored) => ['cookies.html', stored]),
+};
+/** Strings are only collected on a full run, so a partial run never shrinks _states.json. */
+const full = process.argv.length <= 2;
+const base = new Set();
+const snaps = new Set();
+for (const page of pages) {
+  const { ctx, tab } = await open(page, 1440, 900);
+  let phoneHero = '';
+  if (await tab.evaluate(() => !!document.querySelector('#root section.hero'))) {
+    const phone = await open(page, 390, 844);
+    phoneHero = await phone.tab.evaluate(() => {
+      const el = document.querySelector('#root section.mhero');
+      if (!el) return '';
+      const c = el.cloneNode(true);
+      c.querySelectorAll('video').forEach((v) => v.remove());
+      c.querySelectorAll('.me.is-on').forEach((e) => e.classList.remove('is-on'));
+      return c.outerHTML;
+    });
+    await phone.ctx.close();
+  }
+  let markup = await tab.evaluate(cleanRoot, phoneHero);
+  if (phoneHero) markup = HERO_CSS + markup.replace(/(<section class="mhero")/, `${HERO_FIT}$1`);
+  if (page === 'app.html') {
+    const k = await tab.evaluate(() => new URLSearchParams(location.search).get('app') ?? 'relora');
+    markup = APP_GUARD(k) + markup;
+  }
+  writeShell(page, markup);
+  console.log(`${page}: ${(markup.length / 1024).toFixed(0)} KB of markup`);
+  if (full && TRANSLATED_PAGES.includes(page)) {
+    for (const k of keysOf(readFileSync(join(PAGES, page), 'utf8'))) base.add(k);
+    for (const s of await statesOf(tab)) snaps.add(s);
+    for (const [v, stored] of VARIANTS[page] ?? []) {
+      const other = await open(v, 1440, 900, stored);
+      for (const s of await statesOf(other.tab)) snaps.add(s);
+      await other.ctx.close();
+    }
+  }
+  await ctx.close();
+}
+
+if (full) {
+  const found = new Set();
+  for (const s of snaps) for (const k of keysOf(`<div id="root">${s}</div>`)) if (!base.has(k)) found.add(k);
+  // a number that ticks ("€113 today", "€127 today") needs one entry: the tables match the rest by shape
+  const seen = new Set([...base].map(shapeOf));
+  const list = [...found].sort((a, b) => a.localeCompare(b, 'en')).filter((k) => !seen.has(shapeOf(k)) && seen.add(shapeOf(k)));
+  writeFileSync(STATES, `${JSON.stringify(list, null, 1)}\n`);
+  console.log(`_states.json: ${list.length} strings that only show after an interaction or in a page variant`);
+}
+await browser.close();

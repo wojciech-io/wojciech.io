@@ -222,6 +222,50 @@ export function segmentsOf(html: string): Segment[] {
 
 export type Table = Record<string, string>;
 
+/** Numbers outside entities: "€113 today" -> ["113"]. `&#8203;` and the like are skipped. */
+const NUMBER = /&#?\w+;|\d+(?:[.,]\d+)*/g;
+const numbersIn = (s: string): Array<{ n: string; at: number }> =>
+  [...s.matchAll(NUMBER)].filter((m) => /^\d/.test(m[0])).map((m) => ({ n: m[0], at: m.index ?? 0 }));
+
+/** A key with its numbers taken out: "€113 today" and "€127 today" have the same shape. */
+export function shapeOf(key: string): string {
+  return key.replace(NUMBER, (m) => (/^\d/.test(m) ? '#' : m));
+}
+
+const shapes = new WeakMap<Table, Map<string, string>>();
+
+/**
+ * The translation of `key`: its own entry or, for a number that changes as the page runs (a ticking budget,
+ * a count), the entry of the same shape with `key`'s numbers put in its place. The numbers of the matched
+ * entry are found in its translation one by one; when one is not there, or appears twice, nothing is
+ * returned, so a guess never reaches the page.
+ */
+export function lookup(table: Table, key: string): string | undefined {
+  const own = table[key];
+  if (own !== undefined) return own;
+  const live = numbersIn(key);
+  if (!live.length) return undefined;
+  let byShape = shapes.get(table);
+  if (!byShape) {
+    byShape = new Map();
+    for (const k of Object.keys(table)) if (/\d/.test(k) && !byShape.has(shapeOf(k))) byShape.set(shapeOf(k), k);
+    shapes.set(table, byShape);
+  }
+  const model = byShape.get(shapeOf(key));
+  if (model === undefined) return undefined;
+  const from = numbersIn(model).map((x) => x.n);
+  if (from.length !== live.length || new Set(from).size !== from.length) return undefined;
+  const value = table[model];
+  const found = numbersIn(value);
+  if (found.filter((x) => from.includes(x.n)).length !== from.length) return undefined;
+  let out = value;
+  for (const x of [...found].reverse()) {
+    const i = from.indexOf(x.n);
+    if (i >= 0) out = out.slice(0, x.at) + live[i].n + out.slice(x.at + x.n.length);
+  }
+  return out;
+}
+
 /** The result of one translation pass. */
 export interface Translated {
   html: string;
@@ -246,7 +290,7 @@ export function translateSegments(html: string, table: Table, invariant: Readonl
   const missing = new Set<string>();
   for (const s of segmentsOf(html)) {
     if (invariant.has(s.key)) continue;
-    const tr = table[s.key];
+    const tr = lookup(table, s.key);
     if (tr === undefined) {
       missing.add(s.key);
       continue;

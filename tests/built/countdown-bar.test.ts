@@ -81,8 +81,7 @@ const previewPages = staticPages()
   .filter((p) => p !== 'system.html');
 
 describe('countdown bar on every static preview page', () => {
-  it('covers the static top-level pages and the 19 detail pages', () => {
-    expect(previewPages.filter((p) => p.includes('/')).length).toBeGreaterThanOrEqual(19);
+  it('covers the static pages left: the detail pages are React pages or forward to one', () => {
     expect(previewPages.filter((p) => !p.includes('/')).length).toBeGreaterThan(0);
   });
 

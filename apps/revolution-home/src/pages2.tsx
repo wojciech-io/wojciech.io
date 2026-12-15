@@ -6,12 +6,15 @@ import { roles } from './data/about';
 import { featured, latest, playbooks, type Post } from './data/insights';
 import { APPS } from './showcase';
 import { AppUI } from './ui';
+import { Ph } from './ph';
+import { tag } from './track';
 
 type Item = { slug: string; type: string; kind: string; title: string; summary: string; status?: string; preview?: { kind: string; src?: string; srcDark?: string }; open?: { kind: string; href?: string; label: string; size?: string; command?: string }; app?: { mark?: string } };
 const ITEMS = (LIB as { items: Item[] }).items;
-const PASTEL = ['#F7E1E4', '#F5CFB6', '#EEEBE1', '#DCEFE2', '#E5DFF4', '#DAE8F4'];
+/* neutral greys only: no pastel, no cream (lime is the one colour of the site) */
+const PASTEL = ['var(--paper-2)', 'var(--paper-3)'];  /* tile fills flip with the theme */
 const ext = (h?: string) => (h && /^https?:/.test(h) ? { target: '_blank', rel: 'noopener' } : {});
-const Arrow = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d="M9 6l6 6-6 6" /></svg>;
+const Arrow = () => <Ph n="caret-right" s={14} />;
 
 /* ---------- Library ---------- */
 const SHELVES: [string, (i: Item) => boolean][] = [
@@ -83,7 +86,7 @@ export function CasesPage() {
         <div className="wrap">
           <h1>Real results from<br />teams doing real work</h1>
           <div className="y-feat">
-            <a className="y-feat__pic" href="about.html#roles">
+            <a className="y-feat__pic" href="about.html#roles" {...tag('Case', 'cases_feature')}>
               <img src={`/revolution/h/foto/${r.key}.webp`} alt="" key={r.key} />
               <span className="y-metric"><b>{r.big}</b><small>{r.line.split(/[,.]/)[0]}</small></span>
               {r.logos[0] && <img className="y-feat__logo" src={r.logos[0].src} alt={r.logos[0].alt} />}
@@ -92,7 +95,7 @@ export function CasesPage() {
               <p className="y-tags y-tags--dark"><span>{r.company}</span><span>{r.period}</span></p>
               <h2>{r.line.charAt(0).toUpperCase() + r.line.slice(1)}</h2>
               <p className="y-who"><b>Wojciech Luszczynski</b><span>{r.title}</span></p>
-              <a className="y-pill y-pill--wide y-pill--dark" href="about.html#roles">Read more<Arrow /></a>
+              <a className="y-pill y-pill--wide y-pill--dark" href="about.html#roles" {...tag('Case', 'cases_feature')}>Read more<Arrow /></a>
               <div className="y-dots">{top.map((x, k) => <button key={x.key} aria-label={x.company} className={k === f ? 'on' : ''} onClick={() => setF(k)} />)}</div>
             </div>
           </div>
@@ -102,7 +105,7 @@ export function CasesPage() {
         <div className="y-sec__top"><h2 className="h2">Twelve companies. <mark>One result each.</mark></h2><p>Every number comes from the CV. Hover a card for the role.</p></div>
         <div className="y-cases">
           {roles.map((x) => (
-            <a key={x.key} className="y-case" href="about.html#roles">
+            <a key={x.key} className="y-case" href="about.html#roles" {...tag('Case', `cases_grid_${x.key}`)}>
               <span className="y-case__pic"><img src={`/revolution/h/foto/${x.key}.webp`} alt="" loading="lazy" decoding="async" /><span className="y-metric"><b>{x.big}</b></span></span>
               <p className="y-tags"><span>{x.company}</span><span>{x.period}</span></p>
               <h3>{x.line.charAt(0).toUpperCase() + x.line.slice(1)}</h3>
@@ -170,7 +173,7 @@ export function StackPage({ Mark }: { Mark: ComponentType<{ n: string }> }) {
       <section className="wrap y-stack">
         <div className="y-filter">
           <div className="y-chips">{CATS.map((k) => <button key={k} className={k === c ? 'on' : ''} onClick={() => setC(k)}>{k}</button>)}</div>
-          <label className="y-search"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the stack" /></label>
+          <label className="y-search"><Ph n="magnifying-glass" s={16} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the stack" /></label>
         </div>
         <div className="y-tools">{list.map((t) => (
           <a key={t.n} className="y-tool" href={t.url} target="_blank" rel="noopener">
@@ -189,7 +192,8 @@ export function StackPage({ Mark }: { Mark: ComponentType<{ n: string }> }) {
 /* ---------- one app, after perk.com/platform/travel: centred hero, a lime panel with phone and window,
    stacked sticky cards per screen, then the other apps ---------- */
 
-const sentences = (t = '') => t.match(/[^.!?]+[.!?]+/g)?.map((s) => s.trim()) ?? [t];
+/** Sentences of a text; a point between digits ("3.38 times") is not an end. */
+const sentences = (t = '') => t.match(/(?:[^.!?]|[.!?](?=\d))+[.!?]+/g)?.map((s) => s.trim()) ?? [t];
 export function AppPage({ theme }: { theme: string }) {
   const k = new URLSearchParams(location.search).get('app') ?? 'relora';
   const a = APPS.find((x) => x.k === k) ?? APPS[0];

@@ -5,8 +5,9 @@ import { roles, facts, education, languages } from './data/about';
 import ART from './data/article.json';
 import { Scorer, Video, Routing, Dash, useStepSpy } from './story';
 import { Badges } from './showcase';
-import { Espresso } from './espresso';
+import { SignUp } from './pages3';
 import { ICONS } from './icons.js';
+import { Ph } from './ph';
 
 const SCENES = ['insights', 'gtm', 'marketing', 'growth', 'work', 'espresso', 'call'];
 const pic = (p: Post, i: number) => (p.photo ? `/revolution/h/foto/${p.photo}.webp` : `/revolution/h/scene/${SCENES[i % SCENES.length]}.webp`);
@@ -17,14 +18,14 @@ const md = (t: string): ReactNode[] => t.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+
   const m = s.match(/^\[([^\]]+)\]\(([^)]+)\)$/); if (m) return <a key={i} href={m[2]} target="_blank" rel="noopener">{m[1]}</a>;
   return s;
 });
-const Arrow = () => <i className="x-arr" aria-hidden="true">→</i>;
+const Arrow = () => <i className="x-arr" aria-hidden="true"><Ph n="arrow-right" /></i>;
 function Crumbs({ items }: { items: [string, string?][] }) {
   return <nav className="x-crumbs" aria-label="Breadcrumb">{items.map(([t, h], i) => <span key={t}>{h ? <a href={h}>{t}</a> : <b aria-current="page">{t}</b>}{i < items.length - 1 && <i aria-hidden="true">/</i>}</span>)}</nav>;
 }
 
 /* r30 Insights after ramp.com/blog: a quiet title row, a grey featured carousel with segment timers, two promo cards,
    then one row of three per topic with "View all". Cards: picture, small kicker, bold title, three grey lines. */
-const Chev = ({ d = 1 }: { d?: number }) => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d={d > 0 ? 'M9 6l6 6-6 6' : 'M15 6l-6 6 6 6'} /></svg>;
+const Chev = ({ d = 1 }: { d?: number }) => <Ph n={d > 0 ? 'caret-right' : 'caret-left'} s={14} />;
 /* r39 head-to-head covers: the two makers' marks facing each other, light and dark in turn, so a row of them is not one black slab repeated */
 const MAKER = (m: string) => (/claude/i.test(m) ? 'Claude' : /gpt|chatgpt/i.test(m) ? 'OpenAI' : /gemini/i.test(m) ? 'Gemini' : /perplexity/i.test(m) ? 'Perplexity' : '');
 export function VsPic({ a, b, i = 0 }: { a: string; b: string; i?: number }) {
@@ -73,8 +74,8 @@ export function InsightsPage() {
       <header className="wrap z-top">
         <h1>Insights</h1>
         <div className="z-top__act">
-          {find ? <label className="z-find"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg><input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search 65 notes" aria-label="Search notes" onBlur={() => !q && setFind(false)} /></label>
-            : <button className="z-ic" aria-label="Search" onClick={() => setFind(true)}><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-4-4" /></svg></button>}
+          {find ? <label className="z-find"><Ph n="magnifying-glass" s={16} /><input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search 65 notes" aria-label="Search notes" onBlur={() => !q && setFind(false)} /></label>
+            : <button className="z-ic" aria-label="Search" onClick={() => setFind(true)}><Ph n="magnifying-glass" s={17} /></button>}
           <div className="z-cats">
             <button className="z-btn" aria-expanded={menu} onClick={() => setMenu(!menu)}>{cat === 'All' ? 'Explore categories' : cat}</button>
             {menu && <div className="z-cats__menu">{cats.map((c) => <button key={c.name} className={cat === c.name ? 'on' : ''} onClick={() => { setCat(c.name); setMenu(false); }}>{c.name}<span>{c.n}</span></button>)}</div>}
@@ -100,7 +101,7 @@ export function InsightsPage() {
           </div>
         </section>
         <section className="wrap z-promos">
-          <a className="z-promo z-promo--dark" href="https://substack.com/@wojciechluszczynski" target="_blank" rel="noopener">
+          <a className="z-promo z-promo--dark" href="https://substack.com/@wojciechluszczynski" target="_blank" rel="noopener" data-mp-cta="AI Espresso" data-mp-location="insights_promo">
             <b>One short note a week on AI work</b><span>AI Espresso. Free, no spam, leave any time.</span>
             <i className="z-promo__btn">Subscribe on Substack</i>
           </a>
@@ -189,14 +190,20 @@ export function InsightPage() {
       <div className="wrap z-agrid">
         <aside className="z-rail">
           <div className="z-share">{SHARE.map(([n, u, d]) => <a key={n} href={u} target="_blank" rel="noopener" aria-label={`Share on ${n}`}><svg width="17" height="17" viewBox="0 0 24 24" fill={n === 'X' ? 'none' : 'currentColor'} stroke={n === 'X' ? 'currentColor' : 'none'} strokeWidth="2" strokeLinecap="round"><path d={d} /></svg></a>)}
-            <button aria-label="Copy link" onClick={() => { navigator.clipboard?.writeText('https://wojciech.io/insights/lead-scoring-that-survives-sales/'); setCopied(true); setTimeout(() => setCopied(false), 1600); }}>{copied ? <small>Copied</small> : <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" /></svg>}</button></div>
+            <button aria-label="Copy link" onClick={() => { navigator.clipboard?.writeText('https://wojciech.io/insights/lead-scoring-that-survives-sales/'); setCopied(true); setTimeout(() => setCopied(false), 1600); }}>{copied ? <small>Copied</small> : <Ph n="link-simple" s={17} />}</button></div>
           <p className="z-rail__h">In this article</p>
           <ol className="z-toc">{heads.map((h) => <li key={h}><a href={`#${anchor(h)}`} className={on === h ? 'on' : ''}>{h}</a></li>)}<li><a href="#faq">Questions</a></li></ol>
-          <a className="z-railcard" href="https://cal.com/wojciech-luszczynski/30-minutes" target="_blank" rel="noopener">
+          <a className="z-railcard" href="https://cal.com/wojciech-luszczynski/30-minutes" target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="insight_rail">
             <b>Scoring ignored by sales?</b><span>Thirty minutes on your funnel. You leave with one next step.</span>
             <i>Book a call</i>
           </a>
-          <Espresso />
+          <div className="z-esp">
+            <span className="z-esp__top"><Ph n="coffee" s={18} /><b>AI Espresso</b><small>1 min</small></span>
+            <span className="z-esp__more">
+              <span>Have a minute? One short note a week on what changed in AI for revenue teams.</span>
+              <SignUp id="esp-rail" />
+            </span>
+          </div>
         </aside>
         <article className="z-art">
           <aside className="z-tldr"><small>In short</small><ul>{ART.tldr.map((t) => <li key={t}>{t}</li>)}</ul></aside>
@@ -228,7 +235,7 @@ export function AboutPage({ Mark, Quote }: { Mark: ComponentType<{ n: string }>;
           <Crumbs items={[['Home', './index.html'], ['About']]} />
           <h1 className="x-h1">Twenty years.<br /><mark>Twelve roles.</mark><br />One job.</h1>
           <p className="x-ab__lede">Find where revenue leaks, build the system that stops it, then run it. From city hall press rooms to growth at SaaS companies across five markets. In English or Polish.</p>
-          <div className="x-ab__cta"><a className="btn btn--lime x-btn" href="https://cal.com/wojciech-luszczynski/30-minutes" target="_blank" rel="noopener">Book a 30-minute call<i aria-hidden="true">→</i></a><a className="btn" href="https://www.linkedin.com/in/wojciech-luszczynski" target="_blank" rel="noopener">LinkedIn<i aria-hidden="true">↗</i></a></div>
+          <div className="x-ab__cta"><a className="btn btn--lime x-btn" href="https://cal.com/wojciech-luszczynski/30-minutes" target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="about_hero">Book a 30-minute call<i aria-hidden="true"><Ph n="arrow-right" /></i></a><a className="btn" href="https://www.linkedin.com/in/wojciech-luszczynski" target="_blank" rel="noopener">LinkedIn<i aria-hidden="true"><Ph n="arrow-up-right" /></i></a></div>
         </div>
         <figure className="x-ab__me"><img src="/revolution/h/me.webp" alt="Wojciech Luszczynski" /></figure>
       </header>

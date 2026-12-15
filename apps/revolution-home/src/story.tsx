@@ -1,5 +1,6 @@
 /* r31: interactive inserts for an insight. Each one sits next to the paragraph it explains. All numbers are labelled sample data. */
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
+import { Ph } from './ph';
 
 function useIn<T extends HTMLElement>(margin = '-15%') {
   const ref = useRef<T>(null);
@@ -36,9 +37,9 @@ export function Scorer({ before, after }: { before: { title: string; body: strin
     <figure ref={ref} className={`s-box s-score${inn ? ' in' : ''}`}>
       <header className="s-box__h"><div><Tag>Try it</Tag><b>Same five leads, two ways to score them</b></div>
         <div className="s-seg" role="tablist">{[false, true].map((v) => <button key={String(v)} role="tab" aria-selected={fit === v} className={fit === v ? 'on' : ''} onClick={() => setFit(v)}>{v ? after.title : before.title}</button>)}<i style={{ translate: fit ? '100% 0' : '0 0' }} /></div></header>
-      <div className="s-score__list" style={{ height: LEADS.length * 64 }}>
+      <div className="s-score__list" style={{ '--n': LEADS.length } as CSSProperties}>
         {LEADS.map((l) => { const i = order.indexOf(l); const s = score(l); const hot = s >= LINE; return (
-          <div key={l.n} className={`s-lead${hot ? ' hot' : ''}`} style={{ translate: `0 ${i * 64}px` } as CSSProperties}>
+          <div key={l.n} className={`s-lead${hot ? ' hot' : ''}`} style={{ '--i': i } as CSSProperties}>
             <i className="s-av">{l.n}</i>
             <span className="s-lead__t"><b>{l.who}</b><small>{l.sig.map((x) => <em key={x}>{x}</em>)}</small></span>
             <span className="s-lead__bar"><i style={{ width: inn ? `${s}%` : 0 }} /><u style={{ left: `${LINE}%` }} /></span>
@@ -64,9 +65,9 @@ export function Video() {
   return (
     <figure className="s-video">
       <div className={`s-video__stage${play ? ' is-play' : ''}`} onClick={toggle}>
-        <video ref={v} src="/revolution/h/video/me-1.webm" poster="/revolution/h/video/start-frame.jpg" muted loop playsInline preload="metadata"
+        <video ref={v} src="/revolution/h/video/me-1.webm" poster="/revolution/h/video/start-frame.webp" muted loop playsInline preload="metadata"
           onPlay={() => setPlay(true)} onPause={() => setPlay(false)} onTimeUpdate={(e) => setT(e.currentTarget.currentTime)} onLoadedMetadata={(e) => setD(e.currentTarget.duration || 5)} />
-        <button className="s-video__play" aria-label={play ? 'Pause' : 'Play'}>{play ? <svg viewBox="0 0 24 24"><path d="M7 5h3v14H7zM14 5h3v14h-3z" /></svg> : <svg viewBox="0 0 24 24"><path d="M8 5l11 7-11 7z" /></svg>}</button>
+        <button className="s-video__play" aria-label={play ? 'Pause' : 'Play'}>{play ? <Ph n="pause-fill" /> : <Ph n="play-fill" />}</button>
         <span className="s-video__k"><Tag>Video</Tag> The scoring workshop, step by step</span>
         <span className="s-video__bar"><i style={{ width: `${(t / d) * 100}%` }} />{CH.map(([s]) => <u key={s} style={{ left: `${(s / d) * 100}%` }} />)}</span>
       </div>

@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
 
 /**
@@ -40,6 +41,8 @@ test('the new Home (React) requests its bundle and stylesheet by content', async
 });
 
 test('a static preview page requests every stylesheet and script with a content hash, run-time ones included', async ({ page }) => {
+  // gtm.html is a React page now; the check runs again if a static content page comes back.
+  test.skip(readFileSync(new URL('../../public/revolution/gtm.html', import.meta.url), 'utf8').includes('/revolution/assets/home/home.js'), 'No static content page is left in the preview.');
   const seen = record(page);
   await page.goto('/revolution/gtm.html');
   // ui.js adds ui.css (and motion.css, rhythm.css where the page does not link them) after the page has loaded.

@@ -21,6 +21,9 @@ export const HOME_STYLES = '/revolution/assets/home/home.css';
 
 export const isReactPage = (html: string): boolean => html.includes(`src="${HOME_BUNDLE}`);
 
+/** A page that only forwards to its replacement (meta refresh): no chrome, no content of its own. */
+export const isRedirectPage = (html: string): boolean => /<meta http-equiv="refresh"/i.test(html);
+
 export interface PreviewPage {
   /** Path inside the preview root: `index.html`, `work/website-migration.html`. */
   page: string;
@@ -36,9 +39,9 @@ export function previewPages(root = PREVIEW_ROOT): PreviewPage[] {
       .filter((f) => f.endsWith('.html'))
       .map((f) => `${d}/${f}`),
   );
-  return [...top, ...detail].sort().map((page) => {
+  return [...top, ...detail].sort().flatMap((page) => {
     const html = readFileSync(join(root, page), 'utf8');
-    return { page, html, react: isReactPage(html) };
+    return isRedirectPage(html) ? [] : [{ page, html, react: isReactPage(html) }];
   });
 }
 

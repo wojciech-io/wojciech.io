@@ -38,7 +38,7 @@ describe('preview chrome', () => {
     // React pages (index.html among them) are left to their own chrome.
     expect(all).not.toContain('index.html');
     expect(top.every((p) => (TOP as string[]).includes(p.replace(/\.html$/, '')))).toBe(true);
-    expect(detail.length).toBeGreaterThanOrEqual(19);
+    // work, apps and insights moved to React or forward to their replacement: no static detail page has to be left.
   });
 
   it('takes the chrome from a static page while one is left', () => {

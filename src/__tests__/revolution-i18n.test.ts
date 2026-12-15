@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { PREVIEW_LOCALES, SCRIPT_PATCHES, TRANSLATED_LOCALES, TRANSLATED_PAGES } from '../data/revolution-i18n/locales';
 import {
   keysOf,
+  lookup,
   normalise,
   numbersOf,
   parse,
@@ -11,6 +12,7 @@ import {
   scriptHasEntry,
   scriptTextOf,
   segmentsOf,
+  shapeOf,
   tagSkeleton,
   translateScripts,
   translateSegments,
@@ -35,10 +37,14 @@ function requiredKeys(): Set<string> {
   for (const html of sources.values()) for (const k of keysOf(html)) keys.add(k);
   for (const entry of i18n.script) keys.add(scriptTextOf(entry));
   for (const entry of i18n.css) keys.add(entry.text);
+  // what React draws only after an interaction, collected by apps/revolution-home/scripts/prerender.mjs
+  for (const k of i18n.states) keys.add(k);
   return keys;
 }
 
 const required = requiredKeys();
+/** Shapes of the required keys: an entry for "€113 today" also serves "€127 today" (see lookup). */
+const requiredShapes = new Set([...required].map(shapeOf));
 const show = (list: string[]) => list.slice(0, 12).map((s) => `  ${JSON.stringify(s.length > 110 ? `${s.slice(0, 110)}...` : s)}`).join('\n') + (list.length > 12 ? `\n  ... and ${list.length - 12} more` : '');
 
 describe('revolution i18n: segments', () => {
@@ -73,6 +79,16 @@ describe('revolution i18n: segments', () => {
 
   it('collapses whitespace in keys', () => {
     expect(normalise('  a \n  b\t c ')).toBe('a b c');
+  });
+
+  it('serves a string whose numbers change from the entry of the same shape', () => {
+    const t = { '€113 today': '€113 dziś', '<b>4</b> of 10': '<b>4</b> z 10', 'Up 51 since 1 Dec': 'W górę o 51 od 1 gru' };
+    expect(lookup(t, '€127 today')).toBe('€127 dziś');
+    expect(lookup(t, '<b>7</b> of 12')).toBe('<b>7</b> z 12');
+    expect(lookup(t, 'Up 9 since 3 Dec')).toBe('W górę o 9 od 3 gru');
+    expect(lookup(t, '€127 tomorrow')).toBeUndefined();
+    expect(lookup({ '1 of 1': '1 z 1' }, '2 of 3')).toBeUndefined();
+    expect(shapeOf('a&#8203;b 12')).toBe('a&#8203;b #');
   });
 
   it('compares numbers and tags', () => {
@@ -110,14 +126,12 @@ describe('revolution i18n: the language list', () => {
     expect(out).toMatch(/<span class="soon" lang="it-IT" aria-disabled="true"><b>IT<\/b><span>Italiano<\/span><em>Soon<\/em>/);
     expect(out).toMatch(/<button class="lang__b"[\s\S]*?<b>PL<\/b>/);
     expect(out).toContain('<span>2 / 9</span>');
-    expect(out).toContain('<a href="/revolution/pl/" hreflang="pl" lang="pl" data-lang="pl" title="Polski" aria-current="true">PL</a>');
-    expect(out).toContain('<span lang="it-IT" title="Italiano · Soon" aria-disabled="true">IT</span>');
   });
 
   it('has no "Soon" left when every language has a href', () => {
     const all = Object.fromEntries(PREVIEW_LOCALES.map((l) => [l.key, `/x/${l.key}/`]));
     const out = renderLanguageLists(home, 'en', hrefs(all));
-    expect(out).not.toMatch(/class="soon"| · Soon"/);
+    expect(out).not.toMatch(/class="soon"/);
     expect(out).toContain('<span>1 / 9</span>');
   });
 
@@ -133,12 +147,12 @@ describe.each(TRANSLATED_LOCALES.filter((l) => i18n.tables[l.key]))('revolution 
   const entries = Object.entries(table);
 
   it('covers every English string of the page (nothing is left in English by accident)', () => {
-    const missing = [...required].filter((k) => !(k in table) && !i18n.invariant.has(k));
+    const missing = [...required].filter((k) => lookup(table, k) === undefined && !i18n.invariant.has(k));
     expect(missing, `strings without a ${locale.key} translation or an invariant entry:\n${show(missing)}`).toEqual([]);
   });
 
   it('holds no string that is no longer in the English page', () => {
-    const stale = entries.map(([k]) => k).filter((k) => !required.has(k));
+    const stale = entries.map(([k]) => k).filter((k) => !required.has(k) && !requiredShapes.has(shapeOf(k)));
     expect(stale, `${locale.key} entries whose English string changed or is gone:\n${show(stale)}`).toEqual([]);
   });
 
@@ -186,7 +200,26 @@ describe.each(TRANSLATED_LOCALES.filter((l) => i18n.tables[l.key]))('revolution 
     expect(built.html).toContain(`<link rel="alternate" hreflang="${locale.hreflang}" href="https://wojciech.io/revolution/${locale.key}/">`);
     expect(built.html).toContain('<link rel="alternate" hreflang="x-default" href="https://wojciech.io/revolution/">');
     expect(built.html).not.toMatch(/\b(?:src|href)="(?:assets|fonts|vendor)\//);
-    expect(built.html).toMatch(/<link rel="stylesheet" href="\/revolution\/assets\/g22\/g22\.css\?v=[0-9a-f]{10}"/);
+    expect(built.html).toMatch(/<link rel="stylesheet" href="\/revolution\/assets\/home\/home\.css(\?v=[0-9a-f]{10})?"/);
+  });
+
+  it('hands the React app its language, the language links and the table', () => {
+    const built = buildLocalePage('index.html', sources.get('index.html') as string, locale, i18n);
+    const json = /<script type="application\/json" id="rev-i18n">([^<]*)<\/script>/.exec(built.html)?.[1];
+    expect(json, 'no #rev-i18n config in the page').toBeTruthy();
+    const config = JSON.parse(json as string) as { lang: string; langs: Array<{ key: string; href: string | null }>; t: Record<string, string>; pages: string[] };
+    expect(config.lang).toBe(locale.key);
+    expect(config.t).toEqual(table);
+    expect(config.pages).toEqual([...TRANSLATED_PAGES]);
+    expect(config.langs.find((l) => l.key === locale.key)?.href).toBe(previewPath(locale.key, 'index.html'));
+  });
+
+  it('sends the language list of the 404 page to each Home, with no hreflang links', () => {
+    const built = buildLocalePage('404.html', sources.get('404.html') as string, locale, i18n);
+    const json = /<script type="application\/json" id="rev-i18n">([^<]*)<\/script>/.exec(built.html)?.[1];
+    const config = JSON.parse(json as string) as { langs: Array<{ key: string; href: string | null }> };
+    expect(config.langs.map((l) => l.href).filter((h) => h?.endsWith('404.html'))).toEqual([]);
+    expect(built.html).not.toContain('rel="alternate"');
   });
 });
 
@@ -238,9 +271,18 @@ describe('revolution i18n: registry', () => {
     for (const l of PREVIEW_LOCALES.filter((x) => !finishedLocales(i18n).includes(x))) expect(out).not.toContain(`href="${previewPath(l.key, 'index.html')}"`);
   });
 
-  it('has the page curtain pattern the build adapts (cosmetic; update revolutionLocalePages.ts if the script changed)', () => {
+  it('holds the prerendered page, not an empty shell (run apps/revolution-home/scripts/prerender.mjs)', () => {
     const html = sources.get('index.html') as string;
-    expect(html.includes(String.raw`/^(\.\.\/)?([a-z]{2}\/)?[\w-]+\.html(#.*)?$/`)).toBe(true);
+    expect(html).not.toContain('<div id="root"></div>');
+    expect(html).toMatch(/<div id="root">[\s\S]*<main>[\s\S]*<section class="hero"/);
+    expect(html).toContain('<section class="mhero"');
+    expect(html).toContain('class="lang__p"');
+  });
+
+  it('keeps the interaction strings apart from the page strings, sorted and unique', () => {
+    const page = new Set(keysOf(sources.get('index.html') as string));
+    expect(i18n.states.filter((k) => page.has(k))).toEqual([]);
+    expect(new Set(i18n.states).size).toBe(i18n.states.length);
   });
 
   it('keeps the code that each script patch changes, and builds the patched copy', () => {
@@ -253,7 +295,6 @@ describe('revolution i18n: registry', () => {
       const built = buildLocalePage('index.html', sources.get('index.html') as string, locale, i18n);
       expect(built.files.length).toBe(patches?.length);
       for (const p of patches ?? []) expect(built.html).not.toContain(`/revolution/${p.file}`);
-      expect(built.html).toMatch(/\/revolution\/assets\/i18n\/home-r7\.ar\.js\?v=[0-9a-f]{10}/);
     }
   });
 

@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AppUI } from './ui';
 import APPS_DATA from './data/apps.json';
 import { cvData } from './data/cv';
+import { Ph } from './ph';
 
 type Shot = { id: string; title: string; text?: string };
 type App = { more?: [string, string]; k: string; name: string; icon: string; tag: string; sum: string; url: string; state: string; stack: string[]; data: string; shots: Shot[] };
@@ -53,7 +54,7 @@ export function Showcase({ theme }: { theme: string }) {
             <p>{app.sum}</p>
             <ol className="pk__steps">{app.shots.map((x, i) => (
               <li key={x.id}><button type="button" className={i === s ? 'on' : ''} onClick={() => setS(i)}><span>{String(i + 1).padStart(2, '0')}</span>{x.title}</button></li>))}</ol>
-            <span className="pk__acts"><a className="pk__go" href={app.url} target="_blank" rel="noopener">Open {app.name} <i aria-hidden="true">→</i></a><a className="pk__more" href={`app.html?app=${app.k}`}>How it works</a></span>
+            <span className="pk__acts"><a className="pk__go" href={app.url} target="_blank" rel="noopener">Open {app.name} <i aria-hidden="true"><Ph n="arrow-right" /></i></a><a className="pk__more" href={`app.html?app=${app.k}`}>How it works</a></span>
           </div>
         </div>
         <div className="pk__stage" aria-live="polite">
@@ -67,7 +68,7 @@ export function Showcase({ theme }: { theme: string }) {
           <div><dt>Data</dt><dd>{app.data || 'Sample data'}</dd></div>
           {app.stack.length ? <div><dt>Built with</dt><dd>{app.stack.join(', ')}</dd></div> : app.more && <div><dt>{app.more[0]}</dt><dd>{app.more[1]}</dd></div>}
         </dl>
-        <a href="library.html">All apps in the Library <i aria-hidden="true">→</i></a>
+        <a href="library.html">All apps in the Library <i aria-hidden="true"><Ph n="arrow-right" /></i></a>
       </div>
     </div>
   );
@@ -94,7 +95,7 @@ const SHAPE = {
 const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const wrap = (t: string, n = 12) => t.split(' ').reduce<string[]>((l, w) => { const last = l[l.length - 1]; if (last && (last + ' ' + w).length <= n) l[l.length - 1] = last + ' ' + w; else l.push(w); return l; }, []);
 function Drawn({ name, issuer }: { name: string; issuer: string }) {
-  const s = ISSUER[issuer] ?? { c: '#0A0B07', c2: '#000', shape: 'shield' as const, short: issuer };
+  const s = ISSUER[issuer] ?? { c: '#090909', c2: '#000', shape: 'shield' as const, short: issuer };
   const id = 'g' + slug(name);
   const lines = wrap(name.replace(/ Certificate$/, '').replace(/ Accredited Professional$/, ' Accredited')).slice(0, 3);
   const fs = Math.min(10.5, 92 / (Math.max(...lines.map((l) => l.length)) * 0.6));
@@ -132,7 +133,7 @@ export function Badges({ Mark }: { Mark?: (p: { n: string }) => JSX.Element }) {
   const list = TOP.map((t) => cvData.certifications.find((c) => c.name === t)).filter(Boolean) as { name: string; issuer: string }[];
   return (
     <section className="bdgs wrap" id="certs" aria-labelledby="certs-h">
-      <div className="bdgs__top"><p className="bdgs__h" id="certs-h">Certified in growth, analytics and AI</p><a href={CERTS_URL} target="_blank" rel="noopener">Verify on LinkedIn ↗</a></div>
+      <div className="bdgs__top"><p className="bdgs__h" id="certs-h">Certified in growth, analytics and AI</p><a href={CERTS_URL} target="_blank" rel="noopener">Verify on LinkedIn <Ph n="arrow-up-right" /></a></div>
       <ul className="bdgs__row">{list.map((c) => <Badge key={c.name} name={c.name} issuer={c.issuer} Mark={Mark} />)}</ul>
     </section>
   );
@@ -174,12 +175,8 @@ const RUNS = [
     { i: 'pen', l: 'Drafted the answer with the sources it used', tag: 'Waiting for your yes', n: 5 },
   ] },
 ];
-const IC: Record<string, string> = {
-  mail: 'M4 6h16v12H4ZM4 7l8 6 8-6', link: 'M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1',
-  plus: 'M12 5v14M5 12h14', gauge: 'M5 17a7 7 0 1 1 14 0M12 17l4-5', pen: 'M5 19l1-4L16 5l3 3L9 18ZM14 7l3 3',
-  chart: 'M5 19V9M10 19V5M15 19v-7M20 19v-4', alert: 'M12 4l9 16H3ZM12 10v4M12 17h.01', check: 'M5 12l5 5L19 7',
-};
-const Ic = ({ i }: { i: string }) => <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={IC[i]} /></svg>;
+const IC_PH = { mail: 'envelope-simple', link: 'link-simple', plus: 'plus', gauge: 'gauge', pen: 'pencil-simple', chart: 'chart-bar', alert: 'warning-circle', check: 'check', user: 'user' } as const;
+const Ic = ({ i }: { i: string }) => <Ph n={IC_PH[i as keyof typeof IC_PH]} s={16} />;
 const SIDE: { h: string; body: (M: MarkT) => JSX.Element }[] = [
   { h: 'Inbox', body: (M) => <div className="ba-rows">{['Eastgate Utilities', 'Northwind', 'Brightline'].map((c, k) => <span key={c}><M n={k ? 'LinkedIn' : 'Gmail'} />{c}<em>{['now', '2h', '1d'][k]}</em></span>)}</div> },
   { h: 'Account match', body: (M) => <div className="ba-rows"><span><M n="HubSpot" />Eastgate Utilities<em>1 deal</em></span><span><M n="HubSpot" />Daniel Park<em>Ops lead</em></span></div> },
@@ -207,7 +204,7 @@ export function BeforeAfter({ Mark }: { Mark: MarkT }) {
         <div className="ba-head"><h2 className="h2">Tools that <mark>never talk</mark></h2><p>This is what one lead looks like before I come in: five tools, three owners, no answer.</p></div>
         <div className="ba-chaos" aria-hidden="true">
           <svg className="ba-lines" viewBox="0 0 100 100" preserveAspectRatio="none">{[[22, 20, 36, 10], [48, 12, 62, 16], [70, 18, 84, 10], [50, 44, 80, 38], [24, 60, 38, 46], [52, 48, 66, 62], [42, 74, 64, 70], [86, 46, 88, 78], [16, 36, 10, 52]].map(([a, b, c, d], k) => <path key={k} d={`M${a} ${b} Q ${(a + c) / 2 + (k % 2 ? 8 : -8)} ${(b + d) / 2 + (k % 2 ? -10 : 10)} ${c} ${d}`} />)}</svg>
-          {CHAOS.map((c, k) => <div key={k} className="ba-chaos__it" style={{ left: `${c.x}%`, top: `${c.y}%`, width: c.w, rotate: `${c.r ?? 0}deg`, animationDelay: `${k * -0.9}s` }}>{c.el(Mark)}</div>)}
+          {CHAOS.map((c, k) => <div key={k} className="ba-chaos__it" style={{ left: `${c.x}%`, top: `${c.y}%`, width: c.w, animationDelay: `${k * -0.9}s` }}>{c.el(Mark)}</div>)}
         </div>
       </section>
       <section className="ba-sec wrap" ref={ref}>
@@ -244,7 +241,6 @@ const LOG: { mk?: string; i: string; t: string; chip: string }[] = [
 const RUN = LOG;
 const BARS: [string, number][] = [['Fit with the ICP', 82], ['Buying intent', 64], ['Company size', 70], ['Timing', 48]];
 const PPL = ['A', 'M', 'J', 'K', 'T'];
-IC.user = 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM4 20a8 8 0 0 1 16 0';
 const SIDE2: { h: string; body: (M: MarkT) => JSX.Element }[] = [
   SIDE[0], SIDE[1], SIDE[2], SIDE[3],
   { h: 'Owner', body: (M) => <div className="ba-rows"><span><span className="ba-av" style={{ width: 22, height: 22, fontSize: 11 }}>A</span>Anna Kowal<em>Sales</em></span><span><M n="Slack" />#deals-dach<em>now</em></span></div> },
@@ -285,7 +281,7 @@ export function Pipeline({ Mark }: { Mark: MarkT }) {
               {HAND.map(([f, t], i) => { const [a, b] = ctr(f), [c, d] = ctr(t); return <path key={i} d={`M${a} ${b} Q ${(a + c) / 2} ${(b + d) / 2 - 8} ${c} ${d}`} />; })}
             </svg>
             {CHAOS.map((c, i) => (
-              <div key={i} className="pq__it" style={{ left: `${c.x + (40 - c.x) * k}%`, top: `${c.y + (30 - c.y) * k}%`, width: c.w, rotate: `${(c.r ?? 0) * (1 - k)}deg`, scale: `${1 - 0.45 * k}` }}>{c.el(Mark)}</div>
+              <div key={i} className="pq__it" style={{ left: `${c.x + (40 - c.x) * k}%`, top: `${c.y + (30 - c.y) * k}%`, width: c.w, scale: `${1 - 0.45 * k}` }}>{c.el(Mark)}</div>
             ))}
             {HAND.map(([f, t, l, lx, ly], i) => { const [a, b] = ctr(f), [c, d] = ctr(t); return <em key={i} className="pq__hand" style={{ left: `${lx ?? (a + c) / 2}%`, top: `${ly ?? (b + d) / 2 - 4}%`, opacity: 1 - clamp01(k * 2.5) }}>{l}</em>; })}
           </div>
@@ -335,63 +331,6 @@ export function Pipeline({ Mark }: { Mark: MarkT }) {
           </div>
         </div>
       </div>
-    </div>
-  );
-}
-
-/* ---------- r37 apps as a stack of real windows: each app's own screens in its browser window, sliding over the last as you scroll.
-   The screens are the demos themselves, on sample data. ---------- */
-const TINT: Record<string, string> = { relora: '#1F9D63', adsai: '#F2641E', growth: '#7B3FE4', woody: '#D9412B' };
-const PROBLEM: Record<string, string> = {
-  relora: 'Replies wait in five inboxes and nobody knows who owes whom an answer.',
-  adsai: 'Part of the ad budget lands on searches the company does not sell to.',
-  growth: 'Sign-ups drop and nobody can say at which step or since when.',
-  woody: 'Texts go out in a voice the brand never agreed to.',
-};
-/* r42: one dark product panel like the pipeline above it. Tabs pick the app; inside, the problem, what it does, the app's screens as a list,
-   and the demo window bleeding off the panel's edge. It moves on by itself while in view and stops while you hover it. */
-const SHOT_MS = 4200;
-export function Stack({ theme }: { theme: string }) {
-  const [a, setA] = useState(0), [s, setS] = useState(0), [hold, setHold] = useState(false), [seen, setSeen] = useState(false), [tick, setTick] = useState(0);
-  const ref = useRef<HTMLDivElement>(null);
-  const app = APPS[a];
-  const calm = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  useEffect(() => { const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { rootMargin: '-20%' }); ref.current && io.observe(ref.current); return () => io.disconnect(); }, []);
-  useEffect(() => {
-    if (!seen || hold || calm) return;
-    const t = setTimeout(() => { if (s < app.shots.length - 1) setS(s + 1); else { setA((a + 1) % APPS.length); setS(0); } }, SHOT_MS);
-    return () => clearTimeout(t);
-  }, [a, s, seen, hold, tick, app.shots.length]);
-  const pick = (i: number) => { setA(i); setS(0); setTick((t) => t + 1); };
-  const shot = (k: number) => { setS(k); setTick((t) => t + 1); };
-  const run = seen && !hold && !calm;
-  const host = 'wojciech.io' + app.url.replace(/\/index\.html$/, '');
-  return (
-    <div className={`ap${seen ? ' in' : ''}`} ref={ref} onPointerEnter={() => setHold(true)} onPointerLeave={() => setHold(false)}>
-      <div className="ap__tabs" role="tablist" aria-label="Apps">{APPS.map((x, i) => (
-        <button key={x.k} type="button" role="tab" aria-selected={i === a} className={`ap__tab${i === a ? ' on' : ''}`} onClick={() => pick(i)}>
-          <img src={`/revolution/h/screen/${x.icon}-icon.svg`} alt="" width="28" height="28" />
-          <span><b>{x.name}</b><small>{x.state}</small></span>
-          {i === a && <i className="ap__prog" key={`${a}-${s}-${tick}`} style={{ animationDuration: `${SHOT_MS * x.shots.length}ms`, animationPlayState: run ? 'running' : 'paused' }} />}
-        </button>))}
-      </div>
-      <article className="ap__panel" role="tabpanel" aria-label={app.name}>
-        <div className="ap__copy" key={app.k}>
-          <p className="ap__kick"><img src={`/revolution/h/screen/${app.icon}-icon.svg`} alt="" width="22" height="22" />{app.name}<span><i />{app.state}</span></p>
-          <h3>{PROBLEM[app.k]}</h3>
-          <p className="ap__does"><small>What it does</small>{app.tag}</p>
-          <ol className="ap__screens">{app.shots.map((x, k) => (
-            <li key={x.id}><button type="button" className={k === s ? 'on' : ''} aria-pressed={k === s} onClick={() => shot(k)}><em>{String(k + 1).padStart(2, '0')}</em>{x.title}</button></li>))}
-          </ol>
-          <a className="ap__open" href={app.url}>Open the demo<i aria-hidden="true">→</i></a>
-        </div>
-        <div className="ap__win">
-          <div className="ap__bar"><span><i /><i /><i /></span><em>{host}</em><b>{app.data || 'Sample data'}</b></div>
-          <div className="ap__shot">{APPS.map((x, i) => x.shots.map((y, k) => (
-            <img key={x.k + y.id} className={i === a && k === s ? 'on' : ''} src={`/revolution/h/shots/${x.k}-${y.id}-${theme === 'dark' ? 'dark' : 'light'}.webp`} alt={i === a && k === s ? `${x.name}: ${y.title}` : ''} width="2400" height="1500" loading={i ? 'lazy' : 'eager'} decoding="async" />)))}
-          </div>
-        </div>
-      </article>
     </div>
   );
 }
