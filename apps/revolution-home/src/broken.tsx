@@ -39,34 +39,34 @@ export function Broken() {
     else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); pick(e.key === 'Home' ? 0 : PROBLEMS.length - 1, true); }
   };
   return (
-    <section className="bk wrap" id="broken" aria-labelledby="bk-h">
-      <div className="bk__top">
+    <section className="brk wrap" id="broken" aria-labelledby="brk-h">
+      <div className="brk__top">
         <div>
-          <p className="bk__eye">Pick what is broken</p>
-          <h2 className="h2" id="bk-h">What is <mark>broken?</mark></h2>
+          <p className="brk__eye">Pick what is broken</p>
+          <h2 className="h2" id="brk-h">What is <mark>broken?</mark></h2>
         </div>
-        <div className="bk__role" role="group" aria-labelledby="bk-iam">
-          <span id="bk-iam">I am</span>
+        <div className="brk__role" role="group" aria-labelledby="brk-iam">
+          <span id="brk-iam">I am</span>
           {ROLES.map((r) => <button key={r.id} type="button" aria-pressed={role === r.id} onClick={() => pickRole(r.id)}>{r.t}</button>)}
         </div>
       </div>
-      <div className="bk__body">
-        <div className="bk__tabs" role="tablist" aria-label="Problems" aria-orientation="vertical" onKeyDown={keys}>
+      <div className="brk__body">
+        <div className="brk__tabs" role="tablist" aria-label="Problems" aria-orientation="vertical" onKeyDown={keys}>
           {PROBLEMS.map((p, i) => (
-            <button key={p.slug} ref={(el) => { tabs.current[i] = el; }} type="button" role="tab" id={`bk-tab-${p.slug}`} aria-controls={`bk-p-${p.slug}`} aria-selected={i === at} tabIndex={i === at ? 0 : -1} onClick={() => pick(i)}>
+            <button key={p.slug} ref={(el) => { tabs.current[i] = el; }} type="button" role="tab" id={`brk-tab-${p.slug}`} aria-controls={`brk-p-${p.slug}`} aria-selected={i === at} tabIndex={i === at ? 0 : -1} onClick={() => pick(i)}>
               <i translate="no">{p.n}</i><span>{p.t}</span>
             </button>))}
         </div>
-        <div className="bk__panels">
+        <div className="brk__panels">
           {PROBLEMS.map((p, i) => (
-            <div key={p.slug} role="tabpanel" id={`bk-p-${p.slug}`} aria-labelledby={`bk-tab-${p.slug}`} className={`bk__p ${i === at ? 'is-on' : 'is-off'}`} aria-hidden={i !== at} inert={i !== at}>
-              <p className="bk__q">“{p.q}”</p>
-              <div className="bk__do">
-                <p className="bk__k">What I build</p>
+            <div key={p.slug} role="tabpanel" id={`brk-p-${p.slug}`} aria-labelledby={`brk-tab-${p.slug}`} className={`brk__p ${i === at ? 'is-on' : 'is-off'}`} aria-hidden={i !== at} inert={i !== at}>
+              <p className="brk__q">“{p.q}”</p>
+              <div className="brk__do">
+                <p className="brk__k">What I build</p>
                 <p>{p.build}</p>
-                <a className="bk__go" href={SOLUTION(p.slug)}>How I fix it<i aria-hidden="true"><Ph n="arrow-right" /></i></a>
+                <a className="brk__go" href={SOLUTION(p.slug)}>How I fix it<i aria-hidden="true"><Ph n="arrow-right" /></i></a>
               </div>
-              <ul className={`bk__who${role ? ' has-role' : ''}`}>
+              <ul className={`brk__who${role ? ' has-role' : ''}`}>
                 {ROLES.map((r) => <li key={r.id} className={role === r.id ? 'is-me' : ''}><b>{r.pre}</b><span>{p.lines[r.id]}</span></li>)}
               </ul>
             </div>))}

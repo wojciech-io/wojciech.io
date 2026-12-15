@@ -9,9 +9,6 @@
 .hb__l1, .hb__l2 { display: block; }
 .hb__l2 { margin-top: .08em; }
 .hb__l2 mark { display: inline-block; padding: .03em .1em 0; background: var(--lime); color: #0A0A0A; }
-.hb .hproof, .hb .mproof { position: static; translate: none; justify-content: center; margin: 22px 0 0; color: var(--ink-3); }
-.hb .hproof b, .hb .mproof b { color: var(--ink); }
-.hb .hproof span, .hb .mproof span { color: var(--ink-3); }
 .hb__ask { width: min(680px, 100%); text-align: left; }
 .hb__ask .ask { position: relative; left: auto; top: auto; translate: none; width: 100%; margin: 24px auto 0; }
 
@@ -45,6 +42,7 @@
 .lw__top { display: flex; align-items: center; gap: 12px; height: 64px; padding: 0 24px; border-bottom: 1px solid var(--l-line); }
 .lw__who { display: grid; line-height: 1.25; } .lw__who b { font: 600 15px var(--font); } .lw__who small { color: var(--l-3); font-size: 12px; }
 .lw__tag { display: inline-flex; align-items: center; gap: 6px; height: 24px; margin-left: 6px; padding: 0 9px; border-radius: 7px; box-shadow: inset 0 0 0 1px var(--l-line); color: var(--l-2); font: 500 12px var(--font); }
+.lw__tag > span { display: inline-flex; align-items: center; gap: 6px; } .lw__tag .lw-i { width: 13px; height: 13px; stroke-width: 2.2; }
 .lw__tag i { width: 7px; height: 7px; border-radius: 50%; background: #D2FF00; box-shadow: 0 0 0 3px rgb(210 255 0 / .25); }
 .lw__sd { margin-left: auto; color: var(--l-3); font-size: 12px; }
 /* the stage: one chart under its own light */
@@ -64,8 +62,11 @@
 .lw__ev { position: absolute; z-index: 1; display: grid; place-items: center; width: 26px; height: 26px; margin: 70px 0 0 -13px; translate: 0 -50%; border-radius: 50%;
   background: var(--l-bg); box-shadow: 0 0 0 1.5px var(--l-ink); color: var(--l-ink); font: 700 9px var(--font); }
 .lw__ev.is-now { width: 34px; height: 34px; margin-left: -17px; background: #D2FF00; color: #0A0A0A; box-shadow: 0 0 0 5px rgb(210 255 0 / .3), 0 8px 20px -6px rgb(10 10 10 / .4); font-size: 11px; }
-.lw__48 { position: absolute; display: grid; justify-items: end; width: max-content; white-space: nowrap; margin-top: 84px; translate: -100% 0; color: var(--l-2); font: 700 15px var(--font); }
-.lw__48 small { color: var(--l-3); font: 500 11px var(--font); }
+.lw__48 { position: absolute; inset: 0; pointer-events: none; font: 700 15px var(--font); }
+.lw__48 > span { position: absolute; right: 2.5%; display: grid; justify-items: end; white-space: nowrap; }
+.lw__c { top: calc(84px + .5 * var(--ch)); } .lw__w { top: calc(84px + .1 * var(--ch)); }
+.lw__48 small { color: var(--l-3); font: 500 12px var(--font); }
+.lw__c { color: var(--l-2); } .lw__w { color: var(--l-ink); }
 /* the draft floats over the chart */
 .lw__card { position: absolute; left: 28px; bottom: 26px; z-index: 2; width: 380px; padding: 16px 16px 16px 18px; border-radius: 16px; background: var(--l-card);
   box-shadow: 0 0 0 1px var(--l-line), 0 24px 48px -16px rgb(10 10 10 / .3); }
@@ -83,6 +84,30 @@
 .lw__bar { height: 4px; border-radius: 2px; background: var(--l-hov); } .lw__bar i { display: block; height: 100%; border-radius: inherit; background: var(--l-3); }
 .lw__p.is-on { background: var(--l-hov); } .lw__p.is-on .lw__pn { color: var(--l-ink); } .lw__p.is-on .lw__bar i { background: #D2FF00; box-shadow: 0 0 8px rgb(210 255 0 / .6); }
 :root[data-theme="light"] .lw__p.is-on .lw__bar i, :root:not([data-theme="dark"]) .lw__p.is-on .lw__bar i { background: #0A0A0A; box-shadow: none; }
+/* the scene: each step only adds; .lw--reset snaps back without transitions before the next loop */
+.lw__draw { clip-path: inset(0 100% 0 0); transition: clip-path 1.3s var(--ease-out); } .a1 .lw__draw { clip-path: inset(0 0 0 0); }
+.lw__ev { opacity: 0; scale: .5; transition: opacity .3s, scale .45s var(--ease-out); } .a1 .lw__ev { opacity: 1; scale: 1; }
+.lw__ev.is-now::after { content: ""; position: absolute; inset: -5px; border-radius: 50%; box-shadow: 0 0 0 2px #D2FF00; opacity: 0; }
+.a2:not(.a5) .lw__ev.is-now::after { animation: lw-ring 1.6s var(--ease-out) infinite; }
+@keyframes lw-ring { from { opacity: .9; scale: .8; } to { opacity: 0; scale: 1.7; } }
+.lw__today, .lw__fc, .lw__wm, .lw__48 > span { opacity: 0; transition: opacity .5s; }
+.a2 .lw__today { opacity: .35; } .a2:not(.a5) .lw__fc, .a2:not(.a5) .lw__c, .a5 .lw__wm, .a5 .lw__w { opacity: 1; }
+.lw__wm { fill: none; stroke: #D2FF00; stroke-width: 2.2; stroke-dasharray: 3 5; vector-effect: non-scaling-stroke; }
+:root:not([data-theme="dark"]) .lw__wm { stroke: var(--l-ink); }
+.lw__card { opacity: 0; translate: 0 20px; transition: opacity .5s, translate .7s var(--ease-out); } .a3 .lw__card { opacity: 1; translate: 0 0; }
+.lw__go { position: relative; display: inline-block; }
+.lw__btn { display: inline-grid; transition: scale .15s; } .lw__btn > span { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 6px; transition: opacity .25s; }
+.lw__b2, .a5 .lw__b1 { opacity: 0; } .a5 .lw__b2 { opacity: 1; }
+.a5 .lw__btn { animation: lw-press .35s; } @keyframes lw-press { 40% { scale: .95; } }
+.lw__cur { position: absolute; left: 62%; top: 52%; width: 22px; height: 22px; fill: #0A0A0A; stroke: #fff; stroke-width: 1.4; stroke-linejoin: round;
+  opacity: 0; translate: 150px 70px; transition: translate .9s var(--ease-out), opacity .3s; filter: drop-shadow(0 2px 3px rgb(0 0 0 / .3)); }
+.a4 .lw__cur { opacity: 1; translate: 0 0; } .a6 .lw__cur { opacity: 0; }
+.a5 .lw__cur { animation: lw-press .35s; }
+.lw__t2, .a5 .lw__t1 { display: none !important; } .a5 .lw__t2 { display: inline-flex !important; }
+.lw__bar i { transform-origin: left; scale: 0 1; transition: scale .8s var(--ease-out); } .a1 .lw__bar i { scale: 1 1; }
+.lw__stage, .lw__people { transition: opacity .4s; } .a6 .lw__stage, .a6 .lw__people { opacity: 0; }
+.lw--reset, .lw--reset * { transition: none !important; }
+
 @media (prefers-reduced-motion: no-preference) {
   .hb__plate { animation: hb-rise .9s var(--ease) .1s backwards; }
 }
@@ -91,7 +116,6 @@
   .hb { padding: 96px 16px 0; }
   .hb__in { justify-items: start; text-align: left; }
   .hb__h { font-size: clamp(42px, 12.6vw, 64px); }
-  .hb .mproof { justify-content: flex-start; margin-top: 20px; }
   .hb__ask .ask { margin-top: 20px; }
   .hb__plate { margin: 36px 0 56px; padding: 12px; border-radius: 24px; }
   .lw { height: 500px; border-radius: 14px; }
