@@ -1,81 +1,99 @@
-/* Hero, variant B (behind ?hero=b while Wojciech compares): after Ramp's and Perk's heroes. The headline and the
-   prompt on a plain page, then one product window on a neutral plate instead of the portrait: the revenue system
-   on sample data, where the three agents' drafts wait for a person's yes. Ink and greys only; lime marks the one
-   thing to act on. Icons come from the app windows' sprite (#ax-i-*, #ax-m-*), which the apps section draws. */
-import type { ReactNode } from 'react';
+/* Hero, variant B (behind ?hero=b while Wojciech compares): the headline and the prompt on a plain page, then one
+   product window instead of the portrait. The window is the Ads view of the marketing hubs Wojciech builds (its
+   layout after the Scanye hub's campaigns screen, none of its data): where the spend goes, the campaigns with their
+   daily spend, and one campaign opened on the right with the change the ads agent waits to have approved.
+   Interface benchmark (benchmark/interfejsy/WNIOSKI.md): one number with a smaller unit and one chart per card
+   (Mercury), one lit panel and the rest quieter (Linear), the next step first (Folk). Sample data, said so. */
+import type { ComponentType, ReactNode } from 'react';
 import './hero-b.css';
 
-const I = ({ n }: { n: string }) => <svg className="hbw-i" aria-hidden="true"><use href={`#ax-i-${n}`} /></svg>;
-const M = ({ n }: { n: string }) => <span className={`hbw-m hbw-m--${n}`}><svg aria-hidden="true"><use href={`#ax-m-${n}`} /></svg></span>;
-
-const NAV: [string, string, string?][] = [['chart', 'Overview'], ['target', 'Pipeline'], ['inbox', 'Leads'], ['wallet', 'Ads'], ['pen', 'Content'], ['check', 'Approvals', '3']];
-const KPI: [string, string, string][] = [
-  ['Pipeline created', '€412k', '+18% on the 30 days before'],
-  ['Replied the same day', '94%', 'up from 61%'],
-  ['Ad spend in your segments', '76%', '€166 a day outside'],
-  ['Waiting for your yes', '3', 'the oldest for 2 hours'],
+type MarkT = ComponentType<{ n: string }>;
+type Row = { n: string; ch: 'Meta' | 'Google Ads'; sub: string; spend: number; clicks: number; ctr: string; st: 'on' | 'check' | 'off'; seed: number };
+const ROWS: Row[] = [
+  { n: 'Demo request form', ch: 'Meta', sub: 'Meta', spend: 2180, clicks: 960, ctr: '0.7%', st: 'on', seed: 3 },
+  { n: 'Search, brand', ch: 'Google Ads', sub: 'Google Ads', spend: 1070, clicks: 1045, ctr: '8.2%', st: 'on', seed: 7 },
+  { n: 'Free trial', ch: 'Meta', sub: 'Small firms', spend: 750, clicks: 3735, ctr: '1.1%', st: 'on', seed: 11 },
+  { n: 'Construction', ch: 'Meta', sub: 'Mid-size firms', spend: 655, clicks: 1159, ctr: '0.5%', st: 'on', seed: 5 },
+  { n: 'Hospitality', ch: 'Meta', sub: 'Small firms', spend: 590, clicks: 359, ctr: '0.2%', st: 'check', seed: 9 },
+  { n: 'Guide download', ch: 'Meta', sub: 'Accounting offices', spend: 460, clicks: 335, ctr: '0.8%', st: 'on', seed: 2 },
 ];
-/* 12 weeks of pipeline created, € thousands: outbound, paid, organic */
-const WEEKS: [number, number, number][] = [[14, 9, 6], [15, 10, 6], [13, 12, 7], [17, 11, 7], [16, 13, 8], [19, 12, 8], [18, 15, 9], [21, 14, 9], [20, 17, 10], [23, 16, 11], [24, 19, 11], [26, 20, 12]];
-const ASKS: { m: string; t: string; d: string }[] = [
-  { m: 'relora', t: 'Reply to Daniel Park', d: 'Drafted from your call notes' },
-  { m: 'adsai', t: 'Pause Generic software', d: 'Moves €190 a day back to your segments' },
-  { m: 'woody', t: 'December newsletter', d: 'Voice fit 96, built from 11 sources' },
-];
+const TOTAL = 6010, MAX = 2180;
+const ST = { on: 'Active', check: 'Check', off: 'Paused' } as const;
+const fmt = (n: number) => `€${n.toLocaleString('en-GB')}`;
 
-function Chart() {
-  const H = 150, W = 12 * 34, max = 60;
-  return (
-    <svg className="hbw-chart" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
-      {[0, 1, 2].map((g) => <line key={g} x1="0" x2={W} y1={H - (g + 1) * (H / 3)} y2={H - (g + 1) * (H / 3)} className="hbw-grid" />)}
-      {WEEKS.map(([o, p, s], i) => {
-        const x = i * 34 + 8, w = 18, h = (v: number) => (v / max) * H;
-        return <g key={i}>
-          <rect x={x} y={H - h(o)} width={w} height={h(o)} className="hbw-b1" />
-          <rect x={x} y={H - h(o) - h(p)} width={w} height={h(p)} className="hbw-b2" />
-          <rect x={x} y={H - h(o) - h(p) - h(s)} width={w} height={h(s)} rx="3" className="hbw-b3" />
-        </g>;
-      })}
-    </svg>
-  );
-}
+/* a small deterministic wave per campaign, 28 days */
+const series = (seed: number, n = 28) => Array.from({ length: n }, (_, i) => 0.5 + 0.28 * Math.sin(i * 0.9 + seed) + 0.18 * Math.sin(i * 2.3 + seed * 1.7));
+const path = (s: number[], w: number, h: number) => s.map((v, i) => `${i ? 'L' : 'M'}${((i / (s.length - 1)) * w).toFixed(1)} ${(h - v * h).toFixed(1)}`).join(' ');
+const Spark = ({ seed }: { seed: number }) => <svg className="hbw-spark" viewBox="0 0 80 22" preserveAspectRatio="none" aria-hidden="true"><path d={path(series(seed), 80, 22)} /></svg>;
 
-function Window() {
+/* the opened campaign: leads a day over 28 days, with its average */
+const DAILY = series(3).map((v, i) => Math.round(22 + v * 34 + (i > 20 ? (i - 20) * 1.6 : 0)));
+const DMAX = 70, AVG = Math.round(DAILY.reduce((a, b) => a + b, 0) / DAILY.length), PEAK = Math.max(...DAILY), PI = DAILY.indexOf(PEAK);
+function Daily() {
+  const W = 300, H = 120, y = (v: number) => H - (v / DMAX) * H;
+  const d = DAILY.map((v, i) => `${i ? 'L' : 'M'}${((i / (DAILY.length - 1)) * W).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
   return (
-    <div className="hbw" role="img" aria-label="A revenue dashboard on sample data: pipeline by source and three drafts waiting for approval">
-      <aside className="hbw-side" aria-hidden="true">
-        <div className="hbw-ws"><b>F</b><span><strong>Fernwood</strong><small>Revenue system</small></span></div>
-        <nav>{NAV.map(([i, t, n]) => <span key={t} className={t === 'Overview' ? 'on' : undefined}><I n={i} />{t}{n && <em>{n}</em>}</span>)}</nav>
-      </aside>
-      <div className="hbw-main" aria-hidden="true">
-        <header className="hbw-top">
-          <b>Overview</b><span className="hbw-tag">Sample data</span>
-          <span className="hbw-seg"><i>7 days</i><i className="on">30 days</i><i>90 days</i></span>
-          <span className="hbw-tools"><I n="search" /><I n="bell" /><span className="hbw-me">WL</span></span>
-        </header>
-        <div className="hbw-kpis">{KPI.map(([l, v, d], k) => (
-          <div key={l} className={k === 3 ? 'hbw-kpi hbw-kpi--yes' : 'hbw-kpi'}><small>{l}</small><b>{v}</b><span>{d}</span></div>))}
-        </div>
-        <div className="hbw-row">
-          <section className="hbw-card hbw-card--chart">
-            <header><b>Pipeline created, by source</b><span className="hbw-legend"><i className="l1" />Outbound<i className="l2" />Paid<i className="l3" />Organic</span></header>
-            <Chart />
-            <footer><span>12 weeks ago</span><span>This week</span></footer>
-          </section>
-          <section className="hbw-card hbw-card--asks">
-            <header><b>Waiting for your yes</b><span>3</span></header>
-            <ul>{ASKS.map((a, k) => (
-              <li key={a.t}><M n={a.m} /><span><b>{a.t}</b><small>{a.d}</small></span><i className={k === 0 ? 'hbw-ok hbw-ok--on' : 'hbw-ok'}>Approve</i></li>))}
-            </ul>
-          </section>
-        </div>
-      </div>
-      <div className="hbw-toast" aria-hidden="true"><I n="check" /><span><b>Reply sent to Maya Chen</b><small>You approved it at 14:20</small></span></div>
+    <div className="hbw-daily">
+      <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+        <path d={`${d} L${W} ${H} L0 ${H} Z`} className="hbw-area" />
+        <line x1="0" x2={W} y1={y(AVG)} y2={y(AVG)} className="hbw-avg" />
+        <path d={d} pathLength={1} className="hbw-now" />
+      </svg>
+      <i className="hbw-dot" style={{ left: `${(PI / (DAILY.length - 1)) * 100}%`, top: `${(1 - PEAK / DMAX) * 100}%` }} />
+      <span className="hbw-note" style={{ top: `${(1 - AVG / DMAX) * 100}%` }}>average {AVG}</span>
     </div>
   );
 }
 
-export function HeroB({ phone, ask, proof }: { phone: boolean; ask: ReactNode; proof: ReactNode }) {
+function Window({ Mark }: { Mark: MarkT }) {
+  return (
+    <div className="hbw" role="img" aria-label="A marketing hub on sample data: ad spend by campaign, one campaign opened, and a budget change waiting for approval">
+      <header className="hbw-top" aria-hidden="true">
+        <span className="hbw-ws"><b>F</b>Fernwood<i>/</i><span>Ads</span></span>
+        <span className="hbw-seg"><i>7 days</i><i className="on">28 days</i><i>90 days</i></span>
+        <span className="hbw-tag">Sample data</span>
+      </header>
+      <div className="hbw-body" aria-hidden="true">
+        <div className="hbw-main">
+          <section className="hbw-card hbw-spend">
+            <header><b>Where the spend goes</b><span>{fmt(TOTAL)} in 28 days</span></header>
+            <div className="hbw-split"><i style={{ flexBasis: '18%' }} /><i style={{ flexBasis: '82%' }} /></div>
+            <p className="hbw-split__key"><span><i />Google Ads <b>18%</b></span><span><i className="m" />Meta <b>82%</b></span></p>
+          </section>
+          <section className="hbw-card hbw-table">
+            <div className="hbw-tr hbw-th"><span>Campaign</span><span>Spend</span><span>Clicks</span><span>CTR</span><span>Daily spend</span><span>Status</span></div>
+            {ROWS.map((r, k) => (
+              <div key={r.n} className={k === 0 ? 'hbw-tr on' : 'hbw-tr'}>
+                <span className="hbw-name"><span className="hbw-ch"><Mark n={r.ch} /></span><span><b>{r.n}</b><small>{r.sub}</small></span></span>
+                <span className="hbw-num"><b>{fmt(r.spend)}</b><i style={{ width: `${(r.spend / MAX) * 100}%` }} /></span>
+                <span>{r.clicks.toLocaleString('en-GB')}</span>
+                <span className={r.st === 'check' ? 'hbw-warn' : undefined}>{r.ctr}</span>
+                <span><Spark seed={r.seed} /></span>
+                <span className={`hbw-st hbw-st--${r.st}`}><i />{ST[r.st]}</span>
+              </div>))}
+          </section>
+        </div>
+        <aside className="hbw-side">
+          <section className="hbw-card hbw-open">
+            <header><span className="hbw-ch hbw-ch--lg"><Mark n="Meta" /></span><span><b>Demo request form</b><small>Active</small></span></header>
+            <p className="hbw-big"><b>€2,180</b><span>36% of all spend</span></p>
+            <dl className="hbw-kv"><div><dt>Leads</dt><dd>31</dd></div><div><dt>Cost per lead</dt><dd>€70</dd></div><div><dt>Clicks</dt><dd>960</dd></div></dl>
+            <Daily />
+            <p className="hbw-axis"><span>18 Nov</span><span>Clicks a day</span><span>Today</span></p>
+          </section>
+          <section className="hbw-card hbw-yes">
+            <header><b>Waiting for your yes</b><span>AdsAI</span></header>
+            <p className="hbw-why">Hospitality has cost €590 with no lead in 28 days.</p>
+            <p className="hbw-do"><b>Pause Hospitality</b> and move €21 a day to Demo request form.</p>
+            <footer><span className="hbw-btn">Edit</span><span className="hbw-btn hbw-btn--yes">Approve</span></footer>
+          </section>
+        </aside>
+      </div>
+    </div>
+  );
+}
+
+export function HeroB({ phone, ask, proof, Mark }: { phone: boolean; ask: ReactNode; proof: ReactNode; Mark: MarkT }) {
   return (
     <section className={phone ? 'hb hb--phone' : 'hb'}>
       <div className="hb__in">
@@ -83,7 +101,7 @@ export function HeroB({ phone, ask, proof }: { phone: boolean; ask: ReactNode; p
         {proof}
         <div className="hb__ask">{ask}</div>
       </div>
-      <div className="hb__plate"><Window /></div>
+      <div className="hb__plate"><Window Mark={Mark} /></div>
     </section>
   );
 }

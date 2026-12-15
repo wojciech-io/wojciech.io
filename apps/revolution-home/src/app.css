@@ -278,8 +278,10 @@ mark { display: inline-block; background: var(--lime); color: var(--black); padd
   .mhero { padding: 92px 20px 0; overflow: hidden; }
   .mhead { font: 850 clamp(42px, 12.6vw, 54px)/.92 var(--font-display); font-stretch: 75%; text-transform: uppercase; letter-spacing: -.006em; }
   .mhead__l, .mhead__r { display: block; }
-  .mhead__r { text-align: right; }
-  .mhead__r .line b { display: inline-block; background: var(--lime); color: var(--black); padding: .02em .09em 0; }
+  .mhead__l, .mhead__r { text-wrap: balance; }
+  .mhead__r { margin-top: .08em; }
+  .mhead__r .line, .mhead__l .line { display: block; }
+  .mhead__r .line b { display: inline-block; background: var(--lime); color: var(--black); padding: .02em .09em 0; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
   .mphoto { position: relative; width: min(300px, 80vw); aspect-ratio: 300 / 300; margin: 14px auto 0; overflow: hidden; }
   .mphoto__arch { position: absolute; left: 0; right: 0; top: 17%; bottom: 0; border-radius: 999px 999px 0 0; background: var(--lime); }
   .mphoto img { position: absolute; left: 4%; top: 0; width: 92%; height: auto; filter: drop-shadow(0 20px 26px rgb(10 10 10 / .2)); }
@@ -3254,3 +3256,18 @@ a:hover .x-arr { translate: 4px 0; }
   .mnode { animation: pop .7s var(--spring) calc(.45s + var(--i) * .05s) backwards; }
   .mtrunk { animation: draw 1s var(--out) .9s backwards; }
 }
+
+/* 15.12: the desktop hero on a plain page (no grey photo behind it) and the lime lines flat and flush, one under
+   another (Wojciech: "krzywo", "szara bleee") */
+.hero, :root[data-bg]:not([data-bg=clean]) .hero { background: var(--paper) !important; }
+.hero::after, :root[data-bg]:not([data-bg=clean]) .hero::after { content: none !important; }
+.head__r .line b, .head__r .line:nth-child(2) b { translate: none; box-shadow: none; border-radius: 0; background: var(--lime); }
+/* dark: the hero was a light island over the photo; on a plain dark page its ink turns light */
+:root[data-theme="dark"] .hero .stage, :root[data-theme="dark"] .head, :root[data-theme="dark"] .head__l .line b, :root[data-theme="dark"] .hero .net { color: #F2F2F2; }
+:root[data-theme="dark"] .hero .node small { color: rgb(255 255 255 / .62); }
+:root[data-theme="dark"] .hero .net .wire { stroke: rgb(255 255 255 / .16) !important; }
+:root[data-theme="dark"] .hero .net svg path:not(.wire) { stroke: rgb(255 255 255 / .38) !important; }
+:root[data-theme="dark"] .hero .net .node .mark { color: #E6E6E6 !important; }
+:root[data-theme="dark"] .hero .hub { fill: var(--dark) !important; color: rgb(255 255 255 / .5) !important; }
+:root[data-theme="dark"] .hproof b { color: #F2F2F2 !important; }
+:root[data-theme="dark"] .hproof span { color: rgb(255 255 255 / .6) !important; }

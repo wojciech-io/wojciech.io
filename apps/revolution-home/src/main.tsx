@@ -467,18 +467,12 @@ function PhoneNet() {
     const el = me.current?.parentElement; if (!el) return;
     const lay = () => {
       const R = el.getBoundingClientRect(), T = 30, GAP = 14;
-      /* the text itself, not its box: a line can be a block as wide as the screen */
-      const box = (q: string) => [...el.querySelectorAll(q)].map((x) => { const r = document.createRange(); r.selectNodeContents(x); return r.getBoundingClientRect(); });
-      const white = box('.mhead__l .line b'), lime = box('.mhead__r .line b'), arch = el.querySelector('.mphoto__arch')?.getBoundingClientRect();
-      if (!white.length || !lime.length || !arch) return;
-      /* two zones the headline leaves empty, beside the white lines and beside the lime ones (whichever side is free,
-         so Arabic mirrors it); both get the same grid */
+      const head = el.querySelector('.mhead')?.getBoundingClientRect(), arch = el.querySelector('.mphoto__arch')?.getBoundingClientRect();
+      if (!head || !arch) return;
+      /* the headline reads as one block; the tools sit in the band under it, a group either side of the head */
       type Z = [number, number, number, number];
-      const zone = (bs: DOMRect[]): Z => {
-        const l = Math.min(...bs.map((b) => b.left)) - R.left, r = Math.max(...bs.map((b) => b.right)) - R.left, y0 = bs[0].top - R.top, y1 = bs[bs.length - 1].bottom - R.top;
-        return R.width - 20 - (r + 20) >= l - 40 ? [r + 20, R.width - 20, y0, y1] : [20, l - 20, y0, y1];
-      };
-      const A = zone(white), B = zone(lime);
+      const mid = arch.left - R.left + arch.width / 2, y0 = head.bottom - R.top + 20, y1 = y0 + 2 * T + GAP;
+      const A: Z = [16, mid - 64, y0, y1], B: Z = [mid + 64, R.width - 16, y0, y1];
       const fit = (n: number) => Math.max(0, Math.floor((n + GAP) / (T + GAP)));
       const cols = Math.min(3, fit(A[1] - A[0]), fit(B[1] - B[0])), rows = Math.min(2, fit(A[3] - A[2]), fit(B[3] - B[2]));
       const fill = ([x0, x1, y0, y1]: Z) => {
@@ -528,8 +522,8 @@ function PhoneHero() {
     <section className="mhero">
       <PhoneNet />
       <h1 className="mhead">
-        <span className="mhead__l">{['I build', 'revenue', 'systems.'].map((t, i) => <span key={t} className="line" style={vars({ '--i': i })}><b>{t}</b></span>)}</span>
-        <span className="mhead__r">{['Then I', 'run them.'].map((t, i) => <span key={t} className="line" style={vars({ '--i': i + 3 })}><b>{t}</b></span>)}</span>
+        <span className="mhead__l"><span className="line" style={vars({ '--i': 0 })}><b>I build revenue systems.</b></span></span>
+        {' '}<span className="mhead__r"><span className="line" style={vars({ '--i': 1 })}><b>Then I run them.</b></span></span>
       </h1>
       <div className="mphoto"><i className="mphoto__arch" aria-hidden="true" /><Me /></div>
       <Proof cls="mproof" />
@@ -861,7 +855,7 @@ function Page() {
     <main>
       {/* variant B (product window instead of the portrait) on trial behind ?hero=b */}
       {new URLSearchParams(location.search).get('hero') === 'b'
-        ? <HeroB phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} proof={<Proof cls={phone ? 'mproof' : 'hproof'} />} />
+        ? <HeroB phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} proof={<Proof cls={phone ? 'mproof' : 'hproof'} />} Mark={Mark} />
         : phone ? <PhoneHero /> : <Hero />}
       <div className="logos" aria-label="Where I worked"><div>{[0, 1].flatMap((c) => logos.map((l) => <img key={c + l.src} src={l.src} alt={c ? '' : l.alt} aria-hidden={c ? true : undefined} style={vars({ '--k': l.k ?? 1 })} />))}</div></div>
       <Broken />
