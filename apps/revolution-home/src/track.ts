@@ -1,6 +1,6 @@
 /**
  * Click tracking tags for the React pages. The Astro pages tag their CTAs with data-mp-cta and
- * data-mp-location; utils/consent-analytics.ts reads them by event delegation and sends the click to
+ * data-mp-location; consent-analytics.ts (and ConsentAnalytics.astro on the Astro pages) read them by event delegation and sends the click to
  * PostHog and GA4 after consent. The React pages use the same attributes and the same labels, so
  * dashboards keep one vocabulary across both Homes. Do not rename the attributes or the labels.
  *

@@ -1,17 +1,19 @@
 /**
- * Consent-gated analytics: GA4 and PostHog load only after the visitor accepts, plus the delegated
- * click tracking for [data-mp-cta] links and outbound links.
+ * Consent-gated analytics of the React pages: GA4 and PostHog load only after the visitor accepts, plus
+ * the delegated click tracking for [data-mp-cta] links and outbound links.
  *
- * One chokepoint for every page that measures: components/layout/ConsentAnalytics.astro (the Astro
- * pages) and apps/revolution-home/src/consent.ts (the React pages) both call initConsentAnalytics().
- * It is idempotent, so a page that happens to carry both wires it once and no event is counted twice.
- * The data-mp-* attributes are live: do not remove them.
+ * This is a copy of the logic in src/components/layout/ConsentAnalytics.astro, kept apart on purpose:
+ * `/` still serves the Astro Home and its component is left untouched until the switch. Same key
+ * (`cookie-consent`), same GA4 id, same events through src/utils/analytics, so a visitor's choice carries
+ * over between the two Homes. When `/` switches, the Astro component can call this module instead (it is
+ * idempotent via window.__wioConsentAnalytics) and the copy goes away. Until then a page must load only
+ * one of them. The data-mp-* attributes are live: do not remove them.
  */
 
 const GA_ID = 'G-4ED804XJLP';
 const hasAnalyticsConsent = () => localStorage.getItem('cookie-consent') === 'accepted';
 
-type Analytics = typeof import('./analytics');
+type Analytics = typeof import('../../../src/utils/analytics');
 
 export function initConsentAnalytics(): void {
   const w = window as typeof window & {
@@ -52,7 +54,7 @@ export function initConsentAnalytics(): void {
   const loadAnalytics = async () => {
     if (!hasAnalyticsConsent()) return null;
     initGoogleAnalytics();
-    analyticsModule ??= import('./analytics');
+    analyticsModule ??= import('../../../src/utils/analytics');
     const analytics = await analyticsModule;
     analytics.initAfterConsent();
     return analytics;

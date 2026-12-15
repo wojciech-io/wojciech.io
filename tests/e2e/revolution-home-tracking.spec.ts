@@ -5,8 +5,8 @@ import { test, expect, type Page } from '@playwright/test';
  *
  * The React pages (apps/revolution-home) are static shells that load assets/home/home.js. They have to
  * behave like the Astro Home on three counts: the consent bar, the consent gate on GA4 and PostHog, and
- * the click tracking of CTAs tagged with data-mp-cta (utils/consent-analytics.ts, shared with
- * ConsentAnalytics.astro).
+ * the click tracking of CTAs tagged with data-mp-cta (apps/revolution-home/src/consent-analytics.ts, a
+ * copy of the logic in ConsentAnalytics.astro, which stays untouched while `/` is the Astro Home).
  *
  * The /revolution/ preview is noindex and measures nothing on purpose (home-forms-analytics.spec.ts keeps
  * it that way), so this spec serves the same shell at `/`, where the public site will be. That is exactly

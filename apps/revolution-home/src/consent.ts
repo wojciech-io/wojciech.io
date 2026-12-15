@@ -1,15 +1,16 @@
 import './consent.css';
 import { getUiStringsForPath } from '../../../src/data/uiStrings';
 import { initConsentBanner } from '../../../src/utils/consent-banner';
-import { initConsentAnalytics } from '../../../src/utils/consent-analytics';
+import { initConsentAnalytics } from './consent-analytics';
 
 /**
  * Analytics consent for the React pages: the same banner contract, the same localStorage key and the
  * same gate as the Astro pages, so GA4 and PostHog stay off until the visitor accepts.
  *
- * - Behaviour is shared, not copied: utils/consent-banner.ts (banner) and utils/consent-analytics.ts
- *   (GA4, PostHog, the data-mp-* click delegation). Both load the analytics module lazily, so the
- *   PostHog code is a separate chunk that is only fetched after consent.
+ * - The banner behaviour is shared (utils/consent-banner.ts). The gate, GA4 and the data-mp-* click
+ *   delegation are the React app's own module (consent-analytics.ts), because the Astro component is
+ *   left untouched while `/` is the Astro Home. Both load the analytics module lazily, so the PostHog
+ *   code is a separate chunk that is only fetched after consent.
  * - The /revolution/ preview measures nothing and shows no banner (it is noindex and tested that way).
  *   Everywhere else the React pages are the public site.
  * - A page that already carries the Astro banner (layouts/RevolutionLayout.astro) is left alone:

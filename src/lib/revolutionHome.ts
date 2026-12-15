@@ -14,7 +14,7 @@ import { versionOfFile, withVersion } from './previewAssetVersions';
  * Astro Home (src/pages/index.astro) and keeps its CTA tracking from the Astro components. When the
  * React Home moves to `/`, it needs its own mounting step. Its CTAs already carry the data-mp-* attributes
  * (apps/revolution-home/src/track.ts) and the bundle brings the consent bar and the consent-gated
- * analytics (consent.ts, utils/consent-analytics.ts), so no markup transform is needed for measurement.
+ * analytics (consent.ts, consent-analytics.ts), so no markup transform is needed for measurement.
  */
 
 /**
