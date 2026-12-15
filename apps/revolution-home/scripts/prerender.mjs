@@ -139,6 +139,18 @@ async function statesOf(tab) {
     await tab.waitForTimeout(700);
     await snap();
   }
+  // the answer panel: the hero prompt has no chips any more, so ask it twice by typing (the first answer carries
+  // the booking link, the second finds live answers off)
+  for (let i = 0; i < 2; i += 1) {
+    const box = tab.locator('#root .ask input').first();
+    if (!(await box.count())) break;
+    await box.fill('Leads go cold');
+    await box.press('Enter');
+    await tab.waitForTimeout(40);
+    await snap();
+    await tab.waitForTimeout(700);
+    await snap();
+  }
   // the phone menu and the answer panel's follow-up state
   await tab.setViewportSize({ width: 390, height: 844 });
   await tab.waitForTimeout(200);
