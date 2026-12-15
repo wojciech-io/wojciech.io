@@ -179,4 +179,39 @@ test.describe('React Home: consent and click tracking', () => {
     await espresso(page).click();
     await expect.poll(async () => (await ctaCalls(page)).map((c) => c.label)).toEqual(['AI Espresso']);
   });
+
+  test('an outbound click gets UTM parameters and, after consent, an outbound_clicked event', async ({ page }) => {
+    await serveReactHomeAtRoot(page);
+    await page.addInitScript(() => localStorage.setItem('cookie-consent', 'accepted'));
+    await page.goto('/');
+    await expect.poll(async () => (await calls(page)).some((c) => c[0] === 'trackPageViewed')).toBe(true);
+    await swallowNavigation(page);
+    await bookCall(page).scrollIntoViewIfNeeded();
+    await bookCall(page).click();
+
+    await expect.poll(async () => (await calls(page)).filter((c) => c[0] === 'trackOutboundClicked').length).toBe(1);
+    const out = (await calls(page)).find((c) => c[0] === 'trackOutboundClicked')![1] as Record<string, string>;
+    expect(out.destination_host).toBe('cal.com');
+    expect(out.original_href).toBe('https://cal.com/wojciech-luszczynski/30-minutes');
+    expect(out.label).toBe('Book a call →');
+    const href = new URL(out.href);
+    expect(href.searchParams.get('utm_medium')).toBe('referral');
+    expect(href.searchParams.get('utm_campaign')).toBe('outbound');
+    expect(await bookCall(page).getAttribute('href')).toBe(out.href);
+    // The CTA click is counted with the href that already carries the UTM parameters, as on the Astro pages.
+    expect((await ctaCalls(page))[0].href).toBe(out.href);
+  });
+
+  test('before consent an outbound click still gets its UTM parameters but sends nothing', async ({ page }) => {
+    const wire = await serveReactHomeAtRoot(page);
+    await page.goto('/');
+    await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'shown');
+    await swallowNavigation(page);
+    await bookCall(page).scrollIntoViewIfNeeded();
+    await bookCall(page).click();
+    await expect(bookCall(page)).toHaveAttribute('href', /utm_medium=referral/);
+    await page.waitForTimeout(1000);
+    expect(await calls(page)).toEqual([]);
+    expect(wire.analyticsChunk).toEqual([]);
+  });
 });

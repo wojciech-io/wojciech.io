@@ -2,6 +2,7 @@ import './consent.css';
 import { getUiStringsForPath } from '../../../src/data/uiStrings';
 import { initConsentBanner } from '../../../src/utils/consent-banner';
 import { initConsentAnalytics } from './consent-analytics';
+import { initOutboundTelemetry } from './outbound';
 
 /**
  * Analytics consent for the React pages: the same banner contract, the same localStorage key and the
@@ -13,6 +14,7 @@ import { initConsentAnalytics } from './consent-analytics';
  *   code is a separate chunk that is only fetched after consent.
  * - The /revolution/ preview measures nothing and shows no banner (it is noindex and tested that way).
  *   Everywhere else the React pages are the public site.
+ * - Outbound-link telemetry (UTM on external links, `outbound_clicked`) is wired here too (outbound.ts).
  * - A page that already carries the Astro banner (layouts/RevolutionLayout.astro) is left alone:
  *   the banner is not added twice and initConsentAnalytics() is idempotent.
  */
@@ -20,6 +22,8 @@ export function initConsent(): void {
   if (location.pathname.startsWith('/revolution/')) return;
   if (!document.getElementById('cookie-banner')) document.body.append(banner());
   initConsentBanner();
+  // Outbound first: it gives the link its UTM parameters before the CTA click is counted.
+  initOutboundTelemetry();
   initConsentAnalytics();
 }
 
