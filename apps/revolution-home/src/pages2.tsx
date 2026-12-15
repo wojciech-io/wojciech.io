@@ -11,7 +11,7 @@ import { Ph } from './ph';
 type Item = { slug: string; type: string; kind: string; title: string; summary: string; status?: string; preview?: { kind: string; src?: string; srcDark?: string }; open?: { kind: string; href?: string; label: string; size?: string; command?: string }; app?: { mark?: string } };
 const ITEMS = (LIB as { items: Item[] }).items;
 /* neutral greys only: no pastel, no cream (lime is the one colour of the site) */
-const PASTEL = ['#F3F3F3', '#E8E8E8', '#EFEFEF', '#E4E4E4', '#F3F3F3', '#E8E8E8'];
+const PASTEL = ['var(--paper-2)', 'var(--paper-3)'];  /* tile fills flip with the theme */
 const ext = (h?: string) => (h && /^https?:/.test(h) ? { target: '_blank', rel: 'noopener' } : {});
 const Arrow = () => <Ph n="caret-right" s={14} />;
 
