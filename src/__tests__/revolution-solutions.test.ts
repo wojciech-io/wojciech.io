@@ -115,6 +115,15 @@ describe('problem pages of the /revolution/ preview', () => {
     expect(text).toContain('Sample data');
   });
 
+  // Content decisions of 15.12.2026 (TRESC-HOME.md, questions 3 and 5): the /work cases stay anonymous, so no proof
+  // card names SentiOne, Tekhuset or Symfonia, and the Symfonia +30% never appears on the site.
+  it('keeps every case anonymous and the Symfonia figure off the pages', () => {
+    for (const s of SOLUTIONS) for (const p of s.proof) {
+      expect(`${p.title} ${p.status} ${p.line}`, p.href).not.toMatch(/SentiOne|Tekhuset|Symfonia/i);
+    }
+    for (const p of pages) expect(rootText(read(p.file)), p.file).not.toContain('+30%');
+  });
+
   it.each(pages.map((p) => [p.file] as const))('%s shows no placeholder, no em dash and never the employer name', (file) => {
     const html = read(file);
     const text = rootText(html) + head(html).title + head(html).description;
