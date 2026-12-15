@@ -859,7 +859,7 @@ function Page() {
     <main>
       {/* variant B (product window instead of the portrait) on trial behind ?hero=b */}
       {new URLSearchParams(location.search).get('hero') === 'b'
-        ? <HeroB phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} proof={<Proof cls={phone ? 'mproof' : 'hproof'} />} Mark={Mark} />
+        ? <HeroB phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} proof={<Proof cls={phone ? 'mproof' : 'hproof'} />} theme={theme} />
         : phone ? <PhoneHero /> : <Hero />}
       <div className="logos" aria-label="Where I worked"><div>{[0, 1].flatMap((c) => logos.map((l) => <img key={c + l.src} src={l.src} alt={c ? '' : l.alt} aria-hidden={c ? true : undefined} style={vars({ '--k': l.k ?? 1 })} />))}</div></div>
       <Broken />
