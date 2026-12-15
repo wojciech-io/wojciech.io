@@ -104,7 +104,8 @@ export const LENSES: Record<Lens['key'], Lens> = {
     case: {
       h: 'Full-stack growth system, mid-market B2B SaaS',
       d: 'Built a unified revenue operating model from scratch for a growing B2B SaaS product: five layers, designed and shipped as one integrated system, not a collection of disconnected tools.',
-      stats: [['+40%', 'increase in organic traffic'], ['+30%', 'increase in qualified leads'], ['5 in 1', 'systems unified']],
+      /* no figures here: Wojciech, 15.12.2026 (the +30% was Symfonia's); the result is said in words */
+      stats: [['5 in 1', 'systems unified'], ['Winback', 'a written-off segment buying again'], ['Full view', 'of the pipeline, for the first time']],
       notes: ['Winback reactivated a dormant segment that had been written off.', 'Full pipeline visibility for the first time.'],
       system: { h: 'Five layers, one model', steps: [['CRM', 'Lifecycle stages and lead scoring'], ['SEO', 'Architecture with content and technical foundations'], ['CRO', 'A/B testing and conversion tracking'], ['Winback', 'Automation for churned and inactive segments'], ['Analytics', 'One layer tying all of it to revenue outcomes']], foot: 'Five interconnected layers as a single operating model.' },
       problem: { d: 'Marketing was a series of one-off campaigns with no operating model underneath.', pts: ['CRM held contact data but no lifecycle logic', 'SEO was ad hoc', 'Winback didn’t exist', 'There was no single place that showed where revenue came from and what to do next'] },
