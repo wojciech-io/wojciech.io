@@ -294,7 +294,7 @@ export function hasCompanyNumber(s: string): boolean {
 }
 
 function tidy(s: string): string {
-  return s.replace(/\s*—\s*/g, ', ').replace(/\s+/g, ' ').trim();
+  return s.replace(/\s*\u2014\s*/g, ', ').replace(/\s+/g, ' ').trim();
 }
 
 /**
