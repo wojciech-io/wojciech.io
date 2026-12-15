@@ -464,9 +464,9 @@ function Net() {
 /* phone: the same map of tools, drawn in the empty corners the headline leaves, every wire running into the portrait */
 const MTOOLS = ['Claude', 'HubSpot', 'Google Ads', 'GA4', 'n8n', 'Salesforce', 'OpenAI', 'Meta', 'PostHog', 'Zapier', 'Figma', 'Supabase'];
 /* phone (15.12, Wojciech: the loose icons and the laptop "not premium"): one card on the 20px edge. A row of tool tiles,
-   thin wires that meet in one lime point above the head, signal dots running down them, the person cut clean by the
+   one bus under them with signal dots running along it (wires into the head read as antennas), the person cut clean by the
    card's bottom edge. The wires are drawn in the card's own pixels, so nothing stretches. */
-const MCARD_TOOLS = MTOOLS.slice(0, 6), MC_PAD = 14, MC_TILE = 40, MC_HUB = 104;
+const MCARD_TOOLS = MTOOLS.slice(0, 6), MC_PAD = 14, MC_TILE = 40;
 function PhoneCard() {
   const me = useRef<HTMLDivElement>(null);
   const [w, setW] = useState(0);
@@ -476,16 +476,17 @@ function PhoneCard() {
     const on = () => setW(el.clientWidth); on();
     const ro = new ResizeObserver(on); ro.observe(el); return () => ro.disconnect();
   }, []);
-  const n = MCARD_TOOLS.length, col = (w - 2 * MC_PAD) / n, top = MC_PAD + MC_TILE, hx = w / 2;
-  const wires = MCARD_TOOLS.map((_, i) => { const x = MC_PAD + col * (i + 0.5), my = (top + MC_HUB) / 2;
-    return `M${x.toFixed(1)} ${top} C${x.toFixed(1)} ${my.toFixed(1)} ${hx.toFixed(1)} ${(my - 6).toFixed(1)} ${hx.toFixed(1)} ${MC_HUB}`; });
+  /* one bus under the tiles: a short stub from each tile, signal dots running along it, nothing near the head */
+  const n = MCARD_TOOLS.length, col = (w - 2 * MC_PAD) / n, top = MC_PAD + MC_TILE, by = top + 14;
+  const xs = MCARD_TOOLS.map((_, i) => MC_PAD + col * (i + 0.5)), bus = `M${xs[0].toFixed(1)} ${by} H${(xs[n - 1] + 18).toFixed(1)}`;
   return (
     <div className="mcard" ref={me}>
       <ul className="mcard__tools" aria-hidden="true">{MCARD_TOOLS.map((t, i) => <li key={t} style={vars({ '--i': i })}><Mark n={t} /></li>)}</ul>
-      {w > 0 && <svg className="mcard__net" width={w} height={MC_HUB + 6} viewBox={`0 0 ${w} ${MC_HUB + 6}`} aria-hidden="true">
-        {wires.map((d, i) => <path key={i} id={`mcw${i}`} className="mwire" pathLength={1} style={vars({ '--i': i })} d={d} />)}
-        {!calm && wires.map((_, i) => <circle key={i} className="mcard__dot" r="2.5"><animateMotion dur="2.4s" begin={`${1.4 + i * 0.4}s`} repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".4 0 .2 1"><mpath href={`#mcw${i}`} /></animateMotion></circle>)}
-        <circle className="mcard__hub" cx={hx} cy={MC_HUB} r="5" />
+      {w > 0 && <svg className="mcard__net" width={w} height={by + 6} viewBox={`0 0 ${w} ${by + 6}`} aria-hidden="true">
+        {xs.map((x, i) => <path key={i} className="mwire" pathLength={1} style={vars({ '--i': i })} d={`M${x.toFixed(1)} ${top} V${by}`} />)}
+        <path id="mcbus" className="mwire mcard__bus" pathLength={1} d={bus} />
+        {!calm && [0, 1, 2].map((i) => <circle key={i} className="mcard__dot" r="2.5"><animateMotion dur="3s" begin={`${1.2 + i}s`} repeatCount="indefinite"><mpath href="#mcbus" /></animateMotion></circle>)}
+        <circle className="mcard__hub" cx={xs[n - 1] + 18} cy={by} r="4" />
       </svg>}
       <div className="mphoto"><i className="mphoto__arch" aria-hidden="true" /><Me /></div>
     </div>
