@@ -12,7 +12,7 @@
  * BreadcrumbList; BreadcrumbList and ItemList on the index). Markup already prerendered into #root is kept, so
  * the two scripts can run in any order. Run this after a change to the data, then the prerender.
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { SOLUTIONS, INDEX, urlOf, jsonLd } from '../src/data/solutions.ts';
@@ -24,6 +24,8 @@ const esc = (s) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g
 /** JSON inside <script>: a "</" in the text cannot close the element. */
 const ld = (o) => `<script type="application/ld+json">${JSON.stringify(o).replace(/</g, '\\u003c')}</script>`;
 
+// The canonical is an absolute address, not a file the browser loads, so there is nothing to hash. Semgrep's
+// missing-integrity rule flags it anyway; the comment in front of it silences that one line and no other.
 function shell({ title, description, url, body, graph }) {
   return `<!DOCTYPE html>
 <html lang="en" dir="ltr">
@@ -36,6 +38,7 @@ function shell({ title, description, url, body, graph }) {
 <meta name="robots" content="noindex, nofollow">
 <title>${esc(title)}</title>
 <meta name="description" content="${esc(description)}">
+<!-- nosemgrep: html.security.audit.missing-integrity.missing-integrity -->
 <link rel="canonical" href="${url}">
 <meta property="og:type" content="website">
 <meta property="og:title" content="${esc(title)}">
@@ -59,15 +62,24 @@ ${graph.map(ld).join('\n')}
 `;
 }
 
+function readIfThere(path) {
+  try {
+    return readFileSync(path, 'utf8');
+  } catch (e) {
+    if (e.code === 'ENOENT') return null;
+    throw e;
+  }
+}
+
 /** Keeps the prerendered #root of an existing shell. */
 function write(file, html) {
   const path = join(PAGES, file);
-  if (existsSync(path)) {
-    const old = readFileSync(path, 'utf8');
+  const old = readIfThere(path);
+  if (old !== null) {
     const a = old.indexOf('<div id="root">'), b = old.indexOf(`<script type="module" src="${ENTRY}"`);
     if (a >= 0 && b > a) {
       const root = old.slice(a, old.lastIndexOf('</div>', b) + '</div>'.length);
-      html = html.replace('<div id="root"></div>', root);
+      html = html.replace('<div id="root"></div>', () => root);
     }
   }
   mkdirSync(dirname(path), { recursive: true });
