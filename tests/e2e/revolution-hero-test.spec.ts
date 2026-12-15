@@ -161,3 +161,16 @@ test.describe('what is stored and sent', () => {
     expect(await stored(page)).toBeNull();
   });
 });
+
+test('Escape closes an open menu panel and gives focus back to its button', async ({ page }, testInfo) => {
+  test.skip(testInfo.project.name !== 'chromium-desktop', 'The panels open on wide screens only.');
+  await page.goto('/revolution/?hero=a');
+  const work = page.locator('.nav__groups > button').first();
+  await work.focus();
+  await page.keyboard.press('Enter');
+  await expect(work).toHaveAttribute('aria-expanded', 'true');
+  await page.locator('.nav__groups .mp a').first().focus();
+  await page.keyboard.press('Escape');
+  await expect(work).toHaveAttribute('aria-expanded', 'false');
+  await expect(work).toBeFocused();
+});

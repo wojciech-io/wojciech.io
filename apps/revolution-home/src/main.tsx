@@ -338,7 +338,7 @@ function Nav({ theme, flip }: { theme: string; flip: () => void }) {
   const [mx, setMx] = useState(0);
   const t = useRef<number>(0);
   const show = (k: string | null, d = 0) => { clearTimeout(t.current); t.current = window.setTimeout(() => setMm(k), d); };
-  useEffect(() => { if (!mm) return; const esc = (e: KeyboardEvent) => e.key === 'Escape' && setMm(null); const out = (e: PointerEvent) => !(e.target as Element).closest('.nav') && setMm(null); addEventListener('keydown', esc); addEventListener('pointerdown', out); return () => { removeEventListener('keydown', esc); removeEventListener('pointerdown', out); }; }, [mm]);
+  useEffect(() => { if (!mm) return; const esc = (e: KeyboardEvent) => { if (e.key !== 'Escape') return; const top = document.querySelector<HTMLElement>('.nav__groups > [aria-expanded="true"]'); if (document.activeElement?.closest('.nav__groups')) top?.focus({ preventScroll: true }); setMm(null); }; const out = (e: PointerEvent) => !(e.target as Element).closest('.nav') && setMm(null); addEventListener('keydown', esc); addEventListener('pointerdown', out); return () => { removeEventListener('keydown', esc); removeEventListener('pointerdown', out); }; }, [mm]);
   useEffect(() => {
     document.documentElement.classList.toggle('menu-open', open);
     if (!open) return;
