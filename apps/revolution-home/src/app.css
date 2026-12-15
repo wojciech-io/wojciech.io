@@ -2903,8 +2903,11 @@ body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-top); poi
 @media (max-width: 899px) {
   .pf__esp { display: grid; grid-template-columns: 48px 1fr; align-items: start; gap: 14px; padding: 16px; }
   .pf__esp-t { display: grid; gap: 4px; } .pf__esp .pf__sub { grid-column: 1 / -1; justify-self: stretch; justify-content: center; margin-left: 0; }
-  .pf__big { font-size: calc((100vw - 48px) / 8.6) !important; }
 }
+/* the giant footer line always fits: --pf-em is its length in em (English here, the translations in i18n.css). One line from
+   600 px up; two balanced lines on a phone, where the longer one takes at most .68 of the length. */
+.pf__big { font-size: min(var(--fs-display), calc((100vw - 96px) / var(--pf-em, 9.95))) !important; line-height: 1 !important; }
+@media (max-width: 599px) { .pf__big { font-size: min(52px, calc((100vw - 64px) / (var(--pf-em, 9.95) * .68))) !important; padding-bottom: .34em !important; white-space: normal; text-wrap: balance; } html[lang="ja-JP"] .pf__big { word-break: keep-all; } }
 
 /* ---------- r40 people: small cards on the left, the quote on the right ---------- */
 .dk { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 16px; align-items: stretch; }
