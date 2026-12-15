@@ -9,11 +9,14 @@ const BUDGET = 24;
 // The new Home (the React page at /revolution/) has its own type scale and a longer page, so it gets its
 // own ceiling instead of the 24 of the other pages. The static Home it replaced measured 53 under a
 // ceiling of 56; the React Home is held to the same ceiling. Raise it only on purpose, the same way as BUDGET.
-const BUDGET_BY_PATH: Record<string, number> = { '/revolution/': 56 };
+const BUDGET_BY_PATH: Record<string, number> = { '/revolution/?hero=a': 56, '/revolution/?hero=b': 56, '/revolution/?hero=c': 56 };
 
 const PAGES = [
   '/',
-  '/revolution/',
+  // one of three openings is drawn per visitor (hero-test.ts), so each one is held to the ceiling
+  '/revolution/?hero=a',
+  '/revolution/?hero=b',
+  '/revolution/?hero=c',
   '/about/',
   '/work/',
   '/insights/',

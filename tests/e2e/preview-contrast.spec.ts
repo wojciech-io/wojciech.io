@@ -20,7 +20,10 @@ import AxeBuilder from '@axe-core/playwright';
  * Which kind a page is gets decided in the browser, so a page that moves to React changes method by itself.
  */
 const PAGES = [
-  '/revolution/',
+  // The Home opens with one of three heroes (apps/revolution-home/src/hero-test.ts): each one is measured.
+  '/revolution/?hero=a',
+  '/revolution/?hero=b',
+  '/revolution/?hero=c',
   '/revolution/about.html',
   '/revolution/insights.html',
   '/revolution/cases.html',

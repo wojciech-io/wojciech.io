@@ -42,14 +42,15 @@ const PICK: Record<RoleId | 'all', string[]> = {
 };
 const FILTERS: [RoleId | null, string][] = [[null, 'All'], ...(Object.entries(ROLE_LABEL) as [RoleId, string][])];
 
-export function Cases() {
+/* `full` is the Cases page: every case until a role is picked, and no link to itself */
+export function Cases({ full = false }: { full?: boolean }) {
   const [role, setRole] = useRole();
-  const cards = PICK[role ?? 'all'].map((k) => CASES[k]);
+  const cards = full && !role ? Object.values(CASES) : PICK[role ?? 'all'].map((k) => CASES[k]);
   return (
-    <section className="hs wrap" id="cases" aria-labelledby="cases-h">
+    <section className={`hs wrap${full ? ' hs--full' : ''}`} id="cases" aria-labelledby="cases-h">
       <div className="hs__top hs__top--row">
         <div>
-          <p className="eyebrow">Cases</p>
+          {!full && <p className="eyebrow">Cases</p>}
           <h2 className="hs__h2" id="cases-h">Problems I fixed and what changed</h2>
         </div>
         <div className="hs-filter" role="group" aria-label="Show cases for">
@@ -61,7 +62,7 @@ export function Cases() {
       <ul className="hs-cases" aria-live="polite">
         {cards.map((c) => (
           <li key={c.slug}>
-            <a className="hs-case" href={`work/${c.slug}.html`} {...tag('Case', 'home_cases')}>
+            <a className="hs-case" href={`work/${c.slug}.html`} {...tag('Case', full ? 'cases_problems' : 'home_cases')}>
               <span className="hs-case__k">{c.t}</span>
               <h3 className="hs-case__h">{c.result}</h3>
               <dl className="hs-case__dl">
@@ -73,7 +74,7 @@ export function Cases() {
           </li>
         ))}
       </ul>
-      <a className="hs-link" href="cases.html">All cases<Ph n="arrow-right" /></a>
+      {!full && <a className="hs-link" href="cases.html">All cases<Ph n="arrow-right" /></a>}
     </section>
   );
 }
