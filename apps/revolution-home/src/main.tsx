@@ -83,8 +83,8 @@ function Takes() {
 }
 const idleAfter = (set: (b: boolean) => void) => (e: { currentTarget: HTMLVideoElement }) => {
   /* the point plays once; then the calm-smile loop takes over (its first frame = the intro's last frame = the still) */
-  const el = e.currentTarget; if (!/me-9\.webm/.test(el.src)) return;
-  set(false); el.src = el.src.replace('me-9.webm', 'me-9-idle.webm'); el.loop = true; el.play().catch(() => {});
+  const el = e.currentTarget; if (!/me-9\.(webm|mov)/.test(el.src)) return;
+  set(false); el.src = el.src.replace(/me-9\.(webm|mov)/, 'me-9-idle.$1'); el.loop = true; el.play().catch(() => {});
 };
 function Me() {
   const v = useTake();
@@ -94,12 +94,15 @@ function Me() {
   const [ok, set] = useState(false);
   useEffect(() => set(false), [v]);
   const calm = useMQ('(prefers-reduced-motion: reduce)');
-  const can = /^[1-9]$/.test(v) && !calm && !/^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+  /* Safari plays no transparent webm, so the pointing clip also ships as HEVC with alpha (.mov) */
+  const safari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+  const can = /^[1-9]$/.test(v) && !calm && (!safari || v === '9');
+  const ext = safari ? 'mov' : 'webm';
   if (!can) return still;
   return (
     <span className={'me' + (ok ? ' is-on' : '')}>
       {still}
-      <video key={v} src={`/revolution/h/video/me-${v}.webm`} width={v === '9' ? 1050 : 822} height={v === '9' ? 1350 : 1416} autoPlay muted loop={v !== '9'} playsInline preload="auto" aria-hidden="true" onPlaying={() => set(true)} onEnded={idleAfter(set)} />
+      <video key={v} src={`/revolution/h/video/me-${v}.${ext}`} width={v === '9' ? 1050 : 822} height={v === '9' ? 1350 : 1416} autoPlay muted loop={v !== '9'} playsInline preload="auto" aria-hidden="true" onPlaying={() => set(true)} onEnded={idleAfter(set)} />
     </span>
   );
 }
@@ -406,20 +409,129 @@ const linkify = (t: string) => t.split(/(https?:\/\/[^\s)]+)/g).map((p, k) => !/
   : <a key={k} href={p.replace(/[.,]$/, '')} target="_blank" rel="noopener">{p.replace(/^https?:\/\//, '').replace(/[.,]$/, '')}</a>);
 
 /* ---------- hero: one 1440×900 composition, scaled as a whole, so nothing collides at any desktop width ---------- */
-/* who it is for and one figure, under the headline; the figure has its own source line */
-const LEAD = 'For B2B teams whose leads, ads and CRM do not add up to one pipeline.';
+type P = [number, number];
+type Cluster = { hub: P; to: P; c1: P; c2: P; nodes: [string, number, number][] };
+const CLUSTERS: Cluster[] = [
+  { hub: [213, 192], to: [650, 410], c1: [470, 192], c2: [650, 250], nodes: [['AWS', 60, 134], ['Kubernetes', 162, 134], ['Docker', 264, 134], ['GitHub', 366, 134], ['Cloudflare', 60, 250], ['Supabase', 162, 250], ['Terminal', 264, 250], ['Sentry', 366, 250]] },
+  { hub: [1227, 192], to: [790, 410], c1: [970, 192], c2: [790, 250], nodes: [['BigQuery', 1074, 134], ['PostHog', 1176, 134], ['GA4', 1278, 134], ['Looker', 1380, 134], ['Google Ads', 1074, 250], ['Meta', 1176, 250], ['LinkedIn', 1278, 250], ['Semrush', 1380, 250]] },
+  { hub: [213, 744], to: [600, 690], c1: [420, 744], c2: [520, 690], nodes: [['Claude', 60, 684], ['OpenAI', 162, 684], ['Gemini', 264, 684], ['Cursor', 366, 684], ['Zapier', 60, 804], ['Make', 162, 804], ['n8n', 264, 804], ['ElevenLabs', 366, 804]] },
+  { hub: [1178, 744], to: [840, 690], c1: [1020, 744], c2: [920, 690], nodes: [['Figma', 1052, 684], ['Framer', 1136, 684], ['Canva', 1220, 684], ['Miro', 1304, 684], ['Nano Banana', 1388, 684], ['HubSpot', 1052, 804], ['Apollo', 1136, 804], ['Salesforce', 1220, 804], ['Lemlist', 1304, 804], ['Pipedrive', 1388, 804]] },
+];
+const seed = (i: number) => { const v = Math.sin(i * 91.17) * 43758.5453; return v - Math.floor(v); };
+
+function Net() {
+  const [hot, setHot] = useState<string | null>(null);
+  let w = 0;
+  return (
+    <div className="net" aria-hidden="true">
+      <svg width="1440" height="900" viewBox="0 0 1440 900">
+        {CLUSTERS.map((c, k) => {
+          const [hx, hy] = c.hub;
+          const trunk = `M${hx} ${hy} C${c.c1[0]} ${c.c1[1]} ${c.c2[0]} ${c.c2[1]} ${c.to[0]} ${c.to[1]}`;
+          return <g key={k} style={vars({ '--k': k })}>
+            {c.nodes.map(([n, x, y], i) => {
+              const dir = hy > y ? 1 : -1, sy = y + dir * 20, my = (sy + hy) / 2, d = `M${x} ${sy} C${x} ${my} ${hx} ${my} ${hx} ${hy}`, idx = w++;
+              return <g key={n} className={hot === n ? 'is-hot' : undefined}>
+                <path className="wire" pathLength={1} style={vars({ '--i': i })} d={d} />
+                <path className="flow" pathLength={1} style={vars({ '--fd': `${(seed(idx) * 9).toFixed(2)}s` })} d={d} />
+              </g>;
+            })}
+            <path className="trunk" pathLength={1} d={trunk} />
+            <path className="pulse" pathLength={1} style={vars({ '--fd': `${2.2 + k * 0.9}s` })} d={trunk} />
+            <circle className="hub" cx={hx} cy={hy} r="6.5" />
+          </g>;
+        })}
+      </svg>
+      {CLUSTERS.flatMap((c, k) => c.nodes.map(([n, x, y], i) => {
+        const dist = Math.hypot(x - c.hub[0], y - c.hub[1]);
+        return <span key={n} className={`node${y < c.hub[1] ? ' node--up' : ''}`} onPointerEnter={() => setHot(n)} onPointerLeave={() => setHot(null)} style={vars({ left: `${x}px`, top: `${y}px`, '--d': `${(0.72 + k * 0.08 + dist / 900 + i * 0.012).toFixed(3)}s`, '--z': (Math.abs(x - 720) / 720).toFixed(3) })}><b><Mark n={n} /></b><small>{n}</small></span>;
+      }))}
+      {CLUSTERS.map((c, k) => { const [hx, hy] = c.hub; const name = hy < 450 ? (hx < 720 ? 'Build' : 'Measure') : (hx < 720 ? 'Automate' : 'Sell'); return <span key={name} className="hubtag" style={vars({ left: `${hx}px`, top: `${hy}px`, '--k': k })}>{name}</span>; })}
+    </div>
+  );
+}
+
+/* one figure, a small line by the portrait (TRESC-HOME 5.1, question 6) */
 const Proof = ({ cls }: { cls: string }) => <p className={cls}><b>20 years in B2B growth</b><span>10 of them in SaaS</span></p>;
 
-/* phone: headline, the photo on the arch, who it is for, the prompt */
+/* phone: the same map of tools, drawn in the empty corners the headline leaves, every wire running into the portrait */
+const MTOOLS = ['Claude', 'HubSpot', 'Google Ads', 'GA4', 'n8n', 'Salesforce', 'OpenAI', 'Meta', 'PostHog', 'Zapier', 'Figma', 'Supabase'];
+type MNode = { n: string; x: number; y: number };
+const T2 = 13;
+type MGrp = { hub: [number, number]; to: [number, number]; nodes: MNode[] };
+function PhoneNet() {
+  const me = useRef<HTMLDivElement>(null);
+  const [g, setG] = useState<{ w: number; h: number; groups: MGrp[] } | null>(null);
+  useLayoutEffect(() => {
+    const el = me.current?.parentElement; if (!el) return;
+    const lay = () => {
+      const R = el.getBoundingClientRect(), T = 30, GAP = 14;
+      /* the text itself, not its box: a line can be a block as wide as the screen */
+      const box = (q: string) => [...el.querySelectorAll(q)].map((x) => { const r = document.createRange(); r.selectNodeContents(x); return r.getBoundingClientRect(); });
+      const white = box('.mhead__l .line b'), lime = box('.mhead__r .line b'), arch = el.querySelector('.mphoto__arch')?.getBoundingClientRect();
+      if (!white.length || !lime.length || !arch) return;
+      /* two zones the headline leaves empty, beside the white lines and beside the lime ones (whichever side is free,
+         so Arabic mirrors it); both get the same grid */
+      type Z = [number, number, number, number];
+      const zone = (bs: DOMRect[]): Z => {
+        const l = Math.min(...bs.map((b) => b.left)) - R.left, r = Math.max(...bs.map((b) => b.right)) - R.left, y0 = bs[0].top - R.top, y1 = bs[bs.length - 1].bottom - R.top;
+        return R.width - 20 - (r + 20) >= l - 40 ? [r + 20, R.width - 20, y0, y1] : [20, l - 20, y0, y1];
+      };
+      const A = zone(white), B = zone(lime);
+      const fit = (n: number) => Math.max(0, Math.floor((n + GAP) / (T + GAP)));
+      const cols = Math.min(3, fit(A[1] - A[0]), fit(B[1] - B[0])), rows = Math.min(2, fit(A[3] - A[2]), fit(B[3] - B[2]));
+      const fill = ([x0, x1, y0, y1]: Z) => {
+        const out: [number, number][] = [];
+        const ox = x0 + (x1 - x0 - (cols * T + (cols - 1) * GAP)) / 2, oy = y0 + (y1 - y0 - (rows * T + (rows - 1) * GAP)) / 2;
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) out.push([ox + c * (T + GAP) + T / 2, oy + r * (T + GAP) + T / 2]);
+        return out;
+      };
+      const a = fill(A), b = fill(B);
+      /* as on desktop: each group of tools wires into a hub just below it, and one trunk runs from the hub into its
+         shoulder of the arch, just inside the curve, so it ends behind the arch */
+      const cx = arch.left - R.left + arch.width / 2, ay = arch.top - R.top + arch.width * 0.1 + 8;
+      let k = 0;
+      const grp = (pts: [number, number][], z: Z): MGrp | null => {
+        if (!pts.length) return null;
+        const side = (z[0] + z[1]) / 2 > cx ? 1 : -1;
+        const hx = pts.reduce((s, p) => s + p[0], 0) / pts.length, hy = Math.max(...pts.map((p) => p[1])) + T / 2 + 16;
+        return { hub: [hx, hy], to: [cx + side * arch.width * 0.3, ay], nodes: pts.map(([x, y]) => ({ n: MTOOLS[k++], x, y })) };
+      };
+      const groups = [grp(a, A), grp(b, B)].filter((x): x is MGrp => !!x);
+      setG({ w: R.width, h: ay + 4, groups });
+    };
+    lay();
+    const ro = new ResizeObserver(lay); ro.observe(el);
+    document.fonts?.ready.then(lay);
+    return () => ro.disconnect();
+  }, []);
+  if (!g) return <div className="mnet" ref={me} aria-hidden="true" />;
+  return (
+    <div className="mnet" ref={me} aria-hidden="true" style={{ height: `${g.h}px` }}>
+      <svg width={g.w} height={g.h} viewBox={`0 0 ${g.w} ${g.h}`}>
+        {g.groups.map(({ hub: [hx, hy], to: [tx, ty], nodes }, j) => (
+          <g key={j} style={vars({ '--k': j })}>
+            {nodes.map(({ n, x, y }, i) => { const sy = y + T2; const my = (sy + hy) / 2; return <path key={n} className="mwire" pathLength={1} style={vars({ '--i': i })} d={`M${x.toFixed(1)} ${sy.toFixed(1)} C${x.toFixed(1)} ${my.toFixed(1)} ${hx.toFixed(1)} ${my.toFixed(1)} ${hx.toFixed(1)} ${hy.toFixed(1)}`} />; })}
+            <path className="mtrunk" pathLength={1} d={`M${hx.toFixed(1)} ${hy.toFixed(1)} C${hx.toFixed(1)} ${((hy + ty) / 2).toFixed(1)} ${tx.toFixed(1)} ${((hy + ty) / 2).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`} />
+            <circle className="hub" cx={hx} cy={hy} r="4.5" />
+          </g>))}
+      </svg>
+      {g.groups.flatMap((q) => q.nodes).map(({ n, x, y }, i) => <span key={n} className="mnode" style={vars({ left: `${x}px`, top: `${y}px`, '--i': i })}><Mark n={n} /></span>)}
+    </div>
+  );
+}
+
+/* phone: headline over a map of tools, the photo on the arch, one figure, the prompt */
 function PhoneHero() {
   return (
     <section className="mhero">
+      <PhoneNet />
       <h1 className="mhead">
         <span className="mhead__l">{['I build', 'revenue', 'systems.'].map((t, i) => <span key={t} className="line" style={vars({ '--i': i })}><b>{t}</b></span>)}</span>
         <span className="mhead__r">{['Then I', 'run them.'].map((t, i) => <span key={t} className="line" style={vars({ '--i': i + 3 })}><b>{t}</b></span>)}</span>
       </h1>
       <div className="mphoto"><i className="mphoto__arch" aria-hidden="true" /><Me /></div>
-      <div className="mlead"><p>{LEAD}</p><Proof cls="mproof" /></div>
+      <Proof cls="mproof" />
       <Prompt flow />
     </section>
   );
@@ -457,7 +569,7 @@ function Hero() {
           <span className="head__l">{['I build', 'revenue', 'systems.'].map((t, i) => <span key={t} className="line" style={vars({ '--i': i })}><b>{t}</b></span>)}</span>
           <span className="head__r">{['Then', 'I run', 'them.'].map((t, i) => <span key={t} className="line" style={vars({ '--i': i + 3 })}><b>{t}</b></span>)}</span>
         </h1>
-        <p className="hlead">{LEAD}</p>
+        <Net />
         <Proof cls="hproof" />
         <Prompt />
       </div>
