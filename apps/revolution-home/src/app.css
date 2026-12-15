@@ -1887,7 +1887,7 @@ a:hover .x-arr { translate: 4px 0; }
 .z-upd { margin: 0; font-size: 14px; color: var(--mut); }
 .z-ahero__pic { display: block; aspect-ratio: 4 / 3; border-radius: var(--r-lg); overflow: hidden; } .z-ahero__pic img { width: 100%; height: 100%; object-fit: cover; }
 .z-agrid { display: grid; grid-template-columns: 280px minmax(0, 700px); justify-content: space-between; gap: 64px; padding-top: 32px; border-top: 1px solid var(--line); }
-.z-rail { position: sticky; top: 96px; align-self: start; display: flex; flex-direction: column; gap: 22px; }
+.z-rail { position: sticky; top: 96px; align-self: start; display: flex; flex-direction: column; gap: 22px; max-height: calc(100dvh - 112px); overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; margin-inline: -4px; padding: 0 4px 4px; } .z-rail > * { flex-shrink: 0; } /* taller than the screen (open AI Espresso form, short window): the rail scrolls on its own, and focus scrolls into view */
 .z-share { display: flex; gap: 6px; } .z-share a, .z-share button { display: grid; place-items: center; min-width: 38px; height: 38px; padding: 0 6px; border: 0; border-radius: var(--r-sm); background: none; color: var(--ink); cursor: pointer; } .z-share a:hover, .z-share button:hover { background: color-mix(in srgb, var(--ink) 6%, transparent); } .z-share small { font: 600 12px var(--font); }
 .z-rail__h { margin: 0; padding-top: 18px; border-top: 1px solid var(--line); font: 600 13px var(--font); }
 .z-toc { list-style: none; margin: -8px 0 0; padding: 0; display: grid; }
@@ -2166,7 +2166,7 @@ a:hover .x-arr { translate: 4px 0; }
 .s-tag { justify-self: start; display: inline-block; font-size: 11px; font-weight: 600; letter-spacing: var(--track-eyebrow); text-transform: uppercase; padding: 4px 8px; border-radius: var(--r-xs); background: var(--lime); color: var(--black); }
 .s-box__f { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--sl); font-size: 14px; line-height: 1.5; color: var(--mut); }
 .s-box__f b { color: var(--ink); font-weight: 600; }
-.s-box__f small { display: block; margin-top: 6px; font-size: 12px; opacity: .75; }
+.s-box__f small { display: block; margin-top: 6px; font-size: 12px; }
 .s-seg { position: relative; display: inline-grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 4px; border-radius: var(--r-sm); background: color-mix(in srgb, var(--ink) 6%, transparent); }
 .s-seg button { position: relative; z-index: 1; border: 0; background: none; padding: 9px 14px; font: inherit; font-size: 13px; font-weight: 600; color: var(--mut); cursor: pointer; white-space: nowrap; transition: color var(--d-2); }
 .s-seg button.on { color: var(--black); }
@@ -2177,6 +2177,7 @@ a:hover .x-arr { translate: 4px 0; }
 .s-score__list { --pitch: 64px; --row: 56px; position: relative; height: calc(var(--n) * var(--pitch)); }
 .s-lead { position: absolute; left: 0; right: 0; top: 0; height: var(--row); translate: 0 calc(var(--i) * var(--pitch)); display: grid; grid-template-columns: 36px minmax(0, 2fr) minmax(0, 1fr) 34px 118px; align-items: center; gap: 14px; padding: 0 12px; border-radius: var(--r-md); transition: translate .7s cubic-bezier(.3,1.2,.4,1), background var(--d-2); }
 .s-lead.hot { background: color-mix(in srgb, var(--lime) 18%, transparent); }
+.s-lead.hot .s-lead__t em { color: color-mix(in srgb, var(--mut) 50%, var(--ink)); } /* --mut alone drops under 4.5:1 on the dark lime band */
 .s-lead.hot .s-av { background: var(--black); color: var(--lime); }
 .s-lead__t { min-width: 0; display: grid; gap: 4px; }
 .s-lead__t b { font-size: 14px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -2226,12 +2227,13 @@ a:hover .x-arr { translate: 4px 0; }
 .s-run__h i { width: 9px; height: 9px; border-radius: 50%; background: #2BC48A; box-shadow: 0 0 0 4px rgb(43 196 138 / .2); }
 .s-run__h small { grid-column: 2; font-size: 12px; font-weight: 600; color: var(--mut); }
 .s-run ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
-.s-run li { position: relative; display: grid; gap: 2px; padding: 8px 10px 8px 34px; border-radius: var(--r-sm); opacity: .3; transition: opacity var(--d-2), background var(--d-2); }
+.s-run li { position: relative; display: grid; gap: 2px; padding: 8px 10px 8px 34px; border-radius: var(--r-sm); transition: color var(--d-2), background var(--d-2); }
+.s-run li:not(.ok, .now) b { color: var(--mut); font-weight: 500; } /* steps still to come: muted text, empty ring; no opacity, so the text keeps 4.5:1 */
 .s-run li::before { content: ''; position: absolute; left: 10px; top: 11px; width: 14px; height: 14px; border-radius: 50%; box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 30%, transparent); }
 .s-run li b { font-size: 13px; font-weight: 600; } .s-run li small { font-size: 12px; color: var(--mut); }
-.s-run li.ok { opacity: 1; }
 .s-run li.ok::before { background: var(--black) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M4 7.2l2 2 4-4.4' fill='none' stroke='%23D2FF00' stroke-width='1.8' stroke-linecap='round'/%3E%3C/svg%3E"); box-shadow: none; }
-.s-run li.now { opacity: 1; background: color-mix(in srgb, var(--lime) 22%, transparent); }
+.s-run li.now { background: color-mix(in srgb, var(--lime) 22%, transparent); }
+.s-run li.now small { color: color-mix(in srgb, var(--mut) 50%, var(--ink)); }
 .s-run li.now::before { box-shadow: inset 0 0 0 1.5px var(--ink); animation: s-spin 1s linear infinite; border-top-color: transparent; background: conic-gradient(var(--ink) 0 25%, transparent 25%); mask: radial-gradient(circle, transparent 4.5px, #000 5px); }
 @keyframes s-spin { to { rotate: 1turn; } }
 
@@ -2266,7 +2268,7 @@ a:hover .x-arr { translate: 4px 0; }
 .s-dis em, .s-drift em { font-style: normal; font-size: 12px; padding: 4px 8px; border-radius: var(--r-sm); background: rgb(255 255 255 / .1); }
 .s-drift em { background: color-mix(in srgb, var(--ink) 7%, transparent); }
 .s-drift em.up { background: var(--lime); color: var(--black); }
-.s-drift em.dn { background: color-mix(in srgb, #E5484D 18%, transparent); color: #C2272D; }
+.s-drift em.dn { background: color-mix(in srgb, #E5484D 18%, transparent); color: color-mix(in srgb, #E5484D 55%, var(--ink)); } /* deep red on light, pale red on dark: 4.5:1 both ways */
 
 /* steps light up as you read */
 .z-art .x-steps li { transition: opacity var(--d-2), background var(--d-2); }

@@ -839,6 +839,12 @@ export function HomeBlocks({ theme }: { theme?: string }) {
 function Page() {
   const phone = useMQ(PHONE);
   const [theme, setTheme] = useState(document.documentElement.dataset.theme!);
+  /* The shell's theme-color metas follow the system scheme. A saved or toggled theme can differ from it,
+     so both metas take the page colour of the theme actually shown. */
+  useEffect(() => {
+    const paper = getComputedStyle(document.documentElement).getPropertyValue('--paper').trim();
+    if (paper) document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => { m.content = paper; });
+  }, [theme]);
   const flip = () => {
     const next = theme === 'dark' ? 'light' : 'dark';
     const run = () => { document.documentElement.dataset.theme = next; setTheme(next); };
