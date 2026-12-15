@@ -129,7 +129,7 @@ const grp = (k: string, label: string, cols: MCol[], feat?: MFeat, foot?: MCol):
 const MENU: MGroup[] = [
   grp('work', 'Work', [
     { h: 'Proof', items: [
-      { g: 'case', t: 'Cases', d: 'Twelve companies, one result each', href: 'cases.html' },
+      { g: 'case', t: 'Cases', d: 'Problem, build, result', href: 'cases.html' },
       { g: 'flow', t: 'The system', d: 'Before and after, one pipeline', href: './index.html#system' },
       { g: 'shelf', t: 'Library', d: 'Free tools, repos, prompts and demos', href: 'library.html' },
     ] },
@@ -167,8 +167,8 @@ const MENU: MGroup[] = [
   ], { img: '/revolution/h/foto/codilime.webp', k: 'Latest', t: 'Lead scoring that survives contact with sales', d: 'GTM Architecture · 6 min', href: 'insight.html', cta: 'Read the note' }),
   grp('me', 'About', [
     { h: 'Me', items: [
-      { g: 'me', t: 'About me', d: 'Twenty years, twelve roles', href: 'about.html' },
-      { g: 'case', t: 'Cases', d: 'Twelve companies, one result each', href: 'cases.html' },
+      { g: 'me', t: 'About me', d: 'Twenty years in B2B growth', href: 'about.html' },
+      { g: 'case', t: 'Cases', d: 'Problem, build, result', href: 'cases.html' },
       { g: 'cert', t: 'Certificates', d: 'Google, HubSpot, Reforge and more', href: 'about.html#certs' },
       { g: 'quote', t: 'References', d: 'What people I worked with say', href: 'about.html#references' },
     ] },
@@ -455,7 +455,6 @@ function Net() {
 }
 
 /* one figure, a small line by the portrait (TRESC-HOME 5.1, question 6) */
-const Proof = ({ cls }: { cls: string }) => <p className={cls}><b>20 years in B2B growth</b><span>10 of them in SaaS</span></p>;
 
 /* phone: the same map of tools, drawn in the empty corners the headline leaves, every wire running into the portrait */
 const MTOOLS = ['Claude', 'HubSpot', 'Google Ads', 'GA4', 'n8n', 'Salesforce', 'OpenAI', 'Meta', 'PostHog', 'Zapier', 'Figma', 'Supabase'];
@@ -528,7 +527,6 @@ function PhoneHero() {
         {' '}<span className="mhead__r"><span className="line" style={vars({ '--i': 1 })}><b>Then I run them.</b></span></span>
       </h1>
       <div className="mphoto"><i className="mphoto__arch" aria-hidden="true" /><Me /></div>
-      <Proof cls="mproof" />
       <Prompt flow />
     </section>
   );
@@ -567,7 +565,6 @@ function Hero() {
           <span className="head__r">{['Then', 'I run', 'them.'].map((t, i) => <span key={t} className="line" style={vars({ '--i': i + 3 })}><b>{t}</b></span>)}</span>
         </h1>
         <Net />
-        <Proof cls="hproof" />
         <Prompt />
       </div>
     </section>
@@ -863,7 +860,7 @@ function Page() {
     <main>
       {/* variant B (product window instead of the portrait) on trial behind ?hero=b */}
       {new URLSearchParams(location.search).get('hero') === 'b'
-        ? <HeroB phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} proof={<Proof cls={phone ? 'mproof' : 'hproof'} />} theme={theme} />
+        ? <HeroB phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} theme={theme} />
         : phone ? <PhoneHero /> : <Hero />}
       <div className="logos" aria-label="Where I worked"><div>{[0, 1].flatMap((c) => logos.map((l) => <img key={c + l.src} src={l.src} alt={c ? '' : l.alt} aria-hidden={c ? true : undefined} style={vars({ '--k': l.k ?? 1 })} />))}</div></div>
       <Broken />
