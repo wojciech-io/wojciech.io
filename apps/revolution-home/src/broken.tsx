@@ -1,6 +1,6 @@
 import './broken.css';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
-import { PROBLEMS, ROLES, SOLUTION, type RoleId } from './data/solutions';
+import { PROBLEMS, ROLES, SOLUTION, type RoleId } from './data/broken';
 import { Ph } from './ph';
 
 /* Pick what is broken: six problems in a fixed order, and an "I am" switch.

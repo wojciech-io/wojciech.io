@@ -1,0 +1,228 @@
+// Emails of the lead pipeline, as plain text, sent through Resend.
+//
+// Automatic: mail 1 (confirmation to the lead) and the alerts to Wojciech.
+// Mail 3 (the draft with the brief link) is only ever sent from Wojciech's
+// draft page, by his click, or by him from his own mailbox.
+//
+// Sender and alert recipient are configuration (question 19 is still open):
+//   LEAD_FROM      e.g. "Wojciech Luszczynski <hello@wojciech.io>"
+//   LEAD_ALERT_TO  where alerts go
+//   LEAD_REPLY_TO  optional reply-to for mails to leads
+// Without RESEND_API_KEY, LEAD_FROM or a recipient nothing is sent.
+
+import { CAL_URL, PATHS, PROBLEMS, ROLES, SITE, firstName, formatMeeting, type ProblemSlug } from './lead-core';
+import type { LeadRow } from './lead-db';
+
+export interface MailEnv {
+  RESEND_API_KEY?: string;
+  LEAD_FROM?: string;
+  LEAD_ALERT_TO?: string;
+  LEAD_REPLY_TO?: string;
+  LEADS_SHEET_URL?: string;
+}
+
+export interface Mail {
+  to: string;
+  subject: string;
+  text: string;
+  replyTo?: string;
+}
+
+export type SendResult = { ok: true; id: string | null } | { ok: false; reason: 'not_configured' | 'failed' };
+
+export async function sendMail(env: MailEnv, mail: Mail): Promise<SendResult> {
+  const key = env.RESEND_API_KEY?.trim();
+  const from = env.LEAD_FROM?.trim();
+  if (!key || !from || !mail.to) return { ok: false, reason: 'not_configured' };
+  try {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${key}`, 'content-type': 'application/json' },
+      body: JSON.stringify({
+        from,
+        to: [mail.to],
+        subject: mail.subject.replace(/[\r\n]+/g, ' '),
+        text: mail.text,
+        ...(mail.replyTo ? { reply_to: mail.replyTo } : {}),
+      }),
+    });
+    if (!res.ok) {
+      console.error('lead: resend status', res.status);
+      return { ok: false, reason: 'failed' };
+    }
+    const body = (await res.json().catch(() => ({}))) as { id?: string };
+    return { ok: true, id: body.id ?? null };
+  } catch (e) {
+    console.error('lead: resend error', e instanceof Error ? e.constructor.name : typeof e);
+    return { ok: false, reason: 'failed' };
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Helpers
+
+export function problemName(slug: string | null, lang: 'en' | 'pl' = 'en'): string | null {
+  const p = slug ? PROBLEMS[slug as ProblemSlug] : undefined;
+  if (!p) return null;
+  return lang === 'pl' ? p.pl : p.name;
+}
+
+function lower(s: string): string {
+  return s.charAt(0).toLowerCase() + s.slice(1);
+}
+
+/** Cal.com link that carries the lead id, so a later booking finds its lead. */
+export function calLinkFor(lead: Pick<LeadRow, 'id'>): string {
+  return `${CAL_URL}?metadata%5BleadId%5D=${encodeURIComponent(lead.id)}`;
+}
+
+export function briefUrl(token: string): string {
+  return `${SITE}/brief/${token}`;
+}
+
+function isBooked(lead: LeadRow): boolean {
+  return !!lead.meeting_at && Date.parse(lead.meeting_at) > Date.now();
+}
+
+// ---------------------------------------------------------------------------
+// Mail 1: confirmation to the lead (automatic)
+
+export function confirmationMail(lead: LeadRow): Mail {
+  const name = firstName(lead.name);
+  const p = problemName(lead.problem, lead.lang);
+  if (lead.lang === 'pl') {
+    const when = isBooked(lead)
+      ? `Rozmawiamy ${formatMeeting(lead.meeting_at!, lead.meeting_tz, 'pl')}. Link do Google Meet jest w zaproszeniu w kalendarzu.`
+      : `Nie masz jeszcze terminu. Mój kalendarz jest tutaj: ${calLinkFor(lead)}`;
+    return {
+      to: lead.email,
+      subject: 'Twoja prośba o rozmowę dotarła',
+      text: [
+        `Cześć ${name},`,
+        p ? `dzięki za wiadomość o tym, że ${p}. Każdą prośbę czytam sam przed rozmową.` : 'dzięki za wiadomość. Każdą prośbę czytam sam przed rozmową.',
+        when,
+        `Przed rozmową dostaniesz ode mnie jednostronicowy brief z tym, co sprawdziłbym najpierw w ${lead.company}.`,
+        'Wojciech Luszczynski\nwojciech.io',
+      ].join('\n\n'),
+    };
+  }
+  const when = isBooked(lead)
+    ? `We talk on ${formatMeeting(lead.meeting_at!, lead.meeting_tz)}. The Google Meet link is in the calendar invite.`
+    : `You have not picked a time yet. My calendar is here: ${calLinkFor(lead)}`;
+  return {
+    to: lead.email,
+    subject: 'Your call request is in',
+    text: [
+      `Hi ${name},`,
+      p ? `Thanks for the note about ${lower(p)}. I read every request myself before the call.` : 'Thanks for the note. I read every request myself before the call.',
+      when,
+      `Before the call you will get a one-page brief from me with what I would check first at ${lead.company}.`,
+      'Wojciech Luszczynski\nwojciech.io',
+    ].join('\n\n'),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Mail 2: alert to Wojciech (automatic). Plain, readable on a phone.
+
+export function leadFacts(lead: LeadRow): string {
+  const rows: [string, string | null][] = [
+    ['Name', lead.name],
+    ['Email', lead.email + (lead.free_email ? ' (free mail domain)' : '')],
+    ['Company', lead.company],
+    ['Company domain', lead.company_domain],
+    ['Team size', lead.team_size],
+    ['Problem', problemName(lead.problem)],
+    ['Role', lead.role ? ROLES[lead.role as keyof typeof ROLES] ?? lead.role : null],
+    ['Path', lead.path ? PATHS[lead.path as keyof typeof PATHS] ?? lead.path : null],
+    ['Newsletter', lead.newsletter ? 'yes, ticked AI Espresso' : 'no'],
+    ['Meeting', lead.meeting_at ? formatMeeting(lead.meeting_at, lead.meeting_tz) : 'not booked yet'],
+  ];
+  const lines = rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`);
+  lines.push('', 'Question, verbatim:', lead.question || '(none)');
+  return lines.join('\n');
+}
+
+export function alertMail(lead: LeadRow, to: string, opts: { sheetUrl?: string; draftUrl?: string } = {}): Mail {
+  const p = problemName(lead.problem) || 'no problem picked';
+  const tail: string[] = [];
+  if (opts.sheetUrl) tail.push(`Sheet: ${opts.sheetUrl}`);
+  if (opts.draftUrl) tail.push(`Draft page (the brief lands here within 15 minutes): ${opts.draftUrl}`);
+  return {
+    to,
+    subject: `New call request · ${lead.company} · ${p}`,
+    text: [leadFacts(lead), tail.join('\n')].filter(Boolean).join('\n\n'),
+  };
+}
+
+// ---------------------------------------------------------------------------
+// Mail 3: the draft to the lead. Built here, sent only by Wojciech.
+
+export function draftMail(lead: LeadRow, briefLink: string): Mail {
+  const name = firstName(lead.name);
+  const p = problemName(lead.problem, lead.lang);
+  if (lead.lang === 'pl') {
+    const next = isBooked(lead)
+      ? `Do zobaczenia ${formatMeeting(lead.meeting_at!, lead.meeting_tz, 'pl')}. Link do Meet: ${lead.meeting_url || 'w zaproszeniu w kalendarzu'}`
+      : `Jeśli to warte 30 minut, wybierz termin tutaj: ${calLinkFor(lead)}`;
+    return {
+      to: lead.email,
+      subject: `${lead.company}: od czego zacząć`,
+      text: [
+        `Cześć ${name},`,
+        `przed naszą rozmową przejrzałem stronę ${lead.company}. Twój jednostronicowy brief jest tutaj: ${briefLink}`,
+        `Są w nim miejsca, w których najpewniej zaczyna się problem${p ? ` „${p}”` : ''}, i sposób sprawdzenia każdego z nich. Widziałem tylko Twoją stronę i notatkę, więc traktuj je jako pytania na rozmowę.`,
+        next,
+        'Wojciech',
+      ].join('\n\n'),
+    };
+  }
+  const next = isBooked(lead)
+    ? `See you on ${formatMeeting(lead.meeting_at!, lead.meeting_tz)}. Meet link: ${lead.meeting_url || 'in the calendar invite'}`
+    : `If it is worth 30 minutes, pick a time here: ${calLinkFor(lead)}`;
+  return {
+    to: lead.email,
+    subject: `${lead.company}: what I would check first`,
+    text: [
+      `Hi ${name},`,
+      `I looked at ${lead.company} before our call. Your one-page brief is here: ${briefLink}`,
+      `It lists the places where ${p ? lower(p) : 'the problem'} most likely starts, and how I would check each one. I only saw your website and your note, so treat them as questions for the call.`,
+      next,
+      'Wojciech',
+    ].join('\n\n'),
+  };
+}
+
+/** mailto: that opens mail 3 in Wojciech's own mail app, ready to edit and send. */
+export function mailtoFor(mail: Mail): string {
+  return `mailto:${encodeURIComponent(mail.to)}?subject=${encodeURIComponent(mail.subject)}&body=${encodeURIComponent(mail.text)}`;
+}
+
+// ---------------------------------------------------------------------------
+// Alerts after the brief run
+
+export function draftReadyMail(lead: LeadRow, to: string, draft: Mail, draftPage: string, flags: string[]): Mail {
+  return {
+    to,
+    subject: `Draft ready · ${lead.company}`,
+    text: [
+      `The brief for ${lead.name} at ${lead.company} is ready. Read it, edit the draft and send it yourself.`,
+      `Draft page (send, or mark as sent): ${draftPage}`,
+      flags.length ? `Check before sending:\n${flags.map((f) => `- ${f}`).join('\n')}` : '',
+      '--- draft ---',
+      `To: ${draft.to}\nSubject: ${draft.subject}\n\n${draft.text}`,
+    ].filter(Boolean).join('\n\n'),
+  };
+}
+
+export function briefFailedMail(lead: LeadRow, to: string, reason: string, draftPage?: string): Mail {
+  return {
+    to,
+    subject: `Brief failed · ${lead.company}`,
+    text: [
+      `The one-pager for this lead could not be prepared (${reason}). Nothing was sent to them. Write to them yourself.`,
+      leadFacts(lead),
+      draftPage ? `Draft page: ${draftPage}` : '',
+    ].filter(Boolean).join('\n\n'),
+  };
+}
