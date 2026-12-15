@@ -2,12 +2,13 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { absolutizeAssets } from '../lib/revolutionLocalePages';
+import { HERO_PHOTO } from '../../apps/revolution-home/src/hero-test';
 import { HOME_BUNDLE, HOME_STYLES, reactPages } from './revolution-pages';
 
 /**
  * The Home hero photo is the largest contentful paint. The React Home renders it from the bundle, so
- * the shell's <head> preloads it at high priority to start the download before the script runs, and
- * preloads the one font the hero heading needs. A preload that names a file the page does not paint
+ * a small script in the shell's <head> preloads it at high priority to start the download before the bundle
+ * runs (only for the versions of the hero test that show it, src/hero-test.ts), and the head preloads the one font the hero heading needs. A preload that names a file the page does not paint
  * is a wasted high-priority download: tests/e2e/revolution-home-lcp.spec.ts checks in a browser that
  * the preloaded photo is the one the hero shows. Here: the static part, read from the shells.
  *
@@ -24,21 +25,19 @@ const head = (html: string) => html.slice(0, html.indexOf('</head>'));
 const hrefOf = (tag: string): string | undefined => tag.match(/\shref="([^"]*)"/)?.[1];
 
 describe('the Home hero photo', () => {
-  it('is preloaded once in the head of the Home shell, at high priority, from a file that exists', () => {
+  it('is preloaded by the hero script of the Home shell, at high priority, and by no static link', () => {
     expect(index, 'public/revolution/index.html is a React shell').not.toBe('');
-    const preloads = [...head(index).matchAll(/<link rel="preload"[^>]*as="image"[^>]*>/g)].map((m) => m[0]);
-    expect(preloads).toHaveLength(1);
-    const [preload] = preloads;
-    expect(preload).toContain('fetchpriority="high"');
-    const href = hrefOf(preload) ?? '';
-    expect(href).toMatch(/^\/revolution\/.+\.(webp|avif|jpg|png)$/);
-    expect(existsSync(join(root, href.slice('/revolution/'.length))), href).toBe(true);
+    // A static link would be downloaded for version b of the hero test as well, which shows no photo.
+    expect(head(index)).not.toMatch(/<link rel="preload"[^>]*as="image"/);
+    const script = head(index).match(/<script data-hero-test>([\s\S]*?)<\/script>/)?.[1] ?? '';
+    expect(script).toContain("l.fetchPriority='high'");
+    expect(script).toContain(`l.href='${HERO_PHOTO}'`);
+    expect(existsSync(join(root, HERO_PHOTO.slice('/revolution/'.length))), HERO_PHOTO).toBe(true);
   });
 
   it('is the photo of a hero <img> in the bundle source, which the bundle marks high priority', () => {
-    const href = hrefOf(head(index).match(/<link rel="preload"[^>]*as="image"[^>]*>/)?.[0] ?? '') ?? '';
     const main = readFileSync(join(process.cwd(), 'apps/revolution-home/src/main.tsx'), 'utf8');
-    expect(main).toMatch(new RegExp(`<img src="${href.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}"[^>]*fetchPriority="high"`));
+    expect(main).toMatch(new RegExp(`<img src="${HERO_PHOTO.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')}"[^>]*fetchPriority="high"`));
   });
 });
 

@@ -1,4 +1,4 @@
-/* Hero, variant B (behind ?hero=b while Wojciech compares): the headline and the prompt on a plain page, then one app
+/* Hero, version B of the test (hero-test.ts): the headline and the prompt on a plain page, then one app
    window instead of the portrait. Built the way Linear shows its product: a whole, dense, quiet app at real interface
    sizes (13 to 14 px), one lit focus (the drafted reply) and the rest hushed. Relora on sample data: the thread with
    Daniel, what Relora read, the draft with its sources, and the account beside it. The site's neutrals and the lime,
@@ -102,7 +102,7 @@ function Window() {
       up: () => { if (drag) { drag = false; setScrub(false); show(LEADS[who].w); setCard(true); } },
     };
     const io = new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !on) { on = true; const first = !el.classList.contains('is-live'); el.classList.add('is-live'); if (!first) { v = vec(LEADS[who]); draw(); show(LEADS[who].w); } void play(first ? 0 : (who + 1) % LEADS.length, first); }
+      if (e.isIntersecting && !on) { on = true; const first = el.dataset.live === undefined; el.dataset.live = ''; /* not a class: React rewrites className on every step */ if (!first) { v = vec(LEADS[who]); draw(); show(LEADS[who].w); } void play(first ? 0 : (who + 1) % LEADS.length, first); }
       else if (!e.isIntersecting && on) { on = false; run++; stop(); seen(false); setScrub(false); clearTimeout(idle); }
     }, { threshold: 0.2 });
     io.observe(el);

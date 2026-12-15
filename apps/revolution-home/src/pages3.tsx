@@ -2,6 +2,7 @@
    GTM, Marketing and Growth (one template, data/lens.ts), the case, note and app pages under work/, insights/
    and apps/ (one template, data/notes.json + data/proofs.ts), AI Espresso, Privacy, Cookies and 404.
    Copy comes from the previous pages. Classes are q-*, styles in pages3.css. */
+import { forgetHero, HERO_KEY } from './hero-test';
 import './pages3.css';
 import { Fragment, useEffect, useRef, useState, type ComponentType, type FormEvent, type ReactNode } from 'react';
 import { LENSES, type Lens } from './data/lens';
@@ -563,23 +564,23 @@ const PRIVACY: [string, string, ReactNode][] = [
 ];
 function Storage() {
   const read = () => {
-    let consent = 'Not set', theme = 'Not set';
-    try { consent = localStorage.getItem('cookie-consent') ?? 'Not set'; theme = localStorage.getItem('ws-theme') ?? 'Not set, follows your system'; } catch { consent = theme = 'Storage is blocked'; }
+    let consent = 'Not set', theme = 'Not set', hero = 'Not set';
+    try { consent = localStorage.getItem('cookie-consent') ?? 'Not set'; theme = localStorage.getItem('ws-theme') ?? 'Not set, follows your system'; hero = localStorage.getItem(HERO_KEY)?.toUpperCase() ?? 'Not set'; } catch { consent = theme = hero = 'Storage is blocked'; }
     const names = document.cookie.split(';').map((c) => c.split('=')[0].trim()).filter((n) => /^(_ga|ph_)/.test(n));
-    return { consent: consent === 'accepted' ? 'Accepted' : consent === 'declined' ? 'Declined' : consent, theme: theme === 'dark' ? 'Dark' : theme === 'light' ? 'Light' : theme, cookies: names.length ? names.join(', ') : 'None' };
+    return { consent: consent === 'accepted' ? 'Accepted' : consent === 'declined' ? 'Declined' : consent, theme: theme === 'dark' ? 'Dark' : theme === 'light' ? 'Light' : theme, hero, cookies: names.length ? names.join(', ') : 'None' };
   };
   const [s, set] = useState(read);
   const [msg, setMsg] = useState('');
   return (
     <div className="q-store">
-      <dl>{([['Analytics choice', s.consent], ['Theme', s.theme], ['Analytics cookies', s.cookies]] as [string, string][]).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-      <button type="button" className="q-btn q-btn--ink" onClick={() => { try { localStorage.removeItem('cookie-consent'); } catch {} set(read()); setMsg('Your analytics choice is forgotten. The banner asks again on your next visit.'); }}>Forget my analytics choice</button>
+      <dl>{([['Analytics choice', s.consent], ['Theme', s.theme], ['Home page version', s.hero], ['Analytics cookies', s.cookies]] as [string, string][]).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
+      <button type="button" className="q-btn q-btn--ink" onClick={() => { try { localStorage.removeItem('cookie-consent'); } catch {} forgetHero(); set(read()); setMsg('Your analytics choice is forgotten. The banner asks again on your next visit.'); }}>Forget my analytics choice</button>
       <p className="q-small" role="status" aria-live="polite">{msg}</p>
     </div>
   );
 }
 const COOKIES: [string, string, ReactNode][] = [
-  ['stored', 'What is stored in your browser', <ul key="1" className="q-ticks"><li><Tick /><span><b>Your choice about analytics</b> (local storage). Without it the banner would ask on every visit.</span></li><li><Tick /><span><b>Your theme</b>, light or dark (local storage).</span></li><li><Tick /><span><b>Analytics cookies</b> from PostHog and Google Analytics, set only after you accept analytics.</span></li></ul>],
+  ['stored', 'What is stored in your browser', <ul key="1" className="q-ticks"><li><Tick /><span><b>Your choice about analytics</b> (local storage). Without it the banner would ask on every visit.</span></li><li><Tick /><span><b>Your theme</b>, light or dark (local storage).</span></li><li><Tick /><span><b>Which version of the home page you saw</b> (local storage), only after you accept analytics. I compare three openings, and you keep seeing the same one.</span></li><li><Tick /><span><b>Analytics cookies</b> from PostHog and Google Analytics, set only after you accept analytics.</span></li></ul>],
   ['now', 'What this browser holds right now', <Storage key="2" />],
   ['not', 'What is not', <p key="3">No advertising cookies, no cross-site tracking, no profile sold to anyone.</p>],
   ['change', 'Change your mind', <p key="4">Clear this site’s storage in your browser settings, or use the cookie banner again after clearing it. Declining analytics does not change what the site does.</p>],
@@ -597,7 +598,7 @@ export function LegalPage({ kind }: { kind: 'privacy' | 'cookies' }) {
       <header className="wrap q-legal__hd">
         <nav className="x-crumbs" aria-label="Breadcrumb"><a href="./index.html">Home</a><i aria-hidden="true">/</i><span>Legal</span><i aria-hidden="true">/</i><b aria-current="page">{kind === 'privacy' ? 'Privacy' : 'Cookies'}</b></nav>
         <h1 className="q-h1">{kind === 'privacy' ? 'Privacy' : 'Cookies'}</h1>
-        <p className="q-lede">Last updated 19 November 2026.</p>
+        <p className="q-lede">{kind === 'privacy' ? 'Last updated 19 November 2026.' : 'Last updated 15 December 2026.'}</p>
       </header>
       <div className="wrap q-legal__grid">
         <aside className="q-legal__toc"><p className="q-kick">On this page</p><ol>{S.map(([id, h]) => <li key={id}><a href={`#${id}`} className={on === id ? 'on' : ''} onClick={(e) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); }}>{h}</a></li>)}</ol>

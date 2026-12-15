@@ -13,6 +13,7 @@ import { Apps } from './apps';
 import { Broken } from './broken';
 import { HeroB } from './hero-b';
 import { HeroC } from './hero-c';
+import { shownHero } from './hero-test';
 import { onBeat, POINT, sendBeat } from './data/hero-story';
 import { motion } from 'motion/react';
 import './mega.css';
@@ -139,7 +140,7 @@ const Moon = () => <Ph n="moon" s={18} />;
 type MItem = { g?: string; n?: string; t: string; d: string; href: string; ext?: boolean; icon?: string; mk?: string };
 type MCol = { h: string; items: MItem[] };
 type MFeat = { img: string; k: string; t: string; d: string; href: string; cta: string; ext?: boolean };
-/* a group has either a Featured column (feat) or a row of lenses along the bottom (foot) */
+/* a group can have a Featured card (feat); the panel of Read shows its articles instead */
 type MGroup = { k: string; label: string; cols: MCol[]; items: MItem[]; feat?: MFeat; foot?: MCol };
 const CAL = 'https://cal.com/wojciech-luszczynski/30-minutes';
 const grp = (k: string, label: string, cols: MCol[], feat?: MFeat, foot?: MCol): MGroup => ({ k, label, cols, feat, foot, items: cols.flatMap((c) => c.items) });
@@ -181,7 +182,7 @@ const MENU: MGroup[] = [
       { g: 'cup', t: 'AI Espresso', d: 'One short note on what changed in AI', href: 'newsletter.html' },
       { g: 'stack', t: 'Stack', d: 'The tools that power my CLI', href: 'stack.html' },
     ] },
-  ], { img: '/revolution/h/menu/read.webp', k: 'Latest', t: 'Lead scoring that survives contact with sales', d: 'GTM Architecture · 6 min', href: 'insight.html', cta: 'Read the note' }),
+  ]),
   grp('me', 'About', [
     { h: 'Me', items: [
       { g: 'me', t: 'About me', d: 'Twenty years in B2B growth', href: 'about.html' },
@@ -262,7 +263,7 @@ function Mega({ at, close }: { at: string; close: () => void }) {
         <div className="rp__foot">
           {foot && <><p className="rp__h">{foot.h}</p>
           <ul>{foot.items.map((m) => <li key={m.t}><a href={m.href} onClick={close}><Glyph g={m.g!} /><b>{m.t}</b></a></li>)}</ul></>}
-          <span className="rp__talk"><a href="https://www.linkedin.com/in/wojciech-luszczynski" target="_blank" rel="noopener" onClick={close}>LinkedIn</a><a href="https://github.com/wojciechluszczynski" target="_blank" rel="noopener" onClick={close}>GitHub</a><a href="mailto:hello@wojciech.io" onClick={close}>hello@wojciech.io</a><a className="rp__book" href={CAL} target="_blank" rel="noopener" onClick={close}>Book a call <Ph n="arrow-right" /></a></span>
+          <span className="rp__talk"><a href="https://www.linkedin.com/in/wojciech-luszczynski" target="_blank" rel="noopener" onClick={close}>LinkedIn</a><a href="https://github.com/wojciechluszczynski" target="_blank" rel="noopener" onClick={close}>GitHub</a><a href="mailto:hello@wojciech.io" onClick={close}>hello@wojciech.io</a><a className="rp__book" href={CAL} target="_blank" rel="noopener" {...mp(CAL, 'header')} onClick={close}>Book a call <Ph n="arrow-right" /></a></span>
         </div>
       </div>
     </div>
@@ -308,7 +309,7 @@ function Sheet({ close }: { close: () => void }) {
                 </div>))}
               {g.k === 'read' && <div className="sm__col"><p className="sm__h">Latest</p><div className="sm__notes"><Notes close={close} /></div></div>}
               {g.k === 'me' && <div className="sm__col"><p className="sm__h">What people say</p><div className="sm__said"><Said close={close} /></div></div>}
-              {g.feat && g.k !== 'read' && <a className="sm__feat" href={g.feat.href} {...ext(g.feat.ext)} {...mp(g.feat.href, 'mobile_nav')} onClick={close}>
+              {g.feat && <a className="sm__feat" href={g.feat.href} {...ext(g.feat.ext)} {...mp(g.feat.href, 'mobile_nav')} onClick={close}>
                 <span className="sm__pic"><img src={g.feat.img} alt="" loading="lazy" decoding="async" /></span>
                 <span className="sm__ft"><small>{g.feat.k}</small><b>{g.feat.t}</b><i>{g.feat.cta} <Ph n="arrow-right" s={14} /></i></span>
               </a>}
@@ -906,12 +907,12 @@ function Page() {
     <End />
     <BookDialog />
   </>);
-  const variant = new URLSearchParams(location.search).get('hero');
+  const variant = shownHero();
   return (<>
     <Nav theme={theme} flip={flip} />
       {!phone && new URLSearchParams(location.search).has("takes") && <Takes />}
     <main>
-      {/* on trial: ?hero=b is the product window, ?hero=c the person inside one lead. Without the flag the Home stays as it was. */}
+      {/* three heroes on test (hero-test.ts): a the portrait in the middle, b the product window, c the person beside one lead */}
       {variant === 'b' ? <HeroB phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} theme={theme} />
         : variant === 'c' ? <HeroC phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} person={<Me />} />
         : phone ? <PhoneHero /> : <Hero />}

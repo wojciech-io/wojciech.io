@@ -10,7 +10,7 @@ import { featured, latest, playbooks, type Post } from './data/insights';
 /* ---------- apps: one number and one picture each, on sample data ---------- */
 export function AppArt({ k }: { k: string }) {
   return (
-    <span className={`ma ma--${k}`} aria-hidden="true" translate="no">
+    <span className={`ma ma--${k}`} dir="ltr" aria-hidden="true" translate="no">
       <span className="ma__card">
         {k === 'relora' && <>
           <span className="ma__who"><i>DP</i><b>Daniel Park</b></span>
@@ -72,7 +72,7 @@ export function Said({ close }: { close: () => void }) {
   return (
     <div className="ms">
       <div className="ms__two">{SAID.map(({ r, line }) => <a key={r.name} className="ms__q" href="about.html#references" onClick={close}>
-        <span className="ms__t">“{line}”</span>
+        <span className="ms__t" dir="auto">“{line}”</span>
         <span className="ms__by"><img src={r.img} alt="" width="40" height="40" decoding="async" /><span><b translate="no">{r.name}</b><small>{r.role}</small></span></span>
       </a>)}</div>
       <ul className="ms__logos" aria-label="Worked at">{WORKED.map((r) => <li key={r.key}><img src={r.logos[0].src} alt={r.logos[0].alt} decoding="async" /></li>)}</ul>

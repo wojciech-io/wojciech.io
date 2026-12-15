@@ -113,8 +113,10 @@
 .lw__cur::before { content: ""; position: absolute; left: -16px; top: -16px; width: 32px; height: 32px; border-radius: 50%; background: rgb(210 255 0 / .5); scale: .3; opacity: 0; transition: scale .25s var(--ease-out), opacity .25s; }
 .lw__cur.is-down svg { scale: .86; } .lw__cur.is-down::before { scale: 1; opacity: 1; }
 @media (prefers-reduced-motion: no-preference) {
-  .is-live .lw__draw { animation: lw-draw 1.2s var(--ease-out) backwards; } @keyframes lw-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-  .is-live .lw__ev { animation: lw-pop .4s var(--ease-out) backwards; } @keyframes lw-pop { from { opacity: 0; scale: .5; } }
+  /* until the scene starts the line is not there yet, so it draws itself once instead of showing, leaving and drawing */
+  .lw:not([data-live]) .lw__draw { clip-path: inset(0 100% 0 0); } .lw:not([data-live]) .lw__ev { opacity: 0; }
+  [data-live] .lw__draw { animation: lw-draw 1.2s var(--ease-out) backwards; } @keyframes lw-draw { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+  [data-live] .lw__ev { animation: lw-pop .4s var(--ease-out) backwards; } @keyframes lw-pop { from { opacity: 0; scale: .5; } }
 }
 
 @media (prefers-reduced-motion: no-preference) {

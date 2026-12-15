@@ -1,9 +1,9 @@
-/* Hero, variant C (behind ?hero=c while Wojciech compares, 15.12): the person inside the system he runs. Not a cloud of
+/* Hero, version C of the test (hero-test.ts): the person inside the system he runs. Not a cloud of
    tool logos: one real lead, three moments, one wire. Daniel asks, his account reads 82, the reply goes out, and the
    wire that joins them runs behind the person, because he is the one who signs it off. Two-tone headline, the portrait
    on a hairline. Motion: lines rise out of a mask, each card arrives when the wire reaches it, the system and the person
    sit at different depths under the pointer. Reduced motion shows the end state. */
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { AnimatePresence, motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
 import { LEADS, onBeat, path, pts, tween, vec } from './data/hero-story';
 import './hero-c.css';
@@ -125,15 +125,17 @@ export function HeroC({ phone, ask, person }: { phone: boolean; ask: ReactNode; 
     const r = e.currentTarget.getBoundingClientRect();
     mx.set((e.clientX - r.left) / r.width - 0.5); my.set((e.clientY - r.top) / r.height - 0.5);
   };
+  /* the headline, the prompt and the portrait arrive in CSS: they stand in the prerendered page, and boot.tsx carries
+     CSS animations over, so they come in once. The cards and the wire are drawn by React and start with it. */
   const line = (i: number, text: string, cls: string) => (
-    <span className="hc-line"><motion.span className={cls} initial={calm ? false : { y: '105%' }} animate={{ y: '0%' }} transition={{ duration: 0.9, ease: EASE, delay: 0.1 + i * 0.12 }}>{text}</motion.span></span>
+    <span className="hc-line"><span className={cls} style={{ '--i': i } as CSSProperties}>{text}</span></span>
   );
   return (
     <section ref={ref} className={`hc${phone ? ' hc--phone' : ''}`} onPointerMove={move} onPointerLeave={() => { mx.set(0); my.set(0); }}>
       <motion.div className="hc__bg" style={calm ? undefined : { x: bgX }}><Field calm={!!calm} /></motion.div>
       <div className="hc__copy">
         <h1 className="hc__h">{line(0, 'Show me the leak.', 'hc__l1')}{' '}{line(1, 'I’ll build the fix.', 'hc__l2')}</h1>
-        {!phone && <motion.div className="hc__ask" initial={calm ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.7, ease: EASE, delay: 0.45 }}>{ask}</motion.div>}
+        {!phone && <div className="hc__ask">{ask}</div>}
       </div>
       <div className="hc__stage" ref={stage}>
         {wire && <motion.svg className="hc-wire" style={calm ? undefined : { x: sysX, y: sysY }} width={wire.w} height={wire.h} viewBox={`0 0 ${wire.w} ${wire.h}`} aria-hidden="true">
@@ -141,7 +143,7 @@ export function HeroC({ phone, ask, person }: { phone: boolean; ask: ReactNode; 
           <motion.path d={wire.b} initial={calm ? false : { pathLength: 0, opacity: 0 }} animate={{ pathLength: inn ? 1 : 0, opacity: inn ? 1 : 0 }} transition={{ duration: inn ? 0.7 : 0.35, ease: EASE, opacity: { duration: 0.15, delay: inn ? 0 : 0.2 } }} />
         </motion.svg>}
         <motion.div className="hc__person" style={calm ? undefined : { x: meX }}>
-          <motion.div className="hc__me" initial={calm ? false : { opacity: 0, y: 32 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 1, ease: EASE, delay: 0.15 }}>{person}</motion.div>
+          <div className="hc__me">{person}</div>
         </motion.div>
         <motion.div className="hc__sys" style={calm ? undefined : { x: sysX, y: sysY }}>
           {!phone && <Card delay={0.55} className="hc-frag--ask">
