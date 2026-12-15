@@ -118,13 +118,33 @@
 .ax .aw-fit b { display: block; font: 600 18px var(--sans); }
 .ax .aw-fit .aw-track { height: 4px; margin-top: 8px; border-radius: 2px; background: var(--chip); }
 .ax .aw-fit .aw-track i { display: block; height: 100%; border-radius: 2px; background: var(--ink); }
-.ax .aw-strip { display: grid; grid-template-columns: 180px auto auto minmax(0, 1fr) auto; gap: 28px; align-items: center; margin-top: 12px; padding: 22px 28px; border-radius: var(--r-lg); background: var(--card); }
-.ax .aw-brand { display: flex; align-items: center; gap: 10px; font: 600 17px var(--sans); letter-spacing: -.01em; }
-.ax .aw-fig b { display: block; white-space: nowrap; font: var(--w-ui) 28px/1 var(--font); letter-spacing: var(--track-tight); }
-.ax .aw-fig small { display: block; margin-top: 6px; color: var(--ink-3); font: var(--w-text) var(--t-small) var(--font); }
-.ax .aw-strip p { margin: 0; font: var(--w-text) var(--t-ui) var(--font); text-wrap: pretty; }
-.ax .aw-strip p small { display: block; margin-top: 4px; color: var(--ink-3); font: var(--w-text) var(--t-small) var(--font); }
-.ax .aw-strip .aw-go { margin: 0; white-space: nowrap; }
+/* proof strip: the app, its four steps from data to your yes, the way in. Cells split by hairlines, fixed tracks,
+   so nothing moves when you switch apps. */
+.ax .aw-strip { display: grid; grid-template-columns: 200px minmax(0, 1fr) auto; align-items: stretch; margin-top: 12px; border-radius: var(--r-lg); background: var(--card); overflow: hidden; }
+.ax .aw-strip > * { min-width: 0; }
+.ax .aw-strip > * + * { border-inline-start: 1px solid var(--line); }
+.ax .aw-brand { display: flex; align-items: center; gap: 12px; padding: 24px 24px 24px 28px; }
+.ax .aw-brand > span { display: grid; gap: 3px; }
+.ax .aw-brand b { font: var(--w-ui) var(--t-ui) var(--font); letter-spacing: -.01em; white-space: nowrap; }
+.ax .aw-brand small { color: var(--ink-3); font: var(--w-text) var(--t-small) var(--font); white-space: nowrap; }
+.ax .aw-flow { position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px; margin: 0; padding: 24px 28px; list-style: none; }
+/* a hairline from each drawing to the next one */
+.ax .aw-flow li { position: relative; display: grid; gap: 12px; align-content: start; }
+.ax .aw-flow li:not(:last-child)::after { content: ""; position: absolute; inset-inline: 48px -8px; top: 20px; height: 1px; background: var(--line-strong, var(--line)); }
+.ax .aw-vis { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r-sm); background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1px var(--line); }
+.ax .aw-vis svg { width: 40px; height: 40px; }
+.ax .aw-yes .aw-vis { background: var(--lime); color: #0A0A0A; box-shadow: none; }
+.ax .aw-step { display: grid; gap: 3px; }
+.ax .aw-step b { color: var(--ink); font: var(--w-ui) 14px/1.3 var(--font); }
+.ax .aw-step small { color: var(--ink-2); font: var(--w-text) 14px/1.4 var(--font); text-wrap: pretty; }
+.ax .aw-more { display: flex; align-items: center; gap: 14px; padding: 0 28px; color: var(--ink); font: var(--w-ui) var(--t-ui) var(--font); text-decoration: none; white-space: nowrap; transition: background var(--d-1) var(--ease-ui); }
+.ax .aw-more i { display: grid; place-items: center; width: 36px; height: 36px; border-radius: var(--r-sm); background: var(--ink); color: var(--paper); transition: translate var(--d-2) var(--ease-out); }
+.ax .aw-more:hover { background: var(--a-4); }
+.ax .aw-more:hover i { translate: 3px 0; }
+/* Arabic: the arrow points the way the line reads */
+.ax .aw-more:dir(rtl) i { scale: -1 1; }
+.ax .aw-more:dir(rtl):hover i { translate: -3px 0; }
+.ax .aw-more:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
 .ax .aw-ui[data-p="relora"] { --a: var(--ok); }
 .ax .aw-ui[data-p="adsai"] { --a: #4F46E5; }
 .ax .aw-ui[data-p="growth"] { --a: #7C3AED; }
@@ -247,8 +267,14 @@
 .ax .aw-desc { margin-top: 28px; }
 .ax .aw-view { height: 220px; margin-top: 28px; margin-left: 16px; }
 .ax .aw-ui { top: 0; width: 900px; zoom: .37; }
-.ax .aw-strip { grid-template-columns: 1fr 1fr; gap: 18px 16px; padding: 20px; }
-.ax .aw-strip .aw-brand, .ax .aw-strip p, .ax .aw-strip .aw-go { grid-column: 1 / -1; }
+.ax .aw-strip { grid-template-columns: minmax(0, 1fr); }
+.ax .aw-strip > * + * { border-inline-start: 0; border-block-start: 1px solid var(--line); }
+.ax .aw-brand { padding: 18px 20px; }
+/* phone: the four steps as a column, the hairline runs down through the drawings */
+.ax .aw-flow { grid-template-columns: minmax(0, 1fr); gap: 14px; padding: 20px; }
+.ax .aw-flow li:not(:last-child)::after { inset-inline: 20px auto; top: calc(50% + 24px); bottom: calc(-14px - (100% - 40px) / 2 + 4px); width: 1px; height: auto; }
+.ax .aw-flow li { grid-template-columns: 40px minmax(0, 1fr); align-items: center; gap: 14px; }
+.ax .aw-more { justify-content: space-between; padding: 14px 20px; }
 }
 .ax .aw-dm { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
 .ax .aw-st { display: inline-flex; align-items: center; gap: 6px; height: 24px; padding: 0 10px; border-radius: var(--r-xs); font: var(--w-ui) var(--t-eyebrow) var(--font); letter-spacing: var(--track-eyebrow); text-transform: uppercase; }
@@ -330,9 +356,7 @@
   .ax .aw-descs > .aw-desc { align-self: stretch; display: flex; flex-direction: column; }
   .ax .aw-desc > .aw-go { margin-top: auto; padding-top: 4px; }
   /* figures hang from the top, the link sits at the bottom of the strip */
-  .ax .aw-strip { align-items: start; grid-template-rows: auto auto 1fr auto; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
   /* longer languages (German, Spanish) get a smaller figure that may wrap instead of pushing the strip wider than the phone */
-  .ax .aw-fig b { font-size: 26px; white-space: normal; overflow-wrap: anywhere; }
 }
 
 /* every figure in the card and the app windows uses tabular digits, so numbers that change line up */
