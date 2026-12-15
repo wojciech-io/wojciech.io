@@ -36,7 +36,7 @@ const GROUPS: [string, (i: Item) => boolean][] = [
 /* ---------- covers ----------
    Covers are decoration (aria-hidden). Their lines are file content, so they sit in data-t and CSS draws them:
    the translation build and screen readers leave them alone. */
-const L = ({ t, c = '' }: { t: string; c?: string }) => <i className={`lb-l ${c}`} data-t={t} />;
+const L = ({ t, c = '' }: { t: string; c?: string }) => <i className={`lb-l ${c}`} data-t={t.replace(/ — /g, ': ')} />;
 const plain = (s: string) => s.replace(/\*\*|`/g, '').replace(/\[([^\]]+)\]\([^)]*\)/g, '$1');
 const lines = (i: Item) => (i.preview?.text ?? '').split('\n').map((s) => s.trimEnd()).filter((s) => s.trim() && s.trim() !== '---' && !s.startsWith('[![') && !s.startsWith('```'));
 
