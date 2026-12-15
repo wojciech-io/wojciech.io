@@ -463,31 +463,48 @@ function Net() {
 
 /* phone: the same map of tools, drawn in the empty corners the headline leaves, every wire running into the portrait */
 const MTOOLS = ['Claude', 'HubSpot', 'Google Ads', 'GA4', 'n8n', 'Salesforce', 'OpenAI', 'Meta', 'PostHog', 'Zapier', 'Figma', 'Supabase'];
-/* phone (15.12, Wojciech: the loose icons and the laptop "not premium"): one card on the 20px edge. A row of tool tiles,
-   one bus under them with signal dots running along it (wires into the head read as antennas), the person cut clean by the
-   card's bottom edge. The wires are drawn in the card's own pixels, so nothing stretches. */
-const MCARD_TOOLS = MTOOLS.slice(0, 6), MC_PAD = 14, MC_TILE = 40;
+/* phone (15.12, Wojciech: loose icons "not premium", wires into the head, "dots are crap"): one card on the 20px edge.
+   The tools join a loop around the person one at a time: each flies into its slot, the loop closes up to it and the
+   tile gets a lime connected mark; with all six in, the loop is whole, holds, and starts again. Drawn in the card's own
+   pixels. Reduced motion shows the finished system. */
+const MCARD_TOOLS = MTOOLS.slice(0, 6), MC_T = 40;
 function PhoneCard() {
   const me = useRef<HTMLDivElement>(null);
-  const [w, setW] = useState(0);
+  const [box, setBox] = useState<[number, number]>([0, 0]);
   const calm = useMQ('(prefers-reduced-motion: reduce)');
+  const [k, setK] = useState(0);
   useLayoutEffect(() => {
     const el = me.current; if (!el) return;
-    const on = () => setW(el.clientWidth); on();
+    const on = () => setBox([el.clientWidth, el.clientHeight]); on();
     const ro = new ResizeObserver(on); ro.observe(el); return () => ro.disconnect();
   }, []);
-  /* one bus under the tiles: a short stub from each tile, signal dots running along it, nothing near the head */
-  const n = MCARD_TOOLS.length, col = (w - 2 * MC_PAD) / n, top = MC_PAD + MC_TILE, by = top + 14;
-  const xs = MCARD_TOOLS.map((_, i) => MC_PAD + col * (i + 0.5)), bus = `M${xs[0].toFixed(1)} ${by} H${(xs[n - 1] + 18).toFixed(1)}`;
+  useEffect(() => {
+    if (calm) { setK(6); return; }
+    const el = me.current; if (!el) return;
+    let t = 0, live = false;
+    const tick = (n: number) => { setK(n); t = window.setTimeout(() => tick(n >= 6 ? 0 : n + 1), n === 6 ? 2600 : n === 0 ? 500 : 650); };
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting && !live) { live = true; tick(0); } else if (!e.isIntersecting && live) { live = false; clearTimeout(t); } }, { threshold: .3 });
+    io.observe(el); return () => { io.disconnect(); clearTimeout(t); };
+  }, [calm]);
+  const [w, h] = box;
+  /* loop: a rounded rectangle round the head and shoulders; slots on its sides, three a side, joined clockwise */
+  const L = 34, R = w - 34, T = h * .14, B = h * .66, r = 14;
+  const ys = [.27, .41, .55].map((f) => h * f);
+  const slots: [number, number][] = [[R, ys[0]], [R, ys[1]], [R, ys[2]], [L, ys[2]], [L, ys[1]], [L, ys[0]]];
+  const cx = w / 2, top = R - r - cx, side = B - T - 2 * r, bot = R - L - 2 * r, arc = Math.PI * r / 2;
+  const per = 2 * (R - L - 2 * r) + 2 * side + 4 * arc;
+  const atR = (y: number) => top + arc + (y - T - r), atL = (y: number) => top + 2 * arc + side + 2 * arc + bot + (B - r - y);
+  const frac = [atR(ys[0]), atR(ys[1]), atR(ys[2]), atL(ys[2]), atL(ys[1]), atL(ys[0])].map((d) => d / per);
+  const lit = k === 0 ? 0 : k >= 6 ? 1 : frac[k - 1];
+  const d = `M${cx} ${T} H${R - r} A${r} ${r} 0 0 1 ${R} ${T + r} V${B - r} A${r} ${r} 0 0 1 ${R - r} ${B} H${L + r} A${r} ${r} 0 0 1 ${L} ${B - r} V${T + r} A${r} ${r} 0 0 1 ${L + r} ${T} Z`;
   return (
-    <div className="mcard" ref={me}>
-      <ul className="mcard__tools" aria-hidden="true">{MCARD_TOOLS.map((t, i) => <li key={t} style={vars({ '--i': i })}><Mark n={t} /></li>)}</ul>
-      {w > 0 && <svg className="mcard__net" width={w} height={by + 6} viewBox={`0 0 ${w} ${by + 6}`} aria-hidden="true">
-        {xs.map((x, i) => <path key={i} className="mwire" pathLength={1} style={vars({ '--i': i })} d={`M${x.toFixed(1)} ${top} V${by}`} />)}
-        <path id="mcbus" className="mwire mcard__bus" pathLength={1} d={bus} />
-        {!calm && [0, 1, 2].map((i) => <circle key={i} className="mcard__dot" r="2.5"><animateMotion dur="3s" begin={`${1.2 + i}s`} repeatCount="indefinite"><mpath href="#mcbus" /></animateMotion></circle>)}
-        <circle className="mcard__hub" cx={xs[n - 1] + 18} cy={by} r="4" />
+    <div className={`mcard${k >= 6 ? ' is-done' : ''}`} ref={me}>
+      {w > 0 && <svg className="mcard__net" width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
+        <path className="mcard__track" d={d} />
+        <path className="mcard__lit" d={d} pathLength={1} style={{ strokeDashoffset: 1 - lit }} />
       </svg>}
+      {w > 0 && <ul className="mcard__tools" aria-hidden="true">{MCARD_TOOLS.map((t, i) => (
+        <li key={t} className={k > i ? 'on' : ''} style={vars({ left: `${slots[i][0]}px`, top: `${slots[i][1]}px`, '--dx': `${i < 3 ? 28 : -28}px` })}><i className="mcard__slot" /><span className="mcard__tile"><Mark n={t} /></span></li>))}</ul>}
       <div className="mphoto"><i className="mphoto__arch" aria-hidden="true" /><Me /></div>
     </div>
   );

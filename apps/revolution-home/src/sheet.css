@@ -82,27 +82,26 @@
   .sheet { padding-inline: 14px; padding-bottom: 14px; }
 }
 
-/* ---------- phone hero A as one card (15.12) ---------- */
+/* ---------- phone hero A as one card (15.12): tools join a loop around the person ---------- */
 @media (max-width: 899px) {
-  .mcard { position: relative; margin: 24px 0 0; overflow: hidden; border-radius: var(--r-md); box-shadow: inset 0 0 0 1px var(--line);
-    background: radial-gradient(circle, var(--line-strong) 1px, transparent 1.2px) 0 0 / 16px 16px, var(--paper); }
-  .mcard::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px var(--line); pointer-events: none; z-index: 3; }
-  .mcard__tools { position: relative; z-index: 2; display: grid; grid-template-columns: repeat(6, 1fr); margin: 0; padding: 14px 14px 0; list-style: none; }
-  .mcard__tools li { display: grid; place-items: center; }
-  .mcard__tools li > .mark, .mcard__tools li > span { display: grid; place-items: center; width: 40px; height: 40px; border-radius: var(--r-sm); background: var(--paper); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink-2); }
-  .mcard__tools .mark svg, .mcard__tools .mark img { width: 18px; height: 18px; filter: grayscale(1); }
-  .mcard__net { position: absolute; left: 0; top: 0; z-index: 1; overflow: visible; }
-  .mcard__net .mwire { fill: none; stroke: var(--line-strong); stroke-width: 1; }
-  .mcard__dot { fill: var(--ink); }
-  .mcard__hub { fill: var(--lime); stroke: var(--ink); stroke-width: 1.5; }
-  .mcard .mphoto { z-index: 2; width: 100%; aspect-ratio: 1 / .9; margin: 30px auto 0; }
+  .mcard { position: relative; aspect-ratio: 350 / 400; margin: 24px 0 0; overflow: hidden; border-radius: var(--r-md); background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line); }
+  .mcard__net { position: absolute; inset: 0; z-index: 1; }
+  .mcard__track { fill: none; stroke: var(--line-strong); stroke-width: 1; stroke-dasharray: 3 5; }
+  .mcard__lit { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-linecap: round; stroke-dasharray: 1 1; transition: stroke-dashoffset .55s var(--ease-out), stroke .4s var(--ease-out); }
+  .mcard.is-done .mcard__lit { stroke-width: 2; }
+  .mcard__tools { position: absolute; inset: 0; z-index: 3; margin: 0; padding: 0; list-style: none; }
+  .mcard__tools li { position: absolute; width: 40px; height: 40px; margin: -20px 0 0 -20px; }
+  .mcard__slot { position: absolute; inset: 0; border-radius: var(--r-sm); box-shadow: inset 0 0 0 1px var(--line-strong); background: var(--paper-2); }
+  .mcard__tools li > .mcard__tile { position: absolute; inset: 0; display: grid; place-items: center; border-radius: var(--r-sm); background: var(--paper); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink);
+    opacity: 0; translate: var(--dx) 0; scale: .7; transition: opacity .35s var(--ease-out), translate .55s var(--spring, cubic-bezier(.34, 1.4, .64, 1)), scale .55s var(--spring, cubic-bezier(.34, 1.4, .64, 1)); }
+  .mcard__tile .mark, .mcard__tile .mark svg { display: grid; place-items: center; width: 18px; height: 18px; color: var(--ink); filter: grayscale(1); }
+  .mcard__tools li > .mcard__tile::after { content: ""; position: absolute; right: -4px; top: -4px; width: 10px; height: 10px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 0 2px var(--paper-2); scale: 0; transition: scale .3s var(--ease-out) .3s; }
+  .mcard__tools li.on > .mcard__tile { opacity: 1; translate: 0 0; scale: 1; }
+  .mcard__tools li.on > .mcard__tile::after { scale: 1; }
+  .mcard .mphoto { position: absolute; z-index: 2; left: 4%; right: 4%; bottom: 0; width: auto; aspect-ratio: 1 / .92; margin: 0; }
   .mcard .mphoto::after { content: none; }
   .mhero .ask { margin-top: 16px; }
 }
-@media (max-width: 899px) and (prefers-reduced-motion: no-preference) {
-  .mcard__tools li { animation: pop .6s var(--spring) calc(.3s + var(--i) * .05s) backwards; }
-  .mcard__net .mwire { animation: draw 1s var(--out) calc(.5s + var(--i) * .05s) backwards; }
-  .mcard__bus { stroke: var(--ink-3); }
-  .mcard__hub { animation: mc-hub 2.4s var(--ease-out) 1.4s infinite; transform-box: fill-box; transform-origin: center; }
-  @keyframes mc-hub { 0%, 70%, 100% { scale: 1; } 80% { scale: 1.5; } }
+@media (max-width: 899px) and (prefers-reduced-motion: reduce) {
+  .mcard__lit, .mcard__tools li > .mcard__tile, .mcard__tools li > .mcard__tile::after { transition: none; }
 }
