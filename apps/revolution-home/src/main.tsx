@@ -3,7 +3,7 @@ import './app.css';
 import './sheet.css';
 import { mount } from './boot';
 import { LangPick, LangRow } from './lang';
-import { useId, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent as RPE } from 'react';
+import { useId, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent as RPE, type RefObject } from 'react';
 import { roles, references } from './data/about';
 import { lazy, Suspense, Component, type ReactNode as RN } from 'react';
 const Arch3D = (() => null) as unknown as React.FC; /* the 3D arch stays in the workshop */
@@ -12,9 +12,12 @@ import { Pipeline } from './showcase';
 import { Apps } from './apps';
 import { Broken } from './broken';
 import { HeroB } from './hero-b';
-import { HeroC, WarmMini } from './hero-c';
+import { HeroC } from './hero-c';
+import { shownHero } from './hero-test';
+import { onBeat, POINT, sendBeat } from './data/hero-story';
 import { motion } from 'motion/react';
 import './mega.css';
+import { AppArt, Notes, ProblemArt, Said } from './menu-art';
 import { PROBLEMS, ROLES, SOLUTION } from './data/broken';
 import { LibraryPage, CasesPage, StackPage, AppPage } from './pages2';
 import { ContactPage } from './contact';
@@ -91,17 +94,25 @@ function Takes() {
     </div>
   );
 }
-const idleAfter = (set: (b: boolean) => void) => (e: { currentTarget: HTMLVideoElement }) => {
-  /* the point plays once; then the calm-smile loop takes over (its first frame = the intro's last frame = the still) */
-  const el = e.currentTarget; if (!/me-9\.(webm|mov)/.test(el.src)) return;
-  set(false); el.src = el.src.replace(/me-9\.(webm|mov)/, 'me-9-idle.$1'); el.loop = true; el.play().catch(() => {});
-};
+/* the pointing clip starts and ends on the same frame, so it loops without a seam; it tells the hero when a round
+   begins and when the finger lands, and the scene around him follows (data/hero-story.ts) */
+function useClipBeat() {
+  const last = useRef(-1), timer = useRef(0);
+  useEffect(() => () => clearTimeout(timer.current), []);
+  return (e: { currentTarget: HTMLVideoElement }) => {
+    const t = e.currentTarget.currentTime, prev = last.current; last.current = t;
+    if (prev >= 0 && t >= prev) return;
+    sendBeat('start'); clearTimeout(timer.current);
+    timer.current = window.setTimeout(() => sendBeat('point'), Math.max(0, POINT - t * 1000));
+  };
+}
 function Me() {
   const v = useTake();
   const still = v === '9' || v === '0'
     ? <img src="/revolution/h/me-point.webp" alt="Wojciech Luszczynski holding a laptop" width="1050" height="1350" fetchPriority="high" />
     : <img src="/revolution/h/me.webp" alt="Wojciech Luszczynski holding a laptop" width="1219" height="2100" fetchPriority="high" />;
   const [ok, set] = useState(false);
+  const beat = useClipBeat();
   useEffect(() => set(false), [v]);
   const calm = useMQ('(prefers-reduced-motion: reduce)');
   /* Safari plays no transparent webm, so the pointing clip also ships as HEVC with alpha (.mov) */
@@ -112,7 +123,7 @@ function Me() {
   return (
     <span className={'me' + (ok ? ' is-on' : '')}>
       {still}
-      <video key={v} src={`/revolution/h/video/me-${v}.${ext}`} width={v === '9' ? 1050 : 822} height={v === '9' ? 1350 : 1416} autoPlay muted loop={v !== '9'} playsInline preload="auto" aria-hidden="true" onPlaying={() => set(true)} onEnded={idleAfter(set)} />
+      <video key={v} src={`/revolution/h/video/me-${v}.${ext}`} width={v === '9' ? 1050 : 822} height={v === '9' ? 1350 : 1416} autoPlay muted loop playsInline preload="auto" aria-hidden="true" onPlaying={() => set(true)} onTimeUpdate={v === '9' ? beat : undefined} />
     </span>
   );
 }
@@ -129,7 +140,7 @@ const Moon = () => <Ph n="moon" s={18} />;
 type MItem = { g?: string; n?: string; t: string; d: string; href: string; ext?: boolean; icon?: string; mk?: string };
 type MCol = { h: string; items: MItem[] };
 type MFeat = { img: string; k: string; t: string; d: string; href: string; cta: string; ext?: boolean };
-/* a group has either a Featured column (feat) or a row of lenses along the bottom (foot) */
+/* a group can have a Featured card (feat); the panel of Read shows its articles instead */
 type MGroup = { k: string; label: string; cols: MCol[]; items: MItem[]; feat?: MFeat; foot?: MCol };
 const CAL = 'https://cal.com/wojciech-luszczynski/30-minutes';
 const grp = (k: string, label: string, cols: MCol[], feat?: MFeat, foot?: MCol): MGroup => ({ k, label, cols, feat, foot, items: cols.flatMap((c) => c.items) });
@@ -141,12 +152,12 @@ const MENU: MGroup[] = [
       { g: 'shelf', t: 'Library', d: 'Free tools, repos, prompts and demos', href: 'library.html' },
     ] },
     { h: 'Apps I built', items: [
-      { icon: '/revolution/h/screen/relora-icon.svg', t: 'Relora', d: 'Who is waiting for your reply', href: 'app.html?app=relora' },
-      { icon: '/revolution/h/screen/adsai-icon.svg', t: 'AdsAI', d: 'Where the ad budget leaks', href: 'app.html?app=adsai' },
-      { icon: '/revolution/h/screen/growth-icon.svg', t: 'Growth B2C', d: 'The step where people stop', href: 'app.html?app=growth' },
-      { icon: '/revolution/h/screen/woody-icon.svg', t: 'Woody', d: 'Drafts held until you say yes', href: 'app.html?app=woody' },
+      { icon: '/revolution/h/screen/relora-mark.svg', t: 'Relora', d: 'Who is waiting for your reply', href: 'app.html?app=relora' },
+      { icon: '/revolution/h/screen/adsai-mark.svg', t: 'AdsAI', d: 'Where the ad budget leaks', href: 'app.html?app=adsai' },
+      { icon: '/revolution/h/screen/growth-mark.svg', t: 'Growth B2C', d: 'The step where people stop', href: 'app.html?app=growth' },
+      { icon: '/revolution/h/screen/woody-mark.svg', t: 'Woody', d: 'Drafts held until you say yes', href: 'app.html?app=woody' },
     ] },
-  ], { img: '/revolution/h/scene/gtm.webp', k: 'Start here', t: 'One pipeline from account to reply', d: 'How a lead moves once the tools work as one.', href: './index.html#system', cta: 'See before and after' }),
+  ], { img: '/revolution/h/menu/work.webp', k: 'Start here', t: 'One pipeline from account to reply', d: 'How a lead moves once the tools work as one.', href: './index.html#system', cta: 'See before and after' }),
   grp('solutions', 'Solutions', [
     { h: 'By problem', items: PROBLEMS.map((p) => ({ n: p.n, t: p.t, d: p.d, href: SOLUTION(p.slug) })) },
     { h: 'By role', items: ROLES.map((r) => ({ g: r.g, t: r.menu, d: r.d, href: `./index.html?role=${r.id}#broken` })) },
@@ -171,11 +182,10 @@ const MENU: MGroup[] = [
       { g: 'cup', t: 'AI Espresso', d: 'One short note on what changed in AI', href: 'newsletter.html' },
       { g: 'stack', t: 'Stack', d: 'The tools that power my CLI', href: 'stack.html' },
     ] },
-  ], { img: '/revolution/h/foto/codilime.webp', k: 'Latest', t: 'Lead scoring that survives contact with sales', d: 'GTM Architecture · 6 min', href: 'insight.html', cta: 'Read the note' }),
+  ]),
   grp('me', 'About', [
     { h: 'Me', items: [
       { g: 'me', t: 'About me', d: 'Twenty years in B2B growth', href: 'about.html' },
-      { g: 'case', t: 'Cases', d: 'Problem, build, result', href: 'cases.html' },
       { g: 'cert', t: 'Certificates', d: 'Google, HubSpot, Reforge and more', href: 'about.html#certs' },
       { g: 'quote', t: 'References', d: 'What people I worked with say', href: 'about.html#references' },
     ] },
@@ -185,7 +195,7 @@ const MENU: MGroup[] = [
       { mk: 'LinkedIn', t: 'LinkedIn', d: 'Updates and recommendations', href: 'https://www.linkedin.com/in/wojciech-luszczynski', ext: true },
       { mk: 'GitHub', t: 'GitHub', d: 'The code behind the apps', href: 'https://github.com/wojciechluszczynski', ext: true },
     ] },
-  ], { img: '/revolution/h/me.webp', k: 'Book a call', t: 'Thirty minutes on your revenue leak', d: 'You leave with one next step.', href: CAL, cta: 'Pick a time', ext: true }),
+  ], { img: '/revolution/h/menu/me.webp', k: 'Book a call', t: 'Thirty minutes on your revenue leak', d: 'You leave with one next step.', href: CAL, cta: 'Pick a time', ext: true }),
 ];
 const ext = (e?: boolean) => (e ? { target: '_blank', rel: 'noopener' } : {});
 /* menu glyphs: Phosphor Icons, regular weight. One family, one grid, one stroke.
@@ -216,40 +226,45 @@ const MIc = ({ m, cls, size }: { m: MItem; cls: string; size: number }) => (
   <span className={`${cls}${m.icon ? ` ${cls}--app` : ''}${m.n ? ` ${cls}--n` : ''}`}>{m.icon ? <img src={m.icon} alt="" width={size} height={size} /> : m.n ? <b translate="no">{m.n}</b> : m.mk ? <Mark n={m.mk} /> : <Glyph g={m.g!} />}</span>);
 const Glyph = ({ g }: { g: string }) => <svg viewBox="0 0 256 256" width="18" height="18" fill="currentColor" aria-hidden="true"><path d={GLYPH[g]} /></svg>;
 const GLIDE = { type: 'spring', stiffness: 520, damping: 42, mass: 0.7 } as const;
+/* the links of a group as plain large names; small = the quieter lists (role, stage) */
+const Big = ({ c, close, small }: { c: MCol; close: () => void; small?: boolean }) => (
+  <div className={`mb${small ? ' mb--s' : ''}`}><p className="rp__h">{c.h}</p>
+    <ul>{c.items.map((m) => <li key={m.t}><a href={m.href} {...ext(m.ext)} {...mp(m.href, 'header')} onClick={close}><b>{m.t}<Ph n="arrow-right" s={16} /></b><small>{m.d}</small></a></li>)}</ul></div>);
+const AppTiles = ({ c, close, at }: { c: MCol; close: () => void; at: string }) => <>{c.items.map((m) => (
+  <a key={m.t} className="mapp" href={m.href} {...mp(m.href, at)} onClick={close}><AppArt k={m.href.split('app=')[1]} /><b>{m.t}</b><small>{m.d}</small></a>))}</>;
+/* each group has its own layout, all of one height, so the panel never jumps between them */
+function MegaBody({ g, close }: { g: MGroup; close: () => void }) {
+  const [a, b, d] = g.cols, f = g.feat;
+  return (
+    <div className={`mp mp--${g.k}`}>
+      {g.k === 'work' && <><Big c={a} close={close} /><div><p className="rp__h">{b.h}</p><div className="mp__apps"><AppTiles c={b} close={close} at="header" /></div></div></>}
+      {g.k === 'solutions' && <>
+        <div><p className="rp__h">{a.h}</p><div className="mp__prob">{a.items.map((m) => <a key={m.t} href={m.href} {...mp(m.href, 'header')} onClick={close}><span><b>{m.t}</b><small>{m.d}</small></span><ProblemArt n={m.n!} /></a>)}</div></div>
+        <Big c={b} close={close} small /><Big c={d} close={close} small /></>}
+      {g.k === 'read' && <><Big c={{ h: a.h, items: [...a.items, b.items[1]] }} close={close} /><div><p className="rp__h">Latest</p><div className="mp__notes"><Notes close={close} /></div></div>
+        <div><p className="rp__h">Newsletter</p><a className="mc mc--espresso" href={b.items[0].href} onClick={close}><img src="/revolution/h/scene/espresso.webp" alt="" decoding="async" /><span><b>{b.items[0].t}</b><small>{b.items[0].d}</small><i>Get the next one <Ph n="arrow-right" s={14} /></i></span></a></div></>}
+      {g.k === 'me' && <><Big c={{ h: a.h, items: [...a.items, b.items[0]] }} close={close} /><div><p className="rp__h">What people say</p><Said close={close} /></div>
+        {f && <div><p className="rp__h">{f.k}</p><a className="mc mc--call" href={f.href} {...ext(f.ext)} {...mp(f.href, 'header')} onClick={close}><img src={f.img} alt="" decoding="async" /><span><b>{f.t}</b><small>{f.d}</small><i>{f.cta} <Ph n="arrow-right" s={14} /></i></span></a></div>}</>}
+    </div>
+  );
+}
 function Mega({ at, close }: { at: string; close: () => void }) {
-  const g = MENU.find((x) => x.k === at)!, f = g.feat, foot = g.foot;
+  const g = MENU.find((x) => x.k === at)!, foot = MENU.find((x) => x.foot)!.foot;
   const idx = MENU.findIndex((x) => x.k === at);
   const prev = useRef(idx), dir = idx === prev.current ? 0 : idx > prev.current ? 1 : -1;
   useEffect(() => { prev.current = idx; }, [idx]);
-  const [hov, setHov] = useState<string | null>(null);
   const inner = useRef<HTMLDivElement>(null);
   const [h, setH] = useState<number | null>(null);
   useLayoutEffect(() => { const el = inner.current; if (!el) return; const ro = new ResizeObserver(() => setH(el.offsetHeight)); ro.observe(el); setH(el.offsetHeight); return () => ro.disconnect(); }, []);
   return (
     <div className="rp__sz" style={{ height: h ?? undefined }}>
-      <div className={`rp${f ? '' : ' rp--wide'}`} ref={inner} role="region" aria-label={g.label} style={vars({ '--dir': dir })}>
-        <div className={`rp__cols rp__cols--${g.cols.length}`} key={at} onPointerLeave={() => setHov(null)}>
-          {g.cols.map((c) => (
-            <div key={c.h} className="rp__col">
-              <p className="rp__h">{c.h}</p>
-              <ul>{c.items.map((m, i) => (
-                <li key={m.t} style={vars({ '--i': i })}><a href={m.href} {...ext(m.ext)} {...mp(m.href, 'header')} onClick={close} onPointerEnter={() => setHov(c.h + m.t)} onFocus={() => setHov(c.h + m.t)}>
-                  {hov === c.h + m.t && <motion.i layoutId="rp-hi" className="rp__hi" aria-hidden="true" transition={GLIDE} />}
-                  <MIc m={m} cls="rp__ic" size={40} />
-                  <span className="rp__t"><b>{m.t}</b><small>{m.d}</small></span>
-                </a></li>))}</ul>
-            </div>))}
+      <div className="rp" ref={inner} role="region" aria-label={g.label} style={vars({ '--dir': dir })}>
+        <MegaBody g={g} key={at} close={close} />
+        <div className="rp__foot">
+          {foot && <><p className="rp__h">{foot.h}</p>
+          <ul>{foot.items.map((m) => <li key={m.t}><a href={m.href} onClick={close}><Glyph g={m.g!} /><b>{m.t}</b></a></li>)}</ul></>}
+          <span className="rp__talk"><a href="https://www.linkedin.com/in/wojciech-luszczynski" target="_blank" rel="noopener" onClick={close}>LinkedIn</a><a href="https://github.com/wojciechluszczynski" target="_blank" rel="noopener" onClick={close}>GitHub</a><a href="mailto:hello@wojciech.io" onClick={close}>hello@wojciech.io</a><a className="rp__book" href={CAL} target="_blank" rel="noopener" {...mp(CAL, 'header')} onClick={close}>Book a call <Ph n="arrow-right" /></a></span>
         </div>
-        {f && <a className={`rp__feat rp__feat--${at}`} href={f.href} {...ext(f.ext)} {...mp(f.href, 'header')} onClick={close} key={'f' + at}>
-          <p className="rp__h">{f.k}</p>
-          {at === 'work' ? <WarmMini /> : at === 'me' ? <span className="rp__pic rp__pic--me"><img src={f.img} alt="" decoding="async" /></span> : null}
-          <b>{f.t}</b><span>{f.d}</span><i>{f.cta} <em aria-hidden="true"><Ph n="arrow-right" /></em></i>
-        </a>}
-        {foot && <div className="rp__foot" key={'o' + at}>
-          <p className="rp__h">{foot.h}</p>
-          <ul>{foot.items.map((m) => <li key={m.t}><a href={m.href} onClick={close}><Glyph g={m.g!} /><b>{m.t}</b><small>{m.d}</small></a></li>)}</ul>
-          <span className="rp__talk"><a href="mailto:hello@wojciech.io" onClick={close}>hello@wojciech.io</a><a className="rp__book" href={CAL} target="_blank" rel="noopener" onClick={close}>Book a call <Ph n="arrow-right" /></a></span>
-        </div>}
       </div>
     </div>
   );
@@ -286,14 +301,16 @@ function Sheet({ close }: { close: () => void }) {
               {[...g.cols, ...(g.foot ? [g.foot] : [])].map((c) => (
                 <div key={c.h} className="sm__col">
                   <p className="sm__h">{c.h}</p>
-                  <ul>{c.items.map((it) => (
+                  {c.items[0].icon ? <div className="sm__apps"><AppTiles c={c} close={close} at="mobile_nav" /></div> : <ul>{c.items.map((it) => (
                     <li key={it.t}><a href={it.href} {...ext(it.ext)} {...mp(it.href, 'mobile_nav')} onClick={close}>
                       <MIc m={it} cls="sm__ic" size={36} />
                       <span className="sm__t"><b>{it.t}</b><small>{it.d}</small></span>
-                    </a></li>))}</ul>
+                    </a></li>))}</ul>}
                 </div>))}
+              {g.k === 'read' && <div className="sm__col"><p className="sm__h">Latest</p><div className="sm__notes"><Notes close={close} /></div></div>}
+              {g.k === 'me' && <div className="sm__col"><p className="sm__h">What people say</p><div className="sm__said"><Said close={close} /></div></div>}
               {g.feat && <a className="sm__feat" href={g.feat.href} {...ext(g.feat.ext)} {...mp(g.feat.href, 'mobile_nav')} onClick={close}>
-                {g.k === 'me' && <span className="sm__pic sm__pic--me"><img src={g.feat.img} alt="" loading="lazy" decoding="async" /></span>}
+                <span className="sm__pic"><img src={g.feat.img} alt="" loading="lazy" decoding="async" /></span>
                 <span className="sm__ft"><small>{g.feat.k}</small><b>{g.feat.t}</b><i>{g.feat.cta} <Ph n="arrow-right" s={14} /></i></span>
               </a>}
             </>}
@@ -321,7 +338,7 @@ function Nav({ theme, flip }: { theme: string; flip: () => void }) {
   const [mx, setMx] = useState(0);
   const t = useRef<number>(0);
   const show = (k: string | null, d = 0) => { clearTimeout(t.current); t.current = window.setTimeout(() => setMm(k), d); };
-  useEffect(() => { if (!mm) return; const esc = (e: KeyboardEvent) => e.key === 'Escape' && setMm(null); const out = (e: PointerEvent) => !(e.target as Element).closest('.nav') && setMm(null); addEventListener('keydown', esc); addEventListener('pointerdown', out); return () => { removeEventListener('keydown', esc); removeEventListener('pointerdown', out); }; }, [mm]);
+  useEffect(() => { if (!mm) return; const esc = (e: KeyboardEvent) => { if (e.key !== 'Escape') return; const top = document.querySelector<HTMLElement>('.nav__groups > [aria-expanded="true"]'); if (document.activeElement?.closest('.nav__groups')) top?.focus({ preventScroll: true }); setMm(null); }; const out = (e: PointerEvent) => !(e.target as Element).closest('.nav') && setMm(null); addEventListener('keydown', esc); addEventListener('pointerdown', out); return () => { removeEventListener('keydown', esc); removeEventListener('pointerdown', out); }; }, [mm]);
   useEffect(() => {
     document.documentElement.classList.toggle('menu-open', open);
     if (!open) return;
@@ -357,16 +374,19 @@ function Nav({ theme, flip }: { theme: string; flip: () => void }) {
 
 /* ---------- prompt: the placeholder rolls through the problems people bring, one whole sentence at a time ---------- */
 const ASKS = ['Leads go cold after the first call…', 'The ad budget leaks somewhere…', 'The funnel drops at sign-up…', 'Nobody trusts the CRM…'];
-function Prompt({ big, flow }: { big?: boolean; flow?: boolean }) {
+function Prompt({ big, flow, beat }: { big?: boolean; flow?: boolean; beat?: boolean }) {
   const [i, set] = useState(0);
   const [val, setVal] = useState('');
   const [focus, setFocus] = useState(false);
   const still = focus || !!val;
   useEffect(() => {
     if (calm() || still) return;
-    const t = setInterval(() => set((k) => (k + 1) % ASKS.length), 3400);
+    const next = () => set((k) => (k + 1) % ASKS.length);
+    /* in the hero with him in the middle the question changes as the pulse he sends arrives */
+    if (beat) { let t = 0; const off = onBeat((b) => { if (b === 'point') t = window.setTimeout(next, 1000); }); return () => { off(); clearTimeout(t); }; }
+    const t = setInterval(next, 3400);
     return () => clearInterval(t);
-  }, [still]);
+  }, [still, beat]);
   /* r21: the CLI answers for real. POST /api/ask (tools/ask-api.ts, Claude on the dev server) streams plain text.
      Without a key on the server the panel says so and links the word-matching prompt page instead. */
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -434,8 +454,8 @@ const linkify = (t: string) => t.split(/(https?:\/\/[^\s)]+)/g).map((p, k) => !/
 type P = [number, number];
 type Cluster = { hub: P; to: P; c1: P; c2: P; nodes: [string, number, number][] };
 const CLUSTERS: Cluster[] = [
-  { hub: [213, 192], to: [650, 410], c1: [470, 192], c2: [650, 250], nodes: [['AWS', 60, 134], ['Kubernetes', 162, 134], ['Docker', 264, 134], ['GitHub', 366, 134], ['Cloudflare', 60, 250], ['Supabase', 162, 250], ['Terminal', 264, 250], ['Sentry', 366, 250]] },
-  { hub: [1227, 192], to: [790, 410], c1: [970, 192], c2: [790, 250], nodes: [['BigQuery', 1074, 134], ['PostHog', 1176, 134], ['GA4', 1278, 134], ['Looker', 1380, 134], ['Google Ads', 1074, 250], ['Meta', 1176, 250], ['LinkedIn', 1278, 250], ['Semrush', 1380, 250]] },
+  { hub: [213, 412], to: [556, 640], c1: [420, 412], c2: [520, 500], nodes: [['AWS', 60, 354], ['Kubernetes', 162, 354], ['Docker', 264, 354], ['GitHub', 366, 354], ['Cloudflare', 60, 470], ['Supabase', 162, 470], ['Terminal', 264, 470], ['Sentry', 366, 470]] },
+  { hub: [1227, 412], to: [830, 640], c1: [1020, 412], c2: [900, 500], nodes: [['BigQuery', 1074, 354], ['PostHog', 1176, 354], ['GA4', 1278, 354], ['Looker', 1380, 354], ['Google Ads', 1074, 470], ['Meta', 1176, 470], ['LinkedIn', 1278, 470], ['Semrush', 1380, 470]] },
   { hub: [213, 744], to: [600, 690], c1: [420, 744], c2: [520, 690], nodes: [['Claude', 60, 684], ['OpenAI', 162, 684], ['Gemini', 264, 684], ['Cursor', 366, 684], ['Zapier', 60, 804], ['Make', 162, 804], ['n8n', 264, 804], ['ElevenLabs', 366, 804]] },
   { hub: [1178, 744], to: [840, 690], c1: [1020, 744], c2: [920, 690], nodes: [['Figma', 1052, 684], ['Framer', 1136, 684], ['Canva', 1220, 684], ['Miro', 1304, 684], ['Nano Banana', 1388, 684], ['HubSpot', 1052, 804], ['Apollo', 1136, 804], ['Salesforce', 1220, 804], ['Lemlist', 1304, 804], ['Pipedrive', 1388, 804]] },
 ];
@@ -468,7 +488,7 @@ function Net() {
         const dist = Math.hypot(x - c.hub[0], y - c.hub[1]);
         return <span key={n} className={`node${y < c.hub[1] ? ' node--up' : ''}`} onPointerEnter={() => setHot(n)} onPointerLeave={() => setHot(null)} style={vars({ left: `${x}px`, top: `${y}px`, '--d': `${(0.72 + k * 0.08 + dist / 900 + i * 0.012).toFixed(3)}s`, '--z': (Math.abs(x - 720) / 720).toFixed(3) })}><b><Mark n={n} /></b><small>{n}</small></span>;
       }))}
-      {CLUSTERS.map((c, k) => { const [hx, hy] = c.hub; const name = hy < 450 ? (hx < 720 ? 'Build' : 'Measure') : (hx < 720 ? 'Automate' : 'Sell'); return <span key={name} className="hubtag" style={vars({ left: `${hx}px`, top: `${hy}px`, '--k': k })}>{name}</span>; })}
+      {CLUSTERS.map((c, k) => { const [hx, hy] = c.hub; const name = hy < 600 ? (hx < 720 ? 'Build' : 'Measure') : (hx < 720 ? 'Automate' : 'Sell'); return <span key={name} className="hubtag" style={vars({ left: `${hx}px`, top: `${hy}px`, '--k': k })}>{name}</span>; })}
     </div>
   );
 }
@@ -509,10 +529,10 @@ function PhoneNet() {
         if (!pts.length) return null;
         const side = (z[0] + z[1]) / 2 > cx ? 1 : -1;
         const hx = pts.reduce((s, p) => s + p[0], 0) / pts.length, hy = Math.max(...pts.map((p) => p[1])) + T / 2 + 16;
-        return { hub: [hx, hy], to: [cx + side * arch.width * 0.3, ay], nodes: pts.map(([x, y]) => ({ n: MTOOLS[k++], x, y })) };
+        return { hub: [hx, hy], to: [cx + (side > 0 ? 0.2 : -0.28) * arch.width, ay + 18], nodes: pts.map(([x, y]) => ({ n: MTOOLS[k++], x, y })) };
       };
       const groups = [grp(a, A), grp(b, B)].filter((x): x is MGrp => !!x);
-      setG({ w: R.width, h: ay + 4, groups });
+      setG({ w: R.width, h: ay + 22, groups });
     };
     lay();
     const ro = new ResizeObserver(lay); ro.observe(el);
@@ -527,6 +547,7 @@ function PhoneNet() {
           <g key={j} style={vars({ '--k': j })}>
             {nodes.map(({ n, x, y }, i) => { const sy = y + T2; const my = (sy + hy) / 2; return <path key={n} className="mwire" pathLength={1} style={vars({ '--i': i })} d={`M${x.toFixed(1)} ${sy.toFixed(1)} C${x.toFixed(1)} ${my.toFixed(1)} ${hx.toFixed(1)} ${my.toFixed(1)} ${hx.toFixed(1)} ${hy.toFixed(1)}`} />; })}
             <path className="mtrunk" pathLength={1} d={`M${hx.toFixed(1)} ${hy.toFixed(1)} C${hx.toFixed(1)} ${((hy + ty) / 2).toFixed(1)} ${tx.toFixed(1)} ${((hy + ty) / 2).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`} />
+            <path className="mpulse" pathLength={1} d={`M${hx.toFixed(1)} ${hy.toFixed(1)} C${hx.toFixed(1)} ${((hy + ty) / 2).toFixed(1)} ${tx.toFixed(1)} ${((hy + ty) / 2).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`} />
             <circle className="hub" cx={hx} cy={hy} r="4.5" />
           </g>))}
       </svg>
@@ -535,23 +556,31 @@ function PhoneNet() {
   );
 }
 
+/* he points: one pulse runs from the tools through the wires, then the prompt lights up (.is-go, app.css) */
+function useGo(ref: RefObject<HTMLElement | null>) {
+  useEffect(() => { if (calm()) return; return onBeat((b) => ref.current?.classList.toggle('is-go', b === 'point')); }, [ref]);
+}
+
 /* phone: headline over a map of tools, the photo on the arch, one figure, the prompt */
 function PhoneHero() {
+  const ref = useRef<HTMLElement>(null);
+  useGo(ref);
   return (
-    <section className="mhero">
+    <section className="mhero" ref={ref}>
       <PhoneNet />
       <h1 className="mhead">
         <span className="mhead__l"><span className="line" style={vars({ '--i': 0 })}><b>I build revenue systems.</b></span></span>
         {' '}<span className="mhead__r"><span className="line" style={vars({ '--i': 1 })}><b>Then I run them.</b></span></span>
       </h1>
       <div className="mphoto"><i className="mphoto__arch" aria-hidden="true" /><Me /></div>
-      <Prompt flow />
+      <Prompt flow beat />
     </section>
   );
 }
 
 function Hero() {
   const ref = useRef<HTMLElement>(null);
+  useGo(ref);
   const [s, setS] = useState(1);
   useLayoutEffect(() => {
     const fit = () => { const w = document.documentElement.clientWidth, h = innerHeight; setS(Math.min(w / 1440, Math.max(h, 640) / 900)); };
@@ -574,16 +603,16 @@ function Hero() {
     return () => { io.disconnect(); removeEventListener('pointermove', move); cancelAnimationFrame(raf); };
   }, []);
   return (
-    <section className="hero" ref={ref} style={{ height: `${Math.round(900 * s)}px` }}>
+    <section className="hero" ref={ref} style={{ height: `${Math.round(900 * s + Math.max(0, 1 - s) * 110)}px` }}>
       <div className="stage" style={vars({ '--s': s })}>
         <div className="arch" aria-hidden="true"><i className="arch__ring arch__ring--far" /><i className="arch__ring" /><i className="arch__ring arch__ring--far2" /><i className="arch__side" /><i className="arch__fill">{[1, 2, 3, 4].map((i) => <i key={i} className="arch__d" style={vars({ '--n': i })} />)}<i className="arch__beam" /><i className="arch__ue" /></i><i className="arch__floor" /></div>
         <div className="person"><Me /></div>
         <h1 className="head">
-          <span className="head__l">{['I build', 'revenue', 'systems.'].map((t, i) => <span key={t} className="line" style={vars({ '--i': i })}><b>{t}</b></span>)}</span>
-          <span className="head__r">{['Then', 'I run', 'them.'].map((t, i) => <span key={t} className="line" style={vars({ '--i': i + 3 })}><b>{t}</b></span>)}</span>
+          <span className="head__a"><span className="line" style={vars({ '--i': 0 })}><b>I build revenue systems.</b></span></span>{' '}
+          <span className="head__b"><span className="line" style={vars({ '--i': 2 })}><b>Then I run them.</b></span></span>
         </h1>
         <Net />
-        <Prompt />
+        <Prompt beat />
       </div>
     </section>
   );
@@ -878,12 +907,12 @@ function Page() {
     <End />
     <BookDialog />
   </>);
-  const variant = new URLSearchParams(location.search).get('hero');
+  const variant = shownHero();
   return (<>
     <Nav theme={theme} flip={flip} />
       {!phone && new URLSearchParams(location.search).has("takes") && <Takes />}
     <main>
-      {/* on trial: ?hero=b is the product window, ?hero=c the person inside one lead. Without the flag the Home stays as it was. */}
+      {/* three heroes on test (hero-test.ts): a the portrait in the middle, b the product window, c the person beside one lead */}
       {variant === 'b' ? <HeroB phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} theme={theme} />
         : variant === 'c' ? <HeroC phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} person={<Me />} />
         : phone ? <PhoneHero /> : <Hero />}

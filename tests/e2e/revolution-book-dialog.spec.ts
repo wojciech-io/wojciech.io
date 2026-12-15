@@ -29,6 +29,7 @@ const RECORDER = `
   export const optOut = () => c.push(['optOut']);
   export const trackPageViewed = (p) => c.push(['trackPageViewed', p]);
   export const trackCtaClicked = (p) => c.push(['trackCtaClicked', p]);
+  export const trackHeroViewed = (p) => c.push(['trackHeroViewed', p]);
   export const trackNewsletterCtaClicked = (p) => c.push(['trackNewsletterCtaClicked', p]);
   export const trackOutboundClicked = (p) => c.push(['trackOutboundClicked', p]);
   export const trackArticleViewed = (p) => c.push(['trackArticleViewed', p]);
@@ -202,7 +203,10 @@ test.describe('Book a call dialog: measurement after consent', () => {
     await expect(dialog(page)).toHaveAttribute('open', '');
     await fillStep1(page);
 
-    const props = { problem: 'funnel-drops', role: null, path: null, team_size: '20 to 100' };
+    // The visitor is in the test of the three openings, so both steps name the one that was on screen.
+    const hero = await page.evaluate(() => document.documentElement.dataset.hero);
+    expect(['a', 'b', 'c']).toContain(hero);
+    const props = { problem: 'funnel-drops', role: null, path: null, team_size: '20 to 100', hero_variant: hero };
     await expect.poll(() => bookCalls(page)).toEqual([['trackBookStep1Submitted', props]]);
     await expect.poll(async () => (await gaEvents(page)).filter((e: unknown[]) => String(e[1]).startsWith('book_'))).toEqual([['event', 'book_step1_submitted', props]]);
 

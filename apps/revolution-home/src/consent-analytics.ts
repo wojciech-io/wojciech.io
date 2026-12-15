@@ -10,10 +10,18 @@
  * one of them. The data-mp-* attributes are live: do not remove them.
  */
 
+import { countedHero, keepHero } from './hero-test';
+
 const GA_ID = 'G-4ED804XJLP';
 const hasAnalyticsConsent = () => localStorage.getItem('cookie-consent') === 'accepted';
 
 type Analytics = typeof import('../../../src/utils/analytics');
+
+/** Adds the version of the Home hero the visitor saw (hero-test.ts); nothing when no test runs or the visit does not count. */
+const withHero = <T extends object>(props: T): T & { hero_variant?: string } => {
+  const h = countedHero();
+  return h ? { ...props, hero_variant: h } : props;
+};
 
 export function initConsentAnalytics(): void {
   const w = window as typeof window & {
@@ -66,7 +74,23 @@ export function initConsentAnalytics(): void {
         path: window.location.pathname,
         title: document.title,
       });
+      if (analytics) trackHero(analytics);
     });
+  };
+
+  // The exposure of the hero test, once per page view and only on the Home. Consent is the gate here as well: the
+  // version is stored only now, so a visitor who never accepts leaves nothing behind.
+  let heroSent = false;
+  const trackHero = (analytics: Analytics) => {
+    const hero_variant = countedHero();
+    if (!hero_variant) return;
+    // GA4: every later event of the visit can be split by the version, the automatic ones too.
+    w.gtag?.('set', 'user_properties', { hero_variant });
+    if (heroSent || !document.documentElement.dataset.hero) return;
+    heroSent = true;
+    keepHero();
+    analytics.trackHeroViewed({ hero_variant });
+    w.gtag?.('event', 'hero_viewed', { hero_variant });
   };
 
   setTimeout(trackCurrentPage, 300);
@@ -96,11 +120,11 @@ export function initConsentAnalytics(): void {
   window.addEventListener('wio:cta-clicked', (event) => {
     const detail = (event as CustomEvent<{ label?: string; location?: string }>).detail;
     if (!detail?.label) return;
-    loadAnalytics().then((analytics) => analytics?.trackCtaClicked({
+    loadAnalytics().then((analytics) => analytics?.trackCtaClicked(withHero({
       label: detail.label!,
       href: '',
       location: detail.location ?? 'unknown',
-    }));
+    })));
   });
 
   // The Book a call form (book.tsx) announces its two steps with wio:book. After consent they go to PostHog
@@ -110,7 +134,7 @@ export function initConsentAnalytics(): void {
     const d = (event as CustomEvent<{ event?: string; problem?: string | null; role?: string | null; path?: string | null; teamSize?: string | null }>).detail;
     if (d?.event !== 'book_step1_submitted' && d?.event !== 'book_booked') return;
     const name = d.event;
-    const props = { problem: d.problem ?? null, role: d.role ?? null, path: d.path ?? null, team_size: d.teamSize ?? null };
+    const props = withHero({ problem: d.problem ?? null, role: d.role ?? null, path: d.path ?? null, team_size: d.teamSize ?? null });
     loadAnalytics().then((analytics) => {
       if (!analytics) return;
       if (name === 'book_step1_submitted') analytics.trackBookStep1Submitted(props);
@@ -136,9 +160,9 @@ export function initConsentAnalytics(): void {
     if (cta) {
       const location = a.dataset.mpLocation ?? 'unknown';
       if (cta === 'newsletter') {
-        loadAnalytics().then((analytics) => analytics?.trackNewsletterCtaClicked({ location }));
+        loadAnalytics().then((analytics) => analytics?.trackNewsletterCtaClicked(withHero({ location })));
       } else {
-        loadAnalytics().then((analytics) => analytics?.trackCtaClicked({ label: cta, href, location }));
+        loadAnalytics().then((analytics) => analytics?.trackCtaClicked(withHero({ label: cta, href, location })));
       }
     }
   }, { capture: true });

@@ -34,6 +34,7 @@ const RECORDER = `
   export const optOut = () => c.push(['optOut']);
   export const trackPageViewed = (p) => c.push(['trackPageViewed', p]);
   export const trackCtaClicked = (p) => c.push(['trackCtaClicked', p]);
+  export const trackHeroViewed = (p) => c.push(['trackHeroViewed', p]);
   export const trackNewsletterCtaClicked = (p) => c.push(['trackNewsletterCtaClicked', p]);
   export const trackOutboundClicked = (p) => c.push(['trackOutboundClicked', p]);
   export const trackArticleViewed = (p) => c.push(['trackArticleViewed', p]);

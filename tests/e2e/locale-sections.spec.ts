@@ -59,8 +59,9 @@ test('EN homepage still uses English section headings', async ({ page }) => {
 
 // The new Home is a React page at /revolution/ (noindex) until it is polished and put on `/`.
 // It has its own section names, not the "Selected work / Writing" headings of the page above.
+// ?hero=a: without it the page draws one of the three openings (apps/revolution-home/src/hero-test.ts).
 test('the new Home preview is English and carries its own section headings', async ({ page }) => {
-  await page.goto('/revolution/');
+  await page.goto('/revolution/?hero=a');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('h1')).toHaveCount(1);
   await expect(page.locator('h1')).toContainText('revenue');
