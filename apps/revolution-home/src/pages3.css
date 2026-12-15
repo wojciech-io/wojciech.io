@@ -381,3 +381,28 @@
   .q-pg *, .q-pg *::before, .q-pg *::after { animation-duration: .001ms !important; animation-delay: 0s !important; transition-duration: .001ms !important; transition-delay: 0s !important; }
   .q-sec:not(.in) > * { opacity: 1; transform: none; }
 }
+
+/* ---------- 15.12 pass over the subpages ---------- */
+/* the closing band never touches the last section */
+main:is(.x-pg, .y-pg, .z-pg) { padding-bottom: 96px; }
+/* cases: one grey treatment for every photo, two large cards and then rows of three, notes in one row */
+.y-pg :is(.y-case__pic, .y-feat__pic) > img:first-child { filter: grayscale(1) contrast(1.04); }
+.y-cases:not(.y-cases--3) { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 48px 20px; }
+.y-cases:not(.y-cases--3) > .y-case { grid-column: span 2; } .y-cases:not(.y-cases--3) > .y-case:nth-child(-n + 2) { grid-column: span 3; }
+.y-cases--3 { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 20px; }
+.y-case .y-pill { margin-top: auto; }
+/* the case list on Cases: five cards as two and three */
+.hs--full { padding-block: 72px 24px; }
+@media (min-width: 901px) { .hs--full .hs-cases:has(> :nth-child(5)) { grid-template-columns: repeat(6, minmax(0, 1fr)); } .hs--full .hs-cases:has(> :nth-child(5)) > li { grid-column: span 2; } .hs--full .hs-cases:has(> :nth-child(5)) > li:nth-child(-n + 2) { grid-column: span 3; } }
+/* a word is wider than a number: three stats in a row step down a size */
+.q-case__stats:has(> :nth-child(3)) b { font-size: var(--fs-h3); line-height: 1.1; }
+@media (max-width: 900px) {
+  main:is(.x-pg, .y-pg, .z-pg) { padding-bottom: 64px; }
+  .x-kit { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; } .x-kit li { min-height: 104px; gap: 20px; padding: 14px; font-size: var(--fs-small); }
+  .x-cred { grid-template-columns: minmax(0, 1fr); gap: 48px; }
+  .y-cases:not(.y-cases--3) > .y-case.y-case.y-case { grid-column: 1 / -1; }
+  .y-cases--3 { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+}
+/* AI Espresso in the article rail opens on hover. A finger has no hover, and Safari moves no focus to a tapped
+   checkbox or button, so the form used to fold under the tap. On touch and on narrow screens it stays open. */
+@media (hover: none), (max-width: 900px) { .z-esp .z-esp__more { max-height: none; opacity: 1; padding: 0 16px 16px; } }

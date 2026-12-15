@@ -6,72 +6,16 @@ import { roles } from './data/about';
 import { featured, latest, playbooks, type Post } from './data/insights';
 import { APPS } from './showcase';
 import { AppUI } from './ui';
+import { Cases } from './cases';
 import { Ph } from './ph';
 import { tag } from './track';
 
 type Item = { slug: string; type: string; kind: string; title: string; summary: string; status?: string; preview?: { kind: string; src?: string; srcDark?: string }; open?: { kind: string; href?: string; label: string; size?: string; command?: string }; app?: { mark?: string } };
 const items = () => library().items as Item[];
-/* neutral greys only: no pastel, no cream (lime is the one colour of the site) */
-const PASTEL = ['var(--paper-2)', 'var(--paper-3)'];  /* tile fills flip with the theme */
 const ext = (h?: string) => (h && /^https?:/.test(h) ? { target: '_blank', rel: 'noopener' } : {});
 const Arrow = () => <Ph n="caret-right" s={14} />;
 
-/* ---------- Library ---------- */
-const SHELVES: [string, (i: Item) => boolean][] = [
-  ['All', () => true],
-  ['Apps and demos', (i) => i.type === 'tool'],
-  ['Repos', (i) => i.kind === 'Repo'],
-  ['Prompts and skills', (i) => i.kind === 'Prompt'],
-  ['Workflows', (i) => ['Workflow', 'Schema'].includes(i.kind)],
-  ['Design system', (i) => i.kind === 'Design system'],
-  ['Downloads', (i) => ['ZIP', 'Plugin', 'Download'].includes(i.kind)],
-];
-const shot = (i: Item, dark: boolean) => {
-  const p = i.preview; if (!p || p.kind !== 'screen' || !p.src) return null;
-  const s = dark && p.srcDark ? p.srcDark : p.src;
-  return s.startsWith('/') ? s : `/revolution/h/library/${s}`;
-};
-function Visual({ i, dark }: { i: Item; dark: boolean }) {
-  const live = APPS.find((a) => a.k === ({ adsai: 'adsai', relora: 'relora', woody: 'woody', 'growth-analytics-b2c': 'growth' } as Record<string, string>)[i.slug]);
-  if (live) return <span className="y-lib__ui"><AppUI app={live.k} id={live.shots[0].id} /></span>;
-  const s = shot(i, dark);
-  if (s) return <img className="y-lib__shot" src={s} alt="" loading="lazy" decoding="async" />;
-  if (i.type === 'tool') return <span className="y-lib__soon"><img src={`/revolution/h/screens/${i.app?.mark ?? i.slug}/${i.app?.mark ?? i.slug}-icon.webp`} alt="" onError={(e) => (e.currentTarget.style.display = 'none')} /><b>Preview soon</b></span>;
-  if (i.open?.command) return <code className="y-lib__term"><i>$</i> {i.open.command}</code>;
-  if (i.kind === 'Prompt') return <span className="y-lib__doc"><small>{i.kind}</small><b>{i.title.replace(/^GTM skill \d+: /, '')}</b><i /><i /><i /></span>;
-  return <span className="y-lib__file"><b>{i.kind === 'ZIP' ? '.zip' : i.kind === 'Schema' ? '{ }' : i.kind === 'Design system' ? 'Aa' : i.kind === 'Plugin' ? '</>' : '→'}</b>{i.open?.size && <small>{i.open.size}</small>}</span>;
-}
-export function LibraryPage({ theme }: { theme: string }) {
-  const [sh, setSh] = useState(0);
-  const all = items().filter((i) => i.type !== 'insight').sort((a, b) => (a.type === 'tool' ? 0 : 1) - (b.type === 'tool' ? 0 : 1));
-  const list = all.filter(SHELVES[sh][1]);
-  const n = library().counts;
-  return (
-    <main className="y-pg">
-      <header className="y-band">
-        <div className="wrap">
-          <p className="y-kick">Library</p>
-          <h1>Free tools, files and demos</h1>
-          <p className="y-lede">Everything I built in the open: {n.tool} apps and demos, {n.resource} repos, prompts and workflows. Use them, copy them, take them apart. {n.insight} written notes live in <a href="insights.html">Insights</a>.</p>
-          <div className="y-chips" role="tablist">{SHELVES.map(([t, f], k) => <button key={t} role="tab" aria-selected={k === sh} className={k === sh ? 'on' : ''} onClick={() => setSh(k)}>{t}<small>{all.filter(f).length}</small></button>)}</div>
-        </div>
-      </header>
-      <section className="wrap y-lib">
-        {list.map((i, k) => (
-          <article key={i.slug} className={`y-lib__card${k % 5 === 0 ? ' is-wide' : ''}`}>
-            <a className="y-lib__pic" href={i.open?.href ?? '#'} {...ext(i.open?.href)} style={{ background: PASTEL[k % PASTEL.length] }} tabIndex={-1} aria-hidden="true"><Visual i={i} dark={theme === 'dark'} /></a>
-            <div className="y-lib__txt">
-              <p className="y-tags"><span>{i.kind}</span>{i.status === 'prototype' && <span>Prototype</span>}</p>
-              <h2>{i.title}</h2>
-              <p>{i.summary}</p>
-              {i.open?.kind === 'none' ? <span className="y-pill is-off">{i.open.label}</span> : <a className="y-pill" href={i.open?.href} {...ext(i.open?.href)}>{i.open?.label}<Arrow /></a>}
-            </div>
-          </article>
-        ))}
-      </section>
-    </main>
-  );
-}
+export { LibraryPage } from './library';
 
 /* ---------- Cases ---------- */
 const NOTES: Post[] = [featured, ...latest, ...playbooks].filter((p, k, a) => p.photo && ['GTM Architecture', 'Enterprise GTM', 'Operator Playbooks', 'Products'].includes(p.cat) && a.findIndex((x) => x.slug === p.slug) === k);
@@ -101,8 +45,9 @@ export function CasesPage() {
           </div>
         </div>
       </section>
+      <Cases full />
       <section className="wrap y-sec">
-        <div className="y-sec__top"><h2 className="h2">One result <mark>per company</mark></h2><p>Every number comes from the CV. Hover a card for the role.</p></div>
+        <div className="y-sec__top"><h2 className="h2">One result <mark>per company</mark></h2><p>Every number comes from the CV.</p></div>
         <div className="y-cases">
           {roles.map((x) => (
             <a key={x.key} className="y-case" href="about.html#roles" {...tag('Case', `cases_grid_${x.key}`)}>
