@@ -24,10 +24,10 @@ function head(html: string) {
     ld: [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]) as Record<string, unknown>),
   };
 }
-/** The prerendered page as text: what a reader without JavaScript sees. */
+/** The prerendered page as text: what a reader without JavaScript sees. The body holds no inline script or style. */
 function rootText(html: string) {
-  const a = html.indexOf('<div id="root">'), b = html.indexOf('<script type="module"', a);
-  return decode(html.slice(a, b).replace(/<style[\s\S]*?<\/style>|<script[\s\S]*?<\/script>/g, '').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ');
+  const root = html.slice(html.indexOf('<div id="root">'), html.indexOf('</body>'));
+  return decode(root.split('<').map((part) => part.slice(part.indexOf('>') + 1)).join(' ')).replace(/\s+/g, ' ');
 }
 type Crumb = { '@type': string; position: number; name: string; item: string };
 const ofType = (ld: Record<string, unknown>[], t: string) => ld.find((x) => x['@type'] === t);
@@ -103,7 +103,7 @@ describe('problem pages of the /revolution/ preview', () => {
   });
 
   it.each(pages.map((p) => [p.file, p] as const))('%s is prerendered: the H1 is in the HTML', (file, p) => {
-    expect(read(file)).toMatch(new RegExp(`<h1 class="q-h1 s-h1">${p.h1.replace(/[?]/g, '\\?')}</h1>`));
+    expect(read(file)).toContain(`<h1 class="q-h1 s-h1">${p.h1}</h1>`);
   });
 
   it.each(SOLUTIONS.map((s) => [s.slug, s] as const))('solutions/%s.html shows the question, every role line and a tagged Book a call', (slug, s) => {
