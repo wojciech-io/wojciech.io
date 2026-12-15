@@ -473,6 +473,81 @@ function Net() {
 
 /* one figure, a small line by the portrait (TRESC-HOME 5.1, question 6) */
 
+const MTOOLS = ['Claude', 'HubSpot', 'Google Ads', 'GA4', 'n8n', 'Salesforce', 'OpenAI', 'Meta', 'PostHog', 'Zapier', 'Figma', 'Supabase'];
+type MNode = { n: string; x: number; y: number };
+const T2 = 13;
+type MGrp = { hub: [number, number]; to: [number, number]; nodes: MNode[] };
+function PhoneNet() {
+  const me = useRef<HTMLDivElement>(null);
+  const [g, setG] = useState<{ w: number; h: number; groups: MGrp[] } | null>(null);
+  useLayoutEffect(() => {
+    const el = me.current?.parentElement; if (!el) return;
+    const lay = () => {
+      const R = el.getBoundingClientRect(), T = 30, GAP = 14;
+      const head = el.querySelector('.mhead')?.getBoundingClientRect(), arch = el.querySelector('.mphoto__arch')?.getBoundingClientRect();
+      if (!head || !arch) return;
+      /* the headline reads as one block; the tools sit in the band under it, a group either side of the head */
+      type Z = [number, number, number, number];
+      const mid = arch.left - R.left + arch.width / 2, y0 = head.bottom - R.top + 20, y1 = y0 + 2 * T + GAP;
+      const A: Z = [16, mid - 64, y0, y1], B: Z = [mid + 64, R.width - 16, y0, y1];
+      const fit = (n: number) => Math.max(0, Math.floor((n + GAP) / (T + GAP)));
+      const cols = Math.min(3, fit(A[1] - A[0]), fit(B[1] - B[0])), rows = Math.min(2, fit(A[3] - A[2]), fit(B[3] - B[2]));
+      const fill = ([x0, x1, y0, y1]: Z) => {
+        const out: [number, number][] = [];
+        const ox = x0 + (x1 - x0 - (cols * T + (cols - 1) * GAP)) / 2, oy = y0 + (y1 - y0 - (rows * T + (rows - 1) * GAP)) / 2;
+        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) out.push([ox + c * (T + GAP) + T / 2, oy + r * (T + GAP) + T / 2]);
+        return out;
+      };
+      const a = fill(A), b = fill(B);
+      /* as on desktop: each group of tools wires into a hub just below it, and one trunk runs from the hub into its
+         shoulder of the arch, just inside the curve, so it ends behind the arch */
+      const cx = arch.left - R.left + arch.width / 2, ay = arch.top - R.top + arch.width * 0.1 + 8;
+      let k = 0;
+      const grp = (pts: [number, number][], z: Z): MGrp | null => {
+        if (!pts.length) return null;
+        const side = (z[0] + z[1]) / 2 > cx ? 1 : -1;
+        const hx = pts.reduce((s, p) => s + p[0], 0) / pts.length, hy = Math.max(...pts.map((p) => p[1])) + T / 2 + 16;
+        return { hub: [hx, hy], to: [cx + side * arch.width * 0.3, ay], nodes: pts.map(([x, y]) => ({ n: MTOOLS[k++], x, y })) };
+      };
+      const groups = [grp(a, A), grp(b, B)].filter((x): x is MGrp => !!x);
+      setG({ w: R.width, h: ay + 4, groups });
+    };
+    lay();
+    const ro = new ResizeObserver(lay); ro.observe(el);
+    document.fonts?.ready.then(lay);
+    return () => ro.disconnect();
+  }, []);
+  if (!g) return <div className="mnet" ref={me} aria-hidden="true" />;
+  return (
+    <div className="mnet" ref={me} aria-hidden="true" style={{ height: `${g.h}px` }}>
+      <svg width={g.w} height={g.h} viewBox={`0 0 ${g.w} ${g.h}`}>
+        {g.groups.map(({ hub: [hx, hy], to: [tx, ty], nodes }, j) => (
+          <g key={j} style={vars({ '--k': j })}>
+            {nodes.map(({ n, x, y }, i) => { const sy = y + T2; const my = (sy + hy) / 2; return <path key={n} className="mwire" pathLength={1} style={vars({ '--i': i })} d={`M${x.toFixed(1)} ${sy.toFixed(1)} C${x.toFixed(1)} ${my.toFixed(1)} ${hx.toFixed(1)} ${my.toFixed(1)} ${hx.toFixed(1)} ${hy.toFixed(1)}`} />; })}
+            <path className="mtrunk" pathLength={1} d={`M${hx.toFixed(1)} ${hy.toFixed(1)} C${hx.toFixed(1)} ${((hy + ty) / 2).toFixed(1)} ${tx.toFixed(1)} ${((hy + ty) / 2).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`} />
+            <circle className="hub" cx={hx} cy={hy} r="4.5" />
+          </g>))}
+      </svg>
+      {g.groups.flatMap((q) => q.nodes).map(({ n, x, y }, i) => <span key={n} className="mnode" style={vars({ left: `${x}px`, top: `${y}px`, '--i': i })}><Mark n={n} /></span>)}
+    </div>
+  );
+}
+
+/* phone: headline over a map of tools, the photo on the arch, one figure, the prompt */
+function PhoneHero() {
+  return (
+    <section className="mhero">
+      <PhoneNet />
+      <h1 className="mhead">
+        <span className="mhead__l"><span className="line" style={vars({ '--i': 0 })}><b>I build revenue systems.</b></span></span>
+        {' '}<span className="mhead__r"><span className="line" style={vars({ '--i': 1 })}><b>Then I run them.</b></span></span>
+      </h1>
+      <div className="mphoto"><i className="mphoto__arch" aria-hidden="true" /><Me /></div>
+      <Prompt flow />
+    </section>
+  );
+}
+
 function Hero() {
   const ref = useRef<HTMLElement>(null);
   const [s, setS] = useState(1);
@@ -800,10 +875,10 @@ function Page() {
     <Nav theme={theme} flip={flip} />
       {!phone && new URLSearchParams(location.search).has("takes") && <Takes />}
     <main>
-      {/* on trial: ?hero=b is the product window, ?hero=c the person inside one lead. A phone always gets one of the two. */}
+      {/* on trial: ?hero=b is the product window, ?hero=c the person inside one lead. Without the flag the Home stays as it was. */}
       {variant === 'b' ? <HeroB phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} theme={theme} />
-        : variant === 'c' || phone ? <HeroC phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} person={<Me />} />
-        : <Hero />}
+        : variant === 'c' ? <HeroC phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} person={<Me />} />
+        : phone ? <PhoneHero /> : <Hero />}
       <div className="logos" aria-label="Where I worked"><div>{[0, 1].flatMap((c) => logos.map((l) => <img key={c + l.src} src={l.src} alt={c ? '' : l.alt} aria-hidden={c ? true : undefined} style={vars({ '--k': l.k ?? 1 })} />))}</div></div>
       <Broken />
       <HomeBlocks theme={theme} />
