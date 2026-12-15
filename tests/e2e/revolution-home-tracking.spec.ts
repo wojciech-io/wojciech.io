@@ -193,7 +193,7 @@ test.describe('React Home: consent and click tracking', () => {
     const out = (await calls(page)).find((c) => c[0] === 'trackOutboundClicked')![1] as Record<string, string>;
     expect(out.destination_host).toBe('cal.com');
     expect(out.original_href).toBe('https://cal.com/wojciech-luszczynski/30-minutes');
-    expect(out.label).toBe('Book a call →');
+    expect(out.label).toBe('Book a call');
     const href = new URL(out.href);
     expect(href.searchParams.get('utm_medium')).toBe('referral');
     expect(href.searchParams.get('utm_campaign')).toBe('outbound');
