@@ -233,7 +233,7 @@ export function AboutPage({ Mark, Quote }: { Mark: ComponentType<{ n: string }>;
       <header className="x-ab wrap">
         <div className="x-ab__l">
           <Crumbs items={[['Home', './index.html'], ['About']]} />
-          <h1 className="x-h1">Twenty years.<br /><mark>Twelve roles.</mark><br />One job.</h1>
+          <h1 className="x-h1">Twenty years<br />in B2B growth.<br /><mark>One job.</mark></h1>
           <p className="x-ab__lede">Find where revenue leaks, build the system that stops it, then run it. From city hall press rooms to growth at SaaS companies across five markets. In English or Polish.</p>
           <div className="x-ab__cta"><a className="btn btn--lime x-btn" href="https://cal.com/wojciech-luszczynski/30-minutes" target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="about_hero">Book a 30-minute call<i aria-hidden="true"><Ph n="arrow-right" /></i></a><a className="btn" href="https://www.linkedin.com/in/wojciech-luszczynski" target="_blank" rel="noopener">LinkedIn<i aria-hidden="true"><Ph n="arrow-up-right" /></i></a></div>
         </div>

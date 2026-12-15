@@ -102,7 +102,7 @@ export function CasesPage() {
         </div>
       </section>
       <section className="wrap y-sec">
-        <div className="y-sec__top"><h2 className="h2">Twelve companies. <mark>One result each.</mark></h2><p>Every number comes from the CV. Hover a card for the role.</p></div>
+        <div className="y-sec__top"><h2 className="h2">One result <mark>per company</mark></h2><p>Every number comes from the CV. Hover a card for the role.</p></div>
         <div className="y-cases">
           {roles.map((x) => (
             <a key={x.key} className="y-case" href="about.html#roles" {...tag('Case', `cases_grid_${x.key}`)}>
