@@ -1,5 +1,6 @@
 /* r32 contact: three ways in, and a brief that writes itself as you click (after Ramp's "talk to sales", in the site's own language) */
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { Ph } from './ph';
 
 const CAL = 'https://cal.com/wojciech-luszczynski/30-minutes';
 const MAIL = 'hello@wojciech.io';
@@ -25,7 +26,7 @@ function useIn<T extends HTMLElement>() {
   useEffect(() => { const io = new IntersectionObserver(([e]) => e.isIntersecting && set(true), { rootMargin: '-15%' }); ref.current && io.observe(ref.current); return () => io.disconnect(); }, []);
   return [ref, inn] as const;
 }
-const Arrow = () => <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8h10M9 4l4 4-4 4" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" /></svg>;
+const Arrow = () => <Ph n="arrow-right" s={14} />;
 
 const FACES = ['/revolution/h/me.webp', '/revolution/h/img/robert-sikorski-getresponse.webp', '/revolution/h/img/ida-sofie-visnes-tekhuset.webp', '/revolution/h/img/dariusz-golebiewski-mbank.webp', '/revolution/h/img/johanna-adolfsen.webp'];
 const STEPS = ['Where does it hurt?', 'How big is the team?', 'When do you want to start?', 'Anything I should read first?'];
@@ -73,7 +74,7 @@ export function ContactPage() {
               <pre className="c-pre">{brief}</pre></fieldset>
           </div>
           <div className="c-card__acts">
-            {step > 0 && <button type="button" className="c-back" onClick={() => setStep(step - 1)}>← Back</button>}
+            {step > 0 && <button type="button" className="c-back" onClick={() => setStep(step - 1)}><Ph n="arrow-left" /> Back</button>}
             <button type="submit" className="c-next-btn" disabled={!can}>{done ? 'Send by email' : step === 3 ? 'Review the brief' : 'Next'} <Arrow /></button>
             {done && <a className="c-alt" href={CAL} target="_blank" rel="noopener">Or book a call with it</a>}
           </div>

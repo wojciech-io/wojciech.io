@@ -13,6 +13,7 @@ import { readConfig, translatePage } from './i18n';
  * English text of a translated page never shows.
  */
 export function mount(page: ReactNode): void {
+  fontTrial();
   const root = document.getElementById('root')!;
   const cfg = readConfig();
   const started = prerenderStart(root);
@@ -37,4 +38,13 @@ function carryOn(root: HTMLElement, start: number): void {
     if (typeof CSSAnimation !== 'undefined' && !(a instanceof CSSAnimation)) continue;
     a.startTime = start;
   }
+}
+
+/** Typeface comparison: ?font=mona puts Mona back on the text (?font=geist returns) and keeps it for the visit. */
+function fontTrial(): void {
+  const q = new URLSearchParams(location.search).get('font');
+  try { if (q) sessionStorage.setItem('rev-font', q); } catch { /* storage off: the query still works */ }
+  let f = q;
+  try { f = q ?? sessionStorage.getItem('rev-font'); } catch { /* ignore */ }
+  if (f && f !== 'geist') document.documentElement.dataset.font = f; else delete document.documentElement.dataset.font;
 }

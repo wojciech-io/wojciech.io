@@ -9,13 +9,14 @@ import NOTES from './data/notes.json';
 import { PROOFS, type Proof, type State } from './data/proofs';
 import { APPS } from './showcase';
 import { AppUI } from './ui';
+import { Ph } from './ph';
 
 type MarkT = ComponentType<{ n: string }>;
 const CAL = 'https://cal.com/wojciech-luszczynski/30-minutes';
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ext = (h?: string) => (h && /^https?:/.test(h) ? { target: '_blank', rel: 'noopener' } : {});
-const Arrow = () => <svg className="q-arr" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>;
-const Tick = () => <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" /></svg>;
+const Arrow = () => <Ph n="arrow-right" s={15} className="q-arr" />;
+const Tick = () => <Ph n="check" s={14} />;
 
 /* entry once, when a block comes into view; the motion itself is CSS on the prototype's curves */
 function useIn<T extends HTMLElement>(margin = '-12%') {

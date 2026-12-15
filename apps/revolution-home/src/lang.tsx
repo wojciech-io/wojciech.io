@@ -2,6 +2,7 @@ import './lang.css';
 import { useEffect, useRef, useState } from 'react';
 import { PREVIEW_LOCALES } from '../../../src/data/revolution-i18n/locales';
 import { readConfig, type LangLink } from './i18n';
+import { Ph } from './ph';
 
 /**
  * The language switch in the nav. Its markup is the one src/lib/revolutionLocalePages.ts rewrites in the
@@ -10,8 +11,8 @@ import { readConfig, type LangLink } from './i18n';
  */
 const DEFAULT: LangLink[] = PREVIEW_LOCALES.map((l) => ({ key: l.key, code: l.code, name: l.name, lang: l.htmlLang, href: l.key === 'en' ? '/revolution/' : `/revolution/${l.key}/` }));
 
-const Check = () => <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" /></svg>;
-const Globe = () => <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="M3 12h18M12 3c2.6 2.6 3.8 5.6 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.6-3.8-9S9.4 5.6 12 3Z" /></svg>;
+const Check = () => <Ph n="check" s={14} />;
+const Globe = () => <Ph n="globe-simple" s={16} />;
 
 function useLangs() {
   const [cfg] = useState(readConfig);
