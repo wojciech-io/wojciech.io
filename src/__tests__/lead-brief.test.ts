@@ -102,7 +102,7 @@ describe('reading the homepage', () => {
     const started = performance.now();
     read(page);
     read(`<meta ${page}>`);
-    read(`<script>${page}</script>`);
+    read(['<script>', page, '</script>'].join(''));
     expect(performance.now() - started).toBeLessThan(3_000);
   });
 });
