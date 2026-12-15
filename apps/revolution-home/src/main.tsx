@@ -1,5 +1,6 @@
 import './tokens.css';
 import './app.css';
+import './sheet.css';
 import { mount } from './boot';
 import { LangPick, LangRow } from './lang';
 import { useId, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent as RPE } from 'react';
@@ -247,51 +248,55 @@ function Mega({ at, close }: { at: string; close: () => void }) {
 
 /* ---------- phone menu: Ramp/Perk pattern. Three groups fold open one at a time, every row has an icon, a name and one
    line on what is behind it, and the two actions sit in a bar at the bottom where the thumb is. ---------- */
+/* Phone and tablet menu (15.12, after Webb+, Clay, Stripe and NVRMND): a card that grows out of the bar over a dimmed page,
+   numbered top-level entries, a tap drills into the group (Stripe's chevrons) instead of an accordion, and the way in at the
+   foot: e-mail, socials, language and the lime Book a call in thumb reach. On a tablet the card sits under the button. */
 function Sheet({ close }: { close: () => void }) {
   const [at, setAt] = useState<string | null>(null);
-  const first = useRef<HTMLButtonElement>(null);
-  useEffect(() => { first.current?.focus({ preventScroll: true }); }, []);
+  const first = useRef<HTMLButtonElement>(null), back = useRef<HTMLButtonElement>(null);
+  useEffect(() => { (at ? back : first).current?.focus({ preventScroll: true }); }, [at]);
+  const g = MENU.find((x) => x.k === at);
   return (
-    <div className="sheet" id="menu" role="dialog" aria-modal="true" aria-label="Menu">
-      <div className="sheet__body">
-        <nav aria-label="Main" className="sheet__nav">
-          {MENU.map((g, gi) => {
-            const on = at === g.k, id = `sheet-${g.k}`;
-            return (
-              <section key={g.k} className={`sg${on ? ' is-on' : ''}`} style={vars({ '--i': gi })}>
-                <h2><button ref={gi === 0 ? first : undefined} type="button" aria-expanded={on} aria-controls={id} onClick={() => setAt(on ? null : g.k)}>
-                  {g.label}
-                  <Ph n="caret-down" s={18} />
-                </button></h2>
-                <div className="sg__fold" id={id} inert={!on}>
-                  <div className="sg__in">
-                    {[...g.cols, ...(g.foot ? [g.foot] : [])].map((c) => (
-                      <div key={c.h} className="sg__col">
-                        <p className="sg__h">{c.h}</p>
-                        <ul>{c.items.map((m) => (
-                          <li key={m.t}><a href={m.href} {...ext(m.ext)} {...mp(m.href, 'mobile_nav')} onClick={close}>
-                            <MIc m={m} cls="sg__ic" size={36} />
-                            <span className="sg__t"><b>{m.t}</b><small>{m.d}</small></span>
-                          </a></li>))}</ul>
-                      </div>))}
-                    {g.feat && <a className="sg__feat" href={g.feat.href} {...ext(g.feat.ext)} {...mp(g.feat.href, 'mobile_nav')} onClick={close}>
-                      <span className={`sg__pic${g.feat.img.endsWith('me.webp') ? ' sg__pic--me' : ''}`}><img src={g.feat.img} alt="" loading="lazy" decoding="async" /></span>
-                      <span className="sg__ft"><small>{g.feat.k}</small><b>{g.feat.t}</b><span>{g.feat.d}</span><i>{g.feat.cta} <em aria-hidden="true"><Ph n="arrow-right" /></em></i></span>
-                    </a>}
-                  </div>
-                </div>
-              </section>
-            );
-          })}
-        </nav>
-        <div className="sheet__meta">
-          <LangRow />
-          <p className="sheet__foot"><a href="https://www.linkedin.com/in/wojciech-luszczynski" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/wojciechluszczynski" target="_blank" rel="noopener">GitHub</a></p>
+    <div className="sheet" id="menu" role="dialog" aria-modal="true" aria-label="Menu" onClick={(e) => e.target === e.currentTarget && close()}>
+      <div className={`sm${g ? ' is-in' : ''}`}>
+        <div className="sm__track">
+          <nav aria-label="Main" className="sm__l1" inert={!!g}>
+            <ol>{MENU.map((x, i) => (
+              <li key={x.k} style={vars({ '--i': i })}><button ref={i === 0 ? first : undefined} type="button" onClick={() => setAt(x.k)}>
+                <small translate="no">{String(i + 1).padStart(2, '0')}</small><span>{x.label}</span><Ph n="arrow-right" s={20} />
+              </button></li>))}</ol>
+            {MENU[0].feat && <a className="sm__feat sm__feat--l1" href={MENU[0].feat.href} {...ext(MENU[0].feat.ext)} {...mp(MENU[0].feat.href, 'mobile_nav')} onClick={close}>
+              <span className="sm__pic"><img src={MENU[0].feat.img} alt="" decoding="async" /></span>
+              <span className="sm__ft"><small>{MENU[0].feat.k}</small><b>{MENU[0].feat.t}</b><i>{MENU[0].feat.cta} <Ph n="arrow-right" s={14} /></i></span>
+            </a>}
+          </nav>
+          <div className="sm__l2" inert={!g}>
+            {g && <>
+              <button ref={back} type="button" className="sm__back" onClick={() => setAt(null)}><Ph n="arrow-left" s={18} />{g.label}</button>
+              {[...g.cols, ...(g.foot ? [g.foot] : [])].map((c) => (
+                <div key={c.h} className="sm__col">
+                  <p className="sm__h">{c.h}</p>
+                  <ul>{c.items.map((it) => (
+                    <li key={it.t}><a href={it.href} {...ext(it.ext)} {...mp(it.href, 'mobile_nav')} onClick={close}>
+                      <MIc m={it} cls="sm__ic" size={36} />
+                      <span className="sm__t"><b>{it.t}</b><small>{it.d}</small></span>
+                    </a></li>))}</ul>
+                </div>))}
+              {g.feat && <a className="sm__feat" href={g.feat.href} {...ext(g.feat.ext)} {...mp(g.feat.href, 'mobile_nav')} onClick={close}>
+                <span className={`sm__pic${g.feat.img.endsWith('me.webp') ? ' sm__pic--me' : ''}`}><img src={g.feat.img} alt="" loading="lazy" decoding="async" /></span>
+                <span className="sm__ft"><small>{g.feat.k}</small><b>{g.feat.t}</b><i>{g.feat.cta} <Ph n="arrow-right" s={14} /></i></span>
+              </a>}
+            </>}
+          </div>
         </div>
-      </div>
-      <div className="sheet__bar">
-        <a className="sheet__btn" href={CAL} target="_blank" rel="noopener" {...mp(CAL, 'mobile_nav')} onClick={close}>Book a call</a>
-        <a className="sheet__btn sheet__btn--go" href={PROMPT} onClick={close}>How can I help</a>
+        <div className="sm__foot">
+          <p className="sm__reach"><a href="mailto:hello@wojciech.io">hello@wojciech.io</a><span><a href="https://www.linkedin.com/in/wojciech-luszczynski" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/wojciechluszczynski" target="_blank" rel="noopener">GitHub</a></span></p>
+          <LangRow />
+          <div className="sm__bar">
+            <a className="sm__btn sm__btn--go" href={CAL} target="_blank" rel="noopener" {...mp(CAL, 'mobile_nav')} onClick={close}>Book a call<Ph n="arrow-right" s={18} /></a>
+            <a className="sm__btn" href={PROMPT} onClick={close}>How can I help</a>
+          </div>
+        </div>
       </div>
     </div>
   );
@@ -458,75 +463,44 @@ function Net() {
 
 /* phone: the same map of tools, drawn in the empty corners the headline leaves, every wire running into the portrait */
 const MTOOLS = ['Claude', 'HubSpot', 'Google Ads', 'GA4', 'n8n', 'Salesforce', 'OpenAI', 'Meta', 'PostHog', 'Zapier', 'Figma', 'Supabase'];
-type MNode = { n: string; x: number; y: number };
-const T2 = 13;
-type MGrp = { hub: [number, number]; to: [number, number]; nodes: MNode[] };
-function PhoneNet() {
+/* phone (15.12, Wojciech: the loose icons and the laptop "not premium"): one card on the 20px edge. A row of tool tiles,
+   thin wires that meet in one lime point above the head, signal dots running down them, the person cut clean by the
+   card's bottom edge. The wires are drawn in the card's own pixels, so nothing stretches. */
+const MCARD_TOOLS = MTOOLS.slice(0, 6), MC_PAD = 14, MC_TILE = 40, MC_HUB = 104;
+function PhoneCard() {
   const me = useRef<HTMLDivElement>(null);
-  const [g, setG] = useState<{ w: number; h: number; groups: MGrp[] } | null>(null);
+  const [w, setW] = useState(0);
+  const calm = useMQ('(prefers-reduced-motion: reduce)');
   useLayoutEffect(() => {
-    const el = me.current?.parentElement; if (!el) return;
-    const lay = () => {
-      const R = el.getBoundingClientRect(), T = 30, GAP = 14;
-      const head = el.querySelector('.mhead')?.getBoundingClientRect(), arch = el.querySelector('.mphoto__arch')?.getBoundingClientRect();
-      if (!head || !arch) return;
-      /* the headline reads as one block; the tools sit in the band under it, a group either side of the head */
-      type Z = [number, number, number, number];
-      const mid = arch.left - R.left + arch.width / 2, y0 = head.bottom - R.top + 20, y1 = y0 + 2 * T + GAP;
-      const A: Z = [16, mid - 64, y0, y1], B: Z = [mid + 64, R.width - 16, y0, y1];
-      const fit = (n: number) => Math.max(0, Math.floor((n + GAP) / (T + GAP)));
-      const cols = Math.min(3, fit(A[1] - A[0]), fit(B[1] - B[0])), rows = Math.min(2, fit(A[3] - A[2]), fit(B[3] - B[2]));
-      const fill = ([x0, x1, y0, y1]: Z) => {
-        const out: [number, number][] = [];
-        const ox = x0 + (x1 - x0 - (cols * T + (cols - 1) * GAP)) / 2, oy = y0 + (y1 - y0 - (rows * T + (rows - 1) * GAP)) / 2;
-        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) out.push([ox + c * (T + GAP) + T / 2, oy + r * (T + GAP) + T / 2]);
-        return out;
-      };
-      const a = fill(A), b = fill(B);
-      /* as on desktop: each group of tools wires into a hub just below it, and one trunk runs from the hub into its
-         shoulder of the arch, just inside the curve, so it ends behind the arch */
-      const cx = arch.left - R.left + arch.width / 2, ay = arch.top - R.top + arch.width * 0.1 + 8;
-      let k = 0;
-      const grp = (pts: [number, number][], z: Z): MGrp | null => {
-        if (!pts.length) return null;
-        const side = (z[0] + z[1]) / 2 > cx ? 1 : -1;
-        const hx = pts.reduce((s, p) => s + p[0], 0) / pts.length, hy = Math.max(...pts.map((p) => p[1])) + T / 2 + 16;
-        return { hub: [hx, hy], to: [cx + side * arch.width * 0.3, ay], nodes: pts.map(([x, y]) => ({ n: MTOOLS[k++], x, y })) };
-      };
-      const groups = [grp(a, A), grp(b, B)].filter((x): x is MGrp => !!x);
-      setG({ w: R.width, h: ay + 4, groups });
-    };
-    lay();
-    const ro = new ResizeObserver(lay); ro.observe(el);
-    document.fonts?.ready.then(lay);
-    return () => ro.disconnect();
+    const el = me.current; if (!el) return;
+    const on = () => setW(el.clientWidth); on();
+    const ro = new ResizeObserver(on); ro.observe(el); return () => ro.disconnect();
   }, []);
-  if (!g) return <div className="mnet" ref={me} aria-hidden="true" />;
+  const n = MCARD_TOOLS.length, col = (w - 2 * MC_PAD) / n, top = MC_PAD + MC_TILE, hx = w / 2;
+  const wires = MCARD_TOOLS.map((_, i) => { const x = MC_PAD + col * (i + 0.5), my = (top + MC_HUB) / 2;
+    return `M${x.toFixed(1)} ${top} C${x.toFixed(1)} ${my.toFixed(1)} ${hx.toFixed(1)} ${(my - 6).toFixed(1)} ${hx.toFixed(1)} ${MC_HUB}`; });
   return (
-    <div className="mnet" ref={me} aria-hidden="true" style={{ height: `${g.h}px` }}>
-      <svg width={g.w} height={g.h} viewBox={`0 0 ${g.w} ${g.h}`}>
-        {g.groups.map(({ hub: [hx, hy], to: [tx, ty], nodes }, j) => (
-          <g key={j} style={vars({ '--k': j })}>
-            {nodes.map(({ n, x, y }, i) => { const sy = y + T2; const my = (sy + hy) / 2; return <path key={n} className="mwire" pathLength={1} style={vars({ '--i': i })} d={`M${x.toFixed(1)} ${sy.toFixed(1)} C${x.toFixed(1)} ${my.toFixed(1)} ${hx.toFixed(1)} ${my.toFixed(1)} ${hx.toFixed(1)} ${hy.toFixed(1)}`} />; })}
-            <path className="mtrunk" pathLength={1} d={`M${hx.toFixed(1)} ${hy.toFixed(1)} C${hx.toFixed(1)} ${((hy + ty) / 2).toFixed(1)} ${tx.toFixed(1)} ${((hy + ty) / 2).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`} />
-            <circle className="hub" cx={hx} cy={hy} r="4.5" />
-          </g>))}
-      </svg>
-      {g.groups.flatMap((q) => q.nodes).map(({ n, x, y }, i) => <span key={n} className="mnode" style={vars({ left: `${x}px`, top: `${y}px`, '--i': i })}><Mark n={n} /></span>)}
+    <div className="mcard" ref={me}>
+      <ul className="mcard__tools" aria-hidden="true">{MCARD_TOOLS.map((t, i) => <li key={t} style={vars({ '--i': i })}><Mark n={t} /></li>)}</ul>
+      {w > 0 && <svg className="mcard__net" width={w} height={MC_HUB + 6} viewBox={`0 0 ${w} ${MC_HUB + 6}`} aria-hidden="true">
+        {wires.map((d, i) => <path key={i} id={`mcw${i}`} className="mwire" pathLength={1} style={vars({ '--i': i })} d={d} />)}
+        {!calm && wires.map((_, i) => <circle key={i} className="mcard__dot" r="2.5"><animateMotion dur="2.4s" begin={`${1.4 + i * 0.4}s`} repeatCount="indefinite" keyPoints="0;1" keyTimes="0;1" calcMode="spline" keySplines=".4 0 .2 1"><mpath href={`#mcw${i}`} /></animateMotion></circle>)}
+        <circle className="mcard__hub" cx={hx} cy={MC_HUB} r="5" />
+      </svg>}
+      <div className="mphoto"><i className="mphoto__arch" aria-hidden="true" /><Me /></div>
     </div>
   );
 }
 
-/* phone: headline over a map of tools, the photo on the arch, one figure, the prompt */
+/* phone: headline, the card, the prompt */
 function PhoneHero() {
   return (
     <section className="mhero">
-      <PhoneNet />
       <h1 className="mhead">
         <span className="mhead__l"><span className="line" style={vars({ '--i': 0 })}><b>I build revenue systems.</b></span></span>
         {' '}<span className="mhead__r"><span className="line" style={vars({ '--i': 1 })}><b>Then I run them.</b></span></span>
       </h1>
-      <div className="mphoto"><i className="mphoto__arch" aria-hidden="true" /><Me /></div>
+      <PhoneCard />
       <Prompt flow />
     </section>
   );
