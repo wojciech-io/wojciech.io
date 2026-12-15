@@ -1,7 +1,7 @@
 /* r29: three Perk-shaped templates. Library after perk.com/calculators, Cases after perk.com/customers,
    Stack after perk.com/travel-solutions/marketplace. Every fact comes from library.json, about.ts, insights.ts or CLAUDE.md. */
 import { useMemo, useState, type ComponentType } from 'react';
-import LIB from './data/library.json';
+import { library } from './data/library';
 import { roles } from './data/about';
 import { featured, latest, playbooks, type Post } from './data/insights';
 import { APPS } from './showcase';
@@ -10,7 +10,7 @@ import { Ph } from './ph';
 import { tag } from './track';
 
 type Item = { slug: string; type: string; kind: string; title: string; summary: string; status?: string; preview?: { kind: string; src?: string; srcDark?: string }; open?: { kind: string; href?: string; label: string; size?: string; command?: string }; app?: { mark?: string } };
-const ITEMS = (LIB as { items: Item[] }).items;
+const items = () => library().items as Item[];
 /* neutral greys only: no pastel, no cream (lime is the one colour of the site) */
 const PASTEL = ['var(--paper-2)', 'var(--paper-3)'];  /* tile fills flip with the theme */
 const ext = (h?: string) => (h && /^https?:/.test(h) ? { target: '_blank', rel: 'noopener' } : {});
@@ -43,9 +43,9 @@ function Visual({ i, dark }: { i: Item; dark: boolean }) {
 }
 export function LibraryPage({ theme }: { theme: string }) {
   const [sh, setSh] = useState(0);
-  const all = ITEMS.filter((i) => i.type !== 'insight').sort((a, b) => (a.type === 'tool' ? 0 : 1) - (b.type === 'tool' ? 0 : 1));
+  const all = items().filter((i) => i.type !== 'insight').sort((a, b) => (a.type === 'tool' ? 0 : 1) - (b.type === 'tool' ? 0 : 1));
   const list = all.filter(SHELVES[sh][1]);
-  const n = (LIB as { counts: Record<string, number> }).counts;
+  const n = library().counts;
   return (
     <main className="y-pg">
       <header className="y-band">
@@ -200,7 +200,7 @@ export function AppPage({ theme }: { theme: string }) {
   const t = theme === 'dark' ? 'dark' : 'light';
   const shotSrc = (id: string, m = false) => `/revolution/h/screens/${a.k}/${a.k}-${id}${m ? '-m' : ''}-${t}.webp`;
   const sum = sentences(a.sum);
-  const repo = ITEMS.find((i) => i.slug === `repo-${a.k}`)?.open?.href;
+  const repo = items().find((i) => i.slug === `repo-${a.k}`)?.open?.href;
   return (
     <main className="y-pg v-pg">
       <header className="wrap v-hero">

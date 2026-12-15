@@ -249,7 +249,7 @@ function Mega({ at, close }: { at: string; close: () => void }) {
         {foot && <div className="rp__foot" key={'o' + at}>
           <p className="rp__h">{foot.h}</p>
           <ul>{foot.items.map((m) => <li key={m.t}><a href={m.href} onClick={close}><Glyph g={m.g!} /><b>{m.t}</b><small>{m.d}</small></a></li>)}</ul>
-          <span className="rp__talk"><a href="mailto:hello@wojciech.io" onClick={close}>hello@wojciech.io</a><a className="rp__book" href={CAL} target="_blank" rel="noopener" onClick={close}>Book a call <Ph n="arrow-right" /></a></span>
+          <span className="rp__talk"><a href="mailto:hello@wojciech.io" onClick={close}>hello@wojciech.io</a><a className="rp__book" href={CAL} target="_blank" rel="noopener" {...mp(CAL, 'header')} onClick={close}>Book a call <Ph n="arrow-right" /></a></span>
         </div>}
       </div>
     </div>
@@ -348,7 +348,7 @@ function Nav({ theme, flip }: { theme: string; flip: () => void }) {
       <button className="nav__theme" onClick={flip} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
         <span className={theme === 'dark' ? '' : 'on'}><Moon /></span><span className={theme === 'dark' ? 'on' : ''}><Sun /></span>
       </button>
-      <a className="nav__cta" href={CAL} target="_blank" rel="noopener">Book a call<i aria-hidden="true"><Ph n="arrow-right" /></i></a>
+      <a className="nav__cta" href={CAL} target="_blank" rel="noopener" {...mp(CAL, 'header')}>Book a call<i aria-hidden="true"><Ph n="arrow-right" /></i></a>
       <button ref={menuBtn} className="nav__menu" aria-expanded={open} aria-controls="menu" onClick={() => setOpen((v) => !v)}><span>{open ? 'Close' : 'Menu'}</span><i aria-hidden="true" /></button>
     </header>
     <i className={`nav__scrim${mm ? ' is-on' : ''}`} aria-hidden="true" />
