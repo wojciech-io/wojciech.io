@@ -12,6 +12,9 @@ import { Badges, Pipeline } from './showcase';
 import { Apps } from './apps';
 import { Broken } from './broken';
 import { HeroB } from './hero-b';
+import { HeroC, WarmMini } from './hero-c';
+import { motion } from 'motion/react';
+import './mega.css';
 import { PROBLEMS, ROLES, SOLUTION } from './data/broken';
 import { LibraryPage, CasesPage, StackPage, AppPage } from './pages2';
 import { ContactPage } from './contact';
@@ -209,31 +212,34 @@ const BAR_O = ['', 'M104,112h48v112H104ZM116,124V212h24V124Z', 'M168,56h48v168H1
 const MIc = ({ m, cls, size }: { m: MItem; cls: string; size: number }) => (
   <span className={`${cls}${m.icon ? ` ${cls}--app` : ''}${m.n ? ` ${cls}--n` : ''}`}>{m.icon ? <img src={m.icon} alt="" width={size} height={size} /> : m.n ? <b translate="no">{m.n}</b> : m.mk ? <Mark n={m.mk} /> : <Glyph g={m.g!} />}</span>);
 const Glyph = ({ g }: { g: string }) => <svg viewBox="0 0 256 256" width="18" height="18" fill="currentColor" aria-hidden="true"><path d={GLYPH[g]} /></svg>;
+const GLIDE = { type: 'spring', stiffness: 520, damping: 42, mass: 0.7 } as const;
 function Mega({ at, close }: { at: string; close: () => void }) {
   const g = MENU.find((x) => x.k === at)!, f = g.feat, foot = g.foot;
   const idx = MENU.findIndex((x) => x.k === at);
   const prev = useRef(idx), dir = idx === prev.current ? 0 : idx > prev.current ? 1 : -1;
   useEffect(() => { prev.current = idx; }, [idx]);
+  const [hov, setHov] = useState<string | null>(null);
   const inner = useRef<HTMLDivElement>(null);
   const [h, setH] = useState<number | null>(null);
   useLayoutEffect(() => { const el = inner.current; if (!el) return; const ro = new ResizeObserver(() => setH(el.offsetHeight)); ro.observe(el); setH(el.offsetHeight); return () => ro.disconnect(); }, []);
   return (
     <div className="rp__sz" style={{ height: h ?? undefined }}>
       <div className={`rp${f ? '' : ' rp--wide'}`} ref={inner} role="region" aria-label={g.label} style={vars({ '--dir': dir })}>
-        <div className={`rp__cols rp__cols--${g.cols.length}`} key={at}>
+        <div className={`rp__cols rp__cols--${g.cols.length}`} key={at} onPointerLeave={() => setHov(null)}>
           {g.cols.map((c) => (
             <div key={c.h} className="rp__col">
               <p className="rp__h">{c.h}</p>
               <ul>{c.items.map((m, i) => (
-                <li key={m.t} style={vars({ '--i': i })}><a href={m.href} {...ext(m.ext)} {...mp(m.href, 'header')} onClick={close}>
-                  <MIc m={m} cls="rp__ic" size={34} />
+                <li key={m.t} style={vars({ '--i': i })}><a href={m.href} {...ext(m.ext)} {...mp(m.href, 'header')} onClick={close} onPointerEnter={() => setHov(c.h + m.t)} onFocus={() => setHov(c.h + m.t)}>
+                  {hov === c.h + m.t && <motion.i layoutId="rp-hi" className="rp__hi" aria-hidden="true" transition={GLIDE} />}
+                  <MIc m={m} cls="rp__ic" size={40} />
                   <span className="rp__t"><b>{m.t}</b><small>{m.d}</small></span>
                 </a></li>))}</ul>
             </div>))}
         </div>
-        {f && <a className="rp__feat" href={f.href} {...ext(f.ext)} {...mp(f.href, 'header')} onClick={close} key={'f' + at}>
+        {f && <a className={`rp__feat rp__feat--${at}`} href={f.href} {...ext(f.ext)} {...mp(f.href, 'header')} onClick={close} key={'f' + at}>
           <p className="rp__h">{f.k}</p>
-          <span className={`rp__pic${f.img.endsWith('me.webp') ? ' rp__pic--me' : ''}`}><img src={f.img} alt="" decoding="async" /></span>
+          {at === 'work' ? <WarmMini /> : at === 'me' ? <span className="rp__pic rp__pic--me"><img src={f.img} alt="" decoding="async" /></span> : null}
           <b>{f.t}</b><span>{f.d}</span><i>{f.cta} <em aria-hidden="true"><Ph n="arrow-right" /></em></i>
         </a>}
         {foot && <div className="rp__foot" key={'o' + at}>
@@ -266,7 +272,6 @@ function Sheet({ close }: { close: () => void }) {
                 <small translate="no">{String(i + 1).padStart(2, '0')}</small><span>{x.label}</span><Ph n="arrow-right" s={20} />
               </button></li>))}</ol>
             {MENU[0].feat && <a className="sm__feat sm__feat--l1" href={MENU[0].feat.href} {...ext(MENU[0].feat.ext)} {...mp(MENU[0].feat.href, 'mobile_nav')} onClick={close}>
-              <span className="sm__pic"><img src={MENU[0].feat.img} alt="" decoding="async" /></span>
               <span className="sm__ft"><small>{MENU[0].feat.k}</small><b>{MENU[0].feat.t}</b><i>{MENU[0].feat.cta} <Ph n="arrow-right" s={14} /></i></span>
             </a>}
           </nav>
@@ -283,7 +288,7 @@ function Sheet({ close }: { close: () => void }) {
                     </a></li>))}</ul>
                 </div>))}
               {g.feat && <a className="sm__feat" href={g.feat.href} {...ext(g.feat.ext)} {...mp(g.feat.href, 'mobile_nav')} onClick={close}>
-                <span className={`sm__pic${g.feat.img.endsWith('me.webp') ? ' sm__pic--me' : ''}`}><img src={g.feat.img} alt="" loading="lazy" decoding="async" /></span>
+                {g.k === 'me' && <span className="sm__pic sm__pic--me"><img src={g.feat.img} alt="" loading="lazy" decoding="async" /></span>}
                 <span className="sm__ft"><small>{g.feat.k}</small><b>{g.feat.t}</b><i>{g.feat.cta} <Ph n="arrow-right" s={14} /></i></span>
               </a>}
             </>}
@@ -326,7 +331,7 @@ function Nav({ theme, flip }: { theme: string; flip: () => void }) {
     <header className={`nav${up || mm ? ' is-up' : ''}${mm ? ' has-mm' : ''}${lime && !open ? ' on-lime' : ''}${open ? ' is-open' : ''}`}>
       <a className="logo" href="./index.html" translate="no" aria-label="Wojciech Luszczynski, home"><Mk /><LogoMark /><span className="wm wm--dom" aria-hidden="true">wojciech<em>.io</em></span></a>
       <nav aria-label="Main" className="nav__groups" onPointerLeave={() => show(null, 260)} onPointerEnter={() => mm && show(mm)}>
-        {MENU.map((g) => <button key={g.k} type="button" className={mm === g.k ? 'on' : ''} aria-expanded={mm === g.k} onPointerEnter={(e) => { if (e.pointerType !== 'mouse') return; setMx(e.currentTarget.getBoundingClientRect().left + e.currentTarget.offsetWidth / 2 - (e.currentTarget.closest('.nav') as HTMLElement).getBoundingClientRect().left); show(g.k, mm ? 0 : 90); }} onClick={(e) => { setMx(e.currentTarget.getBoundingClientRect().left + e.currentTarget.offsetWidth / 2 - (e.currentTarget.closest('.nav') as HTMLElement).getBoundingClientRect().left); show(mm === g.k ? null : g.k); }}>{g.label}<Ph n="caret-down" s={12} /></button>)}
+        {MENU.map((g) => <button key={g.k} type="button" className={mm === g.k ? 'on' : ''} aria-expanded={mm === g.k} onPointerEnter={(e) => { if (e.pointerType !== 'mouse') return; setMx(e.currentTarget.getBoundingClientRect().left + e.currentTarget.offsetWidth / 2 - (e.currentTarget.closest('.nav') as HTMLElement).getBoundingClientRect().left); show(g.k, mm ? 110 : 90); }} onClick={(e) => { setMx(e.currentTarget.getBoundingClientRect().left + e.currentTarget.offsetWidth / 2 - (e.currentTarget.closest('.nav') as HTMLElement).getBoundingClientRect().left); show(mm === g.k ? null : g.k); }}>{mm === g.k && <motion.i layoutId="nav-hi" className="nav__hi" aria-hidden="true" transition={GLIDE} />}<span>{g.label}</span><Ph n="caret-down" s={12} /></button>)}
         <div className={`mm__wrap${mm ? ' is-open' : ''}`} style={vars({ '--mx': `${mx}px` })} onPointerEnter={() => show(mm)}>
           <i className="mm__caret" aria-hidden="true" />
           {mm && <Mega at={mm} close={() => setMm(null)} />}
@@ -339,6 +344,7 @@ function Nav({ theme, flip }: { theme: string; flip: () => void }) {
       <a className="nav__cta" href={CAL} target="_blank" rel="noopener">Book a call<i aria-hidden="true"><Ph n="arrow-right" /></i></a>
       <button className="nav__menu" aria-expanded={open} aria-controls="menu" onClick={() => setOpen((v) => !v)}><span>{open ? 'Close' : 'Menu'}</span><i aria-hidden="true" /></button>
     </header>
+    <i className={`nav__scrim${mm ? ' is-on' : ''}`} aria-hidden="true" />
     {open && <Sheet close={() => setOpen(false)} />}
   </>);
 }
@@ -460,69 +466,6 @@ function Net() {
 }
 
 /* one figure, a small line by the portrait (TRESC-HOME 5.1, question 6) */
-
-/* phone: the same map of tools, drawn in the empty corners the headline leaves, every wire running into the portrait */
-const MTOOLS = ['Claude', 'HubSpot', 'Google Ads', 'GA4', 'n8n', 'Salesforce', 'OpenAI', 'Meta', 'PostHog', 'Zapier', 'Figma', 'Supabase'];
-/* phone (15.12, Wojciech: loose icons "not premium", wires into the head, "dots are crap"): one card on the 20px edge.
-   The tools join a loop around the person one at a time: each flies into its slot, the loop closes up to it and the
-   tile gets a lime connected mark; with all six in, the loop is whole, holds, and starts again. Drawn in the card's own
-   pixels. Reduced motion shows the finished system. */
-const MCARD_TOOLS = MTOOLS.slice(0, 6), MC_T = 40;
-function PhoneCard() {
-  const me = useRef<HTMLDivElement>(null);
-  const [box, setBox] = useState<[number, number]>([0, 0]);
-  const calm = useMQ('(prefers-reduced-motion: reduce)');
-  const [k, setK] = useState(0);
-  useLayoutEffect(() => {
-    const el = me.current; if (!el) return;
-    const on = () => setBox([el.clientWidth, el.clientHeight]); on();
-    const ro = new ResizeObserver(on); ro.observe(el); return () => ro.disconnect();
-  }, []);
-  useEffect(() => {
-    if (calm) { setK(6); return; }
-    const el = me.current; if (!el) return;
-    let t = 0, live = false;
-    const tick = (n: number) => { setK(n); t = window.setTimeout(() => tick(n >= 6 ? 0 : n + 1), n === 6 ? 2600 : n === 0 ? 500 : 650); };
-    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting && !live) { live = true; tick(0); } else if (!e.isIntersecting && live) { live = false; clearTimeout(t); } }, { threshold: .3 });
-    io.observe(el); return () => { io.disconnect(); clearTimeout(t); };
-  }, [calm]);
-  const [w, h] = box;
-  /* loop: a rounded rectangle round the head and shoulders; slots on its sides, three a side, joined clockwise */
-  const L = 34, R = w - 34, T = h * .14, B = h * .66, r = 14;
-  const ys = [.27, .41, .55].map((f) => h * f);
-  const slots: [number, number][] = [[R, ys[0]], [R, ys[1]], [R, ys[2]], [L, ys[2]], [L, ys[1]], [L, ys[0]]];
-  const cx = w / 2, top = R - r - cx, side = B - T - 2 * r, bot = R - L - 2 * r, arc = Math.PI * r / 2;
-  const per = 2 * (R - L - 2 * r) + 2 * side + 4 * arc;
-  const atR = (y: number) => top + arc + (y - T - r), atL = (y: number) => top + 2 * arc + side + 2 * arc + bot + (B - r - y);
-  const frac = [atR(ys[0]), atR(ys[1]), atR(ys[2]), atL(ys[2]), atL(ys[1]), atL(ys[0])].map((d) => d / per);
-  const lit = k === 0 ? 0 : k >= 6 ? 1 : frac[k - 1];
-  const d = `M${cx} ${T} H${R - r} A${r} ${r} 0 0 1 ${R} ${T + r} V${B - r} A${r} ${r} 0 0 1 ${R - r} ${B} H${L + r} A${r} ${r} 0 0 1 ${L} ${B - r} V${T + r} A${r} ${r} 0 0 1 ${L + r} ${T} Z`;
-  return (
-    <div className={`mcard${k >= 6 ? ' is-done' : ''}`} ref={me}>
-      {w > 0 && <svg className="mcard__net" width={w} height={h} viewBox={`0 0 ${w} ${h}`} aria-hidden="true">
-        <path className="mcard__track" d={d} />
-        <path className="mcard__lit" d={d} pathLength={1} style={{ strokeDashoffset: 1 - lit }} />
-      </svg>}
-      {w > 0 && <ul className="mcard__tools" aria-hidden="true">{MCARD_TOOLS.map((t, i) => (
-        <li key={t} className={k > i ? 'on' : ''} style={vars({ left: `${slots[i][0]}px`, top: `${slots[i][1]}px`, '--dx': `${i < 3 ? 28 : -28}px` })}><i className="mcard__slot" /><span className="mcard__tile"><Mark n={t} /></span></li>))}</ul>}
-      <div className="mphoto"><i className="mphoto__arch" aria-hidden="true" /><Me /></div>
-    </div>
-  );
-}
-
-/* phone: headline, the card, the prompt */
-function PhoneHero() {
-  return (
-    <section className="mhero">
-      <h1 className="mhead">
-        <span className="mhead__l"><span className="line" style={vars({ '--i': 0 })}><b>I build revenue systems.</b></span></span>
-        {' '}<span className="mhead__r"><span className="line" style={vars({ '--i': 1 })}><b>Then I run them.</b></span></span>
-      </h1>
-      <PhoneCard />
-      <Prompt flow />
-    </section>
-  );
-}
 
 function Hero() {
   const ref = useRef<HTMLElement>(null);
@@ -846,14 +789,15 @@ function Page() {
     {pg === 'insights' ? <InsightsPage /> : pg === 'insight' ? <InsightPage /> : pg === 'library' ? <LibraryPage theme={theme} /> : pg === 'cases' ? <CasesPage /> : pg === 'stack' ? <StackPage Mark={Mark} /> : pg === 'app' ? <AppPage theme={theme} /> : pg === 'contact' ? <ContactPage /> : pg === 'lens' ? <LensPage Mark={Mark} /> : pg === 'solution' ? <SolutionPage /> : pg === 'solutions' ? <SolutionsIndex /> : pg === 'note' ? <NotePage /> : pg === 'newsletter' ? <NewsletterPage Mark={Mark} Cup={EspMark} /> : pg === 'privacy' || pg === 'cookies' ? <LegalPage kind={pg} /> : pg === '404' ? <NotFound /> : <AboutPage Mark={Mark} Quote={Quote} />}
     <End />
   </>);
+  const variant = new URLSearchParams(location.search).get('hero');
   return (<>
     <Nav theme={theme} flip={flip} />
       {!phone && new URLSearchParams(location.search).has("takes") && <Takes />}
     <main>
-      {/* variant B (product window instead of the portrait) on trial behind ?hero=b */}
-      {new URLSearchParams(location.search).get('hero') === 'b'
-        ? <HeroB phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} theme={theme} />
-        : phone ? <PhoneHero /> : <Hero />}
+      {/* on trial: ?hero=b is the product window, ?hero=c the person inside one lead. A phone always gets one of the two. */}
+      {variant === 'b' ? <HeroB phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} theme={theme} />
+        : variant === 'c' || phone ? <HeroC phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} person={<Me />} />
+        : <Hero />}
       <div className="logos" aria-label="Where I worked"><div>{[0, 1].flatMap((c) => logos.map((l) => <img key={c + l.src} src={l.src} alt={c ? '' : l.alt} aria-hidden={c ? true : undefined} style={vars({ '--k': l.k ?? 1 })} />))}</div></div>
       <Broken />
       <HomeBlocks theme={theme} />
