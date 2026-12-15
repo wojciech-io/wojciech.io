@@ -10,6 +10,7 @@ import { InsightsPage, InsightPage, AboutPage } from './pages';
 import { Badges, Pipeline } from './showcase';
 import { Apps } from './apps';
 import { Broken } from './broken';
+import { HeroB } from './hero-b';
 import { PROBLEMS, ROLES, SOLUTION } from './data/solutions';
 import { LibraryPage, CasesPage, StackPage, AppPage } from './pages2';
 import { ContactPage } from './contact';
@@ -858,7 +859,10 @@ function Page() {
     <Nav theme={theme} flip={flip} />
       {!phone && new URLSearchParams(location.search).has("takes") && <Takes />}
     <main>
-      {phone ? <PhoneHero /> : <Hero />}
+      {/* variant B (product window instead of the portrait) on trial behind ?hero=b */}
+      {new URLSearchParams(location.search).get('hero') === 'b'
+        ? <HeroB phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} proof={<Proof cls={phone ? 'mproof' : 'hproof'} />} />
+        : phone ? <PhoneHero /> : <Hero />}
       <div className="logos" aria-label="Where I worked"><div>{[0, 1].flatMap((c) => logos.map((l) => <img key={c + l.src} src={l.src} alt={c ? '' : l.alt} aria-hidden={c ? true : undefined} style={vars({ '--k': l.k ?? 1 })} />))}</div></div>
       <Broken />
       <HomeBlocks theme={theme} />
