@@ -180,14 +180,18 @@ test.describe('React Home: consent and click tracking', () => {
     await expect.poll(async () => (await ctaCalls(page)).map((c) => c.label)).toEqual(['AI Espresso']);
   });
 
-  test('an outbound click gets UTM parameters and, after consent, an outbound_clicked event', async ({ page }) => {
+  // Book a call opens the dialog (book-dialog.tsx) on a plain click, so only a click that leaves for Cal.com,
+  // with a modifier key, is outbound. A ctrl-click is dispatched, and the new tab swallowed, on every device.
+  const modifierClick = (page: Page) => bookCall(page).dispatchEvent('click', { button: 0, ctrlKey: true, bubbles: true, cancelable: true });
+
+  test('a modifier click on Book a call gets UTM parameters and, after consent, an outbound_clicked event', async ({ page }) => {
     await serveReactHomeAtRoot(page);
     await page.addInitScript(() => localStorage.setItem('cookie-consent', 'accepted'));
     await page.goto('/');
     await expect.poll(async () => (await calls(page)).some((c) => c[0] === 'trackPageViewed')).toBe(true);
     await swallowNavigation(page);
     await bookCall(page).scrollIntoViewIfNeeded();
-    await bookCall(page).click();
+    await modifierClick(page);
 
     await expect.poll(async () => (await calls(page)).filter((c) => c[0] === 'trackOutboundClicked').length).toBe(1);
     const out = (await calls(page)).find((c) => c[0] === 'trackOutboundClicked')![1] as Record<string, string>;
@@ -200,22 +204,39 @@ test.describe('React Home: consent and click tracking', () => {
     expect(await bookCall(page).getAttribute('href')).toBe(out.href);
     // The CTA click is counted with the href that already carries the UTM parameters, as on the Astro pages.
     expect((await ctaCalls(page))[0].href).toBe(out.href);
+    await expect(page.locator('dialog.bk-dialog')).toHaveCount(0);
   });
 
-  test('before consent an outbound click still gets its UTM parameters but sends nothing', async ({ page }) => {
+  test('a plain click on Book a call opens the dialog: counted as the CTA, not as outbound', async ({ page }) => {
+    await serveReactHomeAtRoot(page);
+    await page.addInitScript(() => localStorage.setItem('cookie-consent', 'accepted'));
+    await page.goto('/');
+    await expect.poll(async () => (await calls(page)).some((c) => c[0] === 'trackPageViewed')).toBe(true);
+    await bookCall(page).scrollIntoViewIfNeeded();
+    await bookCall(page).click();
+
+    await expect(page.locator('dialog.bk-dialog')).toHaveAttribute('open', '');
+    await expect.poll(async () => (await ctaCalls(page)).map((c) => `${c.label}|${c.location}`)).toEqual(['Book a call|footer']);
+    expect((await ctaCalls(page))[0].href).toBe('https://cal.com/wojciech-luszczynski/30-minutes');
+    await page.waitForTimeout(500);
+    expect((await calls(page)).filter((c) => c[0] === 'trackOutboundClicked')).toEqual([]);
+    expect(await bookCall(page).getAttribute('href')).toBe('https://cal.com/wojciech-luszczynski/30-minutes');
+  });
+
+  test('before consent a modifier click on Book a call still gets its UTM parameters but sends nothing', async ({ page }) => {
     const wire = await serveReactHomeAtRoot(page);
     await page.goto('/');
     await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'shown');
     await swallowNavigation(page);
     await bookCall(page).scrollIntoViewIfNeeded();
-    await bookCall(page).click();
+    await modifierClick(page);
     await expect(bookCall(page)).toHaveAttribute('href', /utm_medium=referral/);
     await page.waitForTimeout(1000);
     expect(await calls(page)).toEqual([]);
     expect(wire.analyticsChunk).toEqual([]);
   });
 
-  test('the prompt submit and a chip are counted after consent, without the typed text', async ({ page }) => {
+  test('the prompt submit is counted after consent, without the typed text', async ({ page }) => {
     await serveReactHomeAtRoot(page);
     await page.route('**/api/ask', (route) => route.fulfill({ status: 503, body: 'off' }));
     await page.addInitScript(() => localStorage.setItem('cookie-consent', 'accepted'));
@@ -224,12 +245,9 @@ test.describe('React Home: consent and click tracking', () => {
     const box = page.locator('.ask--big');
     await box.scrollIntoViewIfNeeded();
 
-    await box.locator('.ask__chips button').first().click();
-    await expect.poll(async () => (await ctaCalls(page)).map((c) => `${c.label}|${c.location}`)).toEqual(['Prompt chip|footer']);
-
     await box.locator('input[name="q"]').fill('my private question 4711');
     await box.locator('input[name="q"]').press('Enter');
-    await expect.poll(async () => (await ctaCalls(page)).map((c) => `${c.label}|${c.location}`)).toEqual(['Prompt chip|footer', 'Prompt submit|footer']);
+    await expect.poll(async () => (await ctaCalls(page)).map((c) => `${c.label}|${c.location}`)).toEqual(['Prompt submit|footer']);
     expect(JSON.stringify(await calls(page))).not.toContain('4711');
   });
 

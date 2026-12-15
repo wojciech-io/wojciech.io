@@ -59,3 +59,10 @@ angle bracket.
 
 The language list in every preview page then links to it. Languages without a table link to the old home
 of that language.
+
+## Drafts waiting for a native review
+
+- **Book a call dialog** (`apps/revolution-home/src/book.tsx`, added 2026-12-15): the 35 strings of the two-step
+  form (labels, errors, chips, the consent line, the "Booked" message) are machine drafts in every language,
+  Polish included, even where the rest of the table is `voice`. They come from `_states.json`: the prerender
+  script opens the dialog in every state, with a stand-in for Cal.com and for `/api/lead`.

@@ -1,12 +1,16 @@
 /* Book a call, two steps (TRESC-HOME 5.6). Step 1 stores the lead through POST /api/lead; step 2 is Cal.com in the
    same window, prefilled with the name, email and a note built from step 1, and tagged with the lead id so the
-   booking webhook finds the lead. Not mounted anywhere yet: the Home owns where it opens.
+   booking webhook finds the lead. book-dialog.tsx opens it over every React page.
 
    Usage: <BookCall problem="leads-go-cold" role="sales" path="build" question="..." />
    Missing props fall back to ?problem= and ?role= in the address. An empty chip is not rendered.
 
    Analytics: dispatches `wio:book` on window with detail { event: 'book_step1_submitted' | 'book_booked', problem,
-   role, path, teamSize }. No personal data in it. The Home wires it to PostHog and GA4. */
+   role, path, teamSize }. No personal data in it. consent-analytics.ts sends it to PostHog and GA4 after consent.
+
+   Translation: the text is translated in the browser by i18n.ts from the page tables, like the rest of the page.
+   So every visible string is a fixed segment: a chip is its label in <i> and its value as a separate text node,
+   never one combined string. The prerender script opens the dialog in every state to list the strings. */
 import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
 import { Ph } from './ph';
 import { site } from './data/site';
@@ -23,6 +27,8 @@ export const BOOK_PROBLEMS: Record<string, string> = {
 export const BOOK_ROLES: Record<string, string> = { founder: 'Founder or CEO', sales: 'Sales', marketing: 'Marketing', revops: 'RevOps' };
 export const BOOK_PATHS: Record<string, string> = { audit: 'Audit', build: 'Build', fractional: 'Fractional' };
 const SIZES = ['1 to 20', '20 to 100', '100 to 500', '500+'] as const;
+/** aria-label of a chip's remove button, per chip label. */
+const REMOVE: Record<string, string> = { Problem: 'Remove the problem', 'I am': 'Remove the role', Path: 'Remove the path' };
 const ERR = { name: 'Add your name', email: 'Add an email I can reply to', company: 'Add the company name', teamSize: 'Pick a team size' } as const;
 type Field = keyof typeof ERR;
 
@@ -88,6 +94,37 @@ function cal(): CalFn {
     w.Cal = fn;
   }
   return w.Cal;
+}
+
+/**
+ * The site tokens as Cal.com embed variables, read from the page as it stands (light or dark), so the calendar
+ * takes the page's surfaces, greys, borders, radius and the lime accent. The iframe keeps Cal.com's own font:
+ * the embed has no option to load Geist.
+ */
+function calVars(): Record<string, string> {
+  const css = getComputedStyle(document.documentElement);
+  const v = (name: string) => css.getPropertyValue(name).trim();
+  return {
+    'cal-brand': v('--lime'),
+    'cal-brand-emphasis': v('--lime'),
+    'cal-brand-text': 'rgb(10 10 10)',
+    // the dialog's own surface, so the calendar reads as part of it, not as a card on top
+    'cal-bg': v('--paper-2'),
+    'cal-bg-muted': v('--paper-2'),
+    'cal-bg-subtle': v('--paper-3'),
+    'cal-bg-emphasis': v('--paper-3'),
+    'cal-text': v('--ink'),
+    'cal-text-emphasis': v('--ink'),
+    'cal-text-subtle': v('--ink-2'),
+    'cal-text-muted': v('--ink-3'),
+    'cal-border': v('--line-strong'),
+    'cal-border-subtle': v('--line'),
+    'cal-border-emphasis': v('--line-strong'),
+    'cal-border-booker': 'transparent',
+    'cal-radius': v('--r-xs'),
+    'cal-radius-md': v('--r-xs'),
+    'cal-radius-lg': v('--r-xs'),
+  };
 }
 
 const X = () => <svg className="ph" viewBox="0 0 256 256" width="1em" height="1em" fill="currentColor" aria-hidden="true" focusable="false"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z" /></svg>;
@@ -173,10 +210,13 @@ export function BookCall(props: BookProps) {
     const api = Cal.ns[CAL_NS];
     const id = `book-cal-${uid.replace(/[^a-z0-9]/gi, '')}`;
     calRef.current.id = id;
+    const theme = document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light';
+    const vars = calVars();
+    api('ui', { theme, hideEventTypeDetails: true, layout: 'month_view', styles: { branding: { brandColor: vars['cal-brand'] } }, cssVarsPerTheme: { light: vars, dark: vars } });
     api('inline', {
       elementOrSelector: `#${id}`,
       calLink: CAL_LINK,
-      config: { name: form.name, email: form.email, notes: note, 'metadata[leadId]': leadId, layout: 'month_view', theme: 'light' },
+      config: { name: form.name, email: form.email, notes: note, 'metadata[leadId]': leadId, layout: 'month_view', theme },
     });
     api('on', { action: 'linkReady', callback: () => setCalState('ready') });
     api('on', { action: 'linkFailed', callback: () => setCalState('failed') });
@@ -222,7 +262,7 @@ export function BookCall(props: BookProps) {
               <p className="bk-label">Already picked on the page</p>
               <ul className="bk-chips">
                 {chips.map(([k, v, drop]) => (
-                  <li key={k}><span>{k}: {v}</span><button type="button" onClick={drop} aria-label={`Remove ${k.toLowerCase()}: ${v}`}><X /></button></li>
+                  <li key={k}><span><i>{k}:</i> {v}</span><button type="button" onClick={drop} aria-label={REMOVE[k]}><X /></button></li>
                 ))}
               </ul>
             </div>
