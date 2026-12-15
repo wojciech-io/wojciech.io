@@ -11,6 +11,8 @@
  * text into a node it is translated again from that.
  */
 
+import { lookup, normalise } from '../../../src/lib/revolutionI18n';
+
 export interface LangLink {
   key: string;
   code: string;
@@ -46,7 +48,6 @@ const INLINE = new Set(['a', 'abbr', 'b', 'bdi', 'br', 'cite', 'code', 'em', 'kb
 const VOID = new Set(['area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta', 'param', 'source', 'track', 'wbr']);
 const RAW = new Set(['script', 'style']);
 const ATTRS = ['alt', 'aria-label', 'title', 'placeholder', 'aria-description', 'aria-roledescription'];
-const normalise = (s: string) => s.replace(/\s+/g, ' ').trim();
 const hasLetter = (s: string) => /\p{L}/u.test(s);
 
 /* ---------------------------------------------------------------- English memory */
@@ -104,7 +105,7 @@ function serialise(node: Node): string {
       const el = c as Element;
       const tag = el.localName;
       let attrs = '';
-      for (const a of Array.from(el.attributes)) attrs += ` ${a.name}="${escAttr(ATTRS.includes(a.name) ? (englishAttr(el, a.name) ?? a.value) : a.value)}"`;
+      for (const a of Array.from(el.attributes)) attrs += ` ${a.name}="${escAttr(ATTRS.includes(a.name) || a.name === 'href' ? (englishAttr(el, a.name) ?? a.value) : a.value)}"`;
       out += `<${tag}${attrs}>`;
       if (!VOID.has(tag)) out += `${serialise(el)}</${tag}>`;
     }
@@ -183,22 +184,23 @@ function translateAttrs(el: Element, t: Record<string, string>): void {
   for (const name of ATTRS) {
     const en = englishAttr(el, name);
     if (en === null || !hasLetter(en)) continue;
-    const tr = t[normalise(en)];
+    const tr = lookup(t, normalise(en));
     if (tr !== undefined) setAttr(el, name, tr);
   }
 }
 
-/** `about.html` -> `/revolution/about.html`; pages that exist in this language stay in it. */
+/** `about.html`, `work/x.html` -> `/revolution/…`; pages that exist in this language stay in it. */
 function fixLink(el: Element, cfg: I18nConfig): void {
   if (el.localName !== 'a') return;
-  const href = el.getAttribute('href');
+  // the English href is remembered like a text attribute, so a segment's key never sees the rewritten link
+  const href = englishAttr(el, 'href');
   if (!href) return;
-  const m = /^(?:\.\/)?([\w-]+\.html)([?#].*)?$/.exec(href);
+  const m = /^(?:\.\/|\/revolution\/)?((?:[\w-]+\/)?[\w-]+\.html)([?#].*)?$/.exec(href);
   if (!m) return;
   const page = m[1];
   const here = (cfg.pages ?? []).includes(page);
   const path = here ? (page === 'index.html' ? `/revolution/${cfg.lang}/` : `/revolution/${cfg.lang}/${page}`) : `/revolution/${page}`;
-  el.setAttribute('href', path + (m[2] ?? ''));
+  setAttr(el, 'href', path + (m[2] ?? ''));
 }
 
 function walk(el: Element, cfg: I18nConfig): void {
@@ -208,7 +210,7 @@ function walk(el: Element, cfg: I18nConfig): void {
   if (RAW.has(el.localName)) return;
   if (isSegment(el)) {
     el.querySelectorAll('*').forEach((c) => { translateAttrs(c, t); fixLink(c, cfg); });
-    const tr = t[normalise(serialise(el))];
+    const tr = lookup(t, normalise(serialise(el)));
     if (tr !== undefined) applySegment(el, tr);
     return;
   }
@@ -217,7 +219,7 @@ function walk(el: Element, cfg: I18nConfig): void {
     else if (c.nodeType === 3) {
       const en = englishOf(c as Text);
       if (!hasLetter(en)) continue;
-      const tr = t[normalise(en)];
+      const tr = lookup(t, normalise(en));
       if (tr === undefined) continue;
       setText(c as Text, en.slice(0, en.length - en.trimStart().length) + tr + en.slice(en.trimEnd().length));
     }

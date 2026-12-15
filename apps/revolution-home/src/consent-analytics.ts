@@ -1,0 +1,129 @@
+/**
+ * Consent-gated analytics of the React pages: GA4 and PostHog load only after the visitor accepts, plus
+ * the delegated click tracking for [data-mp-cta] links and outbound links.
+ *
+ * This is a copy of the logic in src/components/layout/ConsentAnalytics.astro, kept apart on purpose:
+ * `/` still serves the Astro Home and its component is left untouched until the switch. Same key
+ * (`cookie-consent`), same GA4 id, same events through src/utils/analytics, so a visitor's choice carries
+ * over between the two Homes. When `/` switches, the Astro component can call this module instead (it is
+ * idempotent via window.__wioConsentAnalytics) and the copy goes away. Until then a page must load only
+ * one of them. The data-mp-* attributes are live: do not remove them.
+ */
+
+const GA_ID = 'G-4ED804XJLP';
+const hasAnalyticsConsent = () => localStorage.getItem('cookie-consent') === 'accepted';
+
+type Analytics = typeof import('../../../src/utils/analytics');
+
+export function initConsentAnalytics(): void {
+  const w = window as typeof window & {
+    __wioConsentAnalytics?: boolean;
+    dataLayer?: unknown[];
+    gtag?: (...args: unknown[]) => void;
+  };
+  if (w.__wioConsentAnalytics) return;
+  w.__wioConsentAnalytics = true;
+
+  let analyticsModule: Promise<Analytics> | null = null;
+  let googleAnalyticsLoaded = false;
+
+  const initGoogleAnalytics = () => {
+    if (googleAnalyticsLoaded) return;
+    googleAnalyticsLoaded = true;
+
+    const script = document.createElement('script');
+    script.async = true;
+    script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
+    document.head.appendChild(script);
+
+    w.dataLayer = w.dataLayer || [];
+    // gtag.js reads each dataLayer entry as an `arguments` object, not an
+    // array. An arrow function spreading into push() looks equivalent but
+    // leaves GA4 uninitialised: the tag loads, no _ga cookie is written and
+    // no hit is ever sent. Google's snippet uses `function` + `arguments`
+    // for exactly this reason, so keep it verbatim.
+    function gtag() {
+      // eslint-disable-next-line prefer-rest-params
+      w.dataLayer!.push(arguments);
+    }
+    w.gtag = gtag as unknown as (...args: unknown[]) => void;
+    gtag('js', new Date());
+    gtag('config', GA_ID);
+  };
+
+  const loadAnalytics = async () => {
+    if (!hasAnalyticsConsent()) return null;
+    initGoogleAnalytics();
+    analyticsModule ??= import('../../../src/utils/analytics');
+    const analytics = await analyticsModule;
+    analytics.initAfterConsent();
+    return analytics;
+  };
+
+  const trackCurrentPage = () => {
+    loadAnalytics().then((analytics) => {
+      analytics?.trackPageViewed({
+        path: window.location.pathname,
+        title: document.title,
+      });
+    });
+  };
+
+  setTimeout(trackCurrentPage, 300);
+  window.addEventListener('analytics-consent-accepted', trackCurrentPage, { once: true });
+
+  window.addEventListener('wio:outbound-clicked', (event) => {
+    const detail = (event as CustomEvent<{
+      href?: string;
+      original_href?: string;
+      label?: string;
+      destination_host?: string;
+      source_host?: string;
+      path?: string;
+    }>).detail;
+    if (!detail.href) return;
+    loadAnalytics().then((analytics) => analytics?.trackOutboundClicked({
+      href: detail.href,
+      original_href: detail.original_href,
+      label: detail.label,
+      destination_host: detail.destination_host,
+      source_host: detail.source_host,
+      path: detail.path,
+    }));
+  });
+
+  // A CTA that is not a link (the prompt submit) announces itself with wio:cta-clicked (track.ts).
+  window.addEventListener('wio:cta-clicked', (event) => {
+    const detail = (event as CustomEvent<{ label?: string; location?: string }>).detail;
+    if (!detail?.label) return;
+    loadAnalytics().then((analytics) => analytics?.trackCtaClicked({
+      label: detail.label!,
+      href: '',
+      location: detail.location ?? 'unknown',
+    }));
+  });
+
+  // Track internal CTAs tagged with data-mp-cta globally via event delegation.
+  // Capture phase on purpose, like OutboundTelemetry: the home page's own script
+  // handles every "Book a call" click in the capture phase and calls
+  // stopPropagation() (it opens the booking window), and its menu links stop
+  // immediate propagation too. A bubble-phase listener on document never saw
+  // those clicks, so no booking CTA was counted. Capture runs first and still
+  // fires when a later handler stops the event.
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element)?.closest('a');
+    if (!a) return;
+    const href = a.getAttribute('href') ?? '';
+
+    // Internal CTAs tagged with data-mp-cta
+    const cta = a.dataset.mpCta;
+    if (cta) {
+      const location = a.dataset.mpLocation ?? 'unknown';
+      if (cta === 'newsletter') {
+        loadAnalytics().then((analytics) => analytics?.trackNewsletterCtaClicked({ location }));
+      } else {
+        loadAnalytics().then((analytics) => analytics?.trackCtaClicked({ label: cta, href, location }));
+      }
+    }
+  }, { capture: true });
+}
