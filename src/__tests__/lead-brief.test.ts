@@ -102,7 +102,9 @@ describe('reading the homepage', () => {
     const started = performance.now();
     read(page);
     read(`<meta ${page}>`);
-    read(['<script>', page, '</script>'].join(''));
+    // A fixture for the parser, never rendered.
+    // nosemgrep: javascript.lang.security.audit.unknown-value-with-script-tag.unknown-value-with-script-tag
+    read(`<script>${page}</script>`);
     expect(performance.now() - started).toBeLessThan(3_000);
   });
 });
