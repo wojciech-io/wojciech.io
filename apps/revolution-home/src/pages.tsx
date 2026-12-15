@@ -33,7 +33,7 @@ export function VsPic({ a, b, i = 0 }: { a: string; b: string; i?: number }) {
     <span className={`z-pic z-vs${i % 2 ? ' z-vs--lt' : ''}`}>
       {[a, b].map((m, k) => { const mk = MAKER(m); return (
         <span key={k} className="z-vs__side">
-          {mk ? <i className="z-vs__mk" style={{ color: ({ Claude: '#D97757', Gemini: '#6E56F8', Perplexity: '#1FB8CD' } as Record<string, string>)[mk] }} dangerouslySetInnerHTML={{ __html: (ICONS as Record<string, string>)[mk] }} /> : <i className="z-vs__mk z-vs__mk--l">{m[0]}</i>}
+          {mk ? <i className="z-vs__mk" dangerouslySetInnerHTML={{ __html: (ICONS as Record<string, string>)[mk] }} /> : <i className="z-vs__mk z-vs__mk--l">{m[0]}</i>}
           <b>{m}</b>
         </span>); })}
       <em>vs</em>

@@ -39,44 +39,55 @@
   --bad: #C41E3A;  --bad-bg: #FDE8EB;
   --warn: #B87800; --warn-bg: #FFF1CC;
 
-  /* small icon tints only, never fills of large areas */
-  --tint-orange: #FF8C5F; --tint-violet: #B79BFF; --tint-cyan: #7FD3F5; --tint-pink: #F7B4EF;
-
-  /* ---- Type: Mona variable, three weights ---- */
+  /* ---- Type: Geist for everything, three weights (15.12: headings 500, no caps, size does the work) ---- */
   --font: "Geist", system-ui, sans-serif;          /* text and interface (Geist, r46) */
-  --font-display: "Mona", system-ui, sans-serif;   /* condensed uppercase headlines (Mona's width axis at 75%) */
+  --font-display: var(--font);                     /* headings: the same Geist, large and tight (the condensed Mona caps are gone) */
   --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", monospace;
-  --w-text: 400;
-  --w-ui: 600;
-  --w-display: 850;            /* with --stretch-display, uppercase, h1/h2 only */
-  --stretch-display: 75%;
+  --w-text: 400;               /* all running text */
+  --w-head: 500;               /* headings: size, not weight */
+  --w-ui: 600;                 /* buttons, labels, nav */
+  --w-display: var(--w-head);
+
+  /* the size scale: every font-size in a component reads one of these. Nothing below 12 px (11.5 px budget) */
+  --fs-micro: 12px;     /* eyebrows, chart labels, the smallest caption */
+  --fs-small: 13px;     /* captions, meta */
+  --fs-ui: 14px;        /* buttons, nav, rows */
+  --fs-body: 16px;      /* running text */
+  --fs-lead: 18px;      /* intro paragraphs */
+  --fs-h5: 20px;
+  --fs-h4: 24px;
+  --fs-h3: clamp(26px, 2.4vw, 32px);
+  --fs-h2s: clamp(32px, 3.4vw, 48px);   /* headings inside cards and panels */
+  --fs-h2: clamp(40px, 5vw, 72px);      /* section headings */
+  --fs-h1: clamp(48px, 6.2vw, 96px);    /* page headings */
+  --fs-display: clamp(56px, 7.4vw, 120px);
 
   /* size / line-height pairs, 1440 values; clamp() down on small screens */
-  --t-display: clamp(56px, 7vw, 112px)/.92;
-  --t-h2: clamp(44px, 6.4vw, 96px)/.94;
-  --t-h3: 28px/1.12;
-  --t-h4: 22px/1.2;
-  --t-lead: 18px/1.5;
-  --t-body: 16px/1.55;
-  --t-ui: 14px/1.4;
-  --t-small: 13px/1.4;
-  --t-eyebrow: 12px/1.2;
+  --t-display: var(--fs-display)/1;
+  --t-h2: var(--fs-h2)/1.02;
+  --t-h3: var(--fs-h3)/1.12;
+  --t-h4: var(--fs-h4)/1.2;
+  --t-lead: var(--fs-lead)/1.5;
+  --t-body: var(--fs-body)/1.55;
+  --t-ui: var(--fs-ui)/1.4;
+  --t-small: var(--fs-small)/1.4;
+  --t-eyebrow: var(--fs-micro)/1.2;
 
-  --track-display: -.008em;    /* condensed caps need almost none */
-  --track-tight: -.02em;       /* h3, h4 */
+  --track-display: -.035em;    /* large headings: tight */
+  --track-tight: -.02em;       /* h3, h4, small headings */
   --track-eyebrow: .08em;
 
-  /* ---- Shape ---- */
-  --r-xs: 6px;      /* chips, small controls, inputs */
-  --r-sm: 10px;     /* buttons inside cards, list rows */
-  --r-md: 16px;     /* cards */
-  --r-lg: 24px;     /* panels, sections, media */
+  /* ---- Shape: 4, 6, 8 and nothing larger (15.12) ---- */
+  --r-xs: 4px;      /* chips, tags, small controls */
+  --r-sm: 6px;      /* buttons, inputs, list rows */
+  --r-md: 8px;      /* cards, panels, windows, media */
+  --r-lg: var(--r-md);  /* kept as an alias so nothing reads an undefined value */
   --r-pill: 999px;  /* round marks only: dots, bars, progress tracks. Buttons, tags and the nav are rounded rectangles (r45) */
 
-  /* ---- Depth: borders first, shadow only for things that float ---- */
+  /* ---- Depth: borders and surface contrast. No blurred shadow outside product mockups (15.12) ---- */
   --edge: 0 0 0 1px var(--line);
-  --sh-float: 0 0 0 1px var(--a-6), 0 1px 2px var(--a-6), 0 12px 32px -16px rgb(var(--ink-rgb) / .28);
-  --sh-pop: 0 0 0 1px var(--a-6), 0 2px 4px var(--a-6), 0 24px 56px -24px rgb(var(--ink-rgb) / .36);
+  --sh-float: 0 0 0 1px var(--line-strong);   /* menus, popovers: a firmer line, no blur */
+  --sh-pop: 0 0 0 1px var(--line-strong);     /* dialogs: the backdrop separates them */
 
   /* ---- Space: 4 px base ---- */
   --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px;
@@ -116,9 +127,6 @@
   --ok: #3DD68C;   --ok-bg: rgb(61 214 140 / .14);
   --bad: #FF6B7A;  --bad-bg: rgb(255 107 122 / .14);
   --warn: #FFC24D; --warn-bg: rgb(255 194 77 / .14);
-  /* the ink is light here, so shadows take black instead of the ink */
-  --sh-float: 0 0 0 1px var(--a-6), 0 12px 32px -16px rgb(0 0 0 / .8);
-  --sh-pop: 0 0 0 1px var(--a-6), 0 24px 56px -24px rgb(0 0 0 / .9);
   color-scheme: dark;
 }
 
@@ -129,7 +137,12 @@
 :focus-visible { outline: var(--focus-w) solid var(--focus-color); outline-offset: var(--focus-offset); }
 html { scroll-padding-top: var(--scroll-offset); }
 
-/* Typefaces (r46): Geist (Vercel, SIL OFL 1.1) carries text and interface; the condensed headlines stay on Mona,
-   because Geist has no width axis. ?font=mona brings Mona back to the text for comparison. */
+/* Press: everything clickable gives under the finger (15.12). The individual scale property composes with any transform the
+   component already has. Lists and menus dim the items not under the pointer. */
+:where(a[href], button, [role="button"], summary, label[for], select):active { scale: .97; }
+:where(a[href], button, [role="button"], summary) { transition-property: scale; transition-duration: var(--d-1); transition-timing-function: var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { :where(a[href], button, [role="button"], summary, label[for], select):active { scale: none; } }
+
+/* Typeface: Geist (Vercel, SIL OFL 1.1) carries text, interface and headings. ?font=mona still swaps Mona in for comparison. */
 @font-face { font-family: "Geist"; src: url("/revolution/h/geist.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
 :root[data-font="mona"] { --font: "Mona", system-ui, sans-serif; }

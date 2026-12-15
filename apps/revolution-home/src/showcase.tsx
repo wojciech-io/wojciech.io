@@ -77,12 +77,12 @@ export function Showcase({ theme }: { theme: string }) {
 /* ---------- certificate badges: the strongest six, filled like award badges.
    An official badge image dropped at assets/certs/<slug>.png replaces the drawn one. ---------- */
 const ISSUER: Record<string, { c: string; c2: string; shape: 'shield' | 'hex' | 'round' | 'ribbon'; mark?: string; short: string }> = {
-  Google: { c: '#1A73E8', c2: '#0B4FB3', shape: 'shield', mark: 'GA4', short: 'Google' },
-  HubSpot: { c: '#FF7A59', c2: '#E2492A', shape: 'hex', mark: 'HubSpot', short: 'HubSpot' },
-  Microsoft: { c: '#0F7BD8', c2: '#0A4F94', shape: 'round', short: 'Microsoft' },
-  Reforge: { c: '#5B3FE0', c2: '#2E1C93', shape: 'shield', short: 'Reforge' },
-  SEMrush: { c: '#FF642D', c2: '#C9400F', shape: 'hex', mark: 'Semrush', short: 'Semrush' },
-  'Univ. Helsinki': { c: '#1E3A5F', c2: '#0B1B30', shape: 'ribbon', short: 'Helsinki' },
+  Google: { c: '#3A3A3A', c2: '#1A1A1A', shape: 'shield', mark: 'GA4', short: 'Google' },
+  HubSpot: { c: '#3A3A3A', c2: '#1A1A1A', shape: 'hex', mark: 'HubSpot', short: 'HubSpot' },
+  Microsoft: { c: '#3A3A3A', c2: '#1A1A1A', shape: 'round', short: 'Microsoft' },
+  Reforge: { c: '#3A3A3A', c2: '#1A1A1A', shape: 'shield', short: 'Reforge' },
+  SEMrush: { c: '#3A3A3A', c2: '#1A1A1A', shape: 'hex', mark: 'Semrush', short: 'Semrush' },
+  'Univ. Helsinki': { c: '#3A3A3A', c2: '#1A1A1A', shape: 'ribbon', short: 'Helsinki' },
 };
 /* strongest first, for GTM, growth and AI work */
 const TOP = ['Advanced Growth Series', 'GA4 Advanced Academy', 'Inbound Marketing Academy', 'Growth-Driven Design Academy', 'Elements of AI Certificate', 'Bing Ads Accredited Professional'];
@@ -116,7 +116,7 @@ function Drawn({ name, issuer }: { name: string; issuer: string }) {
 /* r37: credentials as they are, not drawn award shields: the issuer's mark, the course, and a link to verify on LinkedIn.
    An official badge image at assets/certs/<slug>.png still takes the mark's place when it exists. */
 const CERTS_URL = 'https://www.linkedin.com/in/wojciech-luszczynski/details/certifications/';
-const MS = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="#F25022" d="M1 1h10.5v10.5H1z" /><path fill="#7FBA00" d="M12.5 1H23v10.5H12.5z" /><path fill="#00A4EF" d="M1 12.5h10.5V23H1z" /><path fill="#FFB900" d="M12.5 12.5H23V23H12.5z" /></svg>;
+const MS = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1 1h10.5v10.5H1z" /><path fill="currentColor" d="M12.5 1H23v10.5H12.5z" /><path fill="currentColor" d="M1 12.5h10.5V23H1z" /><path fill="currentColor" d="M12.5 12.5H23V23H12.5z" /></svg>;
 function Badge({ name, issuer, Mark }: { name: string; issuer: string; Mark?: (p: { n: string }) => JSX.Element }) {
   /* r39: the drawn badge is back (shield, hex, seal or ribbon in the issuer's colours, the issuer's mark in the medallion),
      sized so the course name always fits inside the shape */

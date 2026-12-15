@@ -26,15 +26,13 @@ const PROMPT = '/revolution/contact.html';
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const vars = (o: Record<string, string | number>) => o as CSSProperties;
 
-/* brand colours of the marks; black ones follow the page ink, dim ones get a brighter twin on dark */
-const ON_DARK: Record<string, string> = { LinkedIn: '#3B9BFF', Meta: '#3D8BFF', Slack: '#FF4D86', Pipedrive: '#22D36B', Make: '#B45CFF', Sentry: '#B794F6', 'Tag Manager': '#4C93FF' };
-const BRAND: Record<string, string> = { X: 'var(--ink)', Substack: '#FF6719', Claude: '#D97757', OpenAI: 'var(--ink)', Gemini: '#6E56F8', Perplexity: '#1FB8CD', ElevenLabs: 'var(--ink)', n8n: '#EA4B71', Make: '#6D00CC', Zapier: '#FF4F00', HubSpot: '#FF5C35', Salesforce: '#00A1E0', Pipedrive: '#017737', Smartlead: '#6C4CF1', Lemlist: '#316BFF', Apollo: 'var(--ink)', LinkedIn: '#0A66C2', 'Google Ads': '#4285F4', Meta: '#0866FF', Slack: '#4A154B', Notion: 'var(--ink)', BigQuery: '#4386FA', PostHog: '#F54E00', GA4: '#E37400', Mixpanel: '#7856FF', Looker: '#4285F4', Semrush: '#FF642D', 'Tag Manager': '#246FDB', Cloudflare: '#F38020', Workers: '#F38020', AWS: '#FF9900', GitHub: 'var(--ink)', Actions: '#2088FF', Astro: '#BC52EE', Supabase: '#3FCF8E', Sentry: '#7B52AB' };
+/* marks of tools and companies are grey (15.12): they take the ink they sit on */
 Object.assign(ICONS, {
   X: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M18.9 1.15h3.68l-8.04 9.19L24 22.85h-7.4l-5.8-7.59-6.64 7.59H.47l8.6-9.83L0 1.15h7.6l5.24 6.93Zm-1.29 19.5h2.04L6.49 3.24H4.3Z"/></svg>',
   Substack: '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M22.54 8.24H1.46V5.4h21.08v2.84ZM1.46 10.81V24L12 18.11 22.54 24V10.81H1.46ZM22.54 0H1.46v2.84h21.08V0Z"/></svg>',
 });
-const Mark = ({ n, c }: { n: string; c?: string }) => ICONS[n as keyof typeof ICONS]
-  ? <i className="mark" style={vars({ '--bc': BRAND[n] ?? c ?? 'currentColor', '--bd': ON_DARK[n] ?? BRAND[n] ?? c ?? 'currentColor' })} dangerouslySetInnerHTML={{ __html: ICONS[n as keyof typeof ICONS] }} />
+const Mark = ({ n }: { n: string; c?: string }) => ICONS[n as keyof typeof ICONS]
+  ? <i className="mark" dangerouslySetInnerHTML={{ __html: ICONS[n as keyof typeof ICONS] }} />
   : <i className="mark mark--letter">{n[0]}</i>;
 
 function useSeen<T extends HTMLElement>(margin = '-18%') {
@@ -578,12 +576,12 @@ function Hero() {
 
 /* ---------- before / after: the same 36 things, loose and then in order ---------- */
 const COLS: [string, string, string[]][] = [
-  ['Accounts', '#2F6BFF', ['LinkedIn', 'Apollo', 'Account list', 'ICP brief', 'Trial sign-ups', 'Account store']],
-  ['Enrich', '#00A88F', ['Clearbit', 'Enrichment worker', 'HubSpot', 'Enrichment flow', 'Product usage', 'Data checks']],
-  ['Score', '#8B3DFF', ['Claude', 'GA4', 'Tag Manager', 'Intent query', 'Scoring rules', 'Score reason']],
-  ['Draft', '#FF5C1F', ['Claude Code', 'Intro email', 'Content brief', 'Visual assets', 'Landing variant', 'Landing page']],
-  ['Human check', '#E8286E', ['Slack', 'Review', 'Gmail', 'Owner', 'Voice check', 'Failed runs']],
-  ['Review queue', '#0E8A3E', ['Pipedrive', 'Weekly review', 'Pipeline dashboard', 'Previews', 'Replies', 'Win and loss notes']],
+  ['Accounts', 'var(--ink)', ['LinkedIn', 'Apollo', 'Account list', 'ICP brief', 'Trial sign-ups', 'Account store']],
+  ['Enrich', 'var(--ink)', ['Clearbit', 'Enrichment worker', 'HubSpot', 'Enrichment flow', 'Product usage', 'Data checks']],
+  ['Score', 'var(--ink)', ['Claude', 'GA4', 'Tag Manager', 'Intent query', 'Scoring rules', 'Score reason']],
+  ['Draft', 'var(--ink)', ['Claude Code', 'Intro email', 'Content brief', 'Visual assets', 'Landing variant', 'Landing page']],
+  ['Human check', 'var(--ink)', ['Slack', 'Review', 'Gmail', 'Owner', 'Voice check', 'Failed runs']],
+  ['Review queue', 'var(--ink)', ['Pipedrive', 'Weekly review', 'Pipeline dashboard', 'Previews', 'Replies', 'Win and loss notes']],
 ];
 const MESS = ['LinkedIn', 'Apollo', 'accounts_export (3).csv', 'Who is our ICP?', 'trials_export_old.csv', 'Supabase', 'Clearbit', 'enrich_v7_FINAL', 'HubSpot', 'Make', 'PostHog', 'joins_fixed_maybe.sql', 'Claude', 'GA4', 'tags_final_v2', 'intent_signals.sql', 'Score this 1 to 10?', 'Why is this lead hot?', 'Claude Code', 'Re: Fwd: intro draft', 'brief_FINAL_v3.docx', 'Canva', 'Figma', 'landing_v2_final', 'Slack', 'Can someone check this?', 'Gmail', 'Who owns this account?', 'voice_check.md', 'cron failed at 02:00', 'Pipedrive', 'Monday pipeline review', 'pipeline_v3 (old)', 'localhost:3000', 'Reply missed, 3 days', 'win_loss_notes.md'];
 const rnd = (i: number, s: number) => { const v = Math.sin(i * 12.9898 + s * 78.233) * 43758.5453; return v - Math.floor(v); };
