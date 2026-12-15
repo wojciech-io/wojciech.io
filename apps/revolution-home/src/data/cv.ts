@@ -264,61 +264,6 @@ export const cvData: CvData = {
       },
     },
     {
-      period: '2024 –\n2025',
-      role: { en: 'Head of Growth & Web Development', pl: 'Head of Growth & Web Development', de: 'Head of Growth & Web Development', dk: 'Head of Growth & Web Development', no: 'Head of Growth & Web Development', jp: 'Head of Growth & Web Development', it: 'Head of Growth & Web Development', es: 'Head of Growth & Web Development' },
-      company: 'Symfonia',
-      bullets: {
-        en: [
-          'Lifted lead generation +30% with segmented landing pages, CRO tests and CRM routing',
-          'Led web strategy across brand, SEO, buyer journeys, CMS and conversion architecture',
-          'Improved organic visibility with SEO automation, governance and content operations',
-          'Ran a website migration with CMS integration and monitoring, without disruption',
-        ],
-        pl: [
-          'Podniosłem generowanie leadów o 30% dzięki segmentacji landingów, testom CRO i routingowi w CRM',
-          'Prowadziłem strategię web: marka, SEO, ścieżki zakupowe, CMS i architektura konwersji',
-          'Poprawiłem widoczność organiczną automatyzacją SEO, governance i operacjami contentowymi',
-          'Przeprowadziłem migrację serwisu z integracją CMS i monitoringiem, bez przestoju',
-        ],
-        de: [
-          'Steigerte die Leadgenerierung um 30% mit segmentierten Landingpages, CRO-Tests und CRM-Routing',
-          'Führte die Web-Strategie über Marke, SEO, Buyer Journeys, CMS und Conversion-Architektur',
-          'Verbesserte die organische Sichtbarkeit mit SEO-Automatisierung, Governance und Content-Operations',
-          'Führte eine Website-Migration mit CMS-Integration und Monitoring ohne Ausfall durch',
-        ],
-        dk: [
-          'Løftede leadgenerering +30% med segmenterede landingssider, CRO-tests og CRM-routing',
-          'Ledte webstrategien på tværs af brand, SEO, købsrejser, CMS og konverteringsarkitektur',
-          'Forbedrede organisk synlighed med SEO-automatisering, governance og content-operations',
-          'Gennemførte en website-migrering med CMS-integration og overvågning uden nedetid',
-        ],
-        no: [
-          'Løftet leadgenerering +30% med segmenterte landingssider, CRO-tester og CRM-ruting',
-          'Ledet nettstrategien på tvers av merkevare, SEO, kjøpsreiser, CMS og konverteringsarkitektur',
-          'Forbedret organisk synlighet med SEO-automatisering, styring og innholdsoperasjoner',
-          'Gjennomførte en nettstedsmigrering med CMS-integrasjon og overvåking, uten nedetid',
-        ],
-        jp: [
-          'セグメント化したランディングページ、CROテスト、CRMルーティングでリード獲得を30%改善',
-          'ブランド、SEO、購買導線、CMS、コンバージョン設計にわたるWeb戦略を主導',
-          'SEOの自動化、ガバナンス、コンテンツ運用で自然流入の可視性を改善',
-          'CMS統合と監視を伴うサイト移行を、停止なしで完了',
-        ],
-        it: [
-          'Ho aumentato la lead generation del 30% con landing segmentate, test CRO e routing CRM',
-          'Ho guidato la strategia web su brand, SEO, buyer journey, CMS e architettura di conversione',
-          'Ho migliorato la visibilità organica con automazione SEO, governance e content operations',
-          'Ho condotto una migrazione del sito con integrazione CMS e monitoraggio, senza interruzioni',
-        ],
-        es: [
-          'Aumenté la generación de leads un 30% con landings segmentadas, tests de CRO y enrutado en CRM',
-          'Lideré la estrategia web en marca, SEO, recorridos de compra, CMS y arquitectura de conversión',
-          'Mejoré la visibilidad orgánica con automatización SEO, governance y operaciones de contenido',
-          'Ejecuté una migración del sitio con integración de CMS y monitorización, sin interrupciones',
-        ],
-      },
-    },
-    {
       period: '2023 –\n2024',
       role: { en: 'Chief Marketing Officer', pl: 'Chief Marketing Officer', de: 'Chief Marketing Officer', dk: 'Chief Marketing Officer', no: 'Chief Marketing Officer', jp: 'Chief Marketing Officer', it: 'Chief Marketing Officer', es: 'Chief Marketing Officer' },
       company: 'Tekhuset',
