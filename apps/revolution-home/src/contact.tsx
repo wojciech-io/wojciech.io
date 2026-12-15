@@ -18,8 +18,7 @@ function useBerlin() {
   const [t, setT] = useState(() => new Date());
   useEffect(() => { const id = setInterval(() => setT(new Date()), 15000); return () => clearInterval(id); }, []);
   const hm = t.toLocaleTimeString('en-GB', { timeZone: 'Europe/Berlin', hour: '2-digit', minute: '2-digit' });
-  const h = Number(hm.slice(0, 2));
-  return { hm, open: h >= 8 && h < 19 };
+  return { hm };
 }
 function useIn<T extends HTMLElement>() {
   const ref = useRef<T>(null); const [inn, set] = useState(false);
@@ -33,7 +32,7 @@ const STEPS = ['Where does it hurt?', 'How big is the team?', 'When do you want 
 
 /* after perk.com/demo (one question at a time, a progress line under the card) and ramp.com/contact-sales (faces, one sentence, one button) */
 export function ContactPage() {
-  const { hm, open } = useBerlin();
+  const { hm } = useBerlin();
   const [step, setStep] = useState(0);
   const [areas, setAreas] = useState<string[]>([]);
   /* ?size=0..3 comes from the menu's By stage column and answers the team-size step in advance */
@@ -57,7 +56,7 @@ export function ContactPage() {
         <div className="c-faces" aria-hidden="true">{FACES.map((f, i) => <img key={f} src={f} alt="" style={{ zIndex: 9 - i, animationDelay: `${i * 70}ms` }} />)}</div>
         <h1>Tell me where <mark>revenue leaks</mark></h1>
         <p className="c-sub">Four questions, about a minute. I read it before we talk, so the call starts at the problem.</p>
-        <p className="c-kick"><i className={open ? 'on' : ''} />{open ? 'Online now' : 'Offline now'} · I reply within one working day</p>
+        <p className="c-kick"><i className="on" />I reply within one working day</p>
       </section>
 
       <section className="wrap c-card-wrap">

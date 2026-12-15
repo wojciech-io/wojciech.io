@@ -3,7 +3,7 @@ import { Fragment, useEffect, useMemo, useState, type ComponentType, type ReactN
 import { featured, latest, agents, playbooks, pairs, cats, type Post } from './data/insights';
 import { roles, facts, education, languages } from './data/about';
 import ART from './data/article.json';
-import { Scorer, Video, Routing, Dash, useStepSpy } from './story';
+import { Scorer, Routing, Dash, useStepSpy } from './story';
 import { Badges } from './showcase';
 import { SignUp } from './pages3';
 import { ICONS } from './icons.js';
@@ -210,7 +210,7 @@ export function InsightPage() {
           {(ART.blocks as Block[]).map((b, i) => (
             b.t === 'ba' ? <Scorer key={i} before={b.before!} after={b.after!} />
             : b.t === 'take' ? <Dash key={i} title={b.title!} items={b.items!} />
-            : <Fragment key={i}><Blk b={b} />{i === 10 && <Video />}{i === 13 && <Routing />}</Fragment>))}
+            : <Fragment key={i}><Blk b={b} />{i === 13 && <Routing />}</Fragment>))}
           <h2 id="faq">Questions</h2>
           {ART.faq.map((f, i) => (
             <div key={f.q} className={`x-faq${faq === i ? ' on' : ''}`}><button type="button" aria-expanded={faq === i} onClick={() => setFaq(faq === i ? null : i)}>{f.q}<i aria-hidden="true">+</i></button><div><p>{f.a}</p></div></div>))}

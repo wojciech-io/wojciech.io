@@ -52,31 +52,6 @@ export function Scorer({ before, after }: { before: { title: string; body: strin
   );
 }
 
-/* 2. video: custom player with chapters */
-const CH: [number, string][] = [[0, 'Who sits in the room'], [1.6, 'Pull the last ten deals'], [3.2, 'Agree the threshold']];
-export function Video() {
-  const v = useRef<HTMLVideoElement>(null);
-  const [play, setPlay] = useState(false);
-  const [t, setT] = useState(0);
-  const [d, setD] = useState(5);
-  const toggle = () => { const el = v.current; if (!el) return; el.paused ? el.play() : el.pause(); };
-  const seek = (s: number) => { const el = v.current; if (!el) return; el.currentTime = s; el.play(); };
-  const cur = CH.reduce((a, c, i) => (t >= c[0] ? i : a), 0);
-  return (
-    <figure className="s-video">
-      <div className={`s-video__stage${play ? ' is-play' : ''}`} onClick={toggle}>
-        <video ref={v} src="/revolution/h/video/me-1.webm" poster="/revolution/h/video/start-frame.webp" muted loop playsInline preload="metadata"
-          onPlay={() => setPlay(true)} onPause={() => setPlay(false)} onTimeUpdate={(e) => setT(e.currentTarget.currentTime)} onLoadedMetadata={(e) => setD(e.currentTarget.duration || 5)} />
-        <button className="s-video__play" aria-label={play ? 'Pause' : 'Play'}>{play ? <Ph n="pause-fill" /> : <Ph n="play-fill" />}</button>
-        <span className="s-video__k"><Tag>Video</Tag> The scoring workshop, step by step</span>
-        <span className="s-video__bar"><i style={{ width: `${(t / d) * 100}%` }} />{CH.map(([s]) => <u key={s} style={{ left: `${(s / d) * 100}%` }} />)}</span>
-      </div>
-      <ol className="s-video__ch">{CH.map(([s, l], i) => <li key={l}><button className={i === cur && play ? 'on' : ''} onClick={() => seek(s)}><small>0:0{Math.floor(s)}</small>{l}</button></li>)}</ol>
-      <figcaption>Placeholder clip. The recorded walkthrough goes here.</figcaption>
-    </figure>
-  );
-}
-
 /* 3. routing: a number in a field, against what happens when it crosses the line (after Ramp's before/after) */
 const RUN: [string, string, string][] = [
   ['Score crosses 70', 'Head of Ops, Northwind Freight · 74', 'score'],

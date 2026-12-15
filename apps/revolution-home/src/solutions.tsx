@@ -81,7 +81,7 @@ function Screen({ s }: { s: Solution }) {
 function ProofCard({ p, i }: { p: ProofItem; i: number }) {
   return (
     <a className="q-relc s-proofc" href={p.href} {...ext(p.href)} style={{ ['--i' as string]: i }}>
-      <small>{p.kind} · {p.status}</small>
+      <small>{p.kind === p.status ? p.kind : `${p.kind} · ${p.status}`}</small>
       <b>{p.title}</b>
       <span>{p.line}</span>
       <Arrow />
