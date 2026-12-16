@@ -213,10 +213,11 @@ async function statesOf(tab) {
       return true;
     });
     if (!clicked) break;
-    await tab.waitForTimeout(160);
-    await snap();
-    await tab.waitForTimeout(700);
-    await snap();
+    // four looks, so a short step of a scene a click starts (the walk of a proof) is not missed between two of them
+    for (const ms of [160, 230, 230, 240]) {
+      await tab.waitForTimeout(ms);
+      await snap();
+    }
   }
   // the answer panel: the hero prompt has no chips any more, so ask it twice by typing (the first answer carries
   // the booking link, the second finds live answers off)
