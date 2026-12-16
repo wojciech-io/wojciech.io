@@ -7,7 +7,7 @@ The point of this file is to stop the site drifting toward the average of everyt
 ## Principles
 
 1. **Rules, not boxes.** Structure comes from hairlines and one ink rule at the top of a section. A widget is never a filled, rounded card. The only objects are windows: code, terminal, screenshot.
-2. **One mark per widget.** A small square in the head, the lime highlighter on the one figure that matters, or the "now" dot on a timeline. Never two marks fighting, never lime as a large fill.
+2. **One mark per widget.** A small square in the head, the lime highlighter on the one figure that matters, or the "now" dot on a timeline. Never two marks fighting, never lime as a large fill inside an article, apart from the winning side of a comparison.
 3. **Three registers, one grid.** Prose-side widgets read like an edited page. Number widgets read like an instrument. Code and process widgets read like a log. A widget belongs to exactly one register and borrows nothing from the others.
 4. **Every figure has a source.** A number without where it came from and over what period is decoration. Stat and Benchmark carry a source line; do not remove it to make a layout tidier.
 5. **Say less.** Text in a widget is a label, a value and one line of explanation. If a widget needs a paragraph, the paragraph belongs in the article.
@@ -18,9 +18,9 @@ The point of this file is to stop the site drifting toward the average of everyt
 
 | Register | Reads like | Widgets | Type | Mark |
 |---|---|---|---|---|
-| **Content** (A) | an edited page | Callout, KeyPoint, KeyTakeaway, TLDR, Quote, PullQuote, Steps, Compare, Comparison, DoDont, BeforeAfter, Accordion, Tabs, TwoUp, ThreadBlock, CaseStudyBlock, EmbedDeck | Geist 400/600; serif for step numerals, side titles, quotes | rule segment, square diode |
-| **Numbers** (C) | an instrument | Stat, StatRow, StatGrid, MetricRow, MetricBoard, MetricDelta, StatCallout, ResultCard, NumberTicker, Benchmark, DataTable | serif figures, Geist labels, mono source line | lime highlighter on one figure |
-| **Code and process** (B) | a log | CodeBlock, Terminal, AgentFlow, Flow, ProcessFlow, StackLayer, TechStack, ToolCard, Diagram, ArticleTimeline | Geist Mono for identifiers, indices and commands | status diode, index numbers |
+| **Content** (A) | an edited page | Callout, KeyPoint, KeyTakeaway, TLDR, Quote, PullQuote, Steps, Compare, Comparison, DoDont, BeforeAfter, Accordion, Tabs, TwoUp, ThreadBlock, CaseStudyBlock, EmbedDeck | wojciech-io 400/500 | rule segment, square diode |
+| **Numbers** (C) | an instrument | Stat, StatRow, StatGrid, MetricRow, MetricBoard, MetricDelta, StatCallout, ResultCard, NumberTicker, Benchmark, DataTable | wojciech-io 500 figures, 400 labels and source line | lime highlighter on one figure |
+| **Code and process** (B) | a log | CodeBlock, Terminal, AgentFlow, Flow, ProcessFlow, StackLayer, TechStack, ToolCard, Diagram, ArticleTimeline | code font for commands and identifiers only | status diode, index numbers |
 
 Margin notes belong to the content register: a `Callout` of type `note` or `tip`, placed inside `.prose-content`, floats into the right margin at 1100px and wider. Warnings and criticals stay in the column because they are not asides.
 
@@ -30,24 +30,16 @@ All colour comes from `src/styles/tokens.css`. Widget-level tokens live at the t
 
 | Role | Value | Notes |
 |---|---|---|
-| Paper | bone `#f4f3ef` light, warm black `#141009` dark | the page, never pure white or pure black |
-| Ink | `#080808` light, `#f4f0e7` dark | text and the top rule of a section |
-| Hairline | ink at 11% | between rows |
-| Strong hairline | ink at 24% | under headers, around windows |
-| Lime | `--color-accent-cta` | the highlighter and the CTA, nothing else; gold on `/ar/` |
+| Paper | `--paper`: white light, `#0A0A0A` dark | the page |
+| Fill | `--paper-2`, `--paper-3` | panels and bands, then pressed states |
+| Ink | `--ink`, `--ink-2`, `--ink-3` | text, secondary text, captions |
+| Hairline | `--line`, `--line-strong` | between rows, around inputs |
+| Lime | `--lime` `#D2FF00` | the main button, the closing panel, one mark per widget |
 | Good, warn, bad | oklch tones, lighter in dark | text colour for deltas and statuses, never a fill |
 
-**Type.** Geist 400 and 600, Geist Mono 400 and 600, Newsreader 400. Nothing else is loaded, so a new weight or face is a performance and consistency decision, not a CSS tweak. Faux bold is a bug (`font-bold` is 700 and is not loaded).
+**Type.** wojciech-io 400, 500 and 600. Headings and figures are 500 with tight tracking, text is 400. The Arabic and Japanese files load only on pages in those languages. Arabic headings have a line height of 1.3 and no tracking.
 
-| Use | Face | Sizes in widgets |
-|---|---|---|
-| Figures, step numerals, side titles, quotes, deck headings | Newsreader 400, `lining-nums tabular-nums` | 24, 32, 40, 48 px |
-| Labels, body, table cells | Geist 400 or 600 | 11, 12, 14, 16 px |
-| Indices, commands, identifiers, source lines | Geist Mono 400 | 13, 14 px |
-
-The serif is for large numerals and a few display lines only. Do not set body text, buttons, navigation or form labels in it. It loads with `font-display: optional` like Geist, and the Polish letters sit in a separate file that only downloads on a page that needs them.
-
-**Radius.** 2px for chips and diagram boxes, 8px (0.5rem) for windows, 999px for pills, 50% for round buttons. Nothing between. Anything over 8px that is not a pill is a card, and cards are not allowed in widgets.
+**Radius.** `--r-xs` 4px for chips, `--r-sm` 6px for buttons and inputs, `--r-md` 8px for panels and pictures. Only portraits are round.
 
 **Spacing.** Widgets sit 2.25rem apart. Inside a widget: 0.875rem under a top rule, 0.75rem to 1rem between rows.
 
@@ -73,13 +65,15 @@ These are the visual tells of a generated site, ranked by how often people name 
 | Gradient meshes, glass panels, glow | decoration standing in for hierarchy | none |
 | Bars for two values | a bar chart with two bars is a table with extra steps | a point on a scale joined to zero by a line |
 | Traffic-light dots on a window | chrome from somebody else's operating system | the filename and a language label |
-| Big quotation marks as ornament | decoration | a rule and the quote in the serif |
+| Big quotation marks as ornament | decoration | a rule and the quote in the heading size |
 | Text that restates the heading | filler, and the commonest complaint after the look itself | delete it |
 | Icons as bullets | noise | a dash, or nothing |
 
 ## Decisions
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
+
+- **2026-12-16, one look with the new site.** The Astro pages take their colours, type and radii from `apps/revolution-home/src/tokens.css`, the file the React pages use. One typeface (wojciech-io) in three weights, with its own Arabic and Japanese parts; code keeps a system monospace. Panels are a flat grey fill with no border and an 8px corner. One lime panel closes a page. Light is the default and the system setting is ignored; only the visitor's own choice (`ws-theme`) changes it. Dropped: the serif for figures, the monospace labels, uppercase eyebrows, the warm paper colour and gold on `/ar/`.
 
 - **2026-10-20, widgets v3.** Replaced the v2 look (filled rounded panels, sans numerals, coloured pills) with three registers. Reason: the owner called v2 generic, and community research on AI-built sites names the default component-kit look as the single most recognisable tell. Rejected: keeping the v2 panels and only recolouring them; a fourth, decorative serif display face for headings (cost and drift); bar charts for two-value comparisons.
 - **2026-10-20, article layout.** The sticky "On this page" rail is now an in-column list (open on wide screens, closed on a phone, which had none before). Reason: the right margin now belongs to margin notes, and notes aligned to their paragraphs need that space. Rejected: moving the rail to the left (no room inside the 6xl container), widening the container for articles (content stays in `max-w-6xl`).
@@ -91,7 +85,7 @@ Score a new or changed widget before merging. Anything below 12 of 16 goes back.
 
 | Question | 0 | 1 | 2 |
 |---|---|---|---|
-| Is it a rule-and-space layout with no filled rounded card? | card | partly | yes |
+| Does it use only hairlines, space and the flat grey fill? | shadow or border box | partly | yes |
 | Does it carry exactly one mark? | none or several | one but off-role | one, on the right element |
 | Is every number sourced and dated? | no | some | all |
 | Does it stay in its register's type roles? | invents sizes | one stray | none |
