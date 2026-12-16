@@ -37,6 +37,7 @@ import { Receipts } from './receipts';
 import { People } from './people';
 class Safe extends Component<{ children: RN }, { bad: boolean }> { state = { bad: false }; static getDerivedStateFromError() { return { bad: true }; } render() { return this.state.bad ? null : this.props.children; } }
 import { ICONS } from './icons.js';
+import { Cover } from './covers';
 import { Ph } from './ph';
 import { mp, trackCta, tag } from './track';
 
@@ -833,10 +834,6 @@ function Quote() {
   );
 }
 
-/* The 3D tiles (public/revolution/h/brand/3d): the same shapes as the logo, rendered. From 40px up; smaller places use flat icons. */
-const Tile3d = ({ n }: { n: string }) => <img className="tile3d" src={`/revolution/h/brand/3d/${n}.webp`} alt="" width="96" height="96" loading="lazy" decoding="async" />;
-const TILE: Record<string, string> = { espresso: 'espresso', insights: 'insights', work: 'library' };
-
 const Filled = ({ n }: { n: string }) => <i className="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d={markPath(n)} /></svg></i>;
 const SOC: [string, string, string][] = [['LinkedIn', 'https://www.linkedin.com/in/wojciech-luszczynski', 'LinkedIn'], ['GitHub', 'https://github.com/wojciechluszczynski', 'GitHub'], ['X', 'https://twitter.com/w_luszczynski', 'X'], ['Substack', 'https://substack.com/@wojciechluszczynski', 'Substack'], ['Spotify', SPOTIFY, 'Spotify']];
 /* the same small line icons as the navigation, one per link */
@@ -849,9 +846,9 @@ const FOOT: [string, [string, string, string, boolean?][]][] = [
 
 /* r21: the end is the hero again, at night: dark room, quiet photo, the question on the lime slab, then a real footer */
 const READS: [string, string, string, string, string, boolean][] = [
-  ['espresso', 'AI Espresso', 'Three AI stories with your first coffee. Under three minutes.', 'Read the newsletter', 'newsletter.html', false],
-  ['insights', 'Insights', 'Longer pieces on GTM, CRM data and AI adoption.', 'Read the articles', 'insights.html', false],
-  ['work', 'Library', 'Tools, files and demos I use with clients.', 'Open the Library', 'library.html', false],
+  ['resource-newsletter', 'AI Espresso', 'Three AI stories with your first coffee. Under three minutes.', 'Read the newsletter', 'newsletter.html', false],
+  ['page-insights', 'Insights', 'Longer pieces on GTM, CRM data and AI adoption.', 'Read the articles', 'insights.html', false],
+  ['page-library', 'Library', 'Tools, files and demos I use with clients.', 'Open the Library', 'library.html', false],
 ];
 function Reads() {
   const [ref, seen] = useSeen<HTMLElement>('-10%');
@@ -860,9 +857,9 @@ function Reads() {
       <div className="sec__top"><h2 className="h2" id="reads-h">Read <mark>more</mark></h2></div>
       <div className="reads__grid">
         {READS.map(([k, h, p, cta, url, ext], i) => (
-          <a key={k} className={`read read--${k}`} href={R(url)} {...mp(url, 'reads')} style={vars({ '--i': i })} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}>
-            <img src={`/revolution/h/scene/${k}.webp`} alt="" width="1280" height="720" loading="lazy" decoding="async" />
-            <span className="read__txt"><Tile3d n={TILE[k]} /><b>{h}</b><span>{p}</span><i>{cta} <em aria-hidden="true"><Ph n="arrow-right" /></em></i></span>
+          <a key={k} className="read" href={R(url)} {...mp(url, 'reads')} style={vars({ '--i': i })} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}>
+            <Cover id={k} sizes="(max-width: 899px) 92vw, 440px" />
+            <span className="read__txt"><b>{h}</b><span>{p}</span><i>{cta} <em aria-hidden="true"><Ph n="arrow-right" /></em></i></span>
           </a>
         ))}
       </div>

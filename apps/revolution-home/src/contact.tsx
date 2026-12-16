@@ -101,7 +101,7 @@ export function ContactPage() {
 
       <section className="wrap c-next">
         <h2 className="c-h2">What happens next</h2>
-        <ol ref={nref} className={ninn ? 'in' : ''}>{NEXT.map(([t, d], i) => <li key={t} style={{ transitionDelay: `${i * 160}ms` }}><em>{String(i + 1).padStart(2, '0')}</em><b>{t}</b><p>{d}</p></li>)}</ol>
+        <ol ref={nref} className={ninn ? 'in' : ''}>{NEXT.map(([t, d], i) => <li key={t} style={{ transitionDelay: `${i * 160}ms` }}><em className={`ky${i === 2 ? ' on' : ''}`}>{String(i + 1).padStart(2, '0')}</em><b>{t}</b><p>{d}</p></li>)}</ol>
       </section>
 
       <section className="wrap c-faq">

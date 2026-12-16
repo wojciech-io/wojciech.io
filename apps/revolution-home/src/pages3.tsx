@@ -5,6 +5,7 @@
 import { forgetHero, HERO_KEY } from './hero-test';
 import { withdrawConsent } from '../../../src/utils/consent-banner';
 import './pages3.css';
+import { Obj } from './obj';
 import { Fragment, useEffect, useRef, useState, type ComponentType, type FormEvent, type ReactNode } from 'react';
 import { LENSES, type Lens } from './data/lens';
 import NOTES from './data/notes.json';
@@ -325,12 +326,12 @@ export function LensPage({ Mark }: { Mark: MarkT }) {
         <div className="sec__top q-top"><h2 className="h2">{L.builds.h[0]} <mark>{L.builds.h[1]}</mark></h2></div>
         <div className={`q-builds q-builds--${L.builds.items.length}`}>{L.builds.items.map((b, i) => (
           <article key={b.t} className="q-build" style={{ ['--i' as string]: i }}>
-            <span className="q-build__n num">{String(i + 1).padStart(2, '0')}</span>
+            <Obj n={b.pic} className="q-build__pic" />
             <h3>{b.t}</h3>
             <p>{b.d}</p>
             <ul className="q-ticks">{b.pts.map((x) => <li key={x}><Tick />{x}</li>)}</ul>
             <div className="q-build__ft">
-              <span className="q-build__tools" aria-label={`Built with ${b.tools.join(', ')}`}>{b.tools.map((t) => <span key={t} title={t}><Mark n={t} /></span>)}</span>
+              <span className="q-build__tools" aria-label={`Built with ${b.tools.join(', ')}`}>{b.tools.map((t) => <span key={t} className="ky" title={t}><Mark n={t} /></span>)}</span>
               {b.link && <a className="q-link" href={b.link[1]} {...mp(b.link[1], 'lens_link')}>{b.link[0]}<Arrow /></a>}
             </div>
           </article>))}</div>
@@ -556,6 +557,7 @@ export function NotFound() {
   return (
     <main className="q-pg q-nf">
       <header className="wrap q-nf__hd">
+        <Obj n="chain" className="q-nf__pic" />
         <p className="q-nf__code num" aria-hidden="true">404</p>
         <h1 className="q-h1">This page <mark>leads nowhere</mark></h1>
         <p className="q-lede">The link is old or mistyped. Everything else still runs: pick one of the pages below or book a call.</p>

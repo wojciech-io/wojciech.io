@@ -131,7 +131,7 @@ export function StackPage({ Mark }: { Mark: ComponentType<{ n: string }> }) {
   return (
     <main className="y-pg">
       <header className="y-band y-band--float">
-        {FLOAT.map(([x, y, r], k) => <span key={k} className="y-float" style={{ left: `${x}%`, top: `${y}%`, rotate: `${r}deg`, animationDelay: `${k * -0.7}s` }}><Mark n={STACK[[1, 7, 14, 11, 0, 18, 9, 19][k]].mk} /></span>)}
+        {FLOAT.map(([x, y, r], k) => <span key={k} className="ky y-float" style={{ left: `${x}%`, top: `${y}%`, rotate: `${r}deg`, animationDelay: `${k * -0.7}s` }}><Mark n={STACK[[1, 7, 14, 11, 0, 18, 9, 19][k]].mk} /></span>)}
         <div className="wrap y-band__c">
           <p className="y-kick">Stack</p>
           <h1>The tools that power my CLI</h1>

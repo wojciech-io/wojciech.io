@@ -715,20 +715,16 @@ body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-top); poi
 
 /* r23: photo cards before the end. AI Espresso leads and is twice as wide. */
 .reads { padding-block: 40px 120px; }
-.reads__grid { display: grid; grid-template-columns: 1.6fr 1fr 1fr; gap: 20px; }
-.read { position: relative; display: block; min-height: 420px; border-radius: var(--r-md); overflow: hidden; color: #fff; isolation: isolate; background: var(--dark);
-  opacity: 0; translate: 0 24px; transition: opacity .7s var(--out) calc(var(--i) * .08s), translate .7s var(--out) calc(var(--i) * .08s), box-shadow .4s var(--ui); }
+.reads__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.read { display: flex; flex-direction: column; gap: 20px; color: var(--ink); text-decoration: none; opacity: 0; translate: 0 40px; transition: opacity .8s var(--out) calc(var(--i) * 90ms), translate .9s var(--out) calc(var(--i) * 90ms); }
 .reads.in .read { opacity: 1; translate: 0 0; }
-.read img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -2; transition: transform 1.2s var(--out); }
-.read::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(0deg, rgb(8 8 8 / .92) 0, rgb(8 8 8 / .35) 45%, transparent 70%); }
-.read__txt { position: absolute; left: 28px; right: 28px; bottom: 26px; display: flex; flex-direction: column; gap: 8px; }
-.read__txt b { font: var(--w-head) var(--fs-h2s)/.95 var(--font-display); letter-spacing: var(--track-display); }
-.read--espresso .read__txt b { font-size: var(--fs-h2s); color: var(--lime); }
-.read__txt > span { font-size: var(--fs-body); line-height: 1.4; color: rgb(255 255 255 / .78); max-width: 32ch; }
-.read__txt i { margin-top: 8px; font: var(--w-ui) var(--fs-ui)/1 var(--font); font-style: normal; }
+.read__txt { display: flex; flex-direction: column; gap: 8px; }
+.read__txt b { font: var(--w-head) var(--fs-h3)/1.05 var(--font-display); letter-spacing: var(--track-display); }
+.read__txt > span { max-width: 34ch; font-size: var(--fs-body); line-height: 1.45; color: var(--mut); }
+.read__txt i { margin-top: 6px; font: var(--w-ui) var(--fs-ui)/1 var(--font); font-style: normal; }
 .read__txt em { display: inline-block; font-style: normal; transition: translate var(--d-2) var(--out); }
-@media (hover: hover) { .read:hover img { transform: scale(1.04); } .read:hover em { translate: 4px 0; } }
-@media (max-width: 899px) { .reads__grid { grid-template-columns: 1fr; } .read { min-height: 300px; } .read__txt b, .read--espresso .read__txt b { font-size: var(--fs-h3); } }
+@media (hover: hover) { .read:hover em { translate: 4px 0; } }
+@media (max-width: 899px) { .reads__grid { grid-template-columns: 1fr; gap: 36px; } }
 @media (prefers-reduced-motion: reduce) { .read { opacity: 1; translate: none; } }
 
 /* r24: the background photo is only a hint of a room, the person leads */
@@ -1168,7 +1164,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-top); poi
 /* stack */
 .y-band--float { min-height: 440px; display: grid; align-items: center; overflow: hidden; }
 .y-band__c { position: relative; z-index: 1; text-align: center; } .y-band__c .y-lede { margin-inline: auto; }
-.y-float { position: absolute; display: grid; place-items: center; width: 64px; height: 64px; border-radius: var(--r-md); background: var(--bg); box-shadow: var(--sh-float); animation: yFloat 7s ease-in-out infinite; }
+.y-float { --kz: 64px; position: absolute; animation: yFloat 7s ease-in-out infinite; }
 .y-float .mark { width: 30px; height: 30px; }
 @keyframes yFloat { 50% { translate: 0 -12px; } }
 .y-stack { padding-block: 32px 40px; }
@@ -1734,8 +1730,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-top); poi
 .c-next ol.in li { opacity: 1; translate: 0 0; }
 .c-next li:last-child { background: var(--inverse); color: var(--on-inverse); box-shadow: none; }
 .c-next li:last-child p { color: var(--on-inverse-2); }
-.c-next li:last-child em { background: var(--lime); color: var(--black); }
-.c-next em { font-style: normal; display: inline-grid; place-items: center; width: 34px; height: 34px; border-radius: var(--r-sm); font-size: var(--fs-small); font-weight: var(--w-ui); background: var(--inverse); color: var(--on-inverse); margin-bottom: 40px; }
+.c-next em { --kz: 44px; margin-bottom: 22px; font: var(--w-ui) var(--fs-ui) var(--font); }
 .c-next b { display: block; font-size: var(--fs-h5); font-weight: var(--w-ui); letter-spacing: -.025em; }
 .c-next p { margin: 8px 0 0; font-size: var(--fs-ui); color: var(--mut); }
 .c-faq { display: grid; grid-template-columns: 1fr 1.4fr; gap: 40px; padding-bottom: 120px; }
@@ -1921,10 +1916,6 @@ body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-top); poi
 
 
 /* ---------- 3D tiles: AI Espresso, Insights, Library. They lift a little when their card is hovered ---------- */
-.tile3d { display: block; flex: none; object-fit: contain; transition: transform .5s var(--spring); }
-.read .tile3d { position: static; z-index: auto; inset: auto; object-fit: contain; transition: transform .5s var(--spring); }
-@media (hover: hover) and (prefers-reduced-motion: no-preference) { .read:hover .tile3d { transform: translateY(-4px) rotate(-5deg) scale(1.06); } }
-.read__txt .tile3d { width: 60px; height: 60px; margin: 0 0 8px -2px; }
 
 /* ---------- r42 one pipeline after Ramp: a light grid of the system's cards, faded; the agent log in the middle; each card lights up as its step runs ---------- */
 

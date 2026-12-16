@@ -1,16 +1,18 @@
 /* The toolkit (toolkit.tsx). On About it sits on the dark band, so greys come from white, not from the ink. */
-.tk-plate { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: var(--r-sm); color: var(--ink); background: var(--a-6); transition: background var(--d-2) var(--ease-ui), color var(--d-2) var(--ease-ui); --brand: var(--ink); --on-brand: var(--paper); }
+/* The plate is a key (keys.css). Lit, it takes the brand's colour. */
+.tk-plate { --kz: 40px; --brand: #0a0a0a; --on-brand: #fff; }
+:root[data-theme="dark"] .tk-plate { --brand: #fff; --on-brand: #0a0a0a; }
 .tk-plate .mark { width: 22px; height: 22px; color: inherit; }
 .tk-plate .mark--letter, :root[data-theme="dark"] .tk-plate .mark--letter { background: none; color: inherit; font-size: var(--fs-h5); }
-.tk-plate.is-on { background: var(--brand); color: var(--on-brand); }
+:is(.tk-plate.is-on, :root[data-theme="dark"] .tk-plate.is-on) { --kf: linear-gradient(150deg, color-mix(in srgb, var(--brand) 82%, #fff), var(--brand) 46%); --ks: color-mix(in srgb, var(--brand) 62%, #000); --ki: var(--on-brand); --kh: rgb(255 255 255 / .45); }
 
 .tk { display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(0, 1fr); gap: var(--s-4); }
 .tk-grid { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); margin: 0; padding: 0; }
 .tk-grid > li { display: flex; }
 .tk-grid button { display: flex; align-items: center; gap: var(--s-3); width: 100%; min-height: 72px; padding: var(--s-3) var(--s-4); border: 0; border-radius: var(--r-md); background: rgb(255 255 255 / .04); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .08); color: #F5F5F5; font: 500 var(--t-body) var(--font); text-align: start; cursor: pointer; transition: background var(--d-2) var(--ease-ui), box-shadow var(--d-2) var(--ease-ui), opacity var(--d-2) var(--ease-ui), scale var(--d-1) var(--ease-out); }
 .tk-grid button.is-on { background: rgb(255 255 255 / .12); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .34); }
-.tk .tk-plate { background: rgb(255 255 255 / .07); color: #F5F5F5; --brand: #fff; --on-brand: #0A0A0A; }
-.tk .tk-plate.is-on { background: var(--brand); color: var(--on-brand); }
+.tk .tk-plate { --brand: #fff; --on-brand: #0A0A0A; }
+.tk :is(.tk-plate.is-on, :root[data-theme="dark"] .tk-plate.is-on) { --kf: linear-gradient(150deg, color-mix(in srgb, var(--brand) 82%, #fff), var(--brand) 46%); --ks: color-mix(in srgb, var(--brand) 62%, #000); --ki: var(--on-brand); --kh: rgb(255 255 255 / .45); }
 @media (hover: hover) { .tk-grid:hover button:not(:hover, .is-on) { opacity: .55; } .tk-grid button:hover { background: rgb(255 255 255 / .12); } }
 .tk :focus-visible { outline-color: var(--lime); }
 
@@ -18,7 +20,7 @@
 .tk-panel article { grid-area: 1 / 1; position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: flex-start; padding: var(--s-6); opacity: 0; visibility: hidden; transition: opacity var(--d-2) var(--ease-ui), visibility 0s var(--d-2); }
 .tk-panel article.is-on { opacity: 1; visibility: visible; transition: opacity var(--d-2) var(--ease-ui), visibility 0s; }
 .tk-panel article::before { content: ""; position: absolute; z-index: -1; inset: 0 0 auto; height: 220px; background: linear-gradient(var(--glow), transparent); opacity: .2; }
-.tk-panel .tk-plate { width: 72px; height: 72px; border-radius: var(--r-md); transition: none; scale: .86; }
+.tk-panel .tk-plate { --kz: 72px; transition: none; scale: .86; }
 .tk-panel .is-on .tk-plate { scale: 1; transition: scale var(--d-3) var(--ease-out); }
 .tk-panel .tk-plate .mark { width: 38px; height: 38px; }
 .tk-panel h3 { margin: var(--s-5) 0 0; font: var(--w-head) var(--t-h3) var(--font); letter-spacing: var(--track-tight); color: #fff; }
@@ -59,7 +61,7 @@
 /* ---- Stack page: the card keeps its size; under the pointer the plate takes the brand's colour and the second sentence comes in ---- */
 /* the list is many screens tall on a phone: sections fade in over a share of their own height, which left these cards pale for a whole screen */
 .y-stack > .y-tools { animation-range: entry 0px entry 280px; }
-.y-tool .tk-plate { width: 48px; height: 48px; }
+.y-tool .tk-plate { --kz: 52px; margin-bottom: 4px; }
 .y-tool .tk-plate .mark { width: 26px; height: 26px; }
 .y-tool .tk-says { display: grid; gap: var(--s-2); align-content: start; flex: 1; margin-bottom: 8px; }
 .y-tool .tk-says p { margin: 0; }
@@ -71,10 +73,10 @@
   .y-tool .tk-says > div { opacity: 0; translate: 0 8px; }
   .y-tool:is(:hover, :focus-visible) .tk-says > p { opacity: 0; translate: 0 -8px; }
   .y-tool:is(:hover, :focus-visible) .tk-says > div { opacity: 1; translate: none; }
-  .y-tool:is(:hover, :focus-visible) .tk-plate { background: var(--brand); color: var(--on-brand); }
+  :is(.y-tool, :root[data-theme="dark"] .y-tool):is(:hover, :focus-visible) .tk-plate { --kf: linear-gradient(150deg, color-mix(in srgb, var(--brand) 82%, #fff), var(--brand) 46%); --ks: color-mix(in srgb, var(--brand) 62%, #000); --ki: var(--on-brand); --kh: rgb(255 255 255 / .45); }
   .y-tool:is(:hover, :focus-visible) { box-shadow: 0 0 0 1px var(--ink); }
 }
-@media (hover: none) { .y-tool .tk-plate { background: var(--brand); color: var(--on-brand); } }
+@media (hover: none) { :is(.y-tool, :root[data-theme="dark"] .y-tool) .tk-plate { --kf: linear-gradient(150deg, color-mix(in srgb, var(--brand) 82%, #fff), var(--brand) 46%); --ks: color-mix(in srgb, var(--brand) 62%, #000); --ki: var(--on-brand); --kh: rgb(255 255 255 / .45); } }
 
 @media (prefers-reduced-motion: reduce) {
   .tk-plate, .tk-grid button, .tk-panel article, .tk-panel article.is-on, .y-tool .tk-says > * { transition: none; }

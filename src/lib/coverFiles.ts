@@ -9,6 +9,12 @@ const DIR = '/revolution/h/covers';
 /** The three cards on Resources carry a cover too, under these ids. */
 export const RESOURCE_COVERS = ['resource-page-optimizer', 'resource-claude-md', 'resource-newsletter'];
 
+/** Covers of the site's own pages: the problem list on Solutions and "Read more" on the Home. */
+export const PAGE_COVERS = [
+  ...['leads-go-cold', 'ad-budget-leaks', 'funnel-drops', 'nobody-trusts-the-number', 'crm-is-a-mess', 'internal-tool'],
+  ...['insights', 'library'],
+].map((n) => `page-${n}`);
+
 export interface DrawnCover {
   light: { src: string; srcset: string };
   dark: { src: string; srcset: string };

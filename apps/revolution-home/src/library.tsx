@@ -137,7 +137,7 @@ const ICON: Record<string, PhName> = {
   'design-md': 'book-open', 'wojciech-tokens': 'palette', 'wojciech-ui': 'puzzle-piece',
   'security-headers-checker': 'lock-key', 'claude-md-starter': 'file-text', 'page-optimizer': 'gauge',
 };
-const RowIcon = ({ i }: { i: Item }) => <i className="lb-ic" aria-hidden="true"><Ph n={ICON[i.slug] ?? 'file'} s={20} /></i>;
+const RowIcon = ({ i }: { i: Item }) => <i className="ky lb-ic" aria-hidden="true"><Ph n={ICON[i.slug] ?? 'file'} s={20} /></i>;
 /* what the group's name does not say: the language of a repo, the weight of a file */
 const meta = (i: Item) => {
   if (i.kind === 'Repo') return i.facts?.find((f) => f.label === 'Code')?.value ?? 'Plugin';
