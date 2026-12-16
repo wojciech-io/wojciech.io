@@ -35,7 +35,8 @@
     var el = held && held.el, q = el && el.matches('.ask__box') && el.elements.q.value.trim();
     drop();
     if (el && el.tagName === 'A') location.href = el.href;
-    else if (q) location.href = (/^\/revolution\/([a-z]{2}\/)?/.exec(location.pathname) || ['/revolution/'])[0] + 'contact.html?q=' + encodeURIComponent(q);
+    /* the contact page of this language; under /revolution/ it is a file (src/lib/rootPages.ts) */
+    else if (q) location.href = /^\/(revolution\/)?((pl|de|es|it|dk|no|jp|ar)\/)?/.exec(location.pathname)[0] + (location.pathname.indexOf('/revolution/') ? 'contact/' : 'contact.html') + '?q=' + encodeURIComponent(q);
   }
   function fail() { dead = true; leave(); }
   function theme(button) {
