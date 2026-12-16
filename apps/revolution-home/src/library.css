@@ -1,15 +1,19 @@
 /* Library. Apps in one frame, then a list and a reader. Lines and surfaces carry the depth; lime only on the main button. */
-.lb-pg { padding-bottom: 112px; --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
+.lb-pg { padding-bottom: 112px; --mat: var(--paper-2); --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace; }
 .lb-apps, .lb-files { padding-top: 80px; }
 .lb-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 24px; flex-wrap: wrap; margin-bottom: 28px; }
 .lb-top h2 { margin: 0; font: var(--w-head) var(--fs-h2s)/1.05 var(--font-display); letter-spacing: var(--track-tight); }
 .lb-top p { margin: 0; font: var(--w-text) var(--fs-ui) var(--font); color: var(--ink-2); }
 
+/* dark covers: a grey mat, a black window, white text. Four near-black layers could not be read at this size. */
+:root[data-theme=dark] .lb-pg { --mat: #2B2B2B; --ink-2: #C9C9C9; --ink-3: #B0B0B0; --line: #3A3A3A; --paper-2: #1B1B1B; --a-6: #2B2B2B; }
+:root[data-theme=dark] .lb-pg .ax, :root[data-theme=dark] .lb-pg .aw-still { --ink: #FFFFFF; --ink-2: #CFCFCF; --ink-3: #C4C4C4; --win: #080808; --scene: #1B1B1B; --top: #303030; --hush: #3C3C3C; --lit: #8E8E8E; --edge: #454545; --tile: #454545; --hot: #F08A68; --hot-soft: #5A2F1E; --hot-ink: #FFB59C; }
+
 /* ---------- apps ---------- */
 .lb-grid { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 44px 20px; }
 .lb-card { position: relative; grid-column: span 2; display: flex; flex-direction: column; min-width: 0; }
 .lb-card--l { grid-column: span 3; }
-.lb-pic { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--r-md); background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line); transition: background-color var(--d-1) var(--ease-ui); }
+.lb-pic { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--r-md); background: var(--mat); box-shadow: inset 0 0 0 1px var(--line); transition: background-color var(--d-1) var(--ease-ui); }
 .lb-card--l > .lb-pic { aspect-ratio: 16 / 10; }
 .lb-say { display: flex; flex-direction: column; flex: 1; }
 .lb-say h3 { margin: 16px 0 0; font: var(--w-head) var(--fs-h5)/1.25 var(--font); letter-spacing: -.015em; }
@@ -21,12 +25,12 @@
 .lb-foot a .ph { transition: translate var(--d-1) var(--ease-out); } .lb-foot a:dir(rtl) .ph { scale: -1 1; }
 .lb-foot a:focus-visible { outline: none; } .lb-foot a:focus-visible::after { outline: 2px solid var(--ink); outline-offset: 4px; }
 .lb-foot span, .lb-foot small { font-weight: var(--w-text); color: var(--ink-3); } .lb-foot small { font-size: var(--fs-small); }
-@media (hover: hover) { .lb-card:has(a):hover > .lb-pic { background: var(--paper-3); } .lb-card:hover a .ph { translate: 3px 0; } .lb-card:hover a:dir(rtl) .ph { translate: -3px 0; } }
+@media (hover: hover) { .lb-card:has(a):hover > .lb-pic { background: color-mix(in srgb, var(--mat), var(--ink) 6%); } .lb-card:hover a .ph { translate: 3px 0; } .lb-card:hover a:dir(rtl) .ph { translate: -3px 0; } }
 
 /* screens */
 /* every app sits in the same frame: a whole window, the same margin on all four sides. A drawn window is laid out at
-   --w and scaled to the frame; a picture is already cut to it (560 by 406). */
-.lb-pic { --m: 20px; container: pic / size; }
+   --w and scaled to the frame; a picture is already cut to it (480 by 348). */
+.lb-pic { --m: 16px; container: pic / size; }
 .lb-pic > :is(.lb-shot, .aw-still) { position: absolute; inset-block-start: var(--m); inset-inline-start: var(--m); border-radius: var(--r-sm); }
 .lb-shot { width: calc(100% - 2 * var(--m)); height: calc(100% - 2 * var(--m)); object-fit: cover; object-position: 0 0; box-shadow: 0 0 0 1px var(--line); }
 .lb-pg .aw-still { --w: 820px; --k: calc(100cqw - 2 * var(--m)); width: var(--w); height: calc(var(--w) * tan(atan2(100cqh - 2 * var(--m), var(--k)))); display: grid; scale: tan(atan2(var(--k), var(--w))); transform-origin: 0 0; text-align: start; }
@@ -36,7 +40,7 @@
 /* a small cover keeps the scene and drops the card, so the number stays readable */
 @media (max-width: 1279px) { .lb-card--l > .lb-pic { aspect-ratio: 4 / 3; } }
 @container pic (max-width: 579px) {
-  .lb-pg .aw-still { --w: 520px; }
+  .lb-pg .aw-still { --w: 510px; }
   .lb-pg .aw-still .aw-win { grid-template: 48px minmax(0, 1fr) / minmax(0, 1fr); min-height: 0; padding: 0 8px 8px; }
   .lb-pg .aw-still .aw-scene { grid-area: 2 / 1; padding: 20px; }
   .lb-pg .aw-still :is(.aw-card, .aw-rule) { display: none; }
@@ -55,7 +59,6 @@
 .lb-row { display: flex; align-items: center; gap: 12px; min-height: 76px; transition: background-color var(--d-1) var(--ease-ui); }
 .lb-pick { display: flex; align-items: center; gap: 16px; flex: 1; min-width: 0; align-self: stretch; padding: 12px 0; border: 0; background: none; color: inherit; text-align: start; cursor: pointer; border-radius: var(--r-sm); }
 .lb-ic { display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: var(--r-sm); background: var(--a-6); color: var(--ink); transition: background-color var(--d-1) var(--ease-ui), color var(--d-1) var(--ease-ui); }
-.lb-ic span { display: grid; } .lb-ic span svg { width: 20px; height: 20px; fill: currentColor; }
 .lb-name { display: grid; gap: 2px; min-width: 0; font: var(--w-text) var(--fs-ui)/1.45 var(--font); color: var(--ink-2); }
 .lb-name b { font: var(--w-head) var(--fs-body)/1.35 var(--font); letter-spacing: -.01em; color: var(--ink); overflow-wrap: anywhere; }
 .lb-row > small { flex: none; font: var(--w-text) var(--fs-small) var(--font); color: var(--ink-3); }
