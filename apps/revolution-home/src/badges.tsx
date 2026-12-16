@@ -20,12 +20,12 @@ const LOOKS: Look[] = [
   { name: 'Introduction to Generative AI', art: 'Generative AI', short: 'Google Cloud', shape: 'hex', c: '#EA4335', c2: '#B3261A', mark: 'Google Cloud' },
   { name: 'Introduction to Large Language Models', art: 'Large Language Models', short: 'Google Cloud', shape: 'hex', c: '#1E9E4A', c2: '#0C6B2E', mark: 'Google Cloud' },
   { name: 'Introduction to Responsible AI', art: 'Responsible AI', short: 'Google Cloud', shape: 'hex', c: '#E88A00', c2: '#A85200', mark: 'Google Cloud' },
-  { name: 'Advanced Growth Series', short: 'Reforge', shape: 'shield', c: '#6C7BE0', c2: '#3B4AA8' },
-  { name: 'GA4 Advanced Academy', short: 'Google', shape: 'shield', c: '#EF8A0C', c2: '#B85200', mark: 'GA4' },
   { name: 'Inbound Marketing Certification', art: 'Inbound Marketing', short: 'HubSpot', shape: 'hex', c: '#FF6A45', c2: '#C8391A', mark: 'HubSpot' },
   { name: 'Growth-Driven Design Academy', short: 'HubSpot', shape: 'hex', c: '#FF6A45', c2: '#C8391A', mark: 'HubSpot' },
-  { name: 'Artificial Intelligence Micro-Certification (AIC)', art: 'Artificial Intelligence', short: 'Product School', shape: 'shield', c: '#4B7BF0', c2: '#1C46B8' },
   { name: 'Elements of AI Certificate', art: 'Elements of AI', short: 'Helsinki', shape: 'ribbon', c: '#6A65CC', c2: '#3D3A8C' },
+  { name: 'Advanced Growth Series', short: 'Reforge', shape: 'shield', c: '#6C7BE0', c2: '#3B4AA8' },
+  { name: 'GA4 Advanced Academy', short: 'Google', shape: 'shield', c: '#EF8A0C', c2: '#B85200', mark: 'GA4' },
+  { name: 'Artificial Intelligence Micro-Certification (AIC)', art: 'Artificial Intelligence', short: 'Product School', shape: 'shield', c: '#4B7BF0', c2: '#1C46B8' },
   { name: 'Bing Ads Accredited Professional', art: 'Bing Ads Accredited', short: 'Microsoft', shape: 'round', c: '#1B8DE0', c2: '#005094', mark: 'Microsoft' },
 ];
 const SHAPE: Record<Shape, string> = {
