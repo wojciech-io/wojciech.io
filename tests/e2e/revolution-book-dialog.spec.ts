@@ -55,6 +55,12 @@ const CAL_STUB = () => {
   w.Cal = Cal;
 };
 
+/** Reports a finished booking, once the calendar step has registered for it. */
+const finishBooking = async (page: Page) => {
+  await page.waitForFunction(() => typeof (window as any).__calOn?.bookingSuccessfulV2 === 'function');
+  await page.evaluate(() => (window as any).__calOn.bookingSuccessfulV2());
+};
+
 interface Wire {
   gtm: string[];
   thirdParty: string[];
@@ -221,7 +227,7 @@ test.describe('Book a call dialog: measurement after consent', () => {
     await expect.poll(() => bookCalls(page)).toEqual([['trackBookStep1Submitted', props]]);
     await expect.poll(async () => (await gaEvents(page)).filter((e: unknown[]) => String(e[1]).startsWith('book_'))).toEqual([['event', 'book_step1_submitted', props]]);
 
-    await page.evaluate(() => (window as any).__calOn.bookingSuccessfulV2());
+    await finishBooking(page);
     await expect(dialog(page).locator('.bk-done')).toBeVisible();
     await expect.poll(() => bookCalls(page)).toEqual([['trackBookStep1Submitted', props], ['trackBookBooked', props]]);
     await expect.poll(async () => (await gaEvents(page)).filter((e: unknown[]) => String(e[1]).startsWith('book_')).map((e: unknown[]) => e[1])).toEqual(['book_step1_submitted', 'book_booked']);
@@ -255,7 +261,7 @@ test.describe('Book a call dialog: measurement after consent', () => {
     await footerBook(page).scrollIntoViewIfNeeded();
     await footerBook(page).click();
     await fillStep1(page);
-    await page.evaluate(() => (window as any).__calOn.bookingSuccessfulV2());
+    await finishBooking(page);
     await expect(dialog(page).locator('.bk-done')).toBeVisible();
     await page.waitForTimeout(1000);
 
@@ -273,7 +279,7 @@ test.describe('Book a call dialog: measurement after consent', () => {
     await footerBook(page).scrollIntoViewIfNeeded();
     await footerBook(page).click();
     await fillStep1(page);
-    await page.evaluate(() => (window as any).__calOn.bookingSuccessfulV2());
+    await finishBooking(page);
     await page.waitForTimeout(1000);
     expect(await calls(page)).toEqual([]);
     expect(wire.analyticsChunk).toEqual([]);
