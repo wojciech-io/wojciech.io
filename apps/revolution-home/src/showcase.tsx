@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AppUI } from './ui';
 import APPS_DATA from './data/apps.json';
-import { cvData } from './data/cv';
 import { Ph } from './ph';
 
 type Shot = { id: string; title: string; text?: string };
@@ -71,71 +70,6 @@ export function Showcase({ theme }: { theme: string }) {
         <a href="library.html">All apps in the Library <i aria-hidden="true"><Ph n="arrow-right" /></i></a>
       </div>
     </div>
-  );
-}
-
-/* ---------- certificate badges: the strongest six, filled like award badges.
-   An official badge image dropped at assets/certs/<slug>.png replaces the drawn one. ---------- */
-const ISSUER: Record<string, { c: string; c2: string; shape: 'shield' | 'hex' | 'round' | 'ribbon'; mark?: string; short: string }> = {
-  Google: { c: '#3A3A3A', c2: '#1A1A1A', shape: 'shield', mark: 'GA4', short: 'Google' },
-  HubSpot: { c: '#3A3A3A', c2: '#1A1A1A', shape: 'hex', mark: 'HubSpot', short: 'HubSpot' },
-  Microsoft: { c: '#3A3A3A', c2: '#1A1A1A', shape: 'round', short: 'Microsoft' },
-  Reforge: { c: '#3A3A3A', c2: '#1A1A1A', shape: 'shield', short: 'Reforge' },
-  SEMrush: { c: '#3A3A3A', c2: '#1A1A1A', shape: 'hex', mark: 'Semrush', short: 'Semrush' },
-  'Univ. Helsinki': { c: '#3A3A3A', c2: '#1A1A1A', shape: 'ribbon', short: 'Helsinki' },
-};
-/* strongest first, for GTM, growth and AI work */
-const TOP = ['Advanced Growth Series', 'GA4 Advanced Academy', 'Inbound Marketing Academy', 'Growth-Driven Design Academy', 'Elements of AI Certificate', 'Bing Ads Accredited Professional'];
-const SHAPE = {
-  shield: 'M60 4 L112 18 V70 C112 104 88 124 60 136 C32 124 8 104 8 70 V18 Z',
-  hex: 'M60 4 L114 34 V104 L60 136 L6 104 V34 Z',
-  round: 'M60 6 A64 64 0 1 1 59.9 6 Z',
-  ribbon: 'M12 4 H108 V108 L60 136 L12 108 Z',
-};
-const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
-const wrap = (t: string, n = 12) => t.split(' ').reduce<string[]>((l, w) => { const last = l[l.length - 1]; if (last && (last + ' ' + w).length <= n) l[l.length - 1] = last + ' ' + w; else l.push(w); return l; }, []);
-function Drawn({ name, issuer }: { name: string; issuer: string }) {
-  const s = ISSUER[issuer] ?? { c: '#090909', c2: '#000', shape: 'shield' as const, short: issuer };
-  const id = 'g' + slug(name);
-  const lines = wrap(name.replace(/ Certificate$/, '').replace(/ Accredited Professional$/, ' Accredited')).slice(0, 3);
-  const fs = Math.min(10.5, 92 / (Math.max(...lines.map((l) => l.length)) * 0.6));
-  const y0 = 84 - (lines.length - 1) * 6.5;
-  return (
-    <svg viewBox="0 0 120 140" width="120" height="140" aria-hidden="true">
-      <defs><linearGradient id={id} x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor={s.c} /><stop offset="1" stopColor={s.c2} /></linearGradient></defs>
-      <path d={SHAPE[s.shape]} fill={`url(#${id})`} />
-      <path d={SHAPE[s.shape]} fill="none" stroke="#fff" strokeOpacity=".35" strokeWidth="2" transform="translate(60 70) scale(.88) translate(-60 -70)" />
-      <circle cx="60" cy="36" r="13" fill="#fff" />
-      <text x="60" y="61" textAnchor="middle" fontSize="7.5" fontWeight="800" fill="#fff" fillOpacity=".8" letterSpacing=".12em">{s.short.toUpperCase()}</text>
-      {lines.map((l, i) => <text key={i} x="60" y={y0 + i * 12.5 + 4} textAnchor="middle" fontSize={fs} fontWeight="800" fill="#fff">{l}</text>)}
-      <path d="M30 108 H90 L84 115 L90 122 H30 L36 115 Z" fill="#fff" />
-      <text x="60" y="118" textAnchor="middle" fontSize="7.5" fontWeight="800" fill={s.c2} letterSpacing=".14em">CERTIFIED</text>
-    </svg>
-  );
-}
-/* r37: credentials as they are, not drawn award shields: the issuer's mark, the course, and a link to verify on LinkedIn.
-   An official badge image at assets/certs/<slug>.png still takes the mark's place when it exists. */
-const CERTS_URL = 'https://www.linkedin.com/in/wojciech-luszczynski/details/certifications/';
-const MS = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M1 1h10.5v10.5H1z" /><path fill="currentColor" d="M12.5 1H23v10.5H12.5z" /><path fill="currentColor" d="M1 12.5h10.5V23H1z" /><path fill="currentColor" d="M12.5 12.5H23V23H12.5z" /></svg>;
-function Badge({ name, issuer, Mark }: { name: string; issuer: string; Mark?: (p: { n: string }) => JSX.Element }) {
-  /* r39: the drawn badge is back (shield, hex, seal or ribbon in the issuer's colours, the issuer's mark in the medallion),
-     sized so the course name always fits inside the shape */
-  const s = ISSUER[issuer];
-  const logo = issuer === 'Microsoft' ? <MS /> : s?.mark && Mark ? <Mark n={s.mark} /> : <b style={{ color: s?.c2 }}>{(s?.short ?? issuer)[0]}</b>;
-  return (
-    <li className="bdg">
-      <span className="bdg__art"><Drawn name={name} issuer={issuer} /><span className="bdg__logo">{logo}</span></span>
-      <span className="bdg__cap"><b>{name.replace(/ Certificate$/, '')}</b><small>{issuer === 'Univ. Helsinki' ? 'University of Helsinki' : issuer}</small></span>
-    </li>
-  );
-}
-export function Badges({ Mark }: { Mark?: (p: { n: string }) => JSX.Element }) {
-  const list = TOP.map((t) => cvData.certifications.find((c) => c.name === t)).filter(Boolean) as { name: string; issuer: string }[];
-  return (
-    <section className="bdgs wrap" id="certs" aria-labelledby="certs-h">
-      <div className="bdgs__top"><p className="bdgs__h" id="certs-h">Certified in growth, analytics and AI</p><a href={CERTS_URL} target="_blank" rel="noopener">Verify on LinkedIn <Ph n="arrow-up-right" /></a></div>
-      <ul className="bdgs__row">{list.map((c) => <Badge key={c.name} name={c.name} issuer={c.issuer} Mark={Mark} />)}</ul>
-    </section>
   );
 }
 
