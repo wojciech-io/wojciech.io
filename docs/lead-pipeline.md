@@ -72,7 +72,7 @@ column says what happens when it is missing.
 
 | Name | Required | Type | Where | What | When missing |
 |---|---|---|---|---|---|
-| `LEADS_DB` | Required | D1 binding | Pages > Settings > Bindings > D1 database | The leads database. Create it (`wojciech_leads`), then run `npx wrangler d1 execute wojciech_leads --remote --file migrations/0004_leads.sql` | The form gets 503 and nothing is stored |
+| `LEADS_DB` | Required | D1 binding | Pages > Settings > Bindings > D1 database | The leads database. Create it in the EU (`npx wrangler d1 create wojciech_leads --jurisdiction eu`; the jurisdiction cannot be changed later), then run `npx wrangler d1 execute wojciech_leads --remote --file migrations/0004_leads.sql` | The form gets 503 and nothing is stored |
 | `CALCOM_WEBHOOK_SECRET` | Required | Secret | Pages, and the same value in Cal.com > Settings > Developer > Webhooks | Checks the signature of the booking webhook. Subscriber URL `https://wojciech.io/api/cal-webhook`, events Booking created, rescheduled, cancelled | The webhook gets 503 and bookings never reach the lead |
 | `ANTHROPIC_API_KEY` | Required | Secret | Pages | Writes the brief. Also used by `/api/ask` | Every lead ends as `brief_failed`, with an alert |
 | `RESEND_API_KEY` | Required | Secret | Pages | Sends all mail. Already used by `/api/contact`. The sending domain must be verified in Resend | No mail is sent, leads are still stored |
@@ -80,7 +80,7 @@ column says what happens when it is missing.
 | `LEAD_ALERT_TO` | Required | Plain text | Pages | Where alerts go (open question 19) | No alerts. Mail to the lead still goes out |
 | `LEAD_ACTION_SECRET` | Required | Secret | Pages | Signs the draft page links. Changing it invalidates old links | No draft page and no "Draft ready" alert, so a brief cannot be sent |
 | `LEAD_CRON_SECRET` | Required | Secret | Pages, and the same value on the `lead-cron` Worker | Authorises the queue run | The queue gets 401: no briefs, no confirmation for leads that did not book, and old leads are never deleted |
-| `SITE_URL` | Required | Plain text | `lead-cron` Worker only | `https://wojciech.io` | The Worker fails, so the queue never runs and old leads are never deleted |
+| `SITE_URL` | Required | Plain text | `lead-cron` Worker only, set in `apps/lead-cron/wrangler.toml` | `https://wojciech.io` | The Worker fails, so the queue never runs and old leads are never deleted |
 | `LEADS_CSV_TOKEN` | Optional | Secret | Pages | Long random string for the sheet formula | The sheet export answers 404. The rest works |
 | `LEAD_REPLY_TO` | Optional | Plain text | Pages | Reply-to on mail to leads | Replies go to `LEAD_FROM` |
 | `LEADS_SHEET_URL` | Optional | Plain text | Pages | Link to the sheet, shown in alerts | The alert has no sheet link |
