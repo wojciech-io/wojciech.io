@@ -5,8 +5,8 @@
    - The theme toggle works here at once. The language list opens here too, so its links can be used.
    - Menu, the desktop groups, Book a call and the forms wait for React: the last click is held, its control looks
      pressed, and early.ts hands it over once after the mount. Any other click, Escape or leaving the page drops it.
-   - If home.js fails, a held Book a call goes to Cal.com and a held question goes to the contact page, like the prompt's
-     own link when live answers are off. Afterwards links and forms behave as without a script. A held Book a call also
+   - If home.js fails, a held Book a call goes to Cal.com and a held question goes to the contact page in the same
+     language, like the prompt's own link when live answers are off. Afterwards links and forms behave as without a script. A held Book a call also
      goes to Cal.com after ten seconds; a question keeps waiting, so its text is not taken away.
    Clicks with a modifier key and every other link are left to the browser. Plain old JavaScript: nothing compiles it. */
 (function () {
@@ -35,7 +35,7 @@
     var el = held && held.el, q = el && el.matches('.ask__box') && el.elements.q.value.trim();
     drop();
     if (el && el.tagName === 'A') location.href = el.href;
-    else if (q) location.href = '/revolution/contact.html?q=' + encodeURIComponent(q);
+    else if (q) location.href = (/^\/revolution\/([a-z]{2}\/)?/.exec(location.pathname) || ['/revolution/'])[0] + 'contact.html?q=' + encodeURIComponent(q);
   }
   function fail() { dead = true; leave(); }
   function theme(button) {

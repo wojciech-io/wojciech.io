@@ -1,0 +1,93 @@
+/* One page per company under work/ (data/companies.ts). Built from the parts of the other inner pages (q-* in
+   pages3.css); what is new is in company.css (co-*). Title and period come from the role in about.ts,
+   the recommendations from its `references`, so neither is written twice. */
+import './company.css';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { COMPANIES, companyHref } from './data/companies';
+import { references, roles } from './data/about';
+import { Ph } from './ph';
+import { tag } from './track';
+
+const CAL = 'https://cal.com/wojciech-luszczynski/30-minutes';
+const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const ext = (h: string) => (/^https?:/.test(h) ? { target: '_blank', rel: 'noopener' } : {});
+const Arrow = () => <Ph n="arrow-right" s={15} className="q-arr" />;
+
+/* entry once, when a block comes into view (as on the other inner pages) */
+function In({ className = '', children }: { className?: string; children: ReactNode }) {
+  const ref = useRef<HTMLElement>(null);
+  const [seen, set] = useState(false);
+  useEffect(() => {
+    const el = ref.current; if (!el) return;
+    if (calm() || !('IntersectionObserver' in window)) { set(true); return; }
+    const io = new IntersectionObserver(([e]) => { if (e.isIntersecting) { set(true); io.disconnect(); } }, { rootMargin: '0px 0px -12% 0px' });
+    io.observe(el); return () => io.disconnect();
+  }, []);
+  return <section ref={ref} className={`${className}${seen ? ' in' : ''}`}>{children}</section>;
+}
+
+export function CompanyPage() {
+  const at = Math.max(0, COMPANIES.findIndex((x) => x.slug === document.body.dataset.company));
+  const c = COMPANIES[at];
+  const role = roles.find((r) => r.key === c.key)!;
+  const next = COMPANIES[(at + 1) % COMPANIES.length];
+  const said = (c.refs ?? []).map((n) => references.find((r) => r.name === n)).filter((r): r is (typeof references)[number] => !!r);
+  const src = (w: number) => `/revolution/h/foto/${c.photo}-${w}.webp`;
+  const book = tag('Book a call', `company_${c.slug}`);
+  return (
+    <main className="q-pg co-pg">
+      <header className="wrap co-hd">
+        <div className="q-lh__tx">
+          <nav className="x-crumbs" aria-label="Breadcrumb"><a href="cases.html">Cases</a><i aria-hidden="true">/</i><b aria-current="page">{c.name}</b></nav>
+          <h1 className="q-h1">{c.h1}</h1>
+          <p className="q-lede">{c.lede}</p>
+          <dl className="q-meta">
+            <div><dt>Role</dt><dd>{role.title}</dd></div>
+            <div><dt>Period</dt><dd className="co-years">{role.period}</dd></div>
+            <div><dt>Sector</dt><dd>{c.sector}</dd></div>
+          </dl>
+        </div>
+        <figure className="co-pic">
+          <img src={src(720)} srcSet={c.small ? undefined : `${src(720)} 720w, ${src(1200)} 1200w`} sizes="(min-width: 900px) 46vw, 100vw" alt="" width="1200" height="800" fetchPriority="high" />
+          <figcaption>{role.logos.length
+            ? role.logos.map((l) => <img key={l.src} src={l.src} alt={l.alt} />)
+            : <b>{c.name}</b>}</figcaption>
+        </figure>
+      </header>
+
+      <In className="wrap q-sec q-fqs">
+        <div className="q-sec__l"><h2 className="h2">What I <mark>did</mark></h2></div>
+        <dl className="co-did">{c.did.map(([h, x], i) => <div key={h} style={{ ['--i' as string]: i }}><dt>{h}</dt><dd>{x}</dd></div>)}</dl>
+      </In>
+
+      {said.length > 0 && <In className="wrap q-sec">
+        <h2 className="h2 co-h2">People I <mark>worked with</mark></h2>
+        <div className="co-said">{said.map((r) => (
+          <figure key={r.name}>
+            <blockquote>“{r.text}”</blockquote>
+            <figcaption>
+              {r.img && <img src={r.img} alt="" width="48" height="60" loading="lazy" decoding="async" />}
+              <span><b>{r.name}</b><small>{r.role}</small><small>{r.rel}</small></span>
+              <a href={r.li} target="_blank" rel="noopener" aria-label={`${r.name}, LinkedIn`}>LinkedIn <Ph n="arrow-up-right" /></a>
+            </figcaption>
+          </figure>))}</div>
+      </In>}
+
+      <In className="wrap q-sec q-rel">
+        <h2 className="q-h3">Next up</h2>
+        <div className="q-rel__grid">
+          {(c.read ?? []).map(([k, h, href]) => <a key={href} className="q-relc" href={href} {...ext(href)}><small>{k}</small><b>{h}</b><Arrow /></a>)}
+          {!c.read && <a className="q-relc" href="cases.html"><small>Cases</small><b>Problems I fixed and what changed</b><Arrow /></a>}
+          <a className="q-relc" href={companyHref(next.slug)} {...tag('Case', `company_${c.slug}`)}><small>{next.name}</small><b>{next.h1}</b><Arrow /></a>
+        </div>
+      </In>
+
+      <In className="wrap q-sec">
+        <div className="q-book">
+          <div><h2>Is there a system worth fixing?</h2><p>Thirty minutes on your pipeline. You get a written next step the same day.</p></div>
+          <span className="q-book__acts"><a className="q-btn q-btn--ink" href={CAL} target="_blank" rel="noopener" {...book}>Book a call<Arrow /></a><a className="q-btn q-btn--ghost" href="contact.html">Write a brief</a></span>
+        </div>
+      </In>
+    </main>
+  );
+}

@@ -75,6 +75,8 @@ export const CAL_URL = `https://cal.com/${CAL_LINK}`;
 export const CONSENT_VERSION = '2026-12-15';
 
 export const BRIEF_TTL_DAYS = 30;
+/** A lead and its brief are deleted this long after step 1. The privacy text names the same period. */
+export const LEAD_RETENTION_MONTHS = 12;
 /** The brief starts this long after step 1, so a booking from step 2 is already in. */
 export const BRIEF_DELAY_MIN = 10;
 

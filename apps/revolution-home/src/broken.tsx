@@ -1,5 +1,5 @@
 import './broken.css';
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { PROBLEMS, ROLES, SOLUTION, type RoleId } from './data/broken';
 import { Ph } from './ph';
 
@@ -19,7 +19,7 @@ const startProblem = (role: RoleId | null) => {
   return i >= 0 ? i : role ? ROLES.find((r) => r.id === role)!.def : 0;
 };
 
-export function Broken() {
+export function Broken({ ask }: { ask?: ReactNode }) {
   const [role, setRole] = useState<RoleId | null>(startRole);
   const [at, setAt] = useState(() => startProblem(role));
   const touched = useRef(new URLSearchParams(location.search).has('problem'));
@@ -72,6 +72,7 @@ export function Broken() {
             </div>))}
         </div>
       </div>
+      {ask && <div className="brk__ask"><p>Something else? Write it in your own words.</p>{ask}</div>}
     </section>
   );
 }

@@ -20,7 +20,12 @@ export default {
 async function run(env: Env): Promise<void> {
   const res = await fetch(`${env.SITE_URL.replace(/\/$/, '')}/api/leads/run`, {
     method: 'POST',
-    headers: { authorization: `Bearer ${env.LEAD_CRON_SECRET}` },
+    headers: {
+      authorization: `Bearer ${env.LEAD_CRON_SECRET}`,
+      // A Worker sends no User-Agent of its own, and Cloudflare answers 403 to
+      // requests to wojciech.io without one.
+      'user-agent': 'wojciech-lead-cron',
+    },
   });
   if (!res.ok) throw new Error(`lead run failed: HTTP ${res.status}`);
   console.log('lead run', await res.text());

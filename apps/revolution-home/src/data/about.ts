@@ -18,7 +18,7 @@ export interface Role {
   logos: Logo[];
   /** text logo when there is no clean file */
   wordmark?: string;
-  /** the one number or phrase printed large on the photo */
+  /** the one number or phrase printed large on the photo. No percentage without a definition, a period and a source (TRESC-HOME 4.2) */
   big: string;
   /** one line under it, taken from a cv bullet */
   line: string;
@@ -37,8 +37,8 @@ const r = (key: string, company: string, extra: Omit<Role, 'key' | 'company' | '
 export const roles: Role[] = [
   r('codilime', 'CodiLime', { logos: [{ src: '/revolution/h/img/codilime.svg', alt: 'CodiLime' }], big: 'Lead scoring', line: 'A lead scoring model and funnel dashboard for account priority and handoff quality.', photoBrief: 'network and cloud engineering' }),
   r('webwave', 'WebWave', { logos: [{ src: '/revolution/h/img/webwave.svg', alt: 'WebWave' }], big: 'Trial starts', line: 'Acquisition sprints across paid, SEO, activation email and product-led onboarding.', photoBrief: 'small businesses building their website' }),
-  r('tekhuset', 'Tekhuset', { logos: [{ src: '/revolution/h/img/iviskin.svg', alt: 'IVISKIN' }], wordmark: 'NEATSVOR', big: '+25%', line: 'conversion in Nordic stores for IVISKIN and Neatsvor, while top search positions grew.', photoBrief: 'robot vacuums and IPL devices at home' }),
-  r('sentione', 'SentiOne', { logos: [{ src: '/revolution/h/img/sentione.svg', alt: 'SentiOne' }], big: '+80%', line: 'new customers, with roadmap-aligned GTM across EU, UK, US, LATAM and UAE.', photoBrief: 'contact centres using conversational AI' }),
+  r('tekhuset', 'Tekhuset', { logos: [{ src: '/revolution/h/img/iviskin.svg', alt: 'IVISKIN' }], wordmark: 'NEATSVOR', big: 'Checkout first', line: 'I worked on checkout, product pages and tracking, then kept running experiments in the store.', photoBrief: 'robot vacuums and IPL devices at home' }),
+  r('sentione', 'SentiOne', { logos: [{ src: '/revolution/h/img/sentione.svg', alt: 'SentiOne' }], big: 'Five markets', line: 'The same weekly routine, the same pipeline definitions and one log of experiments in every market.', photoBrief: 'contact centres using conversational AI' }),
   r('gigroup', 'Gi Group Holding', { logos: [{ src: '/revolution/h/img/gigroup.png', alt: 'Gi Group Holding', k: 1.15 }], big: 'Enterprise AI', line: 'AI initiatives and the innovation roadmap for HR operations across country units.', photoBrief: 'staffing, warehouses and recruiting' }),
   r('getresponse', 'GetResponse', { logos: [{ src: '/revolution/h/img/getresponse.svg', alt: 'GetResponse' }], big: 'Trial to paid', line: 'Lifecycle CRM segmentation, A/B testing and global campaign measurement.', photoBrief: 'email marketing at volume' }),
   r('marquard', 'Marquard Media Group', { logos: [{ src: '/revolution/h/img/mq-cosmopolitan.svg', alt: 'Cosmopolitan' }, { src: '/revolution/h/img/mq-harpersbazaar.svg', alt: "Harper's Bazaar" }, { src: '/revolution/h/img/mq-esquire.svg', alt: 'Esquire' }, { src: '/revolution/h/img/mq-playboy.svg', alt: 'Playboy' }], big: '9 portals', line: 'one strategy across SEO, UX, PPC, audience growth and monetization.', photoBrief: 'magazines and their portals' }),
@@ -59,48 +59,6 @@ export const tools = cvData.tools;
 export const certifications = cvData.certifications;
 export const education = cvData.education.map((e) => ({ degree: e.degree.en, school: e.school, year: e.year.replace(/\s*–\s*/g, '–') }));
 export const languages = cvData.languages.map((l) => ({ name: l.name.en, level: l.level.en }));
-
-export interface Story {
-  key: string;
-  tab: string;
-  kicker: string;
-  big: string;
-  bigLabel: string;
-  title: string;
-  steps: { dt: string; dd: string }[];
-  quote?: { text: string; who: string };
-  media: 'photo' | 'titles' | 'films';
-}
-
-export const stories: Story[] = [
-  {
-    key: 'sentione', tab: 'SentiOne', kicker: '2020–2024 · Global Head of Growth', big: '+80%', bigLabel: 'new customers', media: 'photo',
-    title: 'EU, UK, US, LATAM and UAE ran on the same plan.',
-    steps: [
-      { dt: 'Owned', dd: 'International GTM across EU, UK, US, LATAM and UAE ABM, with one shared cadence.' },
-      { dt: 'Built', dd: 'Roadmap-aligned GTM comms and lifecycle experiments; SEO, category content and analyst education.' },
-      { dt: 'Changed', dd: 'New customers +80%, brand +60%, traffic +50%, revenue +10% YoY.' },
-    ],
-    quote: { text: 'His mastery of data-driven strategies has led to continuous growth in our key metrics and, more importantly, has translated into many leads and sales.', who: 'Tomasz Tomaszewski, Product & AI, SentiOne' },
-  },
-  {
-    key: 'marquard', tab: 'Marquard', kicker: '2018–2019 · Head of Digital', big: '9', bigLabel: 'portals, one SEO operation', media: 'titles',
-    title: 'All nine portals measured attribution the same way.',
-    steps: [
-      { dt: 'Owned', dd: 'Strategy for nine portals across SEO, UX, PPC, audience growth and monetization.' },
-      { dt: 'Built', dd: 'Rebuilt SEO operations and standardised attribution reporting.' },
-      { dt: 'Changed', dd: 'Organic visibility, technical hygiene and content velocity went up.' },
-    ],
-  },
-  {
-    key: 'woody', tab: 'Woody', kicker: 'Building now', big: 'Now', bigLabel: 'my main project', media: 'films',
-    title: 'Woody: nothing goes out without a yes.',
-    steps: [
-      { dt: 'What it is', dd: 'Sources, strategy, texts, and a person who approves before anything goes out.' },
-      { dt: 'Alongside', dd: 'Fractional GTM and growth work: CodiLime (2025–2026) and WebWave (2025).' },
-    ],
-  },
-];
 
 export interface Reference { text: string; name: string; role: string; rel: string; img?: string; li: string; translated?: boolean }
 

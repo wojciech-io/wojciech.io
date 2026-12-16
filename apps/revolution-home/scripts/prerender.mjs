@@ -53,11 +53,14 @@ const pages = wanted.length ? shells.filter((p) => wanted.includes(p)) : shells;
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.woff2': 'font/woff2', '.webm': 'video/webm', '.mp4': 'video/mp4' };
 const origin = 'http://revolution.test';
+/** SignUp (pages3.tsx) posts only on a wojciech.io host. This name does not exist and every request is answered here. */
+const signUpOrigin = 'http://revolution-tour.wojciech.io';
 let asks = 0;
 let leads = 0;
+let signUps = 0;
 async function serve(route) {
   const url = new URL(route.request().url());
-  if (url.origin !== origin) return route.abort();
+  if (url.origin !== origin && url.origin !== signUpOrigin) return route.abort();
   const path = decodeURIComponent(url.pathname);
   if (path === '/api/ask') {
     // The answer panel: one answer that is only the booking link, then "live answers are off".
@@ -73,6 +76,8 @@ async function serve(route) {
     if (leads === 3) return route.abort();
     return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"id":"00000000-0000-4000-8000-000000000000"}' });
   }
+  // The newsletter form: one failure, then the confirmation mail is "sent".
+  if (path === '/api/subscribe') return route.fulfill({ status: (signUps += 1) === 1 ? 500 : 200, contentType: 'application/json', body: '{"ok":true}' });
   let file = normalize(join(PUBLIC, path));
   if (!file.startsWith(PUBLIC)) return route.fulfill({ status: 403, body: '' });
   if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
@@ -86,7 +91,7 @@ const browser = await chromium.launch();
 /** Same people order and same picks on every run, so the committed markup only changes with the app. */
 const SEEDED = `(() => { let s = 20261214; Math.random = () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648); try { localStorage.setItem('ws-theme', 'light'); } catch {} })()`;
 
-async function open(page, width, height, stored = '') {
+async function open(page, width, height, stored = '', at = origin) {
   const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: 'light', reducedMotion: 'no-preference' });
   await ctx.addInitScript(SEEDED);
   if (stored) await ctx.addInitScript(stored);
@@ -94,7 +99,7 @@ async function open(page, width, height, stored = '') {
   const tab = await ctx.newPage();
   const errors = [];
   tab.on('pageerror', (e) => errors.push(e.message));
-  await tab.goto(`${origin}/revolution/${page}`, { waitUntil: 'load' });
+  await tab.goto(`${at}/revolution/${page}`, { waitUntil: 'load' });
   await tab.evaluate(() => document.fonts.ready);
   await tab.waitForTimeout(1500);
   if (errors.length) throw new Error(`${page} at ${width}px: ${errors.join('; ')}`);
@@ -105,6 +110,7 @@ async function open(page, width, height, stored = '') {
 const cleanRoot = (extra) => {
   const root = document.getElementById('root').cloneNode(true);
   root.querySelectorAll('video').forEach((v) => v.remove());
+  root.querySelectorAll('[data-rev-demo][data-ready]').forEach((e) => e.removeAttribute('data-ready'));
   root.querySelectorAll('.me.is-on').forEach((e) => e.classList.remove('is-on'));
   root.querySelectorAll('.in').forEach((e) => e.classList.remove('in'));
   root.querySelectorAll('[style]').forEach((e) => {
@@ -120,12 +126,14 @@ const cleanRoot = (extra) => {
 const HERO_CSS = '<style>@media (max-width:899px){#root>main>.hero{display:none}}@media (min-width:900px){#root>main>.mhero{display:none}}html:is([data-hero=b],[data-hero=c]) #root>main>:is(.hero,.mhero){display:none}</style>';
 /** Pre-mount too: version b or c of the test takes the place of a. The templates stay inert for everyone else. */
 const HERO_SWAP = `<script>(function(){var h=document.documentElement.dataset.hero;if(h!=='b'&&h!=='c')return;var q=function(s){return document.querySelector(s)},t=q('template[data-hero="'+h+'"][data-w="'+(matchMedia('(max-width: 899px)').matches?'phone':'wide')+'"]'),a=q('#root .hero'),m=q('#root .mhero');if(!t||!a)return;a.replaceWith(t.content.cloneNode(true));if(m)m.remove()})()</script>`;
+/** In b the prompt stands under the six problems, further down than the swap above runs, so it has its own. */
+const ASK_SWAP = `<script>(function(){if(document.documentElement.dataset.hero!=='b')return;var t=document.querySelector('template[data-hero-ask]'),s=document.querySelector('#root .brk');if(t&&s&&!s.querySelector('.brk__ask'))s.append(t.content.cloneNode(true))})()</script>`;
 /** The scene of b stands still at its first frame, the one React draws before it starts. */
 const NO_SCENE = `window.IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} takeRecords() { return []; } };`;
 
-/** Versions b and c as templates, for wide screens and phones. */
+/** Versions b and c as templates, for wide screens and phones, and the prompt of b for the end of the page. */
 async function heroTemplates() {
-  let out = '';
+  let out = '', ask = '';
   for (const [h, sel] of [['b', '.hb'], ['c', '.hc']]) {
     for (const [w, width, height] of [['wide', 1440, 900], ['phone', 390, 844]]) {
       const { ctx, tab } = await open(`index.html?hero=${h}`, width, height, NO_SCENE);
@@ -139,10 +147,11 @@ async function heroTemplates() {
         return c.outerHTML;
       }, sel);
       out += `<template data-hero="${h}" data-w="${w}">${html}</template>`;
+      if (h === 'b' && w === 'wide') ask = await tab.evaluate(() => document.querySelector('#root .brk__ask').outerHTML);
       await ctx.close();
     }
   }
-  return out + HERO_SWAP;
+  return { heroes: out + HERO_SWAP, ask: `<template data-hero-ask>${ask}</template>${ASK_SWAP}` };
 }
 
 /** Every string of b and c: their scenes walk through three people on their own, so they are watched, not clicked. */
@@ -152,7 +161,7 @@ async function heroStates() {
     for (const [width, height, seconds] of [[1440, 900, 40], [390, 844, 6]]) {
       const { ctx, tab } = await open(`index.html?hero=${h}`, width, height);
       for (let i = 0; i < seconds * 4; i += 1) {
-        snaps.add(await tab.evaluate(() => document.querySelector('#root .hb, #root .hc').outerHTML));
+        snaps.add(await tab.evaluate(() => document.querySelector('#root .hb, #root .hc').outerHTML + (document.querySelector('#root .brk__ask')?.outerHTML ?? '')));
         await tab.waitForTimeout(250);
       }
       await ctx.close();
@@ -207,10 +216,11 @@ async function statesOf(tab) {
       return true;
     });
     if (!clicked) break;
-    await tab.waitForTimeout(160);
-    await snap();
-    await tab.waitForTimeout(700);
-    await snap();
+    // four looks, so a short step of a scene a click starts (the walk of a proof) is not missed between two of them
+    for (const ms of [160, 230, 230, 240]) {
+      await tab.waitForTimeout(ms);
+      await snap();
+    }
   }
   // the answer panel: the hero prompt has no chips any more, so ask it twice by typing (the first answer carries
   // the booking link, the second finds live answers off)
@@ -291,6 +301,26 @@ async function bookStates() {
   return snaps;
 }
 
+/** Every string of the newsletter form (SignUp in src/pages3.tsx), which also stands in the menu of every page. */
+async function signUpStates() {
+  const { ctx, tab } = await open('newsletter.html', 1440, 900, '', signUpOrigin);
+  const snaps = new Set();
+  const form = tab.locator('form.q-nlf').first();
+  const submit = async () => {
+    await form.locator('button').click();
+    await tab.waitForTimeout(300);
+    snaps.add(await tab.evaluate(() => document.getElementById('root').innerHTML));
+  };
+  await submit();
+  await form.locator('input[type="email"]').fill('ada@example.test');
+  await submit();
+  await form.locator('input[type="checkbox"]').check();
+  await submit();
+  await submit();
+  await ctx.close();
+  return snaps;
+}
+
 /**
  * Pages that draw other content from a query or from what the browser has stored: each variant, a page and a
  * script run before the app, is toured for its strings, not written.
@@ -328,8 +358,8 @@ for (const page of pages) {
   if (phoneHero) {
     // lazy: the photo of a hidden hero is never fetched; for the version that is shown the head preloads it
     const a = phoneHero.replace('<img ', '<img loading="lazy" ');
-    const rest = await heroTemplates();
-    markup = HERO_CSS + markup.replace(phoneHero, () => `${HERO_FIT}${a}${rest}`).replace(/(<section class="hero"[\s\S]*?<div class="person"><(?:span class="me"><)?img )/, '$1loading="lazy" ');
+    const { heroes, ask } = await heroTemplates();
+    markup = HERO_CSS + markup.replace(phoneHero, () => `${HERO_FIT}${a}${heroes}`).replace(/(<section class="hero"[\s\S]*?<div class="person"><(?:span class="me"><)?img )/, '$1loading="lazy" ') + ask;
   }
   if (page === 'app.html') {
     const k = await tab.evaluate(() => new URLSearchParams(location.search).get('app') ?? 'relora');
@@ -340,7 +370,7 @@ for (const page of pages) {
   if (full && TRANSLATED_PAGES.includes(page)) {
     for (const k of keysOf(readFileSync(join(PAGES, page), 'utf8'))) base.add(k);
     for (const s of await statesOf(tab)) snaps.add(s);
-    if (page === 'index.html') for (const s of [...await bookStates(), ...await heroStates()]) snaps.add(s);
+    if (page === 'index.html') for (const s of [...await bookStates(), ...await heroStates(), ...await signUpStates()]) snaps.add(s);
     for (const [v, stored] of VARIANTS[page] ?? []) {
       const other = await open(v, 1440, 900, stored);
       for (const s of await statesOf(other.tab)) snaps.add(s);

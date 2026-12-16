@@ -55,6 +55,12 @@ const CAL_STUB = () => {
   w.Cal = Cal;
 };
 
+/** Reports a finished booking, once the calendar step has registered for it. */
+const finishBooking = async (page: Page) => {
+  await page.waitForFunction(() => typeof (window as any).__calOn?.bookingSuccessfulV2 === 'function');
+  await page.evaluate(() => (window as any).__calOn.bookingSuccessfulV2());
+};
+
 interface Wire {
   gtm: string[];
   thirdParty: string[];
@@ -182,11 +188,22 @@ test.describe('Book a call dialog: every React page', () => {
     await bookLink(page).click();
     await fillStep1(page);
     expect(wire.leads).toHaveLength(1);
-    expect(wire.leads[0]).toMatchObject({ name: 'Ada Tester', email: 'ada@acme.example.test', consent: true, teamSize: '20 to 100' });
+    expect(wire.leads[0]).toMatchObject({ name: 'Ada Tester', email: 'ada@acme.example.test', consent: true, teamSize: '20 to 100', newsletter: false });
     const inline = await page.evaluate(() => (window as any).__calInline);
     expect(inline.calLink).toBe('wojciech-luszczynski/30-minutes');
     expect(inline.config['metadata[leadId]']).toBe(LEAD_ID);
     expect(wire.thirdParty.filter((h) => h.endsWith('cal.com'))).toEqual([]);
+  });
+
+  test('the newsletter box starts empty, and a tick goes out with the lead', async ({ page }) => {
+    const wire = await stubWire(page);
+    await page.goto('/revolution/?problem=leads-go-cold#book');
+    const box = dialog(page).locator('.bk-check input');
+    await expect(box).not.toBeChecked();
+    await box.check();
+    await fillStep1(page);
+    expect(wire.leads).toHaveLength(1);
+    expect(wire.leads[0]).toMatchObject({ email: 'ada@acme.example.test', newsletter: true });
   });
 });
 
@@ -203,14 +220,12 @@ test.describe('Book a call dialog: measurement after consent', () => {
     await expect(dialog(page)).toHaveAttribute('open', '');
     await fillStep1(page);
 
-    // The visitor is in the test of the three openings, so both steps name the one that was on screen.
-    const hero = await page.evaluate(() => document.documentElement.dataset.hero);
-    expect(['a', 'b', 'c']).toContain(hero);
-    const props = { problem: 'funnel-drops', role: null, path: null, team_size: '20 to 100', hero_variant: hero };
+    // The test of the three openings is off (hero-test.ts), so no step names a version.
+    const props = { problem: 'funnel-drops', role: null, path: null, team_size: '20 to 100' };
     await expect.poll(() => bookCalls(page)).toEqual([['trackBookStep1Submitted', props]]);
     await expect.poll(async () => (await gaEvents(page)).filter((e: unknown[]) => String(e[1]).startsWith('book_'))).toEqual([['event', 'book_step1_submitted', props]]);
 
-    await page.evaluate(() => (window as any).__calOn.bookingSuccessfulV2());
+    await finishBooking(page);
     await expect(dialog(page).locator('.bk-done')).toBeVisible();
     await expect.poll(() => bookCalls(page)).toEqual([['trackBookStep1Submitted', props], ['trackBookBooked', props]]);
     await expect.poll(async () => (await gaEvents(page)).filter((e: unknown[]) => String(e[1]).startsWith('book_')).map((e: unknown[]) => e[1])).toEqual(['book_step1_submitted', 'book_booked']);
@@ -244,7 +259,7 @@ test.describe('Book a call dialog: measurement after consent', () => {
     await footerBook(page).scrollIntoViewIfNeeded();
     await footerBook(page).click();
     await fillStep1(page);
-    await page.evaluate(() => (window as any).__calOn.bookingSuccessfulV2());
+    await finishBooking(page);
     await expect(dialog(page).locator('.bk-done')).toBeVisible();
     await page.waitForTimeout(1000);
 
@@ -262,7 +277,7 @@ test.describe('Book a call dialog: measurement after consent', () => {
     await footerBook(page).scrollIntoViewIfNeeded();
     await footerBook(page).click();
     await fillStep1(page);
-    await page.evaluate(() => (window as any).__calOn.bookingSuccessfulV2());
+    await finishBooking(page);
     await page.waitForTimeout(1000);
     expect(await calls(page)).toEqual([]);
     expect(wire.analyticsChunk).toEqual([]);

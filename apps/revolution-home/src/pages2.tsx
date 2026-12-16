@@ -1,8 +1,11 @@
 /* r29: three Perk-shaped templates. Library after perk.com/calculators, Cases after perk.com/customers,
    Stack after perk.com/travel-solutions/marketplace. Every fact comes from library.json, about.ts, insights.ts or CLAUDE.md. */
+import './case-cards.css';
 import { useMemo, useState, type ComponentType } from 'react';
 import { library } from './data/library';
-import { roles } from './data/about';
+import { roles, type Role } from './data/about';
+import { casePhoto } from './data/case-photos';
+import { COMPANIES, hrefOfRole } from './data/companies';
 import { featured, latest, playbooks, type Post } from './data/insights';
 import { APPS } from './showcase';
 import { AppUI } from './ui';
@@ -20,9 +23,28 @@ export { LibraryPage } from './library';
 /* ---------- Cases ---------- */
 const NOTES: Post[] = [featured, ...latest, ...playbooks].filter((p, k, a) => p.photo && ['GTM Architecture', 'Enterprise GTM', 'Operator Playbooks', 'Products'].includes(p.cat) && a.findIndex((x) => x.slug === p.slug) === k);
 const noteHref = (p: Post) => (p.slug === 'lead-scoring-that-survives-sales' ? 'insight.html' : `https://wojciech.io/insights/${p.slug}/`);
+/* Under the photo of these two goes the headline of their company page: the first words of `line` do not stand alone */
+const HEADLINE = ['sentione', 'tekhuset'];
+const cards = roles.map((r) => ({
+  ...r,
+  line: r.line.charAt(0).toUpperCase() + r.line.slice(1),
+  small: HEADLINE.includes(r.key) ? COMPANIES.find((c) => c.key === r.key)!.h1 : r.line.split(/[,.]/)[0],
+}));
+/* Gi Group and Łódź leave a margin inside the logo file, SentiOne stacks its name */
+const TALL = ['sentione', 'gigroup', 'lodz'];
+/** The photo of a role with its logo on it. Decorative: the tags under the photo name the company. */
+const Photo = ({ r, big }: { r: Role; big?: boolean }) => (
+  <>
+    <img key={r.key} src={casePhoto(r.key, 1200)} srcSet={`${casePhoto(r.key, 720)} 720w, ${casePhoto(r.key, 1200)} 1200w`} sizes={big ? '(max-width: 900px) 100vw, 760px' : '(max-width: 900px) 100vw, 680px'} alt="" loading={big ? undefined : 'lazy'} decoding="async" />
+    <span className="y-mark" aria-hidden="true" translate="no">
+      {r.logos.slice(0, 2).map((l) => <img key={l.src} className={TALL.includes(r.key) ? 'is-tall' : undefined} src={l.src} alt="" />)}
+      {r.wordmark && <span>{r.wordmark}</span>}
+    </span>
+  </>
+);
 export function CasesPage() {
   const [f, setF] = useState(0);
-  const top = roles.slice(0, 3);
+  const top = cards.slice(0, 3);
   const r = top[f];
   return (
     <main className="y-pg">
@@ -30,16 +52,15 @@ export function CasesPage() {
         <div className="wrap">
           <h1>Real results from<br />teams doing real work</h1>
           <div className="y-feat">
-            <a className="y-feat__pic" href="about.html#roles" {...tag('Case', 'cases_feature')}>
-              <img src={`/revolution/h/foto/${r.key}.webp`} alt="" key={r.key} />
-              <span className="y-metric"><b>{r.big}</b><small>{r.line.split(/[,.]/)[0]}</small></span>
-              {r.logos[0] && <img className="y-feat__logo" src={r.logos[0].src} alt={r.logos[0].alt} />}
+            <a className="y-feat__pic is-co" href={hrefOfRole(r.key)} {...tag('Case', 'cases_feature')}>
+              <Photo r={r} big />
+              <span className="y-metric"><b>{r.big}</b><small>{r.small}</small></span>
             </a>
             <div className="y-feat__txt">
-              <p className="y-tags y-tags--dark"><span>{r.company}</span><span>{r.period}</span></p>
-              <h2>{r.line.charAt(0).toUpperCase() + r.line.slice(1)}</h2>
+              <p className="y-tags y-tags--dark"><span>{r.company}</span><span className="y-years">{r.period}</span></p>
+              <h2>{r.line}</h2>
               <p className="y-who"><b>Wojciech Luszczynski</b><span>{r.title}</span></p>
-              <a className="y-pill y-pill--wide y-pill--dark" href="about.html#roles" {...tag('Case', 'cases_feature')}>Read more<Arrow /></a>
+              <a className="y-pill y-pill--wide y-pill--dark" href={hrefOfRole(r.key)} {...tag('Case', 'cases_feature')}>Read more<Arrow /></a>
               <div className="y-dots">{top.map((x, k) => <button key={x.key} aria-label={x.company} className={k === f ? 'on' : ''} onClick={() => setF(k)} />)}</div>
             </div>
           </div>
@@ -49,11 +70,11 @@ export function CasesPage() {
       <section className="wrap y-sec">
         <div className="y-sec__top"><h2 className="h2">One result <mark>per company</mark></h2><p>Every number comes from the CV.</p></div>
         <div className="y-cases">
-          {roles.map((x) => (
-            <a key={x.key} className="y-case" href="about.html#roles" {...tag('Case', `cases_grid_${x.key}`)}>
-              <span className="y-case__pic"><img src={`/revolution/h/foto/${x.key}.webp`} alt="" loading="lazy" decoding="async" /><span className="y-metric"><b>{x.big}</b></span></span>
-              <p className="y-tags"><span>{x.company}</span><span>{x.period}</span></p>
-              <h3>{x.line.charAt(0).toUpperCase() + x.line.slice(1)}</h3>
+          {cards.map((x) => (
+            <a key={x.key} className="y-case" href={hrefOfRole(x.key)} {...tag('Case', `cases_grid_${x.key}`)}>
+              <span className="y-case__pic is-co"><Photo r={x} /><span className="y-metric"><b>{x.big}</b></span></span>
+              <p className="y-tags"><span>{x.company}</span><span className="y-years">{x.period}</span></p>
+              <h3>{x.line}</h3>
               <p className="y-who"><span>{x.title}</span></p>
               <span className="y-pill y-pill--wide">Read more<Arrow /></span>
             </a>

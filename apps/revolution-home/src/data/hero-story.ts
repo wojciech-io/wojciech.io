@@ -4,14 +4,14 @@ export type Pt = [x: number, v: number];
 export interface Lead { i: string; n: string; org: string; at: string; ask: string; reply: string; w: number; fc: number; hold: number; k: Pt[]; ev: [number, number] }
 
 export const LEADS: Lead[] = [
-  { i: 'DP', n: 'Daniel Park', org: 'Eastgate Utilities', at: '14:20', ask: 'Daniel asked for a new price for 12 technicians.',
-    reply: 'Hi Daniel, yes. The plan for 12 technicians is attached. Thursday at 10:00 works for both dispatch leads.',
+  { i: 'DP', n: 'Daniel Park', org: 'Eastgate Utilities', at: '14:20', ask: 'Price for 12 technicians?',
+    reply: 'Hi Daniel, the new quote is attached.',
     w: 82, fc: 48, hold: 87, k: [[0, 17], [120, 14], [190, 40], [290, 29], [360, 55], [480, 37], [600, 73], [640, 82]], ev: [190, 360] },
-  { i: 'MC', n: 'Maya Chen', org: 'Northway Clinics', at: '14:32', ask: 'Maya asked if onboarding can start in January.',
-    reply: 'Hi Maya, yes. The first session can be 12 January at 9:00. The plan for all four clinics is attached.',
+  { i: 'MC', n: 'Maya Chen', org: 'Northway Clinics', at: '14:32', ask: 'Can we start in January?',
+    reply: 'Hi Maya, yes. We can start on 12 January.',
     w: 64, fc: 41, hold: 71, k: [[0, 46], [110, 37], [180, 52], [300, 37], [420, 72], [520, 49], [600, 57], [640, 64]], ev: [180, 420] },
-  { i: 'TO', n: 'Tomás Ortega', org: 'Ridgeline Freight', at: '14:47', ask: 'Tomás asked who trains the night shift.',
-    reply: 'Hi Tomás, I do. Two evening sessions cover the night shift, and the recording stays with your team.',
+  { i: 'TO', n: 'Tomás Ortega', org: 'Ridgeline Freight', at: '14:47', ask: 'Who trains the night shift?',
+    reply: 'Hi Tomás, I do. Two evening sessions.',
     w: 47, fc: 36, hold: 58, k: [[0, 63], [100, 71], [220, 50], [320, 39], [400, 61], [510, 35], [600, 40], [640, 47]], ev: [100, 400] },
 ];
 
