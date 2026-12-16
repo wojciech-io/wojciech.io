@@ -7,25 +7,77 @@ Public portfolio for Wojciech Luszczynski, built with Astro and deployed on Clou
 ```sh
 npm install
 npm run dev
-npm run build
+npm run build        # demos, React pages, Astro, search index
+npm run type-check
+npx vitest run       # unit tests
+npm run test:built   # checks on dist/, after a build
+npx playwright test  # browser tests
 ```
+
+## Where things live
+
+| Path | What |
+|---|---|
+| `src/` | The Astro site: `/`, insights, work, legal pages, nine languages |
+| `apps/revolution-home/` | The new site at `/revolution/` (React, prerendered into `public/revolution/`), noindex |
+| `apps/revolution-demos/` | The embedded product demos |
+| `apps/lead-cron/`, `apps/growthhub-cron/` | Workers that run on a schedule |
+| `apps/subscribe/`, `apps/app/`, `apps/growthhub/` | Separate Pages projects |
+| `functions/` | The API: forms, ask, leads, Cal.com webhook |
+| `docs/` | Documentation, listed below |
+
+After a change in `apps/revolution-home`, run `npm run build:home` and
+`node apps/revolution-home/scripts/prerender.mjs`, and commit the HTML it writes.
 
 ## Deployment
 
-Cloudflare Pages builds from `main`.
-
-```sh
-git add -A
-git commit -m "Describe the change"
-git push origin main
-```
+Nobody pushes to `main`. A change goes through a branch and a pull request;
+CI has to pass. After the merge, `.github/workflows/deploy.yml` builds the site
+and uploads it to Cloudflare Pages with Wrangler. `rollback.yml` puts an
+earlier deployment back. `apps/lead-cron` is deployed by hand
+(see [`docs/lead-pipeline.md`](docs/lead-pipeline.md)).
 
 ## Related surfaces
 
-- `https://wojciech.io` - public portfolio, writing, work, contact
-- `https://app.wojciech.io` - app workspace, CV, stack, timeline
-- `https://subscribe.wojciech.io` - newsletter product, separate deployment
-- `https://notch.wojciech.io` - Notch product site, separate deployment
+- `https://wojciech.io`: public site
+- `https://app.wojciech.io`: private, behind Cloudflare Access
+- `https://gh.wojciech.io`: GrowthHub
+- `subscribe.`, `notch.` and `academy.wojciech.io`: redirect to pages on `wojciech.io`
+
+## Documentation
+
+When two files disagree, the first one listed wins.
+
+| File | What |
+|---|---|
+| [`DESIGN.md`](DESIGN.md) | Design rules, decision log, review rubric |
+| [`docs/design-system.md`](docs/design-system.md) | Tokens of the Astro site |
+| [`docs/revolution-design-system.md`](docs/revolution-design-system.md) | The new site: where its tokens live and what is old |
+| [`docs/10-tone-of-voice.md`](docs/10-tone-of-voice.md), [`docs/copy-quality.md`](docs/copy-quality.md) | How the site writes, and how that is checked |
+| [`docs/lead-pipeline.md`](docs/lead-pipeline.md) | Book a call: form, database, mails, brief, settings |
+
+`docs/` is ignored by git except for an allowlist (`.gitignore` and
+`sensitive-path-guard.yml`), because this repository is public.
+
+## Analytics and consent
+
+| Tool | When it runs | What it stores in the browser |
+|---|---|---|
+| Google Analytics 4 | After "Accept" | Cookies `_ga`, `_ga_*` |
+| PostHog (EU) | After "Accept" | `localStorage` keys `ph_*`, `__ph_opt_in_out_*` |
+| Sentry (EU) | Always, error reports | Nothing |
+| Cloudflare Web Analytics | Always, injected at the edge | Nothing |
+
+- `src/utils/consent-banner.ts` decides for every page. The choice is the
+  `localStorage` key `cookie-consent`.
+- Any element with `data-consent-open` brings the banner back. The footer and
+  the privacy pages have one; the React site has a button on its Cookies page.
+- A no after a yes stops both tools and deletes what they stored.
+- `/revolution/` shows no banner because the preview measures nothing. The
+  React banner starts to show once those pages are served outside `/revolution/`.
+- The `data-mp-*` attributes are live click tracking. Do not remove them.
+- A change in what a tool collects also changes `/privacy/`, `/pl/privacy/`,
+  `/ar/privacy/` and the React privacy page.
 
 ## Newsletter subscriptions
 

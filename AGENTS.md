@@ -78,7 +78,7 @@ Give Codex closed, reviewable tasks on separate branches or pull requests, for e
 
 ## Recommended branch convention
 
-- `main` - Cloudflare staging production branch
+- `main` - production; changes arrive only through pull requests
 - `feat/...` - feature work by Claude Code
 - `review/...` - review branches or QA branches
 - `content/...` - copy/content-only work

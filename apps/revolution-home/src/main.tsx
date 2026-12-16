@@ -892,6 +892,7 @@ function End() {
           <span>© 2026</span>
           <a href={R('privacy.html')}>Privacy</a>
           <a href={R('cookies.html')}>Cookies</a>
+          <button type="button" className="pf__ck" data-consent-open="">Cookie settings</button>
           <button type="button" className="pf__up" onClick={() => scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' })}>Back to top <i aria-hidden="true">↑</i></button>
         </div>
       </footer>

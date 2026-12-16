@@ -1,10 +1,11 @@
 ---
 // Analytics consent banner
-// - The same bar as on the React pages (apps/revolution-home/src/consent.ts and consent.css): bottom left on
-//   wide screens, a slim strip on phones
+// - The same bar as on the React pages (apps/revolution-home/src/consent.ts and consent.css): a small card in
+//   the bottom corner, the full width on phones
 // - Stores choice in localStorage as 'cookie-consent' = 'accepted' | 'declined'
 // - On accept: fires initAfterConsent() which initialises GA4 + PostHog (logic in utils/consent-banner.ts)
-// - On decline: fires optOut() so PostHog stays in opt-out mode
+// - On decline: remembers it; after an earlier yes it also stops both tools and clears what they stored
+// - [data-consent-open] (the footer's cookie settings) brings the banner back at any time
 // - Copy localized per current path (UI strings in src/data/uiStrings.ts)
 
 import '../../../apps/revolution-home/src/consent.css';
@@ -12,11 +13,12 @@ import { getUiStringsForPath, getLocaleFromPath } from '../../data/uiStrings';
 
 const pathname = Astro.url.pathname;
 const t = getUiStringsForPath(pathname);
-// /privacy/ exists in EN and AR only; other locales fall back to the EN page.
-const privacyHref = getLocaleFromPath(pathname) === 'ar' ? '/ar/privacy/' : '/privacy/';
+// /privacy/ exists in EN, PL and AR; other locales fall back to the EN page.
+const locale = getLocaleFromPath(pathname);
+const privacyHref = locale === 'ar' || locale === 'pl' ? `/${locale}/privacy/` : '/privacy/';
 ---
 
-<div id="cookie-banner" class="cnb" data-state="hidden" role="dialog" aria-label="Analytics consent" aria-live="polite">
+<div id="cookie-banner" class="cnb" data-state="hidden" role="dialog" aria-label={t.cookie.label} aria-live="polite">
   <div class="cnb__in">
     <p class="cnb__t">{t.cookie.bannerText}{' '}<a href={privacyHref}>{t.cookie.privacyPolicy}</a></p>
     <div class="cnb__b">

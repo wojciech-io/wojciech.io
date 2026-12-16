@@ -62,4 +62,50 @@ test.describe('Cookie banner', () => {
 
     expect(analyticsRequests).toEqual([]);
   });
+
+  test('the footer brings the banner back, and a no after a yes removes what the tools stored', async ({ page, context }) => {
+    await page.route(/googletagmanager\.com|google-analytics\.com|posthog\.com/, (route) => route.abort());
+    await page.goto(pageUrl('/'));
+    await page.evaluate((key) => {
+      localStorage.setItem(key, 'accepted');
+      localStorage.setItem('ph_phc_test_posthog', '{}');
+    }, COOKIE_KEY);
+    await context.addCookies([{ name: '_ga', value: 'GA1.1.1', url: pageUrl('/') }]);
+    await page.reload();
+    const banner = page.locator('#cookie-banner');
+    await expect(banner).toHaveAttribute('data-state', 'hidden');
+
+    await page.locator('footer [data-consent-open]').click();
+    await expect(banner).toHaveAttribute('data-state', 'shown');
+    await expect(page.locator('#cookie-decline')).toBeFocused();
+    await page.locator('#cookie-decline').click();
+
+    await expect(banner).toHaveAttribute('data-state', 'hidden');
+    await expect.poll(() => page.evaluate((key) => ({
+      choice: localStorage.getItem(key),
+      posthog: localStorage.getItem('ph_phc_test_posthog'),
+      ga: document.cookie.includes('_ga'),
+    }), COOKIE_KEY)).toEqual({ choice: 'declined', posthog: null, ga: false });
+  });
+
+  test('still asks after a client-side navigation', async ({ page }) => {
+    await page.goto(pageUrl('/'));
+    await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'shown');
+    await page.locator('footer a[href="/privacy/"]').click();
+    await expect(page).toHaveURL(/\/privacy\//);
+    await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'shown');
+    await page.locator('#cookie-decline').click();
+    await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'hidden');
+  });
+
+  test('a page with blocked storage still works and loads no analytics', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    await page.addInitScript(() => {
+      Object.defineProperty(Storage.prototype, 'getItem', { value: () => { throw new DOMException('blocked', 'SecurityError'); } });
+    });
+    await page.goto(pageUrl('/'));
+    await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'shown');
+    expect(errors.filter((e) => e.includes('consent'))).toEqual([]);
+  });
 });

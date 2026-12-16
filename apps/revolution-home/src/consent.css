@@ -1,50 +1,48 @@
-/* Analytics consent bar of the React pages (consent.ts). Tokens only: the bar follows the colour mode
-   through --paper / --ink, the accept button is the page's one lime action. Bottom left on wide screens,
-   a slim strip on phones. 44 px targets. */
+/* Analytics consent card of every page (consent.ts on the React pages, CookieBanner.astro on the Astro ones).
+   It sits in the bottom corner on the reading-end side, so it never covers the headline, the byline or the Home
+   prompt. Two equal, neutral buttons: lime stays with the page's own action. 44 px targets. */
 .cnb {
   position: fixed;
-  inset: auto 0 0 0;
-  z-index: 95;
-  padding: 0 max(24px, env(safe-area-inset-right, 0px)) max(24px, env(safe-area-inset-bottom, 0px)) max(24px, env(safe-area-inset-left, 0px));
-  pointer-events: none;
+  inset-block-end: max(24px, env(safe-area-inset-bottom, 0px));
+  inset-inline-end: max(24px, env(safe-area-inset-right, 0px));
+  z-index: calc(var(--z-nav, 60) - 2);
+  width: min(312px, 100vw - 24px);
   font-family: var(--font);
-  transition: transform .35s cubic-bezier(.2, .8, .2, 1), opacity .35s ease, visibility 0s;
+  transition: translate .4s cubic-bezier(.2, .8, .2, 1), opacity .3s ease, visibility 0s;
 }
 .cnb[data-state='hidden'] {
-  transform: translateY(calc(100% + 24px));
+  translate: 0 12px;
   opacity: 0;
   visibility: hidden;
-  transition: transform .35s cubic-bezier(.2, .8, .2, 1), opacity .35s ease, visibility 0s .35s;
+  transition: translate .25s ease-in, opacity .2s ease, visibility 0s .25s;
 }
 .cnb__in {
-  pointer-events: auto;
-  width: fit-content;
-  max-width: min(100%, 720px);
-  display: flex;
-  align-items: center;
-  gap: 8px 24px;
-  padding: 12px 12px 12px 20px;
-  border-radius: var(--r-md);
-  background: var(--paper);
-  color: var(--ink);
-  box-shadow: 0 0 0 1px var(--line-strong);
+  display: grid;
+  gap: 14px;
+  padding: 16px;
+  border-radius: 14px;
+  background: #fff;
+  color: #0a0a0a;
+  box-shadow: 0 0 0 1px rgb(10 10 10 / .08), 0 2px 4px rgb(10 10 10 / .04), 0 16px 40px -12px rgb(10 10 10 / .18);
 }
-html[data-theme='dark'] .cnb__in { background: var(--dark-2); color: #fff; box-shadow: 0 0 0 1px rgb(255 255 255 / .16); }
-.cnb__t { margin: 0; font-size: var(--fs-ui); line-height: 1.45; color: var(--ink-2); }
-html[data-theme='dark'] .cnb__t { color: rgb(255 255 255 / .68); }
-.cnb__t a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; white-space: nowrap; }
-.cnb__b { display: flex; flex: none; gap: 4px; }
-.cnb button { min-height: 44px; padding: 0 18px; border: 0; border-radius: var(--r-md); font: var(--w-ui) var(--fs-ui)/1 var(--font); white-space: nowrap; cursor: pointer; }
-.cnb__no { background: transparent; color: inherit; }
-@media (hover: hover) { .cnb__no:hover { background: var(--hover); } }
-@media (hover: hover) { html[data-theme='dark'] .cnb__no:hover { background: rgb(255 255 255 / .1); } }
-.cnb__yes { background: var(--lime); color: var(--dark); }
-.cnb a:focus-visible, .cnb button:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
-html[data-theme='dark'] .cnb a:focus-visible, html[data-theme='dark'] .cnb button:focus-visible { outline-color: var(--lime); }
+html[data-theme='dark'] .cnb__in { background: #171717; color: #fff; box-shadow: 0 0 0 1px rgb(255 255 255 / .12), 0 16px 40px -12px rgb(0 0 0 / .7); }
+.cnb__t { margin: 0; font-size: var(--fs-ui); line-height: 1.5; color: #5c5c58; text-wrap: pretty; }
+html[data-theme='dark'] .cnb__t { color: #a8a8a4; }
+.cnb__t a { color: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); text-underline-offset: 3px; white-space: nowrap; }
+.cnb__b { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cnb button { min-height: 44px; padding: 0 10px; border: 0; border-radius: 9px; background: #f1f1ef; color: #0a0a0a; font: var(--w-ui) var(--fs-ui)/1 var(--font); white-space: nowrap; cursor: pointer; transition: background .15s, color .15s; }
+html[data-theme='dark'] .cnb button { background: #2a2a29; color: #fff; }
+@media (hover: hover) {
+  .cnb button:hover { background: #0a0a0a; color: #fff; }
+  html[data-theme='dark'] .cnb button:hover { background: #fff; color: #0a0a0a; }
+  .cnb__t a:hover { text-decoration-color: currentColor; }
+}
+.cnb a:focus-visible, .cnb button:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 @media (max-width: 640px) {
-  .cnb { padding: 0 max(12px, env(safe-area-inset-right, 0px)) max(12px, env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
-  .cnb__in { width: auto; max-width: none; flex-direction: column; align-items: stretch; gap: 8px; padding: 14px 14px 12px; }
-  .cnb__b { display: grid; grid-template-columns: 1fr 1.4fr; gap: 8px; }
-  .cnb__no { box-shadow: inset 0 0 0 1px var(--line-strong); }
+  .cnb { inset-inline: 12px; inset-block-end: max(12px, env(safe-area-inset-bottom, 0px)); width: auto; }
+  .cnb__in { gap: 12px; padding: 14px; }
 }
-@media (prefers-reduced-motion: reduce) { .cnb, .cnb[data-state='hidden'] { transition: none; } }
+/* the last line of the footer stays reachable while the card is up */
+body:has(.cnb[data-state='shown']) .pf { padding-block-end: 176px; }
+@media (prefers-reduced-motion: reduce) { .cnb, .cnb[data-state='hidden'] { transition: none; translate: none; } }
+@media print { .cnb { display: none; } }
