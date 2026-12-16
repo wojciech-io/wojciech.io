@@ -9,7 +9,7 @@ import { Toolkit } from './toolkit';
 import { SignUp } from './pages3';
 import { References } from './people';
 import { AboutMe } from './about-me';
-import { RoleCards } from './role-cards';
+import { Career } from './career';
 import { OnThisPage } from './on-this-page';
 import { Ph } from './ph';
 import { Cover } from './covers';
@@ -231,7 +231,7 @@ export function AboutPage({ Mark }: { Mark: ComponentType<{ n: string }>; Quote?
 
       <section className="wrap x-sec" id="roles">
         <div className="sec__top"><h2 className="h2">Where I <mark>worked</mark></h2><span className="x-note">Newest first</span></div>
-        <RoleCards />
+        <Career />
       </section>
 
       <section className="x-band x-sec">
