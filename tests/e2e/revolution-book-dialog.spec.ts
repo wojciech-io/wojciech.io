@@ -182,11 +182,22 @@ test.describe('Book a call dialog: every React page', () => {
     await bookLink(page).click();
     await fillStep1(page);
     expect(wire.leads).toHaveLength(1);
-    expect(wire.leads[0]).toMatchObject({ name: 'Ada Tester', email: 'ada@acme.example.test', consent: true, teamSize: '20 to 100' });
+    expect(wire.leads[0]).toMatchObject({ name: 'Ada Tester', email: 'ada@acme.example.test', consent: true, teamSize: '20 to 100', newsletter: false });
     const inline = await page.evaluate(() => (window as any).__calInline);
     expect(inline.calLink).toBe('wojciech-luszczynski/30-minutes');
     expect(inline.config['metadata[leadId]']).toBe(LEAD_ID);
     expect(wire.thirdParty.filter((h) => h.endsWith('cal.com'))).toEqual([]);
+  });
+
+  test('the newsletter box starts empty, and a tick goes out with the lead', async ({ page }) => {
+    const wire = await stubWire(page);
+    await page.goto('/revolution/?problem=leads-go-cold#book');
+    const box = dialog(page).locator('.bk-check input');
+    await expect(box).not.toBeChecked();
+    await box.check();
+    await fillStep1(page);
+    expect(wire.leads).toHaveLength(1);
+    expect(wire.leads[0]).toMatchObject({ email: 'ada@acme.example.test', newsletter: true });
   });
 });
 
