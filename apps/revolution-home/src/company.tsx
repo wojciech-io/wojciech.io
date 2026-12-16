@@ -5,7 +5,7 @@ import './company.css';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { COMPANIES, companyHref } from './data/companies';
 import { references, roles } from './data/about';
-import { casePicture } from './data/case-pictures';
+import { TALL, casePicture } from './data/case-pictures';
 import { Ph } from './ph';
 import { tag } from './track';
 import { Numbers } from './career';
@@ -51,7 +51,7 @@ export function CompanyPage() {
         <figure className="co-pic">
           <img src={casePicture(c.key, 720)} srcSet={`${casePicture(c.key, 720)} 720w, ${casePicture(c.key, 1200)} 1200w`} sizes="(min-width: 900px) 46vw, 100vw" alt="" width="1200" height="900" fetchPriority="high" />
           <figcaption>{role.logos.length
-            ? role.logos.map((l) => <img key={l.src} src={l.src} alt={l.alt} />)
+            ? role.logos.map((l) => <img key={l.src} className={TALL.includes(c.key) ? 'is-tall' : undefined} src={l.src} alt={l.alt} />)
             : <b>{c.name}</b>}</figcaption>
         </figure>
       </header>

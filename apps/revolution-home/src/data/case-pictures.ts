@@ -7,3 +7,6 @@ import { roles } from './about';
 export const CASE_PICTURES: readonly string[] = roles.map((r) => r.key);
 
 export const casePicture = (key: string, w: 720 | 1200) => `/revolution/h/work/${key}-${w}.webp`;
+
+/** Logos drawn taller: Gi Group and Łódź leave a margin inside the file, SentiOne stacks its name. */
+export const TALL = ['sentione', 'gigroup', 'lodz'];

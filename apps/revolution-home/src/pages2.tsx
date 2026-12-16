@@ -4,7 +4,7 @@ import './case-cards.css';
 import { useMemo, useState, type ComponentType } from 'react';
 import { library } from './data/library';
 import { roles, type Role } from './data/about';
-import { casePicture } from './data/case-pictures';
+import { TALL, casePicture } from './data/case-pictures';
 import { COMPANIES, hrefOfRole } from './data/companies';
 import { featured, latest, playbooks, type Post } from './data/insights';
 import { APPS } from './showcase';
@@ -33,8 +33,6 @@ const cards = roles.map((r) => ({
   line: r.line.charAt(0).toUpperCase() + r.line.slice(1),
   small: HEADLINE.includes(r.key) ? COMPANIES.find((c) => c.key === r.key)!.h1 : r.line.split(/[,.]/)[0],
 }));
-/* Gi Group and Łódź leave a margin inside the logo file, SentiOne stacks its name */
-const TALL = ['sentione', 'gigroup', 'lodz'];
 /** The picture of a role with its logo on it. Decorative: the tags under it name the company. */
 const Picture = ({ r, big }: { r: Role; big?: boolean }) => (
   <>
