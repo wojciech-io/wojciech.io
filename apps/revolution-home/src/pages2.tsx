@@ -3,6 +3,7 @@
 import { useMemo, useState, type ComponentType } from 'react';
 import { library } from './data/library';
 import { roles } from './data/about';
+import { hrefOfRole } from './data/companies';
 import { featured, latest, playbooks, type Post } from './data/insights';
 import { APPS } from './showcase';
 import { AppUI } from './ui';
@@ -30,7 +31,7 @@ export function CasesPage() {
         <div className="wrap">
           <h1>Real results from<br />teams doing real work</h1>
           <div className="y-feat">
-            <a className="y-feat__pic" href="about.html#roles" {...tag('Case', 'cases_feature')}>
+            <a className="y-feat__pic" href={hrefOfRole(r.key)} {...tag('Case', 'cases_feature')}>
               <img src={`/revolution/h/foto/${r.key}.webp`} alt="" key={r.key} />
               <span className="y-metric"><b>{r.big}</b><small>{r.line.split(/[,.]/)[0]}</small></span>
               {r.logos[0] && <img className="y-feat__logo" src={r.logos[0].src} alt={r.logos[0].alt} />}
@@ -39,7 +40,7 @@ export function CasesPage() {
               <p className="y-tags y-tags--dark"><span>{r.company}</span><span>{r.period}</span></p>
               <h2>{r.line.charAt(0).toUpperCase() + r.line.slice(1)}</h2>
               <p className="y-who"><b>Wojciech Luszczynski</b><span>{r.title}</span></p>
-              <a className="y-pill y-pill--wide y-pill--dark" href="about.html#roles" {...tag('Case', 'cases_feature')}>Read more<Arrow /></a>
+              <a className="y-pill y-pill--wide y-pill--dark" href={hrefOfRole(r.key)} {...tag('Case', 'cases_feature')}>Read more<Arrow /></a>
               <div className="y-dots">{top.map((x, k) => <button key={x.key} aria-label={x.company} className={k === f ? 'on' : ''} onClick={() => setF(k)} />)}</div>
             </div>
           </div>
@@ -50,7 +51,7 @@ export function CasesPage() {
         <div className="y-sec__top"><h2 className="h2">One result <mark>per company</mark></h2><p>Every number comes from the CV.</p></div>
         <div className="y-cases">
           {roles.map((x) => (
-            <a key={x.key} className="y-case" href="about.html#roles" {...tag('Case', `cases_grid_${x.key}`)}>
+            <a key={x.key} className="y-case" href={hrefOfRole(x.key)} {...tag('Case', `cases_grid_${x.key}`)}>
               <span className="y-case__pic"><img src={`/revolution/h/foto/${x.key}.webp`} alt="" loading="lazy" decoding="async" /><span className="y-metric"><b>{x.big}</b></span></span>
               <p className="y-tags"><span>{x.company}</span><span>{x.period}</span></p>
               <h3>{x.line.charAt(0).toUpperCase() + x.line.slice(1)}</h3>
