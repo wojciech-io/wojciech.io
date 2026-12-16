@@ -224,7 +224,7 @@ function Tools() {
         <p className="q-kick">In production</p>
         <h2 className="h2">Tools I run <mark>it with</mark></h2>
         <p className="q-p">Every screen is the running tool on made-up sample data.</p>
-        <div className="q-tabs q-tabs--lg" role="group" aria-label="Tools">{list.map((x, i) => <button key={x.k} type="button" aria-pressed={i === k} className={i === k ? 'on' : ''} onClick={() => setK(i)}><img src={`/revolution/h/screen/${x.icon}-icon.svg`} alt="" width="22" height="22" />{x.name}</button>)}</div>
+        <div className="q-tabs q-tabs--lg" role="group" aria-label="Tools">{list.map((x, i) => <button key={x.k} type="button" aria-pressed={i === k} className={i === k ? 'on' : ''} onClick={() => setK(i)}><img src={`/revolution/h/screen/${x.icon}-mark.svg`} alt="" width="22" height="22" />{x.name}</button>)}</div>
         <p className="q-p q-tools__d" key={a.k}>{a.sum}</p>
         <a className="y-pill" href={`app.html?app=${a.k}`}>How {a.name} works<Arrow /></a>
       </div>

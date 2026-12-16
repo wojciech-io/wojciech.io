@@ -11,5 +11,5 @@ export const GET: APIRoute = async ({ params }) => {
   const meta = OG_PAGES[page];
   if (!meta) return new Response('Not found', { status: 404 });
 
-  return ogPngResponse(await renderOgImage(meta));
+  return ogPngResponse(await renderOgImage({ title: meta.title, lang: meta.lang }));
 };

@@ -174,7 +174,7 @@ export function AppPage({ theme }: { theme: string }) {
   return (
     <main className="y-pg v-pg">
       <header className="wrap v-hero">
-        <span className="v-badge"><img src={`/revolution/h/screen/${a.icon}-icon.svg`} alt="" width="22" height="22" />{a.name} · {a.state}</span>
+        <span className="v-badge"><img src={`/revolution/h/screen/${a.icon}-mark.svg`} alt="" width="22" height="22" />{a.name} · {a.state}</span>
         <h1>{a.tag}</h1>
         <p>{sum[0]}</p>
         <div className="v-cta">

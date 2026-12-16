@@ -43,7 +43,7 @@ export function Showcase({ theme }: { theme: string }) {
           <div className="pk__tabs" role="tablist" aria-label="Apps">
             {APPS.map((x, i) => (
               <button key={x.k} role="tab" aria-selected={i === a} className={i === a ? 'on' : ''} onClick={() => pick(i)}>
-                <img src={`/revolution/h/screen/${x.icon}-icon.svg`} alt="" width="22" height="22" />{x.name}
+                <img src={`/revolution/h/screen/${x.icon}-mark.svg`} alt="" width="22" height="22" />{x.name}
                 {i === a && <i className="pk__prog" key={a + '-' + s + (hold ? 'h' : '')} style={{ ['--p0' as string]: `${(s / total) * 100}%`, ['--p1' as string]: `${((s + 1) / total) * 100}%`, ['--d' as string]: `${DWELL}ms`, animationPlayState: hold || !seen ? 'paused' : 'running' }} />}
               </button>))}
           </div>
@@ -61,7 +61,7 @@ export function Showcase({ theme }: { theme: string }) {
         </div>
       </div>
       <div className="pk__proof">
-        <span className="pk__pmark"><img src={`/revolution/h/screen/${app.icon}-icon.svg`} alt="" width="34" height="34" /><b>{app.name}</b></span>
+        <span className="pk__pmark"><img src={`/revolution/h/screen/${app.icon}-mark.svg`} alt="" width="34" height="34" /><b>{app.name}</b></span>
         <dl>
           <div><dt>State</dt><dd>{app.state}</dd></div>
           <div><dt>Data</dt><dd>{app.data || 'Sample data'}</dd></div>

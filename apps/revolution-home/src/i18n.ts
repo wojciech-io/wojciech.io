@@ -13,6 +13,7 @@
 
 import { lookup, normalise } from '../../../src/lib/revolutionI18n';
 import { feedPath } from '../../../src/lib/feedPaths';
+import { rootHref } from '../../../src/lib/rootPages';
 
 export interface LangLink {
   key: string;
@@ -31,6 +32,8 @@ export interface I18nConfig {
   t?: Record<string, string>;
   /** Preview pages that exist in every language, e.g. index.html. */
   pages?: string[];
+  /** Set on the main domain (src/lib/mountRoot.ts): this page's address, and the Astro pages of this language. */
+  root?: { here: string; own: string[] };
 }
 
 export function readConfig(): I18nConfig | null {
@@ -109,7 +112,7 @@ function serialise(node: Node): string {
       const el = c as Element;
       const tag = el.localName;
       let attrs = '';
-      for (const a of Array.from(el.attributes)) attrs += ` ${a.name}="${escAttr(ATTRS.includes(a.name) || a.name === 'href' ? (englishAttr(el, a.name) ?? a.value) : a.value)}"`;
+      for (const a of Array.from(el.attributes)) attrs += ` ${a.name}="${escAttr(ATTRS.includes(a.name) || a.name === 'href' || a.name === 'target' ? (englishAttr(el, a.name) ?? a.value) : a.value)}"`;
       out += `<${tag}${attrs}>`;
       if (!VOID.has(tag)) out += `${serialise(el)}</${tag}>`;
     }
@@ -199,6 +202,14 @@ function fixLink(el: Element, cfg: I18nConfig): void {
   // the English href is remembered like a text attribute, so a segment's key never sees the rewritten link
   const href = englishAttr(el, 'href');
   if (!href) return;
+  if (cfg.root) {
+    const to = rootHref(href, { lang: cfg.lang, here: cfg.root.here, pages: cfg.pages ?? [], own: cfg.root.own });
+    if (to === null) return;
+    setAttr(el, 'href', to);
+    // the preview opened the live site in a new tab; here it is the same site
+    if (href.startsWith('https://wojciech.io')) setAttr(el, 'target', '_self');
+    return;
+  }
   const m = /^(?:\.\/|\/revolution\/)?((?:[\w-]+\/)?[\w-]+\.html)([?#].*)?$/.exec(href);
   if (!m) return;
   const page = m[1];
@@ -241,9 +252,24 @@ function segmentOf(node: Node, root: Element): Element | null {
   return found;
 }
 
+/** The English page on the main domain has no text to change, only its links. */
+function keepLinks(root: Element, cfg: I18nConfig): () => void {
+  const fix = (el: Element) => { fixLink(el, cfg); el.querySelectorAll('a[href]').forEach((a) => fixLink(a, cfg)); };
+  fix(root);
+  const mo = new MutationObserver((records) => {
+    for (const r of records) {
+      if (r.type === 'attributes') fixLink(r.target as Element, cfg);
+      else for (const n of Array.from(r.addedNodes)) if (n.nodeType === 1) fix(n as Element);
+    }
+    mo.takeRecords();
+  });
+  mo.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['href'] });
+  return () => mo.disconnect();
+}
+
 /** Translate `root` now and keep translating what React renders into it. Returns a stop function. */
 export function translatePage(root: Element, cfg: I18nConfig): () => void {
-  if (!cfg.t || cfg.lang === 'en') return () => {};
+  if (!cfg.t || cfg.lang === 'en') return cfg.root ? keepLinks(root, cfg) : () => {};
   walk(root, cfg);
   const mo = new MutationObserver((records) => {
     const todo = new Set<Element>();

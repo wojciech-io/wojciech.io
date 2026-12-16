@@ -1,9 +1,8 @@
 import type { APIRoute } from 'astro';
-import { ogPngResponse } from '../../../lib/ogImage';
-import { renderSubscribeOgImage } from '../../../lib/subscribeOgImage';
+import { ogPngResponse, renderOgImage } from '../../../lib/ogImage';
 
-// Bespoke AI Espresso share card. A dedicated static route so it wins precedence
-// over the generic [page].png.ts (which has no 'subscribe' entry in OG_PAGES).
-export const GET: APIRoute = async () => {
-  return ogPngResponse(await renderSubscribeOgImage());
-};
+// Kept at its old address for links that were shared before the redesign; the page itself uses /og/site/.
+export const GET: APIRoute = async () =>
+  ogPngResponse(await renderOgImage({
+    title: 'AI Espresso: AI news for GTM teams',
+  }));

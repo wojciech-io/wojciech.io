@@ -1,9 +1,8 @@
 import type { APIRoute } from 'astro';
-import { ogPngResponse } from '../../../lib/ogImage';
-import { renderLensOgImage } from '../../../lib/lensOgImage';
+import { ogPngResponse, renderOgImage } from '../../../lib/ogImage';
 
-// Bespoke lens share card. A dedicated static route so it wins precedence over the
-// generic [page].png.ts (which has no 'marketing' entry in OG_PAGES).
-export const GET: APIRoute = async () => {
-  return ogPngResponse(await renderLensOgImage('marketing'));
-};
+// Kept at its old address for links that were shared before the redesign; the page itself uses /og/site/.
+export const GET: APIRoute = async () =>
+  ogPngResponse(await renderOgImage({
+    title: 'B2B SaaS marketing you can see in the CRM',
+  }));

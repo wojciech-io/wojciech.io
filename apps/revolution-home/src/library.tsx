@@ -43,7 +43,7 @@ function Cover({ i, dark }: { i: Item; dark: boolean }) {
   const p = i.preview;
   const src = p?.kind === 'screen' ? (dark && p.srcDark ? p.srcDark : p.src) : undefined;
   if (src) return <img className="lb-shot" src={src.startsWith('/') ? src : `/revolution/h/library/${src}`} alt="" loading="lazy" decoding="async" />;
-  return <img className="lb-mark" src={`/revolution/h/screens/${i.app?.mark}/${i.app?.mark}-icon.webp`} alt="" loading="lazy" />;
+  return <img className="lb-mark" src={`/revolution/h/screen/${i.app?.mark}-mark.svg`} alt="" loading="lazy" />;
 }
 function AppCard({ i, dark }: { i: Item; dark: boolean }) {
   const page = i.open?.kind === 'none' && KIT[i.slug] ? `/revolution/app.html?app=${KIT[i.slug]}` : undefined;
