@@ -12,6 +12,7 @@ import { APPS } from './showcase';
 import { AppUI } from './ui';
 import { Ph } from './ph';
 import { mp } from './track';
+import { CASE_SCENES } from './case-scene';
 
 type MarkT = ComponentType<{ n: string }>;
 const CAL = 'https://cal.com/wojciech-luszczynski/30-minutes';
@@ -396,18 +397,21 @@ export function NotePage() {
     const last = groups[groups.length - 1];
     if (prose && Array.isArray(last)) last.push(b); else groups.push(prose ? [b] : b);
   }
-  const visual = P ? <ProofPanel p={P} /> : N.img ? <figure className="q-shot"><span className="q-shot__bar" aria-hidden="true"><i /><i /><i /><b>{N.title}</b><em>Sample data</em></span><img src={N.img} alt={N.imgAlt ?? ''} /></figure> : null;
+  const Scene = CASE_SCENES[key];
+  const visual = Scene ? <Scene /> : P ? <ProofPanel p={P} /> : N.img ? <figure className="q-shot"><span className="q-shot__bar" aria-hidden="true"><i /><i /><i /><b>{N.title}</b><em>Sample data</em></span><img src={N.img} alt={N.imgAlt ?? ''} /></figure> : null;
   return (
     <main className={`q-pg q-note q-note--${N.kind}`}>
       <header className={`wrap q-nh${visual ? ' has-viz' : ''}`}>
         <div className="q-nh__tx">
           <nav className="x-crumbs" aria-label="Breadcrumb"><a href={kindHref}>{kindLabel}</a><i aria-hidden="true">/</i><b aria-current="page">{N.area}</b></nav>
-          {status && <span className={`q-chip q-status${/use|live/i.test(status) ? ' is-on' : ''}`}>{status}</span>}
+          {status && (Scene
+            ? <p className={`q-status${/proposal/i.test(status) ? '' : ' is-on'}`}><i aria-hidden="true" /><span>{status}</span></p>
+            : <span className={`q-chip q-status${/use|live/i.test(status) ? ' is-on' : ''}`}>{status}</span>)}
           <h1 className="q-nh__h1">{N.title}</h1>
           <p className="q-lede q-lede--two"><span>{N.lede[0]}</span> {N.lede[1]}</p>
           {N.read && <p className="q-by"><img src="/revolution/h/me.webp" alt="" width="40" height="40" /><span><b>Wojciech Luszczynski</b><small>{N.read}</small></span></p>}
           {meta.filter(([k]) => k !== 'Status').length > 0 && <dl className="q-meta">{meta.filter(([k]) => k !== 'Status').map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
-          {N.acts && <div className="q-acts">{N.acts.map(([t, h], i) => <Go key={t} className={`q-btn ${i ? 'q-btn--ghost' : 'q-btn--lime'}`} href={h}>{t}{!i && <Arrow />}</Go>)}</div>}
+          {N.acts && <div className="q-acts">{N.acts.map(([t, h], i) => <Go key={t} className={Scene && i > 1 ? 'q-more' : `q-btn ${i ? 'q-btn--ghost' : 'q-btn--lime'}`} href={h}>{t}{!i && <Arrow />}</Go>)}</div>}
         </div>
         {visual && <div className="q-nh__viz">{visual}</div>}
       </header>
