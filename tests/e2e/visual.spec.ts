@@ -41,6 +41,8 @@ for (const viewport of VIEWPORTS) {
     test(`visual: ${page.name} @ ${viewport.name}`, async ({ page: pwPage }) => {
       await pwPage.setViewportSize({ width: viewport.width, height: viewport.height });
       await pwPage.emulateMedia({ reducedMotion: 'reduce' });
+      // An answered consent question: the bar, and the room the footer makes for it, stay out of the picture.
+      await pwPage.addInitScript(() => localStorage.setItem('cookie-consent', 'declined'));
       await pwPage.goto(page.path);
       await pwPage.waitForLoadState('networkidle');
       // Sections appear and images load as they scroll into view, and a fullPage screenshot does not scroll.

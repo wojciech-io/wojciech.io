@@ -14,7 +14,6 @@ export const GET: APIRoute = async ({ site }) => {
 ${[
     row('Name', SITE.nameDisplay),
     row('Does', 'builds revenue systems for B2B teams, then runs them'),
-    row('Based in', 'Berlin, from Poland'),
     row('Speaks', 'Polish, English'),
     row('Since', '20 years in marketing, 10 of them in B2B SaaS'),
     row('Say hi', SITE.email),

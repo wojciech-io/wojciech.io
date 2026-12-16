@@ -246,6 +246,7 @@ test.describe('Book a call dialog: measurement after consent', () => {
   test('before consent both steps send nothing', async ({ page }) => {
     const wire = await stubWire(page);
     await page.goto('/');
+    await page.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' })); // the consent bar waits while it would sit on the Home prompt
     await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'shown');
     await footerBook(page).scrollIntoViewIfNeeded();
     await footerBook(page).click();
@@ -264,6 +265,7 @@ test.describe('Book a call dialog: measurement after consent', () => {
   test('after the visitor declines both steps send nothing', async ({ page }) => {
     const wire = await stubWire(page);
     await page.goto('/');
+    await page.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' })); // the consent bar waits while it would sit on the Home prompt
     await page.locator('#cookie-decline').click();
     await footerBook(page).scrollIntoViewIfNeeded();
     await footerBook(page).click();

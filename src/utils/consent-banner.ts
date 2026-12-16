@@ -88,23 +88,41 @@ function setState(state: 'shown' | 'hidden'): void {
   if (banner) banner.dataset.state = state;
 }
 
+/** True when the bar would sit on the Home prompt, or right against it. It keeps its box while hidden. */
+function coversPrompt(): boolean {
+  const bar = getBanner()?.getBoundingClientRect();
+  if (!bar) return false;
+  return [...document.querySelectorAll('.ask__box')].some((el) => {
+    const box = el.getBoundingClientRect();
+    return box.right > bar.left && box.left < bar.right && box.bottom + CLEAR > bar.top && box.top < bar.bottom;
+  });
+}
+
 /**
- * Asks once the visitor has had a look: on the first scroll, or after a few seconds without one. The
- * first screen stays free, and nothing is measured before the answer either way.
+ * Asks once the visitor has had a look: on the first scroll, or after a few seconds without one, and
+ * never on top of the Home prompt. Nothing is measured before the answer either way.
  */
 const ASK_AFTER = 3500;
+const CLEAR = 24;
 let askTimer = 0;
+let stopAsking = () => {};
 
 function askIfNeeded(): void {
+  stopAsking();
   if (readConsent()) return;
   const ask = () => {
+    if (!readConsent()) {
+      if (coversPrompt()) return;
+      setState('shown');
+    }
+    stopAsking();
+  };
+  stopAsking = () => {
     clearTimeout(askTimer);
     window.removeEventListener('scroll', ask);
-    if (!readConsent()) setState('shown');
   };
-  clearTimeout(askTimer);
   askTimer = window.setTimeout(ask, ASK_AFTER);
-  window.addEventListener('scroll', ask, { passive: true, once: true });
+  window.addEventListener('scroll', ask, { passive: true });
 }
 
 let wired = false;

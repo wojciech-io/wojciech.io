@@ -6,15 +6,15 @@ import type { PreviewLocaleKey } from './revolution-i18n/locales';
  */
 export const ROOT_DESCRIPTIONS: Record<string, Record<PreviewLocaleKey, string>> = {
   'about.html': {
-    en: 'Twenty years in marketing, growth and GTM, from the City of Łódź to B2B SaaS. Roles, companies and what I do now, from Berlin.',
-    pl: 'Dwadzieścia lat w marketingu, growth i GTM: od Urzędu Miasta Łodzi po B2B SaaS. Stanowiska, firmy i to, czym zajmuję się teraz w Berlinie.',
-    de: 'Zwanzig Jahre Marketing, Growth und GTM, von der Stadt Łódź bis B2B SaaS. Stationen, Unternehmen und meine Arbeit heute, aus Berlin.',
-    es: 'Veinte años en marketing, growth y GTM, del Ayuntamiento de Łódź al SaaS B2B. Puestos, empresas y lo que hago ahora desde Berlín.',
-    it: 'Vent’anni tra marketing, growth e GTM, dal Comune di Łódź al SaaS B2B. Ruoli, aziende e ciò che faccio oggi da Berlino.',
-    dk: 'Tyve år med marketing, growth og GTM, fra Łódź Kommune til B2B SaaS. Roller, virksomheder og hvad jeg laver nu fra Berlin.',
-    no: 'Tjue år med markedsføring, growth og GTM, fra Łódź kommune til B2B SaaS. Roller, selskaper og hva jeg gjør nå fra Berlin.',
-    jp: 'マーケティング、グロース、GTMに20年。ウッチ市役所からB2B SaaSまでの役職と企業、そしてベルリンでの現在の仕事を紹介します。',
-    ar: 'عشرون عامًا في التسويق والنمو وGTM، من بلدية وودج إلى شركات B2B SaaS. المناصب والشركات وما أعمل عليه اليوم من برلين.',
+    en: 'Twenty years in marketing, growth and GTM, from the City of Łódź to B2B SaaS. Roles, companies and what I do now.',
+    pl: 'Dwadzieścia lat w marketingu, growth i GTM: od Urzędu Miasta Łodzi po B2B SaaS. Stanowiska, firmy i to, czym zajmuję się teraz.',
+    de: 'Zwanzig Jahre Marketing, Growth und GTM, von der Stadt Łódź bis B2B SaaS. Stationen, Unternehmen und meine Arbeit heute.',
+    es: 'Veinte años en marketing, growth y GTM, del Ayuntamiento de Łódź al SaaS B2B. Puestos, empresas y lo que hago ahora.',
+    it: 'Vent’anni tra marketing, growth e GTM, dal Comune di Łódź al SaaS B2B. Ruoli, aziende e ciò che faccio oggi.',
+    dk: 'Tyve år med marketing, growth og GTM, fra Łódź Kommune til B2B SaaS. Roller, virksomheder og hvad jeg laver nu.',
+    no: 'Tjue år med markedsføring, growth og GTM, fra Łódź kommune til B2B SaaS. Roller, selskaper og hva jeg gjør nå.',
+    jp: 'マーケティング、グロース、GTMに20年。ウッチ市役所からB2B SaaSまでの役職と企業、そして現在の仕事を紹介します。',
+    ar: 'عشرون عامًا في التسويق والنمو وGTM، من بلدية وودج إلى شركات B2B SaaS. المناصب والشركات وما أعمل عليه اليوم.',
   },
   'cases.html': {
     en: 'Companies I worked for and systems I built: what was broken, what I changed and what can be checked.',

@@ -115,6 +115,7 @@ for (const { path, least } of PAGES) test.describe(`${path}: click tracking and 
   test('before consent nothing is requested, and declining keeps it that way', async ({ page }) => {
     const wire = await stubThirdParties(page);
     await page.goto(path);
+    await page.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' })); // the consent bar waits while it would sit on the Home prompt
     await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'shown');
     await page.waitForTimeout(1500);
     expect(wire.gtm, 'gtag requested before consent').toEqual([]);
@@ -129,6 +130,7 @@ for (const { path, least } of PAGES) test.describe(`${path}: click tracking and 
   test('accepting loads GA4 with the configured id and sends the page view', async ({ page }) => {
     const wire = await stubThirdParties(page);
     await page.goto(path);
+    await page.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' })); // the consent bar waits while it would sit on the Home prompt
     await page.locator('#cookie-accept').click();
 
     await expect.poll(() => wire.gtm).toEqual(['/gtag/js?id=G-4ED804XJLP']);

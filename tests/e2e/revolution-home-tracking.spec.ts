@@ -83,6 +83,7 @@ test.describe('React Home: consent and click tracking', () => {
   test('before consent a click on "Book a call" sends nothing, and nothing is requested', async ({ page }) => {
     const wire = await stubWire(page);
     await page.goto('/');
+    await page.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' })); // the consent bar waits while it would sit on the Home prompt
     await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'shown');
     await swallowNavigation(page);
     await bookCall(page).scrollIntoViewIfNeeded();
@@ -98,6 +99,7 @@ test.describe('React Home: consent and click tracking', () => {
   test('declining keeps a click on "Book a call" silent', async ({ page }) => {
     const wire = await stubWire(page);
     await page.goto('/');
+    await page.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' })); // the consent bar waits while it would sit on the Home prompt
     await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'shown');
     await page.locator('#cookie-decline').click();
     await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'hidden');
@@ -116,6 +118,7 @@ test.describe('React Home: consent and click tracking', () => {
   test('after the visitor accepts, GA4 loads and a click on "Book a call" reaches the tracker once', async ({ page }) => {
     const wire = await stubWire(page);
     await page.goto('/');
+    await page.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' })); // the consent bar waits while it would sit on the Home prompt
     await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'shown');
     await page.locator('#cookie-accept').click();
     await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'hidden');
@@ -214,6 +217,7 @@ test.describe('React Home: consent and click tracking', () => {
   test('before consent a modifier click on Book a call still gets its UTM parameters but sends nothing', async ({ page }) => {
     const wire = await stubWire(page);
     await page.goto('/');
+    await page.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' })); // the consent bar waits while it would sit on the Home prompt
     await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'shown');
     await swallowNavigation(page);
     await bookCall(page).scrollIntoViewIfNeeded();
@@ -243,6 +247,7 @@ test.describe('React Home: consent and click tracking', () => {
     const wire = await stubWire(page);
     await page.route('**/api/ask', (route) => route.fulfill({ status: 503, body: 'off' }));
     await page.goto('/');
+    await page.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' })); // the consent bar waits while it would sit on the Home prompt
     await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'shown');
     const box = page.locator('.ask--big');
     await box.scrollIntoViewIfNeeded();
