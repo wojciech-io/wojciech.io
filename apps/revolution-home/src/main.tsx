@@ -17,7 +17,7 @@ import { shownHero } from './hero-test';
 import { onBeat, POINT, sendBeat } from './data/hero-story';
 import { motion } from 'motion/react';
 import './mega.css';
-import { AppArt, Notes, ProblemArt, Said } from './menu-art';
+import { AppArt, Espresso, Notes, ProblemArt, Said, typingInMenu } from './menu-art';
 import { PROBLEMS, ROLES, SOLUTION } from './data/broken';
 import { LibraryPage, CasesPage, StackPage, AppPage } from './pages2';
 import { ContactPage } from './contact';
@@ -243,7 +243,7 @@ function MegaBody({ g, close }: { g: MGroup; close: () => void }) {
         <div><p className="rp__h">{a.h}</p><div className="mp__prob">{a.items.map((m) => <a key={m.t} href={m.href} {...mp(m.href, 'header')} onClick={close}><span><b>{m.t}</b><small>{m.d}</small></span><ProblemArt n={m.n!} /></a>)}</div></div>
         <Big c={b} close={close} small /><Big c={d} close={close} small /></>}
       {g.k === 'read' && <><Big c={{ h: a.h, items: [...a.items, b.items[1]] }} close={close} /><div><p className="rp__h">Latest</p><div className="mp__notes"><Notes close={close} /></div></div>
-        <div><p className="rp__h">Newsletter</p><a className="mc mc--espresso" href={b.items[0].href} onClick={close}><img src="/revolution/h/scene/espresso.webp" alt="" decoding="async" /><span><b>{b.items[0].t}</b><small>{b.items[0].d}</small><i>Get the next one <Ph n="arrow-right" s={14} /></i></span></a></div></>}
+        <div><p className="rp__h">Newsletter</p><Espresso id="nl-menu" close={close} /></div></>}
       {g.k === 'me' && <><Big c={{ h: a.h, items: [...a.items, b.items[0]] }} close={close} /><div><p className="rp__h">What people say</p><Said close={close} /></div>
         {f && <div><p className="rp__h">{f.k}</p><a className="mc mc--call" href={f.href} {...ext(f.ext)} {...mp(f.href, 'header')} onClick={close}><img src={f.img} alt="" decoding="async" /><span><b>{f.t}</b><small>{f.d}</small><i>{f.cta} <Ph n="arrow-right" s={14} /></i></span></a></div>}</>}
     </div>
@@ -308,7 +308,8 @@ function Sheet({ close }: { close: () => void }) {
                       <span className="sm__t"><b>{it.t}</b><small>{it.d}</small></span>
                     </a></li>))}</ul>}
                 </div>))}
-              {g.k === 'read' && <div className="sm__col"><p className="sm__h">Latest</p><div className="sm__notes"><Notes close={close} /></div></div>}
+              {g.k === 'read' && <><div className="sm__col"><p className="sm__h">Latest</p><div className="sm__notes"><Notes close={close} /></div></div>
+                <div className="sm__col"><p className="sm__h">Newsletter</p><Espresso id="nl-sheet" close={close} /></div></>}
               {g.k === 'me' && <div className="sm__col"><p className="sm__h">What people say</p><div className="sm__said"><Said close={close} /></div></div>}
               {g.feat && <a className="sm__feat" href={g.feat.href} {...ext(g.feat.ext)} {...mp(g.feat.href, 'mobile_nav')} onClick={close}>
                 <span className="sm__pic"><img src={g.feat.img} alt="" loading="lazy" decoding="async" /></span>
@@ -338,7 +339,7 @@ function Nav({ theme, flip }: { theme: string; flip: () => void }) {
   const [mm, setMm] = useState<string | null>(null);
   const [mx, setMx] = useState(0);
   const t = useRef<number>(0);
-  const show = (k: string | null, d = 0) => { clearTimeout(t.current); t.current = window.setTimeout(() => setMm(k), d); };
+  const show = (k: string | null, d = 0) => { if (d && typingInMenu()) return; clearTimeout(t.current); t.current = window.setTimeout(() => setMm(k), d); };
   useEffect(() => { if (!mm) return; const esc = (e: KeyboardEvent) => { if (e.key !== 'Escape') return; const top = document.querySelector<HTMLElement>('.nav__groups > [aria-expanded="true"]'); if (document.activeElement?.closest('.nav__groups')) top?.focus({ preventScroll: true }); setMm(null); }; const out = (e: PointerEvent) => !(e.target as Element).closest('.nav') && setMm(null); addEventListener('keydown', esc); addEventListener('pointerdown', out); return () => { removeEventListener('keydown', esc); removeEventListener('pointerdown', out); }; }, [mm]);
   useEffect(() => {
     document.documentElement.classList.toggle('menu-open', open);
