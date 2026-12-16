@@ -1,11 +1,13 @@
 import './broken.css';
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { PROBLEMS, ROLES, SOLUTION, type RoleId } from './data/broken';
 import { Ph } from './ph';
+import { BrokenScene } from './broken-scenes';
 
-/* Pick what is broken: six problems in a fixed order, and an "I am" switch.
+/* Six problems as one list, one open at a time, each with a product scene that shows the fix at work.
    The role (?role=, kept in sessionStorage for /solutions) opens on that role's problem until you pick one yourself,
-   and lifts that role's line in every panel. All six panels share one grid cell, so the section never changes height. */
+   and adds that role's line to the open problem. Wide: the scene stands in the right column and the section keeps its
+   height. Phone: the scene opens under the problem, and the row you tapped stays under your finger. */
 const KEY = 'ws-role';
 const isRole = (v: string | null): v is RoleId => !!v && ROLES.some((r) => r.id === v);
 const startRole = (): RoleId | null => {
@@ -23,55 +25,57 @@ export function Broken({ ask }: { ask?: ReactNode }) {
   const [role, setRole] = useState<RoleId | null>(startRole);
   const [at, setAt] = useState(() => startProblem(role));
   const touched = useRef(new URLSearchParams(location.search).has('problem'));
-  const tabs = useRef<(HTMLButtonElement | null)[]>([]);
+  const rows = useRef<(HTMLButtonElement | null)[]>([]);
+  /* where the rows stood before a pick: wide screens slide them to their new place, phones keep the tapped one still */
+  const was = useRef<{ tops: number[]; keep: number } | null>(null);
+  const note = (keep: number) => { was.current = { tops: rows.current.map((b) => b!.getBoundingClientRect().top), keep }; };
   useEffect(() => { if (location.hash === '#broken') document.getElementById('broken')?.scrollIntoView(); }, []);
   const pickRole = (id: RoleId) => {
     const next = role === id ? null : id;
     setRole(next);
+    note(-1);
     if (next && !touched.current) setAt(ROLES.find((r) => r.id === next)!.def);
     try { next ? sessionStorage.setItem(KEY, next) : sessionStorage.removeItem(KEY); } catch {}
     const u = new URL(location.href); next ? u.searchParams.set('role', next) : u.searchParams.delete('role'); history.replaceState(history.state, '', u);
   };
-  const pick = (i: number, focus = false) => { touched.current = true; setAt(i); if (focus) tabs.current[i]?.focus(); };
+  const pick = (i: number, focus = false) => { touched.current = true; if (i !== at) { note(i); setAt(i); } if (focus) rows.current[i]?.focus({ preventScroll: true }); };
+  useLayoutEffect(() => {
+    const w = was.current; was.current = null;
+    if (!w) return;
+    const moved = rows.current.map((b, i) => w.tops[i] - b!.getBoundingClientRect().top);
+    if (matchMedia('(max-width: 899px)').matches) { if (w.keep >= 0 && moved[w.keep]) scrollBy({ top: -moved[w.keep], behavior: 'instant' }); return; }
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    rows.current.forEach((b, i) => { if (Math.abs(moved[i]) > 1) b!.parentElement!.animate([{ transform: `translateY(${moved[i]}px)` }, { transform: 'none' }], { duration: 420, easing: 'cubic-bezier(.16, 1, .3, 1)' }); });
+  }, [at, role]);
   const keys = (e: KeyboardEvent) => {
-    const d = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
-    if (d) { e.preventDefault(); pick((at + d + PROBLEMS.length) % PROBLEMS.length, true); }
-    else if (e.key === 'Home' || e.key === 'End') { e.preventDefault(); pick(e.key === 'Home' ? 0 : PROBLEMS.length - 1, true); }
+    const d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+    const from = rows.current.indexOf(document.activeElement as HTMLButtonElement);
+    if (d && from >= 0) { e.preventDefault(); rows.current[(from + d + PROBLEMS.length) % PROBLEMS.length]?.focus(); }
   };
   return (
     <section className="brk wrap" id="broken" aria-labelledby="brk-h">
       <div className="brk__top">
-        <div>
-          <p className="brk__eye">Pick what is broken</p>
-          <h2 className="h2" id="brk-h">What is <mark>broken?</mark></h2>
-        </div>
+        <h2 className="h2" id="brk-h">What is <mark>broken?</mark></h2>
         <div className="brk__role" role="group" aria-labelledby="brk-iam">
           <span id="brk-iam">I am</span>
           {ROLES.map((r) => <button key={r.id} type="button" aria-pressed={role === r.id} onClick={() => pickRole(r.id)}>{r.t}</button>)}
         </div>
       </div>
-      <div className="brk__body">
-        <div className="brk__tabs" role="tablist" aria-label="Problems" aria-orientation="vertical" onKeyDown={keys}>
-          {PROBLEMS.map((p, i) => (
-            <button key={p.slug} ref={(el) => { tabs.current[i] = el; }} type="button" role="tab" id={`brk-tab-${p.slug}`} aria-controls={`brk-p-${p.slug}`} aria-selected={i === at} tabIndex={i === at ? 0 : -1} onClick={() => pick(i)}>
-              <i translate="no">{p.n}</i><span>{p.t}</span>
-            </button>))}
-        </div>
-        <div className="brk__panels">
-          {PROBLEMS.map((p, i) => (
-            <div key={p.slug} role="tabpanel" id={`brk-p-${p.slug}`} aria-labelledby={`brk-tab-${p.slug}`} className={`brk__p ${i === at ? 'is-on' : 'is-off'}`} aria-hidden={i !== at} inert={i !== at}>
-              <p className="brk__q">“{p.q}”</p>
-              <div className="brk__do">
-                <p className="brk__k">What I build</p>
+      <ol className="brk__body" onKeyDown={keys}>
+        {PROBLEMS.map((p, i) => (
+          <li key={p.slug} className={`brk__it${i === at ? ' is-on' : ''}`}>
+            <h3><button ref={(el) => { rows.current[i] = el; }} type="button" id={`brk-t-${p.slug}`} aria-expanded={i === at} aria-controls={`brk-p-${p.slug}`} onClick={() => pick(i)}>{p.t}</button></h3>
+            <div className="brk__open" id={`brk-p-${p.slug}`} role="region" aria-labelledby={`brk-t-${p.slug}`}>
+              <div className="brk__txt">
                 <p>{p.build}</p>
+                {/* every role's line is in the page, so each one is translated and can be found by search engines */}
+                {ROLES.map((r) => <p key={r.id} className="brk__mine" hidden={role !== r.id}><b>{r.pre}</b><span>{p.lines[r.id]}</span></p>)}
                 <a className="brk__go" href={SOLUTION(p.slug)}>How I fix it<i aria-hidden="true"><Ph n="arrow-right" /></i></a>
               </div>
-              <ul className={`brk__who${role ? ' has-role' : ''}`}>
-                {ROLES.map((r) => <li key={r.id} className={role === r.id ? 'is-me' : ''}><b>{r.pre}</b><span>{p.lines[r.id]}</span></li>)}
-              </ul>
-            </div>))}
-        </div>
-      </div>
+              <div className="brk__stage"><BrokenScene slug={p.slug} on={i === at} /></div>
+            </div>
+          </li>))}
+      </ol>
       {ask && <div className="brk__ask"><p>Something else? Write it in your own words.</p>{ask}</div>}
     </section>
   );
