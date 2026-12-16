@@ -3,10 +3,10 @@
    one real reference. Everything is decoration for a link that already has its name in text, so it is hidden from readers. */
 import './menu-art.css';
 import type { CSSProperties, ReactNode } from 'react';
-import { ICONS } from './icons.js';
 import { references, roles } from './data/about';
 import { featured, latest, playbooks, type Post } from './data/insights';
 import { SignUp } from './pages3';
+import { Cover } from './covers';
 
 /* ---------- apps: one number and one picture each, on sample data ---------- */
 export function AppArt({ k }: { k: string }) {
@@ -52,14 +52,11 @@ export const ProblemArt = ({ n }: { n: string }) => <svg className={`pa pa--${n}
 /* ---------- articles: the three newest kinds, with the covers the Insights page uses ---------- */
 const NOTES: Post[] = [featured, latest[1], playbooks[0]];
 export function Notes({ close }: { close: () => void }) {
-  const ic = ICONS as Record<string, string>;
   return <>{NOTES.map((p) => {
     const own = p.slug === 'lead-scoring-that-survives-sales';
     return (
       <a key={p.slug} className="mn" href={own ? 'insight.html' : `https://wojciech.io/insights/${p.slug}/`} {...(own ? {} : { target: '_blank', rel: 'noopener' })} onClick={close}>
-        <span className="mn__pic" aria-hidden="true">{p.vs
-          ? <span className="mn__vs"><i dangerouslySetInnerHTML={{ __html: ic.Claude }} /><i dangerouslySetInnerHTML={{ __html: ic.OpenAI }} /></span>
-          : <img src={`/revolution/h/foto/${p.photo}.webp`} alt="" decoding="async" />}</span>
+        <Cover id={p.slug} className="mn__pic" />
         <small>{p.cat} · {p.min} min</small><b>{p.title}</b>
       </a>);
   })}</>;

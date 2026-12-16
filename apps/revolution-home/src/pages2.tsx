@@ -12,6 +12,7 @@ import { AppUI } from './ui';
 import { Cases } from './cases';
 import { Ph } from './ph';
 import { tag } from './track';
+import { Cover } from './covers';
 
 type Item = { slug: string; type: string; kind: string; title: string; summary: string; status?: string; preview?: { kind: string; src?: string; srcDark?: string }; open?: { kind: string; href?: string; label: string; size?: string; command?: string }; app?: { mark?: string } };
 const items = () => library().items as Item[];
@@ -21,7 +22,7 @@ const Arrow = () => <Ph n="caret-right" s={14} />;
 export { LibraryPage } from './library';
 
 /* ---------- Cases ---------- */
-const NOTES: Post[] = [featured, ...latest, ...playbooks].filter((p, k, a) => p.photo && ['GTM Architecture', 'Enterprise GTM', 'Operator Playbooks', 'Products'].includes(p.cat) && a.findIndex((x) => x.slug === p.slug) === k);
+const NOTES: Post[] = [featured, ...latest, ...playbooks].filter((p, k, a) => p.company && ['GTM Architecture', 'Enterprise GTM', 'Operator Playbooks', 'Products'].includes(p.cat) && a.findIndex((x) => x.slug === p.slug) === k);
 const noteHref = (p: Post) => (p.slug === 'lead-scoring-that-survives-sales' ? 'insight.html' : `https://wojciech.io/insights/${p.slug}/`);
 /* Under the photo of these two goes the headline of their company page: the first words of `line` do not stand alone */
 const HEADLINE = ['sentione', 'tekhuset'];
@@ -85,7 +86,7 @@ export function CasesPage() {
         <div className="y-sec__top"><h2 className="h2">Field notes <mark>from the work</mark></h2><p>How the same problems looked from the inside.</p></div>
         <div className="y-cases y-cases--3">{NOTES.map((p) => (
           <a key={p.slug} className="y-case" href={noteHref(p)} {...ext(noteHref(p))}>
-            <span className="y-case__pic"><img src={`/revolution/h/foto/${p.photo}.webp`} alt="" loading="lazy" /></span>
+            <Cover id={p.slug} />
             <p className="y-tags"><span>{p.cat}</span><span>{p.min} min</span></p>
             <h3>{p.title}</h3>
             <span className="y-pill y-pill--wide">Read the note<Arrow /></span>

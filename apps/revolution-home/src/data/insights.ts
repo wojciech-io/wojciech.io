@@ -1,19 +1,17 @@
 /**
  * Insights for the subpage prototype. Titles, categories, dates, reading times and summaries are
  * copied from wojciech.io/insights/ as it stood on 7.12.2026. No tile carries a big number
- * (Wojtek, 7.12: numbers everywhere read as slop); head-to-head pieces set the two names instead,
- * and the featured piece shows the two scores it states as one small chart. `photo` is set only where the article is about a
- * company from cv.ts and a photo of it is already on disk (public/foto); the rest open on graphite.
+ * (Wojtek, 7.12: numbers everywhere read as slop). The picture of every article is drawn in covers.tsx, by its slug.
  */
 import type { Hue } from '../ds/tokens';
 
 export type Cat = 'AI Systems' | 'GTM Architecture' | 'Operator Playbooks' | 'Products' | 'AI Marketing' | 'Enterprise GTM' | 'AI Agents';
 export interface Post {
-  slug: string; title: string; cat: Cat; date: string; min: number; dek?: string; photo?: string;
+  slug: string; title: string; cat: Cat; date: string; min: number; dek?: string;
+  /** the company from cv.ts the article is about, if it is about one */
+  company?: string;
   /** a head-to-head piece: the two names, set as the tile's picture */
   vs?: [string, string];
-  /** the one chart on the index: two scores the article states */
-  score?: { a: [string, number]; b: [string, number]; note: string };
 }
 
 export const catHue: Record<Cat, Hue> = {
@@ -30,13 +28,13 @@ export const cats: { name: 'All' | Cat; n: number }[] = [
 export const featured: Post = {
   slug: 'claude-fable-5-2-vs-gpt-6-astra', title: 'Claude Fable 5.2 vs GPT-6 Astra by effort level', cat: 'AI Systems', date: '10 Nov 2026', min: 6,
   dek: 'Fable 5.2 leads GPT-6 Astra 65 to 57 at Max. At Medium it scores 56 for $3.80 per index task. Compare coding, PDF work and API pricing.',
-  vs: ['Claude Fable 5.2', 'GPT-6 Astra'], score: { a: ['Fable 5.2', 65], b: ['GPT-6 Astra', 57], note: 'Intelligence index at Max effort' },
+  vs: ['Claude Fable 5.2', 'GPT-6 Astra'],
 };
 
 export const latest: Post[] = [
   { slug: 'agentic-visibility-ai-agents-as-customers', title: 'Agents are becoming customers. GEO only covers the first step', cat: 'AI Agents', date: '12 Nov 2026', min: 6 },
-  { slug: 'cee-b2b-saas-international-gtm', title: 'Running GTM for a CEE B2B SaaS across five markets at once', cat: 'GTM Architecture', date: '12 Nov 2026', min: 5, photo: 'sentione' },
-  { slug: 'enterprise-growth-quarters-not-sprints', title: 'Growth in a company that runs on ERP: quarters, not sprints', cat: 'Enterprise GTM', date: '12 Nov 2026', min: 5, photo: 'symfonia' },
+  { slug: 'cee-b2b-saas-international-gtm', title: 'Running GTM for a CEE B2B SaaS across five markets at once', cat: 'GTM Architecture', date: '12 Nov 2026', min: 5, company: 'sentione' },
+  { slug: 'enterprise-growth-quarters-not-sprints', title: 'Growth in a company that runs on ERP: quarters, not sprints', cat: 'Enterprise GTM', date: '12 Nov 2026', min: 5, company: 'symfonia' },
 ];
 
 export const pairs = [
@@ -57,8 +55,8 @@ export const agents: Post[] = [
 ];
 
 export const playbooks: Post[] = [
-  { slug: 'lead-scoring-that-survives-sales', title: 'Lead scoring that survives contact with sales', cat: 'GTM Architecture', date: 'Nov 2026', min: 5, photo: 'codilime' },
-  { slug: 'nordic-market-entry-unknown-brand', title: 'Selling into the Nordics when nobody there has heard of you', cat: 'Operator Playbooks', date: 'Nov 2026', min: 5, photo: 'tekhuset' },
+  { slug: 'lead-scoring-that-survives-sales', title: 'Lead scoring that survives contact with sales', cat: 'GTM Architecture', date: 'Nov 2026', min: 5, company: 'codilime' },
+  { slug: 'nordic-market-entry-unknown-brand', title: 'Selling into the Nordics when nobody there has heard of you', cat: 'Operator Playbooks', date: 'Nov 2026', min: 5, company: 'tekhuset' },
   { slug: 'grok-bot-vs-chatgpt-work', title: 'Grok Bot vs ChatGPT Work: who can see the pipeline brief?', cat: 'AI Systems', date: 'Nov 2026', min: 6, vs: ['Grok Bot', 'ChatGPT Work'] },
   { slug: 'ai-models-october-2026-tldr', title: 'October 2026 in AI models: Gemini 4 Carbon takes first', cat: 'AI Systems', date: 'Oct 2026', min: 7 },
   { slug: 'artificial-analysis-intelligence-index-v4-3', title: 'Fable 5 scored 60 in July and 49.7 today. The index changed', cat: 'AI Systems', date: 'Sep 2026', min: 6 },

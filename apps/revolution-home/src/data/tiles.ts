@@ -13,5 +13,5 @@ export const photoFor = (key?: string): TilePhoto | undefined => {
 /** An insights post as a tile: photo if it has one on disk, versus if it is a head to head, else a note. */
 export const postToTile = (p: Post): TileItem => ({
   href: itemHref(p.slug), title: p.title, topic: p.cat, min: p.min, date: p.date, tone: catHue[p.cat],
-  photo: photoFor(p.photo), versus: p.vs, transitionName: `item-${p.slug}`,
+  photo: photoFor(p.company), versus: p.vs, transitionName: `item-${p.slug}`,
 });
