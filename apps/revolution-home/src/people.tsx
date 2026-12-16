@@ -30,7 +30,7 @@ export function People() {
           </li>
         ))}
       </ul>
-      {more > 0 && <a className="hs-link" href="about.html#references">{more} more people I worked with<Ph n="arrow-right" /></a>}
+      {more > 0 && <a className="hs-link" href="about.html#references">{`${more} more people I worked with`}<Ph n="arrow-right" /></a>}
     </section>
   );
 }

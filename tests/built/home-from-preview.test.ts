@@ -95,7 +95,8 @@ describe('React preview pages (/revolution/)', () => {
     if (canonical !== undefined) expect(canonical).toBe(`https://wojciech.io/revolution/${p}`);
     expect(doc).not.toMatch(/<script[^>]+src="https?:\/\/(?:www\.googletagmanager|www\.google-analytics|eu-assets\.i\.posthog|static\.cloudflareinsights)/i);
     expect(doc).not.toMatch(/gtag\(|posthog\.init/);
-    expect(doc).not.toContain('cookie-consent');
+    /* the site's own consent banner must not be in the page; the hero test script only reads its stored choice */
+    expect(doc).not.toMatch(/(?:id|class)="[^"]*cookie-consent/);
   });
 
   it.each(shells)('%s is a complete document for the bundle: language, title, description, mount point', (p) => {

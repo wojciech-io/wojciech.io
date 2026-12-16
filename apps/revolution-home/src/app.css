@@ -27,6 +27,10 @@ a { color: inherit; } button, input { font: inherit; color: inherit; } img { dis
 button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .wrap { width: min(1376px, 100% - 64px); margin-inline: auto; }
 mark { display: inline-block; background: var(--lime); color: var(--black); padding: .02em .1em 0; line-height: .92; }
+/* translated headings run longer than English: the highlight follows the words onto a second line, like a pen, not one wide block */
+:root:not([lang^="en"]) :is(h1, h2):has(mark) { isolation: isolate; } /* the tails of ę, g, y above stay on top of the highlight */
+:root:not([lang^="en"]) :is(h1, h2) mark { position: relative; z-index: -1; display: inline; line-height: inherit; background: linear-gradient(var(--lime) 0 0) 0 52% / 100% 78% no-repeat; border-radius: 0; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+:root[lang^="ja"] :is(h1, h2, h3) { word-break: auto-phrase; } /* Japanese headings break between phrases, not inside a word */
 .h2 { font: var(--w-head) var(--fs-h2)/1.02 var(--font-display); letter-spacing: var(--track-tight); text-wrap: balance; }
 
 /* ---------- logo ---------- */
@@ -1977,9 +1981,10 @@ body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-top); poi
 /* action bar */
 .u-bar { display: flex; align-items: center; gap: 14px; padding: 9px 9px 9px 11px; border-radius: var(--r-md); background: var(--card); box-shadow: 0 0 0 1px var(--cline); }
 .u-bar__who { flex: none; }
-.u-bar__t { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.u-bar__t { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; }
 .u-bar__t b { font-size: var(--fs-small); font-weight: var(--w-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .u-bar__t small, .u-bar__k small { font-size: var(--fs-micro); color: var(--cmut); white-space: nowrap; }
+.u-bar__t :is(b, small) { white-space: normal; } /* translations run longer than English: wrap, never cut */
 .u-bar__k { display: grid; gap: 1px; padding: 0 6px; }
 .u-bar__k small { font-size: var(--fs-micro); font-weight: var(--w-ui); letter-spacing: var(--track-eyebrow); text-transform: uppercase; }
 .u-bar__k b { font-size: var(--fs-h5); font-weight: var(--w-head); letter-spacing: var(--track-tight); line-height: 1.05; white-space: nowrap; font-variant-numeric: tabular-nums; }
@@ -2179,7 +2184,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-top); poi
 .s-lead.hot { background: color-mix(in srgb, var(--lime) 18%, transparent); }
 .s-lead.hot .s-lead__t em { color: color-mix(in srgb, var(--mut) 50%, var(--ink)); } /* --mut alone drops under 4.5:1 on the dark lime band */
 .s-lead.hot .s-av { background: var(--black); color: var(--lime); }
-.s-lead__t { min-width: 0; display: grid; gap: 4px; }
+.s-lead__t { min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
 .s-lead__t b { font-size: var(--fs-ui); font-weight: var(--w-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .s-lead__t small { display: flex; gap: 5px; flex-wrap: nowrap; overflow: hidden; }
 .s-lead__t em { font-style: normal; font-size: var(--fs-micro); padding: 2px 7px; border-radius: var(--r-xs); background: color-mix(in srgb, var(--ink) 6%, transparent); color: var(--mut); white-space: nowrap; }
@@ -2496,7 +2501,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-top); poi
 .c-progress u { display: block; height: 100%; background: var(--ink); transition: width .6s cubic-bezier(.65,0,.25,1); }
 .c-card-wrap .c-ways { width: min(720px, 100%); max-width: none; margin-top: 40px; grid-template-columns: repeat(3, 1fr); }
 .c-card-wrap .c-way { padding: 16px 54px 16px 18px; }
-.c-card-wrap .c-way b { font-size: var(--fs-ui); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.c-card-wrap .c-way b { font-size: var(--fs-ui); line-height: 1.25; }
 .c-card-wrap .c-way i { width: 32px; height: 32px; right: 12px; }
 @media (max-width: 760px) { .c-card-wrap .c-ways { grid-template-columns: 1fr; } .c-q { padding: 28px 22px 8px; } .c-card__acts { padding: 18px 22px 26px; } }
 .rf__stage { padding-bottom: 104px; }
