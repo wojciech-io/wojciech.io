@@ -32,7 +32,7 @@ export interface RootLinkContext {
 }
 
 const PAGE = /^(?:\.\/|\/revolution\/)?(?:(?:pl|de|es|it|dk|no|jp|ar)\/)?((?:(?:work|apps|insights|solutions)\/)?[\w-]+\.html)([?#].*)?$/;
-const HOME = /^\/revolution\/?([?#].*)?$/;
+const HOME = /^\/revolution\/?(?:(?:pl|de|es|it|dk|no|jp|ar)\/)?([?#].*)?$/;
 const SITE = /^https:\/\/wojciech\.io(?=[/?#]|$)/;
 
 /**

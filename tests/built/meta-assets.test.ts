@@ -29,9 +29,8 @@ interface Manifest {
 
 const manifest = (): Manifest => JSON.parse(text('/site.webmanifest')) as Manifest;
 
-/* The Arabic site runs on gold, not lime, and a favicon is an external file
- * that no token remap can recolour. These assertions exist because /ar/ shipped
- * the lime mark against a gold page until it was caught by eye. */
+/* The Arabic site has a set of its own because its manifest starts in /ar/ and reads right to left.
+ * The mark is the same lime one as everywhere since the new logo. */
 const AR_FAVICON_ASSETS = [
   '/favicon-ar.svg',
   '/favicon-ar.ico',
@@ -46,19 +45,19 @@ const AR_FAVICON_ASSETS = [
 describe('favicons, manifest and feed autodiscovery', () => {
   beforeAll(requireDist);
 
-  it('the Arabic gold favicon set is built', () => {
+  it('the Arabic favicon set is built', () => {
     const missing = AR_FAVICON_ASSETS.filter((p) => !assetExists(p));
     expect(missing, 'run node scripts/gen-brand-icons.mjs').toEqual([]);
   });
 
-  it('Arabic pages point at the gold set, every other locale at the lime one', () => {
+  it('Arabic pages point at the Arabic set, every other locale at the default one', () => {
     const ar = html('/ar/');
-    expect(ar, '/ar/ must use the gold mark').toContain('/favicon-ar.svg');
+    expect(ar, '/ar/ must use the Arabic set').toContain('/favicon-ar.svg');
     expect(ar, '/ar/ must use the Arabic manifest').toContain('/site-ar.webmanifest');
 
     for (const page of ['/', '/pl/', '/de/']) {
       const doc = html(page);
-      expect(doc, `${page} must keep the lime mark`).not.toContain('/favicon-ar');
+      expect(doc, `${page} must keep the default set`).not.toContain('/favicon-ar');
       expect(doc, `${page} must keep the default manifest`).not.toContain('/site-ar.webmanifest');
     }
   });
@@ -70,7 +69,7 @@ describe('favicons, manifest and feed autodiscovery', () => {
     expect(m.lang).toBe('ar');
     expect(m.dir).toBe('rtl');
     for (const icon of m.icons ?? []) {
-      expect(icon.src, 'Arabic manifest must reference the gold icons').toContain('favicon-ar');
+      expect(icon.src, 'Arabic manifest must reference the Arabic icons').toContain('favicon-ar');
       expect(assetExists(icon.src), `missing ${icon.src}`).toBe(true);
     }
   });

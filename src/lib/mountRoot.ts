@@ -21,7 +21,7 @@ import { ogArt, renderOgImage, type OgArt } from './ogImage';
 import { NOT_MOUNTED, rootHref, rootPath, type RootLinkContext } from './rootPages';
 
 const SITE = 'https://wojciech.io';
-const NOT_FOUND = '404.html';
+export const NOT_FOUND = '404.html';
 
 /** Published, but with nothing to find: the app viewer needs a query, the legal pages repeat the same text. */
 export const ROOT_NOINDEX: readonly string[] = [NOT_FOUND, 'app.html', 'cookies.html', 'privacy.html'];
@@ -95,17 +95,20 @@ export function pageText(source: string, page: string, locale: PreviewLocale): {
   return { title: page === 'index.html' ? `${name} · ${heading}` : `${heading} · wojciech.io`, heading, description };
 }
 
-/** The site's own icons; the preview kept a copy of the same mark under its folder. */
-const ICONS = [
-  '<link rel="icon" type="image/svg+xml" href="/favicon.svg?v=12">',
-  '<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=12">',
-  '<link rel="icon" type="image/x-icon" href="/favicon.ico?v=12">',
-  '<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=12">',
-  '<link rel="manifest" href="/site.webmanifest">',
+/** The site's own icons; the preview kept a copy of the same mark under its folder. Arabic has its own manifest, which starts in /ar/. */
+const icons = (ar: string) => [
+  `<link rel="icon" type="image/svg+xml" href="/favicon${ar}.svg?v=12">`,
+  `<link rel="icon" type="image/png" sizes="32x32" href="/favicon${ar}-32x32.png?v=12">`,
+  `<link rel="icon" type="image/x-icon" href="/favicon${ar}.ico?v=12">`,
+  `<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon${ar}.png?v=12">`,
+  `<link rel="manifest" href="/site${ar}.webmanifest">`,
 ].join('\n');
 
+/** The order SEOHead uses on the Astro pages. */
+const HREFLANG_ORDER = ['en', 'de', 'dk', 'no', 'jp', 'it', 'es', 'pl', 'ar'];
+
 /** One built preview page as it reads on its root address. `image` is its share card. */
-export function mountPage(source: string, page: string, locale: PreviewLocale, own: readonly string[], image = '/og-default.png'): string {
+export function mountPage(source: string, page: string, locale: PreviewLocale, own: readonly string[], image = '/og-default.png', errorScript = ''): string {
   const here = rootPath(page, locale.key);
   const url = SITE + here;
   const ctx: RootLinkContext = { lang: locale.key, here, pages: TRANSLATED_PAGES, own };
@@ -128,11 +131,11 @@ export function mountPage(source: string, page: string, locale: PreviewLocale, o
     .replace(/<meta name="description"[^>]*>\n?/g, '')
     .replace(/<title>[^<]*<\/title>\n?/, '')
     .replace(/<link rel="(?:icon|apple-touch-icon|manifest)"[^>]*>\n?/g, '')
-    .replace(/<meta name="apple-mobile-web-app-title"[^>]*>/, (m) => `${m}\n${ICONS}`);
+    .replace(/<meta name="apple-mobile-web-app-title"[^>]*>/, (m) => `${m}\n${icons(locale.key === 'ar' ? '-ar' : '')}`);
 
   const locales = mountedLocales(page);
   const alternates = index && locales.length > 1
-    ? [...locales.map((l) => `<link rel="alternate" hreflang="${l.hreflang}" href="${SITE}${rootPath(page, l.key)}">`), `<link rel="alternate" hreflang="x-default" href="${SITE}${rootPath(page)}">`]
+    ? [`<link rel="alternate" hreflang="x-default" href="${SITE}${rootPath(page)}">`, ...HREFLANG_ORDER.flatMap((key) => locales.filter((l) => l.key === key)).map((l) => `<link rel="alternate" hreflang="${l.hreflang}" href="${SITE}${rootPath(page, l.key)}">`)]
     : [];
   const webPage = {
     '@context': 'https://schema.org', '@type': page === 'about.html' ? 'ProfilePage' : 'WebPage', '@id': `${url}#webpage`, url,
@@ -163,6 +166,8 @@ export function mountPage(source: string, page: string, locale: PreviewLocale, o
     `<meta name="twitter:title" content="${title}">`,
     `<meta name="twitter:description" content="${description}">`,
     `<meta name="twitter:image" content="${SITE}${image}">`,
+    `<meta name="twitter:image:alt" content="${title}">`,
+    ...(errorScript ? [`<script type="module" src="${errorScript}"></script>`] : []),
     ...(index ? [...siteSchema(name), webPage].map((o) => `<script type="application/ld+json">${json(o)}</script>`) : []),
   ].join('\n');
   html = html.replace(/<meta name="robots" content="noindex, nofollow">/, () => head);
@@ -283,7 +288,16 @@ export async function cardsForAstroPages(dist: string): Promise<number> {
 }
 
 /** The build step. Returns the number of pages written. */
+/** Astro puts the small script that loads Sentry after `load` into every page it renders; the new pages need the same one. */
+function errorReporting(dist: string): string {
+  const page = readFileSync(join(dist, 'insights/index.html'), 'utf8');
+  const script = [...page.matchAll(/<script type="module" src="(\/_astro\/page\.[^"]+\.js)"/g)].map((m) => m[1]).find((src) => /sentry/.test(readFileSync(join(dist, src), 'utf8')));
+  if (!script) throw new Error('mountRoot: the script that loads Sentry was not found on /insights/');
+  return script;
+}
+
 export async function mountNewSite(dist: string): Promise<number> {
+  const errorScript = errorReporting(dist);
   const own = new Map(PREVIEW_LOCALES.map((l) => [l.key, l.key === 'en' ? [] : astroPages(dist, l.key)]));
   let count = 0;
   for (const page of MOUNTED_PAGES) {
@@ -296,7 +310,7 @@ export async function mountNewSite(dist: string): Promise<number> {
 
       const to = file(dist, page, l.key);
       mkdirSync(dirname(to), { recursive: true });
-      writeFileSync(to, mountPage(source, page, l, own.get(l.key) ?? [], card));
+      writeFileSync(to, mountPage(source, page, l, own.get(l.key) ?? [], card, errorScript));
       count += 1;
     }
   }

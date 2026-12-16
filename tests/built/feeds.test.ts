@@ -2,12 +2,15 @@ import { describe, expect, it } from 'vitest';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { FEED_PATHS } from '../../src/lib/feedPaths';
+import { MOUNTED_PAGES } from '../../src/lib/mountRoot';
 
 /** The feeds, the text files next to them, and the links that lead there. */
 const DIST = join(process.cwd(), 'dist');
 const read = (p: string) => readFileSync(join(DIST, p), 'utf8');
+/** The short worked notes of the React site live under /insights/ too; they have no date and are in no feed. */
+const NOTES = new Set(MOUNTED_PAGES.filter((p) => p.startsWith('insights/')).map((p) => p.slice('insights/'.length).replace('.html', '')));
 const articles = (locale: string) =>
-  readdirSync(join(DIST, locale === 'en' ? 'insights' : `${locale}/insights`), { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name);
+  readdirSync(join(DIST, locale === 'en' ? 'insights' : `${locale}/insights`), { withFileTypes: true }).filter((d) => d.isDirectory() && !NOTES.has(d.name)).map((d) => d.name);
 
 describe.each(Object.entries(FEED_PATHS))('RSS feed: %s', (locale, path) => {
   const xml = read(path);
