@@ -57,14 +57,17 @@ test('EN homepage still uses English section headings', async ({ page }) => {
   expect(body).toContain('Testimonials');
 });
 
-// The new Home is the static preview at /revolution/ (noindex) until it is polished and put back on `/`.
+// The new Home is a React page at /revolution/ (noindex) until it is polished and put on `/`.
 // It has its own section names, not the "Selected work / Writing" headings of the page above.
-test('the new Home preview is English and carries the new section eyebrows', async ({ page }) => {
-  await page.goto('/revolution/');
+// ?hero=a: without it the page draws one of the three openings (apps/revolution-home/src/hero-test.ts).
+test('the new Home preview is English and carries its own section headings', async ({ page }) => {
+  await page.goto('/revolution/?hero=a');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  const body = await page.textContent('body');
-  expect(body).toContain('What I do');
-  expect(body).toContain('Track record');
-  expect(body).toContain('Book a call');
-  expect(body).toContain('Twenty years, ten roles');
+  await expect(page.locator('h1')).toHaveCount(1);
+  await expect(page.locator('h1')).toContainText('Your CRM knows who');
+  const headings = await page.locator('h2').allTextContents();
+  for (const h of ['Apps I built', 'People I worked with', 'Read more']) {
+    expect(headings.map((t) => t.replace(/\s+/g, ' ').trim()), h).toContain(h);
+  }
+  await expect(page.getByRole('link', { name: /Book a call/ }).first()).toBeAttached();
 });

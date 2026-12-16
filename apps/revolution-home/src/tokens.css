@@ -1,0 +1,148 @@
+/* wojciech.io design tokens, proposal r1 (2026-12-14).
+   Built from what Ramp and Perk do (see DESIGN-SYSTEM.md): few values, role names, depth from borders.
+   Components use only these variables. A value that is not here does not go into a component;
+   if one is really needed, it is added here first. */
+
+:root {
+  /* ---- Colour: one ink, one paper, one accent ---- */
+  --ink-rgb: 10 10 10;
+  --paper-rgb: 255 255 255;
+
+  --ink: rgb(var(--ink-rgb));               /* text, dark fills */
+  --ink-2: rgb(var(--ink-rgb) / .66);       /* secondary text (.66 keeps captions at opacity .75 above 4.5:1), the hushed half of two-tone headings */
+  --ink-3: rgb(var(--ink-rgb) / .58);       /* eyebrows, captions, placeholders (.58 is the lightest that stays above 4.5:1 on --paper-2) */
+  --paper: #FFFFFF;                         /* page */
+  --paper-2: #F3F3F3;                       /* card fill, section band (the only off-white) */
+  --paper-3: #E8E8E8;                       /* pressed, track of bars */
+  --dark: #0A0A0A;                          /* dark sections and footer base */
+  --dark-2: #161616;                        /* raised surface on an always-dark section (theme-independent) */
+  --dark-3: #222222;                        /* pressed / track on an always-dark section */
+  --inverse: var(--ink);                    /* the one highlighted card in a row: ink fill that flips with the theme */
+  --on-inverse: var(--paper);               /* text on --inverse */
+  --on-inverse-2: rgb(var(--paper-rgb) / .68);
+
+  --lime: #D2FF00;                          /* primary action, one highlight per section */
+  --lime-ink: #7A9600;                      /* lime as text on white (contrast safe) */
+
+  /* alpha ramp from one ink: hovers, lines, fills */
+  --a-4: rgb(var(--ink-rgb) / .04);
+  --a-6: rgb(var(--ink-rgb) / .06);
+  --a-10: rgb(var(--ink-rgb) / .10);
+  --a-16: rgb(var(--ink-rgb) / .16);
+  --line: var(--a-10);
+  --line-strong: var(--a-16);
+  --hover: var(--a-6);
+  --press: var(--a-10);
+
+  /* semantic pairs: text shade + 95% background (Perk pattern) */
+  --ok: #0B7A4B;   --ok-bg: #DDF7EA;
+  --bad: #C41E3A;  --bad-bg: #FDE8EB;
+  --warn: #B87800; --warn-bg: #FFF1CC;
+
+  /* ---- Type: Geist for everything, three weights (15.12: headings 500, no caps, size does the work) ---- */
+  --font: "Geist", system-ui, sans-serif;          /* text and interface (Geist, r46) */
+  --font-display: var(--font);                     /* headings: the same Geist, large and tight (the condensed Mona caps are gone) */
+  --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", monospace;
+  --w-text: 400;               /* all running text */
+  --w-head: 500;               /* headings: size, not weight */
+  --w-ui: 600;                 /* buttons, labels, nav */
+  --w-display: var(--w-head);
+
+  /* the size scale: every font-size in a component reads one of these. Nothing below 12 px (11.5 px budget) */
+  --fs-micro: 12px;     /* chart labels, the smallest caption */
+  --fs-small: 13px;     /* small labels, captions, meta */
+  --fs-ui: 14px;        /* buttons, nav, rows */
+  --fs-body: 16px;      /* running text */
+  --fs-lead: 18px;      /* intro paragraphs */
+  --fs-h5: 20px;
+  --fs-h4: 24px;
+  --fs-h3: clamp(26px, 2.4vw, 32px);
+  --fs-h2s: clamp(32px, 3.4vw, 48px);   /* headings inside cards and panels */
+  --fs-h2: clamp(40px, 5vw, 72px);      /* section headings */
+  --fs-h1: clamp(48px, 6.2vw, 96px);    /* page headings */
+  --fs-display: clamp(56px, 7.4vw, 120px);
+
+  /* size / line-height pairs, 1440 values; clamp() down on small screens */
+  --t-display: var(--fs-display)/1;
+  --t-h2: var(--fs-h2)/1.02;
+  --t-h3: var(--fs-h3)/1.12;
+  --t-h4: var(--fs-h4)/1.2;
+  --t-lead: var(--fs-lead)/1.5;
+  --t-body: var(--fs-body)/1.55;
+  --t-ui: var(--fs-ui)/1.4;
+  --t-small: var(--fs-small)/1.4;
+  --t-eyebrow: var(--fs-small)/1.3;
+
+  --track-display: -.035em;    /* large headings: tight */
+  --track-tight: -.02em;       /* h3, h4, small headings */
+  --track-eyebrow: 0em;       /* small labels are in sentence case, so they need no extra tracking */
+
+  /* ---- Shape: 4, 6, 8 and nothing larger (15.12) ---- */
+  --r-xs: 4px;      /* chips, tags, small controls */
+  --r-sm: 6px;      /* buttons, inputs, list rows */
+  --r-md: 8px;      /* cards, panels, windows, media */
+  --r-lg: var(--r-md);  /* kept as an alias so nothing reads an undefined value */
+  --r-pill: 999px;  /* round marks only: dots, bars, progress tracks. Buttons, tags and the nav are rounded rectangles (r45) */
+
+  /* ---- Depth: borders and surface contrast. No blurred shadow outside product mockups (15.12) ---- */
+  --edge: 0 0 0 1px var(--line);
+  --sh-float: 0 0 0 1px var(--line-strong);   /* menus, popovers: a firmer line, no blur */
+  --sh-pop: 0 0 0 1px var(--line-strong);     /* dialogs: the backdrop separates them */
+
+  /* ---- Space: 4 px base ---- */
+  --s-1: 4px; --s-2: 8px; --s-3: 12px; --s-4: 16px; --s-5: 24px;
+  --s-6: 32px; --s-7: 48px; --s-8: 64px; --s-9: 96px; --s-10: 128px;
+  --section: clamp(72px, 9vw, 128px);   /* vertical padding of a section */
+
+  /* ---- Layout ---- */
+  --max: 1440px;
+  --gutter: clamp(20px, 3.4vw, 40px);
+  --nav-h: 64px;
+
+  /* ---- Motion ---- */
+  --d-1: 150ms;     /* hover, press, colour */
+  --d-2: 300ms;     /* open, swap, fade */
+  --d-3: 600ms;     /* entrance, scroll story step */
+  --ease-ui: cubic-bezier(.4, 0, .2, 1);
+  --ease-out: cubic-bezier(.16, 1, .3, 1);
+  --spring: linear(0, .006, .025 2.8%, .101 6.1%, .539 18.9%, .721 25.3%, .849 31.5%, .937 38.1%, .968 41.8%, .991 45.7%, 1.006 50.1%, 1.015 55%, 1.017 63.9%, 1.001 85.9%, 1);
+
+  /* ---- Layers and focus (Ramp / Perk pattern) ---- */
+  --z-nav: 300; --z-overlay: 400; --z-modal: 500; --z-popover: 600; --z-toast: 800; --z-top: 900; /* --z-top: the film grain, above everything, never clickable */
+  --focus-w: 2px; --focus-offset: 2px; --focus-color: var(--ink); --scroll-offset: 96px;
+
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --ink-rgb: 245 245 245;
+  --paper-rgb: 10 10 10;
+  --ink: rgb(var(--ink-rgb));
+  --paper: #0A0A0A;
+  --paper-2: #161616;
+  --paper-3: #222222;
+  --lime-ink: #D2FF00;
+  --focus-color: var(--lime);
+  /* semantic pairs on dark: a lighter text shade over a 14% tint of it */
+  --ok: #3DD68C;   --ok-bg: rgb(61 214 140 / .14);
+  --bad: #FF6B7A;  --bad-bg: rgb(255 107 122 / .14);
+  --warn: #FFC24D; --warn-bg: rgb(255 194 77 / .14);
+  color-scheme: dark;
+}
+
+/* ---- The few shared primitives everything else is built from ---- */
+.eyebrow { font: var(--w-ui) var(--t-eyebrow) var(--font); letter-spacing: var(--track-eyebrow); color: var(--ink-3); }
+.two-tone > span { color: var(--ink-2); }                 /* "Scale the team. <span>Shrink the paperwork.</span>" */
+.num { font-variant-numeric: tabular-nums; }
+:focus-visible { outline: var(--focus-w) solid var(--focus-color); outline-offset: var(--focus-offset); }
+html { scroll-padding-top: var(--scroll-offset); }
+
+/* Press: everything clickable gives under the finger (15.12). The individual scale property composes with any transform the
+   component already has. Lists and menus dim the items not under the pointer. */
+:where(a[href], button, [role="button"], summary, label[for], select):active { scale: .97; }
+:where(a[href], button, [role="button"], summary) { transition-property: scale; transition-duration: var(--d-1); transition-timing-function: var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { :where(a[href], button, [role="button"], summary, label[for], select):active { scale: none; } }
+
+/* Typeface: Geist (Vercel, SIL OFL 1.1) carries text, interface and headings. ?font=mona still swaps Mona in for comparison. */
+@font-face { font-family: "Geist"; src: url("/revolution/h/geist.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+:root[data-font="mona"] { --font: "Mona", system-ui, sans-serif; }

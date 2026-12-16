@@ -1,0 +1,107 @@
+/* Hero C. Tokens only; product fragments are mockups, so they may carry one soft drop under the border. */
+.hc { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-items: end; min-height: min(860px, 100svh);
+  padding: 96px max(40px, calc(50vw - 640px)) 0; border-bottom: 1px solid var(--line); overflow-x: clip; isolation: isolate; }
+/* headline and prompt are one block, centred on him */
+.hc__copy { align-self: stretch; display: flex; flex-direction: column; justify-content: center; padding-bottom: 40px; }
+.hc__h { margin: 0; font: var(--w-head) clamp(44px, 4.9vw, 72px)/1 var(--font-display); letter-spacing: -.05em; color: var(--ink); text-wrap: balance; }
+.hc-line { display: block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; }
+.hc-line > span { display: block; }
+.hc__l2 { color: var(--ink-3); }
+.hc__sub { max-width: 500px; margin: 22px 0 0; color: var(--ink-2); font: var(--w-text) 20px/1.4 var(--font); letter-spacing: -.01em; text-wrap: pretty; }
+.hc__ask { width: min(580px, 100%); margin-top: 32px; }
+.hc__ask .ask { position: relative; left: auto; top: auto; translate: none; width: 100%; margin: 0; }
+
+.hc__stage { position: relative; --sh: clamp(560px, 50vw, 740px); height: var(--sh); }
+/* his own room, grey and barely there: it fades out before the headline and at the floor (.hc__me sets the scale) */
+.hc__stage { --me: min(560px, 96%, var(--sh) * .78); }
+.hc__room { position: absolute; z-index: 0; left: 54%; bottom: -1%; width: calc(var(--me) * 1.84); aspect-ratio: 4 / 3; translate: -55.6% 0; pointer-events: none; background: var(--room) 0 0 / 100% 100% no-repeat; opacity: .26;
+  -webkit-mask: linear-gradient(90deg, transparent 8%, rgb(0 0 0 / .15) 18%, rgb(0 0 0 / .5) 30%, #000 46%, #000 82%, transparent), linear-gradient(transparent, #000 18%, #000 74%, transparent 98%); mask: linear-gradient(90deg, transparent 8%, rgb(0 0 0 / .15) 18%, rgb(0 0 0 / .5) 30%, #000 46%, #000 82%, transparent), linear-gradient(transparent, #000 18%, #000 74%, transparent 98%); -webkit-mask-composite: source-in; mask-composite: intersect; -webkit-mask-repeat: no-repeat; mask-repeat: no-repeat; clip-path: inset(1px); }
+:root[data-theme="dark"] .hc__room { opacity: .6; }
+/* the box has the pointing clip's own shape, so clip and still both end on the hairline */
+.hc__me { position: absolute; left: 54%; bottom: 0; width: var(--me); aspect-ratio: 1050 / 1350; translate: -50% 0; clip-path: inset(-60px -160px 0); filter: drop-shadow(18px 14px 22px rgb(20 22 20 / .16)); }
+:root[data-theme="dark"] .hc__me { filter: drop-shadow(18px 14px 26px rgb(0 0 0 / .55)); }
+.hc__me img, .hc__me .me { display: block; width: 100%; height: auto; }
+
+.hc-frag { position: absolute; z-index: 2; will-change: transform; }
+.hc-card { padding: 14px 16px; border-radius: var(--r-md); background: var(--paper); color: var(--ink);
+  box-shadow: 0 0 0 1px var(--line-strong), 0 28px 56px -28px rgb(10 10 10 / .28); }
+:root[data-theme="dark"] .hc-card { background: #141414; box-shadow: 0 0 0 1px rgb(255 255 255 / .1), 0 28px 56px -28px rgb(0 0 0 / .9); }
+
+.hc-frag--warm { top: 10%; right: -2%; width: 244px; }
+.hc-who { display: flex; align-items: center; gap: 10px; margin: 0; }
+.hc-who i { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line); font: var(--w-ui) var(--fs-micro)/1 var(--font); font-style: normal; }
+.hc-who span { display: grid; line-height: 1.2; } .hc-who b { font: var(--w-ui) var(--fs-ui)/1.2 var(--font); } .hc-who small { color: var(--ink-3); font-size: var(--fs-micro); }
+.hc-big { display: flex; align-items: baseline; gap: 8px; margin: 14px 0 6px; }
+.hc-big b { font: var(--w-head) 48px/1 var(--font-display); letter-spacing: -.04em; font-variant-numeric: tabular-nums; }
+.hc-big span { color: var(--ink-3); font-size: var(--fs-small); }
+.hc-spark { display: block; width: 100%; height: auto; overflow: visible; }
+.hc-spark path { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-dasharray: 1 1.1; }
+.hc-spark circle { fill: var(--lime); stroke: var(--ink); stroke-width: 1.5; transform-box: fill-box; transform-origin: center; }
+
+/* the question that starts it */
+.hc-frag--ask { top: 12%; left: -8%; width: 216px; }
+.hc-say { margin: 0; font: var(--w-ui) var(--fs-ui)/1.4 var(--font); text-wrap: balance; }
+
+/* the system layer over the person, its wire under him */
+.hc__sys, .hc__person { position: absolute; inset: 0; }
+.hc__sys { z-index: 3; pointer-events: none; } .hc__person { z-index: 2; }
+.hc-wire { position: absolute; inset: 0; z-index: 1; overflow: visible; }
+.hc-wire path { fill: none; stroke: var(--ink); stroke-width: 1.5; stroke-dasharray: 1 1.1; }
+.hc-wire .hc-w--trail { display: none; stroke: var(--lime); stroke-width: 4; stroke-linecap: round; } .hc-w--head { display: none; fill: var(--lime); stroke: var(--ink); stroke-width: 1.5; }
+.hc-port { position: absolute; z-index: 4; width: 9px; height: 9px; margin: -4.5px 0 0 -4.5px; border-radius: 50%; background: var(--paper); box-shadow: inset 0 0 0 1.5px var(--ink); transition: background var(--d-2) var(--ease-out); }
+.hc-port.is-live { background: var(--lime); }
+
+.hc-frag--reply { bottom: 40px; left: -4%; width: 320px; } .hc-frag--reply .hc-btn { pointer-events: auto; cursor: pointer; transition: background .2s, color .2s, scale .15s; } .hc-btn:active { scale: .97; } .hc-btn.is-sent { cursor: default; animation: hc-press .3s; }
+@keyframes hc-press { 40% { scale: .94; } }
+.hc-note { margin: 8px 0 0; color: var(--ink-3); font: var(--w-text) var(--fs-micro)/1.3 var(--font); }
+.hc-ch { display: flex; align-items: baseline; gap: 10px; margin: 0 0 8px; }
+.hc-ch b { font: var(--w-ui) var(--fs-ui)/1.2 var(--font); } .hc-ch span { color: var(--ink-3); font-size: var(--fs-micro); }
+.hc-ct { margin: 0 0 14px; color: var(--ink-2); font: var(--w-text) var(--fs-ui)/1.5 var(--font); }
+.hc-btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: var(--r-sm); background: var(--lime); color: var(--black, #0A0A0A); font: var(--w-ui) var(--fs-ui)/1 var(--font); }
+.hc-btn.is-sent { background: var(--paper-2); color: var(--ink); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.hc-i { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+
+/* narrow desktop: no room for three cards around him, so the question leaves and his face stays clear */
+@media (min-width: 900px) and (max-width: 1279px) {
+  .hc { gap: 24px; padding-inline: 32px; }
+  .hc-frag--ask { display: none; }
+  .hc-frag--warm { top: 4%; right: -3%; width: 184px; } .hc-frag--warm .hc-big b { font-size: 38px; }
+  .hc__me { left: 42%; }
+  .hc-frag--reply { left: 4%; width: 288px; }
+}
+
+/* phone */
+.hc--phone { display: block; min-height: 0; padding: 96px 20px 0; border-bottom: 0; }
+.hc--phone .hc__copy { padding-bottom: 0; }
+.hc--phone .hc__h { font-size: clamp(30px, 9.4vw, 46px); }
+.hc--phone .hc__sub { margin-top: 14px; font-size: 17px; }
+.hc--phone .hc__room { left: 34%; bottom: 4%; width: 590px; }
+.hc--phone .hc__stage { --sh: 400px; margin-top: 26px; border-bottom: 1px solid var(--line); }
+.hc--phone .hc__me { width: 92%; left: 34%; }
+.hc--phone .hc-frag--warm { top: 9%; right: 0; width: 164px; }
+.hc--phone .hc-card { padding: 10px 12px; }
+.hc--phone .hc-big { margin: 8px 0 2px; } .hc--phone .hc-big b { font-size: 32px; }
+.hc--phone .hc-frag--reply { bottom: -18px; left: 0; width: 84%; } .hc--phone .hc-note { margin-top: 4px; }
+.hc--phone .hc-ct { font-size: var(--fs-small); margin-bottom: 10px; }
+.hc--phone .hc-btn { height: 32px; font-size: var(--fs-small); }
+.hc--phone .hc__ask { width: auto; margin-top: 18px; } .hc--phone { padding-bottom: 34px; }
+
+.hc__copy { position: relative; z-index: 3; } .hc__stage { z-index: 1; }
+
+/* arrival: the two lines rise out of a mask, then the prompt; the portrait lifts a little and is never see-through; the room comes up behind him */
+@media (prefers-reduced-motion: no-preference) {
+  .hc-line > span { animation: hc-line .9s cubic-bezier(.16, 1, .3, 1) calc(.1s + var(--i) * .12s) backwards; }
+  .hc__ask { animation: hc-up .7s cubic-bezier(.16, 1, .3, 1) .45s backwards; }
+  .hc__sub { animation: hc-up .7s cubic-bezier(.16, 1, .3, 1) .35s backwards; }
+  .hc__room { animation: hc-room 1.4s ease-out backwards; }
+  .hc__me { animation: hc-me 1s cubic-bezier(.16, 1, .3, 1) .15s backwards; }
+}
+@keyframes hc-line { from { transform: translateY(105%); } }
+@keyframes hc-up { from { opacity: 0; transform: translateY(12px); } }
+@keyframes hc-me { from { transform: translateY(32px); } }
+@keyframes hc-room { from { opacity: 0; } }
+/* on a phone the answer opens under the prompt, over the photo */
+.hc--phone .hc__ask { position: relative; z-index: 6; } .hc--phone .chat { top: calc(100% + 16px); bottom: auto; }
+/* one row here: the scene next to it has enough going on (Wojciech, 16.12) */
+.hc__ask .ask__tips, .hc__ask .ask__box::after { display: none; } .hc__ask .ask__box { padding: 8px 8px 8px 11px; } .hc__ask .ask__field { grid-column: auto; } .hc__ask .ask__send { width: 40px; height: 40px; }
+.hc:not(.hc--phone) .hc__ask { width: min(500px, 100%); }

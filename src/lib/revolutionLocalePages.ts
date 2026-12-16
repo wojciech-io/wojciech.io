@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { PREVIEW_LOCALES, SCRIPT_PATCHES, TRANSLATED_LOCALES, TRANSLATED_PAGES, type PreviewLocale, type PreviewLocaleKey } from '../data/revolution-i18n/locales';
 import { cssContentOverrides, keysOf, translateScripts, translateSegments, type CssEntry, type Table } from './revolutionI18n';
@@ -24,6 +24,8 @@ export interface RevolutionI18n {
   invariant: Set<string>;
   script: string[];
   css: CssEntry[];
+  /** Segments the React page draws only after an interaction (menus, panels, the scroll story); written by apps/revolution-home/scripts/prerender.mjs. */
+  states: string[];
   tables: Partial<Record<PreviewLocaleKey, Table>>;
 }
 
@@ -42,6 +44,7 @@ export function loadRevolutionI18n(root: string = process.cwd()): RevolutionI18n
     invariant: new Set(readJson<string[]>(join(dir, '_invariant.json'))),
     script: readJson<string[]>(join(dir, '_script.json')),
     css: readJson<CssEntry[]>(join(dir, '_css.json')),
+    states: existsSync(join(dir, '_states.json')) ? readJson<string[]>(join(dir, '_states.json')) : [],
     tables,
   };
 }
@@ -51,16 +54,20 @@ export function finishedLocales(i18n: RevolutionI18n): PreviewLocale[] {
   return PREVIEW_LOCALES.filter((l) => l.key === 'en' || i18n.tables[l.key] !== undefined);
 }
 
+/** Served for any wrong address, so it has no language versions of its own: its list leads to each Home. */
+const NOT_FOUND = '404.html';
+
 /**
- * Where each language of the list points. Finished languages go to the translated preview Home; the rest
+ * Where each language of the list points. Finished languages go to the same page in that language (the Home if the page is not translated); the rest
  * keep the link to the existing (old design) home of that language, as `/` has always done, and only a
  * language with no home at all stays a "Soon" mark.
  */
-export function languageHrefs(i18n: RevolutionI18n): Map<PreviewLocaleKey, string> {
+export function languageHrefs(i18n: RevolutionI18n, page = 'index.html'): Map<PreviewLocaleKey, string> {
   const old = new Map(homeAlternates.map((a) => [a.lang, new URL(a.href).pathname]));
   const out = new Map<PreviewLocaleKey, string>();
+  const target = TRANSLATED_PAGES.includes(page) && page !== NOT_FOUND ? page : 'index.html';
   for (const l of PREVIEW_LOCALES) {
-    if (l.key === 'en' || i18n.tables[l.key] !== undefined) out.set(l.key, previewPath(l.key, 'index.html'));
+    if (l.key === 'en' || i18n.tables[l.key] !== undefined) out.set(l.key, previewPath(l.key, target));
     else {
       const home = old.get(l.hreflang);
       if (home) out.set(l.key, home);
@@ -120,9 +127,9 @@ export function renderLanguageLists(html: string, current: PreviewLocaleKey, hre
   const index = PREVIEW_LOCALES.findIndex((l) => l.key === current) + 1;
   out = out.replace(/(<p class="lang__h"><span>[^<]*<\/span><span>)\d+( \/ )\d+(<\/span>)/, `$1${index}$2${PREVIEW_LOCALES.length}$3`);
 
-  // Row in the menu
+  // Row in the menu (optional: the React pages have the pill only)
   const row = /(<div class="mn__lang"[^>]*>)([\s\S]*?)(<\/div>)/.exec(out);
-  if (!row) throw new Error('revolutionLocalePages: the menu language row was not found');
+  if (!row) return out;
   const cells = [...row[2].matchAll(/<(?:a|span)\b[^>]*>[A-Z]{2}<\/(?:a|span)>/g)].map((m) => m[0]);
   if (cells.length !== PREVIEW_LOCALES.length) throw new Error(`revolutionLocalePages: expected ${PREVIEW_LOCALES.length} languages in the menu row, found ${cells.length}`);
   const cellsOut = cells
@@ -158,15 +165,16 @@ function setRoot(html: string, locale: PreviewLocale): string {
 
 function addAlternates(html: string, page: string, locales: readonly PreviewLocale[]): string {
   if (!/<meta name="robots"[^>]*noindex/.test(html)) throw new Error('revolutionLocalePages: the preview page has no noindex robots meta; it must stay');
+  if (page === NOT_FOUND) return html;
   // After the charset meta, which has to stay within the first 1024 bytes.
   const marker = /<meta charset="[^"]*">/;
   if (!marker.test(html)) throw new Error('revolutionLocalePages: the preview page has no charset meta');
   return html.replace(marker, (m) => `${m}\n${alternateLinks(page, locales)}`);
 }
 
-/** Preview page links (`gtm.html`, `work/x.html`) -> absolute. Home points at the same language. */
+/** Preview page links (`gtm.html`, `work/x.html`, `app.html?app=x`) -> absolute. Home points at the same language. */
 function absolutizePageLinks(html: string, locale: PreviewLocaleKey, translatedPages: ReadonlySet<string>): string {
-  return html.replace(/\bhref="([^"#:]+\.html)(#[^"]*)?"/g, (whole, path: string, hash: string | undefined) => {
+  return html.replace(/\bhref="([^"#?:]+\.html)([?#][^"]*)?"/g, (whole, path: string, hash: string | undefined) => {
     const bare = path.replace(/^\.\//, '');
     if (/^(?:\/|[a-z]+:)/i.test(bare)) return whole;
     const target = translatedPages.has(bare) ? previewPath(locale, bare) : `${BASE}/${bare}`;
@@ -220,6 +228,24 @@ function markBookingLinks(html: string): string {
   return html.replace(/<a([^>]*?)href="#"([^>]*)>(\s*Book a call\s*)<\/a>/g, '<a$1href="#book"$2>$3</a>');
 }
 
+/**
+ * What the React app of the page needs to know (apps/revolution-home/src/i18n.ts): the language, where the
+ * other languages live, which pages exist in every language, and the string table that translates what
+ * React renders. Inserted last, so nothing else rewrites it.
+ */
+function embedConfig(html: string, page: string, locale: PreviewLocaleKey, i18n: RevolutionI18n, table?: Table): string {
+  const hrefs = languageHrefs(i18n, page);
+  const config = {
+    lang: locale,
+    langs: PREVIEW_LOCALES.map((l) => ({ key: l.key, code: l.code, name: l.name, lang: l.htmlLang, href: hrefs.get(l.key) ?? null })),
+    pages: TRANSLATED_PAGES,
+    ...(table ? { t: table } : {}),
+  };
+  const json = JSON.stringify(config).replace(/</g, '\\u003c');
+  if (!html.includes('</head>')) throw new Error('revolutionLocalePages: no </head>');
+  return html.replace('</head>', () => `<script type="application/json" id="rev-i18n">${json}</script>\n</head>`);
+}
+
 export interface BuildResult {
   html: string;
   /** Files the page needs besides itself, by path under `revolution/`. */
@@ -234,8 +260,8 @@ export interface BuildResult {
  */
 export function buildEnglishPreviewPage(page: string, source: string, i18n: RevolutionI18n): string {
   const finished = finishedLocales(i18n);
-  let html = renderLanguageLists(source, 'en', languageHrefs(i18n));
-  if (TRANSLATED_PAGES.includes(page)) html = addAlternates(html, page, finished);
+  let html = renderLanguageLists(source, 'en', languageHrefs(i18n, page));
+  if (TRANSLATED_PAGES.includes(page)) html = embedConfig(addAlternates(html, page, finished), page, 'en', i18n);
   return html;
 }
 
@@ -247,7 +273,7 @@ export function buildLocalePage(page: string, source: string, locale: PreviewLoc
 
   const text = translateSegments(markBookingLinks(source), table, i18n.invariant);
   const scripts = translateScripts(text.html, i18n.script, table, i18n.invariant);
-  let html = renderLanguageLists(scripts.html, locale.key, languageHrefs(i18n));
+  let html = renderLanguageLists(scripts.html, locale.key, languageHrefs(i18n, page));
   html = setRoot(html, locale);
   html = addAlternates(html, page, finished);
   const css = cssContentOverrides(i18n.css, table, i18n.invariant);
@@ -257,7 +283,7 @@ export function buildLocalePage(page: string, source: string, locale: PreviewLoc
   html = keepPageCurtain(html);
   html = versionAssets(html);
   const patched = patchScripts(html, locale.key, i18n.root);
-  return { html: patched.html, files: patched.files, missing: [...new Set([...text.missing, ...scripts.missing, ...css.missing])] };
+  return { html: embedConfig(patched.html, page, locale.key, i18n, table), files: patched.files, missing: [...new Set([...text.missing, ...scripts.missing, ...css.missing])] };
 }
 
 /** Every key the English page needs a table entry for: segments plus registered script strings. */
@@ -273,14 +299,14 @@ export function buildPreviewLocales(dist: string, root: string = process.cwd()):
   const i18n = loadRevolutionI18n(root);
   const missing: Record<string, string[]> = {};
   let pages = 0;
-  for (const page of readdirSync(join(root, 'public/revolution')).filter((f) => TRANSLATED_PAGES.includes(f))) {
+  for (const page of TRANSLATED_PAGES.filter((f) => existsSync(join(root, 'public/revolution', f)))) {
     const source = readFileSync(join(root, 'public/revolution', page), 'utf8');
     // Translated pages first: they read the source, not the built English copy.
     for (const locale of finishedLocales(i18n)) {
       if (locale.key === 'en') continue;
       const built = buildLocalePage(page, source, locale, i18n);
       const out = join(dist, 'revolution', locale.key, page);
-      mkdirSync(join(dist, 'revolution', locale.key), { recursive: true });
+      mkdirSync(dirname(out), { recursive: true });
       writeFileSync(out, built.html);
       for (const f of built.files) {
         mkdirSync(join(dist, 'revolution', dirname(f.path)), { recursive: true });

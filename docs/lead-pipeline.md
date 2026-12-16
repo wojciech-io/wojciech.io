@@ -1,0 +1,94 @@
+# Lead pipeline: Book a call
+
+What happens after someone sends step 1 of the two-step Book a call form, and
+what has to be set in Cloudflare for it to work. No CRM: leads live in
+Cloudflare D1, the Google Sheet reads them, and only the confirmation email to
+the visitor is automatic, plus the newsletter confirmation when they tick that
+box.
+
+## Flow
+
+| When | What | Code |
+|---|---|---|
+| Step 1 sent | Lead stored in D1, status `received`. Alert email to Wojciech. | `functions/api/lead.ts` |
+| Step 1 sent with the newsletter box ticked | The sign-up app sends its usual confirmation email. Nobody is on the AI Espresso list until they click the link in it. Sending the form again does not send a second one. | `functions/_utils/newsletter.ts`, `apps/subscribe` |
+| Step 2 booked | Cal.com webhook sets status `booked`, stores time and Meet link, sends the confirmation (mail 1) with the meeting time. | `functions/api/cal-webhook.ts` |
+| Minute 10 to 13 | If there is still no booking, the confirmation goes out without a time. The brief is written (model reads the form and the company homepage). | `functions/api/leads/run.ts`, called by `apps/lead-cron` every 3 minutes |
+| About minute 15 | Status `draft_ready`, "Draft ready" alert to Wojciech with the draft and a link to the draft page. | same |
+| When Wojciech decides | He sends the draft: from the draft page, or from his own mail app (mailto link), then marks it sent. Status `sent`, later `call_done`. | `functions/api/leads/draft.ts` |
+| 12 months after step 1 | The lead and its brief are deleted from D1, whatever the status. The sheet drops the row at its next refresh. Emails already sent and the Cal.com booking are not touched. | `functions/api/leads/run.ts`, `LEAD_RETENTION_MONTHS` in `functions/_utils/lead-core.ts` |
+
+If the brief fails (site down, model error, output that breaks the rules
+twice), the status is `brief_failed` and Wojciech gets a "Brief failed" alert.
+The visitor is never told about a brief time, so nothing looks broken to them.
+
+The one-pager is at `https://wojciech.io/brief/<token>` (`functions/brief/[token].ts`):
+a 256-bit random token, `noindex`, never cached, linked from nowhere, valid for
+30 days.
+
+Why the confirmation waits for the booking: step 1 is sent before the
+calendar opens, so a mail sent at that moment could never name the meeting
+time and would tell someone looking at the calendar that they have not picked
+a time yet.
+
+## Model limits
+
+`functions/_utils/lead-brief.ts`, model `claude-opus-5-5`, no tools:
+
+- Sources: the form, and the homepage that the code fetches once from the
+  work email domain (or the Company field when it is a domain). The model never
+  gets the person's name or email and cannot browse or search.
+- No digits about the company. Observations must cite the company page.
+  Every hypothesis carries the label "Hypothesis". Output that breaks a rule is
+  rejected, retried once, then the lead is `brief_failed`.
+- A free mail domain without a company site: brief from the note and the
+  `/solutions` page for the picked problem only.
+- At most 2 briefs per run and 40 per day.
+
+## Google Sheet
+
+The sheet pulls the leads; nothing writes to Google, and no Google service
+account is needed. In cell A1 of an empty sheet:
+
+```
+=IMPORTDATA("https://wojciech.io/api/leads/export?token=<LEADS_CSV_TOKEN>")
+```
+
+The CSV has the columns of TRESC-HOME 5.7 plus the status. Sheets refreshes
+IMPORTDATA about once an hour and on reload. A wrong token gets 404. Status
+changes happen on the draft page (link in every row), not in the sheet.
+
+Keep the sheet private: the formula holds the token. If a Cloudflare bot rule
+ever blocks Google's fetcher, allow the path `/api/leads/export` in that rule.
+
+## Configuration
+
+Everything goes on the **wojciech-io** Pages project (Settings > Variables and
+Secrets, Production), unless noted. Secrets: type Secret. Names only here;
+values never go into the repo or a chat.
+
+Required means the pipeline does not work end to end without it. The last
+column says what happens when it is missing.
+
+| Name | Required | Type | Where | What | When missing |
+|---|---|---|---|---|---|
+| `LEADS_DB` | Required | D1 binding | Pages > Settings > Bindings > D1 database | The leads database. Create it in the EU (`npx wrangler d1 create wojciech_leads --jurisdiction eu`; the jurisdiction cannot be changed later), then run `npx wrangler d1 execute wojciech_leads --remote --file migrations/0004_leads.sql` | The form gets 503 and nothing is stored |
+| `CALCOM_WEBHOOK_SECRET` | Required | Secret | Pages, and the same value in Cal.com > Settings > Developer > Webhooks | Checks the signature of the booking webhook. Subscriber URL `https://wojciech.io/api/cal-webhook`, events Booking created, rescheduled, cancelled | The webhook gets 503 and bookings never reach the lead |
+| `ANTHROPIC_API_KEY` | Required | Secret | Pages | Writes the brief. Also used by `/api/ask` | Every lead ends as `brief_failed`, with an alert |
+| `RESEND_API_KEY` | Required | Secret | Pages | Sends all mail. Already used by `/api/contact`. The sending domain must be verified in Resend | No mail is sent, leads are still stored |
+| `LEAD_FROM` | Required | Plain text | Pages | Sender of all lead mail, for example `Wojciech Luszczynski <hello@wojciech.io>` (open question 19) | No mail is sent, leads are still stored |
+| `LEAD_ALERT_TO` | Required | Plain text | Pages | Where alerts go (open question 19) | No alerts. Mail to the lead still goes out |
+| `LEAD_ACTION_SECRET` | Required | Secret | Pages | Signs the draft page links. Changing it invalidates old links | No draft page and no "Draft ready" alert, so a brief cannot be sent |
+| `LEAD_CRON_SECRET` | Required | Secret | Pages, and the same value on the `lead-cron` Worker | Authorises the queue run | The queue gets 401: no briefs, no confirmation for leads that did not book, and old leads are never deleted |
+| `SITE_URL` | Required | Plain text | `lead-cron` Worker only, set in `apps/lead-cron/wrangler.toml` | `https://wojciech.io` | The Worker fails, so the queue never runs and old leads are never deleted |
+| `LEADS_CSV_TOKEN` | Optional | Secret | Pages | Long random string for the sheet formula | The sheet export answers 404. The rest works |
+| `LEAD_REPLY_TO` | Optional | Plain text | Pages | Reply-to on mail to leads | Replies go to `LEAD_FROM` |
+| `LEADS_SHEET_URL` | Optional | Plain text | Pages | Link to the sheet, shown in alerts | The alert has no sheet link |
+| `SUBSCRIBE_API_URL` | Optional | Plain text | Pages | Address of the newsletter sign-up app. Already used by `/api/subscribe` | `https://subscribe.wojciech.io/api/subscribe` is used |
+| `RATE_LIMIT` | Optional | KV binding | Pages > Settings > Bindings | Shared rate limit, already used by other endpoints | A per-isolate limit applies |
+
+Deploy the cron Worker once from the repo root:
+
+```bash
+npx wrangler deploy --config apps/lead-cron/wrangler.toml --env production
+```

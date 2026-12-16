@@ -20,6 +20,9 @@ import { join, posix } from 'node:path';
 // An existing `?v=...` is a hand-kept cache-buster that nobody bumps: it is replaced by the content hash.
 const LOCAL_ASSET = /(<(?:link|script)\b[^>]*?\b(?:href|src)=")([^"#?]+\.(?:css|js))(\?[^"#]*)?(")/g;
 
+/** Where the preview root is served: a link that starts here points into it, from any page. */
+const PREVIEW_PATH = '/revolution/';
+
 /** `path` + the query it had (if any) with `v=<version>` set; other parameters stay. */
 export function withVersion(path: string, query: string | undefined, version: string): string {
   const rest = (query ?? '').replace(/^\?/, '').split('&').filter((part) => part !== '' && !/^v(?:=|$)/.test(part));
@@ -65,6 +68,11 @@ export function versionOfFile(root: string, rel: string): string {
  */
 export function versionPreviewHtml(html: string, pageDir: string, root: string): string {
   return html.replace(LOCAL_ASSET, (whole, open: string, url: string, query: string | undefined, close: string) => {
+    // The React pages link their bundle by site path (/revolution/assets/home/home.js). Vite names the entry and
+    // its stylesheet without a hash, so they need the same ?v= as the relative links of the static pages.
+    if (url.startsWith(PREVIEW_PATH)) {
+      return `${open}${withVersion(url, query, versionOfFile(root, url.slice(PREVIEW_PATH.length)))}${close}`;
+    }
     if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|\/)/i.test(url)) return whole; // absolute, external or data:
     const rel = posix.normalize(posix.join(pageDir, url));
     if (rel.startsWith('..')) return whole; // outside the preview

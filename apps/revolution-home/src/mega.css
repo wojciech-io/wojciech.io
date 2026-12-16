@@ -1,0 +1,86 @@
+/* Menus, second round (15.12, Wojciech: "6/10"). After Stripe and Linear: the panel is as wide as its content, rows are
+   set at reading size, one highlight glides between them, the page steps back behind a scrim, and the one picture is an
+   inset card. No rules over the columns, no capitals, no pointer notch. Imported last: it settles the earlier rounds. */
+:root { --glide: linear(0, .009, .035 2.1%, .141, .281 6.7%, .723 12.9%, .938 16.7%, 1.017, 1.041, 1.052 24.5%, 1.046 28.5%, 1.005 40.2%, .998 48%, 1); }
+
+/* the page behind. Hidden at every width: with the resting state only inside the wide query, a resize across 900 px (and a
+   full-page capture) faded the scrim out from full strength over the whole page */
+.nav__scrim { position: fixed; inset: 0; opacity: 0; pointer-events: none; }
+@media (min-width: 900px) {
+  .nav__scrim { z-index: calc(var(--z-nav) - 1); background: rgb(10 10 10 / .22); transition: opacity var(--d-2) var(--ease-out); }
+  .nav__scrim.is-on { opacity: 1; }
+  :root[data-theme="dark"] .nav__scrim { background: rgb(0 0 0 / .5); }
+}
+
+/* the bar */
+.nav .nav__groups > button { position: relative; background: none !important; }
+.nav .nav__groups > button > span, .nav .nav__groups > button > svg { position: relative; z-index: 1; }
+.nav__hi { position: absolute; inset: 0; border-radius: var(--r-sm); background: var(--hover, color-mix(in srgb, var(--ink) 7%, transparent)); }
+
+/* the panel */
+.mm__caret { display: none; }
+@media (min-width: 900px) {
+  .mm__wrap { width: min(1000px, 100vw - 64px) !important; transition: opacity var(--d-2) var(--ease-out), translate .5s var(--glide), width .5s var(--glide) !important; }
+  .mm__wrap:has(.rp--wide) { width: min(1160px, 100vw - 64px) !important; }
+  .rp__sz { transition: height .5s var(--glide) !important; box-shadow: 0 0 0 1px var(--line-strong), 0 32px 64px -32px rgb(10 10 10 / .3); }
+  :root[data-theme="dark"] .rp__sz { background: #121212; box-shadow: 0 0 0 1px rgb(255 255 255 / .1), 0 32px 64px -32px rgb(0 0 0); }
+}
+.rp { grid-template-columns: 1fr 296px; }
+.rp__cols { gap: 8px 16px; padding: 20px 12px 16px 16px; }
+.rp__h { margin: 0 0 6px; padding: 0 0 0 10px; border: 0; color: var(--ink-3); font: var(--w-text) var(--fs-small)/1.4 var(--font); letter-spacing: 0; text-transform: none; }
+.rp__col ul { gap: 0; }
+.nav .nav__groups .rp__col a { position: relative; grid-template-columns: 40px 1fr; gap: 14px; margin: 0; padding: 10px; background: none !important; }
+.rp__hi { position: absolute; z-index: 0; inset: 0; border-radius: var(--r-sm); background: color-mix(in srgb, var(--ink) 5%, transparent); }
+.rp__ic, .rp__t { position: relative; z-index: 1; }
+.rp__ic { width: 40px; height: 40px; background: var(--paper); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink); }
+:root[data-theme="dark"] .rp__ic { background: #1A1A1A; }
+.rp__ic--app { box-shadow: none; } .rp__ic--app img { width: 40px; height: 40px; filter: none; }
+.rp__t { gap: 3px; }
+.rp__t b { font: var(--w-ui) var(--fs-body)/1.2 var(--font); letter-spacing: -.01em; }
+.rp__t small { font: var(--w-text) var(--fs-ui)/1.35 var(--font); color: var(--ink-3); }
+@media (hover: hover) { .nav .nav__groups .rp__col a:hover .rp__ic:not(.rp__ic--app) { background: var(--ink); color: var(--lime); box-shadow: none; } }
+
+/* the picture: an inset card, the image first */
+.nav .nav__groups a.rp__feat { gap: 4px; margin: 8px 8px 8px 0; padding: 8px 8px 14px; border: 0; border-radius: var(--r-sm) !important; background: var(--paper-2); }
+:root[data-theme="dark"] .nav .nav__groups a.rp__feat { background: #1A1A1A; }
+.rp__feat .rp__pic { order: -1; height: auto; aspect-ratio: 16 / 10; margin: 0 0 10px; box-shadow: none; border-radius: var(--r-xs) !important; }
+.rp__feat .rp__h, .rp__feat > b, .rp__feat > span:not(.rp__pic), .rp__feat > i { margin-inline: 6px; padding: 0; }
+.rp__feat > b { font: var(--w-head) var(--fs-lead)/1.2 var(--font-display); letter-spacing: -.02em; }
+.rp__feat > i { margin-top: auto; padding-top: 10px; }
+.rp__foot { padding: 10px 16px; background: none; }
+.rp__foot .rp__h { padding-left: 10px; }
+
+/* drawn covers (Wojciech, 15.12: no photo of him here): the apps on one line, scored leads, a free slot with his mark */
+.rp__feat > span { text-wrap: pretty; }
+
+/* phone */
+@media (max-width: 899px) {
+  .sm__l1 ol { padding: 6px 20px; }
+  .sm__l1 button { grid-template-columns: 1fr auto; min-height: 68px; }
+  .sm__l1 button span { font-size: 34px; letter-spacing: -.045em; }
+  .sm__h, .sm__ft small { font: var(--w-text) var(--fs-small)/1.4 var(--font); letter-spacing: 0; text-transform: none; }
+  .sm__l1 button small { display: none; }
+  .sm__l1 { display: flex; flex-direction: column; }
+  /* the four entries share the free height, so nothing is left empty above the card */
+  .sm__l1 ol { flex: 1; display: flex; flex-direction: column; } .sm__l1 li { flex: 0 1 112px; display: grid; } .sm__l1 li + li { border-top: 1px solid var(--line); }
+  .sm__l1 button { min-height: 64px; } .sm__l1 button span { font-size: 36px; }
+  .sm__feat { grid-template-columns: 1fr; padding: 14px 16px; box-shadow: none; }
+  .sm__feat:has(.sm__pic) { grid-template-columns: 120px 1fr; align-items: center; padding: 8px; }
+  .sm__feat .sm__pic { aspect-ratio: 16 / 10; border-radius: var(--r-xs); }
+  .sm__ic--app img { filter: none; }
+  .sm__feat--l1 { margin: auto 14px 14px; }
+  .sm__ft b { font: var(--w-head) var(--fs-lead)/1.2 var(--font-display); letter-spacing: -.02em; }
+  .sm__feat--l1 .sm__ft, .sm__feat--l1 .sm__ft i { letter-spacing: 0; }
+  .sheet { background: rgb(10 10 10 / .62); }
+  .sm__foot { background: var(--paper); gap: 8px; }
+  .sm .mn__lang a, .sm .mn__lang span { height: 36px; background: none; box-shadow: none; color: var(--ink-3); }
+  .sm .mn__lang a[aria-current] { background: var(--paper-2); color: var(--ink); }
+  .sm__l1, .sm__l2 { transition: translate .5s var(--glide), opacity var(--d-2) var(--ease-out); }
+}
+
+/* switching groups: the new columns slide in already readable, so the open panel is never an empty white box */
+@keyframes rpIn { from { opacity: .55; translate: calc(var(--dir, 0) * 14px) 0; } }
+.rp__cols { animation: rpIn .24s var(--ease-out); }
+.rp__col li { animation: none; }
+.nav .nav__groups a.rp__feat, .rp__foot { animation: rpIn .24s var(--ease-out); }
+@media (prefers-reduced-motion: reduce) { .rp__cols, .nav .nav__groups a.rp__feat, .rp__foot { animation: none; } }

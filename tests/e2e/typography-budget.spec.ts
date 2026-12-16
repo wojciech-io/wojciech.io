@@ -6,14 +6,17 @@ import { test, expect } from '@playwright/test';
 // hand-tuned size or weight per component, each harmless on its own.
 const BUDGET = 24;
 
-// The new Home (the static preview at /revolution/) has its own type scale (g22: phone sizes
-// 12/14/18/28/56) and a longer page. It measured 53 styles when it was last on `/`, so it gets its own
-// ceiling instead of the 24 of the other pages. Raise it only on purpose, the same way as BUDGET.
-const BUDGET_BY_PATH: Record<string, number> = { '/revolution/': 56 };
+// The new Home (the React page at /revolution/) has its own type scale and a longer page, so it gets its
+// own ceiling instead of the 24 of the other pages. The static Home it replaced measured 53 under a
+// ceiling of 56; the React Home is held to the same ceiling. Raise it only on purpose, the same way as BUDGET.
+const BUDGET_BY_PATH: Record<string, number> = { '/revolution/?hero=a': 56, '/revolution/?hero=b': 56, '/revolution/?hero=c': 56 };
 
 const PAGES = [
   '/',
-  '/revolution/',
+  // one of three openings is drawn per visitor (hero-test.ts), so each one is held to the ceiling
+  '/revolution/?hero=a',
+  '/revolution/?hero=b',
+  '/revolution/?hero=c',
   '/about/',
   '/work/',
   '/insights/',
@@ -28,6 +31,8 @@ for (const path of PAGES) {
     test.skip(testInfo.project.name !== 'chromium-desktop', 'Measured once, at desktop width.');
     await page.route(/https:\/\/.*cal\.com\/.*/, (route) => route.abort());
     await page.goto(path, { waitUntil: 'domcontentloaded' });
+    // A React page has no text until its bundle renders; measuring the empty shell would always pass.
+    await page.waitForFunction(() => { const r = document.getElementById('root'); return !r || r.childElementCount > 0; });
 
     const styles = await page.evaluate(() => {
       const seen = new Map<string, string>();

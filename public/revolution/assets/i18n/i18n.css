@@ -1,43 +1,52 @@
 /*
- * Per-language adjustments of the /revolution/ preview. Linked only from the translated pages
- * (/revolution/<lang>/), after the page's own styles, so it changes nothing on the English page.
- * Built by src/lib/revolutionLocalePages.ts; the strings are in src/data/revolution-i18n/.
+ * Per-language adjustments of the /revolution/ preview Home (the React app, apps/revolution-home). Linked only
+ * from the translated pages (/revolution/<lang>/), after the page's own styles, so it changes nothing on the
+ * English page. Built by src/lib/revolutionLocalePages.ts; the strings are in src/data/revolution-i18n/.
  *
- * Only what a longer or different script breaks lives here: the hero claims (sized for the English
- * words), font stacks for scripts the page fonts do not cover, and right-to-left mirroring.
+ * Only what a longer or different script breaks lives here. The page font (Mona) covers Latin; Japanese and
+ * Arabic fall back to the platform's fonts.
  */
 
-/* ---- hero claims -------------------------------------------------------------------------------
-   The page sizes the claims so the longest English word (about 3.5 em wide) fits the room beside the
-   photo. --hh-d is the width of the longest line of the claims in em, per language. */
-html[lang="pl"] { --hh-d: 5.4; }
-html[lang="de-DE"] { --hh-d: 5; }
-html[lang="es-ES"] { --hh-d: 4.4; }
-html[lang="it-IT"] { --hh-d: 4.4; }
-html[lang="da-DK"] { --hh-d: 4.2; }
-html[lang="nb-NO"] { --hh-d: 4.2; }
-html[lang="ja-JP"] { --hh-d: 6.3; }
-html[lang="ar"] { --hh-d: 4.8; }
+/* ---- the giant footer line ------------------------------------------------------------------------------
+   The font size is worked out from the screen width and the length of the line, so it never runs off the edge
+   (.pf__big in app.css). These are the lengths in em of each translation in Geist at weight 500, measured in
+   the browser, rounded up. Measure again when a translation changes. */
+html[lang="pl"] { --pf-em: 16.1; }
+html[lang="de-DE"] { --pf-em: 14.1; }
+html[lang="es-ES"] { --pf-em: 14.9; }
+html[lang="it-IT"] { --pf-em: 10.7; }
+html[lang="da-DK"] { --pf-em: 12; }
+html[lang="nb-NO"] { --pf-em: 13.1; }
+html[lang="ja-JP"] { --pf-em: 12.1; }
+html[lang="ar"] { --pf-em: 9.95; }
 
-@media (min-width: 768px) and (min-aspect-ratio: 1001/1000) {
-  html[lang] .hero .hh { font-size: clamp(30px, calc((50vw - var(--mw) * .5 - 2vw - var(--gut)) / var(--hh-d, 3.5)), 112px); }
+/* ---- the headlines of the three heroes --------------------------------------------------------------------
+   The sizes follow the longest line: either side of him in the first, one line each in the second, two in the third. */
+@media (min-width: 900px) {
+  html:is([lang="da-DK"], [lang="nb-NO"], [lang="it-IT"]) .hero .head { font-size: 48px; }
+  html[lang="ja-JP"] .hero .head { font-size: 44px; line-height: 1.22; } html[lang="ar"] .hero .head { font-size: 46px; line-height: 1.3; }
+  html:is([lang="de-DE"], [lang="es-ES"], [lang="it-IT"], [lang="da-DK"], [lang="nb-NO"]) .hc .hc__h { font-size: clamp(38px, 3.9vw, 56px); }
+  html[lang="ja-JP"] .hc .hc__h { font-size: clamp(32px, 3.3vw, 48px); line-height: 1.2; } html[lang="ar"] .hc .hc__h { font-size: clamp(38px, 3.9vw, 56px); line-height: 1.25; }
+  html:is([lang="de-DE"], [lang="es-ES"], [lang="da-DK"], [lang="nb-NO"]) .hb .hb__h { font-size: clamp(44px, 4.7vw, 70px); }
+  html[lang="ja-JP"] .hb .hb__h { font-size: clamp(38px, 3.9vw, 58px); line-height: 1.16; }
+}
+@media (max-width: 899px) {
+  html:is([lang="de-DE"], [lang="es-ES"], [lang="it-IT"], [lang="da-DK"], [lang="nb-NO"]) :is(.hc .hc__h, .mhero .mhead) { font-size: clamp(27px, 8.3vw, 42px); }
+  html[lang="ja-JP"] :is(.hc .hc__h, .mhero .mhead) { font-size: clamp(25px, 7.4vw, 38px); line-height: 1.2; } html[lang="ar"] :is(.hc .hc__h, .mhero .mhead) { line-height: 1.25; }
+  html:is([lang="de-DE"], [lang="es-ES"], [lang="nb-NO"], [lang="ja-JP"]) .hb .hb__h { font-size: clamp(20px, 6.4vw, 38px); }
+  html[lang="da-DK"] .hb .hb__h { font-size: clamp(18px, 5.9vw, 36px); }
 }
 
-/* ---- fonts ---------------------------------------------------------------------------------------
-   The page fonts (Mona Sans, Playfair Display) cover Latin only. Japanese and Arabic text falls back to
-   the system fonts of the platform, named here so the fallback is a good one and not the browser default.
-   No font files are added. */
-html[lang^="ja"] {
-  --sans: "Mona Sans", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", Meiryo, ui-sans-serif, system-ui, sans-serif;
-  --serif: "Playfair Display", "Hiragino Mincho ProN", "Yu Mincho", "Noto Serif JP", ui-serif, Georgia, serif;
-}
-html[lang="ar"] {
-  --sans: "Mona Sans", "Geeza Pro", "Noto Sans Arabic", "Segoe UI", Tahoma, ui-sans-serif, system-ui, sans-serif;
-  --serif: "Playfair Display", "Geeza Pro", "Noto Naskh Arabic", "Segoe UI", Tahoma, ui-serif, Georgia, serif;
+/* ---- the open menu: one height for every panel, so longer words get a smaller step ------------------------- */
+@media (min-width: 900px) {
+  html:not([lang="en"]) .nav .nav__groups .mp__prob a { padding-block: 10px; }
+  html:not([lang="en"]) .mp__prob b { font-size: 16px; line-height: 1.12; }
+  html:not([lang="en"]) .mp__prob small { margin-top: 4px; line-height: 1.3; }
+  html:is([lang="da-DK"], [lang="nb-NO"]) .mp--read .mb b { font-size: 17px; }
 }
 
-/* ---- Arabic: joined letters, right to left ---------------------------------------------------------
-   Letter spacing and a narrower font stretch break the joins of a cursive script. */
+/* ---- Arabic: joined letters, right to left ----------------------------------------------------------------
+   Letter spacing, a narrower font stretch and capitals break the joins of a cursive script. */
 html[lang="ar"] *, html[lang="ar"] *::before, html[lang="ar"] *::after {
   letter-spacing: 0 !important;
   font-stretch: 100% !important;
@@ -45,18 +54,12 @@ html[lang="ar"] *, html[lang="ar"] *::before, html[lang="ar"] *::after {
   font-style: normal !important;
 }
 
-/* Right to left: the first claim goes on the right of the photo, the second on the left.
-   Same room and positions as the English layout, mirrored. Landscape screens only; the phone and
-   portrait layouts stack the claims and flip with the document direction. */
-@media (min-width: 768px) and (min-aspect-ratio: 1001/1000) {
-  html[dir="rtl"] .hero .hh .l1 { right: auto; left: calc(50% + var(--mw) * .5 + 2vw); text-align: right; }
-  html[dir="rtl"] .hero .hh .l2 { left: auto; right: calc(50% + var(--mw) * .5 + 2vw); text-align: right; }
-}
+/* The hero is one fixed 1440 × 900 composition: it keeps its sides, only the headline reads right to left. */
+html[dir="rtl"] .hero .stage { direction: ltr; }
+html[dir="rtl"] .hero__copy { direction: rtl; left: 28px; } html[dir="rtl"] .hero .head__l { right: auto; left: calc(100% + 656px); text-align: left; }
 
-/* ---- Right to left: parts of the page positioned with physical left and right ----------------------- */
-/* apps: the list starts on the right, so the chosen screen stands on the left, level with the first row */
-@media (min-width: 901px) {
-  html[dir="rtl"] .ap__d { right: auto; left: 0; }
-}
-html[dir="rtl"] .ap__bt { text-align: right; }
-html[dir="rtl"] .ap__bt::before { left: auto; right: 0; }
+/* The 404 heading sets two lines at a line height of .9, which suits capitals. Arabic letters reach far below
+   the baseline, and their dots would land on the paragraph under the heading. */
+html[lang="ar"] .q-nf__hd h1 { line-height: 1.25; }
+/* four topics and the send button on one row of a phone: the longer words go without their icons */
+@media (max-width: 430px) { html:is([lang="es-ES"], [lang="da-DK"], [lang="nb-NO"], [lang="ja-JP"], [lang="ar"]) .ask__tips svg { display: none; } }

@@ -1,115 +1,101 @@
 import NumberFlow from "@number-flow/react"
-import { motion, useReducedMotion } from "motion/react"
-import { useLayoutEffect, useRef, useState } from "react"
-import { siGoogleads } from "simple-icons"
+import { animate, useReducedMotion } from "motion/react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { CAMPAIGNS, SEGMENTS, pln, type Id, type Seg } from "./data"
-
-export const GadsIcon = ({ size = 16, color = "currentColor" }: { size?: number; color?: string }) => (
-  <svg width={size} height={size} viewBox="0 0 24 24" fill={color} aria-label="Google Ads"><path d={siGoogleads.path} /></svg>
-)
+import { CAMPAIGN_ICON, Icon, SEGMENT_ICON } from "./icons"
 
 type Flows = Record<Id, Partial<Record<Seg, number>>>
 const format = { useGrouping: "always" } as const
+const PORT = 3
+const sum = (f: Flows, s: Seg) => CAMPAIGNS.reduce((a, c) => a + (f[c.id][s] ?? 0), 0)
+const budget = (f: Flows, id: Id) => Object.values(f[id]).reduce((a, b) => a + (b ?? 0), 0)
 
-/** Today's budget as a two-column flow. Horizontal on wide screens, vertical on phones. */
-export function Flow({ flows, before, selected, onSelect, done, preview }: {
-  flows: Flows; before: Flows; selected: Id; onSelect: (id: Id) => void; done: Id[]; preview: Id | null
-}) {
+/** The money on its way from the old split to the new one. Shapes are drawn from these values, so they always fit the current width. */
+function useMoving(target: Flows) {
+  const [shown, setShown] = useState(target)
+  const last = useRef(target)
+  const still = useReducedMotion()
+  const key = JSON.stringify(target)
+  useEffect(() => {
+    const from = last.current
+    const set = (p: number) => {
+      last.current = Object.fromEntries(CAMPAIGNS.map((c) => [c.id, Object.fromEntries(SEGMENTS.filter((s) => target[c.id][s.id] != null).map((s) => {
+        const a = from[c.id][s.id] ?? 0
+        return [s.id, a + (target[c.id][s.id]! - a) * p]
+      }))])) as Flows
+      setShown(last.current)
+    }
+    if (still) { set(1); return }
+    const run = animate(0, 1, { duration: 0.7, ease: [0.16, 1, 0.3, 1], onUpdate: set })
+    return () => run.stop()
+  }, [key, still])
+  return shown
+}
+
+/** Where today's budget lands: campaigns on the left, segments on the right, band height is money. What leaves the segments is hatched orange. The state before a decision stays as a dotted outline. */
+export function Flow({ flows, before, selected, onSelect, done }: { flows: Flows; before: Flows; selected: Id; onSelect: (id: Id) => void; done: Id[] }) {
   const ref = useRef<HTMLDivElement>(null)
   const [w, setW] = useState(800)
-  const reduce = useReducedMotion()
   useLayoutEffect(() => {
     const ro = new ResizeObserver(([e]) => setW(e.contentRect.width))
     ro.observe(ref.current!)
     return () => ro.disconnect()
   }, [])
 
-  const vertical = w < 560
-  const k = vertical ? 0.19 : 0.215
-  const gap = vertical ? 6 : 18
-  const nodeH = vertical ? 92 : 98
-  const H = vertical ? 356 : nodeH * 4 + gap * 3
-  const L = vertical ? (w - gap * 3) / 4 : Math.min(248, w * 0.33)
-  const R = vertical ? L : Math.min(184, w * 0.25)
+  const small = w < 480
+  const H = small ? 372 : 404, GAP = small ? 34 : 36
+  const total = SEGMENTS.reduce((a, s) => a + sum(before, s.id), 0)
+  const k = (H - GAP * 3) / total
+  const L = small ? 92 : w < 640 ? 180 : 244
+  const R = small ? 90 : 122
+  const x0 = L + PORT, x1 = w - R - PORT, mx = (x0 + x1) / 2
+  // Nodes keep the place they had before any decision, so only the money moves.
+  const centres = (sizes: number[]) => { let y = 0; return sizes.map((v) => { const c = y + (v * k) / 2; y += v * k + GAP; return c }) }
+  const left = centres(CAMPAIGNS.map((c) => budget(before, c.id)))
+  const right = centres(SEGMENTS.map((s) => sum(before, s.id)))
 
-  const leftPos = (i: number) => (vertical ? { x: i * (L + gap), y: 0, w: L, h: nodeH } : { x: 0, y: i * (nodeH + gap), w: L, h: nodeH })
-  const rightPos = (i: number) => (vertical ? { x: i * (R + gap), y: H - nodeH, w: R, h: nodeH } : { x: w - R, y: i * (nodeH + gap), w: R, h: nodeH })
-
-  const sum = (f: Flows, s: Seg) => CAMPAIGNS.reduce((a, c) => a + (f[c.id][s] ?? 0), 0)
-  const total = SEGMENTS.reduce((a, s) => a + sum(flows, s.id), 0)
-
-  // Ribbon ports are stacked inside each node, centred on its edge.
-  const outUsed: Record<string, number> = {}
-  const inUsed: Record<string, number> = {}
-  const ribbons = CAMPAIGNS.flatMap((c, ci) =>
-    SEGMENTS.flatMap((s, si) => {
+  const bands = (f: Flows) => {
+    const out: Record<string, number> = {}, into: Record<string, number> = {}
+    return CAMPAIGNS.flatMap((c, ci) => SEGMENTS.flatMap((s, si) => {
       if (before[c.id][s.id] == null) return []
-      const v = flows[c.id][s.id] ?? 0
-      const t = v * k
-      const a = leftPos(ci), b = rightPos(si)
-      const outTotal = SEGMENTS.reduce((x, q) => x + (flows[c.id][q.id] ?? 0), 0) * k
-      const inTotal = sum(flows, s.id) * k
-      const o = outUsed[c.id] ?? 0, n = inUsed[s.id] ?? 0
-      outUsed[c.id] = o + t
-      inUsed[s.id] = n + t
-      let d: string, mid: string
-      if (vertical) {
-        const x0 = a.x + (a.w - outTotal) / 2 + o, x1 = b.x + (b.w - inTotal) / 2 + n
-        const y0 = a.y + a.h, y1 = b.y, my = (y0 + y1) / 2
-        d = `M ${x0} ${y0} C ${x0} ${my} ${x1} ${my} ${x1} ${y1} L ${x1 + t} ${y1} C ${x1 + t} ${my} ${x0 + t} ${my} ${x0 + t} ${y0} Z`
-        mid = `M ${x0 + t / 2} ${y0} C ${x0 + t / 2} ${my} ${x1 + t / 2} ${my} ${x1 + t / 2} ${y1}`
-      } else {
-        const y0 = a.y + (a.h - outTotal) / 2 + o, y1 = b.y + (b.h - inTotal) / 2 + n
-        const x0 = a.x + a.w, x1 = b.x, mx = (x0 + x1) / 2
-        d = `M ${x0} ${y0} C ${mx} ${y0} ${mx} ${y1} ${x1} ${y1} L ${x1} ${y1 + t} C ${mx} ${y1 + t} ${mx} ${y0 + t} ${x0} ${y0 + t} Z`
-        mid = `M ${x0} ${y0 + t / 2} C ${mx} ${y0 + t / 2} ${mx} ${y1 + t / 2} ${x1} ${y1 + t / 2}`
-      }
-      return [{ key: `${c.id}-${s.id}`, c, s, v, t, d, mid }]
-    }),
-  )
+      const t = (f[c.id][s.id] ?? 0) * k
+      const y0 = left[ci] - (budget(f, c.id) * k) / 2 + (out[c.id] ?? 0)
+      const y1 = right[si] - (sum(f, s.id) * k) / 2 + (into[s.id] ?? 0)
+      out[c.id] = (out[c.id] ?? 0) + t
+      into[s.id] = (into[s.id] ?? 0) + t
+      return [{ key: `${c.id}-${s.id}`, c, s, t, d: `M ${x0} ${y0} C ${mx} ${y0} ${mx} ${y1} ${x1} ${y1} L ${x1} ${y1 + t} C ${mx} ${y1 + t} ${mx} ${y0 + t} ${x0} ${y0 + t} Z` }]
+    }))
+  }
+  const moving = useMoving(flows)
+  const rank = (r: { c: { id: Id }; s: { id: Seg } }) => (r.c.id === selected ? 2 : 0) + (r.s.id === "out" ? 1 : 0)
+  const now = bands(moving).sort((a, b) => rank(a) - rank(b))
+  // What a decision adds to the selected campaign is lit along the edge of the old band.
+  const grown = (r: { c: { id: Id }; s: { id: Seg } }) => r.c.id === selected && (flows[r.c.id][r.s.id] ?? 0) > (before[r.c.id][r.s.id] ?? 0)
+  const port = (y: number, v: number) => ({ y: y - (v * k) / 2, height: v * k })
 
   return (
-    <div ref={ref} className="flow" style={{ height: H }}>
+    <div ref={ref} className={`flow${small ? " sm" : ""}`} style={{ height: H }}>
       <svg width={w} height={H} className="flow-svg" aria-hidden="true">
-        {ribbons.map((r) => (
-          <g key={r.key}>
-            <motion.path initial={false} animate={{ d: r.d, opacity: r.v === 0 ? 0 : 1 }} transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }} className={`rib${r.s.id === "out" ? " leak" : ""}${r.c.id === selected ? " sel" : ""}`} />
-            {!reduce && r.v > 0 && Array.from({ length: Math.max(1, Math.round(r.v / 55)) }, (_, i, ) => (
-              <circle key={`${i}-${r.mid}`} r={r.c.id === selected ? 2.6 : 1.8} fill="#fff" opacity={r.c.id === selected ? 0.95 : 0.55}>
-                <animateMotion dur={`${r.c.id === selected ? 2.2 : 3.6}s`} begin={`${-(i * 3.6) / Math.max(1, Math.round(r.v / 55)) - r.t / 90}s`} repeatCount="indefinite" path={r.mid} />
-              </circle>
-            ))}
-          </g>
-        ))}
-        {preview && ribbons.filter((r) => r.c.id === preview).map((r) => (
-          <path key={"p" + r.key} d={r.d} fill="none" stroke="#FDBA74" strokeWidth={1.5} strokeDasharray="4 5" />
-        ))}
+        <defs>{["hatch", "hatch-dim"].map((id) => <pattern key={id} id={id} className={id} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" /><rect width="1.75" height="7" /></pattern>)}</defs>
+        {now.map((r) => <path key={r.key} d={r.d} className={`rib${r.s.id === "out" ? " leak" : ""}${r.c.id === selected ? " sel" : ""}${grown(r) ? " gain" : ""}`} />)}
+        {bands(before).filter(grown).map((r) => <path key={"b" + r.key} d={r.d} className="rib sel" />)}
+        {bands(before).filter((r) => flows[r.c.id][r.s.id] === 0).map((r) => <path key={"g" + r.key} d={r.d} className="ghost" />)}
+        {CAMPAIGNS.map((c, i) => <rect key={c.id} x={L} width={PORT} {...port(left[i], budget(moving, c.id))} className={`port${c.flow.out ? " leak" : ""}${c.id === selected ? " sel" : ""}`} />)}
+        {SEGMENTS.map((s, i) => <rect key={s.id} x={x1} width={PORT} {...port(right[i], sum(moving, s.id))} className={`port${s.id === "out" ? " leak" : ""}${(flows[selected][s.id] ?? 0) > 0 ? " sel" : ""}`} />)}
       </svg>
 
-      {CAMPAIGNS.map((c, i) => {
-        const p = leftPos(i)
-        const budget = Object.values(flows[c.id]).reduce((a, b) => a + (b ?? 0), 0)
-        const isDone = done.includes(c.id)
-        return (
-          <button key={c.id} type="button" className={`node camp${selected === c.id ? " on" : ""}${vertical ? " v" : ""}`} aria-pressed={selected === c.id}
-            style={{ left: p.x, top: p.y, width: p.w, height: p.h }} onClick={() => onSelect(c.id)}>
-            <span className="nm">{vertical ? <GadsIcon size={14} color="#C9D1F0" /> : <i className="gi"><GadsIcon size={15} color="#fff" /></i>}<b>{vertical ? c.short : c.name}</b></span>
-            <span className="amt"><NumberFlow value={budget} format={format} locales="pl-PL" /> <small>{vertical ? "PLN" : "PLN a day"}</small></span>
-            <span className={`pill ${isDone ? "ok" : c.tag.toLowerCase()}`}>{isDone ? "✓ Done" : c.tag}</span>
-          </button>
-        )
-      })}
+      {CAMPAIGNS.map((c, i) => (
+        <button key={c.id} type="button" className={`node camp${selected === c.id ? " on" : ""}`} aria-pressed={selected === c.id} style={{ top: left[i], width: L - (small ? 10 : 16) }} onClick={() => onSelect(c.id)}>
+          {!small && <i className="tile"><Icon n={done.includes(c.id) ? "check" : CAMPAIGN_ICON[c.id]} size={18} /></i>}
+          <span><b>{small ? c.short : w < 640 ? c.name.split(" · ")[0] : c.name}</b><em><NumberFlow value={budget(flows, c.id)} format={format} locales="pl-PL" /> {small ? "PLN" : "PLN a day"}</em></span>{done.includes(c.id) && <span className="sr">Done</span>}
+        </button>
+      ))}
 
       {SEGMENTS.map((s, i) => {
-        const p = rightPos(i)
-        const v = sum(flows, s.id)
-        const was = sum(before, s.id)
+        const v = sum(flows, s.id), was = sum(before, s.id), all = SEGMENTS.reduce((a, x) => a + sum(flows, x.id), 0)
         return (
-          <div key={s.id} className={`node segn${s.id === "out" ? " out" : ""}${v === 0 ? " empty" : ""}${vertical ? " v" : ""}`}
-            style={{ left: p.x, top: p.y, width: p.w, height: p.h }}>
-            <span className="nm"><b>{s.name}</b></span>
-            <span className="amt"><NumberFlow value={v} format={format} locales="pl-PL" /> <small>PLN</small></span>
-            <span className="sh">{v !== was ? <em>{v > was ? "+" : "−"}{pln(Math.abs(v - was))}</em> : `${total ? Math.round((v / total) * 100) : 0}%`}</span>
+          <div key={s.id} className={`node segn${s.id === "out" && v > 0 ? " out" : ""}${(flows[selected][s.id] ?? 0) > 0 || (v !== was && s.id === "out") ? " on" : ""}`} style={{ top: right[i], width: R - (small ? 10 : 14) }}>
+            <span><b>{!small && <Icon n={SEGMENT_ICON[s.id]} size={14} />}{s.name}</b><em><NumberFlow value={v} format={format} locales="pl-PL" /> PLN</em><i>{v !== was ? `${v > was ? "+" : "−"}${pln(Math.abs(v - was))}` : `${Math.round((v / all) * 100)}%`}</i></span>
           </div>
         )
       })}

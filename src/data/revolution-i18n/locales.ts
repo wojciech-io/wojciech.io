@@ -33,8 +33,55 @@ export const PREVIEW_LOCALES: readonly PreviewLocale[] = [
 
 export const TRANSLATED_LOCALES = PREVIEW_LOCALES.filter((l) => l.key !== 'en');
 
-/** Preview pages that go through the translation build. Others stay English. */
-export const TRANSLATED_PAGES: readonly string[] = ['index.html'];
+/**
+ * Preview pages that go through the translation build: every page of the preview.
+ */
+export const TRANSLATED_PAGES: readonly string[] = [
+  '404.html',
+  'index.html',
+  'about.html',
+  'app.html',
+  'cases.html',
+  'contact.html',
+  'cookies.html',
+  'gtm.html',
+  'growth.html',
+  'marketing.html',
+  'insight.html',
+  'insights.html',
+  'library.html',
+  'newsletter.html',
+  'privacy.html',
+  'stack.html',
+  'apps/inbound-lead-review-agent.html',
+  'apps/marketing-performance-hub.html',
+  'apps/service-growth-analytics.html',
+  'apps/team-task-board.html',
+  'insights/ai-review-before-crm-write.html',
+  'insights/dashboard-with-late-data.html',
+  'insights/evaluate-ai-search-visibility.html',
+  'insights/find-ecommerce-friction.html',
+  'insights/keep-ownership-through-handoffs.html',
+  'insights/measure-mature-cohorts.html',
+  'insights/overlap-safe-email-audiences.html',
+  'work/city-of-lodz.html',
+  'work/codilime.html',
+  'work/ecommerce-funnel-diagnosis.html',
+  'work/form-to-crm-handoff.html',
+  'work/getresponse.html',
+  'work/gi-group.html',
+  'work/industry-landing-pages.html',
+  'work/lcdnikp.html',
+  'work/lifecycle-intervention-design.html',
+  'work/lilla-house.html',
+  'work/marquard-media.html',
+  'work/mbank.html',
+  'work/multichannel-data-engine.html',
+  'work/sentione.html',
+  'work/tekhuset.html',
+  'work/website-migration.html',
+  'work/webwave.html',
+];
 
 /**
  * A script of the preview that misbehaves in one language is patched in a per-language copy, written to
@@ -47,7 +94,4 @@ export interface ScriptPatch {
   replace: string;
 }
 
-export const SCRIPT_PATCHES: Partial<Record<PreviewLocaleKey, ScriptPatch[]>> = {
-  // The hero claims animate letter by letter; separate letter elements cannot join, so Arabic animates per word.
-  ar: [{ file: 'assets/g22/home-r7.js', find: "part.split('')", replace: '[part]' }],
-};
+export const SCRIPT_PATCHES: Partial<Record<PreviewLocaleKey, ScriptPatch[]>> = {};

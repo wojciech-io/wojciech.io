@@ -8,16 +8,7 @@ import { test, expect, type Page } from '@playwright/test';
 type Demo = { name: string; path: string; play: (page: Page) => Promise<void> };
 
 const demos: Demo[] = [
-  {
-    name: 'adsai',
-    path: '/revolution/apps/adsai.html',
-    play: async (page) => {
-      const d = page.locator('[data-rev-demo="adsai"]');
-      await d.locator('[data-act="gen"]').click();
-      await d.locator('[data-yes]').click();
-      await expect(d.locator('[data-undo="gen"]')).toBeVisible();
-    },
-  },
+  // adsai: apps/adsai.html now forwards to app.html?app=adsai, which links the full AdsAI app instead of the embedded demo.
   {
     name: 'lead',
     path: '/revolution/apps/inbound-lead-review-agent.html',

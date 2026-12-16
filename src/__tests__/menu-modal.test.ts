@@ -1,6 +1,8 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { pages as syncedPages } from '../../scripts/sync-preview-chrome.mjs';
+import { staticPages } from './revolution-pages';
 
 /*
  * While the menu of a preview page is open it is a modal layer: the page behind it is inert, Tab cycles through the header and the
@@ -15,8 +17,9 @@ const pages = readdirSync(dir).filter((f) => f.endsWith('.html'));
 const withMenu = pages.filter((f) => readFileSync(join(dir, f), 'utf8').includes('id="mn"'));
 
 describe('menu as a modal layer', () => {
-  it('finds the pages that carry the menu', () => {
-    expect(withMenu.length).toBeGreaterThanOrEqual(13);
+  it('finds the menu on every static top-level page (the React pages render their own)', () => {
+    const synced = (syncedPages() as Array<{ path: string }>).map((p) => p.path).filter((p) => !p.includes('/'));
+    expect([...withMenu].sort()).toEqual([...synced].sort());
   });
 
   it.each(withMenu)('%s loads the shared script once', (page) => {
@@ -25,11 +28,10 @@ describe('menu as a modal layer', () => {
     expect(html).toContain('<script src="assets/g22/menu-a11y.js" defer></script>');
   });
 
-  const detail = ['work', 'apps', 'insights'].flatMap((d) => readdirSync(join(dir, d)).filter((f) => f.endsWith('.html')).map((f) => `${d}/${f}`));
+  // The detail pages moved to React (they render their own menu) or forward to their replacement; any static one left keeps this menu.
+  const detail = staticPages().map((p) => p.page).filter((p) => p.includes('/'));
 
-  it('the detail pages (work, apps, insights) carry the menu too', () => {
-    expect(detail.length).toBeGreaterThanOrEqual(19);
-  });
+  it.skipIf(detail.length > 0)('no static detail page is left: work, apps and insights are React pages', () => { expect(detail).toEqual([]); });
 
   it.each(detail)('%s has the menu, loads the shared focus trap once, and runs the chrome script', (page) => {
     const html = readFileSync(join(dir, page), 'utf8');

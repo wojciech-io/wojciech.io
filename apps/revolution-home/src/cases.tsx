@@ -1,0 +1,80 @@
+/* Cases on the Home: three cards, filtered by the role (TRESC-HOME 4.1 and 5.4, benchmark change 6.1.3).
+   The result is the card headline and the case name drops to a small label. Every line is taken from what the
+   case pages under /work already publish: no numbers, no company names (question 5). Lifecycle interventions
+   (a take-home) and Content studio (a redirect to Woody) stay off the Home (question 7). */
+import './home-sections.css';
+import { Ph } from './ph';
+import { tag } from './track';
+import { ROLE_LABEL, useRole, type RoleId } from './role';
+
+type Case = { slug: string; t: string; status: string; result: string; problem: string; built: string };
+
+const CASES: Record<string, Case> = {
+  handoff: { slug: 'form-to-crm-handoff', t: 'Form-to-CRM handoff', status: 'In use',
+    result: 'One submission ends as one CRM record with one owner.',
+    problem: 'Forms arrive in a shared inbox and nobody knows who owns them.',
+    built: 'One pattern from form field to CRM record, owner and tracking event.' },
+  funnel: { slug: 'ecommerce-funnel-diagnosis', t: 'Ecommerce funnel diagnosis', status: 'Delivered',
+    result: 'The first test goes on the step from product page to basket.',
+    problem: 'Traffic is fine. Orders are not. Where do people stop?',
+    built: 'A step-by-step funnel from product page to order.' },
+  engine: { slug: 'multichannel-data-engine', t: 'Multichannel data engine', status: 'In use',
+    result: 'Every report reads one mapping. A late feed stays in its own lane.',
+    problem: 'Every channel reports its own number and none of them add up.',
+    built: 'One reporting model over independent feeds, with a run state per source.' },
+  landing: { slug: 'industry-landing-pages', t: 'Industry landing pages', status: 'Documented rollout',
+    result: 'Each segment has its own page, measured the same way.',
+    problem: 'One product page tries to answer every segment and answers none.',
+    built: 'A page per segment with one structure and one tracked next step.' },
+  migration: { slug: 'website-migration', t: 'Website migration', status: 'Documented rollout',
+    result: 'Every old URL has a live successor, released in batches.',
+    problem: 'We are changing the site and cannot afford to lose the pipeline.',
+    built: 'A URL inventory, a redirect map and readiness checks by page group.' },
+};
+
+/* the three cards per filter, in page order (TRESC-HOME 4.1) */
+const PICK: Record<RoleId | 'all', string[]> = {
+  all: ['handoff', 'funnel', 'engine'],
+  founder: ['funnel', 'engine', 'landing'],
+  sales: ['handoff', 'landing', 'engine'],
+  marketing: ['funnel', 'landing', 'migration'],
+  revops: ['handoff', 'engine', 'landing'],
+};
+const FILTERS: [RoleId | null, string][] = [[null, 'All'], ...(Object.entries(ROLE_LABEL) as [RoleId, string][])];
+
+/* `full` is the Cases page: every case until a role is picked, and no link to itself */
+export function Cases({ full = false }: { full?: boolean }) {
+  const [role, setRole] = useRole();
+  const cards = full && !role ? Object.values(CASES) : PICK[role ?? 'all'].map((k) => CASES[k]);
+  return (
+    <section className={`hs wrap${full ? ' hs--full' : ''}`} id="cases" aria-labelledby="cases-h">
+      <div className="hs__top hs__top--row">
+        <div>
+          {!full && <p className="eyebrow">Cases</p>}
+          <h2 className="hs__h2" id="cases-h">Problems I fixed and what changed</h2>
+        </div>
+        <div className="hs-filter" role="group" aria-label="Show cases for">
+          {FILTERS.map(([id, label]) => (
+            <button key={label} type="button" aria-pressed={role === id} onClick={() => setRole(id)}>{label}</button>
+          ))}
+        </div>
+      </div>
+      <ul className="hs-cases" aria-live="polite">
+        {cards.map((c) => (
+          <li key={c.slug}>
+            <a className="hs-case" href={`work/${c.slug}.html`} {...tag('Case', full ? 'cases_problems' : 'home_cases')}>
+              <span className="hs-case__k">{c.t}</span>
+              <h3 className="hs-case__h">{c.result}</h3>
+              <dl className="hs-case__dl">
+                <div><dt>Problem</dt><dd>“{c.problem}”</dd></div>
+                <div><dt>Built</dt><dd>{c.built}</dd></div>
+              </dl>
+              <span className="hs-case__ft"><em className="hs-tag">{c.status}</em><span className="hs-more">Read the case<Ph n="arrow-right" /></span></span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      {!full && <a className="hs-link" href="cases.html">All cases<Ph n="arrow-right" /></a>}
+    </section>
+  );
+}
