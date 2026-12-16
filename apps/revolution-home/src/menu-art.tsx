@@ -69,7 +69,7 @@ export function Notes({ close }: { close: () => void }) {
 export function Espresso({ id, close }: { id: string; close: () => void }) {
   return (
     <div className="mnl">
-      <a className="mnl__top" href="newsletter.html" onClick={close}><img src="/revolution/h/scene/espresso.webp" alt="" decoding="async" /><b>AI Espresso</b><small>One short note on what changed in AI</small></a>
+      <a className="mnl__top" href="newsletter.html" onClick={close}><img src="/revolution/h/scene/espresso.webp" alt="" decoding="async" /><b>AI Espresso</b><small>Three AI stories with your first coffee</small></a>
       <SignUp id={id} />
     </div>
   );

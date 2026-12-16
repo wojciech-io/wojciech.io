@@ -22,7 +22,8 @@ import { PROBLEMS, ROLES, SOLUTION } from './data/broken';
 import { LibraryPage, CasesPage, StackPage, AppPage } from './pages2';
 import { ContactPage } from './contact';
 import { BookDialog } from './book-dialog';
-import { LensPage, NotePage, NewsletterPage, LegalPage, NotFound } from './pages3';
+import { LensPage, NotePage, LegalPage, NotFound } from './pages3';
+import { NewsletterPage } from './espresso';
 import { SolutionPage, SolutionsIndex } from './solutions';
 import { CompanyPage } from './company';
 import { Paths } from './paths';
@@ -817,7 +818,6 @@ function Quote() {
 /* The 3D tiles (public/revolution/h/brand/3d): the same shapes as the logo, rendered. From 40px up; smaller places use flat icons. */
 const Tile3d = ({ n }: { n: string }) => <img className="tile3d" src={`/revolution/h/brand/3d/${n}.webp`} alt="" width="96" height="96" loading="lazy" decoding="async" />;
 const TILE: Record<string, string> = { espresso: 'espresso', insights: 'insights', work: 'library' };
-const EspMark = () => <Tile3d n="espresso" />;
 
 const SOC: [string, string, string][] = [['LinkedIn', 'https://www.linkedin.com/in/wojciech-luszczynski', 'LinkedIn'], ['GitHub', 'https://github.com/wojciechluszczynski', 'GitHub'], ['X', 'https://twitter.com/w_luszczynski', 'X'], ['Substack', 'https://substack.com/@wojciechluszczynski', 'Substack']];
 const FOOT: [string, [string, string, boolean?][]][] = [
@@ -829,7 +829,7 @@ const FOOT: [string, [string, string, boolean?][]][] = [
 
 /* r21: the end is the hero again, at night: dark room, quiet photo, the question on the lime slab, then a real footer */
 const READS: [string, string, string, string, string, boolean][] = [
-  ['espresso', 'AI Espresso', 'Short notes on the AI tools I use for real work.', 'Read the newsletter', 'newsletter.html', false],
+  ['espresso', 'AI Espresso', 'Three AI stories with your first coffee. Under three minutes.', 'Read the newsletter', 'newsletter.html', false],
   ['insights', 'Insights', 'Longer pieces on GTM, CRM data and AI adoption.', 'Read the articles', 'insights.html', false],
   ['work', 'Library', 'Tools, files and demos I use with clients.', 'Open the Library', 'library.html', false],
 ];
@@ -850,6 +850,24 @@ function Reads() {
   );
 }
 
+/* The shelf (Wojciech, 16.12.2026: "ta stopka jeszcze mi się generyczna wydaje"): six things from his desk standing on the
+   lime slab, each one a way on. Rendered with the article covers, so they are one set. On a phone there is room for four. */
+const SHELF: [string, string, string, boolean?][] = [
+  ['phone', 'Book a call', CAL, true], ['case', 'Cases', 'cases.html'], ['laptop', 'Apps', './index.html#work'],
+  ['robot', 'Library', 'library.html'], ['paper', 'Insights', 'insights.html'], ['cup', 'AI Espresso', 'newsletter.html'],
+];
+function Shelf() {
+  const [ref, seen] = useSeen<HTMLElement>('-6%');
+  return (
+    <nav className={`shelf${seen ? ' in' : ''}`} ref={ref} aria-label="On my desk">
+      {SHELF.map(([k, t, u, ext], i) => (
+        <a key={k} className={`shelf__i shelf__i--${k}`} style={{ '--i': i } as CSSProperties} href={ext ? u : R(u)} {...mp(u, 'footer')} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}>
+          <span className="shelf__o"><img src={`/revolution/h/shelf/${k}.webp`} alt="" width="420" height="420" loading="lazy" decoding="async" /></span><b>{t}</b>
+        </a>))}
+    </nav>
+  );
+}
+
 function End() {
   const [ref, seen] = useSeen<HTMLElement>('-10%');
   return (
@@ -860,6 +878,7 @@ function End() {
         <Prompt big />
       </div>
       <footer className="pf">
+        <Shelf />
         <div className="pf__slab">
           <div className="pf__grid">
             <div className="pf__id">
@@ -869,11 +888,6 @@ function End() {
             </div>
             <div className="pf__cols">{FOOT.map(([h, items]) => <nav key={h} aria-label={h}><h3>{h}</h3>{items.map(([t, u, ext]) => <a key={t} href={R(u)} {...mp(u, 'footer')} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}>{t}</a>)}</nav>)}</div>
           </div>
-          <a className="pf__esp" href={R("newsletter.html")} {...mp("newsletter.html", 'footer')}>
-            <span className="pf__cup" aria-hidden="true"><EspMark /></span>
-            <span className="pf__esp-t"><b>AI Espresso</b><span>One short note a week on the AI tools I use for real work.</span></span>
-            <span className="pf__sub">Subscribe <i aria-hidden="true"><Ph n="arrow-right" /></i></span>
-          </a>
         </div>
         <div className="pf__base">
           <a className="logo" href="./index.html" translate="no" aria-label="Wojciech Luszczynski, home"><Mk /><span className="wm"><i>Wojciech</i><b>Luszczynski</b></span></a>
@@ -938,7 +952,7 @@ function Page() {
   const pg = document.body.dataset.page;
   if (pg) return (<>
     <Nav theme={theme} flip={flip} />
-    {pg === 'insights' ? <InsightsPage /> : pg === 'insight' ? <InsightPage /> : pg === 'library' ? <LibraryPage theme={theme} /> : pg === 'cases' ? <CasesPage /> : pg === 'stack' ? <StackPage Mark={Mark} /> : pg === 'app' ? <AppPage theme={theme} /> : pg === 'contact' ? <ContactPage /> : pg === 'lens' ? <LensPage Mark={Mark} /> : pg === 'solution' ? <SolutionPage /> : pg === 'solutions' ? <SolutionsIndex /> : pg === 'company' ? <CompanyPage /> : pg === 'note' ? <NotePage /> : pg === 'newsletter' ? <NewsletterPage Mark={Mark} Cup={EspMark} /> : pg === 'privacy' || pg === 'cookies' ? <LegalPage kind={pg} /> : pg === '404' ? <NotFound /> : <AboutPage Mark={Mark} Quote={Quote} />}
+    {pg === 'insights' ? <InsightsPage /> : pg === 'insight' ? <InsightPage /> : pg === 'library' ? <LibraryPage theme={theme} /> : pg === 'cases' ? <CasesPage /> : pg === 'stack' ? <StackPage Mark={Mark} /> : pg === 'app' ? <AppPage theme={theme} /> : pg === 'contact' ? <ContactPage /> : pg === 'lens' ? <LensPage Mark={Mark} /> : pg === 'solution' ? <SolutionPage /> : pg === 'solutions' ? <SolutionsIndex /> : pg === 'company' ? <CompanyPage /> : pg === 'note' ? <NotePage /> : pg === 'newsletter' ? <NewsletterPage Mark={Mark} /> : pg === 'privacy' || pg === 'cookies' ? <LegalPage kind={pg} /> : pg === '404' ? <NotFound /> : <AboutPage Mark={Mark} Quote={Quote} />}
     <End />
     <BookDialog />
   </>);

@@ -444,20 +444,8 @@ export function NotePage() {
   );
 }
 
-/* ---------- AI Espresso ---------- */
-const ISSUE: [string, string, string, string, string][] = [
-  ['Routing', 'GitHub ships Opus 4.8 fast mode to Copilot.', 'It lands the same week Anthropic retires fast mode for 4.6.', 'Teams will pick models per task and per budget. The routing layer is the new architecture.', 'github.blog'],
-  ['Seats', 'OpenAI folds Codex into ChatGPT Business seats.', 'One per-user price now covers ChatGPT and Codex.', 'Flat pricing makes agent coding a default, not a line item someone has to justify.', 'help.openai.com'],
-  ['Supply chain', 'GitHub locks the Actions cache for untrusted triggers.', 'Forked pull requests get read-only cache.', 'Agentic CI runs more outside code. Cache isolation is now part of the threat model.', 'github.blog'],
-];
-const ARCHIVE: [string, string, string][] = [
-  ['Fast mode becomes architecture.', 'Routing', 'June 29'], ['Agents become an operational resource.', 'Lifecycle', 'June 28'], ['Production needs runtime, memory, a gate.', 'Runtime', 'June 27'],
-  ['Top models arrive through gates.', 'Access', 'June 26'], ['The workspace is set. Now the rules.', 'Control', 'June 25'], ['Agents get hands, now meters.', 'Telemetry', 'June 24'],
-  ['Agents become company infrastructure.', 'Infra', 'June 23'], ['An agent is not enough without a checker.', 'Trust', 'June 21'], ['Control becomes the product.', 'Ops', 'June 20'],
-  ['The agent stack turns enterprise.', 'Auth', 'June 18'], ['Discovery, auth, and runtime replace glue.', 'Runtime', 'June 17'], ['The agent really costs now.', 'Ops', 'June 16'],
-  ['Cost, control, runtime.', 'Runtime', 'June 12'], ['Agent workflow grows up.', 'Workflow', 'June 11'], ['Agents get memory and limits.', 'Security', 'June 10'],
-];
-const FOLLOW: [string, string][] = [['Claude', 'https://www.anthropic.com/claude'], ['OpenAI', 'https://openai.com/'], ['Gemini', 'https://gemini.google.com/'], ['Perplexity', 'https://www.perplexity.ai/'], ['GitHub', 'https://github.com/'], ['AWS', 'https://aws.amazon.com/'], ['Cloudflare', 'https://www.cloudflare.com/'], ['HubSpot', 'https://www.hubspot.com/'], ['Salesforce', 'https://www.salesforce.com/'], ['Pipedrive', 'https://www.pipedrive.com/'], ['Apollo', 'https://www.apollo.io/'], ['Lemlist', 'https://www.lemlist.com/'], ['Smartlead', 'https://www.smartlead.ai/'], ['Slack', 'https://slack.com/'], ['Notion', 'https://www.notion.com/'], ['n8n', 'https://n8n.io/'], ['Make', 'https://www.make.com/'], ['Zapier', 'https://zapier.com/'], ['ElevenLabs', 'https://elevenlabs.io/'], ['PostHog', 'https://posthog.com/'], ['Mixpanel', 'https://mixpanel.com/'], ['GA4', 'https://marketingplatform.google.com/about/analytics/'], ['Tag Manager', 'https://marketingplatform.google.com/about/tag-manager/'], ['BigQuery', 'https://cloud.google.com/bigquery'], ['Looker', 'https://cloud.google.com/looker'], ['Google Ads', 'https://ads.google.com/'], ['Semrush', 'https://www.semrush.com/'], ['LinkedIn', 'https://www.linkedin.com/'], ['Meta', 'https://www.meta.com/'], ['Supabase', 'https://supabase.com/'], ['Astro', 'https://astro.build/'], ['Sentry', 'https://sentry.io/']];
+/* ---------- AI Espresso: the sign-up (the page itself is espresso.tsx) ---------- */
+export const FOLLOW: [string, string][] = [['Claude', 'https://www.anthropic.com/claude'], ['OpenAI', 'https://openai.com/'], ['Gemini', 'https://gemini.google.com/'], ['Perplexity', 'https://www.perplexity.ai/'], ['GitHub', 'https://github.com/'], ['AWS', 'https://aws.amazon.com/'], ['Cloudflare', 'https://www.cloudflare.com/'], ['HubSpot', 'https://www.hubspot.com/'], ['Salesforce', 'https://www.salesforce.com/'], ['Pipedrive', 'https://www.pipedrive.com/'], ['Apollo', 'https://www.apollo.io/'], ['Lemlist', 'https://www.lemlist.com/'], ['Smartlead', 'https://www.smartlead.ai/'], ['Slack', 'https://slack.com/'], ['Notion', 'https://www.notion.com/'], ['n8n', 'https://n8n.io/'], ['Make', 'https://www.make.com/'], ['Zapier', 'https://zapier.com/'], ['ElevenLabs', 'https://elevenlabs.io/'], ['PostHog', 'https://posthog.com/'], ['Mixpanel', 'https://mixpanel.com/'], ['GA4', 'https://marketingplatform.google.com/about/analytics/'], ['Tag Manager', 'https://marketingplatform.google.com/about/tag-manager/'], ['BigQuery', 'https://cloud.google.com/bigquery'], ['Looker', 'https://cloud.google.com/looker'], ['Google Ads', 'https://ads.google.com/'], ['Semrush', 'https://www.semrush.com/'], ['LinkedIn', 'https://www.linkedin.com/'], ['Meta', 'https://www.meta.com/'], ['Supabase', 'https://supabase.com/'], ['Astro', 'https://astro.build/'], ['Sentry', 'https://sentry.io/']];
 export function SignUp({ id }: { id: string }) {
   const t0 = useRef(Date.now());
   const [st, setSt] = useState<'idle' | 'busy' | 'ok'>('idle');
@@ -490,66 +478,6 @@ export function SignUp({ id }: { id: string }) {
       <label className="q-nlf__c"><input type="checkbox" name="consent" required aria-invalid={bad === 'consent' || undefined} aria-describedby={id + '-s'} /><span>I agree to get AI Espresso by email. <a href="https://wojciech.io/terms/" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html">Privacy</a>. Unsubscribe anytime.</span></label>
       <p className="q-nlf__s" id={id + '-s'} role="status" aria-live="polite">{err}</p>
     </form>
-  );
-}
-export function NewsletterPage({ Mark, Cup }: { Mark: MarkT; Cup: ComponentType }) {
-  const [open, setOpen] = useState(0);
-  const [hold, setHold] = useState(false);
-  const [topic, setTopic] = useState('All');
-  useEffect(() => { if (hold || calm()) return; const t = setTimeout(() => setOpen((open + 1) % ISSUE.length), 4200); return () => clearTimeout(t); }, [open, hold]);
-  const topics = ['All', ...Array.from(new Set(ARCHIVE.map((a) => a[1])))];
-  const list = ARCHIVE.filter((a) => topic === 'All' || a[1] === topic);
-  return (
-    <main className="q-pg q-nl">
-      <header className="wrap q-nlh">
-        <div className="q-nlh__tx">
-          <p className="q-nlh__brand"><Cup /><b>AI Espresso</b></p>
-          <h1 className="q-h1">AI moved <mark>overnight</mark></h1>
-          <p className="q-lede">Three changes that touch GTM work, in your inbox on weekday mornings. Under three minutes.</p>
-          <SignUp id="nl-top" />
-          <p className="q-small">Prefer Substack? <a href="https://substack.com/@wojciechluszczynski" target="_blank" rel="noopener">Read it there</a>.</p>
-        </div>
-        <div className="q-phone" onPointerEnter={() => setHold(true)} onPointerLeave={() => setHold(false)}>
-          <div className="q-phone__bar"><span className="num">7:02</span><b>AI Espresso</b><span>30 June</span></div>
-          <ol>{ISSUE.map(([tp, h, sub, why, src], i) => (
-            <li key={tp} className={i === open ? 'on' : ''}>
-              <button type="button" aria-expanded={i === open} onClick={() => setOpen(i)}><span className="q-chip">{tp}</span><b>{h}</b></button>
-              <div className="q-phone__more"><div><p>{sub}</p><p className="q-phone__why"><small>Why it matters</small>{why}</p><span className="q-phone__src">{src}</span></div></div>
-            </li>))}</ol>
-        </div>
-      </header>
-
-      <In className="wrap q-sec">
-        <div className="sec__top q-top"><h2 className="h2">Three things. <mark>One swipe each.</mark></h2><p className="q-p">The issue lands before the first call. Less scrolling, more signal.</p></div>
-        <div className="q-swipe">{ISSUE.map(([tp, h, sub, why, src], i) => (
-          <article key={tp} className="q-story" style={{ ['--i' as string]: i }}>
-            <p className="q-story__n"><span className="num">{String(i + 1).padStart(2, '0')}</span><span className="q-chip">{tp}</span></p>
-            <h3>{h}</h3><p>{sub}</p>
-            <p className="q-story__why"><small>Why it matters</small>{why}</p>
-            <span className="q-story__src">{src}</span>
-          </article>))}</div>
-      </In>
-
-      <In className="wrap q-sec q-arch">
-        <div className="q-sec__l"><p className="q-kick">Archive</p><h2 className="h2">Pick a topic. <mark>Skip the rest.</mark></h2><p className="q-p">Browse the June issues by topic.</p></div>
-        <div>
-          <div className="y-chips" role="group" aria-label="Topics">{topics.map((t) => <button key={t} type="button" aria-pressed={t === topic} className={t === topic ? 'on' : ''} onClick={() => setTopic(t)}>{t}</button>)}</div>
-          <ol className="q-arch__list" key={topic}>{list.map(([h, tp, d], i) => <li key={h} style={{ ['--i' as string]: i }}><b>{h}</b><span className="q-chip">{tp}</span><time>{d}</time></li>)}</ol>
-        </div>
-      </In>
-
-      <In className="wrap q-sec">
-        <div className="sec__top q-top"><h2 className="h2">Tools I <mark>follow</mark></h2><p className="q-p">The sources behind each issue.</p></div>
-        <ul className="q-follow">{FOLLOW.map(([n, u], i) => <li key={n} style={{ ['--i' as string]: i }}><a href={u} target="_blank" rel="noopener"><Mark n={n} /><span>{n === 'GA4' ? 'Google Analytics' : n === 'Lemlist' ? 'lemlist' : n}</span></a></li>)}</ul>
-      </In>
-
-      <In className="wrap q-sec">
-        <div className="q-book q-book--nl">
-          <div><h2>Wake up briefed.</h2><p>Three things that matter in AI. Under three minutes.</p></div>
-          <SignUp id="nl-end" />
-        </div>
-      </In>
-    </main>
   );
 }
 
