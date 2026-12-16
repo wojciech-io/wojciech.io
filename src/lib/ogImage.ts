@@ -6,7 +6,7 @@ import { resolve } from 'node:path';
 
 /**
  * The share card, 1200 x 630. One studio for all of them: near-black, a title of three lines at most in wojciech-io,
- * and the subject of the page as a 3D scene that runs to the edges. Home, About and Contact carry the portrait.
+ * and the subject of the page as a drawing that runs to the edges of the other half. Home, About and Contact carry the portrait.
  * No panels, badges or bare type. One renderer for every page, so a shared link always looks like the site.
  */
 
@@ -29,7 +29,7 @@ export interface OgArt {
   src: string;
   width: number;
   height: number;
-  /** `person`: a cutout on the bottom edge. `scene`: a render that fills the card. */
+  /** `person`: a cutout on the bottom edge. `scene`: a drawing on the half beside the title. */
   mode: 'person' | 'scene';
 }
 
@@ -165,24 +165,23 @@ function setTitle(heading: string, lang: OgLang, room: { width: number; sizes: n
   return { size: 24, lines: [units] };
 }
 
-/** A picture as Satori and resvg can read it: neither decodes WebP. `rtl` takes the other side of a scene. */
-export async function ogArt(path: string, mode: OgArt['mode'] | 'logo', rtl = false): Promise<OgArt> {
+/** A picture as Satori and resvg can read it: neither decodes WebP. */
+export async function ogArt(path: string, mode: OgArt['mode'] | 'logo'): Promise<OgArt> {
   const source = sharp(path);
-  if (mode === 'scene') source.extract({ left: rtl ? 588 : 12, top: 0, width: OG_IMAGE_WIDTH, height: OG_IMAGE_HEIGHT });
-  else source.resize({ width: 1240, height: 1240, fit: 'inside', withoutEnlargement: true });
+  if (mode !== 'scene') source.resize({ width: 1240, height: 1240, fit: 'inside', withoutEnlargement: true });
   const { data, info } = await source.png().toBuffer({ resolveWithObject: true });
   return { src: `data:image/png;base64,${data.toString('base64')}`, width: info.width, height: info.height, mode: mode === 'person' ? 'person' : 'scene' };
 }
 
-/** The first of these studio scenes that exists (src/assets/og-art/scene-*.webp, names in src/data/ogScenes.ts). */
-export function ogScene(names: string[], rtl = false): Promise<OgArt> {
+/** The first of these scenes that exists (src/assets/og-art/scene-*.webp, names in src/data/ogScenes.ts). */
+export function ogScene(names: string[]): Promise<OgArt> {
   const path = names.map((n) => `src/assets/og-art/scene-${n}.webp`).find((p) => existsSync(resolve(process.cwd(), p)));
   if (!path) throw new Error(`ogImage: no scene named ${names.join(', ')}`);
-  return ogArt(path, 'scene', rtl);
+  return ogArt(path, 'scene');
 }
 
 function place(art: OgArt, rtl: boolean): Node {
-  if (art.mode === 'scene') return box({ position: 'absolute', left: '0px', top: '0px', width: '1200px', height: '630px' }, img(art.src, 1200, 630));
+  if (art.mode === 'scene') return box({ position: 'absolute', top: '0px', width: '600px', height: '630px', overflow: 'hidden', ...(rtl ? { left: '0px' } : { right: '0px' }) }, img(art.src, 600, 630));
   const k = Math.min(560 / art.width, 590 / art.height);
   const [w, h] = [Math.round(art.width * k), Math.round(art.height * k)];
   return box({ position: 'absolute', width: `${w}px`, height: `${h}px`, bottom: '0px', ...(rtl ? { left: '24px' } : { right: '24px' }) }, img(art.src, w, h));

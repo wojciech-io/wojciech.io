@@ -1,8 +1,6 @@
-/* One cover for every article (Wojciech, 16.12.2026: first "okładki nie mają standaryzacji", then "czytelniejsze, bardziej
-   zrozumiałe, a nie abstrakty"). Every cover is a photo-like 3D still from one set: same light, same camera, same
-   materials (black, white, concrete, steel), lime on one thing. What stands in it is the article's own point: the two
-   models with their real scores and prices, the line at 272K, the robots at a barrier. Rendered in Blender, once for the
-   light theme and once for the dark one, as public/revolution/h/covers/<file>[-d][-s].webp.
+/* One cover for every article. Each is a full-frame drawing of one fact from that article (a score on a ruler, a bill that
+   jumps at 272K, a stop button), cut by the edges, in black, white, grey and lime, with lime on the one thing that matters.
+   Every cover exists twice, on a light and on a dark ground: public/revolution/h/covers/<slug>[-d][-s].webp.
    The card names the article, so the cover is decoration and stays out of the accessibility tree. */
 import './covers.css';
 import { coverFile } from './data/cover-file';

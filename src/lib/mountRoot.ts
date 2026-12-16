@@ -226,11 +226,11 @@ const PORTRAITS: Record<string, string> = { 'index.html': 'me-point.webp', 'abou
 const ART = 'src/assets/og-art';
 
 /** The picture of a page: the portrait, or the scene that stands for its subject. A page without either fails the build. */
-async function artOf(page: string, rtl: boolean): Promise<OgArt> {
+async function artOf(page: string): Promise<OgArt> {
   if (PORTRAITS[page]) return ogArt(join(H, PORTRAITS[page]), 'person');
   const scene = PAGE_SCENES[page];
   if (!scene) throw new Error(`mountRoot: no share scene for ${page}, add it to src/data/ogScenes.ts`);
-  return ogScene([scene], rtl);
+  return ogScene([scene]);
 }
 const clientOf = async (page: string) => (LOGOS[page] ? ogArt(join(ART, `logo-${LOGOS[page]}.webp`), 'logo') : undefined);
 
@@ -267,7 +267,7 @@ export async function cardsForAstroPages(dist: string): Promise<number> {
       const was = /<meta property="og:image" content="([^"]+)"/.exec(html)?.[1];
       const title = unesc(/<meta property="og:title" content="([^"]*)"/.exec(html)?.[1] ?? '').replace(/\s*·\s*wojciech\.io$/, '');
       if (!was || !title || OWN_CARD.test(was)) continue;
-      const art = await ogScene(astroScenes(at), l.key === 'ar');
+      const art = await ogScene(astroScenes(at));
       const card = await writeCard(dist, l.key, at.replace(/\/$/, '').replaceAll('/', '-') || 'home', { title, lang: l.key, art });
       // og:image, twitter:image and the image of the structured data are the same address
       writeFileSync(path, html.replaceAll(was, SITE + card));
@@ -296,7 +296,7 @@ export async function mountNewSite(dist: string): Promise<number> {
       const from = join(dist, 'revolution', l.key === 'en' ? '' : l.key, page);
       if (!existsSync(from)) throw new Error(`mountRoot: ${from} is missing`);
       const source = readFileSync(from, 'utf8');
-      const card = await writeCard(dist, l.key, page.replace(/\.html$/, '').replace('/', '-'), { title: pageText(source, page, l).heading, lang: l.key, art: await artOf(page, l.key === 'ar'), client });
+      const card = await writeCard(dist, l.key, page.replace(/\.html$/, '').replace('/', '-'), { title: pageText(source, page, l).heading, lang: l.key, art: await artOf(page), client });
 
       const to = file(dist, page, l.key);
       mkdirSync(dirname(to), { recursive: true });
