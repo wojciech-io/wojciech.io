@@ -16,6 +16,7 @@ box.
 | Minute 10 to 13 | If there is still no booking, the confirmation goes out without a time. The brief is written (model reads the form and the company homepage). | `functions/api/leads/run.ts`, called by `apps/lead-cron` every 3 minutes |
 | About minute 15 | Status `draft_ready`, "Draft ready" alert to Wojciech with the draft and a link to the draft page. | same |
 | When Wojciech decides | He sends the draft: from the draft page, or from his own mail app (mailto link), then marks it sent. Status `sent`, later `call_done`. | `functions/api/leads/draft.ts` |
+| 12 months after step 1 | The lead and its brief are deleted from D1, whatever the status. The sheet drops the row at its next refresh. Emails already sent and the Cal.com booking are not touched. | `functions/api/leads/run.ts`, `LEAD_RETENTION_MONTHS` in `functions/_utils/lead-core.ts` |
 
 If the brief fails (site down, model error, output that breaks the rules
 twice), the status is `brief_failed` and Wojciech gets a "Brief failed" alert.
@@ -78,8 +79,8 @@ column says what happens when it is missing.
 | `LEAD_FROM` | Required | Plain text | Pages | Sender of all lead mail, for example `Wojciech Luszczynski <hello@wojciech.io>` (open question 19) | No mail is sent, leads are still stored |
 | `LEAD_ALERT_TO` | Required | Plain text | Pages | Where alerts go (open question 19) | No alerts. Mail to the lead still goes out |
 | `LEAD_ACTION_SECRET` | Required | Secret | Pages | Signs the draft page links. Changing it invalidates old links | No draft page and no "Draft ready" alert, so a brief cannot be sent |
-| `LEAD_CRON_SECRET` | Required | Secret | Pages, and the same value on the `lead-cron` Worker | Authorises the queue run | The queue gets 401: no briefs and no confirmation for leads that did not book |
-| `SITE_URL` | Required | Plain text | `lead-cron` Worker only | `https://wojciech.io` | The Worker fails, so the queue never runs |
+| `LEAD_CRON_SECRET` | Required | Secret | Pages, and the same value on the `lead-cron` Worker | Authorises the queue run | The queue gets 401: no briefs, no confirmation for leads that did not book, and old leads are never deleted |
+| `SITE_URL` | Required | Plain text | `lead-cron` Worker only | `https://wojciech.io` | The Worker fails, so the queue never runs and old leads are never deleted |
 | `LEADS_CSV_TOKEN` | Optional | Secret | Pages | Long random string for the sheet formula | The sheet export answers 404. The rest works |
 | `LEAD_REPLY_TO` | Optional | Plain text | Pages | Reply-to on mail to leads | Replies go to `LEAD_FROM` |
 | `LEADS_SHEET_URL` | Optional | Plain text | Pages | Link to the sheet, shown in alerts | The alert has no sheet link |

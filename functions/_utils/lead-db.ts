@@ -1,6 +1,6 @@
 // D1 access for the leads table (migrations/0004_leads.sql), binding LEADS_DB.
 
-import { CONSENT_VERSION, companyDomain, detectLang, isFreeEmail, nowIso, type LeadInput } from './lead-core';
+import { CONSENT_VERSION, LEAD_RETENTION_MONTHS, companyDomain, detectLang, isFreeEmail, nowIso, type LeadInput } from './lead-core';
 
 export type LeadStatus = 'received' | 'booked' | 'draft_ready' | 'sent' | 'call_done' | 'brief_failed';
 export const STATUSES: LeadStatus[] = ['received', 'booked', 'draft_ready', 'sent', 'call_done', 'brief_failed'];
@@ -87,6 +87,14 @@ export function getLead(db: D1Database, id: string): Promise<LeadRow | null> {
 
 export function getLeadByBriefToken(db: D1Database, token: string): Promise<LeadRow | null> {
   return db.prepare('SELECT * FROM leads WHERE brief_token = ?').bind(token).first<LeadRow>();
+}
+
+/** Deletes every lead past the retention period, with its brief, whatever its status. Returns how many. */
+export async function deleteOldLeads(db: D1Database, now: number): Promise<number> {
+  const limit = new Date(now);
+  limit.setUTCMonth(limit.getUTCMonth() - LEAD_RETENTION_MONTHS);
+  const { results } = await db.prepare('DELETE FROM leads WHERE created_at < ? RETURNING id').bind(limit.toISOString()).all<{ id: string }>();
+  return results?.length ?? 0;
 }
 
 export async function update(db: D1Database, id: string, fields: Partial<LeadRow>): Promise<void> {
