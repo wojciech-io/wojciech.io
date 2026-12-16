@@ -64,12 +64,23 @@ export const TRANSLATED_PAGES: readonly string[] = [
   'insights/keep-ownership-through-handoffs.html',
   'insights/measure-mature-cohorts.html',
   'insights/overlap-safe-email-audiences.html',
+  'work/city-of-lodz.html',
+  'work/codilime.html',
   'work/ecommerce-funnel-diagnosis.html',
   'work/form-to-crm-handoff.html',
+  'work/getresponse.html',
+  'work/gi-group.html',
   'work/industry-landing-pages.html',
+  'work/lcdnikp.html',
   'work/lifecycle-intervention-design.html',
+  'work/lilla-house.html',
+  'work/marquard-media.html',
+  'work/mbank.html',
   'work/multichannel-data-engine.html',
+  'work/sentione.html',
+  'work/tekhuset.html',
   'work/website-migration.html',
+  'work/webwave.html',
 ];
 
 /**

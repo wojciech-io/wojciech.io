@@ -60,8 +60,47 @@ describe('POST /api/lead', () => {
   it('flags a free mail domain and stores the newsletter tick', async () => {
     db = fakeD1();
     // The alert goes to example.test; the lead address is only stored.
-    await post(leadBody({ email: 'ada.tester@gmail.com', newsletter: true }), { env: { ...env(), LEADS_DB: db } });
+    net = stubFetch({ 'https://sign-up.example.test/': { html: '{"ok":true}' } });
+    await post(leadBody({ email: 'ada.tester@gmail.com', newsletter: true }), { env: { ...env(), LEADS_DB: db, SUBSCRIBE_API_URL: 'https://sign-up.example.test/' } });
     expect(rows(db)[0]).toMatchObject({ free_email: 1, newsletter: 1, company_domain: null });
+  });
+
+  describe('newsletter box', () => {
+    const SIGN_UP = 'https://sign-up.example.test/api/subscribe';
+    const asked = () => net.fn.mock.calls.filter(([url]) => url === SIGN_UP).map(([, init]) => JSON.parse(String(init?.body)));
+    const withSignUp = () => ({ ...env(), SUBSCRIBE_API_URL: SIGN_UP });
+    beforeEach(() => { net = stubFetch({ [SIGN_UP]: { html: '{"ok":true}' } }); });
+
+    it('ticked: asks the sign-up app for its confirmation email, once for the same person', async () => {
+      await post(leadBody({ newsletter: true }), { env: withSignUp() });
+      await post(leadBody({ newsletter: true, teamSize: '500+' }), { env: withSignUp() });
+      expect(asked()).toEqual([{ email: 'ada@acme.example.test', newsletter: true, consent: true, source: 'wojciech.io/book' }]);
+    });
+
+    it('not ticked: asks for nothing, and a tick on the second send still counts', async () => {
+      await post(leadBody(), { env: withSignUp() });
+      expect(asked()).toEqual([]);
+      await post(leadBody({ newsletter: true }), { env: withSignUp() });
+      expect(asked()).toHaveLength(1);
+    });
+
+    it('only a real true counts, and a filled honeypot asks for nothing', async () => {
+      await post(leadBody({ newsletter: 'true' }), { env: withSignUp() });
+      await post(leadBody({ newsletter: true, website: 'https://spam.example' }), { env: withSignUp() });
+      expect(asked()).toEqual([]);
+    });
+
+    it.each([['answers an error', { [SIGN_UP]: { status: 502, html: '{}' } }], ['is down', {}]])('the lead and the alert go through when the sign-up app %s', async (_name, pages) => {
+      const log = vi.spyOn(console, 'error').mockImplementation(() => {});
+      net = stubFetch(pages);
+      const res = await post(leadBody({ newsletter: true }), { env: withSignUp() });
+      expect(res.status).toBe(200);
+      expect(rows(db)).toHaveLength(1);
+      expect(net.mails).toHaveLength(1);
+      expect(log).toHaveBeenCalledTimes(1);
+      expect(JSON.stringify(log.mock.calls)).not.toContain('ada@');
+      log.mockRestore();
+    });
   });
 
   it('a second send from the same person updates the open lead, one alert', async () => {

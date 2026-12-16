@@ -6,6 +6,8 @@ import ART from './data/article.json';
 import { Scorer, Routing, Dash, useStepSpy } from './story';
 import { Badges } from './showcase';
 import { SignUp } from './pages3';
+import { References } from './people';
+import { OnThisPage } from './on-this-page';
 import { ICONS } from './icons.js';
 import { Ph } from './ph';
 
@@ -156,10 +158,12 @@ const SHARE: [string, string, string][] = [
   ['LinkedIn', 'https://www.linkedin.com/sharing/share-offsite/?url=https://wojciech.io/insights/lead-scoring-that-survives-sales/', 'M5 9h3v10H5ZM6.5 4.5a1.7 1.7 0 1 1 0 3.4a1.7 1.7 0 0 1 0-3.4ZM11 9h3v1.5c.5-1 1.7-1.8 3.3-1.8c3 0 3.7 2 3.7 4.5V19h-3v-5c0-1.3-.3-2.5-1.8-2.5S14 12.6 14 14v5h-3Z'],
   ['X', 'https://x.com/intent/post?url=https://wojciech.io/insights/lead-scoring-that-survives-sales/', 'M5 4l14 16M19 4L5 20'],
 ];
+/** Contents of the article: its h2 headings and the questions at the end. */
+const ART_HEADS: [string, string][] = [...(ART.blocks as Block[]).filter((b) => b.t === 'h2').map((b): [string, string] => [anchor(b.x!), b.x!]), ['faq', 'Questions']];
 export function InsightPage() {
   useStepSpy();
-  const heads = (ART.blocks as Block[]).filter((b) => b.t === 'h2').map((b) => b.x!);
-  const [on, setOn] = useState(heads[0]);
+  const heads = ART_HEADS;
+  const [on, setOn] = useState(heads[0][0]);
   const [prog, setProg] = useState(0);
   const [faq, setFaq] = useState<number | null>(0);
   const [copied, setCopied] = useState(false);
@@ -167,7 +171,7 @@ export function InsightPage() {
     const f = () => {
       const art = document.querySelector('.z-art') as HTMLElement | null; if (!art) return;
       const r = art.getBoundingClientRect(); setProg(Math.min(1, Math.max(0, -r.top / (r.height - innerHeight * .6))));
-      let cur = heads[0]; for (const h of heads) { const el = document.getElementById(anchor(h)); if (el && el.getBoundingClientRect().top < innerHeight * .35) cur = h; } setOn(cur);
+      let cur = heads[0][0]; for (const [id] of heads) { const el = document.getElementById(id); if (el && el.getBoundingClientRect().top < innerHeight * .35) cur = id; } setOn(cur);
     };
     f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f);
   }, []);
@@ -192,7 +196,7 @@ export function InsightPage() {
           <div className="z-share">{SHARE.map(([n, u, d]) => <a key={n} href={u} target="_blank" rel="noopener" aria-label={`Share on ${n}`}><svg width="17" height="17" viewBox="0 0 24 24" fill={n === 'X' ? 'none' : 'currentColor'} stroke={n === 'X' ? 'currentColor' : 'none'} strokeWidth="2" strokeLinecap="round"><path d={d} /></svg></a>)}
             <button aria-label="Copy link" onClick={() => { navigator.clipboard?.writeText('https://wojciech.io/insights/lead-scoring-that-survives-sales/'); setCopied(true); setTimeout(() => setCopied(false), 1600); }}>{copied ? <small>Copied</small> : <Ph n="link-simple" s={17} />}</button></div>
           <p className="z-rail__h">In this article</p>
-          <ol className="z-toc">{heads.map((h) => <li key={h}><a href={`#${anchor(h)}`} className={on === h ? 'on' : ''}>{h}</a></li>)}<li><a href="#faq">Questions</a></li></ol>
+          <ol className="z-toc">{heads.map(([id, h]) => <li key={id}><a href={`#${id}`} className={on === id ? 'on' : ''}>{h}</a></li>)}</ol>
           <a className="z-railcard" href="https://cal.com/wojciech-luszczynski/30-minutes" target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="insight_rail">
             <b>Scoring ignored by sales?</b><span>Thirty minutes on your funnel. You leave with one next step.</span>
             <i>Book a call</i>
@@ -206,6 +210,7 @@ export function InsightPage() {
           </div>
         </aside>
         <article className="z-art">
+          <OnThisPage items={heads} on={on} />
           <aside className="z-tldr"><small>In short</small><ul>{ART.tldr.map((t) => <li key={t}>{t}</li>)}</ul></aside>
           {(ART.blocks as Block[]).map((b, i) => (
             b.t === 'ba' ? <Scorer key={i} before={b.before!} after={b.after!} />
@@ -226,7 +231,8 @@ export function InsightPage() {
 
 /* ---------- About ---------- */
 const TOOLKIT = ['HubSpot', 'Salesforce', 'Pipedrive', 'Apollo', 'Smartlead', 'LinkedIn', 'BigQuery', 'GA4', 'PostHog', 'Looker', 'Mixpanel', 'Tag Manager', 'Claude', 'Claude Code', 'OpenAI', 'n8n', 'Make', 'Zapier', 'Cloudflare', 'Astro', 'Supabase', 'GitHub', 'Sentry', 'Notion'];
-export function AboutPage({ Mark, Quote }: { Mark: ComponentType<{ n: string }>; Quote: ComponentType }) {
+/* main.tsx still passes Quote, the carousel that References replaced; the prop goes when that file is free to edit */
+export function AboutPage({ Mark }: { Mark: ComponentType<{ n: string }>; Quote?: ComponentType }) {
   const [hot, setHot] = useState<string | null>(null);
   return (
     <main className="x-pg">
@@ -258,7 +264,7 @@ export function AboutPage({ Mark, Quote }: { Mark: ComponentType<{ n: string }>;
         </div>
       </section>
 
-      <div id="references"><Quote /></div>
+      <References />
       <Badges Mark={Mark} />
 
       <section className="wrap x-sec x-cred">

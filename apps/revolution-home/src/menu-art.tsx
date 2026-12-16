@@ -6,6 +6,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { ICONS } from './icons.js';
 import { references, roles } from './data/about';
 import { featured, latest, playbooks, type Post } from './data/insights';
+import { SignUp } from './pages3';
 
 /* ---------- apps: one number and one picture each, on sample data ---------- */
 export function AppArt({ k }: { k: string }) {
@@ -63,6 +64,18 @@ export function Notes({ close }: { close: () => void }) {
       </a>);
   })}</>;
 }
+
+/* ---------- AI Espresso: the sign-up itself, the same form and double opt-in as on the newsletter page ---------- */
+export function Espresso({ id, close }: { id: string; close: () => void }) {
+  return (
+    <div className="mnl">
+      <a className="mnl__top" href="newsletter.html" onClick={close}><img src="/revolution/h/scene/espresso.webp" alt="" decoding="async" /><b>AI Espresso</b><small>One short note on what changed in AI</small></a>
+      <SignUp id={id} />
+    </div>
+  );
+}
+/* a visitor who is typing into the menu keeps it open when the pointer wanders off; a click outside or Escape closes it */
+export const typingInMenu = () => !!document.activeElement?.closest('.nav__groups form');
 
 /* ---------- one reference, a whole sentence of it, and the places he worked ---------- */
 /* whole sentences, word for word */
