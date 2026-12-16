@@ -14,7 +14,7 @@ const JOBS = COMPANIES.map((co) => {
   const role = roles.find((r) => r.key === co.key)!;
   return { co, role, name: NAME[co.key], ref: references.find((r) => r.name === co.refs?.[0]) };
 });
-const OF = { results: 'My results', scope: 'My scope', brand: 'The city brand, measured', company: 'The company in numbers' };
+const OF = { results: 'My results', scope: 'My scope', company: 'The company in numbers' };
 const N = JOBS.length;
 const OPEN = JOBS.findIndex((j) => j.co.key === 'sentione');   /* the longest growth job is open first */
 const Mark = ({ l, k }: { l: Logo; k?: string }) => <img className={`cr-logo${k ? ` is-${k}` : ''}`} src={l.src} alt={l.alt} loading="lazy" decoding="async" />;

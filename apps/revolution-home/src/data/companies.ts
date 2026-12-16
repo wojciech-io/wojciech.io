@@ -24,7 +24,7 @@ export interface Company {
   did: [string, string][];
   /** whose the numbers are, the numbers (a result also says what brought it, from the same cv.ts bullet), their source;
       `covers`: points of `did` the results already tell, left out beside them */
-  stats?: { of: 'results' | 'scope' | 'brand' | 'company'; items: [string, string, string?][]; src: [string, string]; covers?: string[] };
+  stats?: { of: 'results' | 'scope' | 'company'; items: [string, string, string?][]; src: [string, string]; covers?: string[] };
   /** names in `references` (about.ts), people who worked with me there */
   refs?: string[];
   /** label, title, address: at most two */
@@ -170,7 +170,7 @@ export const COMPANIES: Company[] = [
     sector: 'Public sector, brand and PR',
     h1: 'Eight years of speaking for a city',
     lede: 'I led marketing communication and PR at the City of Łódź Office.',
-    stats: { of: 'brand', items: [['82%', 'picked out the new city logo', 'One year after launch, in a survey of 500 residents.']], src: ['University of Łódź, 2012', 'https://journals.pan.pl/Content/97293'] },
+    stats: { of: 'scope', items: [['8', 'years of speaking for the city']], src: ['wojciech.io/cv', 'https://wojciech.io/cv/'] },
     did: [
       ['City brand', 'Brand communication, PR campaigns and the story told to the city’s stakeholders.'],
       ['Press and crisis', 'Media relations, crisis communication and public messages across city projects.'],
