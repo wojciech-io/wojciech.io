@@ -5,7 +5,8 @@
  * a live Insights article about that company (codilime: lead-scoring-that-survives-sales, tekhuset:
  * nordic-market-entry-unknown-brand, sentione: cee-b2b-saas-international-gtm). Title and period come from `roles`.
  *
- * Percentages stay off these pages until each has a definition, a period and a source (the same rule as receipts.tsx).
+ * `stats` (16.12.2026, his request): `mine` are results and scope already public on wojciech.io/cv and /about, in his
+ * words; the others describe the company, not him, each read on the company's own page that day. Never mix the two.
  * These pages are roles with a name on them. The practice cases under work/ are anonymous, so neither links to the other.
  */
 export interface Company {
@@ -21,6 +22,8 @@ export interface Company {
   h1: string;
   lede: string;
   did: [string, string][];
+  /** two or three numbers: whose they are, the numbers, where they come from */
+  stats?: { of: 'results' | 'scope' | 'company'; items: [string, string][]; src: [string, string] };
   /** names in `references` (about.ts), people who worked with me there */
   refs?: string[];
   /** label, title, address: at most two */
@@ -39,6 +42,7 @@ export const COMPANIES: Company[] = [
     sector: 'B2B technology services',
     h1: 'Which account to call first',
     lede: 'CodiLime sells cloud and network security work to technical buyers. I built the lead score, and the funnel dashboard that went out with it.',
+    stats: { of: 'company', items: [['250', 'engineers'], ['>90%', 'of clients are based in Silicon Valley']], src: ['codilime.com', 'https://codilime.com/about/'] },
     did: [
       ['Lead scoring', 'The score sets account priority. The dashboard shows whether that account got worked, and how fast.'],
       ['One enterprise plan', 'Content, SEO, paid tests, lifecycle emails and sales follow-up, planned together.'],
@@ -54,6 +58,7 @@ export const COMPANIES: Company[] = [
     sector: 'AI website builder',
     h1: 'From first visit to paid plan',
     lede: 'WebWave is an AI website builder. I worked on how it presents itself, how people start a trial and what they hear after signing up.',
+    stats: { of: 'company', items: [['2023', 'joined the WeNet group']], src: ['antyweb.pl', 'https://antyweb.pl/webwave-dolacza-do-grupy-wenet'] },
     did: [
       ['Positioning', 'I rewrote the AI message around three things: using the builder, starting a trial and bringing in partners.'],
       ['Acquisition sprints', 'Paid, SEO, activation emails and onboarding inside the product.'],
@@ -69,6 +74,7 @@ export const COMPANIES: Company[] = [
     sector: 'Nordic ecommerce',
     h1: 'An unknown brand loses at checkout',
     lede: 'I ran Nordic growth for IVISKIN and Neatsvor. Both stores had to earn trust before more traffic was worth buying.',
+    stats: { of: 'results', items: [['+25%', 'conversion in the Nordic stores']], src: ['wojciech.io/cv', 'https://wojciech.io/cv/'] },
     did: [
       ['Reporting on margin', 'I rebuilt the analytics so trading decisions start from ad spend, conversion and margin together.'],
       ['Checkout first', 'I worked on checkout, product pages and tracking, then kept running experiments in the store.'],
@@ -85,6 +91,7 @@ export const COMPANIES: Company[] = [
     sector: 'B2B SaaS, social listening and conversational AI',
     h1: 'Five markets, one weekly rhythm',
     lede: 'A buyer in Chicago has no reference point for a software company from Central Europe. I ran growth in the EU, UK, US, LATAM and the UAE as one operation.',
+    stats: { of: 'results', items: [['+80%', 'new customers'], ['+50%', 'website traffic'], ['+10%', 'revenue, year on year']], src: ['wojciech.io/cv', 'https://wojciech.io/cv/'] },
     did: [
       ['One rhythm', 'The same weekly routine, the same pipeline definitions and one log of experiments in every market.'],
       ['Local in three places', 'We adapted the proof, the way the problem is described and the buying process. The rest stayed shared.'],
@@ -102,6 +109,7 @@ export const COMPANIES: Company[] = [
     sector: 'HR tech and enterprise AI',
     h1: 'AI for HR teams, country by country',
     lede: 'I led the AI initiatives and the internal innovation roadmap for HR operations at Gi Group Holding.',
+    stats: { of: 'company', items: [['34', 'countries'], ['8k+', 'people'], ['20k+', 'client companies']], src: ['gigroupholding.com, 2022', 'https://www.gigroupholding.com/fy2022-performance-results-gi-group-holding-2'] },
     did: [
       ['Process map', 'I mapped HR processes across country units, shared services, recruiting and delivery.'],
       ['From idea to pilot', 'AI use cases became recruiting pilots and service workflows.'],
@@ -116,6 +124,7 @@ export const COMPANIES: Company[] = [
     sector: 'Email and marketing automation',
     h1: 'What a customer hears after signing up',
     lede: 'GetResponse is a global email and marketing automation company. I ran its lifecycle marketing, from onboarding to expansion.',
+    stats: { of: 'company', items: [['350k+', 'customers worldwide'], ['183', 'countries']], src: ['getresponse.com', 'https://www.getresponse.com/about'] },
     did: [
       ['Segments and tests', 'CRM segmentation, A/B tests and one way to measure campaigns globally.'],
       ['Keeping customers', 'Programs by region, language, cohort and funnel stage.'],
@@ -132,6 +141,7 @@ export const COMPANIES: Company[] = [
     sector: 'Media group',
     h1: 'Nine portals, one strategy',
     lede: 'Cosmopolitan, Esquire and Harper’s Bazaar were among the titles. I was responsible for the digital strategy of all nine portals.',
+    stats: { of: 'scope', items: [['9', 'portals'], ['1', 'strategy for all of them']], src: ['wojciech.io/cv', 'https://wojciech.io/cv/'] },
     did: [
       ['Strategy', 'SEO, UX, PPC, audience growth and monetization, planned together.'],
       ['SEO rebuilt', 'I changed how the portals worked on search: visibility, technical upkeep and the pace of publishing.'],
@@ -159,6 +169,7 @@ export const COMPANIES: Company[] = [
     sector: 'Public sector, brand and PR',
     h1: 'Eight years of speaking for a city',
     lede: 'I led marketing communication and PR at the City of Łódź Office.',
+    stats: { of: 'scope', items: [['8', 'years of speaking for the city']], src: ['wojciech.io/cv', 'https://wojciech.io/cv/'] },
     did: [
       ['City brand', 'Brand communication, PR campaigns and the story told to the city’s stakeholders.'],
       ['Press and crisis', 'Media relations, crisis communication and public messages across city projects.'],
@@ -171,6 +182,7 @@ export const COMPANIES: Company[] = [
     sector: 'Retail banking',
     h1: 'Retail banking launches',
     lede: 'I was a Retail Marketing Specialist at mBank, early in my career.',
+    stats: { of: 'company', items: [['5.7M', 'retail customers']], src: ['mbank.pl, 2024', 'https://www.mbank.pl/pdf/relacje-inwestorskie/raport-roczny/2024/management-board-report.pdf'] },
     did: [
       ['Launches', 'I coordinated retail launches, branch campaigns and product communication.'],
       ['Sales materials', 'I supported acquisition and sales materials, and the rollout of customer offers.'],

@@ -14,6 +14,7 @@ const JOBS = COMPANIES.map((co) => {
   const role = roles.find((r) => r.key === co.key)!;
   return { co, role, name: NAME[co.key], ref: references.find((r) => r.name === co.refs?.[0]) };
 });
+const OF = { results: 'My results', scope: 'My scope', company: 'The company in numbers' };
 const N = JOBS.length;
 const OPEN = JOBS.findIndex((j) => j.co.key === 'sentione');   /* the longest growth job is open first */
 const Mark = ({ l, k }: { l: Logo; k?: string }) => <img className={`cr-logo${k ? ` is-${k}` : ''}`} src={l.src} alt={l.alt} loading="lazy" decoding="async" />;
@@ -54,6 +55,10 @@ export function Career() {
               <a className="cr-more" href={hrefOfRole(co.key)} {...tag('Case', `about_role_${co.key}`)}>See the whole job<Ph n="arrow-right" s={16} /></a>
             </div>
             <div className="cr-r">
+              {co.stats && <div className={`cr-num is-${co.stats.of}`}>
+                <p><span>{OF[co.stats.of]}</span><a href={co.stats.src[1]} target="_blank" rel="noopener" translate="no">{co.stats.src[0]}</a></p>
+                <ul>{co.stats.items.map(([n, t]) => <li key={t}><b dir="ltr">{n}</b><span>{t}</span></li>)}</ul>
+              </div>}
               <dl>{co.did.slice(0, 4).map(([h, x]) => <div key={h}><dt>{h}</dt><dd>{x}</dd></div>)}</dl>
             </div>
           </article>))}
