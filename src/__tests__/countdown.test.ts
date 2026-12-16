@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { chromeSource } from '../../scripts/sync-preview-chrome.mjs';
-import { previewPages } from './revolution-pages';
+import { isStandalonePage, previewPages } from './revolution-pages';
 import { COUNTDOWN_COPY, COUNTDOWN_EVENT, COUNTDOWN_STORAGE_KEY, COUNTDOWN_TARGET } from '../data/countdown';
 
 /*
@@ -16,10 +16,9 @@ import { COUNTDOWN_COPY, COUNTDOWN_EVENT, COUNTDOWN_STORAGE_KEY, COUNTDOWN_TARGE
 const root = join(__dirname, '..', '..');
 const revolution = join(root, 'public', 'revolution');
 const read = (...p: string[]) => readFileSync(join(root, ...p), 'utf8');
-/** The static page the shared chrome is copied from (it used to be the Home). */
+/** The static page the shared chrome is copied from. Null since the last one left; its checks are skipped then. */
 const source = chromeSource();
-if (!source) throw new Error('no static preview page left to read the countdown bar from');
-const home = source.html;
+const home = source?.html ?? '';
 
 const LOCALES = ['en', 'pl', 'it', 'de', 'dk', 'no', 'jp', 'es', 'ar'];
 
@@ -110,10 +109,10 @@ describe('countdown copy', () => {
   });
 });
 
-describe('static preview bar', () => {
+describe.skipIf(!source)('static preview bar', () => {
   it('carries the same target, key and event as countdown.ts', () => {
     const { aside, attr, text } = staticBar();
-    expect(aside, `no <aside class="cdb"> in public/revolution/${source.id}.html`).not.toBe('');
+    expect(aside, `no <aside class="cdb"> in public/revolution/${source?.id}.html`).not.toBe('');
     expect(attr('data-target')).toBe(COUNTDOWN_TARGET);
     expect(attr('data-key')).toBe(COUNTDOWN_STORAGE_KEY);
     expect(attr('data-event')).toBe(COUNTDOWN_EVENT);
@@ -180,8 +179,10 @@ function reactPaper() {
 describe('status area and safe areas', () => {
   // the top-level pages and the detail pages in work/, apps/ and insights/
   const all = previewPages();
-  const pages = all.filter((p) => !p.react).map((p) => p.page);
-  const react = all.filter((p) => p.react).map((p) => p.page);
+  // the standalone page is in the new look too, so it answers to the same two colours as the React pages
+  const newLook = (p: (typeof all)[number]) => p.react || isStandalonePage(p.html);
+  const pages = all.filter((p) => !newLook(p)).map((p) => p.page);
+  const react = all.filter(newLook).map((p) => p.page);
 
   it('has preview pages of both kinds to check', () => {
     expect(all.length).toBeGreaterThanOrEqual(33);

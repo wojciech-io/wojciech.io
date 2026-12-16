@@ -9,7 +9,7 @@ import AxeBuilder from '@axe-core/playwright';
  *
  * Static pages: effective colours are computed here: opacity of the text and of every ancestor, background of the
  * first opaque ancestor. Text on images (photo heroes, .lb), gradients drawn by pseudo-elements and the app screens
- * inside mock-ups is skipped; newsletter and maintenance are left out because their colour blocks are pseudo-elements.
+ * inside mock-ups is skipped. maintenance.html is the one static page left; its mode is `ws-theme`, like the React pages'.
  *
  * React pages (the new Home, About, Insights ...): their backgrounds are often a sibling layer or an <img> under the
  * text, which the ancestor walk above cannot see, so they are measured with axe-core's color-contrast rule, which
@@ -41,6 +41,7 @@ const PAGES = [
   '/revolution/gtm.html',
   '/revolution/marketing.html',
   '/revolution/growth.html',
+  '/revolution/maintenance.html',
 ];
 
 const KNOWN: string[] = JSON.parse(readFileSync(new URL('./preview-contrast.known.json', import.meta.url), 'utf8'));

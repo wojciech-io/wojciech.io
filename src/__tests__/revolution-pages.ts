@@ -8,6 +8,8 @@ import { join } from 'node:path';
  *    apps/revolution-home. Their markup comes from the bundle (and from the prerender, once it lands).
  *  - Static pages: the hand-written documents of the earlier rounds (gtm.html, work/*.html, ...),
  *    which share one chrome copied by scripts/sync-preview-chrome.mjs.
+ *  - One standalone page (maintenance.html, `data-standalone` on <html>): shown while the site is down, so it has no
+ *    shared chrome and no bundle.
  *
  * Tests that read preview markup pick the kind they mean from here, so a page that moves to React
  * leaves the static checks and joins the React ones without editing a list.
@@ -23,6 +25,9 @@ export const isReactPage = (html: string): boolean => html.includes(`src="${HOME
 
 /** A page that only forwards to its replacement (meta refresh): no chrome, no content of its own. */
 export const isRedirectPage = (html: string): boolean => /<meta http-equiv="refresh"/i.test(html);
+
+/** A page with neither the bundle nor the shared chrome, on purpose. */
+export const isStandalonePage = (html: string): boolean => /<html[^>]* data-standalone/.test(html);
 
 export interface PreviewPage {
   /** Path inside the preview root: `index.html`, `work/website-migration.html`. */
@@ -46,4 +51,5 @@ export function previewPages(root = PREVIEW_ROOT): PreviewPage[] {
 }
 
 export const reactPages = (root = PREVIEW_ROOT) => previewPages(root).filter((p) => p.react);
-export const staticPages = (root = PREVIEW_ROOT) => previewPages(root).filter((p) => !p.react);
+export const staticPages = (root = PREVIEW_ROOT) => previewPages(root).filter((p) => !p.react && !isStandalonePage(p.html));
+export const standalonePages = (root = PREVIEW_ROOT) => previewPages(root).filter((p) => isStandalonePage(p.html));

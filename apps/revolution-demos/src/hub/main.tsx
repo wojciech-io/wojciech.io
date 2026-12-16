@@ -86,10 +86,10 @@ function Reader({ s, send }: { s: State; send: Send }) {
       <motion.article key={p ? p.t : "draft"} className={p ? "sent" : "draft"} initial={{ scale: 0.96, opacity: 0.4 }} animate={{ scale: 1, opacity: 1 }}>
         <header><span>Fernwood · November</span><em className={view.status.toLowerCase()}>{view.status}</em></header>
         <small>Cost per SQL · {name}</small>
-        <strong>{view.cpl == null ? "not yet" : `${view.approx}${fmt(view.cpl)} PLN`}</strong>
+        <strong>{view.cpl == null ? "Not yet" : `${view.approx}${fmt(view.cpl)} PLN`}</strong>
         <p>{view.note}</p>
         <footer>{p ? <><I d={ICON.check} size={14} />Published {p.t}</> : "Draft, nothing sent"}</footer>
-        {p && !outdated && <BorderBeam size={70} duration={5} borderWidth={2} colorFrom="#16181A" colorTo="#F59E0B" />}
+        {p && !outdated && <BorderBeam size={70} duration={5} borderWidth={2} colorFrom="#0A0A0A" colorTo="#F59E0B" />}
       </motion.article>
       <AnimatePresence>{outdated && <motion.p className="stale" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}>The page now shows {c.status.toLowerCase()} figures. The published copy has not changed.</motion.p>}</AnimatePresence>
       <div className="acts">
