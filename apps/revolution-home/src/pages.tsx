@@ -76,7 +76,7 @@ export function InsightsPage() {
                 {x.dek && <span>{x.dek}</span>}
                 <Author />
               </span>
-              <Cover id={x.slug} />
+              <Cover id={x.slug} sizes="(max-width: 899px) 92vw, 620px" />
             </a>))}</div>
           <div className="z-segs">
             {slides.map((x, k) => <button key={x.slug} aria-label={x.title} className={k === sl ? 'on' : k < sl ? 'done' : ''} onClick={() => setSl(k)}><i style={{ animationPlayState: hold ? 'paused' : 'running' }} /></button>)}
