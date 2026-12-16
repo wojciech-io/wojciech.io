@@ -3,6 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { COMPANIES, companyHref, companyUrl } from '../../apps/revolution-home/src/data/companies';
 import { references, roles } from '../../apps/revolution-home/src/data/about';
+import { CASE_PHOTOS, casePhoto } from '../../apps/revolution-home/src/data/case-photos';
 import { TRANSLATED_PAGES } from '../data/revolution-i18n/locales';
 
 /*
@@ -62,6 +63,15 @@ describe('company pages of the /revolution/ preview', () => {
     const text = textOf(mainOf(read('cases.html')));
     for (const c of COMPANIES) expect(text).toContain(c.name);
     expect(text).not.toMatch(/\d\s?%/);
+  });
+
+  it('has a photo with a source for every card on the Cases page', () => {
+    expect(Object.keys(CASE_PHOTOS).sort()).toEqual(roles.map((r) => r.key).sort());
+    const html = read('cases.html');
+    for (const key of Object.keys(CASE_PHOTOS)) {
+      expect(html).toContain(casePhoto(key, 1200));
+      for (const w of [720, 1200] as const) expect(existsSync(join(PAGES, '..', casePhoto(key, w))), `${key} ${w}`).toBe(true);
+    }
   });
 
   // The practice cases are anonymous (TRESC-HOME, question 5): no link in either direction gives the company away.
