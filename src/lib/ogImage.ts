@@ -106,8 +106,10 @@ function pieces(text: string, lang: OgLang): string[] {
   }
   const out: string[] = [];
   for (const { segment } of new Intl.Segmenter('ja', { granularity: 'word' }).segment(text)) {
-    // punctuation and particles never start a line
-    if (out.length && /^[、。：；！？）」』・，．\s]|^[はがをにでとものへや]$/.test(segment)) out[out.length - 1] += segment;
+    // punctuation, particles and verb endings never start a line; after a particle a new word may
+    const last = out[out.length - 1] ?? '';
+    const ending = /^[ぁ-ん]+$/.test(segment) && !/[^ぁ-ん][はがをにでとものへや]$/.test(last);
+    if (out.length && (/^[、。：；！？）」』・，．\sっゃゅょー]|^[はがをにでとものへや]$/.test(segment) || (ending && !/[：。、]$/.test(last)) || /^[おご]$|[0-9]$/.test(last))) out[out.length - 1] += segment;
     else out.push(segment);
   }
   return out;
@@ -144,7 +146,8 @@ function breakLines(units: string[], gap: string, tracking: number, max: number,
 }
 
 /** Size and lines of a title. One that cannot stand in three lines gives way to its first clause. */
-function setTitle(title: string, lang: OgLang, room: { width: number; sizes: number[] }): { size: number; lines: string[][] } {
+function setTitle(heading: string, lang: OgLang, room: { width: number; sizes: number[] }): { size: number; lines: string[][] } {
+  const title = heading.replace(/\s·\s(?=.{4})/, ': '); // a dot left hanging at the end of a line
   const [tracking, gap] = [lang === 'ar' || lang === 'jp' ? 0 : -0.045, lang === 'jp' ? '' : ' '];
   const clause = /^(.{8,}?)(?:[.:?]\s|[。：]|\s[|·]\s)/.exec(title)?.[1];
   for (const text of clause ? [title, clause] : [title]) {
