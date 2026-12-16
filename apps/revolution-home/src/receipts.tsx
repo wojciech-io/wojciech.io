@@ -16,13 +16,13 @@ type Receipt = {
   source: string | null;
   status: 'illustrative' | 'confirmed';
   quote: { text: string; name: string; title: string } | null;
-  /* the company story on About; the /work cases stay anonymous (question 5) */
+  /* the company page (data/companies.ts); the /work cases stay anonymous (question 5) */
   story: string;
 };
 
 export const RECEIPTS: Receipt[] = [
-  { id: 'sentione', figure: '+80%', metric: 'new customers at SentiOne', role: 'Global Head of Growth', period: null, source: null, status: 'illustrative', quote: null, story: 'about.html#roles' },
-  { id: 'tekhuset', figure: '+25%', metric: 'conversion in Nordic stores at Tekhuset', role: 'Chief Marketing Officer', period: null, source: null, status: 'illustrative', quote: null, story: 'about.html#roles' },
+  { id: 'sentione', figure: '+80%', metric: 'new customers at SentiOne', role: 'Global Head of Growth', period: null, source: null, status: 'illustrative', quote: null, story: 'work/sentione.html' },
+  { id: 'tekhuset', figure: '+25%', metric: 'conversion in Nordic stores at Tekhuset', role: 'Chief Marketing Officer', period: null, source: null, status: 'illustrative', quote: null, story: 'work/tekhuset.html' },
 ];
 
 export const shownReceipts = (all: Receipt[] = RECEIPTS) => all.filter((r) => r.status === 'confirmed' && r.period && r.source).slice(0, 2);
