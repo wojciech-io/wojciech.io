@@ -37,12 +37,16 @@ const isReact = (path) => readFileSync(join(root, path), 'utf8').includes(REACT_
 /** A page that only forwards to its replacement (meta refresh) carries no chrome either. */
 const isRedirect = (path) => /<meta http-equiv="refresh"/i.test(readFileSync(join(root, path), 'utf8'));
 
+/** A page that stands alone on purpose (maintenance.html: shown while the site is down) has no shared chrome. */
+const isStandalone = (path) => /<html[^>]* data-standalone/.test(readFileSync(join(root, path), 'utf8'));
+const isStatic = (path) => !isReact(path) && !isRedirect(path) && !isStandalone(path);
+
 /** Pages whose chrome may stand in for the old Home's, in order of preference. */
 export const SOURCE_ORDER = ['gtm', 'marketing', 'growth', 'work', ...TOP];
 
 /** Every static page that carries the chrome: `{ id, path, dir }` with `dir` empty for the top-level pages. */
 export function pages() {
-  return allPages().filter((page) => !isReact(page.path) && !isRedirect(page.path));
+  return allPages().filter((page) => isStatic(page.path));
 }
 
 function allPages() {
@@ -172,7 +176,7 @@ function migrateHead(s) {
  * adds back. Which menu link is current is reset by `adapt` too. Null when every page is React.
  */
 export function chromeSource() {
-  const id = SOURCE_ORDER.find((name) => existsSync(join(root, `${name}.html`)) && !isReact(`${name}.html`) && !isRedirect(`${name}.html`));
+  const id = SOURCE_ORDER.find((name) => existsSync(join(root, `${name}.html`)) && isStatic(`${name}.html`));
   if (!id) return null;
   const file = `${id}.html`;
   const html = readFileSync(join(root, file), 'utf8')

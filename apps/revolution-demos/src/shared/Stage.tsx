@@ -20,7 +20,7 @@ export function Stage({ title, mark, steps, step, onStep, why, children, below }
         )}
       </header>
       {children}
-      {why && step && <AnimatePresence mode="wait"><motion.p key={step} className="why" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}><small>0{step} · why it matters</small>{why[step - 1]}</motion.p></AnimatePresence>}
+      {why && step && <AnimatePresence mode="wait"><motion.p key={step} className="why" initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}><small>0{step} · Why it matters</small>{why[step - 1]}</motion.p></AnimatePresence>}
       {below}
     </div>
   )
