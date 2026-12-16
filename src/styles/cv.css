@@ -1,0 +1,69 @@
+/* The CV documents (/cv/, /<lang>/cv/, /ar/cv/): one sheet of white paper on screen and in print, no site header. */
+@import '../../apps/revolution-home/src/tokens.css';
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { color-scheme: light; background: var(--paper); }
+body { background: var(--paper); color: var(--ink); font: var(--w-text) 14px/1.55 var(--font); -webkit-font-smoothing: antialiased; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+.page { max-width: 1020px; margin: 0 auto; padding: 56px 40px 104px; }
+
+.cv-header { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 32px; margin-bottom: 40px; padding-bottom: 36px; border-bottom: 1px solid var(--line-strong); }
+.cv-avatar { width: 120px; height: 120px; border-radius: var(--r-md); background: var(--paper-2); object-fit: cover; object-position: 50% 10%; }
+.cv-wordmark { margin-bottom: 8px; color: var(--ink-2); font: var(--w-ui) 13px/1.4 var(--font); }
+.cv-name { margin-bottom: 10px; font: var(--w-head) 44px/1.02 var(--font); letter-spacing: -0.035em; }
+.cv-tagline { color: var(--ink-2); font-size: 15px; }
+.cv-contact { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
+.cv-contact :is(a, span) { color: var(--ink-2); font-size: 13px; }
+.cv-contact a { direction: ltr; }
+.cv-wordmark a, .cv-contact a { text-underline-offset: 3px; }
+:is(.cv-wordmark, .cv-contact) a:hover { color: var(--ink); text-decoration: underline; }
+
+.cv-body { display: grid; grid-template-columns: minmax(0, 1fr) 272px; gap: 0 56px; }
+.section-label { margin-bottom: 14px; font: var(--w-ui) 17px/1.3 var(--font); letter-spacing: -0.01em; }
+
+.exp-item { display: grid; grid-template-columns: 84px minmax(0, 1fr); gap: 0 20px; padding: 18px 0; border-top: 1px solid var(--line); }
+.exp-period { padding-top: 2px; color: var(--ink-3); font-size: 13px; line-height: 1.4; white-space: pre-line; font-variant-numeric: tabular-nums; }
+.exp-role { font: var(--w-ui) 15px/1.4 var(--font); }
+.exp-company { margin-bottom: 8px; color: var(--ink-2); font-size: 14px; }
+.exp-bullets { display: grid; gap: 4px; list-style: none; }
+.exp-bullets li { position: relative; padding-inline-start: 16px; color: var(--ink-2); font-size: 14px; line-height: 1.5; text-wrap: pretty; }
+.exp-bullets li::before { content: ''; position: absolute; inset-inline-start: 0; top: 0.72em; width: 7px; height: 1px; background: var(--ink-3); }
+
+.sidebar-block { margin-bottom: 36px; }
+.chips { display: flex; flex-wrap: wrap; gap: 5px; }
+.chip { padding: 4px 9px; border-radius: var(--r-xs); background: var(--paper-2); font: var(--w-ui) 12.5px/1.35 var(--font); }
+.chip.ltr { direction: ltr; }
+.edu-item { padding: 10px 0; border-top: 1px solid var(--line); }
+.edu-degree { font: var(--w-ui) 14px/1.4 var(--font); }
+.edu-school, .edu-year { color: var(--ink-2); font-size: 13px; }
+.edu-year { color: var(--ink-3); }
+.lang-item, .cert-item { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); font-size: 14px; }
+.cert-item { direction: ltr; font-size: 13px; }
+.lang-level, .cert-issuer { flex: none; color: var(--ink-3); font-size: 13px; }
+
+:root[dir='rtl'] :is(.cv-wordmark, .exp-period, .exp-company, .edu-school, .edu-year) { direction: ltr; text-align: right; }
+
+.print-bar { position: fixed; inset-block-end: 24px; inset-inline-end: 24px; z-index: 100; }
+.print-btn { min-height: 48px; padding: 0 22px; border: 0; border-radius: var(--r-sm); background: var(--lime); color: #0a0a0a; font: var(--w-ui) 14px/1 var(--font); cursor: pointer; transition: background-color var(--d-1) var(--ease-ui), color var(--d-1) var(--ease-ui); }
+@media (hover: hover) { .print-btn:hover { background: var(--ink); color: var(--paper); } }
+
+@media (max-width: 760px) {
+  .page { padding: 28px 20px 104px; }
+  .cv-header { grid-template-columns: 1fr; gap: 20px; margin-bottom: 28px; padding-bottom: 28px; }
+  .cv-avatar { width: 88px; height: 88px; }
+  .cv-contact :is(a, span) { font-size: 14px; }
+  .cv-contact a { padding-block: 3px; }
+  .cv-body { grid-template-columns: minmax(0, 1fr); gap: 40px; }
+  .exp-item { grid-template-columns: minmax(0, 1fr); gap: 4px; }
+  .exp-period { white-space: normal; }
+}
+
+@media print {
+  .page { max-width: 100%; padding: 0; }
+  .cv-name { font-size: 34px; }
+  .exp-item, .sidebar-block { break-inside: avoid; }
+  .chip { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .print-bar { display: none; }
+}
