@@ -22,8 +22,9 @@ export interface Company {
   h1: string;
   lede: string;
   did: [string, string][];
-  /** two or three numbers: whose they are, the numbers, where they come from */
-  stats?: { of: 'results' | 'scope' | 'company'; items: [string, string][]; src: [string, string] };
+  /** whose the numbers are, the numbers (a result also says what brought it, from the same cv.ts bullet), their source;
+      `covers`: points of `did` the results already tell, left out beside them */
+  stats?: { of: 'results' | 'scope' | 'company'; items: [string, string, string?][]; src: [string, string]; covers?: string[] };
   /** names in `references` (about.ts), people who worked with me there */
   refs?: string[];
   /** label, title, address: at most two */
@@ -74,7 +75,7 @@ export const COMPANIES: Company[] = [
     sector: 'Nordic ecommerce',
     h1: 'An unknown brand loses at checkout',
     lede: 'I ran Nordic growth for IVISKIN and Neatsvor. Both stores had to earn trust before more traffic was worth buying.',
-    stats: { of: 'results', items: [['+25%', 'conversion in the Nordic stores']], src: ['wojciech.io/cv', 'https://wojciech.io/cv/'] },
+    stats: { of: 'results', items: [['+25%', 'conversion in the Nordic stores', 'Checkout, product pages and tracking first, then tests in the store.']], src: ['wojciech.io/cv', 'https://wojciech.io/cv/'], covers: ['Checkout first'] },
     did: [
       ['Reporting on margin', 'I rebuilt the analytics so trading decisions start from ad spend, conversion and margin together.'],
       ['Checkout first', 'I worked on checkout, product pages and tracking, then kept running experiments in the store.'],
@@ -91,7 +92,7 @@ export const COMPANIES: Company[] = [
     sector: 'B2B SaaS, social listening and conversational AI',
     h1: 'Five markets, one weekly rhythm',
     lede: 'A buyer in Chicago has no reference point for a software company from Central Europe. I ran growth in the EU, UK, US, LATAM and the UAE as one operation.',
-    stats: { of: 'results', items: [['+80%', 'new customers'], ['+50%', 'website traffic'], ['+10%', 'revenue, year on year']], src: ['wojciech.io/cv', 'https://wojciech.io/cv/'] },
+    stats: { of: 'results', items: [['+80%', 'new customers', 'Launch messages tied to the product roadmap, and tests across the customer lifecycle.'], ['+50%', 'website traffic', 'SEO, articles that explain the category, and work with analysts.'], ['+20%', 'sales', 'Tests of landing pages and offers.']], src: ['wojciech.io/cv', 'https://wojciech.io/cv/'], covers: ['Category content', 'Experiments'] },
     did: [
       ['One rhythm', 'The same weekly routine, the same pipeline definitions and one log of experiments in every market.'],
       ['Local in three places', 'We adapted the proof, the way the problem is described and the buying process. The rest stayed shared.'],

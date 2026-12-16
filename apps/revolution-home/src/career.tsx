@@ -57,9 +57,9 @@ export function Career() {
             <div className="cr-r">
               {co.stats && <div className={`cr-num is-${co.stats.of}`}>
                 <p><span>{OF[co.stats.of]}</span><a href={co.stats.src[1]} target="_blank" rel="noopener" translate="no">{co.stats.src[0]}</a></p>
-                <ul>{co.stats.items.map(([n, t]) => <li key={t}><b dir="ltr">{n}</b><span>{t}</span></li>)}</ul>
+                <ul>{co.stats.items.map(([n, t, how]) => <li key={t}><b dir="ltr">{n}</b><span>{how ? <><strong>{t}</strong><em>{how}</em></> : t}</span></li>)}</ul>
               </div>}
-              <dl>{co.did.slice(0, 4).map(([h, x]) => <div key={h}><dt>{h}</dt><dd>{x}</dd></div>)}</dl>
+              <dl>{co.did.filter(([h]) => !co.stats?.covers?.includes(h)).slice(0, 4).map(([h, x]) => <div key={h}><dt>{h}</dt><dd>{x}</dd></div>)}</dl>
             </div>
           </article>))}
       </div>
