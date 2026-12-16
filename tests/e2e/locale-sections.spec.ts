@@ -64,7 +64,7 @@ test('the new Home preview is English and carries its own section headings', asy
   await page.goto('/revolution/?hero=a');
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
   await expect(page.locator('h1')).toHaveCount(1);
-  await expect(page.locator('h1')).toContainText('revenue');
+  await expect(page.locator('h1')).toContainText('Your CRM knows who');
   const headings = await page.locator('h2').allTextContents();
   for (const h of ['Apps I built', 'People I worked with', 'Read more']) {
     expect(headings.map((t) => t.replace(/\s+/g, ' ').trim()), h).toContain(h);

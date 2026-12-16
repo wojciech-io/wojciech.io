@@ -126,12 +126,14 @@ const cleanRoot = (extra) => {
 const HERO_CSS = '<style>@media (max-width:899px){#root>main>.hero{display:none}}@media (min-width:900px){#root>main>.mhero{display:none}}html:is([data-hero=b],[data-hero=c]) #root>main>:is(.hero,.mhero){display:none}</style>';
 /** Pre-mount too: version b or c of the test takes the place of a. The templates stay inert for everyone else. */
 const HERO_SWAP = `<script>(function(){var h=document.documentElement.dataset.hero;if(h!=='b'&&h!=='c')return;var q=function(s){return document.querySelector(s)},t=q('template[data-hero="'+h+'"][data-w="'+(matchMedia('(max-width: 899px)').matches?'phone':'wide')+'"]'),a=q('#root .hero'),m=q('#root .mhero');if(!t||!a)return;a.replaceWith(t.content.cloneNode(true));if(m)m.remove()})()</script>`;
+/** In b the prompt stands under the six problems, further down than the swap above runs, so it has its own. */
+const ASK_SWAP = `<script>(function(){if(document.documentElement.dataset.hero!=='b')return;var t=document.querySelector('template[data-hero-ask]'),s=document.querySelector('#root .brk');if(t&&s&&!s.querySelector('.brk__ask'))s.append(t.content.cloneNode(true))})()</script>`;
 /** The scene of b stands still at its first frame, the one React draws before it starts. */
 const NO_SCENE = `window.IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} takeRecords() { return []; } };`;
 
-/** Versions b and c as templates, for wide screens and phones. */
+/** Versions b and c as templates, for wide screens and phones, and the prompt of b for the end of the page. */
 async function heroTemplates() {
-  let out = '';
+  let out = '', ask = '';
   for (const [h, sel] of [['b', '.hb'], ['c', '.hc']]) {
     for (const [w, width, height] of [['wide', 1440, 900], ['phone', 390, 844]]) {
       const { ctx, tab } = await open(`index.html?hero=${h}`, width, height, NO_SCENE);
@@ -145,10 +147,11 @@ async function heroTemplates() {
         return c.outerHTML;
       }, sel);
       out += `<template data-hero="${h}" data-w="${w}">${html}</template>`;
+      if (h === 'b' && w === 'wide') ask = await tab.evaluate(() => document.querySelector('#root .brk__ask').outerHTML);
       await ctx.close();
     }
   }
-  return out + HERO_SWAP;
+  return { heroes: out + HERO_SWAP, ask: `<template data-hero-ask>${ask}</template>${ASK_SWAP}` };
 }
 
 /** Every string of b and c: their scenes walk through three people on their own, so they are watched, not clicked. */
@@ -355,8 +358,8 @@ for (const page of pages) {
   if (phoneHero) {
     // lazy: the photo of a hidden hero is never fetched; for the version that is shown the head preloads it
     const a = phoneHero.replace('<img ', '<img loading="lazy" ');
-    const rest = await heroTemplates();
-    markup = HERO_CSS + markup.replace(phoneHero, () => `${HERO_FIT}${a}${rest}`).replace(/(<section class="hero"[\s\S]*?<div class="person"><(?:span class="me"><)?img )/, '$1loading="lazy" ');
+    const { heroes, ask } = await heroTemplates();
+    markup = HERO_CSS + markup.replace(phoneHero, () => `${HERO_FIT}${a}${heroes}`).replace(/(<section class="hero"[\s\S]*?<div class="person"><(?:span class="me"><)?img )/, '$1loading="lazy" ') + ask;
   }
   if (page === 'app.html') {
     const k = await tab.evaluate(() => new URLSearchParams(location.search).get('app') ?? 'relora');
