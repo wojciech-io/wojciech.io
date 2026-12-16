@@ -4,10 +4,11 @@
 # growthhub-cron). A lead's brief starts ten minutes after the form, so a
 # three-minute tick has it ready within about fifteen minutes.
 #
-# Variables (Workers > lead-cron > Settings > Variables and Secrets):
+# Secret (Workers > lead-cron > Settings > Variables and Secrets):
 #   LEAD_CRON_SECRET  secret, the same value as LEAD_CRON_SECRET on the
 #                     wojciech-io Pages project
-#   SITE_URL          plain text, https://wojciech.io
+# SITE_URL is set below: a plain variable added in the dashboard is dropped by
+# the next deploy.
 #
 # Deploy from the repo root:
 #   npx wrangler deploy --config apps/lead-cron/wrangler.toml --env production
@@ -17,6 +18,9 @@ compatibility_date = "2026-12-01"
 
 [env.production]
 name = "lead-cron"
+
+[env.production.vars]
+SITE_URL = "https://wojciech.io"
 
 [env.production.triggers]
 crons = ["*/3 * * * *"]
