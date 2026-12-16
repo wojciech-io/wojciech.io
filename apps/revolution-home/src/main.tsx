@@ -9,6 +9,7 @@ import { lazy, Suspense, Component, type ReactNode as RN } from 'react';
 const Arch3D = (() => null) as unknown as React.FC; /* the 3D arch stays in the workshop */
 import { InsightsPage, InsightPage, AboutPage } from './pages';
 import { SPOTIFY } from './podcast';
+import './footer.css';
 import { markPath } from './brand-marks';
 import { feedHref } from './i18n';
 import { Pipeline } from './showcase';
@@ -206,6 +207,7 @@ const ext = (e?: boolean) => (e ? { target: '_blank', rel: 'noopener' } : {});
 /* menu glyphs: Phosphor Icons, regular weight. One family, one grid, one stroke.
    Copyright (c) 2023 Phosphor Icons, MIT License, https://github.com/phosphor-icons/core */
 const GLYPH: Record<string, string> = {
+  mic: 'M128,176a48.05,48.05,0,0,0,48-48V64a48,48,0,0,0-96,0v64A48.05,48.05,0,0,0,128,176ZM96,64a32,32,0,0,1,64,0v64a32,32,0,0,1-64,0Zm40,143.6V240a8,8,0,0,1-16,0V207.6A80.11,80.11,0,0,1,48,128a8,8,0,0,1,16,0,64,64,0,0,0,128,0,8,8,0,0,1,16,0A80.11,80.11,0,0,1,136,207.6Z',
   pipe: 'M230.6,49.53A15.81,15.81,0,0,0,216,40H40A16,16,0,0,0,28.19,66.76l.08.09L96,139.17V216a16,16,0,0,0,24.87,13.32l32-21.34A16,16,0,0,0,160,194.66V139.17l67.74-72.32.08-.09A15.8,15.8,0,0,0,230.6,49.53ZM40,56h0Zm106.18,74.58A8,8,0,0,0,144,136v58.66L112,216V136a8,8,0,0,0-2.16-5.47L40,56H216Z',
   mega: 'M228.54,86.66l-176.06-54A16,16,0,0,0,32,48V192a16,16,0,0,0,16,16,16,16,0,0,0,4.52-.65L136,181.73V192a16,16,0,0,0,16,16h32a16,16,0,0,0,16-16v-29.9l28.54-8.75A16.09,16.09,0,0,0,240,138V102A16.09,16.09,0,0,0,228.54,86.66ZM136,165,48,192V48l88,27Zm48,27H152V176.82L184,167Zm40-54-.11,0L152,160.08V79.92l71.89,22,.11,0v36Z',
   up: 'M240,56v64a8,8,0,0,1-16,0V75.31l-82.34,82.35a8,8,0,0,1-11.32,0L96,123.31,29.66,189.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0L136,140.69,212.69,64H168a8,8,0,0,1,0-16h64A8,8,0,0,1,240,56Z',
@@ -830,7 +832,7 @@ const SOC: [string, string, string][] = [['LinkedIn', 'https://www.linkedin.com/
 /* the same small line icons as the navigation, one per link */
 const FOOT: [string, [string, string, string, boolean?][]][] = [
   ['Work', [['flow', 'Selected work', './index.html#work'], ['case', 'Cases', 'cases.html'], ['pipe', 'GTM', 'gtm.html'], ['mega', 'Marketing', 'marketing.html'], ['up', 'Growth', 'growth.html']]],
-  ['Read', [['book', 'Insights', 'insights.html'], ['cup', 'AI Espresso', 'newsletter.html'], ['cap', 'AI Academy', 'https://wojciech.io/apps/academy/', true], ['shelf', 'Library', 'library.html']]],
+  ['Read', [['book', 'Insights', 'insights.html'], ['cup', 'AI Espresso', 'newsletter.html'], ['mic', 'Podcast', SPOTIFY, true], ['cap', 'AI Academy', 'https://wojciech.io/apps/academy/', true], ['shelf', 'Library', 'library.html']]],
   ['About', [['me', 'About me', 'about.html'], ['stack', 'Stack', 'stack.html'], ['cert', 'Certificates', 'about.html#certs'], ['screen', 'NotchCue', 'https://wojciech.io/apps/notch/', true]]],
   ['Talk', [['chat', 'How can I help', PROMPT], ['cal', 'Book a call', CAL, true], ['mail', 'Contact', 'contact.html']]],
 ];
@@ -867,21 +869,19 @@ function End() {
         <Prompt big />
       </div>
       <footer className="pf">
-        <div className="pf__slab">
-          <div className="pf__grid">
-            <div className="pf__id">
-              <b>Revenue systems for B2B teams. I build them, then run them with you.</b>
-              <span className="pf__acts"><a className="pf__btn" href={CAL} target="_blank" rel="noopener" {...mp(CAL, 'footer')}>Book a call <i aria-hidden="true"><Ph n="arrow-right" /></i></a><a className="pf__btn pf__btn--ghost" href={R("contact.html")}>Write a brief</a></span>
-              <span className="pf__socs">{SOC.map(([t, u, mk]) => <a key={t} href={u} target="_blank" rel="noopener" aria-label={t} title={t}>{markPath(mk) ? <Filled n={mk} /> : <Mark n={mk} />}</a>)}<a href={feedHref()} target="_blank" rel="noopener" aria-label="RSS" title="RSS"><Filled n="RSS" /></a></span>
-            </div>
-            <div className="pf__cols">{FOOT.map(([h, items]) => <nav key={h} aria-label={h}><h3>{h}</h3>{items.map(([g, t, u, ext]) => <a key={t} href={R(u)} {...mp(u, 'footer')} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}><Glyph g={g} /><span>{t}</span></a>)}</nav>)}</div>
+        <div className="pf__in">
+          <div className="pf__id">
+            <a className="logo pf__logo" href="./index.html" translate="no" aria-label="Wojciech Luszczynski, home"><Mk /><span className="wm"><i>Wojciech</i><b>Luszczynski</b></span></a>
+            <p>Revenue systems for B2B teams. I build them, then run them with you.</p>
+            <span className="pf__acts"><a className="pf__btn" href={CAL} target="_blank" rel="noopener" {...mp(CAL, 'footer')}>Book a call <i aria-hidden="true"><Ph n="arrow-right" /></i></a><a className="pf__btn pf__btn--ghost" href={R("contact.html")}>Write a brief</a></span>
           </div>
+          <div className="pf__cols">{FOOT.map(([h, items]) => <nav key={h} aria-label={h}><h3>{h}</h3>{items.map(([g, t, u, ext]) => <a key={t} href={R(u)} {...mp(u, 'footer')} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}><Glyph g={g} /><span>{t}</span></a>)}</nav>)}</div>
         </div>
         <div className="pf__base">
-          <a className="logo" href="./index.html" translate="no" aria-label="Wojciech Luszczynski, home"><Mk /><span className="wm"><i>Wojciech</i><b>Luszczynski</b></span></a>
+          <span className="pf__socs">{SOC.map(([t, u, mk]) => <a key={t} href={u} target="_blank" rel="noopener" aria-label={t} title={t}>{markPath(mk) ? <Filled n={mk} /> : <Mark n={mk} />}</a>)}<a href={feedHref()} target="_blank" rel="noopener" aria-label="RSS" title="RSS"><Filled n="RSS" /></a></span>
           <span>© 2026</span>
-          <a className="pf__law" href={R('privacy.html')}>Privacy</a>
-          <a className="pf__law" href={R('cookies.html')}>Cookies</a>
+          <a href={R('privacy.html')}>Privacy</a>
+          <a href={R('cookies.html')}>Cookies</a>
           <button type="button" className="pf__up" onClick={() => scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' })}>Back to top <i aria-hidden="true">↑</i></button>
         </div>
       </footer>

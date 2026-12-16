@@ -1,33 +1,48 @@
-/* The AI Espresso podcast (Wojciech, 16.12.2026: "kanał Spotify, ikonka, link, embed, fajna belka tu i tam"). One slim
-   bar, used on AI Espresso, About and Insights. Spotify's player is a third-party frame that sets cookies, so it loads
-   only when someone asks for it. The show address plays the newest episode, so nothing here names one.
-   theme=0 is Spotify's grey player; its default takes a muddy olive from the cover. */
+/* The AI Espresso podcast on Spotify (Wojciech, 16.12.2026: a plain strip was "słaby"). The card shows a real episode: its
+   title, date, length and the makers it is about, and plays it in place. Spotify's player is a third-party frame that sets
+   cookies, so it loads only when someone asks for it. theme=0 is its grey player; the default takes a muddy olive from the cover.
+   New episode: put it here, the marks are the makers it talks about. */
 import './podcast.css';
 import { useState } from 'react';
+import { ICONS } from './icons';
 import { Ph } from './ph';
 import { markPath } from './brand-marks';
 import { tag, trackCta } from './track';
 
-const SHOW = '3zbzzBw7i1Q0dlDHgPeaKZ';
-export const SPOTIFY = `https://open.spotify.com/show/${SHOW}`;
+export const SPOTIFY = 'https://open.spotify.com/show/3zbzzBw7i1Q0dlDHgPeaKZ';
+const EPISODE = {
+  id: '2dnyy7kF4o1drcAc66Zvcl',
+  title: 'ChatGPT, Claude, Gemini i Grok. Kto wyłożył się w testach Karpathy’ego?',
+  iso: '2026-11-25', date: '25 November 2026', length: '6 min',
+  marks: ['OpenAI', 'Claude', 'Gemini', 'Grok'],
+};
 
-export function PodcastBar({ at }: { at: 'newsletter' | 'about' | 'insights' }) {
-  const [src, setSrc] = useState('');
-  const play = () => {
-    setSrc(`https://open.spotify.com/embed/show/${SHOW}?utm_source=generator&theme=0`);
-    trackCta('Podcast', at);
-  };
+const Logo = ({ n }: { n: string }) => {
+  const own = markPath(n);
+  return own ? <i className="mark"><svg viewBox="0 0 24 24" fill="currentColor"><path d={own} /></svg></i>
+    : <i className="mark" dangerouslySetInnerHTML={{ __html: ICONS[n as keyof typeof ICONS] }} />;
+};
+
+export function Podcast({ at }: { at: 'newsletter' | 'about' | 'insights' }) {
+  const [on, setOn] = useState(false);
+  const e = EPISODE;
   return (
     <section className="wrap pod" aria-label="Podcast">
-      <div className="pod__bar">
-        <i className="mark pod__mk" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={markPath('Spotify')} /></svg></i>
-        <div className="pod__tx"><b>AI Espresso, the podcast</b><span>What changed in AI, what it costs and what you can do with it. In Polish.</span></div>
-        <div className="pod__act">
-          {!src && <button type="button" className="pod__play" onClick={play}><Ph n="play-fill" s={14} />Listen here</button>}
-          <a href={SPOTIFY} target="_blank" rel="noopener" {...tag('Podcast', at)}>Open in Spotify<Ph n="arrow-up-right" s={14} /></a>
+      <div className={`pod__card${on ? ' is-on' : ''}`}>
+        <div className="pod__art" aria-hidden="true">{e.marks.map((n) => <span key={n}><Logo n={n} /></span>)}</div>
+        <div className="pod__tx">
+          <p className="pod__top"><Logo n="Spotify" /><b>AI Espresso, the podcast</b><span>In Polish</span></p>
+          {on ? <iframe className="pod__fr" src={`https://open.spotify.com/embed/episode/${e.id}?utm_source=generator&theme=0`} title="AI Espresso" height="152" allow="clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" />
+            : <>
+              <h3 lang="pl" translate="no">{e.title}</h3>
+              <p className="pod__meta"><time dateTime={e.iso}>{e.date}</time><span>{e.length}</span></p>
+            </>}
+          <div className="pod__act">
+            {!on && <button type="button" className="pod__play" onClick={() => { setOn(true); trackCta('Podcast', at); }}><i aria-hidden="true"><Ph n="play-fill" s={16} /></i>Listen here</button>}
+            <a href={SPOTIFY} target="_blank" rel="noopener" {...tag('Podcast', at)}>Open in Spotify<Ph n="arrow-up-right" s={14} /></a>
+          </div>
         </div>
       </div>
-      {src && <iframe className="pod__fr" src={src} title="AI Espresso" height="152" allow="clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" />}
     </section>
   );
 }

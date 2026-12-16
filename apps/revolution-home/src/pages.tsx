@@ -13,7 +13,7 @@ import { Career } from './career';
 import { OnThisPage } from './on-this-page';
 import { Ph } from './ph';
 import { Cover } from './covers';
-import { PodcastBar } from './podcast';
+import { Podcast } from './podcast';
 import { feedHref } from './i18n';
 
 const href = (p: Post) => (p.slug === ART.slug ? 'insight.html' : `https://wojciech.io/insights/${p.slug}/`);
@@ -99,12 +99,11 @@ export function InsightsPage() {
             <span className="z-promo__vs" aria-hidden="true"><em>Fable 5.2</em><em>vs</em><em>GPT-6 Astra</em></span>
           </a>
         </section>
-        <PodcastBar at="insights" />
         {rows.map(([h, ps, c], r) => (
-          <section key={h} className="wrap z-row">
+          <Fragment key={h}><section className="wrap z-row">
             <div className="z-row__h"><h2>{h}</h2><button onClick={() => { setCat(c); scrollTo({ top: 0, behavior: 'smooth' }); }}>View all <Chev /></button></div>
             <div className="z-grid">{ps.slice(0, 3).map((p, i) => <Card key={p.slug} p={p} />)}</div>
-          </section>))}
+          </section>{r === 0 && <Podcast at="insights" />}</Fragment>))}
         <section className="wrap z-row" id="vs">
           <div className="z-row__h"><h2>Head to head</h2><button onClick={() => setCat('AI Systems')}>View all <Chev /></button></div>
           <div className="z-grid">{pairs.slice(0, 3).map((p, i) => (
@@ -232,7 +231,7 @@ export function AboutPage({ Mark }: { Mark: ComponentType<{ n: string }>; Quote?
         <AboutMe />
       </header></div>
       <section className="x-facts wrap">{facts.map((f) => <div key={f.label}><b>{f.n}</b><span><em>{f.unit}</em>{f.label}</span></div>)}</section>
-      <PodcastBar at="about" />
+      <Podcast at="about" />
 
       <section className="wrap x-sec" id="roles">
         <div className="sec__top"><h2 className="h2">Where I <mark>worked</mark></h2><span className="x-note">Newest first</span></div>
