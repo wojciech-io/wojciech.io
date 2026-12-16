@@ -1,7 +1,7 @@
 /* r29: three Perk-shaped templates. Library after perk.com/calculators, Cases after perk.com/customers,
    Stack after perk.com/travel-solutions/marketplace. Every fact comes from library.json, about.ts, insights.ts or CLAUDE.md. */
 import { useMemo, useState, type ComponentType } from 'react';
-import LIB from './data/library.json';
+import { library } from './data/library';
 import { roles } from './data/about';
 import { featured, latest, playbooks, type Post } from './data/insights';
 import { APPS } from './showcase';
@@ -11,7 +11,7 @@ import { Ph } from './ph';
 import { tag } from './track';
 
 type Item = { slug: string; type: string; kind: string; title: string; summary: string; status?: string; preview?: { kind: string; src?: string; srcDark?: string }; open?: { kind: string; href?: string; label: string; size?: string; command?: string }; app?: { mark?: string } };
-const ITEMS = (LIB as { items: Item[] }).items;
+const items = () => library().items as Item[];
 const ext = (h?: string) => (h && /^https?:/.test(h) ? { target: '_blank', rel: 'noopener' } : {});
 const Arrow = () => <Ph n="caret-right" s={14} />;
 
@@ -145,7 +145,7 @@ export function AppPage({ theme }: { theme: string }) {
   const t = theme === 'dark' ? 'dark' : 'light';
   const shotSrc = (id: string, m = false) => `/revolution/h/screens/${a.k}/${a.k}-${id}${m ? '-m' : ''}-${t}.webp`;
   const sum = sentences(a.sum);
-  const repo = ITEMS.find((i) => i.slug === `repo-${a.k}`)?.open?.href;
+  const repo = items().find((i) => i.slug === `repo-${a.k}`)?.open?.href;
   return (
     <main className="y-pg v-pg">
       <header className="wrap v-hero">

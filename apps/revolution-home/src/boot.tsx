@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
 import { readConfig, translatePage } from './i18n';
 import { initConsent } from './consent';
+import { failEarly, takeEarly } from './early';
+import { NEEDS_LIBRARY, loadLibrary } from './data/library';
 
 /**
  * Mounts a page over its prerendered markup (scripts/prerender.mjs).
@@ -12,17 +14,26 @@ import { initConsent } from './consent';
  * The replacement animations are given the start time of the prerendered ones instead: the intro carries
  * on where it was. The render is synchronous and the translation runs before the next paint, so the
  * English text of a translated page never shows.
+ *
+ * What the visitor clicked or typed on the prerendered page is handed over last (early.ts).
  */
 export function mount(page: ReactNode): void {
+  if (!NEEDS_LIBRARY.includes(document.body.dataset.page ?? '')) return start(page);
+  loadLibrary().then(() => start(page)).catch((e) => { failEarly(); throw e; });
+}
+
+function start(page: ReactNode): void {
   fontTrial();
   initConsent();
   const root = document.getElementById('root')!;
   const cfg = readConfig();
   const started = prerenderStart(root);
+  const handOver = takeEarly(root);
   const r = createRoot(root);
   flushSync(() => r.render(page));
   if (cfg) translatePage(root, cfg);
   if (started !== null) carryOn(root, started);
+  handOver();
 }
 
 /** When the CSS animations of the prerendered markup began, or null when there is none to continue. */

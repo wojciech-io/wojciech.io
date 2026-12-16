@@ -221,6 +221,22 @@ test.describe('Book a call dialog: measurement after consent', () => {
     expect((await calls(page)).filter((c) => c[0] === 'trackCtaClicked').map((c) => c[1]?.label)).toContain('Book a call');
   });
 
+  test('a click made before React has loaded is counted once, with its place', async ({ page }) => {
+    await stubWire(page, '/revolution/index.html');
+    await page.addInitScript(() => localStorage.setItem('cookie-consent', 'accepted'));
+    let release = () => {};
+    const gate = new Promise<void>((r) => { release = r; });
+    await page.route(/\/revolution\/assets\/home\/home\.js/, async (route) => { await gate; await route.continue(); });
+    await page.goto('/', { waitUntil: 'commit' });
+    await footerBook(page).click();
+    release();
+    await expect(dialog(page)).toHaveAttribute('open', '');
+    const counted = async () => (await calls(page)).filter((c) => c[0] === 'trackCtaClicked' || c[0] === 'trackOutboundClicked').map((c) => [c[0], c[1]?.label, c[1]?.location]);
+    await expect.poll(counted).toEqual([['trackCtaClicked', 'Book a call', 'footer']]);
+    await page.waitForTimeout(600);
+    expect(await counted()).toHaveLength(1);
+  });
+
   test('before consent both steps send nothing', async ({ page }) => {
     const wire = await stubWire(page, '/revolution/index.html');
     await page.goto('/');

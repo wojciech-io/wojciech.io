@@ -2,7 +2,7 @@
    the first lines of the real file for a resource, the clone command for a repo. Every line comes from library.json. */
 import { useState } from 'react';
 import './library.css';
-import LIB from './data/library.json';
+import { library } from './data/library';
 import { APPS } from './showcase';
 import { AppUI } from './ui';
 import { Ph } from './ph';
@@ -14,8 +14,7 @@ type Item = {
   open?: { kind: string; href?: string; label: string; size?: string; command?: string };
   app?: { mark?: string };
 };
-const ITEMS = (LIB as unknown as { items: Item[] }).items.filter((i) => i.type !== 'insight');
-const COUNTS = (LIB as unknown as { counts: Record<string, number> }).counts;
+const items = () => (library().items as Item[]).filter((i) => i.type !== 'insight');
 const ext = (h?: string) => (h && /^https?:/.test(h) ? { target: '_blank', rel: 'noopener' } : {});
 
 /* apps drawn live by the kit, and the page that explains each one */
@@ -136,7 +135,8 @@ const span = (g: string, n: number, k: number) => (g === 'Apps and demos' ? ([0,
 
 export function LibraryPage({ theme }: { theme: string }) {
   const [sh, setSh] = useState(-1);
-  const all = [...ITEMS].sort((a, b) => rank(a) - rank(b));
+  const n = library().counts;
+  const all = items().sort((a, b) => rank(a) - rank(b));
   const seen = new Set<string>();
   const shown = GROUPS.map(([t, f], k) => {
     if (sh >= 0 && sh !== k) return null;
@@ -150,7 +150,7 @@ export function LibraryPage({ theme }: { theme: string }) {
         <div className="wrap">
           <p className="y-kick">Library</p>
           <h1>Free tools, files and demos</h1>
-          <p className="y-lede">Everything I built in the open: {COUNTS.tool} apps and demos, {COUNTS.resource} repos, prompts and workflows. Use them, copy them, take them apart. {COUNTS.insight} written notes live in <a href="insights.html">Insights</a>.</p>
+          <p className="y-lede">Everything I built in the open: {n.tool} apps and demos, {n.resource} repos, prompts and workflows. Use them, copy them, take them apart. {n.insight} written notes live in <a href="insights.html">Insights</a>.</p>
           <div className="y-chips" role="group" aria-label="Library">{[['All', () => true] as [string, (i: Item) => boolean], ...GROUPS].map(([t, f], k) => <button key={t} type="button" aria-pressed={k - 1 === sh} className={k - 1 === sh ? 'on' : ''} onClick={() => setSh(k - 1)}>{t}<small>{all.filter(f).length}</small></button>)}</div>
         </div>
       </header>
