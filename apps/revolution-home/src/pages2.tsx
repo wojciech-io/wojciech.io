@@ -3,7 +3,7 @@
 import { useMemo, useState, type ComponentType } from 'react';
 import { library } from './data/library';
 import { roles } from './data/about';
-import { hrefOfRole } from './data/companies';
+import { COMPANIES, hrefOfRole } from './data/companies';
 import { featured, latest, playbooks, type Post } from './data/insights';
 import { APPS } from './showcase';
 import { AppUI } from './ui';
@@ -21,9 +21,21 @@ export { LibraryPage } from './library';
 /* ---------- Cases ---------- */
 const NOTES: Post[] = [featured, ...latest, ...playbooks].filter((p, k, a) => p.photo && ['GTM Architecture', 'Enterprise GTM', 'Operator Playbooks', 'Products'].includes(p.cat) && a.findIndex((x) => x.slug === p.slug) === k);
 const noteHref = (p: Post) => (p.slug === 'lead-scoring-that-survives-sales' ? 'insight.html' : `https://wojciech.io/insights/${p.slug}/`);
+/* SentiOne and Tekhuset carry no percentage here: neither figure has a definition, a period and a source yet
+   (TRESC-HOME 4.2). Their cards take a fact from the company page instead; the other roles keep theirs from about.ts. */
+const FACT: Record<string, { big: string; did: string }> = {
+  sentione: { big: 'Five markets', did: 'One rhythm' },
+  tekhuset: { big: 'Checkout first', did: 'Checkout first' },
+};
+const cards = roles.map((r) => {
+  const line = r.line.charAt(0).toUpperCase() + r.line.slice(1);
+  const c = FACT[r.key] && COMPANIES.find((x) => x.key === r.key);
+  if (!c) return { ...r, line, small: r.line.split(/[,.]/)[0] };
+  return { ...r, big: FACT[r.key].big, line: c.did.find(([name]) => name === FACT[r.key].did)![1], small: c.h1 };
+});
 export function CasesPage() {
   const [f, setF] = useState(0);
-  const top = roles.slice(0, 3);
+  const top = cards.slice(0, 3);
   const r = top[f];
   return (
     <main className="y-pg">
@@ -33,12 +45,12 @@ export function CasesPage() {
           <div className="y-feat">
             <a className="y-feat__pic" href={hrefOfRole(r.key)} {...tag('Case', 'cases_feature')}>
               <img src={`/revolution/h/foto/${r.key}.webp`} alt="" key={r.key} />
-              <span className="y-metric"><b>{r.big}</b><small>{r.line.split(/[,.]/)[0]}</small></span>
+              <span className="y-metric"><b>{r.big}</b><small>{r.small}</small></span>
               {r.logos[0] && <img className="y-feat__logo" src={r.logos[0].src} alt={r.logos[0].alt} />}
             </a>
             <div className="y-feat__txt">
               <p className="y-tags y-tags--dark"><span>{r.company}</span><span>{r.period}</span></p>
-              <h2>{r.line.charAt(0).toUpperCase() + r.line.slice(1)}</h2>
+              <h2>{r.line}</h2>
               <p className="y-who"><b>Wojciech Luszczynski</b><span>{r.title}</span></p>
               <a className="y-pill y-pill--wide y-pill--dark" href={hrefOfRole(r.key)} {...tag('Case', 'cases_feature')}>Read more<Arrow /></a>
               <div className="y-dots">{top.map((x, k) => <button key={x.key} aria-label={x.company} className={k === f ? 'on' : ''} onClick={() => setF(k)} />)}</div>
@@ -50,11 +62,11 @@ export function CasesPage() {
       <section className="wrap y-sec">
         <div className="y-sec__top"><h2 className="h2">One result <mark>per company</mark></h2><p>Every number comes from the CV.</p></div>
         <div className="y-cases">
-          {roles.map((x) => (
+          {cards.map((x) => (
             <a key={x.key} className="y-case" href={hrefOfRole(x.key)} {...tag('Case', `cases_grid_${x.key}`)}>
               <span className="y-case__pic"><img src={`/revolution/h/foto/${x.key}.webp`} alt="" loading="lazy" decoding="async" /><span className="y-metric"><b>{x.big}</b></span></span>
               <p className="y-tags"><span>{x.company}</span><span>{x.period}</span></p>
-              <h3>{x.line.charAt(0).toUpperCase() + x.line.slice(1)}</h3>
+              <h3>{x.line}</h3>
               <p className="y-who"><span>{x.title}</span></p>
               <span className="y-pill y-pill--wide">Read more<Arrow /></span>
             </a>

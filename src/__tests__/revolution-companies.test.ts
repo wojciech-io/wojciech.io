@@ -58,6 +58,12 @@ describe('company pages of the /revolution/ preview', () => {
     expect(html.toLowerCase()).not.toContain('definic');
   });
 
+  it('keeps the same rule on the Cases page, whose cards lead to these pages', () => {
+    const text = textOf(mainOf(read('cases.html')));
+    for (const c of COMPANIES) expect(text).toContain(c.name);
+    expect(text).not.toMatch(/\d\s?%/);
+  });
+
   // The practice cases are anonymous (TRESC-HOME, question 5): no link in either direction gives the company away.
   it('keeps the company pages and the anonymous cases apart', () => {
     for (const c of COMPANIES) for (const p of PRACTICE) expect(mainOf(read(companyHref(c.slug)))).not.toContain(`work/${p}.html`);
