@@ -1,0 +1,33 @@
+---
+// One article on a list: cover, category and reading time, title, three lines of the description.
+// `row` adds the hooks of the full list on /insights/ (filter and search).
+import type { UiLocale } from '../../data/uiStrings';
+import type { InsightPost } from '../../lib/insights';
+import { categoryName, comparisonOf, coverSlug } from '../../lib/insightIndex';
+import Cover from '../ui/Cover.astro';
+import Title from '../ui/Title.astro';
+
+interface Props {
+  post: InsightPost;
+  href: string;
+  locale: UiLocale;
+  /** Reading time, in the language of the page. */
+  read: string;
+  date: string;
+  /** Set when the article is not in the language of the page. */
+  lang?: string;
+  sizes?: string;
+  row?: boolean;
+  /** Extra filter keys next to the category. */
+  groups?: string[];
+}
+const { post, href, locale, read, date, lang, sizes = '(max-width: 560px) 92vw, (max-width: 899px) 46vw, 440px', row = false, groups = [] } = Astro.props;
+const pair = comparisonOf(post);
+---
+
+<a href={href} hreflang={lang} class:list={['z-card', row && 'js-article']} data-category={row ? (post.data.category ?? '') : undefined} data-groups={row && groups.length ? groups.join(' ') : undefined}>
+  <Cover slug={coverSlug(post)} image={post.data.coverImage} names={pair?.names} sizes={sizes} />
+  <small>{post.data.category && <>{categoryName(post.data.category, locale)} · </>}{row ? <><time datetime={post.data.publishedAt.toISOString().slice(0, 10)}>{date}</time> · {read}</> : read}</small>
+  <h3 lang={lang} dir={lang && locale === 'ar' ? 'ltr' : undefined}><Title text={post.data.title} /></h3>
+  <span class="z-card__p" lang={lang} dir={lang && locale === 'ar' ? 'ltr' : undefined}>{post.data.description}</span>
+</a>

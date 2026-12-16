@@ -14,19 +14,23 @@ interface Props {
   /** Above the fold: load at once. */
   eager?: boolean;
   alt?: string;
+  /** Names of the things compared. Without a drawn cover they are the cover: two names set large, "vs" between them. */
+  names?: string[];
 }
-const { slug, image, sizes, class: cls, eager = false, alt = '' } = Astro.props;
+const { slug, image, sizes, class: cls, eager = false, alt = '', names } = Astro.props;
 const art = drawnCover(slug);
-const photo = art ? null : coverImg(image, sizes);
+const vs = !art && names && names.length > 1 ? names : null;
+const photo = art || vs ? null : coverImg(image, sizes);
 const load = eager ? ('eager' as const) : ('lazy' as const);
 ---
 
-<span class:list={['cv', cls, photo && 'cv--img', !art && !photo?.src && 'cv--none']} aria-hidden={alt ? undefined : 'true'}>
+<span class:list={['cv', cls, photo?.src && 'cv--img', vs && 'cv--vs']} aria-hidden={alt ? undefined : 'true'}>
   {art && (
     <>
       <img class="cv__l" src={art.light.src} srcset={art.light.srcset} sizes={sizes} width="1200" height="750" alt={alt} loading={load} decoding="async" />
       <img class="cv__d" src={art.dark.src} srcset={art.dark.srcset} sizes={sizes} width="1200" height="750" alt={alt} loading={load} decoding="async" />
     </>
   )}
+  {vs && <span class="cv__vs" data-n={vs.length} lang="en" dir="ltr">{vs.map((n, i) => <>{i > 0 && <i>vs</i>}<b>{n}</b></>)}</span>}
   {photo?.src && <img {...photo} width="1200" height="630" alt={alt} loading={load} decoding="async" />}
 </span>

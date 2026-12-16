@@ -1,7 +1,7 @@
 ---
 // Three recent articles with their covers, in the language of the page where a translation exists.
 import Cover from '../../ui/Cover.astro';
-import { chromeText } from '../../../data/chrome';
+import { categoryName } from '../../../lib/insightIndex';
 import type { UiLocale } from '../../../data/uiStrings';
 import { menuNotes } from '../../../lib/menuNotes';
 
@@ -10,7 +10,6 @@ interface Props {
   class: string;
 }
 const { locale, class: cls } = Astro.props;
-const t = chromeText(locale);
 const notes = await menuNotes(locale);
 ---
 
@@ -18,7 +17,7 @@ const notes = await menuNotes(locale);
   {notes.map((n) => (
     <a class="mn" href={n.href}>
       <Cover slug={n.slug} image={n.image} class="mn__pic" sizes="(max-width: 899px) 112px, 240px" />
-      <small>{t(n.category)} · {n.minutes} min</small>
+      <small>{categoryName(n.category, locale)} · {n.minutes} min</small>
       <b lang={n.lang}>{n.title}</b>
     </a>
   ))}
