@@ -3192,47 +3192,45 @@ body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-top); poi
 /* tool names: read at a glance, still behind the headline */
 .hero .net .node small { color: rgb(10 10 10 / .74); } :root[data-theme="dark"] .hero .net .node small { color: rgb(255 255 255 / .74); }
 /* phone: the prompt covers the flat lower edge of the photo, as on desktop */
-@media (max-width: 899px) { .mhero .ask.ask--flow { margin-top: -22px; } .mphoto::after { content: none; } }
-@media (max-width: 899px) { .mhero { padding-bottom: 8px; } }
+@media (max-width: 899px) { .mhero .ask.ask--flow { margin: -138px 0 42px; } .mphoto::after { content: none; } }
+@media (max-width: 899px) { .mhero { padding-bottom: 0; } }
 :root[data-theme="dark"] .hero .net .node .mark { opacity: 1; filter: none; } :root[data-theme="dark"] .hero .net .node b { opacity: .78; }
 
 /* The prompt is a composer, like the ones people know from the AI tools: a white card in a frame of glass, the problem
-   being typed, four topics (a click puts the sentence in the field) and the send button, the only lime on it. White in
-   both themes, so it stands out on black, against his dark laptop and over the window (Wojciech, 16.12: black got lost,
-   flat lime looked cheap). When a sentence is finished, light runs once round the frame and the arrow goes off. */
+   being typed, four topics (a click puts the sentence in the field) and the send button, the only lime on it. Light on
+   the light page, dark on the dark one, a step brighter than the page so it does not sink (Wojciech, 16.12). When a sentence is finished, light runs once round the frame and the arrow goes off. */
 @property --ask-a { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
-.ask { --f-glass: rgb(236 236 233 / .82); --f-rim: rgb(10 10 10 / .12); --f-lift: 0 1px 1px rgb(10 10 10 / .05), 0 10px 20px -8px rgb(10 10 10 / .12), 0 40px 72px -28px rgb(10 10 10 / .38); }
-:root[data-theme="dark"] .ask { --f-glass: rgb(255 255 255 / .14); --f-rim: rgb(255 255 255 / .2); --f-lift: 0 40px 72px -28px #000; }
-.ask__box { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 9px 10px; padding: 13px 9px 9px; border-radius: 16px; color: #0A0A0A; text-align: start; cursor: text;
-  background: linear-gradient(#fff 55%, #F7F7F5); box-shadow: 0 0 0 1px rgb(10 10 10 / .08), 0 0 0 6px var(--f-glass), 0 0 0 7px var(--f-rim), var(--f-lift); transition: box-shadow .25s; }
-.ask__box:focus-within { box-shadow: 0 0 0 1.5px #0A0A0A, 0 0 0 6px rgb(210 255 0 / .75), 0 0 0 7px var(--f-rim), var(--f-lift); }
+.ask { --f-bg: linear-gradient(#fff 55%, #F7F7F5); --f-ink: #0A0A0A; --f-soft: rgb(10 10 10 / .5); --f-mut: rgb(10 10 10 / .62); --f-edge: rgb(10 10 10 / .08); --f-tip: #fff; --f-tip-edge: 0 0 0 1px rgb(10 10 10 / .1), 0 1px 2px rgb(10 10 10 / .1), 0 4px 8px -3px rgb(10 10 10 / .14); --f-hov: rgb(10 10 10 / .05); --f-glass: rgb(236 236 233 / .82); --f-rim: rgb(10 10 10 / .12); --f-lift: 0 1px 1px rgb(10 10 10 / .05), 0 10px 20px -8px rgb(10 10 10 / .12), 0 40px 72px -28px rgb(10 10 10 / .38); }
+:root[data-theme="dark"] .ask, .end--dark .ask { --f-bg: linear-gradient(#2B2B2B, #222); --f-ink: #fff; --f-soft: rgb(255 255 255 / .5); --f-mut: rgb(255 255 255 / .66); --f-edge: rgb(255 255 255 / .14); --f-tip: rgb(255 255 255 / .13); --f-tip-edge: inset 0 1px 0 rgb(255 255 255 / .12), 0 0 0 1px rgb(255 255 255 / .08); --f-hov: rgb(255 255 255 / .07); --f-glass: rgb(255 255 255 / .07); --f-rim: rgb(255 255 255 / .16); --f-lift: 0 40px 72px -28px #000; }
+.ask__box { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 9px 10px; padding: 13px 9px 9px; border-radius: 16px; color: var(--f-ink); text-align: start; cursor: text;
+  background: var(--f-bg); box-shadow: 0 0 0 1px var(--f-edge), 0 0 0 6px var(--f-glass), 0 0 0 7px var(--f-rim), var(--f-lift); transition: box-shadow .25s; }
+.ask__box:focus-within { box-shadow: 0 0 0 1px var(--f-edge), 0 0 0 6px rgb(210 255 0 / .75), 0 0 0 7px var(--f-rim), var(--f-lift); }
 /* the light in the frame */
 .ask__box::after { content: ""; position: absolute; inset: -6px; padding: 5px; border-radius: 22px; opacity: 0; pointer-events: none;
   background: conic-gradient(from var(--ask-a), transparent 0 58%, rgb(210 255 0 / .5) 72%, var(--lime) 86%, #F4FFB8 93%, transparent 97%);
   -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); }
 .ask__field { position: relative; grid-column: 1 / -1; height: 28px; margin: 0 9px; }
-.ask__field input, .ask__ph span { color: #0A0A0A; font: 450 18px/28px var(--font); letter-spacing: -.016em; }
-.ask__field input { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; outline: 0; background: none; caret-color: #0A0A0A; }
+.ask__field input, .ask__ph span { color: var(--f-ink); font: 450 18px/28px var(--font); letter-spacing: -.016em; }
+.ask__field input { position: absolute; inset: 0; width: 100%; padding: 0; border: 0; outline: 0; background: none; caret-color: var(--f-ink); }
 .ask__ph { position: absolute; inset: 0; display: flex; align-items: center; pointer-events: none; }
 .ask__ph span { display: none; flex: 0 1 auto; width: max-content; height: 28px; overflow: hidden; white-space: nowrap; transition: color .2s; } .ask__ph span.on { display: block; }
-.ask__cur { flex: none; width: 2px; height: 20px; margin-inline-start: 2px; border-radius: 1px; background: #0A0A0A; }
-.ask__box:focus-within .ask__cur { display: none; } .ask__box:focus-within .ask__ph span { color: rgb(10 10 10 / .5); }
+.ask__cur { flex: none; width: 2px; height: 20px; margin-inline-start: 2px; border-radius: 1px; background: var(--f-ink); }
+.ask__box:focus-within .ask__cur { display: none; } .ask__box:focus-within .ask__ph span { color: var(--f-soft); }
 .ask__tips { display: flex; gap: 2px; min-width: 0; margin: -10px -4px -12px; padding: 10px 4px 12px; overflow-x: auto; scrollbar-width: none; } .ask__tips::-webkit-scrollbar { display: none; }
-.ask__tips button { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 30px; padding: 0 10px 0 8px; border: 0; border-radius: 8px; background: none; color: rgb(10 10 10 / .62); font: 500 13.5px/1 var(--font); white-space: nowrap; cursor: pointer; transition: background .25s, color .25s, box-shadow .25s; }
+.ask__tips button { display: inline-flex; align-items: center; gap: 6px; flex: none; height: 30px; padding: 0 10px 0 8px; border: 0; border-radius: 8px; background: none; color: var(--f-mut); font: 500 13.5px/1 var(--font); white-space: nowrap; cursor: pointer; transition: background .25s, color .25s, box-shadow .25s; }
 .ask__tips svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
-.ask__tips button.on { background: #fff; color: #0A0A0A; box-shadow: 0 0 0 1px rgb(10 10 10 / .1), 0 1px 2px rgb(10 10 10 / .1), 0 4px 8px -3px rgb(10 10 10 / .14); }
-.ask__key { display: grid; place-items: center; height: 24px; padding: 0 8px; border-radius: 6px; color: rgb(10 10 10 / .55); font: 500 12px/1 var(--font); box-shadow: inset 0 0 0 1px rgb(10 10 10 / .12), inset 0 -2px 0 rgb(10 10 10 / .06); }
+.ask__tips button.on { background: var(--f-tip); color: var(--f-ink); box-shadow: var(--f-tip-edge); }
 .ask__send { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 9px; background: linear-gradient(#DDFF3D, var(--lime) 60%); color: #0A0A0A; cursor: pointer; overflow: hidden; box-shadow: 0 0 0 1px rgb(90 110 0 / .35), inset 0 1px 0 rgb(255 255 255 / .7), 0 6px 14px -5px rgb(110 134 0 / .6); transition: scale .15s, background .2s, color .2s; }
 .ask__send svg { width: 19px; height: 19px; transition: translate .25s var(--ease-out); } .ask__send:active { scale: .94; } .ask__send:disabled { opacity: .55; cursor: progress; }
-.ask :is(.ask__tips button, .ask__send):focus-visible { outline: 2px solid #0A0A0A; outline-offset: -2px; }
-@media (hover: hover) { .ask__tips button:not(.on):hover { background: rgb(10 10 10 / .05); color: #0A0A0A; } .ask__send:hover { background: #0A0A0A; color: var(--lime); } .ask__send:hover svg { translate: 0 -2px; } }
+.ask :is(.ask__tips button, .ask__send):focus-visible { outline: 2px solid var(--f-ink); outline-offset: -2px; }
+@media (hover: hover) { .ask__tips button:not(.on):hover { background: var(--f-hov); color: var(--f-ink); } .ask__send:hover { background: #0A0A0A; color: var(--lime); } .ask__send:hover svg { translate: 0 -2px; } }
 @media (prefers-reduced-motion: no-preference) {
   .ask__cur { animation: caret 1.1s steps(1) infinite; } @keyframes caret { 50% { opacity: 0; } }
   .ask.is-put .ask__box::after { animation: ask-light 1.5s cubic-bezier(.45, 0, .3, 1); } @keyframes ask-light { from { --ask-a: 60deg; opacity: 0; } 12%, 78% { opacity: 1; } to { --ask-a: 450deg; opacity: 0; } }
   .ask.is-put .ask__send { animation: ask-tap .42s var(--ease-out) .35s; } .ask.is-put .ask__send svg { animation: ask-off .5s var(--ease-out) .42s; }
   @keyframes ask-tap { 35% { scale: .88; } } @keyframes ask-off { 45% { translate: 0 -26px; } 46% { translate: 0 26px; } }
 }
-@media (max-width: 899px) { .ask__box { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 6px; padding: 12px 8px 8px; box-shadow: 0 0 0 1px rgb(10 10 10 / .08), 0 0 0 5px var(--f-glass), 0 0 0 6px var(--f-rim), var(--f-lift); } .ask__box::after { inset: -5px; padding: 4px; border-radius: 21px; } .ask__key { display: none; }
+@media (max-width: 899px) { .ask__box { gap: 8px 6px; padding: 12px 8px 8px; box-shadow: 0 0 0 1px var(--f-edge), 0 0 0 5px var(--f-glass), 0 0 0 6px var(--f-rim), var(--f-lift); } .ask__box::after { inset: -5px; padding: 4px; border-radius: 21px; }
   .ask__field { margin: 0 8px; } .ask__field input, .ask__ph span { font-size: 17px; } .ask__send { width: 40px; height: 40px; } .ask__tips { gap: 0; } .ask__tips button { height: 36px; padding: 0 8px 0 7px; gap: 5px; font-size: 13.5px; } .ask__tips svg { width: 14px; height: 14px; } }
 @media (max-width: 374px) { .ask__tips svg { display: none; } }
 /* the answer panel follows the same corner */
@@ -3248,18 +3246,19 @@ body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-top); poi
 :is(.head, .mhead) b { font-weight: inherit; color: inherit; background: none; padding: 0; }
 :is(.head, .mhead) mark { padding: .01em .1em .08em; color: #0A0A0A; background: var(--lime); box-decoration-break: clone; -webkit-box-decoration-break: clone; } .head mark { margin-inline-start: -.04em; }
 .hero__sub { margin: 22px 0 0; max-width: 340px; color: var(--ink-2); font: var(--w-text) 18px/1.42 var(--font); letter-spacing: -.01em; text-wrap: balance; }
-.hero .ask { top: 736px; width: 600px; }
-/* him in the room: only the soft contact shadow, and the cut of the photo stays behind the prompt */
-.hero .person { overflow: visible; -webkit-mask: none; mask: none; clip-path: inset(-60px -160px 58px -160px); } :is(.hero, .mhero) .me { filter: drop-shadow(18px 14px 22px rgb(20 22 20 / .16)); }
+.hero .ask { top: 722px; width: 580px; }
+/* he stands behind the prompt and goes on under it, down to the line above the logos (Wojciech, 16.12: cut off at the
+   prompt he looked as if he jumped out of it) */
+.hero .person { left: 415px; top: 138px; width: 610px; height: 784px; overflow: visible; -webkit-mask: none; mask: none; clip-path: none; } :is(.hero, .mhero) .me { filter: drop-shadow(18px 14px 22px rgb(20 22 20 / .16)); }
 :root[data-theme="dark"] :is(.hero, .mhero) .me { filter: drop-shadow(18px 14px 26px rgb(0 0 0 / .55)); }
-.hero__room { position: absolute; z-index: 0; inset: 0 0 40px; pointer-events: none; background: var(--room) 50% 12% / cover no-repeat; opacity: .28; -webkit-mask: radial-gradient(50% 62% at 50% 44%, #000 30%, rgb(0 0 0 / .55) 62%, transparent 100%) no-repeat; mask: radial-gradient(50% 62% at 50% 44%, #000 30%, rgb(0 0 0 / .55) 62%, transparent 100%) no-repeat; }
+.hero__room { position: absolute; z-index: 0; inset: 0; pointer-events: none; background: var(--room) 50% 12% / cover no-repeat; opacity: .28; -webkit-mask: radial-gradient(50% 62% at 50% 44%, #000 30%, rgb(0 0 0 / .55) 62%, transparent 100%) no-repeat; mask: radial-gradient(50% 62% at 50% 44%, #000 30%, rgb(0 0 0 / .55) 62%, transparent 100%) no-repeat; }
 :root[data-theme="dark"] .hero__room { opacity: .46; }
 @media (prefers-reduced-motion: no-preference) { :is(.hero, .mhero) :is(.head__l, .head__r) b { display: block; animation: hd .8s var(--ease-out) .1s backwards; } :is(.hero, .mhero) .head__r b { animation-delay: .22s; } .hero__sub { animation: hd .8s var(--ease-out) .34s backwards; } .hero__room { animation: hc-room 1.4s ease-out backwards; } @keyframes hd { from { opacity: 0; translate: 0 24px; } } }
 @media (max-width: 899px) {
   .mhero .mhead { font-size: clamp(30px, 9.4vw, 46px); text-wrap: balance; } .mhead br { display: none; } .mhead :is(.head__l, .head__r) { position: static; display: inline; translate: none; } :is(.hero, .mhero) .mhead :is(.head__l, .head__r) b { display: inline; animation: none; } .mhead { animation: hd .8s var(--ease-out) .1s backwards; } .mhead mark { white-space: nowrap; }
   .hero__sub { margin-top: 14px; max-width: none; font-size: 17px; }
-  .mphoto { overflow: visible; margin-top: 18px; } .mphoto .me, .mphoto > .me { clip-path: inset(-20px -100px 0); }
-  .mphoto .hero__room { inset: -16px -100vw 34px; background-size: auto 130%; -webkit-mask: linear-gradient(transparent, #000 20%, #000 64%, transparent 94%); mask: linear-gradient(transparent, #000 20%, #000 64%, transparent 94%); }
+  .mphoto { overflow: visible; aspect-ratio: 300 / 352; margin-top: 18px; } .mphoto .me, .mphoto > .me { clip-path: inset(-20px -100px 0); }
+  .mphoto .hero__room { inset: -16px -100vw 0; background-size: auto 130%; -webkit-mask: linear-gradient(transparent, #000 20%, #000 64%, transparent 94%); mask: linear-gradient(transparent, #000 20%, #000 64%, transparent 94%); }
   .mtrunk { display: none; }
 }
 :root[data-theme="dark"] .hero .net .node .mark svg path:not(.wire) { stroke: currentColor !important; } /* the wires are dim in dark, the tool icons are not */
@@ -3269,3 +3268,14 @@ body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-top); poi
 .hero .stage::after, :root[data-theme] .hero .stage::after { background: none !important; }
 /* on a low or narrow window the stage shrinks but the menu does not: the tool map steps down from under it */
 .hero .net { top: max(0px, calc(84px / var(--s, 1) - 92px)); bottom: auto; height: 900px; }
+/* From one section to the next: each block comes up as it enters the window and the lime is drawn under its words.
+   Tied to the scroll, so it runs at the reader's own pace; without view() or with less motion everything just stands there.
+   .pp is left out: it has a sticky stage of its own. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    main > section:not(.hero, .mhero, .hb, .hc, .pp, .end) > * { animation: sec-in linear both; animation-timeline: view(); animation-range: entry 0% cover 20%; }
+    main > section:not(.hero, .mhero, .hb, .hc, .end) .h2 mark { animation: sec-mark linear both; animation-timeline: view(); animation-range: cover 6% cover 26%; }
+  }
+}
+@keyframes sec-in { from { opacity: 0; translate: 0 64px; } }
+@keyframes sec-mark { from { background: linear-gradient(var(--lime), var(--lime)) 0 0 / 0 100% no-repeat; color: var(--ink); } to { background: linear-gradient(var(--lime), var(--lime)) 0 0 / 100% 100% no-repeat; color: #0A0A0A; } }

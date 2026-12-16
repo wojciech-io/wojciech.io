@@ -150,8 +150,8 @@ export function HeroC({ phone, ask, person }: { phone: boolean; ask: ReactNode; 
   return (
     <section ref={ref} className={`hc${phone ? ' hc--phone' : ''}`} onPointerMove={move} onPointerLeave={() => { mx.set(0); my.set(0); }}>
       <div className="hc__copy">
-        <h1 className="hc__h">{line(0, 'A customer asks for a quote.', 'hc__l1')}{' '}{line(1, 'The reply is already waiting.', 'hc__l2')}</h1>
-        <p className="hc__sub">I build systems for B2B sales. The system drafts the reply and updates the CRM. You check it and send.</p>
+        <h1 className="hc__h">{line(0, 'A customer asks.', 'hc__l1')}{' '}{line(1, 'The reply is ready.', 'hc__l2')}</h1>
+        <p className="hc__sub">You check it and send. I build the rest.</p>
         <div className="hc__ask">{ask}</div>
       </div>
       <div className="hc__stage" ref={stage}>
@@ -167,8 +167,7 @@ export function HeroC({ phone, ask, person }: { phone: boolean; ask: ReactNode; 
         </motion.div>
         <motion.div className="hc__sys" style={calm ? undefined : { x: sysX, y: sysY }}>
           {!phone && <div className="hc-frag hc-frag--ask"><div className="hc-card"><div className="hc-swap">
-            <Swap id={lead.i}><p className="hc-when" translate="no">{lead.at}</p>
-            <p className="hc-say">{lead.ask}</p></Swap></div></div></div>}
+            <Swap id={lead.i}><p className="hc-say">{lead.ask}</p></Swap></div></div></div>}
           <div className="hc-frag hc-frag--warm"><div className="hc-card">
             <div className="hc-swap"><Swap id={lead.i}><p className="hc-who"><i>{lead.i}</i><span><b>{lead.n}</b><small>{lead.org}</small></span></p></Swap></div>
             <p className="hc-big"><b ref={num}>{LEADS[0].w}</b><span>warmth</span></p>
@@ -179,7 +178,7 @@ export function HeroC({ phone, ask, person }: { phone: boolean; ask: ReactNode; 
             <p className="hc-note">Sample data</p>
           </div></div>
           <div className="hc-frag hc-frag--reply"><div className="hc-card">
-            <p className="hc-ch"><b>Reply</b><span>4 of 4 lines sourced</span></p>
+            <p className="hc-ch"><b>Reply</b></p>
             <p className="hc-ct">{lead.reply}</p>
             <span className={`hc-btn${sent ? ' is-sent' : ''}`} onClick={() => { setSent(true); setLit(4); }}>
               {sent ? <><I d={P.check} />Sent</> : <>Approve and send<I d={P.send} /></>}

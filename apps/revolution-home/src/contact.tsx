@@ -30,6 +30,17 @@ const Arrow = () => <Ph n="arrow-right" s={14} />;
 const FACES = ['/revolution/h/me.webp', '/revolution/h/img/robert-sikorski-getresponse.webp', '/revolution/h/img/ida-sofie-visnes-tekhuset.webp', '/revolution/h/img/dariusz-golebiewski-mbank.webp', '/revolution/h/img/johanna-adolfsen.webp'];
 const STEPS = ['Where does it hurt?', 'How big is the team?', 'When do you want to start?', 'Anything I should read first?'];
 
+/* ?q= is what the visitor typed into a prompt on another page (main.tsx, early-inline.js); it starts the note. It leaves
+   the address right after the mount, before analytics reads it, and stays in the history entry for a reload. */
+const QMAX = 1000;
+const asked = () => (new URLSearchParams(location.search).get('q') ?? (history.state as { q?: string } | null)?.q ?? '').trim().slice(0, QMAX);
+function hideAsked(q: string) {
+  const url = new URL(location.href);
+  if (!url.searchParams.has('q')) return;
+  url.searchParams.delete('q');
+  history.replaceState({ ...(history.state as object | null), q }, '', url);
+}
+
 /* after perk.com/demo (one question at a time, a progress line under the card) and ramp.com/contact-sales (faces, one sentence, one button) */
 export function ContactPage() {
   const { hm } = useBerlin();
@@ -38,7 +49,8 @@ export function ContactPage() {
   /* ?size=0..3 comes from the menu's By stage column and answers the team-size step in advance */
   const [size, setSize] = useState(() => { const v = new URLSearchParams(location.search).get('size'); const n = v === null ? -1 : Number(v); return n >= 0 && n < SIZE.length ? n : -1; });
   const [when, setWhen] = useState(-1);
-  const [note, setNote] = useState('');
+  const [note, setNote] = useState(asked);
+  useEffect(() => hideAsked(asked()), []);
   const [copied, setCopied] = useState(false);
   const [faq, setFaq] = useState(0);
   const [nref, ninn] = useIn<HTMLOListElement>();

@@ -3,7 +3,7 @@
    sizes (13 to 14 px), one lit focus (the drafted reply) and the rest hushed. Relora on sample data: the thread with
    Daniel, what Relora read, the draft with its sources, and the account beside it. The site's neutrals and the lime,
    nothing else. */
-import { useEffect, useRef, useState, type ComponentType, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ComponentType, type CSSProperties } from 'react';
 import { at, DUE, LEADS, path, pts, TODAY, tween, vec, Y } from './data/hero-story';
 import { drawWire, foldAway, popPort, riseIn, runSignal, unfold } from './hero-motion';
 import './hero-b.css';
@@ -147,7 +147,7 @@ function Window() {
 
   const cls = `lw${fc ? ' is-fc' : ''}${card ? ' is-card' : ''}${sent ? ' is-sent' : ''}${scrub ? ' is-scrub' : ''}`;
   return (
-    <figure ref={ref} className={cls} aria-label="Relora, a tool I built, on sample data: how warm each contact is, and a reply drafted from four sourced lines, approved and sent.">
+    <figure ref={ref} className={cls} aria-label="Relora, a tool I built, on sample data: how warm each contact is, and a reply approved and sent.">
       <div className="lw__in" aria-hidden="true">
         <nav className="lw__rail">
           <span className="lw__logo"><svg viewBox="0 0 24 24"><path d="M5 6h14v9H10l-5 4z" /></svg></span>
@@ -187,7 +187,7 @@ function Window() {
         </aside>
         <svg className="lw__wires"><path className="lw__wp" pathLength={1} /><path className="lw__wt" pathLength={1} /><circle className="lw__wh" r="5" /></svg>
         <div className="lw__card">
-          <p className="lw__ch"><b>Reply</b><span>4 of 4 lines sourced</span></p>
+          <p className="lw__ch"><b>Reply</b></p>
           <p className="lw__ct">{lead.reply}</p>
           <span className="lw__btn" onClick={() => api.current?.send()}><span className="lw__b1">Approve and send<I n="send" /></span><span className="lw__b2"><I n="check" />Sent</span></span>
         </div>
@@ -198,16 +198,14 @@ function Window() {
   );
 }
 
-export function HeroB({ phone, ask }: { phone: boolean; ask: ReactNode; theme?: string; Mark?: MarkT }) {
+export function HeroB({ phone }: { phone: boolean; theme?: string; Mark?: MarkT }) {
   return (
     <section className={phone ? 'hb hb--phone' : 'hb'}>
       <div className="hb__in">
         <h1 className="hb__h"><span className="hb__l1">You open your CRM.</span> <span className="hb__l2"><mark>You know who to call.</mark></span></h1>
-        <p className="hb__sub">I build tools for sales and marketing teams in B2B.</p>
-        <div className="hb__ask">{ask}</div>
+        <p className="hb__sub">I build tools for B2B sales.</p>
       </div>
-      {/* the window comes out of the prompt: a wire down from it, then the plate opens where the wire lands */}
-      <div className="hb__out"><i className="hb__wire" aria-hidden="true" /><div className="hb__plate"><Window /></div><i className="hb__port" aria-hidden="true" /></div>
+      <div className="hb__out"><div className="hb__plate"><Window /></div></div>
     </section>
   );
 }

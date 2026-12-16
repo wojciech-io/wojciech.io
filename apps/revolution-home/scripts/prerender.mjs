@@ -53,11 +53,14 @@ const pages = wanted.length ? shells.filter((p) => wanted.includes(p)) : shells;
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.avif': 'image/avif', '.woff2': 'font/woff2', '.webm': 'video/webm', '.mp4': 'video/mp4' };
 const origin = 'http://revolution.test';
+/** SignUp (pages3.tsx) posts only on a wojciech.io host. This name does not exist and every request is answered here. */
+const signUpOrigin = 'http://revolution-tour.wojciech.io';
 let asks = 0;
 let leads = 0;
+let signUps = 0;
 async function serve(route) {
   const url = new URL(route.request().url());
-  if (url.origin !== origin) return route.abort();
+  if (url.origin !== origin && url.origin !== signUpOrigin) return route.abort();
   const path = decodeURIComponent(url.pathname);
   if (path === '/api/ask') {
     // The answer panel: one answer that is only the booking link, then "live answers are off".
@@ -73,6 +76,8 @@ async function serve(route) {
     if (leads === 3) return route.abort();
     return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"id":"00000000-0000-4000-8000-000000000000"}' });
   }
+  // The newsletter form: one failure, then the confirmation mail is "sent".
+  if (path === '/api/subscribe') return route.fulfill({ status: (signUps += 1) === 1 ? 500 : 200, contentType: 'application/json', body: '{"ok":true}' });
   let file = normalize(join(PUBLIC, path));
   if (!file.startsWith(PUBLIC)) return route.fulfill({ status: 403, body: '' });
   if (existsSync(file) && statSync(file).isDirectory()) file = join(file, 'index.html');
@@ -86,7 +91,7 @@ const browser = await chromium.launch();
 /** Same people order and same picks on every run, so the committed markup only changes with the app. */
 const SEEDED = `(() => { let s = 20261214; Math.random = () => ((s = (s * 1103515245 + 12345) % 2147483648) / 2147483648); try { localStorage.setItem('ws-theme', 'light'); } catch {} })()`;
 
-async function open(page, width, height, stored = '') {
+async function open(page, width, height, stored = '', at = origin) {
   const ctx = await browser.newContext({ viewport: { width, height }, colorScheme: 'light', reducedMotion: 'no-preference' });
   await ctx.addInitScript(SEEDED);
   if (stored) await ctx.addInitScript(stored);
@@ -94,7 +99,7 @@ async function open(page, width, height, stored = '') {
   const tab = await ctx.newPage();
   const errors = [];
   tab.on('pageerror', (e) => errors.push(e.message));
-  await tab.goto(`${origin}/revolution/${page}`, { waitUntil: 'load' });
+  await tab.goto(`${at}/revolution/${page}`, { waitUntil: 'load' });
   await tab.evaluate(() => document.fonts.ready);
   await tab.waitForTimeout(1500);
   if (errors.length) throw new Error(`${page} at ${width}px: ${errors.join('; ')}`);
@@ -105,6 +110,7 @@ async function open(page, width, height, stored = '') {
 const cleanRoot = (extra) => {
   const root = document.getElementById('root').cloneNode(true);
   root.querySelectorAll('video').forEach((v) => v.remove());
+  root.querySelectorAll('[data-rev-demo][data-ready]').forEach((e) => e.removeAttribute('data-ready'));
   root.querySelectorAll('.me.is-on').forEach((e) => e.classList.remove('is-on'));
   root.querySelectorAll('.in').forEach((e) => e.classList.remove('in'));
   root.querySelectorAll('[style]').forEach((e) => {
@@ -152,7 +158,7 @@ async function heroStates() {
     for (const [width, height, seconds] of [[1440, 900, 40], [390, 844, 6]]) {
       const { ctx, tab } = await open(`index.html?hero=${h}`, width, height);
       for (let i = 0; i < seconds * 4; i += 1) {
-        snaps.add(await tab.evaluate(() => document.querySelector('#root .hb, #root .hc').outerHTML));
+        snaps.add(await tab.evaluate(() => document.querySelector('#root .hb, #root .hc').outerHTML + (document.querySelector('#root .brk__ask')?.outerHTML ?? '')));
         await tab.waitForTimeout(250);
       }
       await ctx.close();
@@ -291,6 +297,26 @@ async function bookStates() {
   return snaps;
 }
 
+/** Every string of the newsletter form (SignUp in src/pages3.tsx), which also stands in the menu of every page. */
+async function signUpStates() {
+  const { ctx, tab } = await open('newsletter.html', 1440, 900, '', signUpOrigin);
+  const snaps = new Set();
+  const form = tab.locator('form.q-nlf').first();
+  const submit = async () => {
+    await form.locator('button').click();
+    await tab.waitForTimeout(300);
+    snaps.add(await tab.evaluate(() => document.getElementById('root').innerHTML));
+  };
+  await submit();
+  await form.locator('input[type="email"]').fill('ada@example.test');
+  await submit();
+  await form.locator('input[type="checkbox"]').check();
+  await submit();
+  await submit();
+  await ctx.close();
+  return snaps;
+}
+
 /**
  * Pages that draw other content from a query or from what the browser has stored: each variant, a page and a
  * script run before the app, is toured for its strings, not written.
@@ -340,7 +366,7 @@ for (const page of pages) {
   if (full && TRANSLATED_PAGES.includes(page)) {
     for (const k of keysOf(readFileSync(join(PAGES, page), 'utf8'))) base.add(k);
     for (const s of await statesOf(tab)) snaps.add(s);
-    if (page === 'index.html') for (const s of [...await bookStates(), ...await heroStates()]) snaps.add(s);
+    if (page === 'index.html') for (const s of [...await bookStates(), ...await heroStates(), ...await signUpStates()]) snaps.add(s);
     for (const [v, stored] of VARIANTS[page] ?? []) {
       const other = await open(v, 1440, 900, stored);
       for (const s of await statesOf(other.tab)) snaps.add(s);

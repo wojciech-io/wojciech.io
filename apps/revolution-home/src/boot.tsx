@@ -36,17 +36,20 @@ function start(page: ReactNode): void {
   handOver();
 }
 
+/** Runs on the clock. The scroll-driven ones (section transitions, app.css) have no start to carry over. */
+const clocked = (a: Animation) => a.timeline === document.timeline;
+
 /** When the CSS animations of the prerendered markup began, or null when there is none to continue. */
 function prerenderStart(root: HTMLElement): number | null {
   if (!root.firstElementChild || typeof root.getAnimations !== 'function') return null;
-  const times = root.getAnimations({ subtree: true }).map((a) => a.startTime).filter((t): t is number => typeof t === 'number');
+  const times = root.getAnimations({ subtree: true }).filter(clocked).map((a) => a.startTime).filter((t): t is number => typeof t === 'number');
   if (times.length) return Math.min(...times);
   const now = document.timeline.currentTime;
   return typeof now === 'number' ? now : null;
 }
 
 function carryOn(root: HTMLElement, start: number): void {
-  for (const a of root.getAnimations({ subtree: true })) {
+  for (const a of root.getAnimations({ subtree: true }).filter(clocked)) {
     // Only CSS animations that loop or play once from the stylesheet; transitions follow state as usual.
     if (typeof CSSAnimation !== 'undefined' && !(a instanceof CSSAnimation)) continue;
     a.startTime = start;

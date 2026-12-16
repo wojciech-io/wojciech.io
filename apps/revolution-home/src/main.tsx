@@ -17,13 +17,14 @@ import { shownHero } from './hero-test';
 import { onBeat, POINT, sendBeat } from './data/hero-story';
 import { motion } from 'motion/react';
 import './mega.css';
-import { AppArt, Notes, ProblemArt, Said } from './menu-art';
+import { AppArt, Espresso, Notes, ProblemArt, Said, typingInMenu } from './menu-art';
 import { PROBLEMS, ROLES, SOLUTION } from './data/broken';
 import { LibraryPage, CasesPage, StackPage, AppPage } from './pages2';
 import { ContactPage } from './contact';
 import { BookDialog } from './book-dialog';
 import { LensPage, NotePage, NewsletterPage, LegalPage, NotFound } from './pages3';
 import { SolutionPage, SolutionsIndex } from './solutions';
+import { CompanyPage } from './company';
 import { Paths } from './paths';
 import { Cases } from './cases';
 import { Receipts } from './receipts';
@@ -242,7 +243,7 @@ function MegaBody({ g, close }: { g: MGroup; close: () => void }) {
         <div><p className="rp__h">{a.h}</p><div className="mp__prob">{a.items.map((m) => <a key={m.t} href={m.href} {...mp(m.href, 'header')} onClick={close}><span><b>{m.t}</b><small>{m.d}</small></span><ProblemArt n={m.n!} /></a>)}</div></div>
         <Big c={b} close={close} small /><Big c={d} close={close} small /></>}
       {g.k === 'read' && <><Big c={{ h: a.h, items: [...a.items, b.items[1]] }} close={close} /><div><p className="rp__h">Latest</p><div className="mp__notes"><Notes close={close} /></div></div>
-        <div><p className="rp__h">Newsletter</p><a className="mc mc--espresso" href={b.items[0].href} onClick={close}><img src="/revolution/h/scene/espresso.webp" alt="" decoding="async" /><span><b>{b.items[0].t}</b><small>{b.items[0].d}</small><i>Get the next one <Ph n="arrow-right" s={14} /></i></span></a></div></>}
+        <div><p className="rp__h">Newsletter</p><Espresso id="nl-menu" close={close} /></div></>}
       {g.k === 'me' && <><Big c={{ h: a.h, items: [...a.items, b.items[0]] }} close={close} /><div><p className="rp__h">What people say</p><Said close={close} /></div>
         {f && <div><p className="rp__h">{f.k}</p><a className="mc mc--call" href={f.href} {...ext(f.ext)} {...mp(f.href, 'header')} onClick={close}><img src={f.img} alt="" decoding="async" /><span><b>{f.t}</b><small>{f.d}</small><i>{f.cta} <Ph n="arrow-right" s={14} /></i></span></a></div>}</>}
     </div>
@@ -307,7 +308,8 @@ function Sheet({ close }: { close: () => void }) {
                       <span className="sm__t"><b>{it.t}</b><small>{it.d}</small></span>
                     </a></li>))}</ul>}
                 </div>))}
-              {g.k === 'read' && <div className="sm__col"><p className="sm__h">Latest</p><div className="sm__notes"><Notes close={close} /></div></div>}
+              {g.k === 'read' && <><div className="sm__col"><p className="sm__h">Latest</p><div className="sm__notes"><Notes close={close} /></div></div>
+                <div className="sm__col"><p className="sm__h">Newsletter</p><Espresso id="nl-sheet" close={close} /></div></>}
               {g.k === 'me' && <div className="sm__col"><p className="sm__h">What people say</p><div className="sm__said"><Said close={close} /></div></div>}
               {g.feat && <a className="sm__feat" href={g.feat.href} {...ext(g.feat.ext)} {...mp(g.feat.href, 'mobile_nav')} onClick={close}>
                 <span className="sm__pic"><img src={g.feat.img} alt="" loading="lazy" decoding="async" /></span>
@@ -337,7 +339,7 @@ function Nav({ theme, flip }: { theme: string; flip: () => void }) {
   const [mm, setMm] = useState<string | null>(null);
   const [mx, setMx] = useState(0);
   const t = useRef<number>(0);
-  const show = (k: string | null, d = 0) => { clearTimeout(t.current); t.current = window.setTimeout(() => setMm(k), d); };
+  const show = (k: string | null, d = 0) => { if (d && typingInMenu()) return; clearTimeout(t.current); t.current = window.setTimeout(() => setMm(k), d); };
   useEffect(() => { if (!mm) return; const esc = (e: KeyboardEvent) => { if (e.key !== 'Escape') return; const top = document.querySelector<HTMLElement>('.nav__groups > [aria-expanded="true"]'); if (document.activeElement?.closest('.nav__groups')) top?.focus({ preventScroll: true }); setMm(null); }; const out = (e: PointerEvent) => !(e.target as Element).closest('.nav') && setMm(null); addEventListener('keydown', esc); addEventListener('pointerdown', out); return () => { removeEventListener('keydown', esc); removeEventListener('pointerdown', out); }; }, [mm]);
   useEffect(() => {
     document.documentElement.classList.toggle('menu-open', open);
@@ -395,7 +397,7 @@ function typeText(el: HTMLElement, back: boolean, done?: () => void): () => void
   step();
   return () => { clearTimeout(t); el.style.width = ''; };
 }
-function Prompt({ big, flow, beat }: { big?: boolean; flow?: boolean; beat?: boolean }) {
+function Prompt({ big, flow, beat, spot }: { big?: boolean; flow?: boolean; beat?: boolean; spot?: string }) {
   const [i, set] = useState(0);
   const [val, setVal] = useState('');
   const [focus, setFocus] = useState(false);
@@ -426,7 +428,7 @@ function Prompt({ big, flow, beat }: { big?: boolean; flow?: boolean; beat?: boo
   const ask = async (raw: string, via = 'Prompt submit') => {
     const q = raw.trim();
     if (!q || busy) return;
-    trackCta(via, flow ? 'hero_mobile' : big ? 'footer' : 'hero');
+    trackCta(via, spot ?? (flow ? 'hero_mobile' : big ? 'footer' : 'hero'));
     const next: Turn[] = [...turns, { role: 'user', content: q }];
     setTurns([...next, { role: 'assistant', content: '' }]); setVal(''); setPick(-1); setBusy(true); setOff(null);
     const ac = new AbortController(); ctl.current = ac;
@@ -467,7 +469,6 @@ function Prompt({ big, flow, beat }: { big?: boolean; flow?: boolean; beat?: boo
             : <span className="ask__ph" ref={ph} aria-hidden="true">{ASKS.map((a, k) => <span key={a} className={k === i ? 'on' : ''}>{a}</span>)}<i className="ask__cur" /></span>)}
         </span>
         <span className="ask__tips">{TIPS.map(([t, icon], k) => <button key={t} type="button" className={k === (val || open ? pick : i) ? 'on' : ''} onClick={() => pickTip(k)}><svg viewBox="0 0 24 24" aria-hidden="true">{icon}</svg>{t}</button>)}</span>
-        <kbd className="ask__key" aria-hidden="true" translate="no">Enter</kbd>
         <button className="ask__send" aria-label="Ask" disabled={busy}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg></button>
       </form>
     </div>
@@ -595,7 +596,7 @@ function useGo(ref: RefObject<HTMLElement | null>) {
 /* The same two sentences on a wide screen (one either side of him, line by line) and on a phone (one block, the breaks
    are off): a translation is written once. */
 const CLAIM = <><span className="head__l"><b>Your CRM <br />knows who <br />wants to buy.</b></span>{' '}<span className="head__r"><b>Your reps <br /><mark>don’t yet.</mark></b></span></>;
-const CLAIM_SUB = <p className="hero__sub">I connect your ads, CRM and inbox. Your reps start the day with a list of who to call.</p>;
+const CLAIM_SUB = <p className="hero__sub">I give them a call list every morning.</p>;
 
 /* phone: headline, then him in the grey room with the tools either side of his head, the prompt */
 function PhoneHero() {
@@ -935,7 +936,7 @@ function Page() {
   const pg = document.body.dataset.page;
   if (pg) return (<>
     <Nav theme={theme} flip={flip} />
-    {pg === 'insights' ? <InsightsPage /> : pg === 'insight' ? <InsightPage /> : pg === 'library' ? <LibraryPage theme={theme} /> : pg === 'cases' ? <CasesPage /> : pg === 'stack' ? <StackPage Mark={Mark} /> : pg === 'app' ? <AppPage theme={theme} /> : pg === 'contact' ? <ContactPage /> : pg === 'lens' ? <LensPage Mark={Mark} /> : pg === 'solution' ? <SolutionPage /> : pg === 'solutions' ? <SolutionsIndex /> : pg === 'note' ? <NotePage /> : pg === 'newsletter' ? <NewsletterPage Mark={Mark} Cup={EspMark} /> : pg === 'privacy' || pg === 'cookies' ? <LegalPage kind={pg} /> : pg === '404' ? <NotFound /> : <AboutPage Mark={Mark} Quote={Quote} />}
+    {pg === 'insights' ? <InsightsPage /> : pg === 'insight' ? <InsightPage /> : pg === 'library' ? <LibraryPage theme={theme} /> : pg === 'cases' ? <CasesPage /> : pg === 'stack' ? <StackPage Mark={Mark} /> : pg === 'app' ? <AppPage theme={theme} /> : pg === 'contact' ? <ContactPage /> : pg === 'lens' ? <LensPage Mark={Mark} /> : pg === 'solution' ? <SolutionPage /> : pg === 'solutions' ? <SolutionsIndex /> : pg === 'company' ? <CompanyPage /> : pg === 'note' ? <NotePage /> : pg === 'newsletter' ? <NewsletterPage Mark={Mark} Cup={EspMark} /> : pg === 'privacy' || pg === 'cookies' ? <LegalPage kind={pg} /> : pg === '404' ? <NotFound /> : <AboutPage Mark={Mark} Quote={Quote} />}
     <End />
     <BookDialog />
   </>);
@@ -945,11 +946,12 @@ function Page() {
       {!phone && new URLSearchParams(location.search).has("takes") && <Takes />}
     <main>
       {/* a is the hero; b and c stay behind ?hero= (hero-test.ts, the test is off): a the portrait in the middle, b the product window, c the person beside one lead */}
-      {variant === 'b' ? <HeroB phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} theme={theme} />
+      {variant === 'b' ? <HeroB phone={phone} theme={theme} />
         : variant === 'c' ? <HeroC phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} person={<Me />} />
         : phone ? <PhoneHero /> : <Hero />}
       <div className="logos" aria-label="Where I worked"><div>{[0, 1].flatMap((c) => logos.map((l) => <img key={c + l.src} src={l.src} alt={c ? '' : l.alt} aria-hidden={c ? true : undefined} style={vars({ '--k': l.k ?? 1 })} />))}</div></div>
-      <Broken />
+      {/* with b the prompt stands under the six problems: that hero is the window alone (Wojciech, 16.12) */}
+      <Broken ask={variant === 'b' ? <Prompt spot="problems" /> : undefined} />
       <HomeBlocks theme={theme} />
     </main>
     <BookDialog />

@@ -9,7 +9,9 @@
 // What it does: stores the lead in D1 (status received) and alerts Wojciech
 // by email. The visitor's confirmation (mail 1) goes out when Cal.com reports
 // the booking, or from the brief run ten minutes later if there is none, so
-// it can name the meeting time. Nothing else is sent.
+// it can name the meeting time. If the newsletter box is ticked, the sign-up
+// app sends its usual confirmation email; without a click in it nobody is
+// subscribed. Nothing else is sent.
 //
 // Bindings and secrets: see docs/lead-pipeline.md.
 
@@ -18,8 +20,9 @@ import { clientIp, rateLimit, type RateLimitResult } from '../_utils/ratelimit';
 import { draftUrl, json, parseLead } from '../_utils/lead-core';
 import { getLead, saveLead } from '../_utils/lead-db';
 import { alertMail, sendMail, type MailEnv } from '../_utils/lead-mail';
+import { requestConfirmation, type NewsletterEnv } from '../_utils/newsletter';
 
-export interface LeadEnv extends MailEnv {
+export interface LeadEnv extends MailEnv, NewsletterEnv {
   LEADS_DB?: D1Database;
   RATE_LIMIT?: KVNamespace;
   LEAD_ACTION_SECRET?: string;
@@ -96,7 +99,7 @@ export async function onRequestPost({ request, env, waitUntil }: Context): Promi
 
   if (!env.LEADS_DB) return json({ error: 'not_configured' }, 503);
 
-  let saved: { id: string; created: boolean };
+  let saved: Awaited<ReturnType<typeof saveLead>>;
   try {
     saved = await saveLead(env.LEADS_DB, parsed.lead);
   } catch (e) {
@@ -104,16 +107,26 @@ export async function onRequestPost({ request, env, waitUntil }: Context): Promi
     return json({ error: 'unavailable' }, 503);
   }
 
+  // Both run after the answer: a mail problem never blocks the calendar.
+  const after: Promise<unknown>[] = [];
+
   if (saved.created && env.LEAD_ALERT_TO) {
-    const alert = (async () => {
+    after.push((async () => {
       const lead = await getLead(env.LEADS_DB!, saved.id);
       if (!lead) return;
       const draft = env.LEAD_ACTION_SECRET ? await draftUrl(env.LEAD_ACTION_SECRET, lead.id) : undefined;
       await sendMail(env, alertMail(lead, env.LEAD_ALERT_TO!, { sheetUrl: env.LEADS_SHEET_URL, draftUrl: draft }));
-    })().catch((e) => console.error('lead: alert error', e instanceof Error ? e.constructor.name : typeof e));
-    if (waitUntil) waitUntil(alert);
-    else await alert;
+    })().catch((e) => console.error('lead: alert error', e instanceof Error ? e.constructor.name : typeof e)));
   }
+
+  if (saved.newsletterAsked) {
+    after.push(requestConfirmation(env, parsed.lead.email, 'wojciech.io/book')
+      .then((r) => { if (!r.ok) console.error('lead: newsletter error', r.status); })
+      .catch((e) => console.error('lead: newsletter error', e instanceof Error ? e.constructor.name : typeof e)));
+  }
+
+  if (waitUntil) after.forEach((p) => waitUntil(p));
+  else await Promise.all(after);
 
   return json({ ok: true, id: saved.id });
 }
