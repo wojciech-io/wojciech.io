@@ -7,6 +7,8 @@
  *   b  the product window
  *   c  the portrait beside one lead
  *
+ * The test is off since 2026-12-16: everybody gets a. Wojciech wants one hero with one look.
+ *
  * Off switch and winner: HERO_SPLIT is the one setting. 'abc' splits evenly, 'ac' drops b, a single letter shows that
  * version to everybody and ends the test (no exposure event, no property on the other events). After a change run
  * `node apps/revolution-home/scripts/prerender.mjs index.html`.
@@ -19,7 +21,7 @@
  */
 export type HeroVariant = 'a' | 'b' | 'c';
 
-export const HERO_SPLIT: string = 'abc';
+export const HERO_SPLIT: string = 'a';
 export const HERO_KEY = 'wio-hero';
 /** The portrait of a and c. The script preloads it, so a visitor who gets b does not download it. */
 export const HERO_PHOTO = '/revolution/h/me-point.webp';
