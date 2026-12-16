@@ -176,7 +176,7 @@ function Rail({ k, steps, note, who }: Lens['rail'] & { who: string }) {
           <span className="q-rail__t"><b>{t}</b><small>{d}</small></span>
           <i className="q-rail__bar" aria-hidden="true" />
         </li>))}</ol>
-      <p className="q-rail__note"><img src="/revolution/h/me.webp" alt="" width="40" height="40" /><span>{note}<small>Wojciech Luszczynski · {who}</small></span></p>
+      <p className="q-rail__note"><img src="/revolution/h/me-face.webp" alt="" width="40" height="40" /><span>{note}<small>Wojciech Luszczynski · {who}</small></span></p>
     </div>
   );
 }
@@ -405,7 +405,7 @@ export function NotePage() {
           {status && <span className={`q-chip q-status${/use|live/i.test(status) ? ' is-on' : ''}`}>{status}</span>}
           <h1 className="q-nh__h1">{N.title}</h1>
           <p className="q-lede q-lede--two"><span>{N.lede[0]}</span> {N.lede[1]}</p>
-          {N.read && <p className="q-by"><img src="/revolution/h/me.webp" alt="" width="40" height="40" /><span><b>Wojciech Luszczynski</b><small>{N.read}</small></span></p>}
+          {N.read && <p className="q-by"><img src="/revolution/h/me-face.webp" alt="" width="40" height="40" /><span><b>Wojciech Luszczynski</b><small>{N.read}</small></span></p>}
           {meta.filter(([k]) => k !== 'Status').length > 0 && <dl className="q-meta">{meta.filter(([k]) => k !== 'Status').map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
           {N.acts && <div className="q-acts">{N.acts.map(([t, h], i) => <Go key={t} className={`q-btn ${i ? 'q-btn--ghost' : 'q-btn--lime'}`} href={h}>{t}{!i && <Arrow />}</Go>)}</div>}
         </div>

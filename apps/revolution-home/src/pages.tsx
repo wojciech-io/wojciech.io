@@ -54,7 +54,7 @@ function Card({ p, i }: { p: Post; i: number }) {
       {p.dek && <span>{p.dek}</span>}
     </a>);
 }
-const Author = ({ sub }: { sub?: string }) => <span className="z-by"><img src="/revolution/h/me.webp" alt="" /><span><b>Wojciech Luszczynski</b><small>{sub ?? 'GTM Architect'}</small></span></span>;
+const Author = ({ sub }: { sub?: string }) => <span className="z-by"><img src="/revolution/h/me-face.webp" alt="" width="40" height="40" /><span><b>Wojciech Luszczynski</b><small>{sub ?? 'GTM Architect'}</small></span></span>;
 
 /* ---------- Insights ---------- */
 export function InsightsPage() {

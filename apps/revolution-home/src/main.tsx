@@ -426,6 +426,8 @@ function Prompt({ big, flow, beat, spot }: { big?: boolean; flow?: boolean; beat
   const ctl = useRef<AbortController | null>(null);
   const log = useRef<HTMLDivElement>(null);
   useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight }); }, [turns, off]);
+  /* on a phone the answer stands under the prompt: bring it into the window when it opens and when it is complete */
+  useEffect(() => { if (flow && turns.length) log.current?.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); }, [flow, busy, turns.length, off]);
   useEffect(() => () => ctl.current?.abort(), []);
   const ask = async (raw: string, via = 'Prompt submit') => {
     const q = raw.trim();
@@ -872,12 +874,10 @@ function End() {
             <span className="pf__esp-t"><b>AI Espresso</b><span>One short note a week on the AI tools I use for real work.</span></span>
             <span className="pf__sub">Subscribe <i aria-hidden="true"><Ph n="arrow-right" /></i></span>
           </a>
-          <p className="pf__big" aria-hidden="true">Revenue, built and run</p>
         </div>
         <div className="pf__base">
           <a className="logo" href="./index.html" translate="no" aria-label="Wojciech Luszczynski, home"><Mk /><span className="wm"><i>Wojciech</i><b>Luszczynski</b></span></a>
           <span>© 2026</span>
-          <a className="pf__llms" href="https://wojciech.io/llms.txt" target="_blank" rel="noopener">llms.txt</a>
           <button type="button" className="pf__up" onClick={() => scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' })}>Back to top <i aria-hidden="true">↑</i></button>
         </div>
       </footer>
