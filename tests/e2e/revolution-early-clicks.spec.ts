@@ -30,6 +30,9 @@ async function holdReact(page: Page, path = '/revolution/', size = { width: 1440
 const mounted = (page: Page) => page.waitForFunction(() => !(window as unknown as { __wioEarly?: unknown }).__wioEarly && Object.keys(document.querySelector('#root header.nav')!).some((k) => k.startsWith('__react')));
 const ctas = (page: Page) => page.evaluate(() => (window as unknown as { __ctas: string[] }).__ctas);
 const PHONE = { width: 390, height: 844 };
+// The three heroes of the A/B/C test (src/hero-test.ts). b and c are put in place by a script, after the early one.
+const HEROES = { a: '.hero, .mhero', b: '.hb', c: '.hc' };
+const shows = (page: Page, hero: keyof typeof HEROES) => expect(page.locator('#root main').locator(HEROES[hero]).filter({ visible: true })).toHaveCount(1);
 
 test.describe('Clicks before React', () => {
   for (const [device, size] of [['desktop', { width: 1440, height: 900 }], ['phone', PHONE]] as const) {
@@ -61,36 +64,40 @@ test.describe('Clicks before React', () => {
       expect(await page.evaluate(() => localStorage.getItem('ws-theme'))).toBe('dark');
     });
 
-    test(`the hero prompt keeps the typed text and the focus (${device})`, async ({ page }) => {
-      const js = await holdReact(page, '/revolution/', size);
-      const input = page.locator('#root main .ask:not(.ask--big) input:visible').first();
-      await input.click();
-      await page.keyboard.type('Leads go cold');
-      js.release();
-      await mounted(page);
-      await expect(input).toHaveValue('Leads go cold');
-      await expect(input).toBeFocused();
-      await page.keyboard.type(' after the demo');
-      await expect(input).toHaveValue('Leads go cold after the demo');
-    });
+    for (const hero of ['a', 'b', 'c'] as const) {
+      test(`the hero prompt keeps the typed text and the focus (${device}, hero ${hero})`, async ({ page }) => {
+        const js = await holdReact(page, `/revolution/?hero=${hero}`, size);
+        await shows(page, hero);
+        const input = page.locator('#root main .ask:not(.ask--big) input:visible').first();
+        await input.click();
+        await page.keyboard.type('Leads go cold');
+        js.release();
+        await mounted(page);
+        await expect(input).toHaveValue('Leads go cold');
+        await expect(input).toBeFocused();
+        await page.keyboard.type(' after the demo');
+        await expect(input).toHaveValue('Leads go cold after the demo');
+      });
 
-    test(`the hero prompt sends an early question once (${device})`, async ({ page }) => {
-      const asked: string[] = [];
-      await page.route('**/api/ask', async (r) => { asked.push(r.request().postDataJSON().messages.at(-1).content); await r.fulfill({ contentType: 'text/plain', body: 'An answer.' }); });
-      const js = await holdReact(page, '/revolution/', size);
-      const input = page.locator('#root main .ask:not(.ask--big) input:visible').first();
-      await input.fill('Leads go cold');
-      await input.press('Enter');
-      js.release();
-      await expect(page.locator('.chat__a')).toHaveText('An answer.');
-      expect(asked).toEqual(['Leads go cold']);
-      expect(await ctas(page)).toEqual(['Prompt submit']);
-      expect(new URL(page.url()).search).toBe('');
-    });
+      test(`the hero prompt sends an early question once (${device}, hero ${hero})`, async ({ page }) => {
+        const asked: string[] = [];
+        await page.route('**/api/ask', async (r) => { asked.push(r.request().postDataJSON().messages.at(-1).content); await r.fulfill({ contentType: 'text/plain', body: 'An answer.' }); });
+        const js = await holdReact(page, `/revolution/?hero=${hero}`, size);
+        await shows(page, hero);
+        const input = page.locator('#root main .ask:not(.ask--big) input:visible').first();
+        await input.fill('Leads go cold');
+        await input.press('Enter');
+        js.release();
+        await expect(page.locator('.chat__a')).toHaveText('An answer.');
+        expect(asked).toEqual(['Leads go cold']);
+        expect(await ctas(page)).toEqual(['Prompt submit']);
+        expect(new URL(page.url()).search).toBe(`?hero=${hero}`); // the form did not submit itself
+      });
+    }
   }
 
-  test('the phone Menu button opens the menu after the mount', async ({ page }) => {
-    const js = await holdReact(page, '/revolution/', PHONE);
+  for (const hero of ['a', 'b', 'c'] as const) test(`the phone Menu button opens the menu after the mount (hero ${hero})`, async ({ page }) => {
+    const js = await holdReact(page, `/revolution/?hero=${hero}`, PHONE);
     const button = page.locator('#root header .nav__menu');
     await button.click();
     await button.click(); // an impatient second tap does not close it
@@ -100,7 +107,7 @@ test.describe('Clicks before React', () => {
     await expect(button).toHaveAttribute('aria-expanded', 'true');
   });
 
-  for (const path of ['/revolution/', '/revolution/about.html', '/revolution/library.html', '/revolution/pl/']) {
+  for (const path of ['/revolution/?hero=a', '/revolution/?hero=b', '/revolution/?hero=c', '/revolution/about.html', '/revolution/library.html', '/revolution/pl/']) {
     test(`a desktop group opens after the mount on ${path}`, async ({ page }) => {
       const js = await holdReact(page, path);
       const group = page.locator('#root header .nav__groups > button').nth(1);
@@ -160,8 +167,8 @@ test.describe('Clicks before React', () => {
     expect(page.context().pages()).toHaveLength(1);
   });
 
-  test('an early question goes to the contact page when the script fails', async ({ page }) => {
-    const js = await holdReact(page);
+  for (const hero of ['a', 'b', 'c'] as const) test(`an early question goes to the contact page when the script fails (hero ${hero})`, async ({ page }) => {
+    const js = await holdReact(page, `/revolution/?hero=${hero}`);
     const input = page.locator('#root main .ask:not(.ask--big) input:visible').first();
     await input.fill('Leads go cold');
     await input.press('Enter');

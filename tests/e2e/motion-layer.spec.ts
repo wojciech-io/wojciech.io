@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test';
  * 2. The data-m patterns (draw, words, scene) do what motion.js documents.
  */
 
-const PAGES = ['/revolution/', '/revolution/gtm.html', '/revolution/marketing.html', '/revolution/growth.html'];
+const PAGES = ['/revolution/?hero=a', '/revolution/?hero=b', '/revolution/?hero=c', '/revolution/gtm.html', '/revolution/marketing.html', '/revolution/growth.html'];
 
 for (const path of PAGES) {
   test(`reduced motion shows every data-m block at once: ${path}`, async ({ page }) => {

@@ -13,6 +13,8 @@
  * animations over, so nothing replays). Until then:
  *   - clicks and typed text are kept by a small inline script (early.mjs) and handed over after the mount;
  *   - phones get the phone hero, prerendered at 390×844 and shown below 900 px instead of the desktop one;
+ *   - the Home holds all three heroes of the test (src/hero-test.ts): a in the page, b and c in <template>s, which
+ *     load nothing; the head picks one and a script behind the hero puts it in place before the first paint;
  *   - the desktop hero is scaled to the window by a small inline script, as React does;
  *   - the hero video, pointer parallax and scroll reveals are left out (React starts them).
  *
@@ -27,6 +29,7 @@ import { chromium } from 'playwright';
 import { keysOf, shapeOf } from '../../../src/lib/revolutionI18n.ts';
 import { TRANSLATED_PAGES } from '../../../src/data/revolution-i18n/locales.ts';
 import { withEarly } from './early.mjs';
+import { heroScript } from '../src/hero-test.ts';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
 const PUBLIC = join(ROOT, 'public');
@@ -114,7 +117,49 @@ const cleanRoot = (extra) => {
 };
 
 /** Pre-mount only (React drops it with the rest): one hero per width, the desktop one scaled like Hero() does. */
-const HERO_CSS = '<style>@media (max-width:899px){#root>main>.hero{display:none}}@media (min-width:900px){#root>main>.mhero{display:none}}</style>';
+const HERO_CSS = '<style>@media (max-width:899px){#root>main>.hero{display:none}}@media (min-width:900px){#root>main>.mhero{display:none}}html:is([data-hero=b],[data-hero=c]) #root>main>:is(.hero,.mhero){display:none}</style>';
+/** Pre-mount too: version b or c of the test takes the place of a. The templates stay inert for everyone else. */
+const HERO_SWAP = `<script>(function(){var h=document.documentElement.dataset.hero;if(h!=='b'&&h!=='c')return;var q=function(s){return document.querySelector(s)},t=q('template[data-hero="'+h+'"][data-w="'+(matchMedia('(max-width: 899px)').matches?'phone':'wide')+'"]'),a=q('#root .hero'),m=q('#root .mhero');if(!t||!a)return;a.replaceWith(t.content.cloneNode(true));if(m)m.remove()})()</script>`;
+/** The scene of b stands still at its first frame, the one React draws before it starts. */
+const NO_SCENE = `window.IntersectionObserver = class { observe() {} unobserve() {} disconnect() {} takeRecords() { return []; } };`;
+
+/** Versions b and c as templates, for wide screens and phones. */
+async function heroTemplates() {
+  let out = '';
+  for (const [h, sel] of [['b', '.hb'], ['c', '.hc']]) {
+    for (const [w, width, height] of [['wide', 1440, 900], ['phone', 390, 844]]) {
+      const { ctx, tab } = await open(`index.html?hero=${h}`, width, height, NO_SCENE);
+      const html = await tab.evaluate((s) => {
+        const c = document.querySelector(`#root ${s}`).cloneNode(true);
+        c.querySelectorAll('video').forEach((v) => v.remove());
+        c.querySelectorAll('.me.is-on').forEach((e) => e.classList.remove('is-on'));
+        // the cards, the wire and the lines of c are React's: they arrive when it starts
+        c.querySelectorAll('.hc__sys, .hc-wire, .hc__bg').forEach((e) => e.remove());
+        c.querySelectorAll('.hc__person[style]').forEach((e) => e.removeAttribute('style'));
+        return c.outerHTML;
+      }, sel);
+      out += `<template data-hero="${h}" data-w="${w}">${html}</template>`;
+      await ctx.close();
+    }
+  }
+  return out + HERO_SWAP;
+}
+
+/** Every string of b and c: their scenes walk through three people on their own, so they are watched, not clicked. */
+async function heroStates() {
+  const snaps = new Set();
+  for (const h of ['b', 'c']) {
+    for (const [width, height, seconds] of [[1440, 900, 40], [390, 844, 6]]) {
+      const { ctx, tab } = await open(`index.html?hero=${h}`, width, height);
+      for (let i = 0; i < seconds * 4; i += 1) {
+        snaps.add(await tab.evaluate(() => document.querySelector('#root .hb, #root .hc').outerHTML));
+        await tab.waitForTimeout(250);
+      }
+      await ctx.close();
+    }
+  }
+  return snaps;
+}
 const HERO_FIT = `<script>(function(){var h=document.querySelector('#root .hero');if(!h)return;var s=Math.min(document.documentElement.clientWidth/1440,Math.max(innerHeight,640)/900);h.style.height=Math.round(900*s)+'px';h.firstElementChild.style.setProperty('--s',s)})()</script>`;
 /** app.html picks its app from ?app=; another app than the prerendered one waits for React instead of flashing. */
 const APP_GUARD = (k) => `<script>(function(){if((new URLSearchParams(location.search).get('app')||'${k}')!=='${k}')document.documentElement.classList.add('pre-other')})()</script><style>.pre-other #root>*{visibility:hidden}</style>`;
@@ -127,6 +172,15 @@ function writeShell(page, markup) {
   const close = html.lastIndexOf('</div>', script);
   if (open < 0 || script < 0 || close < open) throw new Error(`${page}: no <div id="root"> before the module script`);
   writeFileSync(file, withEarly(`${html.slice(0, open)}<div id="root">${markup}</div>\n${html.slice(script)}`));
+}
+
+/** The pick of the hero test in the head of the Home (src/hero-test.ts). Written first: the pages below are opened with it. */
+function writeHeroScript() {
+  const file = join(PAGES, 'index.html');
+  const html = readFileSync(file, 'utf8');
+  const slot = /<script data-hero-test>[\s\S]*?<\/script>|<link rel="preload"[^>]*as="image"[^>]*>/;
+  if (!slot.test(html)) throw new Error('index.html: no place for the hero script in the head');
+  writeFileSync(file, html.replace(slot, () => `<script data-hero-test>${heroScript()}</script>`));
 }
 
 /** Every string React draws on a page in any state: menus, the answer panel, the scroll story, carousels. */
@@ -193,7 +247,7 @@ const BOOK_CHIPS = {
 
 /** Every string of the Book a call dialog (book-dialog.tsx), which draws nothing until it opens. */
 async function bookStates() {
-  const { ctx, tab } = await open('index.html', 1440, 900, CAL_STUB);
+  const { ctx, tab } = await open('index.html?hero=a', 1440, 900, CAL_STUB);
   const snaps = new Set();
   const snap = async () => snaps.add(await tab.evaluate(() => document.getElementById('root').innerHTML));
   const book = (chips) => tab.evaluate((c) => {
@@ -253,11 +307,13 @@ const VARIANTS = {
 const full = process.argv.length <= 2;
 const base = new Set();
 const snaps = new Set();
+if (pages.includes('index.html')) writeHeroScript();
 for (const page of pages) {
-  const { ctx, tab } = await open(page, 1440, 900);
+  const url = page === 'index.html' ? 'index.html?hero=a' : page;
+  const { ctx, tab } = await open(url, 1440, 900);
   let phoneHero = '';
   if (await tab.evaluate(() => !!document.querySelector('#root section.hero'))) {
-    const phone = await open(page, 390, 844);
+    const phone = await open(url, 390, 844);
     phoneHero = await phone.tab.evaluate(() => {
       const el = document.querySelector('#root section.mhero');
       if (!el) return '';
@@ -269,7 +325,12 @@ for (const page of pages) {
     await phone.ctx.close();
   }
   let markup = await tab.evaluate(cleanRoot, phoneHero);
-  if (phoneHero) markup = HERO_CSS + markup.replace(/(<section class="mhero")/, `${HERO_FIT}$1`);
+  if (phoneHero) {
+    // lazy: the photo of a hidden hero is never fetched; for the version that is shown the head preloads it
+    const a = phoneHero.replace('<img ', '<img loading="lazy" ');
+    const rest = await heroTemplates();
+    markup = HERO_CSS + markup.replace(phoneHero, () => `${HERO_FIT}${a}${rest}`).replace(/(<section class="hero"[\s\S]*?<div class="person"><(?:span class="me"><)?img )/, '$1loading="lazy" ');
+  }
   if (page === 'app.html') {
     const k = await tab.evaluate(() => new URLSearchParams(location.search).get('app') ?? 'relora');
     markup = APP_GUARD(k) + markup;
@@ -279,7 +340,7 @@ for (const page of pages) {
   if (full && TRANSLATED_PAGES.includes(page)) {
     for (const k of keysOf(readFileSync(join(PAGES, page), 'utf8'))) base.add(k);
     for (const s of await statesOf(tab)) snaps.add(s);
-    if (page === 'index.html') for (const s of await bookStates()) snaps.add(s);
+    if (page === 'index.html') for (const s of [...await bookStates(), ...await heroStates()]) snaps.add(s);
     for (const [v, stored] of VARIANTS[page] ?? []) {
       const other = await open(v, 1440, 900, stored);
       for (const s of await statesOf(other.tab)) snaps.add(s);

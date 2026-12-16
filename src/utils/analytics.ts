@@ -77,8 +77,14 @@ export function trackCtaClicked(props: {
   label: string;
   href: string;
   location: string; // e.g. 'hero', 'footer', 'cta_band', 'article_end'
+  hero_variant?: string;
 }) {
   posthog.capture('cta_clicked', props);
+}
+
+/** The version of the Home hero a visitor was shown: the exposure of the A/B/C test (apps/revolution-home/src/hero-test.ts). */
+export function trackHeroViewed(props: { hero_variant: string }) {
+  posthog.capture('hero_viewed', props);
 }
 
 /**
@@ -90,6 +96,7 @@ export type BookProps = {
   role: string | null;
   path: string | null;
   team_size: string | null;
+  hero_variant?: string;
 };
 
 export function trackBookStep1Submitted(props: BookProps) {
@@ -100,7 +107,7 @@ export function trackBookBooked(props: BookProps) {
   posthog.capture('book_booked', props);
 }
 
-export function trackNewsletterCtaClicked(props: { location: string }) {
+export function trackNewsletterCtaClicked(props: { location: string; hero_variant?: string }) {
   posthog.capture('newsletter_cta_clicked', props);
 }
 
