@@ -4,15 +4,17 @@
 //   buttons right); bottom sheet on phones; reject and accept carry equal weight
 // - Stores choice in localStorage as 'cookie-consent' = 'accepted' | 'declined'
 // - On accept: fires initAfterConsent() which initialises GA4 + PostHog (logic in utils/consent-banner.ts)
-// - On decline: fires optOut() so PostHog stays in opt-out mode
+// - On decline: remembers it; after an earlier yes it also stops both tools and clears what they stored
+// - [data-consent-open] (the footer's cookie settings) brings the banner back at any time
 // - Copy localized per current path (UI strings in src/data/uiStrings.ts)
 
 import { getUiStringsForPath, getLocaleFromPath } from '../../data/uiStrings';
 
 const pathname = Astro.url.pathname;
 const t = getUiStringsForPath(pathname);
-// /privacy/ exists in EN and AR only; other locales fall back to the EN page.
-const privacyHref = getLocaleFromPath(pathname) === 'ar' ? '/ar/privacy/' : '/privacy/';
+// /privacy/ exists in EN, PL and AR; other locales fall back to the EN page.
+const locale = getLocaleFromPath(pathname);
+const privacyHref = locale === 'ar' || locale === 'pl' ? `/${locale}/privacy/` : '/privacy/';
 ---
 
 <div
@@ -20,7 +22,7 @@ const privacyHref = getLocaleFromPath(pathname) === 'ar' ? '/ar/privacy/' : '/pr
   class="cookie-card pointer-events-none fixed inset-x-4 bottom-4 z-50 sm:inset-x-0 sm:bottom-6"
   data-state="hidden"
   role="dialog"
-  aria-label="Analytics consent"
+  aria-label={t.cookie.label}
   aria-live="polite"
 >
   <div class="mx-auto sm:max-w-6xl sm:px-6">
@@ -40,13 +42,15 @@ const privacyHref = getLocaleFromPath(pathname) === 'ar' ? '/ar/privacy/' : '/pr
     <div class="grid grid-cols-2 gap-2 sm:flex sm:shrink-0">
       <button
         id="cookie-decline"
-        class="t-button btn-press whitespace-nowrap rounded-[var(--radius-btn)] border border-[var(--color-ink-border)] px-2 py-3 sm:px-4 text-[var(--color-ink-text)] transition-colors hover:border-[var(--color-ink-text)]"
+        type="button"
+        class="t-button btn-press min-h-11 whitespace-nowrap rounded-[var(--radius-btn)] border border-[var(--color-ink-muted)] px-2 py-3 sm:px-4 text-[var(--color-ink-text)] transition-colors hover:border-[var(--color-ink-text)]"
       >
         {t.cookie.reject}
       </button>
       <button
         id="cookie-accept"
-        class="t-button btn-press whitespace-nowrap rounded-[var(--radius-btn)] bg-[var(--color-accent-cta)] px-2 py-3 sm:px-4 text-[var(--color-accent-text)] transition-colors hover:bg-[var(--color-accent-cta-hi)]"
+        type="button"
+        class="t-button btn-press min-h-11 whitespace-nowrap rounded-[var(--radius-btn)] bg-[var(--color-accent-cta)] px-2 py-3 sm:px-4 text-[var(--color-accent-text)] transition-colors hover:bg-[var(--color-accent-cta-hi)]"
       >
         {t.cookie.accept}
       </button>
@@ -63,13 +67,15 @@ const privacyHref = getLocaleFromPath(pathname) === 'ar' ? '/ar/privacy/' : '/pr
     transform: translateY(calc(100% + 2rem));
     opacity: 0;
     pointer-events: none;
+    visibility: hidden;
+    transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.35s ease, visibility 0s 0.35s;
   }
   .cookie-card[data-state='shown'] {
     transform: none;
     opacity: 1;
   }
   @media (prefers-reduced-motion: reduce) {
-    .cookie-card { transition: none; }
+    .cookie-card, .cookie-card[data-state='hidden'] { transition: none; }
   }
 </style>
 

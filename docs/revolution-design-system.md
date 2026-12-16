@@ -1,22 +1,26 @@
-# `/revolution` preview design system
+# The new site at `/revolution/`
 
-Production tokens live in `docs/design-system.md`. This is the preview. The living reference is
-`/revolution/system.html` (noindex); its token tables are read from the CSS.
+React pages from `apps/revolution-home/src`, prerendered into
+`public/revolution/*.html`. Production tokens of the Astro site live in
+`design-system.md`.
 
-| Layer | File |
+| What | File |
 |---|---|
-| Tokens and fixes, all 32 pages | `public/revolution/assets/g22/g22.css` |
-| v4 templates, 19 pages | `assets/v4/v4.css`, `ui4.css`, `mono.css` |
-| Motion | `assets/motion/motion.css` |
-| Library shell | `assets/system/system.css`, `system.js` |
+| Tokens | `apps/revolution-home/src/tokens.css` |
+| Pages | `main.tsx`, `pages.tsx`, `pages2.tsx`, `pages3.tsx`, `solutions.tsx`, `library.tsx` |
+| Icons | `ph.tsx` |
+| Demos | `apps/revolution-demos`, built into `public/revolution/demos/` |
+| Library covers | `apps/revolution-demos/covers` |
+| Translations | `src/data/revolution-i18n/*.json` |
 
-Rules: one accent (olive `#4D5C00` light, lime `#D2FF00` dark) · phone type 12/14/18/28/56 px · icons 16/20 px,
-stroke 1.5 · radius 8 and 12 · line 1 px · tap target 44 px · screens always whole · motion `cubic-bezier(.2,.7,.1,1)`,
-22 px, .8 s · banned: icon cards, glows, decorative gradients, flat colour fields, drift.
+Rules: greys and near-black, 1 px lines, lime (`--lime`) only for the main
+action and the logo. Headings weight 500, sentence case. Text 11.5 px or
+larger, tap targets 44 px. No glows, gradients, blurred shadows or pills.
+A value that is not in `tokens.css` is added there first.
 
-Open: two heading families (A on 13 pages, B on 19) still need one token set.
+## Old files
 
-```bash
-python3 public/revolution/assets/system/build-system.py
-node public/revolution/assets/system/build-thumbs.mjs http://127.0.0.1:PORT
-```
+`public/revolution/assets/{g22,v4,motion,lens,system,nav,menu,tools,co,crs,gen,frames}`
+belong to the static preview that the React pages replaced. No page in
+`public/revolution/` links `g22.css` or `v4.css` any more. A few tests still read
+these folders, so they go in a change of their own.

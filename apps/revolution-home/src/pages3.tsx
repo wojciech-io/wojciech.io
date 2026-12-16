@@ -3,6 +3,7 @@
    and apps/ (one template, data/notes.json + data/proofs.ts), AI Espresso, Privacy, Cookies and 404.
    Copy comes from the previous pages. Classes are q-*, styles in pages3.css. */
 import { forgetHero, HERO_KEY } from './hero-test';
+import { withdrawConsent } from '../../../src/utils/consent-banner';
 import './pages3.css';
 import { Fragment, useEffect, useRef, useState, type ComponentType, type FormEvent, type ReactNode } from 'react';
 import { LENSES, type Lens } from './data/lens';
@@ -575,7 +576,7 @@ function Storage() {
   return (
     <div className="q-store">
       <dl>{([['Analytics choice', s.consent], ['Theme', s.theme], ['Home page version', s.hero], ['Analytics cookies', s.cookies]] as [string, string][]).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-      <button type="button" className="q-btn q-btn--ink" onClick={() => { try { localStorage.removeItem('cookie-consent'); } catch {} forgetHero(); set(read()); setMsg('Your analytics choice is forgotten. The banner asks again on your next visit.'); }}>Forget my analytics choice</button>
+      <button type="button" className="q-btn q-btn--ink" onClick={async () => { await withdrawConsent(null); forgetHero(); set(read()); setMsg('Your analytics choice is forgotten. The banner asks again on your next visit.'); }}>Forget my analytics choice</button>
       <p className="q-small" role="status" aria-live="polite">{msg}</p>
     </div>
   );
