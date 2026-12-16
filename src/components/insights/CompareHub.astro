@@ -1,0 +1,144 @@
+---
+// The comparison hub: newest three, one block per model, replaced models, and every run in order.
+// English (/compare/) and the localized pages give it the words; the layout is the same.
+import '../../styles/insights.css';
+import Title from '../ui/Title.astro';
+import InsightCard from './InsightCard.astro';
+import ComparisonRow from './ComparisonRow.astro';
+import { getLocaleFromPath } from '../../data/uiStrings';
+import { insightSlug, readTime, type InsightPost } from '../../lib/insights';
+import { comparisonPosts, groupEntries, modelGroups, VENDOR_ORDER } from '../../lib/compare';
+
+interface Words {
+  eyebrow: string; h1: [string, string]; lead: string; count: (posts: number, models: number) => string;
+  byModel: string; byModelLead: string; past: string; pastLead: string; all: string; allLead: string;
+  unit: string; unitOne: string; pair: string; verdict: string; date: string; more: (hidden: number) => string;
+  askLead: string; askBody: string; askLink: string;
+}
+interface Props { all: InsightPost[]; base: string; htmlLang: string; w: Words }
+const { all, base, htmlLang, w } = Astro.props;
+const locale = getLocaleFromPath(Astro.url.pathname);
+
+const posts = comparisonPosts(all);
+const groups = modelGroups(all);
+const latest = posts.slice(0, 3);
+const href = (post: InsightPost) => `${base}/insights/${insightSlug(post)}/`;
+
+// "A vs B: the angle" comes from the article's own seoTitle.
+const COMPARISON_TITLE = /^(.+?)\s+vs\.?\s+(.+?):\s*(.+)$/;
+const rows = posts
+  .map((post) => {
+    const m = post.data.seoTitle?.match(COMPARISON_TITLE);
+    const models = post.data.models ?? [];
+    return { post, left: m?.[1] ?? models[0] ?? post.data.title, right: m?.[2] ?? models.slice(1).join(', '), angle: m?.[3] ?? post.data.description };
+  })
+  .filter((r) => r.right);
+const ROWS_VISIBLE = 10;
+
+const vendorRank = (v: string) => {
+  const i = VENDOR_ORDER.indexOf(v as (typeof VENDOR_ORDER)[number]);
+  return i === -1 ? VENDOR_ORDER.length : i;
+};
+const current = groups
+  .filter((g) => g.current)
+  .sort((a, b) => vendorRank(a.vendor) - vendorRank(b.vendor) || b.posts.length - a.posts.length);
+const past = groups.filter((g) => !g.current);
+const day = (d: Date) => d.toLocaleDateString(htmlLang, { day: '2-digit', month: 'short', year: 'numeric' });
+---
+
+<div class="pg">
+  <div class="wrap">
+    <div class="pg-head">
+      <p class="kick">{w.eyebrow}</p>
+      <h1 class="t-h1">{w.h1[0]}<br class="hidden md:block" /> {w.h1[1]}</h1>
+      <p class="pg-lede">{w.lead}</p>
+      <p class="kick cmp-count">{w.count(posts.length, groups.length)}</p>
+    </div>
+
+    {latest.length > 0 && (
+      <div class="cmp-new">
+        {latest.map((post) => <InsightCard post={post} href={href(post)} locale={locale} read={readTime(post.body, locale)} date={day(post.data.publishedAt)} heading="h2" />)}
+      </div>
+    )}
+
+    <section class="pg-sec" aria-labelledby="by-model-heading">
+      <div class="cmp-h">
+        <h2 id="by-model-heading" class="t-h2">{w.byModel}</h2>
+        <p>{w.byModelLead}</p>
+      </div>
+      <div class="cmp-grid">
+        {current.map((group) => (
+          <div class="panel panel--pad">
+            <h3>{group.model}</h3>
+            <p class="kick">{group.vendor} · {group.posts.length} {group.posts.length === 1 ? w.unitOne : w.unit}</p>
+            <ul>
+              {groupEntries(group, day).map(({ post, label, note }) => (
+                <li><a href={href(post)}><i>vs</i> <span><Title text={label} />{note && <small> {note}</small>}</span></a></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    {past.length > 0 && (
+      <section class="pg-sec" aria-labelledby="past-models-heading">
+        <div class="cmp-h">
+          <h2 id="past-models-heading" class="t-h3">{w.past}</h2>
+          <p>{w.pastLead}</p>
+        </div>
+        <div class="cmp-past">
+          {past.map((group) => (
+            <div>
+              <h3>{group.model}</h3>
+              <ul>
+                {groupEntries(group, day).map(({ post, label, note }) => (
+                  <li><a href={href(post)}><i>vs</i> <span><Title text={label} />{note && <small> {note}</small>}</span></a></li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </section>
+    )}
+
+    {rows.length > 0 && (
+      <section class="pg-sec" aria-labelledby="all-comparisons-heading">
+        <div class="cmp-h cmp-h--row">
+          <div>
+            <h2 id="all-comparisons-heading" class="t-h3">{w.all}</h2>
+            <p>{w.allLead}</p>
+          </div>
+          <span class="kick">{rows.length} {w.unit}</span>
+        </div>
+        <div class="cmp-tab">
+          <div class="cmp-row cmp-row--h"><span>{w.pair}</span><span>{w.verdict}</span><span>{w.date}</span></div>
+          {rows.map(({ post, left, right, angle }, i) => (
+            <ComparisonRow extra={i >= ROWS_VISIBLE} href={href(post)} left={left} right={right} angle={angle} categoryKey={post.data.category ?? ''} date={day(post.data.publishedAt)} read={readTime(post.body, locale)} />
+          ))}
+        </div>
+        {rows.length > ROWS_VISIBLE && <button type="button" id="compare-more" class="btnx cmp-more">{w.more(rows.length - ROWS_VISIBLE)}</button>}
+      </section>
+    )}
+
+    <div class="page-ask pg-sec">
+      <div class="panel cmp-ask">
+        <div>
+          <p class="t-h3">{w.askLead}</p>
+          <p class="pg-lede">{w.askBody}</p>
+        </div>
+        <a href={`${base}/insights/`} class="btnx btnx--ink">{w.askLink}</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  // Every row is in the page already, so a crawler and a reader without JavaScript reach all of them.
+  document.addEventListener('astro:page-load', () => {
+    document.getElementById('compare-more')?.addEventListener('click', (e) => {
+      document.querySelectorAll('.comparison-extra').forEach((el) => el.classList.remove('hidden'));
+      (e.currentTarget as HTMLElement).remove();
+    });
+  });
+</script>

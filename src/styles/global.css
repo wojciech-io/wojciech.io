@@ -1,124 +1,89 @@
-/* Self-hosted fonts: no third-party CDN (privacy + perf).
-   Files in /public/fonts/. Only weights a component actually renders are
-   declared (Geist 300/400/500/600/700, Geist Mono 400/600);
-   add a weight here if a component starts using it. */
-/* Geist ships 400 and 600 only: the type roles use no other weight. A
-   stray 500 falls back to 400 and a stray 700 to 600, with no extra
-   download (Light, Medium and Bold cost ~90 KB for text nobody set). */
-@font-face {
-  font-family: 'Geist';
-  src: url('/fonts/Geist-Regular.woff2?v=2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: optional;
-}
-@font-face {
-  font-family: 'Geist';
-  src: url('/fonts/Geist-SemiBold.woff2?v=2') format('woff2');
-  font-weight: 600;
-  font-style: normal;
-  font-display: optional;
-}
+/* The wojciech-io typeface and every colour, size and radius come from tokens.css, which reads the React app's token file:
+   one site, one set of values. Geist Mono stays for code only and downloads only on a page that shows code. */
 @font-face {
   font-family: 'Geist Mono';
   src: url('/fonts/GeistMono-Regular.woff2?v=2') format('woff2');
   font-weight: 400;
   font-style: normal;
-  font-display: optional;
+  font-display: swap;
 }
-
 @font-face {
   font-family: 'Geist Mono';
   src: url('/fonts/GeistMono-SemiBold.woff2?v=2') format('woff2');
   font-weight: 600;
   font-style: normal;
-  font-display: optional;
+  font-display: swap;
 }
 
-
-/* Serif, used only for large numerals and a few display lines in article widgets (see DESIGN.md).
-   One weight, two subsets: the latin file carries the figures, the latin-ext file the Polish letters and
-   only downloads on a page that needs them. `optional` follows the Geist faces: no layout shift, and the
-   system serif stands in on a first visit that is slower than the swap window. */
-@font-face {
-  font-family: 'Newsreader';
-  src: url('/fonts/Newsreader-latin-400.woff2?v=1') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: optional;
-  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
-}
-@font-face {
-  font-family: 'Newsreader';
-  src: url('/fonts/Newsreader-latin-ext-400.woff2?v=1') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: optional;
-  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
-}
-
-/* IBM Plex Sans Arabic — used only on RTL (ar) pages. */
-@font-face { font-family: 'Plex Arabic'; src: url('/fonts/IBMPlexSansArabic-400.woff2') format('woff2'); font-weight: 400; font-display: swap; }
-@font-face { font-family: 'Plex Arabic'; src: url('/fonts/IBMPlexSansArabic-600.woff2') format('woff2'); font-weight: 600; font-display: swap; }
-@font-face { font-family: 'Plex Arabic'; src: url('/fonts/IBMPlexSansArabic-700.woff2') format('woff2'); font-weight: 700; font-display: swap; }
+@layer theme, base, components, utilities;
 
 @import './tokens.css';
 
 @import "tailwindcss";
 
+/* Header, menus and footer: generated from the React app, then what the Astro pages add. */
+@import "./chrome.css";
+@import "./chrome-astro.css";
+/* Width, sections, panels, buttons and the closing ask of the pages. */
+@import "./pages.css";
+
 /* ─── Type roles ──────────────────────────────────────────────────────
    Every piece of text on the site takes one of these eleven roles. Sizes
-   come from tokens.css; weights are 400 and 600 only; tracking has four
-   values. Components pick a role and, if needed, a colour. They do not set
-   their own font-size, weight or letter-spacing. docs/design-system.md has
-   the table; typography-budget.spec.ts counts what actually renders. */
+   come from tokens.css. One typeface, three weights: 400 for text, 500 for
+   headings (its own, heavier cut), 600 for labels and buttons. No capitals
+   and no tracked-out labels: size and colour do the work. Components pick a
+   role and, if needed, a colour. docs/design-system.md has the table;
+   typography-budget.spec.ts counts what actually renders. */
 @utility t-display {
   font-family: var(--font-sans);
   font-size: var(--text-hero);
-  font-weight: 600;
+  font-weight: 500;
   line-height: 1.02;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
 }
 @utility t-h1 {
   font-family: var(--font-sans);
   font-size: var(--text-h1);
-  font-weight: 600;
-  line-height: 1.08;
-  letter-spacing: -0.02em;
+  font-weight: 500;
+  line-height: 1.04;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
 }
 @utility t-h2 {
   font-family: var(--font-sans);
   font-size: var(--text-h2);
-  font-weight: 600;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
 }
 @utility t-h3 {
   font-family: var(--font-sans);
   font-size: var(--text-h3);
-  font-weight: 600;
-  line-height: 1.3;
+  font-weight: 500;
+  line-height: 1.2;
   letter-spacing: -0.02em;
 }
 @utility t-lead {
   font-family: var(--font-sans);
   font-size: var(--text-lead);
   font-weight: 400;
-  line-height: 1.6;
+  line-height: 1.5;
   letter-spacing: 0;
 }
 @utility t-body {
   font-family: var(--font-sans);
   font-size: 1rem;
   font-weight: 400;
-  line-height: 1.65;
+  line-height: 1.55;
   letter-spacing: 0;
 }
 @utility t-small {
   font-family: var(--font-sans);
   font-size: 0.875rem;
   font-weight: 400;
-  line-height: 1.55;
+  line-height: 1.5;
   letter-spacing: 0;
 }
 @utility t-caption {
@@ -129,42 +94,34 @@
   letter-spacing: 0;
 }
 @utility t-label {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.3;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  letter-spacing: 0;
 }
 @utility t-data {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-size: 0.8125rem;
   font-weight: 400;
   line-height: 1.5;
   letter-spacing: 0;
-  font-feature-settings: 'tnum' 1;
+  font-variant-numeric: tabular-nums;
 }
 @utility t-button {
-  font-family: var(--font-mono);
-  font-size: 0.75rem;
+  font-family: var(--font-sans);
+  font-size: 0.875rem;
   font-weight: 600;
   line-height: 1;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0;
 }
 
-/* On Arabic pages route the shared font tokens through Plex Arabic so every
-   component picks it up (Latin glyphs fall back to Geist). */
-html[lang='ar'] {
-  --font-sans: 'Plex Arabic', 'Geist', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'Plex Arabic', 'Geist Mono', ui-monospace, monospace;
+/* Japanese headings: break between phrases, not inside a word, and set the kana on their own widths. */
+:root[lang^='ja'] :is(h1, h2, h3, h4) {
+  word-break: auto-phrase;
+  font-feature-settings: 'palt';
 }
-/* The wordmark is the brand: keep it exactly as production — Latin, LTR, original
-   Geist fonts — even on Arabic pages. */
-html[lang='ar'] .wordmark-brand {
-  --font-sans: 'Geist', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: 'Geist Mono', ui-monospace, monospace;
-}
+
 /* RTL: mirror the hero so the photo sits opposite the (now right-aligned) text.
    The photo moves to the left; its inner (text-facing) edge is now the RIGHT
    edge, so the blend gradient must darken that edge — flip both position AND
@@ -230,17 +187,14 @@ html {
 body {
   min-height: 100dvh;
   line-height: 1.6;
-  background:
-    radial-gradient(circle at 50% -10%, rgb(235 255 0 / 0.10), transparent 32rem),
-    var(--color-bg);
+  background: var(--color-bg);
   transition: background-color 0.2s ease, color 0.2s ease;
 }
 
 /* Focus ring */
 :focus-visible {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 3px;
-  border-radius: var(--radius-sm);
+  outline: var(--focus-w) solid var(--focus-color);
+  outline-offset: var(--focus-offset);
 }
 
 /* Selection */
@@ -293,48 +247,31 @@ body {
 
 /* Heading accent: second-line emphasis color for large headings */
 .heading-accent {
-  color: #0a0a0a;
-}
-[data-theme='dark'] .heading-accent {
-  color: #ebff00;
+  color: inherit;
 }
 
 /* ─── Obsidian Command: utility classes ─────────────────────────── */
 
 /* Label role (t-label) with its two standard colours. */
 .obs-label {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.3;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--color-text-dim);
 }
 
 .obs-label-accent {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
   font-weight: 600;
   line-height: 1.3;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
   color: var(--color-accent-label);
 }
 
 .obs-panel {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
+  background: var(--paper-2);
   border-radius: var(--radius-card);
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.obs-panel:hover {
-  border-color: var(--color-border-2);
-}
-
-[data-theme='dark'] .obs-panel:hover {
-  box-shadow: 0 0 20px rgb(235 255 0 / 0.04);
 }
 
 .obs-glow {
@@ -345,7 +282,7 @@ body {
   position: absolute;
   inset: -1px;
   border-radius: inherit;
-  background: linear-gradient(135deg, rgb(235 255 0 / 0.12), transparent 60%);
+  background: linear-gradient(135deg, rgb(210 255 0 / 0.12), transparent 60%);
   opacity: 0;
   transition: opacity 0.3s ease;
   pointer-events: none;
@@ -368,12 +305,10 @@ body {
 }
 
 .obs-badge {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
+  font-family: var(--font-sans);
+  font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  padding: 0.125rem 0.5rem;
+  padding: 0.1875rem 0.5rem;
   border-radius: var(--radius-badge);
   border: 1px solid var(--color-border);
   color: var(--color-text-dim);
@@ -381,15 +316,14 @@ body {
 
 /* ─── Editorial: display numerals + hairline rhythm ──────────────────
    Every value is a token, so light/dark falls out of tokens.css with no
-   per-theme duplication. Two-typeface system: Geist sans + Geist Mono.
-   The display numerals below render in Geist (tabular lining figures). */
+   per-theme duplication. */
 
 /* KPI / metric numerals: display weight, tabular lining figures. */
 .ed-serif {
   font-family: var(--font-sans);
-  font-weight: 600;
-  font-feature-settings: 'tnum' 1, 'lnum' 1;
-  letter-spacing: -0.02em;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.035em;
   line-height: 0.95;
 }
 
@@ -680,163 +614,13 @@ body {
   box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-accent);
 }
 
-:root[data-theme="light"] [class~="bg-[var(--color-accent)]"] {
-  background-color: #c8d900 !important;
+/* --color-accent is ink on paper and lime on dark. As a fill it is always lime: an accent fill is the one action. */
+[class~="bg-[var(--color-accent)]"] {
+  background-color: var(--lime) !important;
   color: #0a0a0a !important;
 }
-
-:root[data-theme="light"] [class~="hover:bg-[var(--color-accent-hi)]"]:hover {
-  background-color: #b5c400 !important;
-}
-
-:root[data-theme="light"] [class~="text-[var(--color-accent)]"],
-:root[data-theme="light"] [class~="text-[var(--color-accent-hi)]"] {
-  color: var(--color-text) !important;
-}
-
-:root[data-theme="light"] [class~="hover:text-[var(--color-accent)]"]:hover,
-:root[data-theme="light"] [class~="hover:text-[var(--color-accent-hi)]"]:hover,
-:root[data-theme="light"] .group:hover [class~="group-hover:text-[var(--color-accent-hi)]"],
-:root[data-theme="light"] .group:hover [class~="group-hover:text-[var(--color-accent)]"] {
-  color: var(--color-text) !important;
-}
-
-/* Nav link underline sweep */
-.nav-link {
-  position: relative;
-}
-.nav-link::after {
-  content: '';
-  position: absolute;
-  bottom: -2px;
-  left: 0;
-  width: 0;
-  height: 1px;
-  background: var(--color-accent);
-  transition: width 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.nav-link:hover::after,
-.nav-link[aria-current="page"]::after {
-  width: 100%;
-}
-
-/* Theme switch */
-.theme-toggle {
-  --toggle-pad: 3px;
-  inline-size: 64px;
-  block-size: 32px;
-  border: 1px solid var(--color-border-2);
-  background: var(--color-surface);
-  color: var(--color-text-dim);
-  overflow: hidden;
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.07);
-}
-
-.theme-toggle.w-full {
-  inline-size: 100%;
-}
-
-.theme-toggle__thumb {
-  position: absolute;
-  inset-block: var(--toggle-pad);
-  inset-inline-start: var(--toggle-pad);
-  inline-size: calc(50% - var(--toggle-pad));
-  border-radius: calc(var(--radius-btn) - 2px);
-  background: var(--color-surface);
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
-  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
-}
-
-:root[data-theme='dark'] .theme-toggle__thumb {
-  transform: translateX(100%);
-  background: var(--color-border-2);
-  box-shadow: none;
-}
-
-.theme-toggle__label {
-  position: relative;
-  z-index: 1;
-  flex: 1;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-text-dim);
-  transition: color 0.2s ease;
-}
-
-:root:not([data-theme='dark']) .theme-toggle__label--light,
-:root[data-theme='dark'] .theme-toggle__label--dark {
-  color: var(--color-text);
-}
-
-/* Language selector: matches theme-toggle pill visually */
-.lang-toggle-btn {
-  block-size: 32px;
-  border: 1px solid var(--color-border-2);
-  background: var(--color-surface);
-  color: var(--color-text-dim);
-  box-shadow: 0 1px 3px rgb(0 0 0 / 0.07);
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding-inline: 10px;
-  border-radius: var(--radius-btn);
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  line-height: 1;
-  transition: color 0.15s ease, border-color 0.15s ease;
-}
-
-summary.lang-toggle-btn::-webkit-details-marker {
-  display: none;
-}
-
-.lang-toggle-btn:hover {
-  color: var(--color-text);
-  border-color: var(--color-border-2);
-}
-
-.lang-toggle-btn .lang-chevron {
-  opacity: 0.45;
-  transition: transform 0.15s ease;
-}
-.lang-toggle-btn[aria-expanded='true'] .lang-chevron {
-  transform: rotate(180deg);
-}
-.lang-dropdown {
-  animation: fadeSlide 0.1s ease forwards;
-}
-@keyframes fadeSlide {
-  from { opacity: 0; transform: translateY(-4px); }
-  to   { opacity: 1; transform: translateY(0); }
-}
-.lang-opt {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: 7px 12px; font-size: 12px; font-weight: 600;
-  color: var(--color-text-muted); cursor: pointer;
-  border-radius: 4px; margin: 1px 4px;
-  text-decoration: none;
-  transition: color 0.1s ease, background 0.1s ease;
-}
-.lang-opt:hover {
-  color: var(--color-text);
-  background: var(--color-surface-2);
-}
-.lang-opt--active {
-  color: var(--color-text);
-  background: var(--color-surface-2);
-}
-.lang-opt-code {
-  font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 600; letter-spacing: 0.12em; color: var(--color-accent);
-}
-.lang-opt--soon { opacity: 0.45; }
-.lang-opt-soon-badge {
-  font-family: var(--font-mono); font-size: 0.6875rem; font-weight: 600; text-transform: uppercase;
-  letter-spacing: 0.12em; color: var(--color-text-dim);
-  background: var(--color-border); border-radius: 3px;
-  padding: 1px 5px;
+[class~="hover:bg-[var(--color-accent-hi)]"]:hover {
+  background-color: var(--color-accent-cta-hi) !important;
 }
 
 /* Screenshot/artifact treatment */
@@ -848,18 +632,18 @@ summary.lang-toggle-btn::-webkit-details-marker {
 
 :root[data-theme='dark'] .artifact-stage {
   background:
-    radial-gradient(circle at 20% 0%, rgb(235 255 0 / 0.16), transparent 22rem),
+    radial-gradient(circle at 20% 0%, rgb(210 255 0 / 0.14), transparent 22rem),
     linear-gradient(135deg, var(--color-work-stage-2), var(--color-work-stage));
 }
 
 .artifact-shot {
   border: 1px solid var(--color-border);
-  box-shadow: 0 14px 34px rgb(30 26 18 / 0.10);
+  box-shadow: none;
 }
 
 :root[data-theme='dark'] .artifact-shot {
   border-color: rgb(255 255 255 / 0.08);
-  box-shadow: 0 24px 70px rgb(0 0 0 / 0.36);
+  box-shadow: none;
 }
 
 .artifact-fade {
@@ -871,169 +655,144 @@ summary.lang-toggle-btn::-webkit-details-marker {
   border: 1px solid var(--color-border);
   background: rgb(var(--color-surface-rgb) / 0.88);
   color: var(--color-text);
-  box-shadow: 0 8px 18px rgb(0 0 0 / 0.08);
+  box-shadow: none;
 }
 
-/* ─── Mobile nav animation ────────────────────────────────────── */
-
-details.nav-dropdown summary { list-style: none; }
-details.nav-dropdown summary::-webkit-details-marker { display: none; }
-
-details.nav-dropdown .nav-panel {
-  overflow: hidden;
-  max-height: 0;
-  opacity: 0;
-  transition: max-height 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 0.2s ease;
-}
-details.nav-dropdown[open] .nav-panel {
-  max-height: 400px;
-  opacity: 1;
-}
-
-details.nav-dropdown .chevron {
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
-}
-details.nav-dropdown[open] .chevron {
-  transform: rotate(180deg);
-}
-
-/* ─── FAQ accordion ───────────────────────────────────────────── */
+/* ─── FAQ accordion ─────────────────────────────────────────────
+   A row between two hairlines. The round button turns lime when the row is open. */
 
 details.faq-item {
-  border-bottom: 1px solid var(--color-border);
+  border-bottom: 1px solid var(--line);
 }
 details.faq-item summary {
   list-style: none;
   cursor: pointer;
-  padding: 1.25rem 0;
+  padding: 1.375rem 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 1rem;
-  font-weight: 500;
-  color: var(--color-text);
-  transition: color 0.15s ease;
-  user-select: none;
+  gap: 1.25rem;
+  font-size: var(--fs-lead);
+  font-weight: 400;
+  line-height: 1.35;
+  color: var(--ink);
 }
 details.faq-item summary::-webkit-details-marker { display: none; }
-details.faq-item summary:hover { color: var(--color-accent-hi); }
 
 details.faq-item summary .faq-icon {
   flex-shrink: 0;
-  width: 1.25rem;
-  height: 1.25rem;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--color-accent);
-  transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1);
+  width: 2.125rem;
+  height: 2.125rem;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  background: var(--hover);
+  color: var(--ink);
+  transition: transform var(--d-2) var(--ease-out), background-color var(--d-2);
 }
+details.faq-item summary .faq-icon svg { width: 1rem; height: 1rem; }
 details.faq-item[open] summary .faq-icon {
   transform: rotate(45deg);
+  background: var(--lime);
+  color: #0a0a0a;
 }
 
 details.faq-item .faq-body {
   overflow: hidden;
   max-height: 0;
   opacity: 0;
-  transition: max-height 0.35s cubic-bezier(0.22, 1, 0.36, 1),
-              opacity 0.25s ease;
+  transition: max-height 0.35s var(--ease-out), opacity 0.25s ease;
 }
 details.faq-item[open] .faq-body {
-  max-height: 600px;
+  max-height: 900px;
   opacity: 1;
 }
 
+/* ─── Running text ────────────────────────────────────────────── */
+
 .prose-content {
-  color: var(--color-text-muted);
-  font-size: var(--text-body);
-  line-height: 1.8;
+  color: var(--ink);
+  font-size: var(--fs-lead);
+  line-height: 1.7;
 }
 
 .prose-content :where(p, ul, ol, blockquote) {
-  margin-block: 1.25rem;
+  margin-block: 1.125rem;
 }
 
-.prose-content :where(h2, h3) {
-  color: var(--color-text);
-  font-weight: 600;
-  line-height: 1.25;
-  margin-block: 2.25rem 1rem;
+.prose-content :where(h2, h3, h4) {
+  color: var(--ink);
+  font-weight: 500;
+  text-wrap: balance;
+  scroll-margin-top: 6.25rem;
 }
+.prose-content :where(h2) { margin-block: 3rem 0.875rem; font-size: var(--fs-h3); line-height: 1.2; letter-spacing: -0.02em; }
+.prose-content :where(h3) { margin-block: 2.25rem 0.625rem; font-size: 1.375rem; line-height: 1.25; letter-spacing: -0.02em; }
+.prose-content :where(h4) { margin-block: 1.75rem 0.5rem; font-size: 1.125rem; line-height: 1.3; font-weight: 600; }
 
 .prose-content :where(blockquote) {
-  border-left: 2px solid var(--color-accent);
-  padding-left: 1.25rem;
-  color: var(--color-text-muted);
-  font-style: italic;
+  padding: 1.375rem 1.625rem;
+  border-radius: var(--r-md);
+  background: var(--paper-2);
 }
+.prose-content :where(blockquote) > :first-child { margin-top: 0; }
+.prose-content :where(blockquote) > :last-child { margin-bottom: 0; }
 
 .prose-content :where(strong) {
-  color: var(--color-text);
+  color: var(--ink);
   font-weight: 600;
 }
 
 .prose-content :where(table) {
   width: 100%;
   border-collapse: collapse;
-  margin-block: 1.75rem;
-  font-size: 0.875rem;
+  margin-block: 2rem;
+  font-size: 0.9375rem;
   line-height: 1.5;
   font-variant-numeric: tabular-nums;
 }
 
 .prose-content :where(th) {
-  font-family: var(--font-sans);
-  font-size: 0.75rem;
+  font-size: var(--fs-small);
   font-weight: 600;
-  letter-spacing: 0;
-  text-transform: none;
-  text-align: left;
-  color: var(--color-text-muted);
-  padding: 0.75rem 1rem 0.75rem 0;
-  border-bottom: 1px solid color-mix(in oklab, var(--color-text) 24%, transparent);
+  text-align: start;
+  vertical-align: bottom;
+  color: var(--ink-3);
+  padding-block: 0.75rem;
+  padding-inline: 0 1.25rem;
+  border-bottom: 1px solid var(--line-strong);
 }
 
 .prose-content :where(td) {
-  padding: 0.8125rem 1rem 0.8125rem 0;
-  border-bottom: 1px solid color-mix(in oklab, var(--color-text) 11%, transparent);
-  color: var(--color-text-muted);
+  padding-block: 0.875rem;
+  padding-inline: 0 1.25rem;
+  border-bottom: 1px solid var(--line);
+  color: var(--ink-2);
 }
 
 .prose-content :where(td:first-child) {
-  color: var(--color-text);
+  color: var(--ink);
 }
+.prose-content :where(th, td):where(:last-child) { padding-inline-end: 0; }
 
-.prose-content :where(img) {
-  border-radius: var(--radius-card);
-  border: 1px solid var(--color-border);
-  margin-block: 1.5rem;
-}
-
-/* Body links.
-   In the light theme --color-accent-hi resolves to #000, so the old rule
-   painted links as black text on grey body copy with a hairline underline:
-   technically underlined, visually indistinguishable from bold text, and
-   reported as "the links don't work". The link now carries a thick CTA-yellow
-   underline in both themes, which is the one colour the palette reserves for
-   "you can act on this", and fills to a highlight on hover. */
+/* Body links: ink, with a lime line under them. Lime is the one colour that says "you can act on this". */
 .prose-content a {
-  color: var(--color-text);
+  color: var(--ink);
   font-weight: 600;
   text-decoration: underline;
-  text-decoration-color: var(--color-accent-cta);
-  text-decoration-thickness: 0.14em;
-  text-underline-offset: 0.18em;
-  border-radius: 0.15rem;
-  transition: background-color 0.12s ease, color 0.12s ease;
+  text-decoration-color: var(--link-line, #b4da00);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  transition: background-color var(--d-1), text-decoration-color var(--d-1);
 }
+:root[data-theme='dark'] { --link-line: var(--lime); }
 
-.prose-content a:hover,
-.prose-content a:focus-visible {
-  background-color: color-mix(in srgb, var(--color-accent-cta) 40%, transparent);
-  color: var(--color-text);
-  box-shadow: 0 0 0 0.15em color-mix(in srgb, var(--color-accent-cta) 40%, transparent);
+@media (hover: hover) {
+  .prose-content a:hover {
+    background-color: rgb(210 255 0 / 0.4);
+    text-decoration-color: var(--ink);
+  }
+  :root[data-theme='dark'] .prose-content a:hover { background-color: rgb(210 255 0 / 0.18); }
 }
 
 /* External links get a small outbound mark, so a reference off the site is
@@ -1053,44 +812,32 @@ details.faq-item[open] .faq-body {
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M7 17 17 7'/%3E%3Cpath d='M8 7h9v9'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 
-.prose-content :where(h2) { font-size: var(--text-h2); letter-spacing: -0.02em; }
-.prose-content :where(h3) { font-size: var(--text-h3); letter-spacing: -0.02em; }
-.prose-content :where(h4) { font-size: 1rem; font-weight: 600; }
-
-/* Offset headings so sticky header doesn't overlap anchor targets */
-.prose-content :where(h2, h3, h4) {
-  scroll-margin-top: 5rem;
-}
-
 .prose-content hr {
   border: none;
-  border-top: 1px solid var(--color-border);
-  margin-block: 2.5rem;
+  border-top: 1px solid var(--line);
+  margin-block: 3rem;
 }
 
 .prose-content :where(pre) {
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-left: 3px solid var(--color-accent);
-  border-radius: var(--radius-card);
+  background: #0e0e0f;
+  border-radius: var(--r-md);
   padding: 1.25rem 1.5rem;
   overflow-x: auto;
-  margin-block: 1.5rem;
-  font-family: var(--font-mono);
+  margin-block: 1.75rem;
+  font-family: var(--font-code);
   font-size: 0.8125rem;
   line-height: 1.7;
 }
+.prose-content :where(pre code) { font-family: inherit; }
 
-/* Inline code sat in a bordered white box, which on the bone background read
-   as a chip pasted over the sentence and broke the line rhythm every time a
-   filename appeared. Tint only, no border. */
+/* Inline code: tint only, no border, so a file name does not break the line. */
 .prose-content :where(code):not(pre code) {
-  background: color-mix(in srgb, var(--color-border) 45%, transparent);
-  border-radius: 0.25rem;
-  padding: 0.08em 0.32em;
-  font-family: var(--font-mono);
-  font-size: 0.8125rem;
-  color: var(--color-text);
+  background: var(--a-6);
+  border-radius: var(--r-xs);
+  padding: 0.1em 0.35em;
+  font-family: var(--font-code);
+  font-size: 0.84em;
+  color: var(--ink);
 }
 
 .prose-content a :where(code):not(pre code) {
@@ -1099,18 +846,19 @@ details.faq-item[open] .faq-body {
 }
 
 .prose-content :where(ul) {
-  padding-left: 1.25rem;
+  padding-inline-start: 1.25rem;
   list-style-type: disc;
 }
 
 .prose-content :where(ol) {
-  padding-left: 1.25rem;
+  padding-inline-start: 1.375rem;
   list-style-type: decimal;
 }
 
 .prose-content :where(li) {
-  margin-block: 0.375rem;
+  margin-block: 0.5rem;
 }
+.prose-content :where(li)::marker { color: var(--ink-3); }
 
 .prose-content :where(td) {
   vertical-align: top;
@@ -1125,9 +873,8 @@ details.faq-item[open] .faq-body {
   display: block;
   max-width: 100%;
   height: auto;
-  border-radius: var(--radius-card);
-  border: 1px solid var(--color-border);
-  margin-block: 1.75rem;
+  border-radius: var(--r-md);
+  margin-block: 2rem;
 }
 
 .prose-content :where(figure) {
@@ -1138,12 +885,17 @@ details.faq-item[open] .faq-body {
   margin-block: 0;
 }
 
+/* A drawn figure: a grey panel, the drawing at a size where its type is close to the text around it. */
+.prose-content .fig-svg { padding: 1.25rem; border-radius: var(--r-md); background: var(--paper-2); }
+.prose-content .fig-svg svg { display: block; width: 100%; max-width: 33.75rem; height: auto; margin-inline: auto; }
+.prose-content .fig-svg svg > rect:first-of-type { fill: none; }
+@media (max-width: 560px) { .prose-content .fig-svg { padding: 0.5rem 0.25rem; } }
+
 .prose-content :where(figcaption) {
-  margin-top: 0.625rem;
-  font-size: 0.8125rem;
+  margin-top: 0.75rem;
+  font-size: var(--fs-small);
   line-height: 1.5;
-  color: var(--color-text-dim);
-  text-align: center;
+  color: var(--ink-3);
 }
 
 .prose-content :where(iframe, video) {
@@ -1151,9 +903,8 @@ details.faq-item[open] .faq-body {
   width: 100%;
   aspect-ratio: 16 / 9;
   height: auto;
-  border-radius: var(--radius-card);
-  border: 1px solid var(--color-border);
-  margin-block: 1.75rem;
+  border-radius: var(--r-md);
+  margin-block: 2rem;
 }
 
 /* Shiki github-dark paints comments #6A737D on #24292E: 3.04:1, below WCAG AA.

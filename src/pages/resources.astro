@@ -4,7 +4,9 @@ import CTABand from '../components/ui/CTABand.astro';
 import Icon from '../components/ui/Icon.astro';
 import { SITE } from '../data/site';
 import { LEAD_MAGNETS } from '../data/leadMagnets';
-import { CARD_SIZES, coverImg } from '../lib/coverSources';
+import { CARD_SIZES } from '../lib/coverSources';
+import Cover from '../components/ui/Cover.astro';
+import '../styles/insights.css';
 
 type IconName = 'github' | 'download' | 'guide' | 'stack' | 'apps' | 'newsletter';
 
@@ -16,6 +18,7 @@ interface Resource {
   label: string;
   external: boolean;
   icon: IconName;
+  /** Id of its picture, see `drawnCover`. */
   cover?: string;
   download?: boolean;
 }
@@ -45,7 +48,7 @@ const resources: Resource[] = [
   })),
   {
     title: 'Claude Code GTM Agent Starter Pack',
-    cover: '/images/insights/gtm-ai-agent-four-layer-architecture-guide.webp',
+    cover: 'claude-code-vs-clay',
     description: 'CLAUDE.md template, Skills definitions, folder structure, and scoring MCP source for building an AI-powered outbound GTM agent. Built for operators who want the system, not the SaaS wrapper.',
     tags: ['Claude Code', 'MCP', 'GTM', 'AI'],
     href: 'https://github.com/wojciechluszczynski/gtm-agent-repo',
@@ -55,7 +58,7 @@ const resources: Resource[] = [
   },
   {
     title: 'Page Optimizer: a Claude Code plugin',
-    cover: '/images/bites/page-optimizer.webp',
+    cover: 'resource-page-optimizer',
     description: 'Six skills that audit a landing page and ship the fixed version: copy, accessibility, WCAG contrast, responsive checks, and AI answer-engine optimisation. Free, no SaaS wrapper, no login.',
     tags: ['Claude Code', 'Landing page', 'a11y', 'SEO'],
     href: '/bites/page-optimizer.zip',
@@ -66,7 +69,7 @@ const resources: Resource[] = [
   },
   {
     title: 'CLAUDE.md GTM Agent Starter',
-    cover: '/images/bites/claude-md-starter.webp',
+    cover: 'resource-claude-md',
     description: 'A ready-to-use CLAUDE.md for GTM AI agents: persistent identity, ICP scoring, tone rules, and five named skills. Fill the brackets with your client data and point Claude Code at it.',
     tags: ['Claude Code', 'GTM', 'Agent', 'Template'],
     href: '/bites/claude-md-starter.zip',
@@ -77,7 +80,7 @@ const resources: Resource[] = [
   },
   {
     title: 'How to build a Claude Code GTM agent',
-    cover: '/images/insights/crm-first-ai-adoption.webp',
+    cover: 'gtm-ai-agent-four-layer-architecture-guide',
     description: 'Architecture breakdown of the four-layer AI outbound system: CLAUDE.md operator brief, MCP data layer, client memory files, and five named Skills. Full cost model included.',
     tags: ['Claude Code', 'GTM', 'AI', 'Guide'],
     href: '/insights/claude-code-vs-clay/',
@@ -87,7 +90,7 @@ const resources: Resource[] = [
   },
   {
     title: 'AI stack in production: what runs, what got cut',
-    cover: '/images/insights/ai-production-stack.webp',
+    cover: 'ai-production-stack',
     description: 'Every AI tool currently in active use across client work and products. Four layers: reasoning, execution, research, CRM. Includes the cut list, usually more useful than the keep list.',
     tags: ['AI', 'Stack', 'Tools', 'Reference'],
     href: '/insights/ai-production-stack/',
@@ -97,7 +100,7 @@ const resources: Resource[] = [
   },
   {
     title: 'Shipped apps: live reference',
-    cover: '/images/insights/b2b-saas-growth-system-icp-acquisition-retention.webp',
+    cover: 'macos-teleprompter-macbook-notch-native-app',
     description: 'A portfolio of independently shipped apps: AdsAI, Relora, a camper rental booking engine, Notch macOS app, and mini-utilities. Practical proof of range across operator tooling, product, and native dev.',
     tags: ['Apps', 'Portfolio', 'Reference'],
     href: '/work/',
@@ -107,7 +110,7 @@ const resources: Resource[] = [
   },
   {
     title: 'Operator notes: newsletter',
-    cover: '/images/insights/b2b-revenue-system-design-operator-framework.webp',
+    cover: 'resource-newsletter',
     description: 'Dispatches on AI GTM systems, growth architecture, and shipped tools. When a new article or resource is ready, subscribers get it first. No cadence commitments. Only when there is something worth sending.',
     tags: ['Newsletter', 'AI', 'GTM'],
     href: '/subscribe/',
@@ -148,11 +151,10 @@ const itemListSchema = {
 >
 
   <!-- Header -->
-  <section class="relative overflow-hidden pt-20 pb-16 border-b border-[var(--color-border)]">
-    <div class="relative mx-auto max-w-6xl px-6">
-      <div class="flex items-center gap-3 mb-4">
-        <span class="h-px w-9 bg-[var(--color-accent-cta)]" aria-hidden="true"></span>
-        <span class="obs-label-accent">Resources</span>
+  <section class="pg">
+    <div class="wrap relative">
+      <div class="mb-4">
+        <span class="kick">Resources</span>
       </div>
       <h1 class="t-h1 text-[var(--color-text)] mb-5 max-w-2xl">
         Tools and templates, not content.
@@ -164,32 +166,20 @@ const itemListSchema = {
   </section>
 
   <!-- Resources grid -->
-  <section class="py-[var(--space-section)] border-b border-[var(--color-border)]">
-    <div class="mx-auto max-w-6xl px-6">
+  <section class="pg-sec">
+    <div class="wrap">
       <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
         {resources.map(({ title, description, tags, href, label, external, download, icon, cover }) => (
           <a
             href={href}
             {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
             {...(download ? { download: true } : {})}
-            class="group flex flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] card-hover"
+            class="panel group flex flex-col overflow-hidden"
           >
-            {cover && (
-              <div class="relative aspect-[16/10] overflow-hidden border-b border-[var(--color-border)] bg-[var(--color-surface-2)]">
-                <img
-                  {...coverImg(cover, CARD_SIZES)}
-                  alt=""
-                  width="1456"
-                  height="1088"
-                  loading="lazy"
-                  decoding="async"
-                  class="h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.03]"
-                />
-              </div>
-            )}
+            {cover && <Cover slug={cover} sizes={CARD_SIZES} />}
           <div class="flex flex-1 flex-col gap-5 p-7">
             <div class="flex items-start justify-between">
-              <span class="inline-flex h-12 w-12 items-center justify-center rounded-[var(--radius-badge)] border border-[var(--color-accent)]/30 bg-[var(--color-accent)]/10 text-[var(--color-accent-hi)] group-hover:bg-[var(--color-accent)]/20 group-hover:border-[var(--color-accent)]/50 transition-colors">
+              <span class="inline-flex h-11 w-11 items-center justify-center rounded-[var(--r-sm)] bg-[var(--a-6)] text-[var(--ink)]">
                 {icon === 'github'
                   ? <Fragment set:html={githubMark} />
                   : <Icon name={ICON_MAP[icon]} class="h-[22px] w-[22px]" />}
@@ -206,12 +196,12 @@ const itemListSchema = {
             </div>
             <div class="flex flex-wrap gap-2">
               {tags.map((tag) => (
-                <span class="t-caption px-2.5 py-0.5 rounded-[var(--radius-badge)] border border-[var(--color-border)] text-[var(--color-text-muted)] bg-[var(--color-surface-2)]">
+                <span class="tag">
                   {tag}
                 </span>
               ))}
             </div>
-            <span class="t-caption font-semibold text-[var(--color-accent-hi)] group-hover:text-[var(--color-text)] transition-colors">
+            <span class="t-small font-medium text-[var(--ink)]">
               {label} →
             </span>
           </div>

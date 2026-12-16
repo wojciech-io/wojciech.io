@@ -83,17 +83,15 @@ describe('widgets.css', () => {
   });
 
   it('lays out with container queries, not viewport breakpoints', () => {
-    // The one exception places an article's margin notes against the page margin, so it keys off the viewport.
     const mediaQueries = [...CSS.matchAll(/@media\s*([^{]+)\{/g)].map((m) => m[1].trim());
-    const viewport = mediaQueries.filter((q) => !/prefers-reduced-motion/.test(q));
-    expect(viewport).toEqual(['(min-width: 1100px)']);
+    expect(mediaQueries.filter((q) => !/prefers-reduced-motion/.test(q))).toEqual([]);
   });
 });
 
 /**
  * The visual rules in DESIGN.md that a stylesheet can break without any test noticing. Each one is a tell of a
- * generated site: a filled rounded card, an accent bar down the left edge, a font weight that is not loaded
- * (the browser fakes it), the serif creeping into body text.
+ * generated site: a round card, an accent bar down the left edge, a font weight that is not loaded (the browser
+ * fakes it), a second typeface.
  */
 describe('widgets.css visual rules', () => {
   // Every rule as { selector, body }. Nested at-rules are fine: the pattern only matches innermost blocks.
@@ -104,7 +102,8 @@ describe('widgets.css visual rules', () => {
     for (const { selector, body } of rules) {
       for (const [, value] of body.matchAll(/border-radius:\s*([^;]+);/g)) {
         const v = value.trim();
-        if (['0', 'inherit', '50%', '999px', '9999px'].includes(v)) continue;
+        // the tokens --r-xs, --r-sm and --r-md are 4, 6 and 8
+        if (['0', 'inherit', '50%', '999px', '9999px', 'var(--r-xs)', 'var(--r-sm)', 'var(--r-md)'].includes(v)) continue;
         const rem = /^([\d.]+)rem$/.exec(v);
         const px = /^([\d.]+)px$/.exec(v);
         const px8 = rem ? Number(rem[1]) * 16 : px ? Number(px[1]) : Infinity;
@@ -120,15 +119,14 @@ describe('widgets.css visual rules', () => {
 
   it('uses only font weights that are loaded', () => {
     const weights = new Set([...CSS.matchAll(/font-weight:\s*([^;]+);/g)].map((m) => m[1].trim()));
-    expect([...weights].filter((w) => !['400', '600', 'inherit', 'normal'].includes(w))).toEqual([]);
+    expect([...weights].filter((w) => !['400', '500', '600', 'inherit', 'normal'].includes(w))).toEqual([]);
   });
 
-  it('keeps the serif to figures, step numerals, side titles, quotes and deck headings', () => {
-    const allowed = ['w-fig__value', 'w-rail', 'w-versus', 'w-delta__value', 'w-hero__value', 'w-ticker__value', 'w-quote__text', 'w-deck__heading'];
-    const offenders = rules
-      .filter(({ body }) => /font-family:\s*var\(--w-serif\)/.test(body))
-      .map(({ selector }) => selector)
-      .filter((selector) => !allowed.some((stem) => selector.includes(stem)));
-    expect(offenders).toEqual([]);
+  it('uses the site typeface, and the monospace only for code', () => {
+    const families = [...CSS.matchAll(/font-family:\s*([^;]+);/g)].map((m) => m[1].trim());
+    expect([...new Set(families)].sort()).toEqual(['var(--font-code)', 'var(--font-sans)']);
+    const mono = rules.filter(({ body }) => body.includes('var(--font-code)')).map(({ selector }) => selector);
+    const code = ['w-shot__url', 'w-win__title', 'w-code__body', 'w-term__body', 'w-agent__tools'];
+    expect(mono.filter((selector) => !code.some((stem) => selector.includes(stem)))).toEqual([]);
   });
 });

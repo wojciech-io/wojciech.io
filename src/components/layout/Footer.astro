@@ -1,78 +1,32 @@
 ---
-import { SITE, personName } from '../../data/site';
+// The footer of the Astro pages: the same columns, words and classes as Footer in apps/revolution-home/src/main.tsx,
+// on the same dark block that closes every React page. Above it the AI Espresso form, under it the pages and articles
+// that live only here, so each of them keeps a link from every page.
+import { SITE, CAL_BOOKING_LINK } from '../../data/site';
 import { espressoSchema } from '../../data/espressoSchema';
-import { getUiStringsForPath, getLocaleFromPath, localizeHref } from '../../data/uiStrings';
+import { getLocaleFromPath, getUiStringsForPath, localizeHref } from '../../data/uiStrings';
+import { FOOT, chromeHref, chromeText } from '../../data/chrome';
+import { SOCIAL_MARKS, type SocialMark } from '../../data/socialMarks';
 import { feedPath } from '../../lib/feedPaths';
+import Ph from '../ui/Ph.astro';
 import FooterNewsletter from './FooterNewsletter.astro';
-import Icon from '../ui/Icon.astro';
 
 const year = new Date().getFullYear();
-
 const pathname = Astro.url.pathname;
-const t = getUiStringsForPath(pathname);
 const locale = getLocaleFromPath(pathname);
+const ui = getUiStringsForPath(pathname);
+const t = chromeText(locale);
+const to = (path: string) => chromeHref(path, locale);
+const isPl = locale === 'pl';
+const isAr = locale === 'ar';
 
-// Legal links: PL gets its localized pages, every other locale falls back to
-// the EN policies (both are noindex, single source of legal facts).
-const isPL = locale === 'pl';
-const privacyHref = isPL ? '/pl/privacy/' : '/privacy/';
-const termsHref = isPL ? '/pl/regulamin/' : '/terms/';
-const privacyLabel = isPL ? 'Prywatność' : 'Privacy';
-const termsLabel = isPL ? 'Regulamin' : 'Terms';
-
-// /subscribe has the full sign-up band above the fold; a second form in the
-// footer there would compete with it.
+// /subscribe has the full sign-up above the fold; a second form in the footer would compete with it.
 const showNewsletter = !pathname.startsWith('/subscribe');
 
 // Machine-readable identity for the newsletter, on every page (see data/espressoSchema.ts).
 const espresso = espressoSchema(locale);
 
-const contactHref = localizeHref('/contact/', locale);
-const insightsHref = locale === 'pl' ? '/pl/insights/' : locale === 'ar' ? '/ar/insights/' : '/insights/';
-
-const isAr = locale === 'ar';
-
-// Column headings (not part of UiStrings; localized inline). Three balanced
-// columns replace the old Pages/Writing/Network split, where one column carried
-// every nav link and the others ran short.
-const isPl = locale === 'pl';
-const col = {
-  explore: isAr ? 'استكشف'  : isPl ? 'Oferta'   : 'Explore',
-  site:    isAr ? 'الموقع'   : isPl ? 'Serwis'   : 'Site',
-  writing: isAr ? 'المقالات' : isPl ? 'Artykuły' : 'Writing',
-};
-
-// GTM/Marketing/Growth lens pages are EN-only. Keep them out of the Arabic
-// footer so the column reads fully native (mirrors the header nav, which
-// already drops the lenses for non-EN locales).
-const lensLinks = isAr ? [] : [
-  { label: 'GTM',       href: '/gtm/' },
-  { label: 'Marketing', href: '/marketing/' },
-  { label: 'Growth',    href: '/growth/' },
-];
-
-// Explore: the offering — work plus the three lenses and the AI systems layer.
-const explore = [
-  { label: t.nav.work,      href: localizeHref('/work/',       locale) },
-  ...lensLinks,
-  { label: t.nav.aiSystems, href: localizeHref('/ai-systems/', locale) },
-];
-
-// Site: reference and utility pages.
-const site = [
-  { label: t.nav.insights, href: insightsHref },
-  // AI Espresso lives at /subscribe. The footer band is an inline form that hides
-  // on /subscribe itself, so without this link the page is unreachable from the footer.
-  { label: isAr ? 'اشترك' : locale === 'pl' ? 'Subskrybuj' : 'Subscribe', href: '/subscribe/' },
-  { label: t.nav.stack,    href: isAr ? '/ar/stack/'     : '/stack/' },
-  { label: t.nav.tools,    href: isAr ? '/ar/resources/' : '/resources/' },
-  { label: t.nav.about,    href: localizeHref('/about/',    locale) },
-  { label: t.nav.contact,  href: contactHref },
-];
-
-
-// PL articles live under /pl/insights/; AR article cards stay EN (per the AR
-// content rule), so AR keeps the /insights/ URLs.
+// Articles have Polish addresses of their own here; the other languages link the English ones.
 const writingBase = isPl ? '/pl/insights' : '/insights';
 
 /* Article titles per locale, in the order of `writingSlugs` below.
@@ -109,118 +63,85 @@ const writingSlugs = [
 const titles = writingTitles[locale] ?? writingTitles.en;
 const writing = [
   ...writingSlugs.map((slug, i) => ({ label: titles[i], href: `${writingBase}/${slug}/` })),
-  { label: t.footer.allWriting, href: insightsHref },
+  { label: t('All insights'), href: chromeHref('/insights/', locale) },
 ];
 
-const connect = [
-  {
-    label: 'LinkedIn',
-    href: SITE.linkedin,
-    icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 01-2.063-2.065 2.064 2.064 0 112.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>`,
-  },
-  {
-    label: 'GitHub',
-    href: SITE.github,
-    icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>`,
-  },
-  {
-    label: 'X',
-    href: SITE.twitter,
-    icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-4.714-6.231-5.401 6.231H2.744l7.737-8.835L1.254 2.25H8.08l4.253 5.622zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>`,
-  },
-  {
-    label: 'Substack',
-    href: SITE.substack,
-    icon: `<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M22.539 8.242H1.46V5.406h21.08v2.836zM1.46 10.812V24L12 18.11 22.54 24V10.812H1.46zM22.54 0H1.46v2.836h21.08V0z"/></svg>`,
-  },
-  {
-    label: 'RSS',
-    href: feedPath(locale),
-    // Brand marks above are filled logos and stay inline. RSS is part of
-    // the line set, so it comes from there and cannot drift from it.
-    name: 'rss',
-  },
+// Pages that have no place in the columns above.
+const pages = [
+  { label: ui.nav.aiSystems, href: localizeHref('/ai-systems/', locale) },
+  { label: t('Model comparisons'), href: to('/compare/') },
+  { label: ui.nav.tools, href: isAr ? '/ar/resources/' : '/resources/' },
+  { label: t('Now'), href: isAr ? '/ar/now/' : '/now/' },
 ];
+
+const social: ReadonlyArray<{ label: SocialMark; href: string }> = [
+  { label: 'LinkedIn', href: SITE.linkedin },
+  { label: 'GitHub', href: SITE.github },
+  { label: 'X', href: SITE.twitter },
+  { label: 'Substack', href: SITE.substack },
+  { label: 'Spotify', href: SITE.spotify },
+  { label: 'RSS', href: feedPath(locale) },
+];
+const external = (href: string) => (href.startsWith('http') ? { target: '_blank', rel: 'noopener' } : {});
 ---
 
-<footer class="site-footer relative mt-auto w-full overflow-hidden bg-[var(--color-ink)] text-[var(--color-ink-text)]">
-  <div class="relative mx-auto w-full max-w-6xl px-6">
+<div class="end end--dark end--foot" data-pagefind-ignore>
+  {showNewsletter && <FooterNewsletter />}
 
-    {showNewsletter && <FooterNewsletter />}
-
-    <!-- Closing statement and the one ask -->
-    <div class="footer-closer flex flex-col gap-8 border-b border-[var(--color-ink-border)] py-14 md:flex-row md:items-end md:justify-between md:py-20">
-      <p class="t-h2 max-w-2xl text-[var(--color-ink-text)]">{t.footer.brandTagline}</p>
-      <div class="flex flex-wrap gap-3 md:shrink-0">
-        <a
-          href={contactHref}
-          class="t-button btn-press inline-flex items-center gap-2 rounded-[var(--radius-btn)] bg-[var(--color-accent-cta)] px-6 py-3.5 text-[var(--color-accent-text)] no-underline transition-colors hover:bg-[var(--color-accent-cta-hi)]"
-        >
-          {t.footer.getInTouch}
+  <footer class="pf">
+    <div class="pf__in">
+      <div class="pf__id">
+        <a class="logo pf__logo" href={to('/')} translate="no" aria-label={t('Wojciech Luszczynski, home')}>
+          <i class="logo__mk logo__mk--rev" aria-hidden="true"><img alt="" width="40" height="40" loading="lazy" src="/revolution/h/brand/favicon.svg" /></i>
+          <span class="wm" dir="ltr"><i>Wojciech</i><b>Luszczynski</b></span>
         </a>
+        <p>{t('Revenue systems for B2B teams. I build them, then run them with you.')}</p>
+        <span class="pf__acts">
+          <a class="pf__btn" href={to('/contact/')} data-cal-link={CAL_BOOKING_LINK} data-mp-cta="Book a call" data-mp-location="footer">{t('Book a call')} <i aria-hidden="true"><Ph n="arrow-right" s="1em" /></i></a>
+          <a class="pf__btn pf__btn--ghost" href={to('/contact/')}>{t('Write a brief')}</a>
+        </span>
       </div>
-    </div>
-
-    <!-- Brand and three link columns, one layout at every width -->
-    <div class="grid grid-cols-2 gap-x-6 gap-y-10 py-14 md:grid-cols-4 md:gap-x-10">
-      <div class="col-span-2 md:col-span-1 flex flex-col gap-5">
-        <a href="/" dir="ltr" class="wordmark-brand inline-flex items-center gap-0 self-start no-underline group">
-          <span class="t-data font-semibold text-[var(--color-ink-text)]">wojciech</span>
-          <span class="obs-mono ml-0.5 inline-flex h-5 w-5 items-center justify-center rounded-[4px] bg-[var(--color-accent-cta)] text-[8px] font-semibold leading-none text-[var(--color-accent-text)]">.io</span>
-        </a>
-        <div class="-ml-2 flex items-center gap-1">
-          {connect.map(({ label, href, icon, name }) => (
-            <a
-              href={href}
-              target={href.startsWith('http') ? '_blank' : undefined}
-              rel={href.startsWith('http') ? 'noopener noreferrer' : undefined}
-              aria-label={label}
-              class="inline-flex h-9 w-9 items-center justify-center rounded-md text-[var(--color-ink-muted)] no-underline transition-colors hover:bg-[var(--color-ink-2)] hover:text-[var(--color-ink-text)]"
-            >
-              {icon
-                ? <span class="inline-flex items-center" set:html={icon} />
-                : <Icon name={name!} class="h-4 w-4" />}
-            </a>
-          ))}
-        </div>
-      </div>
-
-      {[
-        { heading: col.explore, links: explore },
-        { heading: col.site, links: site },
-        { heading: col.writing, links: writing },
-      ].map(({ heading, links }, i) => (
-        <nav aria-label={heading} class={i === 2 ? 'col-span-2 md:col-span-1' : ''}>
-          <p class="t-label mb-5 text-[var(--color-accent-cta)]">{heading}</p>
-          <ul class="m-0 list-none space-y-3 p-0">
-            {links.map(({ label, href }) => (
-              <li>
-                <a href={href} class="t-small text-[var(--color-ink-muted)] no-underline transition-colors hover:text-[var(--color-ink-text)]">{label}</a>
-              </li>
+      <div class="pf__cols">
+        {FOOT.map((c) => (
+          <nav aria-label={t(c.h)}>
+            <h3>{t(c.h)}</h3>
+            {c.links.map((l) => (
+              <a
+                href={l.href.startsWith('/apps/') ? (isAr && l.href === '/apps/notch/' ? '/ar/apps/notch/' : l.href) : to(l.href)}
+                {...external(l.href)}
+                data-cal-link={l.cta === 'Book a call' ? CAL_BOOKING_LINK : undefined}
+                data-mp-cta={l.cta}
+                data-mp-location={l.cta ? 'footer' : undefined}
+              ><Ph n={l.icon} s={18} /><span>{t(l.t)}</span></a>
             ))}
-          </ul>
-        </nav>
-      ))}
-    </div>
-
-    <!-- Bottom bar -->
-    <div class="flex flex-col gap-3 border-t border-[var(--color-ink-border)] py-6 sm:flex-row sm:items-center sm:justify-between">
-      <div class="flex flex-wrap items-center gap-x-5 gap-y-1">
-        <p class="t-caption whitespace-nowrap text-[var(--color-ink-muted)]">&copy; {year} {personName(locale)}</p>
-        <nav class="t-caption flex items-center gap-x-5" aria-label={isPL ? 'Informacje prawne' : 'Legal'}>
-          <a href={privacyHref} class="text-[var(--color-ink-muted)] no-underline transition-colors hover:text-[var(--color-ink-text)]">{privacyLabel}</a>
-          <a href={termsHref} class="text-[var(--color-ink-muted)] no-underline transition-colors hover:text-[var(--color-ink-text)]">{termsLabel}</a>
-        </nav>
+          </nav>
+        ))}
       </div>
     </div>
-  </div>
+
+    <div class="pf__more">
+      <nav aria-label={t('Articles')}><h3>{t('Articles')}</h3><ul>{writing.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul></nav>
+      <nav aria-label={ui.nav.aiSystems}><ul>{pages.map((l) => <li><a href={l.href}>{l.label}</a></li>)}</ul></nav>
+    </div>
+
+    <div class="pf__base">
+      <span class="pf__socs">
+        {social.map((s) => <a href={s.href} {...external(s.href)} aria-label={s.label} title={s.label}><i class="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d={SOCIAL_MARKS[s.label]}></path></svg></i></a>)}
+      </span>
+      <span>&copy; {year}</span>
+      <a href={to('/privacy/')}>{t('Privacy')}</a>
+      <a href={to('/cookies/')}>{t('Cookies')}</a>
+      <a href={isPl ? '/pl/regulamin/' : '/terms/'}>{t('Terms')}</a>
+      <button type="button" class="pf__up" data-to-top>{t('Back to top')} <i aria-hidden="true">↑</i></button>
+    </div>
+  </footer>
 
   <script type="application/ld+json" set:html={JSON.stringify(espresso)} />
-</footer>
+</div>
 
-<style>
-  /* A page that already makes an ask has made its ask. Repeating the
-     tagline and a second Get in touch below it stacked three calls to action
-     on top of each other at the end of every page. */
-  :global(body:has(.page-ask)) .footer-closer { display: none; }
-</style>
+<script>
+  document.addEventListener('click', (event) => {
+    if (!(event.target as HTMLElement).closest('[data-to-top]')) return;
+    window.scrollTo({ top: 0, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+  });
+</script>

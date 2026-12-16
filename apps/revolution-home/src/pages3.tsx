@@ -498,7 +498,7 @@ const PRIVACY: [string, string, ReactNode][] = [
 function Storage() {
   const read = () => {
     let consent = 'Not set', theme = 'Not set', hero = 'Not set';
-    try { consent = localStorage.getItem('cookie-consent') ?? 'Not set'; theme = localStorage.getItem('ws-theme') ?? 'Not set, follows your system'; hero = localStorage.getItem(HERO_KEY)?.toUpperCase() ?? 'Not set'; } catch { consent = theme = hero = 'Storage is blocked'; }
+    try { consent = localStorage.getItem('cookie-consent') ?? 'Not set'; theme = localStorage.getItem('ws-theme') ?? 'Not set, light by default'; hero = localStorage.getItem(HERO_KEY)?.toUpperCase() ?? 'Not set'; } catch { consent = theme = hero = 'Storage is blocked'; }
     const names = document.cookie.split(';').map((c) => c.split('=')[0].trim()).filter((n) => /^(_ga|ph_)/.test(n));
     return { consent: consent === 'accepted' ? 'Accepted' : consent === 'declined' ? 'Declined' : consent, theme: theme === 'dark' ? 'Dark' : theme === 'light' ? 'Light' : theme, hero, cookies: names.length ? names.join(', ') : 'None' };
   };

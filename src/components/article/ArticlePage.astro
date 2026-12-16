@@ -1,0 +1,221 @@
+---
+// The article page in every language, after InsightPage in apps/revolution-home/src/pages.tsx: title beside the
+// cover, then a rail with share links and the list of sections next to a 700 px column of text. The templates in
+// src/pages pass the words and the rendered MDX; the structure and the one script live here.
+import '../../styles/insights.css';
+import { chromeHref, chromeText } from '../../data/chrome';
+import { CAL_BOOKING_LINK, personName, SITE } from '../../data/site';
+import type { UiLocale } from '../../data/uiStrings';
+import { compareLabels } from '../../lib/compare';
+import { categoryName, comparisonOf, coverSlug } from '../../lib/insightIndex';
+import { insightLocaleLabels, insightSlug, readTime, type InsightPost } from '../../lib/insights';
+import Cover from '../ui/Cover.astro';
+import Ph from '../ui/Ph.astro';
+import Title from '../ui/Title.astro';
+import InsightCard from '../insights/InsightCard.astro';
+import TLDR from '@wojciech/mdx-components/components/TLDR.astro';
+import ArticleShare from './ArticleShare.astro';
+import ArticleToc from './ArticleToc.astro';
+
+interface Props {
+  locale: keyof typeof insightLocaleLabels;
+  post: InsightPost;
+  headings: { depth: number; slug: string; text: string }[];
+  readMinutes: number;
+  canonicalURL: string;
+  prevPost: InsightPost | null;
+  nextPost: InsightPost | null;
+  related: InsightPost[];
+  /** Line shown after the author's role, e.g. a link to /now/. English only. */
+  now?: boolean;
+  /** Reading events of the English articles (article viewed, scroll depth). */
+  track?: boolean;
+}
+const { locale, post, headings, readMinutes, canonicalURL, prevPost, nextPost, related, now = false, track = false } = Astro.props;
+const t = chromeText(locale as UiLocale);
+const labels = insightLocaleLabels[locale];
+const hub = compareLabels[locale as keyof typeof compareLabels] ?? compareLabels.en;
+const slug = insightSlug(post);
+const at = (path: string) => chromeHref(path, locale as UiLocale);
+const hrefOf = (p: InsightPost) => at(`/insights/${insightSlug(p)}/`);
+const htmlLang = { en: 'en-GB', pl: 'pl', de: 'de-DE', es: 'es-ES', it: 'it-IT' }[locale as string] ?? 'en-GB';
+const long = (d: Date) => d.toLocaleDateString(htmlLang, { day: 'numeric', month: 'long', year: 'numeric' });
+const short = (d: Date) => d.toLocaleDateString(htmlLang, { day: '2-digit', month: 'short', year: 'numeric' });
+const iso = (d: Date) => d.toISOString().slice(0, 10);
+
+// A comparison belongs to the hub at /compare/, so its way back up is that page rather than the general index.
+const isComparison = (post.data.models?.length ?? 0) > 0;
+const category = post.data.category;
+const name = personName(locale);
+const updated = post.data.updatedAt && iso(post.data.updatedAt) !== iso(post.data.publishedAt) ? post.data.updatedAt : null;
+const share = { url: canonicalURL, title: post.data.title, copyLabel: labels.copyLink, copiedLabel: labels.linkCopied };
+---
+
+<div
+  id="progress-bar"
+  class="x-prog"
+  role="progressbar"
+  aria-label="Reading progress"
+  aria-valuenow={0}
+  aria-valuemin={0}
+  aria-valuemax={100}
+></div>
+
+<article
+  id="article-content"
+  class="z-page"
+  data-slug={slug}
+  data-title={post.data.title}
+  data-category={category ?? ''}
+  data-tags={post.data.tags.join(',')}
+  data-read-time={readMinutes}
+  data-track={track ? '' : undefined}
+  data-pagefind-meta={`date:${iso(post.data.publishedAt)},category:${category ?? 'Insights'}${locale === 'en' ? '' : `,locale:${locale}`}`}
+>
+  <header class="wrap z-ahero">
+    <div class="z-ahero__tx">
+      <nav class="z-crumbs" aria-label={t('Breadcrumb')}>
+        <a href={at(isComparison ? '/compare/' : '/insights/')}>{isComparison ? (locale === 'en' ? 'All model comparisons' : hub.eyebrow) : t('Insights')}</a>
+        {category && <><Ph n="caret-right" s={12} class="flip" /><a href={`${at('/insights/')}?cat=${encodeURIComponent(category)}`}>{categoryName(category, locale as UiLocale)}</a></>}
+      </nav>
+      <h1 class="t-h1" transition:name={`article-title-${slug}`} data-pagefind-weight="10"><Title text={post.data.title} /></h1>
+      <p class="z-ahero__l" data-pagefind-weight="5">{post.data.description}</p>
+      <div class="z-by">
+        <a href={at('/about/')} aria-label={name} tabindex="-1"><img src="/revolution/h/me-face.webp" alt="" width="40" height="40" loading="eager" decoding="async" /></a>
+        <div>
+          <b><a href={at('/about/')}>{name}</a></b>
+          <small>
+            {labels.bylineRole}{now && <> · <a href="/now/">Now</a></>}
+            <span><time datetime={iso(post.data.publishedAt)}>{long(post.data.publishedAt)}</time>{updated && <> ({t('updated')} <time datetime={iso(updated)}>{long(updated)}</time>)</>} · {readMinutes} {labels.readTimeSuffix}</span>
+          </small>
+        </div>
+      </div>
+    </div>
+    <Cover slug={coverSlug(post)} image={post.data.coverImage} names={comparisonOf(post)?.names} sizes="(max-width: 899px) 92vw, 680px" eager />
+  </header>
+
+  <div class="wrap z-agrid">
+    <aside class="z-rail" data-pagefind-ignore>
+      <ArticleShare {...share} label={labels.share} layout="bare" />
+      <ArticleToc headings={headings} label={labels.onThisPage} variant="rail" />
+      <a class="z-railcard" href={at('/contact/')} data-cal-link={CAL_BOOKING_LINK} data-mp-cta="Book a call" data-mp-location="insight_rail">
+        <b>{t('Is there a system worth fixing?')}</b>
+        <span>{t('Thirty minutes on your pipeline. You get a written next step the same day.')}</span>
+        <i>{t('Book a call')}</i>
+      </a>
+    </aside>
+
+    <div class="z-art">
+      {post.data.tldr && post.data.tldr.length > 0 && <TLDR items={post.data.tldr} title={labels.tldrTitle} />}
+      <ArticleToc headings={headings} label={labels.onThisPage} />
+
+      <div class="prose-content">
+        <slot />
+      </div>
+
+      <footer class="z-afoot" data-pagefind-ignore>
+        {post.data.tags.length > 0 && <ul class="z-tags">{post.data.tags.map((tag) => <li class="tag">{tag}</li>)}</ul>}
+        <ArticleShare {...share} label={labels.shareArticle} />
+      </footer>
+
+      <section class="z-author" aria-labelledby="author-heading" data-pagefind-ignore>
+        <img src="/revolution/h/me-face.webp" alt="" width="64" height="64" loading="lazy" decoding="async" />
+        <div>
+          <p class="kick">{labels.authorLabel}</p>
+          <h2 class="t-h3" id="author-heading">{name}</h2>
+          <p class="z-author__p">{labels.authorBio}</p>
+          <p class="z-author__a">
+            {locale === 'en' && <a href="/now/">Now</a>}
+            <a href={at('/about/')}>{t('About me')}</a>
+            <a href={at('/work/')}>{t('Cases')}</a>
+            <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer">LinkedIn</a>
+          </p>
+        </div>
+      </section>
+    </div>
+  </div>
+</article>
+
+{related.length > 0 && (
+  <section class="wrap z-row" aria-labelledby="related-heading" data-pagefind-ignore>
+    <div class="z-row__h">
+      <h2 id="related-heading">{t('Read next')}</h2>
+      <a class="z-more" href={at('/insights/')}>{t('All insights')}<Ph n="caret-right" s={14} /></a>
+    </div>
+    <div class="z-grid">{related.map((p) => <InsightCard post={p} href={hrefOf(p)} locale={locale as UiLocale} read={readTime(p.body, locale)} date={short(p.data.publishedAt)} />)}</div>
+  </section>
+)}
+
+{(prevPost || nextPost) && (
+  <nav class="wrap z-pn" aria-label="Article navigation" data-pagefind-ignore>
+    {prevPost && <a href={hrefOf(prevPost)} rel="prev"><small><Ph n="caret-left" s={13} class="flip" />{labels.previous}</small><b><Title text={prevPost.data.title} /></b></a>}
+    {nextPost && <a class="z-pn__n" href={hrefOf(nextPost)} rel="next"><small>{labels.next}<Ph n="caret-right" s={13} class="flip" /></small><b><Title text={nextPost.data.title} /></b></a>}
+  </nav>
+)}
+
+<section class="wrap pg-sec page-ask" data-pagefind-ignore>
+  <div class="ask">
+    <div>
+      <p class="ask__k">{labels.newsletter}</p>
+      <h2 class="t-h2">{labels.newsletterHeading}</h2>
+      <p class="ask__p">{labels.newsletterBody}</p>
+    </div>
+    <div class="ask__acts"><a class="btnx btnx--ink" href={at('/newsletter/')} data-mp-cta="newsletter" data-mp-location="article_end">{labels.subscribe}<Ph n="arrow-right" s={16} class="flip" /></a></div>
+  </div>
+</section>
+
+<script>
+  // Wired on astro:page-load: the ClientRouter swaps the body, so listeners of the last article are dropped first.
+  let off: AbortController | null = null;
+
+  document.addEventListener('astro:page-load', () => {
+    off?.abort();
+    const bar = document.getElementById('progress-bar');
+    const article = document.getElementById('article-content');
+    if (!bar || !article) return;
+    off = new AbortController();
+
+    let analyticsModule: Promise<typeof import('../../utils/analytics')> | null = null;
+    const withAnalytics = async (send: (a: typeof import('../../utils/analytics')) => void) => {
+      if (article.dataset.track === undefined || localStorage.getItem('cookie-consent') !== 'accepted') return;
+      analyticsModule ??= import('../../utils/analytics');
+      const analytics = await analyticsModule;
+      analytics.initAfterConsent();
+      send(analytics);
+    };
+    const slug = article.dataset.slug ?? '';
+    // article_viewed follows page_viewed, which Layout fires after 300 ms
+    setTimeout(() => void withAnalytics((a) => a.trackArticleViewed({
+      slug,
+      title: article.dataset.title ?? document.title,
+      category: article.dataset.category || undefined,
+      tags: (article.dataset.tags ?? '').split(',').filter(Boolean),
+      read_time_min: parseInt(article.dataset.readTime ?? '5', 10),
+    })), 400);
+
+    const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc-rail] a')];
+    const heads = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
+    const milestones = new Set<number>();
+
+    const update = () => {
+      const { top, height } = article.getBoundingClientRect();
+      const room = height - innerHeight;
+      const pct = room > 0 ? Math.min(100, (Math.max(0, -top) / room) * 100) : 0;
+      bar.style.transform = `scaleX(${pct / 100})`;
+      bar.setAttribute('aria-valuenow', String(Math.round(pct)));
+
+      let on = -1;
+      heads.forEach((h, i) => { if (h && h.getBoundingClientRect().top < innerHeight * 0.35) on = i; });
+      links.forEach((a, i) => (i === on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+
+      for (const depth of [25, 50, 75, 100] as const) {
+        if (pct >= depth && !milestones.has(depth)) {
+          milestones.add(depth);
+          void withAnalytics((a) => a.trackArticleScrollDepth({ slug, depth_pct: depth }));
+        }
+      }
+    };
+    addEventListener('scroll', update, { passive: true, signal: off.signal });
+    update();
+  });
+</script>

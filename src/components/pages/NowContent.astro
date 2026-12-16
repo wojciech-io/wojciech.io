@@ -56,12 +56,10 @@ const notDoing = [
 
 <!-- Hero: editorial header matching the homepage / lens heroes — grid backdrop,
      accent eyebrow, large headline, and a live "last updated" badge. -->
-<section class="relative overflow-hidden border-b border-[var(--color-border)]">
-  <div class="hero-grid pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,var(--color-grid-line)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-grid-line)_1px,transparent_1px)] bg-[size:44px_44px]" aria-hidden="true"></div>
-  <div class="relative mx-auto max-w-5xl px-6 pt-12 pb-10 md:pt-20 md:pb-14">
-    <div class="flex items-center gap-3 mb-5">
-      <span class="h-px w-9 bg-[var(--color-accent-cta)]" aria-hidden="true"></span>
-      <span class="obs-label-accent">Now</span>
+<section class="pg">
+  <div class="wrap">
+    <div class="mb-5">
+        <span class="kick">Now</span>
     </div>
     <h1 class="t-h1 text-[var(--color-text)] mb-5 max-w-2xl" transition:name="page-title-now">
       What I'm doing right now.
@@ -69,33 +67,24 @@ const notDoing = [
     <p class="t-lead text-[var(--color-text-muted)] max-w-xl">
       A snapshot of what I'm building, exploring, and thinking about. Updated when something changes.
     </p>
-    <div class="mt-7 inline-flex items-center gap-2 rounded-[var(--radius-btn)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1.5">
-      <span class="now-live-dot" aria-hidden="true"></span>
-      <span class="t-data text-[var(--color-text-muted)]">Last updated {lastUpdated}</span>
-    </div>
+    <p class="kick mt-6">Last updated {lastUpdated}</p>
   </div>
 </section>
 
 <!-- Content -->
-<section class="py-[var(--space-section)] border-b border-[var(--color-border)]">
-  <div class="mx-auto max-w-5xl px-6 space-y-16">
+<section class="pg-sec">
+  <div class="wrap space-y-16">
 
     <!-- Building: obs-panel cards, the same card language as the homepage. -->
     <div>
-      <div class="flex items-center gap-3 mb-6">
-        <span class="h-px w-9 bg-[var(--color-accent-cta)]" aria-hidden="true"></span>
-        <span class="obs-label-accent">Building</span>
-      </div>
+      <h2 class="t-h3 mb-6">Building</h2>
       <div class="grid gap-4 md:grid-cols-2 md:gap-6">
         {building.map((item) => (
-          <div class={`obs-panel card-hover p-6 ${item.live ? 'now-card-live' : ''}`}>
+          <div class="panel panel--pad">
             {item.live && (
-              <span class="now-live-tag obs-mono">
-                <span class="now-live-dot" aria-hidden="true"></span>
-                Now live
-              </span>
+              <span class="tag tag--lime mb-4">Now live</span>
             )}
-            <h2 class="t-h3 text-[var(--color-text)] mb-2">{item.title}</h2>
+            <h3 class="t-lead mb-2 font-medium text-[var(--color-text)]">{item.title}</h3>
             <p class="t-small text-[var(--color-text-muted)]">{item.body}</p>
           </div>
         ))}
@@ -105,13 +94,10 @@ const notDoing = [
     <!-- Thinking about: prose, kept as prose for texture, each with an accent
          lead-in and a quiet accent rule down the side. -->
     <div>
-      <div class="flex items-center gap-3 mb-6">
-        <span class="h-px w-9 bg-[var(--color-accent-cta)]" aria-hidden="true"></span>
-        <span class="obs-label-accent">Thinking about</span>
-      </div>
+      <h2 class="t-h3 mb-6">Thinking about</h2>
       <div class="space-y-5 max-w-2xl">
         {thinking.map(({ lead, rest }) => (
-          <p class="t-small border-l-2 border-[var(--color-accent)]/25 pl-5 text-[var(--color-text-muted)]">
+          <p class="t-small text-[var(--color-text-muted)]">
             <span class="font-semibold text-[var(--color-text)]">{lead}</span><span>{rest}</span>
           </p>
         ))}
@@ -120,17 +106,11 @@ const notDoing = [
 
     <!-- Exploring: three cards, the same rhythm as the homepage Three Lenses. -->
     <div>
-      <div class="flex items-center gap-3 mb-6">
-        <span class="h-px w-9 bg-[var(--color-accent-cta)]" aria-hidden="true"></span>
-        <span class="obs-label-accent">Exploring</span>
-      </div>
+      <h2 class="t-h3 mb-6">Exploring</h2>
       <div class="grid gap-4 md:grid-cols-3 md:gap-6">
         {exploring.map(({ label, note }) => (
-          <div class="obs-panel card-hover p-5">
-            <div class="flex items-center gap-2 mb-2">
-              <span class="h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--color-accent)]" aria-hidden="true"></span>
-              <p class="t-small text-[var(--color-text)]">{label}</p>
-            </div>
+          <div class="panel panel--pad">
+            <h3 class="t-body mb-2 font-medium text-[var(--color-text)]">{label}</h3>
             <p class="t-small text-[var(--color-text-muted)]">{note}</p>
           </div>
         ))}
@@ -139,13 +119,10 @@ const notDoing = [
 
     <!-- Not doing: a quiet inset list, deliberately lower-contrast. -->
     <div>
-      <div class="flex items-center gap-3 mb-6">
-        <span class="h-px w-9 bg-[var(--color-accent-cta)]" aria-hidden="true"></span>
-        <span class="obs-label-accent">Not doing right now</span>
-      </div>
+      <h2 class="t-h3 mb-6">Not doing right now</h2>
       <ul class="grid gap-3 sm:grid-cols-3">
         {notDoing.map((item) => (
-          <li class="t-small rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-3 text-[var(--color-text-muted)]">
+          <li class="panel t-small px-4 py-3 text-[var(--color-text-muted)]">
             <span class="text-[var(--color-text-dim)]">&times;</span> {item}
           </li>
         ))}
@@ -153,17 +130,17 @@ const notDoing = [
     </div>
 
     <!-- Follow: the inverted espresso panel, same language as the subscribe band. -->
-    <div class="espresso-follow p-6 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
+    <div class="ink-panel p-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
       <div class="flex items-center gap-4 min-w-0">
-        <img src="/images/ai-espresso-cup.png" width="36" height="36" alt="" class="shrink-0 rounded-[10px]" loading="lazy" decoding="async" />
+        <img src="/images/ai-espresso-cup.png" width="36" height="36" alt="" class="shrink-0 rounded-[8px]" loading="lazy" decoding="async" />
         <div>
-          <p class="t-small font-semibold mb-1" style="color: #f5f3ec;">AI Espresso, a day of AI in one sip</p>
-          <p class="t-small" style="color: rgb(245 243 236 / 0.68);">Three stories that change the work, under three minutes, weekday mornings.</p>
+          <p class="t-small font-semibold mb-1" style="color: #fff;">AI Espresso, a day of AI in one sip</p>
+          <p class="t-small" style="color: rgb(255 255 255 / 0.68);">Three stories that change the work, under three minutes, weekday mornings.</p>
         </div>
       </div>
       <a
         href="/subscribe/"
-        class="t-button shrink-0 inline-flex items-center gap-2 bg-[var(--color-accent-cta)] text-[var(--color-accent-text)] px-6 py-3 rounded-[var(--radius-btn)] hover:bg-[var(--color-accent-cta-hi)] transition-colors"
+        class="btnx btnx--lime shrink-0"
       >
         Subscribe free
         <Icon name="arrow-right" class="h-4 w-4" />
@@ -174,8 +151,8 @@ const notDoing = [
 </section>
 
 <!-- Inspired by nownownow.com -->
-<section class="py-8 border-b border-[var(--color-border)]">
-  <div class="mx-auto max-w-5xl px-6">
+<section class="pg-sec">
+  <div class="wrap">
     <p class="t-caption text-[var(--color-text-dim)]">
       This is a <a href="https://nownownow.com/about" target="_blank" rel="noopener noreferrer" class="underline hover:text-[var(--color-text)] transition-colors">/now page</a>: a snapshot of what I'm doing at this point in time.
     </p>
@@ -190,50 +167,6 @@ const notDoing = [
 />
 
 <style>
-  /* Inverted espresso panel, the visual signature of every AI Espresso
-     subscribe moment across the site. */
-  .espresso-follow {
-    border-radius: var(--radius-card);
-    border: 1px solid color-mix(in srgb, var(--color-accent-cta) 30%, #2b261d);
-    background:
-      radial-gradient(120% 150% at 50% -30%, color-mix(in srgb, var(--color-accent-cta) 11%, transparent) 0%, transparent 60%),
-      #17130e;
-  }
-
-  /* Featured (live) building card: accent border + a hairline top rule, so the
-     freshest item reads as the freshest without shouting. */
-  .now-card-live {
-    border-color: color-mix(in srgb, var(--color-accent-cta) 45%, var(--color-border));
-    position: relative;
-  }
-
-  .now-live-tag {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
-    margin-bottom: 0.75rem;
-    font-size: 0.6875rem;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-    color: var(--color-accent-hi);
-  }
-
-  /* Pulsing live dot, shared by the header badge and the live tag. */
-  .now-live-dot {
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 9999px;
-    background: var(--color-accent-cta);
-    box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent-cta) 70%, transparent);
-    animation: now-pulse 2.4s ease-out infinite;
-  }
-  @keyframes now-pulse {
-    0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent-cta) 55%, transparent); }
-    70%  { box-shadow: 0 0 0 6px transparent; }
-    100% { box-shadow: 0 0 0 0 transparent; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .now-live-dot { animation: none; }
-  }
+  .ink-panel { border-radius: var(--r-md); background: var(--dark); }
+  :global([data-theme="dark"]) .ink-panel { background: var(--dark-2); }
 </style>

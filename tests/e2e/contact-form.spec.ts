@@ -72,7 +72,7 @@ test('a booking CTA of an Astro page opens the scheduler in place', async ({ pag
   const isMobile = (page.viewportSize()?.width ?? 1024) < 768;
   if (isMobile) {
     await page.locator('#mobile-nav-open').click();
-    await expect(page.locator('#mobile-nav-overlay')).toHaveClass(/translate-x-0/);
+    await expect(page.locator('#mobile-nav-overlay')).toBeVisible();
   }
 
   await triggers.locator('visible=true').first().click();
