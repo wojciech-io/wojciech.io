@@ -4,11 +4,10 @@ import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom';
 import './library.css';
 import docCss from './library-doc.css?inline';
-import { ICONS } from './icons';
 import { library } from './data/library';
 import { APPS } from './showcase';
 import { AppCover, AppSprite } from './apps';
-import { Ph } from './ph';
+import { Ph, type PhName } from './ph';
 
 type Fact = { label: string; value: string };
 type Item = {
@@ -113,7 +112,7 @@ function useCopy(text = '', href?: string) {
   return [done, go] as const;
 }
 const isCopy = (i: Item) => i.open?.kind === 'copy' && !!i.body;
-const actionIcon = (i: Item) => (i.open?.kind === 'download' ? <Gl n="download" s={18} /> : <Ph n={/^https?:/.test(i.open?.href ?? '') ? 'arrow-up-right' : 'arrow-right'} s={16} />);
+const actionIcon = (i: Item) => (i.open?.kind === 'download' ? <Ph n="download-simple" s={18} /> : <Ph n={/^https?:/.test(i.open?.href ?? '') ? 'arrow-up-right' : 'arrow-right'} s={16} />);
 /* the one action of an item: `full` is the button in the reader, without it the small one at the end of the row */
 function Act({ i, full }: { i: Item; full?: boolean }) {
   const [done, go] = useCopy(i.body, i.open?.href);
@@ -127,22 +126,18 @@ function Command({ c }: { c: string }) {
 }
 
 /* ---------- rows ---------- */
-/* Phosphor Icons, regular, MIT: the family of the menu */
-const GLYPH = {
-  flow: 'M245.66,74.34l-32-32a8,8,0,0,0-11.32,11.32L220.69,72H208c-49.33,0-61.05,28.12-71.38,52.92-9.38,22.51-16.92,40.59-49.48,42.84a40,40,0,1,0,.1,16c43.26-2.65,54.34-29.15,64.14-52.69C161.41,107,169.33,88,208,88h12.69l-18.35,18.34a8,8,0,0,0,11.32,11.32l32-32A8,8,0,0,0,245.66,74.34ZM48,200a24,24,0,1,1,24-24A24,24,0,0,1,48,200Z',
-  terminal: 'M117.31,134l-72,64a8,8,0,1,1-10.63-12L100,128,34.69,70A8,8,0,1,1,45.32,58l72,64a8,8,0,0,1,0,12ZM216,184H120a8,8,0,0,0,0,16h96a8,8,0,0,0,0-16Z',
-  download: 'M224,144v64a8,8,0,0,1-8,8H40a8,8,0,0,1-8-8V144a8,8,0,0,1,16,0v56H208V144a8,8,0,0,1,16,0Zm-101.66,5.66a8,8,0,0,0,11.32,0l40-40a8,8,0,0,0-11.32-11.32L136,124.69V32a8,8,0,0,0-16,0v92.69L93.66,98.34a8,8,0,0,0-11.32,11.32Z',
-  list: 'M224,128a8,8,0,0,1-8,8H128a8,8,0,0,1,0-16h88A8,8,0,0,1,224,128ZM128,72h88a8,8,0,0,0,0-16H128a8,8,0,0,0,0,16Zm88,112H128a8,8,0,0,0,0,16h88a8,8,0,0,0,0-16ZM82.34,42.34,56,68.69,45.66,58.34A8,8,0,0,0,34.34,69.66l16,16a8,8,0,0,0,11.32,0l32-32A8,8,0,0,0,82.34,42.34Zm0,64L56,132.69,45.66,122.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Zm0,64L56,196.69,45.66,186.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Z',
-  stack: 'M230.91,172A8,8,0,0,1,228,182.91l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,36,169.09l92,53.65,92-53.65A8,8,0,0,1,230.91,172ZM220,121.09l-92,53.65L36,121.09A8,8,0,0,0,28,134.91l96,56a8,8,0,0,0,8.06,0l96-56A8,8,0,1,0,220,121.09ZM24,80a8,8,0,0,1,4-6.91l96-56a8,8,0,0,1,8.06,0l96,56a8,8,0,0,1,0,13.82l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,24,80Zm23.88,0L128,126.74,208.12,80,128,33.26Z',
+/* one small line icon per item: what it is about, not which kind of file it is */
+const ICON: Record<string, PhName> = {
+  'prompt-crm-write-evaluator': 'scales', 'form-to-crm-handoff-audit': 'list-checks', 'review-gate-for-ai-crm-writes': 'shield-check',
+  'ai-search-visibility-test-set': 'list-magnifying-glass', 'write-proposal-schema': 'brackets-curly',
+  'gtm-skill-prospect-research': 'binoculars', 'gtm-skill-cold-email-drafting': 'envelope-simple', 'gtm-skill-followup-sequence': 'paper-plane-tilt',
+  'gtm-skill-executive-dossier': 'identification-card', 'gtm-skill-anti-sales-filter': 'funnel',
+  'repo-operator-cmo': 'megaphone', 'repo-wojciech-app': 'squares-four', 'repo-akademia-ai': 'graduation-cap', 'repo-relora': 'address-book',
+  'repo-brain24': 'broadcast', 'repo-dzialka-plus': 'map-trifold', 'repo-camper-rental': 'van', 'repo-gtm-agent-repo': 'package',
+  'design-md': 'book-open', 'wojciech-tokens': 'palette', 'wojciech-ui': 'puzzle-piece',
+  'security-headers-checker': 'lock-key', 'claude-md-starter': 'file-text', 'page-optimizer': 'gauge',
 };
-type Gn = keyof typeof GLYPH;
-const Gl = ({ n, s = 20 }: { n: Gn; s?: number }) => <svg viewBox="0 0 256 256" width={s} height={s} fill="currentColor" aria-hidden="true"><path d={GLYPH[n]} /></svg>;
-const KIND: Record<string, Gn> = { Workflow: 'flow', Schema: 'list', Prompt: 'terminal', 'Design system': 'stack', ZIP: 'download', Plugin: 'download' };
-/* a repo shows what it is built with, or the GitHub mark */
-function RowIcon({ i }: { i: Item }) {
-  const brand = i.kind === 'Repo' ? [...(i.stack ?? []), 'GitHub'].find((x) => x in ICONS) : undefined;
-  return <i className="lb-ic" aria-hidden="true">{brand ? <span dangerouslySetInnerHTML={{ __html: ICONS[brand as keyof typeof ICONS] }} /> : <Gl n={KIND[i.kind] ?? 'list'} />}</i>;
-}
+const RowIcon = ({ i }: { i: Item }) => <i className="lb-ic" aria-hidden="true"><Ph n={ICON[i.slug] ?? 'file'} s={20} /></i>;
 /* what the group's name does not say: the language of a repo, the weight of a file */
 const meta = (i: Item) => {
   if (i.kind === 'Repo') return i.facts?.find((f) => f.label === 'Code')?.value ?? 'Plugin';

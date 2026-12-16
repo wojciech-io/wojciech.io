@@ -15,7 +15,7 @@ const server = createServer((req, res) => {
 }).listen(0, '127.0.0.1');
 await new Promise((ok) => server.once('listening', ok));
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 560, height: 406 }, deviceScaleFactor: 2 });
+const page = await browser.newPage({ viewport: { width: 480, height: 348 }, deviceScaleFactor: 7 / 3 });
 for (const app of ['growthhub', 'recruitify', 'notchcue', 'apex']) {
   for (const mode of ['light', 'dark']) {
     await page.goto(`http://127.0.0.1:${server.address().port}/apps/revolution-demos/covers/index.html?app=${app}&mode=${mode}`);
