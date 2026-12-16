@@ -23,18 +23,13 @@ export { LibraryPage } from './library';
 /* ---------- Cases ---------- */
 const NOTES: Post[] = [featured, ...latest, ...playbooks].filter((p, k, a) => p.photo && ['GTM Architecture', 'Enterprise GTM', 'Operator Playbooks', 'Products'].includes(p.cat) && a.findIndex((x) => x.slug === p.slug) === k);
 const noteHref = (p: Post) => (p.slug === 'lead-scoring-that-survives-sales' ? 'insight.html' : `https://wojciech.io/insights/${p.slug}/`);
-/* SentiOne and Tekhuset carry no percentage here: neither figure has a definition, a period and a source yet
-   (TRESC-HOME 4.2). Their cards take a fact from the company page instead; the other roles keep theirs from about.ts. */
-const FACT: Record<string, { big: string; did: string }> = {
-  sentione: { big: 'Five markets', did: 'One rhythm' },
-  tekhuset: { big: 'Checkout first', did: 'Checkout first' },
-};
-const cards = roles.map((r) => {
-  const line = r.line.charAt(0).toUpperCase() + r.line.slice(1);
-  const c = FACT[r.key] && COMPANIES.find((x) => x.key === r.key);
-  if (!c) return { ...r, line, small: r.line.split(/[,.]/)[0] };
-  return { ...r, big: FACT[r.key].big, line: c.did.find(([name]) => name === FACT[r.key].did)![1], small: c.h1 };
-});
+/* Under the photo of these two goes the headline of their company page: the first words of `line` do not stand alone */
+const HEADLINE = ['sentione', 'tekhuset'];
+const cards = roles.map((r) => ({
+  ...r,
+  line: r.line.charAt(0).toUpperCase() + r.line.slice(1),
+  small: HEADLINE.includes(r.key) ? COMPANIES.find((c) => c.key === r.key)!.h1 : r.line.split(/[,.]/)[0],
+}));
 /* Gi Group and Łódź leave a margin inside the logo file, SentiOne stacks its name */
 const TALL = ['sentione', 'gigroup', 'lodz'];
 /** The photo of a role with its logo on it. Decorative: the tags under the photo name the company. */
