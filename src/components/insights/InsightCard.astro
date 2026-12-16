@@ -18,16 +18,18 @@ interface Props {
   lang?: string;
   sizes?: string;
   row?: boolean;
+  /** Level of the title in the outline of the page. */
+  heading?: 'h2' | 'h3';
   /** Extra filter keys next to the category. */
   groups?: string[];
 }
-const { post, href, locale, read, date, lang, sizes = '(max-width: 560px) 92vw, (max-width: 899px) 46vw, 440px', row = false, groups = [] } = Astro.props;
+const { post, href, locale, read, date, lang, sizes = '(max-width: 560px) 92vw, (max-width: 899px) 46vw, 440px', row = false, heading: H = 'h3', groups = [] } = Astro.props;
 const pair = comparisonOf(post);
 ---
 
 <a href={href} hreflang={lang} class:list={['z-card', row && 'js-article']} data-category={row ? (post.data.category ?? '') : undefined} data-groups={row && groups.length ? groups.join(' ') : undefined}>
   <Cover slug={coverSlug(post)} image={post.data.coverImage} names={pair?.names} sizes={sizes} />
   <small>{post.data.category && <>{categoryName(post.data.category, locale)} · </>}{row ? <><time datetime={post.data.publishedAt.toISOString().slice(0, 10)}>{date}</time> · {read}</> : read}</small>
-  <h3 lang={lang} dir={lang && locale === 'ar' ? 'ltr' : undefined}><Title text={post.data.title} /></h3>
+  <H class="z-card__h" lang={lang} dir={lang && locale === 'ar' ? 'ltr' : undefined}><Title text={post.data.title} /></H>
   <span class="z-card__p" lang={lang} dir={lang && locale === 'ar' ? 'ltr' : undefined}>{post.data.description}</span>
 </a>
