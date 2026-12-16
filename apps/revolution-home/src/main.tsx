@@ -8,6 +8,9 @@ import { roles, references } from './data/about';
 import { lazy, Suspense, Component, type ReactNode as RN } from 'react';
 const Arch3D = (() => null) as unknown as React.FC; /* the 3D arch stays in the workshop */
 import { InsightsPage, InsightPage, AboutPage } from './pages';
+import { SPOTIFY } from './podcast';
+import { markPath } from './brand-marks';
+import { feedHref } from './i18n';
 import { Pipeline } from './showcase';
 import { Apps } from './apps';
 import { Broken } from './broken';
@@ -822,7 +825,8 @@ function Quote() {
 const Tile3d = ({ n }: { n: string }) => <img className="tile3d" src={`/revolution/h/brand/3d/${n}.webp`} alt="" width="96" height="96" loading="lazy" decoding="async" />;
 const TILE: Record<string, string> = { espresso: 'espresso', insights: 'insights', work: 'library' };
 
-const SOC: [string, string, string][] = [['LinkedIn', 'https://www.linkedin.com/in/wojciech-luszczynski', 'LinkedIn'], ['GitHub', 'https://github.com/wojciechluszczynski', 'GitHub'], ['X', 'https://twitter.com/w_luszczynski', 'X'], ['Substack', 'https://substack.com/@wojciechluszczynski', 'Substack']];
+const Filled = ({ n }: { n: string }) => <i className="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d={markPath(n)} /></svg></i>;
+const SOC: [string, string, string][] = [['LinkedIn', 'https://www.linkedin.com/in/wojciech-luszczynski', 'LinkedIn'], ['GitHub', 'https://github.com/wojciechluszczynski', 'GitHub'], ['X', 'https://twitter.com/w_luszczynski', 'X'], ['Substack', 'https://substack.com/@wojciechluszczynski', 'Substack'], ['Spotify', SPOTIFY, 'Spotify']];
 /* the same small line icons as the navigation, one per link */
 const FOOT: [string, [string, string, string, boolean?][]][] = [
   ['Work', [['flow', 'Selected work', './index.html#work'], ['case', 'Cases', 'cases.html'], ['pipe', 'GTM', 'gtm.html'], ['mega', 'Marketing', 'marketing.html'], ['up', 'Growth', 'growth.html']]],
@@ -868,7 +872,7 @@ function End() {
             <div className="pf__id">
               <b>Revenue systems for B2B teams. I build them, then run them with you.</b>
               <span className="pf__acts"><a className="pf__btn" href={CAL} target="_blank" rel="noopener" {...mp(CAL, 'footer')}>Book a call <i aria-hidden="true"><Ph n="arrow-right" /></i></a><a className="pf__btn pf__btn--ghost" href={R("contact.html")}>Write a brief</a></span>
-              <span className="pf__socs">{SOC.map(([t, u, mk]) => <a key={t} href={u} target="_blank" rel="noopener" aria-label={t} title={t}><Mark n={mk} /></a>)}</span>
+              <span className="pf__socs">{SOC.map(([t, u, mk]) => <a key={t} href={u} target="_blank" rel="noopener" aria-label={t} title={t}>{markPath(mk) ? <Filled n={mk} /> : <Mark n={mk} />}</a>)}<a href={feedHref()} target="_blank" rel="noopener" aria-label="RSS" title="RSS"><Filled n="RSS" /></a></span>
             </div>
             <div className="pf__cols">{FOOT.map(([h, items]) => <nav key={h} aria-label={h}><h3>{h}</h3>{items.map(([g, t, u, ext]) => <a key={t} href={R(u)} {...mp(u, 'footer')} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}><Glyph g={g} /><span>{t}</span></a>)}</nav>)}</div>
           </div>

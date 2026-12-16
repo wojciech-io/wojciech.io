@@ -2,6 +2,7 @@
 import { SITE, personName } from '../../data/site';
 import { getLocaleFromPath } from '../../data/uiStrings';
 import { hreflangToOgLocale } from '../../data/locales';
+import { feedPath } from '../../lib/feedPaths';
 // Polish diacritics on Polish pages only; Latin spelling everywhere else.
 const authorName = personName(getLocaleFromPath(Astro.url.pathname));
 
@@ -104,6 +105,7 @@ const baseSchema = [
       SITE.github,
       SITE.substack,
       SITE.medium,
+      SITE.spotify,
     ],
     workExample: [
       { '@type': 'SoftwareApplication', name: 'NotchCue', url: SITE.notchUrl, applicationCategory: 'Productivity', operatingSystem: 'macOS' },
@@ -192,7 +194,7 @@ const schemaItems = [...baseSchema, ...pageSchema];
 }
 
 <!-- Feed autodiscovery -->
-<link rel="alternate" type="application/rss+xml" title={`${authorName} · Insights`} href="/rss.xml" />
+<link rel="alternate" type="application/rss+xml" title={`${authorName} · Insights`} href={feedPath(Astro.url.pathname.split('/')[1])} />
 <link rel="alternate" type="application/feed+json" title={`${authorName} · Insights`} href="/feed.json" />
 <link rel="alternate" type="application/rss+xml" title={`${authorName} · Changelog`} href="/changelog.rss" />
 

@@ -8,6 +8,7 @@ import { ISSUES, type Item } from './data/espresso';
 import { ESP_MARKS } from './data/espresso-marks';
 import { FOLLOW, SignUp } from './pages3';
 import { Ph } from './ph';
+import { PodcastBar } from './podcast';
 
 type MarkT = ComponentType<{ n: string; c?: string }>;
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -82,6 +83,8 @@ export function NewsletterPage({ Mark }: { Mark: MarkT }) {
           <span className="es-cup__go"><span><small>{ISSUES[0].date}</small><b>{ISSUES[0].title}</b></span><i aria-hidden="true"><Ph n="caret-down" /></i></span>
         </a>
       </header>
+
+      <PodcastBar at="newsletter" />
 
       <section className="wrap es-sec" id="issues">
         <div className="es-sec__h"><h2 className="h2">Taste it <mark>first</mark></h2><p className="q-p">Sixteen June issues. Three stories in each, with the page they came from.</p></div>

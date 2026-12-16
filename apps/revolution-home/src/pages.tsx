@@ -13,6 +13,8 @@ import { Career } from './career';
 import { OnThisPage } from './on-this-page';
 import { Ph } from './ph';
 import { Cover } from './covers';
+import { PodcastBar } from './podcast';
+import { feedHref } from './i18n';
 
 const href = (p: Post) => (p.slug === ART.slug ? 'insight.html' : `https://wojciech.io/insights/${p.slug}/`);
 const go = (p: Post) => (p.slug === ART.slug ? {} : { target: '_blank', rel: 'noopener' });
@@ -61,6 +63,7 @@ export function InsightsPage() {
         <div className="z-top__act">
           {find ? <label className="z-find"><Ph n="magnifying-glass" s={16} /><input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search 65 notes" aria-label="Search notes" onBlur={() => !q && setFind(false)} /></label>
             : <button className="z-ic" aria-label="Search" onClick={() => setFind(true)}><Ph n="magnifying-glass" s={17} /></button>}
+          <a className="z-ic" href={feedHref()} target="_blank" rel="noopener" aria-label="RSS" title="RSS"><Ph n="rss" s={18} /></a>
           <div className="z-cats">
             <button className="z-btn" aria-expanded={menu} onClick={() => setMenu(!menu)}>{cat === 'All' ? 'Explore categories' : cat}</button>
             {menu && <div className="z-cats__menu">{cats.map((c) => <button key={c.name} className={cat === c.name ? 'on' : ''} onClick={() => { setCat(c.name); setMenu(false); }}>{c.name}<span>{c.n}</span></button>)}</div>}
@@ -96,6 +99,7 @@ export function InsightsPage() {
             <span className="z-promo__vs" aria-hidden="true"><em>Fable 5.2</em><em>vs</em><em>GPT-6 Astra</em></span>
           </a>
         </section>
+        <PodcastBar at="insights" />
         {rows.map(([h, ps, c], r) => (
           <section key={h} className="wrap z-row">
             <div className="z-row__h"><h2>{h}</h2><button onClick={() => { setCat(c); scrollTo({ top: 0, behavior: 'smooth' }); }}>View all <Chev /></button></div>
@@ -228,6 +232,7 @@ export function AboutPage({ Mark }: { Mark: ComponentType<{ n: string }>; Quote?
         <AboutMe />
       </header></div>
       <section className="x-facts wrap">{facts.map((f) => <div key={f.label}><b>{f.n}</b><span><em>{f.unit}</em>{f.label}</span></div>)}</section>
+      <PodcastBar at="about" />
 
       <section className="wrap x-sec" id="roles">
         <div className="sec__top"><h2 className="h2">Where I <mark>worked</mark></h2><span className="x-note">Newest first</span></div>

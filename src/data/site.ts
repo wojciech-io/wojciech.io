@@ -17,6 +17,8 @@ export const SITE = {
   twitterHandle:'w_luszczynski',
   substack:    'https://substack.com/@wojciechluszczynski',
   medium:      'https://medium.com/@wluszczynski',
+  /** The AI Espresso podcast, in Polish. */
+  spotify:     'https://open.spotify.com/show/3zbzzBw7i1Q0dlDHgPeaKZ',
 
   ogImage:     '/og-default.png',
   locale:      'en_US',

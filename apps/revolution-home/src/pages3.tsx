@@ -515,7 +515,7 @@ function Storage() {
 const COOKIES: [string, string, ReactNode][] = [
   ['stored', 'What is stored in your browser', <ul key="1" className="q-ticks"><li><Tick /><span><b>Your choice about analytics</b> (local storage). Without it the banner would ask on every visit.</span></li><li><Tick /><span><b>Your theme</b>, light or dark (local storage).</span></li><li><Tick /><span><b>Which version of the home page you saw</b> (local storage), only after you accept analytics. I compare three openings, and you keep seeing the same one.</span></li><li><Tick /><span><b>Analytics cookies</b> from PostHog and Google Analytics, set only after you accept analytics.</span></li></ul>],
   ['now', 'What this browser holds right now', <Storage key="2" />],
-  ['not', 'What is not', <p key="3">No advertising cookies, no cross-site tracking, no profile sold to anyone.</p>],
+  ['not', 'What is not', <Fragment key="3"><p>No advertising cookies, no cross-site tracking, no profile sold to anyone.</p><p>The podcast player comes from Spotify. It loads only after you press Listen here, and Spotify may then set its own cookies.</p></Fragment>],
   ['change', 'Change your mind', <p key="4">Clear this site’s storage in your browser settings, or use the cookie banner again after clearing it. Declining analytics does not change what the site does.</p>],
   ['logos', 'Logos and brand names', <p key="5">Company names and logos shown here belong to their owners and appear only to describe my work history. See the <a href="privacy.html">privacy page</a> for details.</p>],
 ];

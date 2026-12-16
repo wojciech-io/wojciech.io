@@ -3,6 +3,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, dirname, join } from 'node:path';
 import { PREVIEW_LOCALES, SCRIPT_PATCHES, TRANSLATED_LOCALES, TRANSLATED_PAGES, type PreviewLocale, type PreviewLocaleKey } from '../data/revolution-i18n/locales';
 import { cssContentOverrides, keysOf, translateScripts, translateSegments, type CssEntry, type Table } from './revolutionI18n';
+import { feedPath } from './feedPaths';
 import { versionAssets } from './revolutionHome';
 import { homeAlternates } from '../data/locales';
 
@@ -163,13 +164,25 @@ function setRoot(html: string, locale: PreviewLocale): string {
   return out;
 }
 
-function addAlternates(html: string, page: string, locales: readonly PreviewLocale[]): string {
+/** Feed discovery, in the page's own language. Feed readers look for these links; people use the icon in the footer. */
+function feedLinks(locale: string): string {
+  const rss = feedPath(locale);
+  return [
+    `<link rel="alternate" type="application/rss+xml" title="Wojciech Luszczynski · RSS" href="${rss}">`,
+    '<link rel="alternate" type="application/feed+json" title="Wojciech Luszczynski · JSON Feed" href="/feed.json">',
+  ].join('\n');
+}
+
+/** The prerendered pages are English, so is the feed they link to. */
+const localizeFeedLink = (html: string, locale: string): string => html.replaceAll('href="/rss.xml"', `href="${feedPath(locale)}"`);
+
+function addAlternates(html: string, page: string, locales: readonly PreviewLocale[], locale: string): string {
   if (!/<meta name="robots"[^>]*noindex/.test(html)) throw new Error('revolutionLocalePages: the preview page has no noindex robots meta; it must stay');
   if (page === NOT_FOUND) return html;
   // After the charset meta, which has to stay within the first 1024 bytes.
   const marker = /<meta charset="[^"]*">/;
   if (!marker.test(html)) throw new Error('revolutionLocalePages: the preview page has no charset meta');
-  return html.replace(marker, (m) => `${m}\n${alternateLinks(page, locales)}`);
+  return html.replace(marker, (m) => `${m}\n${alternateLinks(page, locales)}\n${feedLinks(locale)}`);
 }
 
 /** Preview page links (`gtm.html`, `work/x.html`, `app.html?app=x`) -> absolute. Home points at the same language. */
@@ -261,7 +274,7 @@ export interface BuildResult {
 export function buildEnglishPreviewPage(page: string, source: string, i18n: RevolutionI18n): string {
   const finished = finishedLocales(i18n);
   let html = renderLanguageLists(source, 'en', languageHrefs(i18n, page));
-  if (TRANSLATED_PAGES.includes(page)) html = embedConfig(addAlternates(html, page, finished), page, 'en', i18n);
+  if (TRANSLATED_PAGES.includes(page)) html = embedConfig(addAlternates(html, page, finished, 'en'), page, 'en', i18n);
   return html;
 }
 
@@ -275,7 +288,7 @@ export function buildLocalePage(page: string, source: string, locale: PreviewLoc
   const scripts = translateScripts(text.html, i18n.script, table, i18n.invariant);
   let html = renderLanguageLists(scripts.html, locale.key, languageHrefs(i18n, page));
   html = setRoot(html, locale);
-  html = addAlternates(html, page, finished);
+  html = addAlternates(localizeFeedLink(html, locale.key), page, finished, locale.key);
   const css = cssContentOverrides(i18n.css, table, i18n.invariant);
   html = addLanguageStyles(html, css.style);
   html = absolutizePageLinks(html, locale.key, new Set(TRANSLATED_PAGES));

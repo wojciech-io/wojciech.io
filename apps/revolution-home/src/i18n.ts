@@ -12,6 +12,7 @@
  */
 
 import { lookup, normalise } from '../../../src/lib/revolutionI18n';
+import { feedPath } from '../../../src/lib/feedPaths';
 
 export interface LangLink {
   key: string;
@@ -41,6 +42,9 @@ export function readConfig(): I18nConfig | null {
     return null;
   }
 }
+
+/** The RSS feed of this page's language (src/lib/feeds.ts); languages without articles get the English one. */
+export const feedHref = (): string => feedPath(readConfig()?.lang);
 
 /* ---------------------------------------------------------------- the same rules as revolutionI18n.ts */
 
