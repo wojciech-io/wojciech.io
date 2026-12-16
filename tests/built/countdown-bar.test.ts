@@ -81,8 +81,8 @@ const previewPages = staticPages()
   .filter((p) => p !== 'system.html');
 
 describe('countdown bar on every static preview page', () => {
-  it('covers the static pages left: the detail pages are React pages or forward to one', () => {
-    expect(previewPages.filter((p) => !p.includes('/')).length).toBeGreaterThan(0);
+  it('no static detail page is left: they are React pages or forward to one', () => {
+    expect(previewPages.filter((p) => p.includes('/'))).toEqual([]);
   });
 
   it.each(previewPages)('/revolution/%s carries the bar above the header', (page) => {

@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { TOP, chromeSource, pages } from '../../scripts/sync-preview-chrome.mjs';
-import { staticPages } from './revolution-pages';
+import { HOME_BUNDLE, HOME_STYLES, standalonePages, staticPages } from './revolution-pages';
 
 /**
  * The static preview pages under public/revolution/ share one chrome: the countdown bar, the header
@@ -41,8 +41,23 @@ describe('preview chrome', () => {
     // work, apps and insights moved to React or forward to their replacement: no static detail page has to be left.
   });
 
+  it('maintenance is the one page that stands alone: new styles, no bundle, no chrome, the three ways to reach him', () => {
+    const alone = standalonePages();
+    expect(alone.map((p) => p.page)).toEqual(['maintenance.html']);
+    const doc = alone[0].html;
+    expect(doc).toContain(`href="${HOME_STYLES}"`);
+    expect(doc).not.toContain(HOME_BUNDLE);
+    expect(doc).not.toMatch(/class="cdb"|id="mn"|assets\/g22\//);
+    expect(doc).toContain('content="noindex, nofollow"');
+    for (const href of ['https://cal.com/wojciech-luszczynski/30-minutes', 'https://subscribe.wojciech.io/', 'https://www.linkedin.com/in/wojciech-luszczynski/']) expect(doc).toContain(`href="${href}"`);
+  });
+
   it('takes the chrome from a static page while one is left', () => {
     const source = chromeSource();
+    if (!all.length) {
+      expect(source).toBeNull();
+      return;
+    }
     expect(source, 'no static page left to take the chrome from').not.toBeNull();
     expect(all).toContain(`${source!.id}.html`);
   });
@@ -50,14 +65,11 @@ describe('preview chrome', () => {
   it.each(all)('%s: bar above the header, grouped footer links with the RSS feed, menu, language pill, book dialog', (page) => {
     const doc = html(page);
     const up = page.includes('/') ? '../' : '';
-    // maintenance keeps its own one-line footer
-    if (page !== 'maintenance.html') {
-      expect(doc).toContain('<b>Pages</b>');
-      expect(doc).toContain('<b>Follow on</b>');
-      expect(doc).toContain('<b class="g2">Subscribe</b>');
-      expect(doc).toContain('href="/rss.xml"');
-      expect(doc).toContain(`<a href="${up}gtm.html">GTM</a>`);
-    }
+    expect(doc).toContain('<b>Pages</b>');
+    expect(doc).toContain('<b>Follow on</b>');
+    expect(doc).toContain('<b class="g2">Subscribe</b>');
+    expect(doc).toContain('href="/rss.xml"');
+    expect(doc).toContain(`<a href="${up}gtm.html">GTM</a>`);
     expect(doc.indexOf('<aside class="cdb"')).toBeGreaterThan(-1);
     expect(doc.indexOf('<aside class="cdb"')).toBeLessThan(doc.indexOf('<nav class="nav" id="nav"'));
     expect(doc).toContain('id="mn"');
