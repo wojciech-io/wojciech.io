@@ -50,7 +50,7 @@ test.describe('Contact page', () => {
     const isMobile = (page.viewportSize()?.width ?? 1024) < 768;
     if (isMobile) {
       await page.locator('#mobile-nav-open').click();
-      await expect(page.locator('#mobile-nav-overlay')).toHaveClass(/translate-x-0/);
+      await expect(page.locator('#mobile-nav-overlay')).toBeVisible();
     }
 
     await triggers.locator('visible=true').first().click();

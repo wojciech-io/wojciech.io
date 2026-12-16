@@ -5,7 +5,7 @@ const pageUrl = (path: string) => new URL(path, BASE_URL).toString();
 
 async function openMobileNav(page: Page) {
   await page.locator('#mobile-nav-open').click();
-  await expect(page.locator('#mobile-nav-overlay')).toHaveClass(/translate-x-0/);
+  await expect(page.locator('#mobile-nav-overlay')).toBeVisible();
   await expect(page.locator('#mobile-nav-open')).toHaveAttribute('aria-expanded', 'true');
 }
 
@@ -22,30 +22,31 @@ test.describe('Mobile nav', () => {
 
   test('closes when close button is clicked', async ({ page }) => {
     await openMobileNav(page);
-    await page.locator('#mobile-nav-close').click();
-    await expect(page.locator('#mobile-nav-overlay')).toHaveClass(/translate-x-full/);
+    await page.locator('#mobile-nav-open').click();
+    await expect(page.locator('#mobile-nav-overlay')).toBeHidden();
     await expect(page.locator('#mobile-nav-open')).toHaveAttribute('aria-expanded', 'false');
   });
 
   test('closes when Escape is pressed', async ({ page }) => {
     await openMobileNav(page);
     await page.keyboard.press('Escape');
-    await expect(page.locator('#mobile-nav-overlay')).toHaveClass(/translate-x-full/);
+    await expect(page.locator('#mobile-nav-overlay')).toBeHidden();
     await expect(page.locator('#mobile-nav-open')).toHaveAttribute('aria-expanded', 'false');
   });
 
   test('closes when a nav link is clicked', async ({ page }) => {
     await openMobileNav(page);
-    await page.locator('#mobile-nav-overlay .mobile-nav-link[href="/work/"]').click();
+    await page.locator('#mobile-nav-overlay [data-sm="work"]').click();
+    await page.locator('#sm-work a[href="/work/"]').first().click();
     await page.waitForURL(/\/work\/$/);
-    await expect(page.locator('#mobile-nav-overlay')).toHaveClass(/translate-x-full/);
+    await expect(page.locator('#mobile-nav-overlay')).toBeHidden();
     await expect(page.locator('#mobile-nav-open')).toHaveAttribute('aria-expanded', 'false');
   });
 
   test('locks body scroll while open', async ({ page }) => {
     await openMobileNav(page);
     await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe('hidden');
-    await page.locator('#mobile-nav-close').click();
+    await page.locator('#mobile-nav-open').click();
     await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe('');
   });
 });

@@ -1,58 +1,37 @@
 ---
+// Light and dark. The choice is stored under `ws-theme`, the key the React pages use, so it holds across the whole site.
 import { getLocaleFromPath } from '../../data/uiStrings';
-import Icon from './Icon.astro';
+import { chromeText } from '../../data/chrome';
+import Ph from './Ph.astro';
 
-interface Props {
-  class?: string;
-}
-
-const className = Astro.props.class ?? '';
-const isAr = getLocaleFromPath(Astro.url.pathname) === 'ar';
+const t = chromeText(getLocaleFromPath(Astro.url.pathname));
 ---
 
-<button
-  type="button"
-  class:list={[
-    'theme-toggle btn-press relative inline-flex items-center rounded-[var(--radius-btn)] p-0',
-    className,
-  ]}
-  data-theme-toggle
-  aria-label={isAr ? 'تبديل المظهر الفاتح والداكن' : 'Toggle light and dark theme'}
-  aria-pressed="false"
->
-  <span class="theme-toggle__thumb" aria-hidden="true"></span>
-  <span class="theme-toggle__label theme-toggle__label--light" aria-hidden="true">
-    <Icon name="sun" class="h-3 w-3" />
-  </span>
-  <span class="theme-toggle__label theme-toggle__label--dark" aria-hidden="true">
-    <Icon name="moon" class="h-3 w-3" />
-  </span>
+<button class="nav__theme" type="button" data-theme-toggle data-to-dark={t('Switch to dark mode')} data-to-light={t('Switch to light mode')} aria-label={t('Switch to dark mode')}>
+  <span class="nav__moon"><Ph n="moon" s={18} /></span>
+  <span class="nav__sun"><Ph n="sun" s={18} /></span>
 </button>
 
 <script>
   const root = document.documentElement;
-  const toggles = () => document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]');
 
-  function setTheme(theme: 'light' | 'dark') {
-    root.dataset.theme = theme;
-    root.style.colorScheme = theme;
-    localStorage.setItem('theme', theme);
-    toggles().forEach((toggle) => {
-      toggle.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+  function paint() {
+    const dark = root.dataset.theme === 'dark';
+    document.querySelectorAll<HTMLButtonElement>('[data-theme-toggle]').forEach((b) => {
+      b.setAttribute('aria-label', (dark ? b.dataset.toLight : b.dataset.toDark) ?? '');
     });
   }
-
-  const initial = root.dataset.theme === 'dark' ? 'dark' : 'light';
-  toggles().forEach((toggle) => {
-    toggle.setAttribute('aria-pressed', initial === 'dark' ? 'true' : 'false');
-  });
 
   if (!root.dataset.themeToggleReady) {
     root.dataset.themeToggleReady = 'true';
     document.addEventListener('click', (event) => {
-      const toggle = (event.target as HTMLElement).closest('[data-theme-toggle]');
-      if (!toggle) return;
-      setTheme(root.dataset.theme === 'dark' ? 'light' : 'dark');
+      if (!(event.target as HTMLElement).closest('[data-theme-toggle]')) return;
+      const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+      root.dataset.theme = theme;
+      root.style.colorScheme = theme;
+      try { localStorage.setItem('ws-theme', theme); } catch { /* private mode: the choice lasts for this page */ }
+      paint();
     });
   }
+  document.addEventListener('astro:page-load', paint);
 </script>

@@ -1,0 +1,32 @@
+---
+// The cover of an article on lists, in the menu and at the top of the article. The drawn cover of the new site when
+// there is one (a light and a dark version, the stylesheet shows one of them), else the image from the frontmatter.
+import { drawnCover } from '../../lib/coverFiles';
+import { coverImg } from '../../lib/coverSources';
+
+interface Props {
+  /** English slug of the article. */
+  slug: string;
+  /** `coverImage` from the frontmatter. */
+  image?: string;
+  sizes: string;
+  class?: string;
+  /** Above the fold: load at once. */
+  eager?: boolean;
+  alt?: string;
+}
+const { slug, image, sizes, class: cls, eager = false, alt = '' } = Astro.props;
+const art = drawnCover(slug);
+const photo = art ? null : coverImg(image, sizes);
+const load = eager ? ('eager' as const) : ('lazy' as const);
+---
+
+<span class:list={['cv', cls, photo && 'cv--img', !art && !photo?.src && 'cv--none']} aria-hidden={alt ? undefined : 'true'}>
+  {art && (
+    <>
+      <img class="cv__l" src={art.light.src} srcset={art.light.srcset} sizes={sizes} width="1200" height="750" alt={alt} loading={load} decoding="async" />
+      <img class="cv__d" src={art.dark.src} srcset={art.dark.srcset} sizes={sizes} width="1200" height="750" alt={alt} loading={load} decoding="async" />
+    </>
+  )}
+  {photo?.src && <img {...photo} width="1200" height="630" alt={alt} loading={load} decoding="async" />}
+</span>
