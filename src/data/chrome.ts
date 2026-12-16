@@ -21,6 +21,7 @@ export const CHROME_INVARIANT = new Set(['GTM', 'RevOps', 'AI Academy', 'AI Espr
 export const CHROME_OWN: Record<string, Partial<Record<UiLocale, string>>> = {
   Articles: { pl: 'Artykuły', de: 'Artikel', es: 'Artículos', it: 'Articoli', dk: 'Artikler', no: 'Artikler', jp: '記事', ar: 'المقالات' },
   Terms: { pl: 'Regulamin', de: 'Nutzungsbedingungen', es: 'Términos', it: 'Termini', dk: 'Vilkår', no: 'Vilkår', jp: '利用規約', ar: 'الشروط' },
+  updated: { pl: 'aktualizacja', de: 'aktualisiert', es: 'actualizado', it: 'aggiornato', dk: 'opdateret', no: 'oppdatert', jp: '更新', ar: 'آخر تحديث' },
   Now: { pl: 'Teraz', de: 'Aktuell', es: 'Ahora', it: 'Adesso', dk: 'Lige nu', no: 'Akkurat nå', jp: '現在', ar: 'الآن' },
 };
 

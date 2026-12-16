@@ -1,10 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
-import { CARD_SIZES, coverImg } from '../../lib/coverSources';
-import ArticleCover from '../../components/ui/ArticleCover.astro';
-import ArticleShare from '../../components/article/ArticleShare.astro';
-import ArticleToc from '../../components/article/ArticleToc.astro';
+import ArticlePage from '../../components/article/ArticlePage.astro';
 // MDX article components (canonical source: packages/mdx-components)
 import Callout from '@wojciech/mdx-components/components/Callout.astro';
 import VideoEmbed from '@wojciech/mdx-components/components/VideoEmbed.astro';
@@ -70,7 +67,6 @@ import {
   insightAlternateLocales,
   sortInsights,
 } from '../../lib/insights';
-import Icon from '../../components/ui/Icon.astro';
 
 const mdxComponents = {
   // An article image written as plain HTML goes through this rather than a bare
@@ -198,11 +194,6 @@ const faqSchema = post.data.faq?.length
   : null;
 const insightsSchema = [articleSchema, breadcrumbSchema, ...(faqSchema ? [faqSchema] : [])];
 
-
-// A comparison belongs to the hub at /compare/, so its way back up is that
-// page rather than the general index. Every comparison article then links
-// to the hub, which is what makes it one.
-const isComparison = (post.data.models?.length ?? 0) > 0;
 ---
 
 <Layout
@@ -216,279 +207,18 @@ const isComparison = (post.data.models?.length ?? 0) > 0;
   updatedAt={updatedAt}
   schema={insightsSchema}
 >
-  <!-- Reading progress bar: faint full-width track + accent fill -->
-  <div class="fixed top-0 left-0 z-40 h-1 w-full bg-[color-mix(in_srgb,var(--color-border)_55%,transparent)]" aria-hidden="true" />
-  <div
-    id="progress-bar"
-    class="fixed top-0 left-0 z-50 h-1 bg-[var(--color-accent)] w-0 shadow-[0_0_8px_2px_color-mix(in_srgb,var(--color-accent)_55%,transparent)] transition-none"
-    role="progressbar"
-    aria-label="Reading progress"
-    aria-valuenow={0}
-    aria-valuemin={0}
-    aria-valuemax={100}
-  />
-
-  <article
-    id="article-content"
-    data-slug={slug}
-    data-title={post.data.title}
-    data-category={post.data.category ?? ''}
-    data-tags={post.data.tags.join(',')}
-    data-read-time={readMinutes}
-    data-pagefind-meta={`date:${post.data.publishedAt.toISOString().split('T')[0]},category:${post.data.category ?? 'Insights'}`}
+  <ArticlePage
+    locale="en"
+    post={post}
+    headings={headings}
+    readMinutes={readMinutes}
+    canonicalURL={canonicalURL}
+    prevPost={prevPost}
+    nextPost={nextPost}
+    related={related}
+    now
+    track
   >
-    <!-- Header on the content grid; the cover follows at its full 1200:630 frame -->
-    <header class="mx-auto max-w-6xl px-6 pb-10 pt-10 md:pt-16">
-      <a href={isComparison ? "/compare/" : "/insights/"} class="t-caption inline-flex items-center gap-1.5 text-[var(--color-text-dim)] hover:text-[var(--color-accent)] transition-colors mb-6">
-        <Icon name="chevron-left" class="h-4 w-4" />
-        {isComparison ? "All model comparisons" : "All insights"}
-      </a>
-      <div class="flex flex-wrap items-center gap-3 mb-5">
-        {post.data.category ? (
-          <a
-            href={`/insights/?cat=${encodeURIComponent(post.data.category)}`}
-            class="t-label text-[var(--color-accent)] hover:text-[var(--color-accent-hi)] transition-colors"
-          >{post.data.category}</a>
-        ) : (
-          <span class="t-label text-[var(--color-accent)]">Insight</span>
-        )}
-        {post.data.tags.map((tag) => (
-          <span class="t-data px-2.5 py-0.5 rounded-[var(--radius-badge)] border border-[var(--color-border)] text-[var(--color-text-muted)] bg-[var(--color-surface-2)]">
-            {tag}
-          </span>
-        ))}
-      </div>
-      <h1 class="t-h1 mb-5 max-w-4xl text-[var(--color-text)]" transition:name={`article-title-${slug}`} data-pagefind-weight="10">
-        {post.data.title}
-      </h1>
-      <p class="t-lead mb-8 max-w-3xl text-[var(--color-text-muted)]" data-pagefind-weight="5">
-        {post.data.description}
-      </p>
-      <div class="flex flex-wrap items-center justify-between gap-x-8 gap-y-5">
-        <div class="flex items-center gap-3">
-        <a href="/about/" aria-label="Wojciech Luszczynski profile">
-          <img
-            src="/images/wojciech-avatar-2026-384.webp"
-            alt="Wojciech Luszczynski"
-            width="36"
-            height="36"
-            loading="eager"
-            decoding="async"
-            class="w-9 h-9 rounded-full object-cover border-2 border-[var(--color-accent)]/40"
-          />
-        </a>
-        <div class="min-w-0">
-          <p class="t-small text-[var(--color-text)]">
-            <a href="/about/" class="hover:text-[var(--color-accent)] transition-colors">Wojciech Luszczynski</a>
-          </p>
-          <p class="t-caption text-[var(--color-text-dim)]">
-            GTM Architect & Growth Operator · <a href="/now/" class="hover:text-[var(--color-accent)] transition-colors">Now</a> · {post.data.publishedAt.toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })} · {readMinutes} min read
-          </p>
-        </div>
-        </div>
-        <ArticleShare url={canonicalURL} title={post.data.title} />
-      </div>
-    </header>
-
-    <ArticleCover coverType={post.data.coverType} coverImage={post.data.coverImage} tags={post.data.tags} title={post.data.title} />
-
-    <div class="mx-auto max-w-6xl px-6 pb-16 pt-12 md:pt-16">
-      <div class="min-w-0 max-w-[46rem]">
-        {post.data.tldr && post.data.tldr.length > 0 && <TLDR items={post.data.tldr} />}
-        <ArticleToc headings={headings} />
-
-        <div class="prose-content">
-          <Content components={mdxComponents} />
-        </div>
-
-        <div class="mt-14 border-t border-[var(--color-border)] pt-6" data-pagefind-ignore>
-          <ArticleShare url={canonicalURL} title={post.data.title} label="Share this article" />
-        </div>
-      </div>
-    </div>
-  </article>
-
-  <section class="mx-auto max-w-6xl px-6 pb-16" data-pagefind-ignore>
-    <div class="max-w-[46rem] rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface-2)] p-6">
-      <p class="obs-label-accent block mb-3">About the author</p>
-      <div class="flex flex-col gap-4 sm:flex-row sm:items-start">
-        <img
-          src="/images/wojciech-avatar-2026-384.webp"
-          alt="Wojciech Luszczynski"
-          width="48"
-          height="48"
-          loading="lazy"
-          decoding="async"
-          class="w-12 h-12 rounded-full object-cover border border-[var(--color-border)]"
-        />
-        <div>
-          <h2 class="t-h3 text-[var(--color-text)] mb-2">Wojciech Luszczynski</h2>
-          <p class="t-small text-[var(--color-text-muted)] mb-4">
-            GTM Architect and Growth Operator building AI-native revenue systems for B2B SaaS and technology companies. I connect positioning, SEO, content, paid acquisition, CRM, automation, analytics and AI workflows into practical growth infrastructure.
-          </p>
-          <div class="flex flex-wrap gap-2">
-            <a href="/now/" class="t-caption px-2.5 py-0.5 rounded-[var(--radius-badge)] border border-[var(--color-border)] text-[var(--color-text-muted)] bg-[var(--color-surface)] hover:text-[var(--color-accent)] transition-colors">Now</a>
-            <a href="/about/" class="t-caption px-2.5 py-0.5 rounded-[var(--radius-badge)] border border-[var(--color-border)] text-[var(--color-text-muted)] bg-[var(--color-surface)] hover:text-[var(--color-accent)] transition-colors">Profile</a>
-            <a href="/work/" class="t-caption px-2.5 py-0.5 rounded-[var(--radius-badge)] border border-[var(--color-border)] text-[var(--color-text-muted)] bg-[var(--color-surface)] hover:text-[var(--color-accent)] transition-colors">Work</a>
-            <a href={SITE.linkedin} target="_blank" rel="noopener noreferrer" class="t-caption px-2.5 py-0.5 rounded-[var(--radius-badge)] border border-[var(--color-border)] text-[var(--color-text-muted)] bg-[var(--color-surface)] hover:text-[var(--color-accent)] transition-colors">LinkedIn</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- Related articles -->
-  {related && related.length > 0 && (
-    <section class="border-t border-[var(--color-border)] py-12" data-pagefind-ignore>
-      <div class="mx-auto max-w-6xl px-6">
-        <p class="t-label text-[var(--color-text-dim)] mb-6">More from insights</p>
-        <div class="grid gap-6 sm:grid-cols-3">
-          {related.map((rel) => {
-            const relSlug = insightSlug(rel);
-            return (
-              <a
-                href={`/insights/${relSlug}/`}
-                class="group flex flex-col gap-2 overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] card-hover"
-              >
-                {rel.data.coverImage && (
-                  <div class="aspect-[1200/630] overflow-hidden border-b border-[var(--color-border)] bg-[var(--color-surface-2)]">
-                    <img {...coverImg(rel.data.coverImage, CARD_SIZES)} alt="" width="1200" height="630" loading="lazy" decoding="async" class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]" />
-                  </div>
-                )}
-                <div class="flex flex-1 flex-col gap-2 p-4">
-                <div class="flex flex-wrap gap-1.5 mb-1">
-                  {rel.data.tags.slice(0, 2).map((tag) => (
-                    <span class="t-label text-[var(--color-accent)] bg-[color-mix(in_srgb,var(--color-accent)_10%,transparent)] border border-[color-mix(in_srgb,var(--color-accent)_20%,transparent)] rounded px-1.5 py-0.5">
-                      {tag}
-                    </span>
-                  ))}
-                </div>
-                <p class="t-small font-semibold text-[var(--color-text)] group-hover:text-[var(--color-accent-hi)] transition-colors line-clamp-3">
-                  {rel.data.title}
-                </p>
-                <p class="t-caption mt-auto text-[var(--color-text-dim)]">
-                  {rel.data.publishedAt.toLocaleDateString('en-GB', { month: 'short', year: 'numeric' })}
-                </p>
-                </div>
-              </a>
-            );
-          })}
-        </div>
-      </div>
-    </section>
-  )}
-
-  <!-- Prev / Next navigation -->
-  {(prevPost || nextPost) && (
-    <nav class="border-t border-[var(--color-border)]" aria-label="Article navigation" data-pagefind-ignore>
-      <div class="mx-auto max-w-6xl px-6 py-8 grid grid-cols-2 gap-4">
-        {prevPost ? (
-          <a
-            href={`/insights/${insightSlug(prevPost)}/`}
-            class="group flex flex-col gap-1 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-4 card-hover"
-          >
-            <span class="t-label text-[var(--color-text-dim)] flex items-center gap-1.5">
-              <Icon name="chevron-left" class="h-3 w-3" />
-              Previous
-            </span>
-            <span class="t-small text-[var(--color-text)] group-hover:text-[var(--color-accent-hi)] transition-colors line-clamp-2">{prevPost.data.title}</span>
-          </a>
-        ) : <div />}
-        {nextPost ? (
-          <a
-            href={`/insights/${insightSlug(nextPost)}/`}
-            class="group flex flex-col gap-1 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] px-4 py-4 card-hover text-right"
-          >
-            <span class="t-label text-[var(--color-text-dim)] flex items-center justify-end gap-1.5">
-              Next
-              <Icon name="chevron-right" class="h-3 w-3" />
-            </span>
-            <span class="t-small text-[var(--color-text)] group-hover:text-[var(--color-accent-hi)] transition-colors line-clamp-2">{nextPost.data.title}</span>
-          </a>
-        ) : <div />}
-      </div>
-    </nav>
-  )}
-
-  <!-- Newsletter / Subscribe -->
-  <section class="border-t border-[var(--color-border)] py-16" data-pagefind-ignore>
-    <div class="mx-auto max-w-6xl px-6">
-      <div class="rounded-[var(--radius-card)] border border-[var(--color-border-2)] bg-[var(--color-surface)] p-8 md:p-10">
-        <p class="obs-label-accent block mb-3">Newsletter</p>
-        <h2 class="t-h2 text-[var(--color-text)] mb-3">Get the next one first.</h2>
-        <p class="text-[var(--color-text-muted)] mb-6 max-w-md">
-          When I publish a new article on AI systems, GTM architecture, or growth operating models, you'll be the first to know.
-        </p>
-        <a
-          href="/subscribe/"
-          class="t-button btn-press inline-flex items-center gap-2 bg-[var(--color-accent-cta)] text-[var(--color-accent-text)] px-6 py-3 rounded-[var(--radius-btn)] hover:bg-[var(--color-accent-cta-hi)] transition-colors"
-        >
-          Subscribe
-          <Icon name="arrow-right" class="h-4 w-4" />
-        </a>
-      </div>
-    </div>
-  </section>
-
+    <Content components={mdxComponents} />
+  </ArticlePage>
 </Layout>
-
-<script>
-  const bar = document.getElementById('progress-bar') as HTMLElement;
-  const article = document.getElementById('article-content') as HTMLElement;
-  const hasAnalyticsConsent = () => localStorage.getItem('cookie-consent') === 'accepted';
-  let analyticsModule: Promise<typeof import('../../utils/analytics')> | null = null;
-  const loadAnalytics = async () => {
-    if (!hasAnalyticsConsent()) return null;
-    analyticsModule ??= import('../../utils/analytics');
-    const analytics = await analyticsModule;
-    analytics.initAfterConsent();
-    return analytics;
-  };
-
-  // Article metadata injected at build time via data attributes on the article element
-  const slug = article?.dataset.slug ?? '';
-  const title = article?.dataset.title ?? document.title;
-  const category = article?.dataset.category ?? '';
-  const tags = (article?.dataset.tags ?? '').split(',').filter(Boolean);
-  const readTimeMin = parseInt(article?.dataset.readTime ?? '5', 10);
-
-  // fire article_viewed (Layout page_viewed fires first via 300ms timeout)
-  setTimeout(() => {
-    loadAnalytics().then((analytics) =>
-      analytics?.trackArticleViewed({ slug, title, category: category || undefined, tags, read_time_min: readTimeMin }),
-    );
-  }, 400);
-
-  // Scroll depth milestones: fire once each
-  const milestones = new Set<number>();
-
-  function updateProgress() {
-    const { top, height } = article.getBoundingClientRect();
-    const windowH = window.innerHeight;
-    const scrollable = height - windowH;
-    const scrolled = Math.max(0, -top);
-    const pct = scrollable > 0 ? Math.min(100, (scrolled / scrollable) * 100) : 0;
-
-    bar.style.width = pct + '%';
-    bar.setAttribute('aria-valuenow', String(Math.round(pct)));
-
-    for (const milestone of [25, 50, 75, 100] as const) {
-      if (pct >= milestone && !milestones.has(milestone)) {
-        milestones.add(milestone);
-        loadAnalytics().then((analytics) =>
-          analytics?.trackArticleScrollDepth({ slug, depth_pct: milestone }),
-        );
-      }
-    }
-  }
-
-  window.addEventListener('scroll', updateProgress, { passive: true });
-  updateProgress();
-
-  // Newsletter CTA in article footer
-  document.querySelector('a[href="/subscribe/"]')?.addEventListener('click', () => {
-    loadAnalytics().then((analytics) =>
-      analytics?.trackNewsletterCtaClicked({ location: 'article_end' }),
-    );
-  });
-</script>
