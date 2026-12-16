@@ -56,7 +56,7 @@ function Card({ p, i }: { p: Post; i: number }) {
       {p.dek && <span>{p.dek}</span>}
     </a>);
 }
-const Author = ({ sub }: { sub?: string }) => <span className="z-by"><img src="/revolution/h/me.webp" alt="" /><span><b>Wojciech Luszczynski</b><small>{sub ?? 'GTM Architect'}</small></span></span>;
+const Author = ({ sub }: { sub?: string }) => <span className="z-by"><img src="/revolution/h/me-face.webp" alt="" width="40" height="40" /><span><b>Wojciech Luszczynski</b><small>{sub ?? 'GTM Architect'}</small></span></span>;
 
 /* ---------- Insights ---------- */
 export function InsightsPage() {
@@ -106,7 +106,7 @@ export function InsightsPage() {
         </section>
         <section className="wrap z-promos">
           <a className="z-promo z-promo--dark" href="https://substack.com/@wojciechluszczynski" target="_blank" rel="noopener" data-mp-cta="AI Espresso" data-mp-location="insights_promo">
-            <b>One short note a week on AI work</b><span>AI Espresso. Free, no spam, leave any time.</span>
+            <b>Three AI stories with your first coffee</b><span>AI Espresso, on weekday mornings. Free, leave any time.</span>
             <i className="z-promo__btn">Subscribe on Substack</i>
           </a>
           <a className="z-promo" href="#vs" onClick={() => setCat('AI Systems')}>
@@ -206,7 +206,7 @@ export function InsightPage() {
           <div className="z-esp">
             <span className="z-esp__top"><Ph n="coffee" s={18} /><b>AI Espresso</b><small>1 min</small></span>
             <span className="z-esp__more">
-              <span>Have a minute? One short note a week on what changed in AI for revenue teams.</span>
+              <span>Have three minutes? Three AI stories for revenue teams, on weekday mornings.</span>
               <SignUp id="esp-rail" />
             </span>
           </div>

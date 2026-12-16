@@ -27,7 +27,7 @@ function useIn<T extends HTMLElement>() {
 }
 const Arrow = () => <Ph n="arrow-right" s={14} />;
 
-const FACES = ['/revolution/h/me.webp', '/revolution/h/img/robert-sikorski-getresponse.webp', '/revolution/h/img/ida-sofie-visnes-tekhuset.webp', '/revolution/h/img/dariusz-golebiewski-mbank.webp', '/revolution/h/img/johanna-adolfsen.webp'];
+const FACES = ['/revolution/h/me-face.webp', '/revolution/h/img/robert-sikorski-getresponse.webp', '/revolution/h/img/ida-sofie-visnes-tekhuset.webp', '/revolution/h/img/dariusz-golebiewski-mbank.webp', '/revolution/h/img/johanna-adolfsen.webp'];
 const STEPS = ['Where does it hurt?', 'How big is the team?', 'When do you want to start?', 'Anything I should read first?'];
 
 /* ?q= is what the visitor typed into a prompt on another page (main.tsx, early-inline.js); it starts the note. It leaves
