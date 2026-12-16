@@ -26,10 +26,12 @@ const Logo = ({ n }: { n: string }) => {
 export function Podcast({ at }: { at: 'newsletter' | 'about' | 'insights' }) {
   const [on, setOn] = useState(false);
   const e = EPISODE;
+  /* 152 px is the one size where Spotify shows this title whole (the taller ones scroll it); phones cut it at every size,
+     so there the card opens the episode in Spotify instead of playing here (podcast.css) */
   /* the player takes the card's place: one thing from Spotify on the page, never a player inside a card */
   if (on) return (
     <section className="wrap pod" aria-label="Podcast">
-      <iframe ref={(f) => f?.focus({ preventScroll: true })} className="pod__fr" src={`https://open.spotify.com/embed/episode/${e.id}?utm_source=generator&theme=0`} title="AI Espresso" height="232" allow="clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" />
+      <iframe ref={(f) => f?.focus({ preventScroll: true })} className="pod__fr" src={`https://open.spotify.com/embed/episode/${e.id}?utm_source=generator&theme=0`} title="AI Espresso" height="152" allow="clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" />
     </section>
   );
   return (
@@ -42,7 +44,7 @@ export function Podcast({ at }: { at: 'newsletter' | 'about' | 'insights' }) {
           <p className="pod__meta"><time dateTime={e.iso}>{e.date}</time><span>{e.length}</span></p>
           <div className="pod__act">
             <button type="button" className="pod__play" onClick={() => { setOn(true); trackCta('Podcast', at); }}><i aria-hidden="true"><Ph n="play-fill" s={16} /></i>Listen here</button>
-            <a href={SPOTIFY} target="_blank" rel="noopener" {...tag('Podcast', at)}>Open in Spotify<Ph n="arrow-up-right" s={14} /></a>
+            <a href={`https://open.spotify.com/episode/${e.id}`} target="_blank" rel="noopener" {...tag('Podcast', at)}>Open in Spotify<Ph n="arrow-up-right" s={14} /></a>
           </div>
         </div>
       </div>
