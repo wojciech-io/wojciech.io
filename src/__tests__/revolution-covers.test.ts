@@ -1,7 +1,7 @@
 import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { coverFile } from '../../apps/revolution-home/src/covers';
+import { coverFile } from '../../apps/revolution-home/src/data/cover-file';
 import { agents, featured, latest, pairs, playbooks } from '../../apps/revolution-home/src/data/insights';
 
 /** An article without a picture would show an empty frame, so a new article has to bring one. */

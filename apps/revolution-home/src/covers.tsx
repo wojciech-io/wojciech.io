@@ -5,9 +5,7 @@
    light theme and once for the dark one, as public/revolution/h/covers/<file>[-d][-s].webp.
    The card names the article, so the cover is decoration and stays out of the accessibility tree. */
 import './covers.css';
-
-/** The file of a cover: `id` is the article's slug, or "a|b" for a comparison that has no article of its own yet. */
-export const coverFile = (id: string) => id.toLowerCase().split('|').map((p) => p.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')).join('--');
+import { coverFile } from './data/cover-file';
 
 export function Cover({ id, className, sizes = '(max-width: 899px) 92vw, 380px' }: { id: string; className?: string; sizes?: string }) {
   const f = `/revolution/h/covers/${coverFile(id)}`;

@@ -39,9 +39,9 @@
   --bad: #C41E3A;  --bad-bg: #FDE8EB;
   --warn: #B87800; --warn-bg: #FFF1CC;
 
-  /* ---- Type: Geist for everything, three weights (15.12: headings 500, no caps, size does the work) ---- */
-  --font: "Geist", system-ui, sans-serif;          /* text and interface (Geist, r46) */
-  --font-display: var(--font);                     /* headings: the same Geist, large and tight (the condensed Mona caps are gone) */
+  /* ---- Type: wojciech-io for everything, three weights (headings 500, no caps, size does the work) ---- */
+  --font: "wojciech-io", system-ui, sans-serif;    /* text and interface: his own typeface (16.12) */
+  --font-display: var(--font);                     /* headings: the 500 file is the heavier heading cut, so text never uses 500 */
   --font-mono: ui-monospace, "SF Mono", "JetBrains Mono", monospace;
   --w-text: 400;               /* all running text */
   --w-head: 500;               /* headings: size, not weight */
@@ -143,6 +143,19 @@ html { scroll-padding-top: var(--scroll-offset); }
 :where(a[href], button, [role="button"], summary) { transition-property: scale; transition-duration: var(--d-1); transition-timing-function: var(--ease-out); }
 @media (prefers-reduced-motion: reduce) { :where(a[href], button, [role="button"], summary, label[for], select):active { scale: none; } }
 
-/* Typeface: Geist (Vercel, SIL OFL 1.1) carries text, interface and headings. ?font=mona still swaps Mona in for comparison. */
-@font-face { font-family: "Geist"; src: url("/revolution/h/geist.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+/* Typeface: wojciech-io, his own, built on Figtree (SIL OFL 1.1, licence in h/wojciech-io-OFL.txt): flat-cut f, g, j, t,
+   a straight y, a steep Polish kreska and wedge quotes. Latin and Latin Extended only: Arabic and Japanese have their own faces below.
+   ?font=mona still swaps Mona in for comparison. */
+@font-face { font-family: "wojciech-io"; src: url("/revolution/h/wojciech-io-400.woff2") format("woff2"); font-weight: 100 450; font-display: swap; }
+@font-face { font-family: "wojciech-io"; src: url("/revolution/h/wojciech-io-500.woff2") format("woff2"); font-weight: 500; font-display: swap; }
+@font-face { font-family: "wojciech-io"; src: url("/revolution/h/wojciech-io-600.woff2") format("woff2"); font-weight: 600 900; font-display: swap; }
+/* Arabic and Japanese: the same typeface, built on IBM Plex Sans Arabic and IBM Plex Sans JP (SIL OFL), each fetched only on its own pages.
+   The Japanese files hold the kana and the kanji our texts use; src/__tests__/revolution-font-coverage.test.ts names any character that is missing. */
+@font-face { font-family: "wojciech-io Arabic"; src: url("/revolution/h/wojciech-io-arabic-400.woff2") format("woff2"); font-weight: 100 450; font-display: swap; }
+@font-face { font-family: "wojciech-io Arabic"; src: url("/revolution/h/wojciech-io-arabic-600.woff2") format("woff2"); font-weight: 451 900; font-display: swap; }
+:root[lang^="ar"] { --font: "wojciech-io", "wojciech-io Arabic", system-ui, sans-serif; }
+:root[lang^="ar"] * { letter-spacing: 0 !important; }    /* tracking breaks the joins between Arabic letters */
+@font-face { font-family: "wojciech-io Japanese"; src: url("/revolution/h/wojciech-io-japanese-400.woff2") format("woff2"); font-weight: 100 450; font-display: swap; }
+@font-face { font-family: "wojciech-io Japanese"; src: url("/revolution/h/wojciech-io-japanese-600.woff2") format("woff2"); font-weight: 451 900; font-display: swap; }
+:root[lang^="ja"] { --font: "wojciech-io", "wojciech-io Japanese", "Hiragino Sans", "Yu Gothic UI", "Noto Sans JP", system-ui, sans-serif; }
 :root[data-font="mona"] { --font: "Mona", system-ui, sans-serif; }

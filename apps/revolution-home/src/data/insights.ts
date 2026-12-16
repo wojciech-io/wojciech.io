@@ -3,7 +3,7 @@
  * copied from wojciech.io/insights/ as it stood on 7.12.2026. No tile carries a big number
  * (Wojtek, 7.12: numbers everywhere read as slop). The picture of every article is drawn in covers.tsx, by its slug.
  */
-import type { Hue } from '../ds/tokens';
+type Hue = 'violet' | 'blue' | 'orange' | 'teal';
 
 export type Cat = 'AI Systems' | 'GTM Architecture' | 'Operator Playbooks' | 'Products' | 'AI Marketing' | 'Enterprise GTM' | 'AI Agents';
 export interface Post {

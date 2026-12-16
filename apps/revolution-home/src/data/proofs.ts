@@ -1,4 +1,4 @@
-/* The small interactive panels of the note pages, one per page, rebuilt as data (the case pages have case-scene.tsx).
+/* The small interactive panels of the note pages, one per page, rebuilt as data (the case pages have case-scene.tsx; two solution pages show the two work panels).
    States and wording come from the previous pages (assets/motion/r8-work.js and assets/v4/note-proof.js);
    every value is fictional and every panel says so. */
 
@@ -18,8 +18,29 @@ export type State = {
 };
 export type Proof = { t: string; k: string; aria: string; cap?: string; mode: 'tabs' | 'button' | 'toggle' | 'approval'; toggle?: string; start?: number; states: State[]; draft?: string };
 
+const feeds = (late: boolean): Row[] => [
+  { b: 'Ads', sub: 'Refreshed 06:10', s: 'Current', on: true },
+  { b: 'Web analytics', sub: 'Refreshed 06:12', s: 'Current', on: true },
+  late ? { b: 'CRM', sub: 'Waiting for the export', s: 'Delayed', hot: true } : { b: 'CRM', sub: 'Refreshed 06:41', s: 'Current', on: true },
+];
+
 export const PROOFS: Record<string, Proof> = {
-  'insights/ai-review-before-crm-write': {
+  'work/form-to-crm-handoff': {
+    t: 'Handoff', k: 'One submission', aria: 'One form submission traced to a CRM record with an owner. Fictional values.', cap: 'Illustration with fictional data. Send the submission through again.', mode: 'button',
+    states: [{
+      go: 'Send the submission again',
+      rows: [{ k: 'Form', b: 'Demo request, website', s: 'Received' }, { k: 'Fields', b: '6 of 6 mapped to the CRM', s: 'Mapped' }, { k: 'Owner', b: 'Picked by the routing rule', s: 'Assigned' }, { k: 'Event', b: 'form_submit recorded', s: 'Tracked', on: true }],
+      read: 'One submission ended as one CRM record with one owner.',
+      walk: ['Submitting a demo request on the website.', 'The form received it.', 'Six of six fields went to the matching CRM fields.', 'The routing rule picked the owner.', 'The measurement event was recorded.'],
+      foot: ['Form to sales record', '1 record, 1 owner'],
+    }],
+  },  'work/multichannel-data-engine': {
+    t: 'Feeds', k: '3 sources', aria: 'Source feeds with their own run state, one of them late. Fictional values.', cap: 'Illustration with fictional data. Deliver the late export and watch the snapshot.', mode: 'button',
+    states: [
+      { go: 'Deliver the CRM export', rows: feeds(true), read: 'The CRM export is late. Ads and web analytics keep their own refresh and their own snapshot.', foot: ['Snapshot, 3 Nov', 'Held back for the CRM'] },
+      { go: 'Make the CRM late again', rows: feeds(false), read: 'The export arrived. Its snapshot is saved and the period validates.', foot: ['Snapshot, 3 Nov', 'Validated for the period'] },
+    ],
+  },  'insights/ai-review-before-crm-write': {
     t: 'Approval', k: 'Fictional draft · edit it and watch the approval', aria: 'A draft reply approved as version 3 for one action, the CRM note. Fictional values.', mode: 'approval',
     draft: 'Thanks for the details. You are comparing vendors this quarter, so I will send the integration list and ask when you plan to decide.',
     states: [{ read: 'Version 3 is approved for one action: the CRM note. Change one character in the draft.' }],

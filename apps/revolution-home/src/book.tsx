@@ -99,7 +99,7 @@ function cal(): CalFn {
 /**
  * The site tokens as Cal.com embed variables, read from the page as it stands (light or dark), so the calendar
  * takes the page's surfaces, greys, borders, radius and the lime accent. The iframe keeps Cal.com's own font:
- * the embed has no option to load Geist.
+ * the embed has no option to load our typeface.
  */
 function calVars(): Record<string, string> {
   const css = getComputedStyle(document.documentElement);
