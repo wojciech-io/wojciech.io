@@ -142,7 +142,7 @@ export const COMPANIES: Company[] = [
     description: 'One digital strategy, rebuilt SEO and shared attribution reporting for nine portals at Marquard Media Group.',
     sector: 'Media group',
     h1: 'Nine portals, one strategy',
-    lede: 'Cosmopolitan, Esquire, Harper’s Bazaar, Kozaczek.pl and Zeberka.pl were among the titles. I was responsible for the digital strategy of all nine portals.',
+    lede: 'I was responsible for the digital strategy of all nine portals: Playboy, Cosmopolitan, Harper’s Bazaar, Joy, Esquire, CKM, Kozaczek, Papilot and Zeberka.',
     stats: { of: 'scope', items: [['9', 'portals'], ['21', 'people in five teams, sales included'], ['1.18M', 'users of Kozaczek.pl in September 2019', '', ['wirtualnemedia.pl', 'https://www.wirtualnemedia.pl/artykul/koniec-playboy-ckm-cosmopolitan-esquire-harper-s-bazaar-joy-marquard-media-polska-rezygnuje-z-tytulow-prasowych-prace-straci-ok-50-osob']]], src: ['LinkedIn', 'https://www.linkedin.com/in/wojciech-luszczynski/'] },
     did: [
       ['Strategy', 'SEO, UX, PPC, audience growth and monetization, planned together.'],
@@ -166,6 +166,18 @@ export const COMPANIES: Company[] = [
       ['Budget by result', 'I measured campaigns against ROI, moved spend to what worked and managed the agencies and vendors.'],
     ],
     photo: 'lilla-1',
+  },
+  {
+    slug: 'moliera2', key: 'moliera2', name: 'Moliera2', title: 'Moliera2: campaigns for designer fashion',
+    description: 'E-commerce campaigns and a marketing and PR strategy for Moliera2, an online store with designer fashion.',
+    sector: 'Fashion e-commerce',
+    h1: 'Campaigns for designer fashion',
+    lede: 'Moliera2 is an online store with designer clothes for women and men. I ran a project for it in 2018.',
+    did: [
+      ['E-commerce campaigns', 'I ran the campaigns for the online store.'],
+      ['Marketing and PR strategy', 'I built the strategy for marketing and public relations that the campaigns followed.'],
+    ],
+    photo: 'moliera2-1',
   },
   {
     slug: 'city-of-lodz', key: 'lodz', name: 'City of Łódź Office', title: 'City of Łódź: eight years of city communication',

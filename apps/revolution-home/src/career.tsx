@@ -1,4 +1,4 @@
-/* Where I worked (About). A board of eleven logos; the chosen one opens the job under it: the title, what the company
+/* Where I worked (About). A board of twelve logos; the chosen one opens the job under it: the title, what the company
    does, what I was responsible for and, where there is one, a person from that company with their own words.
    Everything comes from about.ts and companies.ts. No stock photos, no drawn results, nothing plays by itself. */
 import './career.css';
@@ -9,7 +9,7 @@ import { tag } from './track';
 import { Ph } from './ph';
 
 /* names set as text where the company has no logo of its own on file */
-const NAME: Record<string, string> = { tekhuset: 'Tekhuset', marquard: 'Marquard Media', lilla: 'Lilla House', lcdnikp: 'LCDNiKP' };
+const NAME: Record<string, string> = { tekhuset: 'Tekhuset', marquard: 'Marquard Media', lilla: 'Lilla House', moliera2: 'Moliera2', lcdnikp: 'LCDNiKP' };
 const JOBS = COMPANIES.map((co) => {
   const role = roles.find((r) => r.key === co.key)!;
   return { co, role, name: NAME[co.key], ref: references.find((r) => r.name === co.refs?.[0]) };
@@ -48,7 +48,6 @@ export function Career() {
             <small dir="ltr">{role.period}</small>
           </button>))}
         </div>
-        <a href="https://www.linkedin.com/in/wojciech-luszczynski/" target="_blank" rel="noopener" {...tag('LinkedIn', 'about_roles')}><span><b translate="no">LinkedIn</b></span><Ph n="arrow-up-right" s={16} /></a>
       </div>
       <div className="cr-jobs">
         {JOBS.map(({ co, role, name, ref }, i) => (
