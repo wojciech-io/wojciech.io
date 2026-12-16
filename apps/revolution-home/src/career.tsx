@@ -14,7 +14,14 @@ const JOBS = COMPANIES.map((co) => {
   const role = roles.find((r) => r.key === co.key)!;
   return { co, role, name: NAME[co.key], ref: references.find((r) => r.name === co.refs?.[0]) };
 });
-const OF = { results: 'My results', scope: 'My scope', company: 'The company in numbers' };
+const OF = { results: 'My results', scope: 'My scope', promoted: 'What I promoted', company: 'The company in numbers' };
+const Src = ({ s }: { s: [string, string] }) => <a href={s[1]} target="_blank" rel="noopener" translate="no">{s[0]}</a>;
+/* the numbers of one job, also on its own page (company.tsx) */
+export const Numbers = ({ of: { of, items, src } }: { of: NonNullable<(typeof COMPANIES)[number]['stats']> }) => (
+  <div className={`cr-num is-${of}`}>
+    <p><span>{OF[of]}</span>{src && <Src s={src} />}</p>
+    <ul>{items.map(([n, t, how, at]) => <li key={t}><b dir="ltr">{n}</b><span>{how ? <><strong>{t}</strong><em>{how}</em>{at && <Src s={at} />}</> : t}</span></li>)}</ul>
+  </div>);
 const N = JOBS.length;
 const OPEN = JOBS.findIndex((j) => j.co.key === 'sentione');   /* the longest growth job is open first */
 const Mark = ({ l, k }: { l: Logo; k?: string }) => <img className={`cr-logo${k ? ` is-${k}` : ''}`} src={l.src} alt={l.alt} loading="lazy" decoding="async" />;
@@ -55,10 +62,7 @@ export function Career() {
               <a className="cr-more" href={hrefOfRole(co.key)} {...tag('Case', `about_role_${co.key}`)}>See the whole job<Ph n="arrow-right" s={16} /></a>
             </div>
             <div className="cr-r">
-              {co.stats && <div className={`cr-num is-${co.stats.of}`}>
-                <p><span>{OF[co.stats.of]}</span><a href={co.stats.src[1]} target="_blank" rel="noopener" translate="no">{co.stats.src[0]}</a></p>
-                <ul>{co.stats.items.map(([n, t, how]) => <li key={t}><b dir="ltr">{n}</b><span>{how ? <><strong>{t}</strong><em>{how}</em></> : t}</span></li>)}</ul>
-              </div>}
+              {co.stats && <Numbers of={co.stats} />}
               <dl>{co.did.filter(([h]) => !co.stats?.covers?.includes(h)).slice(0, 4).map(([h, x]) => <div key={h}><dt>{h}</dt><dd>{x}</dd></div>)}</dl>
             </div>
           </article>))}

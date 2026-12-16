@@ -7,6 +7,7 @@ import { COMPANIES, companyHref } from './data/companies';
 import { references, roles } from './data/about';
 import { Ph } from './ph';
 import { tag } from './track';
+import { Numbers } from './career';
 
 const CAL = 'https://cal.com/wojciech-luszczynski/30-minutes';
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -57,7 +58,10 @@ export function CompanyPage() {
 
       <In className="wrap q-sec q-fqs">
         <div className="q-sec__l"><h2 className="h2">What I <mark>did</mark></h2></div>
-        <dl className="co-did">{c.did.map(([h, x], i) => <div key={h} style={{ ['--i' as string]: i }}><dt>{h}</dt><dd>{x}</dd></div>)}</dl>
+        <div>
+          {c.stats && <Numbers of={c.stats} />}
+          <dl className="co-did">{c.did.map(([h, x], i) => <div key={h} style={{ ['--i' as string]: i }}><dt>{h}</dt><dd>{x}</dd></div>)}</dl>
+        </div>
       </In>
 
       {said.length > 0 && <In className="wrap q-sec">

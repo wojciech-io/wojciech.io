@@ -24,7 +24,7 @@ export interface Company {
   did: [string, string][];
   /** whose the numbers are, the numbers (a result also says what brought it, from the same cv.ts bullet), their source;
       `covers`: points of `did` the results already tell, left out beside them */
-  stats?: { of: 'results' | 'scope' | 'company'; items: [string, string, string?][]; src: [string, string]; covers?: string[] };
+  stats?: { of: 'results' | 'scope' | 'promoted' | 'company'; items: [string, string, string?, [string, string]?][]; src?: [string, string]; covers?: string[] };
   /** names in `references` (about.ts), people who worked with me there */
   refs?: string[];
   /** label, title, address: at most two */
@@ -170,8 +170,13 @@ export const COMPANIES: Company[] = [
     sector: 'Public sector, brand and PR',
     h1: 'Eight years of speaking for a city',
     lede: 'I led marketing communication and PR at the City of Łódź Office.',
-    stats: { of: 'scope', items: [['8', 'years of speaking for the city']], src: ['wojciech.io/cv', 'https://wojciech.io/cv/'] },
+    stats: { of: 'promoted', items: [
+      ['104', 'city buildings in the Mia100 Kamienic renewal', 'I promoted the programme that renovated the city’s old tenement houses.', ['dzieje.pl, 2014', 'https://dzieje.pl/node/25843']],
+      ['345', 'couples applied for city IVF support', 'In its first year. I helped tell residents that the programme existed.', ['mp.pl, 2017', 'https://www.mp.pl/pacjent/ciaza/aktualnosci/170750,lodz-po-roku-dzialania-miejskiego-programu-in-vitro-88-ciaz-i-22-dzieci']],
+    ] },
     did: [
+      ['lodz.pl and social media', 'The rollout of the lodz.pl portal, the social media strategy and new channels to reach residents.'],
+      ['Residents and districts', 'Everyday communication with residents and support for the districts of the city.'],
       ['City brand', 'Brand communication, PR campaigns and the story told to the city’s stakeholders.'],
       ['Press and crisis', 'Media relations, crisis communication and public messages across city projects.'],
     ],
