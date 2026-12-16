@@ -3,7 +3,7 @@
    cookies, so it loads only when someone asks for it. theme=0 is its grey player; the default takes a muddy olive from the cover.
    New episode: put it here, the marks are the makers it talks about. */
 import './podcast.css';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ICONS } from './icons';
 import { Ph } from './ph';
 import { markPath } from './brand-marks';
@@ -25,13 +25,16 @@ const Logo = ({ n }: { n: string }) => {
 
 export function Podcast({ at }: { at: 'newsletter' | 'about' | 'insights' }) {
   const [on, setOn] = useState(false);
+  /* focus moves to the player once, when it opens: an inline ref would take it back on every render of the page around it */
+  const frame = useRef<HTMLIFrameElement>(null);
+  useEffect(() => { if (on) frame.current?.focus({ preventScroll: true }); }, [on]);
   const e = EPISODE;
   /* 152 px is the one size where Spotify shows this title whole (the taller ones scroll it); phones cut it at every size,
      so there the card opens the episode in Spotify instead of playing here (podcast.css) */
   /* the player takes the card's place: one thing from Spotify on the page, never a player inside a card */
   if (on) return (
     <section className="wrap pod" aria-label="Podcast">
-      <iframe ref={(f) => f?.focus({ preventScroll: true })} className="pod__fr" src={`https://open.spotify.com/embed/episode/${e.id}?utm_source=generator&theme=0`} title="AI Espresso" height="152" allow="clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" />
+      <iframe ref={frame} className="pod__fr" src={`https://open.spotify.com/embed/episode/${e.id}?utm_source=generator&theme=0`} title="AI Espresso" height="152" allow="clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" />
     </section>
   );
   return (

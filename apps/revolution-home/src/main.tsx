@@ -437,8 +437,16 @@ function Prompt({ big, flow, beat, spot }: { big?: boolean; flow?: boolean; beat
   const ctl = useRef<AbortController | null>(null);
   const log = useRef<HTMLDivElement>(null);
   useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight }); }, [turns, off]);
-  /* on a phone the answer stands under the prompt: bring it into the window when it opens and when it is complete */
-  useEffect(() => { if (flow && turns.length) log.current?.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' }); }, [flow, busy, turns.length, off]);
+  /* on a phone the answer stands under the prompt: bring it into the window when it opens, and when it is complete only if
+     it is still partly on screen, so a visitor who scrolled on is not pulled back */
+  const asked = useRef(0);
+  useEffect(() => {
+    const el = log.current;
+    if (!flow || !turns.length || !el) return;
+    const r = el.getBoundingClientRect(), opened = turns.length > asked.current;
+    asked.current = turns.length;
+    if (opened || (r.bottom > 0 && r.top < innerHeight)) el.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
+  }, [flow, busy, turns.length, off]);
   useEffect(() => () => ctl.current?.abort(), []);
   const ask = async (raw: string, via = 'Prompt submit') => {
     const q = raw.trim();
@@ -940,7 +948,8 @@ function Page() {
     const fade = !phone && !calm() && matchMedia('(hover: hover) and (pointer: fine)').matches;
     d.startViewTransition && fade ? d.startViewTransition(run) : run();
   };
-  const logos = roles.flatMap((r) => r.logos);
+  /* Definic is in the strip only, on his word (Wojciech, 16.12.2026). It is not a role in cv.ts, so no page claims a title or results there. */
+  const logos = [{ src: '/revolution/assets/logos/definic.svg', alt: 'Definic' } as (typeof roles)[number]['logos'][number], ...roles.flatMap((r) => r.logos)];
   const pg = document.body.dataset.page;
   if (pg) return (<>
     <Nav theme={theme} flip={flip} />
