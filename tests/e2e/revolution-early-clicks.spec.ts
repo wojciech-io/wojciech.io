@@ -176,6 +176,16 @@ test.describe('Clicks before React', () => {
     await page.waitForURL(/\/revolution\/contact(\.html)?\?q=Leads%20go%20cold$/);
   });
 
+  for (const lang of ['pl', 'de', 'ar']) test(`that question stays in the language of the page (${lang})`, async ({ page }) => {
+    const js = await holdReact(page, `/revolution/${lang}/`);
+    const input = page.locator('#root main .ask:not(.ask--big) input:visible').first();
+    await input.fill('Leads go cold');
+    await input.press('Enter');
+    js.fail();
+    await page.waitForURL(new RegExp(`/revolution/${lang}/contact(\\.html)?\\?q=Leads%20go%20cold$`));
+    await expect(page.locator('html')).toHaveAttribute('lang', new RegExp(`^${lang}`));
+  });
+
   test('Book a call follows its link when the script takes longer than ten seconds', async ({ page }) => {
     await holdReact(page);
     await page.locator('#root header .nav__cta').click();
