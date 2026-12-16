@@ -29,11 +29,6 @@ export interface Company {
   refs?: string[];
   /** label, title, address: at most two */
   read?: [string, string, string][];
-  /** file stem in public/revolution/h/foto, with a -720 and (unless small) a -1200 version */
-  photo: string;
-  small?: boolean;
-  /** a photo that is not free stock: whose it is, and the page it comes from */
-  credit?: [string, string];
 }
 
 const LIVE = 'https://wojciech.io/insights/';
@@ -53,7 +48,6 @@ export const COMPANIES: Company[] = [
       ['Weekly pipeline review', 'Campaign data went into a weekly review, and revenue decisions came out of it.'],
     ],
     read: [['Article', 'Lead scoring that survives contact with sales', 'insight.html'], ['Article', 'Put a review step before an AI-driven CRM update', 'insights/ai-review-before-crm-write.html']],
-    photo: 'codilime-2',
   },
   {
     slug: 'webwave', key: 'webwave', name: 'WebWave', title: 'WebWave: from first visit to paid plan',
@@ -69,7 +63,6 @@ export const COMPANIES: Company[] = [
       ['One message after sign-up', 'Website funnels, CRM follow-up and onboarding messages follow one path to conversion.'],
     ],
     read: [['Article', 'Measure activation with a mature denominator', 'insights/measure-mature-cohorts.html']],
-    photo: 'webwave-1',
   },
   {
     slug: 'tekhuset', key: 'tekhuset', name: 'Tekhuset', title: 'Tekhuset: Nordic growth for IVISKIN and Neatsvor',
@@ -86,7 +79,6 @@ export const COMPANIES: Company[] = [
     ],
     refs: ['Johanna Elise Adolfsen', 'Ida Sofie Fritzø Visnes'],
     read: [['Article', 'Selling into the Nordics when nobody there has heard of you', `${LIVE}nordic-market-entry-unknown-brand/`], ['Article', 'Find the ecommerce step worth testing', 'insights/find-ecommerce-friction.html']],
-    photo: 'tekhuset-1',
   },
   {
     slug: 'sentione', key: 'sentione', name: 'SentiOne', title: 'SentiOne: five markets, one weekly rhythm',
@@ -104,7 +96,6 @@ export const COMPANIES: Company[] = [
     ],
     refs: ['Daniel Kajak', 'Martyna Knitter', 'Felix Ostrowicki'],
     read: [['Article', 'Running GTM for a CEE B2B SaaS across five markets at once', `${LIVE}cee-b2b-saas-international-gtm/`]],
-    photo: 'sentione-1',
   },
   {
     slug: 'gi-group', key: 'gigroup', name: 'Gi Group Holding', title: 'Gi Group Holding: AI for HR operations',
@@ -120,7 +111,6 @@ export const COMPANIES: Company[] = [
       ['Adoption', 'I ran programs for executives, operations teams, change leads and local markets, and prepared the materials.'],
     ],
     read: [['Article', 'Put a review step before an AI-driven CRM update', 'insights/ai-review-before-crm-write.html']],
-    photo: 'gigroup-1', small: true,
   },
   {
     slug: 'getresponse', key: 'getresponse', name: 'GetResponse', title: 'GetResponse: lifecycle marketing after sign-up',
@@ -137,7 +127,6 @@ export const COMPANIES: Company[] = [
     ],
     refs: ['Sławomir Sulikowski', 'Rob Sikorski', 'Piotr Sobczyk'],
     read: [['Article', 'Build email segments a reviewer can audit', 'insights/overlap-safe-email-audiences.html']],
-    photo: 'getresponse-1',
   },
   {
     slug: 'marquard-media', key: 'marquard', name: 'Marquard Media Group', title: 'Marquard Media Group: nine portals, one strategy',
@@ -154,7 +143,6 @@ export const COMPANIES: Company[] = [
       ['Many owners', 'I coordinated digital teams, vendors, editors and brand owners.'],
     ],
     read: [['Article', 'Measure AI search visibility with repeatable questions', 'insights/evaluate-ai-search-visibility.html']],
-    photo: 'marquard-1',
   },
   {
     slug: 'lilla-house', key: 'lilla', name: 'Lilla House Digital', title: 'Lilla House Digital: leads for local property',
@@ -167,7 +155,6 @@ export const COMPANIES: Company[] = [
       ['Offer pages', 'I improved the pages, the tracking and the local content, with lead quality in mind.'],
       ['Budget by result', 'I measured campaigns against ROI, moved spend to what worked and managed the agencies and vendors.'],
     ],
-    photo: 'lilla-1',
   },
   {
     slug: 'moliera2', key: 'moliera2', name: 'Moliera2', title: 'Moliera2: campaigns for designer fashion',
@@ -179,7 +166,6 @@ export const COMPANIES: Company[] = [
       ['E-commerce campaigns', 'I ran the campaigns for the online store.'],
       ['Marketing and PR strategy', 'I built the strategy for marketing and public relations that the campaigns followed.'],
     ],
-    photo: 'moliera2-1', credit: ['moliera2.com', 'https://www.moliera2.com/static/2/salon-moliera2-warszawa.html'],
   },
   {
     slug: 'city-of-lodz', key: 'lodz', name: 'City of Łódź Office', title: 'City of Łódź: eight years of city communication',
@@ -198,7 +184,6 @@ export const COMPANIES: Company[] = [
       ['Press and crisis', 'Media relations, crisis communication and public messages across city projects.'],
       ['City brand', 'Brand communication, PR campaigns and the story told to the city’s stakeholders.'],
     ],
-    photo: 'lodz-1',
   },
   {
     slug: 'mbank', key: 'mbank', name: 'mBank', title: 'mBank: retail banking launches',
@@ -212,7 +197,6 @@ export const COMPANIES: Company[] = [
       ['Sales materials', 'I supported acquisition and sales materials, and the rollout of customer offers.'],
     ],
     refs: ['Dariusz Gołębiewski'],
-    photo: 'mbank-3',
   },
   {
     slug: 'lcdnikp', key: 'lcdnikp', name: 'LCDNiKP', title: 'LCDNiKP: teaching IT to adults',
@@ -224,7 +208,6 @@ export const COMPANIES: Company[] = [
       ['Classes', 'Practical IT, CMS and web design.'],
       ['Course materials', 'I prepared materials on office tools, internet services and publishing.'],
     ],
-    photo: 'lcdnikp-2',
   },
 ];
 

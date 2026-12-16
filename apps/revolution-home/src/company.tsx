@@ -5,6 +5,7 @@ import './company.css';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { COMPANIES, companyHref } from './data/companies';
 import { references, roles } from './data/about';
+import { casePicture } from './data/case-pictures';
 import { Ph } from './ph';
 import { tag } from './track';
 import { Numbers } from './career';
@@ -33,7 +34,6 @@ export function CompanyPage() {
   const role = roles.find((r) => r.key === c.key)!;
   const next = COMPANIES[(at + 1) % COMPANIES.length];
   const said = (c.refs ?? []).map((n) => references.find((r) => r.name === n)).filter((r): r is (typeof references)[number] => !!r);
-  const src = (w: number) => `/revolution/h/foto/${c.photo}-${w}.webp`;
   const book = tag('Book a call', `company_${c.slug}`);
   return (
     <main className="q-pg co-pg">
@@ -49,10 +49,10 @@ export function CompanyPage() {
           </dl>
         </div>
         <figure className="co-pic">
-          <img src={src(720)} srcSet={c.small ? undefined : `${src(720)} 720w, ${src(1200)} 1200w`} sizes="(min-width: 900px) 46vw, 100vw" alt="" width="1200" height="800" fetchPriority="high" />
+          <img src={casePicture(c.key, 720)} srcSet={`${casePicture(c.key, 720)} 720w, ${casePicture(c.key, 1200)} 1200w`} sizes="(min-width: 900px) 46vw, 100vw" alt="" width="1200" height="900" fetchPriority="high" />
           <figcaption>{role.logos.length
             ? role.logos.map((l) => <img key={l.src} src={l.src} alt={l.alt} />)
-            : <b>{c.name}</b>}{c.credit && <a href={c.credit[1]} target="_blank" rel="noopener">{`Photo: ${c.credit[0]}`}</a>}</figcaption>
+            : <b>{c.name}</b>}</figcaption>
         </figure>
       </header>
 

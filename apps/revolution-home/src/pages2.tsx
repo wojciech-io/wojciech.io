@@ -4,7 +4,7 @@ import './case-cards.css';
 import { useMemo, useState, type ComponentType } from 'react';
 import { library } from './data/library';
 import { roles, type Role } from './data/about';
-import { casePhoto } from './data/case-photos';
+import { casePicture } from './data/case-pictures';
 import { COMPANIES, hrefOfRole } from './data/companies';
 import { featured, latest, playbooks, type Post } from './data/insights';
 import { APPS } from './showcase';
@@ -35,10 +35,10 @@ const cards = roles.map((r) => ({
 }));
 /* Gi Group and Łódź leave a margin inside the logo file, SentiOne stacks its name */
 const TALL = ['sentione', 'gigroup', 'lodz'];
-/** The photo of a role with its logo on it. Decorative: the tags under the photo name the company. */
-const Photo = ({ r, big }: { r: Role; big?: boolean }) => (
+/** The picture of a role with its logo on it. Decorative: the tags under it name the company. */
+const Picture = ({ r, big }: { r: Role; big?: boolean }) => (
   <>
-    <img key={r.key} src={casePhoto(r.key, 1200)} srcSet={`${casePhoto(r.key, 720)} 720w, ${casePhoto(r.key, 1200)} 1200w`} sizes={big ? '(max-width: 900px) 100vw, 760px' : '(max-width: 900px) 100vw, 680px'} alt="" loading={big ? undefined : 'lazy'} decoding="async" />
+    <img key={r.key} src={casePicture(r.key, 1200)} srcSet={`${casePicture(r.key, 720)} 720w, ${casePicture(r.key, 1200)} 1200w`} sizes={big ? '(max-width: 900px) 100vw, 760px' : '(max-width: 900px) 100vw, 680px'} alt="" loading={big ? undefined : 'lazy'} decoding="async" />
     <span className="y-mark" aria-hidden="true" translate="no">
       {r.logos.slice(0, 2).map((l) => <img key={l.src} className={TALL.includes(r.key) ? 'is-tall' : undefined} src={l.src} alt="" />)}
       {r.wordmark && <span>{r.wordmark}</span>}
@@ -56,7 +56,7 @@ export function CasesPage() {
           <h1>Real results from<br />teams doing real work</h1>
           <div className="y-feat">
             <a className="y-feat__pic is-co" href={hrefOfRole(r.key)} {...tag('Case', 'cases_feature')}>
-              <Photo r={r} big />
+              <Picture r={r} big />
               <span className="y-metric"><b>{r.big}</b><small>{r.small}</small></span>
             </a>
             <div className="y-feat__txt">
@@ -75,7 +75,7 @@ export function CasesPage() {
         <div className="y-cases">
           {cards.map((x) => (
             <a key={x.key} className="y-case" href={hrefOfRole(x.key)} {...tag('Case', `cases_grid_${x.key}`)}>
-              <span className="y-case__pic is-co"><Photo r={x} /><span className="y-metric"><b>{x.big}</b></span></span>
+              <span className="y-case__pic is-co"><Picture r={x} /><span className="y-metric"><b>{x.big}</b></span></span>
               <p className="y-tags"><span>{x.company}</span><span className="y-years">{x.period}</span></p>
               <h3>{x.line}</h3>
               <p className="y-who"><span>{x.title}</span></p>

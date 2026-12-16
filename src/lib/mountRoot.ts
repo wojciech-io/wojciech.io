@@ -17,7 +17,8 @@ import { PREVIEW_LOCALES, TRANSLATED_PAGES, type PreviewLocale } from '../data/r
 import { hreflangToOgLocale } from '../data/locales';
 import { personName } from '../data/site';
 import { siteSchema } from '../data/siteSchema';
-import { ogArt, renderOgImage, type OgArt } from './ogImage';
+import { ogArt, ogScene, renderOgImage, type OgArt } from './ogImage';
+import { astroScenes, PAGE_SCENES } from '../data/ogScenes';
 import { NOT_MOUNTED, rootHref, rootPath, type RootLinkContext } from './rootPages';
 
 const SITE = 'https://wojciech.io';
@@ -222,25 +223,16 @@ const LOGOS: Record<string, string> = {
   'work/gi-group.html': 'gigroup', 'work/getresponse.html': 'getresponse', 'work/city-of-lodz.html': 'lodz', 'work/mbank.html': 'mbank',
 };
 const PORTRAITS: Record<string, string> = { 'index.html': 'me-point.webp', 'about.html': 'me-about.webp', 'contact.html': 'me-about.webp' };
-/** Pages about a tool show that tool: the dark captures of the Library. Everything else is carried by its title. */
-const SCREENS: Record<string, string> = {
-  'gtm.html': 'inbound-lead-review-agent', 'growth.html': 'growthhub', 'marketing.html': 'marketing-performance-hub',
-  'library.html': 'growthhub', 'app.html': 'recruitify',
-  'solutions/leads-go-cold.html': 'inbound-lead-review-agent', 'solutions/ad-budget-leaks.html': 'marketing-performance-hub',
-  'solutions/internal-tool.html': 'team-task-board', 'solutions/nobody-trusts-the-number.html': 'marketing-performance-hub', 'solutions/funnel-drops.html': 'growthhub',
-  'apps/inbound-lead-review-agent.html': 'inbound-lead-review-agent', 'apps/marketing-performance-hub.html': 'marketing-performance-hub',
-  'apps/service-growth-analytics.html': 'service-growth-analytics', 'apps/team-task-board.html': 'team-task-board',
-  'insights/evaluate-ai-search-visibility.html': 'ai-search-visibility', 'insights/dashboard-with-late-data.html': 'marketing-performance-hub',
-  'insights/measure-mature-cohorts.html': 'service-growth-analytics', 'insights/ai-review-before-crm-write.html': 'inbound-lead-review-agent',
-  'insights/keep-ownership-through-handoffs.html': 'team-task-board',
-};
 const ART = 'src/assets/og-art';
 
-async function artOf(page: string): Promise<OgArt | undefined> {
-  if (LOGOS[page]) return ogArt(join(ART, `logo-${LOGOS[page]}.webp`), 'logo');
+/** The picture of a page: the portrait, or the scene that stands for its subject. A page without either fails the build. */
+async function artOf(page: string, rtl: boolean): Promise<OgArt> {
   if (PORTRAITS[page]) return ogArt(join(H, PORTRAITS[page]), 'person');
-  return SCREENS[page] ? ogArt(join(H, 'library/tools', `${SCREENS[page]}-dark.webp`), 'screen') : undefined;
+  const scene = PAGE_SCENES[page];
+  if (!scene) throw new Error(`mountRoot: no share scene for ${page}, add it to src/data/ogScenes.ts`);
+  return ogScene([scene], rtl);
 }
+const clientOf = async (page: string) => (LOGOS[page] ? ogArt(join(ART, `logo-${LOGOS[page]}.webp`), 'logo') : undefined);
 
 /** Writes a card and returns its address, with a version: /og/* is cached for a year. */
 async function writeCard(dist: string, lang: string, name: string, input: Parameters<typeof renderOgImage>[0]): Promise<string> {
@@ -275,9 +267,7 @@ export async function cardsForAstroPages(dist: string): Promise<number> {
       const was = /<meta property="og:image" content="([^"]+)"/.exec(html)?.[1];
       const title = unesc(/<meta property="og:title" content="([^"]*)"/.exec(html)?.[1] ?? '').replace(/\s*·\s*wojciech\.io$/, '');
       if (!was || !title || OWN_CARD.test(was)) continue;
-      const slug = /^insights\/([\w-]+)\/$/.exec(at)?.[1];
-      const cover = slug ? join(ART, `cover-${slug}.webp`) : '';
-      const art = cover && existsSync(cover) ? await ogArt(cover, 'scene') : undefined;
+      const art = await ogScene(astroScenes(at), l.key === 'ar');
       const card = await writeCard(dist, l.key, at.replace(/\/$/, '').replaceAll('/', '-') || 'home', { title, lang: l.key, art });
       // og:image, twitter:image and the image of the structured data are the same address
       writeFileSync(path, html.replaceAll(was, SITE + card));
@@ -301,12 +291,12 @@ export async function mountNewSite(dist: string): Promise<number> {
   const own = new Map(PREVIEW_LOCALES.map((l) => [l.key, l.key === 'en' ? [] : astroPages(dist, l.key)]));
   let count = 0;
   for (const page of MOUNTED_PAGES) {
-    const art = await artOf(page);
+    const client = await clientOf(page);
     for (const l of mountedLocales(page)) {
       const from = join(dist, 'revolution', l.key === 'en' ? '' : l.key, page);
       if (!existsSync(from)) throw new Error(`mountRoot: ${from} is missing`);
       const source = readFileSync(from, 'utf8');
-      const card = await writeCard(dist, l.key, page.replace(/\.html$/, '').replace('/', '-'), { title: pageText(source, page, l).heading, lang: l.key, art });
+      const card = await writeCard(dist, l.key, page.replace(/\.html$/, '').replace('/', '-'), { title: pageText(source, page, l).heading, lang: l.key, art: await artOf(page, l.key === 'ar'), client });
 
       const to = file(dist, page, l.key);
       mkdirSync(dirname(to), { recursive: true });

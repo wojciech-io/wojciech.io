@@ -1,14 +1,13 @@
 import sharp from 'sharp';
 import satori from 'satori';
 import { Resvg } from '@resvg/resvg-js';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 /**
- * The share card, 1200 x 630. Type first: a large title in wojciech-io on near-black, the mark in the corner.
- * A page that has something real to show adds exactly one thing: a screen of the tool, cut by the edge,
- * the client's own logo in white, or the portrait. No panels, badges or decoration. Articles with a cover
- * stand on the cover's white. One renderer for every page, so a shared link always looks like the site.
+ * The share card, 1200 x 630. One studio for all of them: near-black, a title of three lines at most in wojciech-io,
+ * and the subject of the page as a 3D scene that runs to the edges. Home, About and Contact carry the portrait.
+ * No panels, badges or bare type. One renderer for every page, so a shared link always looks like the site.
  */
 
 const asset = (p: string) => readFileSync(resolve(process.cwd(), p));
@@ -26,19 +25,20 @@ const FONTS = [
 export type OgLang = 'en' | 'pl' | 'de' | 'es' | 'it' | 'dk' | 'no' | 'jp' | 'ar';
 
 export interface OgArt {
-  /** PNG as a data URI. */
+  /** Picture as a data URI. */
   src: string;
   width: number;
   height: number;
-  /** `person`: stands on the bottom edge. `screen`: a real tool, cut by the corner. `logo`: a client, white. `scene`: an article cover. */
-  mode: 'person' | 'screen' | 'logo' | 'scene';
+  /** `person`: a cutout on the bottom edge. `scene`: a render that fills the card. */
+  mode: 'person' | 'scene';
 }
 
 export interface OgImageInput {
   title: string;
   lang?: OgLang;
-  /** Left out when the page has nothing real of its own: the title then carries the card. */
   art?: OgArt;
+  /** The client's logo, white, beside the mark. */
+  client?: OgArt;
 }
 
 export const OG_IMAGE_WIDTH = 1200;
@@ -48,6 +48,9 @@ const LIME = '#D2FF00';
 const INK = '#0A0A0A';
 const PAD = 64;
 const PAPER = '#FFFFFF';
+const MAX_LINES = 3;
+/** Ends a unit that the next one follows without a space. */
+const GLUE = '\u2060';
 
 const MARK = 'M11.4 26h7.6V39.5a4.6 4.6 0 0 0 9.2 0V26h7.6V39.5a4.6 4.6 0 0 0 9.2 0V11.5h7.6V39.5A12.2 12.2 0 0 1 32 48.348A12.2 12.2 0 0 1 11.4 39.5z';
 const uri = (svg: string) => `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
@@ -57,8 +60,39 @@ type Node = { type: string; props: Record<string, unknown> };
 const box = (style: Record<string, unknown>, children?: unknown): Node => ({ type: 'div', props: { style: { display: 'flex', ...style }, children } });
 const img = (src: string, width: number, height: number, style: Record<string, unknown> = {}): Node => ({ type: 'img', props: { src, width, height, style } });
 
-/** Width a title takes, in em: CJK glyphs are square, the rest about half of that. */
-const ems = (s: string) => [...s].reduce((n, c) => n + (/[　-鿿＀-￯]/.test(c) ? 1 : 0.52), 0);
+/** Advance widths of a font, read from its cmap and hmtx tables: Satori does not say where it breaks a line. */
+function widths(file: string) {
+  const f = asset(`src/assets/og-fonts/wojciech-io-${file}.ttf`);
+  const table = (tag: string) => {
+    for (let i = 0; i < f.readUInt16BE(4); i += 1) if (f.toString('latin1', 12 + i * 16, 16 + i * 16) === tag) return f.readUInt32BE(20 + i * 16);
+    throw new Error(`ogImage: no ${tag} table in ${file}`);
+  };
+  const [em, metrics, hmtx, cmap] = [f.readUInt16BE(table('head') + 18), f.readUInt16BE(table('hhea') + 34), table('hmtx'), table('cmap')];
+  const glyphs = new Map<number, number>();
+  for (let i = 0; i < f.readUInt16BE(cmap + 2); i += 1) {
+    const at = cmap + f.readUInt32BE(cmap + 8 + i * 8);
+    if (f.readUInt16BE(at) === 12) {
+      for (let g = 0; g < f.readUInt32BE(at + 12); g += 1) {
+        const [from, to, id] = [0, 4, 8].map((o) => f.readUInt32BE(at + 16 + g * 12 + o));
+        for (let c = from; c <= to; c += 1) glyphs.set(c, id + c - from);
+      }
+    } else if (f.readUInt16BE(at) === 4) {
+      const n = f.readUInt16BE(at + 6) / 2;
+      for (let g = 0; g < n; g += 1) {
+        const [end, start, delta, range] = [14, 16 + n * 2, 16 + n * 4, 16 + n * 6].map((o) => f.readUInt16BE(at + o + g * 2));
+        for (let c = start; c <= end && c < 0xffff; c += 1) {
+          const id = range ? f.readUInt16BE(at + 16 + n * 6 + g * 2 + range + (c - start) * 2) : c;
+          if (id) glyphs.set(c, (id + delta) & 0xffff);
+        }
+      }
+    }
+  }
+  return (c: string) => { const g = glyphs.get(c.codePointAt(0)!); return g === undefined ? undefined : f.readUInt16BE(hmtx + Math.min(g, metrics - 1) * 4) / em; };
+}
+const ADVANCE = ['600', 'japanese-600', 'arabic-600'].map(widths);
+
+/** Width of a text in em, with the tracking of the title. */
+const ems = (s: string, tracking: number) => [...s].reduce((n, c) => n + (ADVANCE.map((w) => w(c)).find((w) => w !== undefined) ?? 1) + tracking, 0);
 
 /**
  * The units a line may break between. Satori lays words out left to right and breaks Japanese anywhere, so
@@ -66,7 +100,10 @@ const ems = (s: string) => [...s].reduce((n, c) => n + (/[　-鿿＀-￯]/.test(
  */
 function pieces(text: string, lang: OgLang): string[] {
   if (lang === 'ar') return text.match(/(?:[^\s\u0600-\u06ff]+(?:\s+(?=[^\s\u0600-\u06ff]))?)+|\S+/g) ?? [text];
-  if (lang !== 'jp') return text.split(/\s+/);
+  if (lang !== 'jp') {
+    // a compound too long for a line of its own may break after its hyphens
+    return text.split(/\s+/).flatMap((w) => (w.length > 15 ? w.split(/(?<=-)(?=\p{L}{3})/u).map((part, i, all) => (i < all.length - 1 ? part + GLUE : part)) : [w]));
+  }
   const out: string[] = [];
   for (const { segment } of new Intl.Segmenter('ja', { granularity: 'word' }).segment(text)) {
     // punctuation and particles never start a line
@@ -76,76 +113,104 @@ function pieces(text: string, lang: OgLang): string[] {
   return out;
 }
 
-/** Room for the title, and the sizes it may take there, largest first. */
+/** Room for the title and the sizes it may take there, largest first. */
 const ROOM = {
-  type: { width: 1072, height: 400, sizes: [124, 116, 108, 100, 92, 84, 76, 68, 60] },
-  logo: { width: 1072, height: 400, sizes: [116, 108, 100, 92, 84, 76, 68, 60] },
-  person: { width: 600, height: 410, sizes: [92, 84, 76, 68, 60, 54, 48] },
-  screen: { width: 500, height: 410, sizes: [76, 70, 64, 58, 52, 46, 42] },
-  scene: { width: 520, height: 400, sizes: [76, 70, 64, 58, 52, 46, 42] },
+  type: { width: 1000, sizes: [112, 104, 96, 88, 80, 72, 64, 56] },
+  person: { width: 590, sizes: [92, 84, 76, 70, 64, 58, 52, 46] },
+  scene: { width: 522, sizes: [88, 82, 76, 70, 64, 60, 56, 52, 48, 44] },
 };
 
-function titleSize(title: string, lang: OgLang, room: { width: number; height: number; sizes: number[] }): number {
-  const longest = Math.max(...pieces(title, lang).map(ems));
-  const leading = lang === 'ar' ? 1.28 : lang === 'jp' ? 1.2 : 1.02;
-  const fits = (size: number) => Math.ceil((ems(title) * size) / (room.width * 0.88)) * size * leading <= room.height && longest * size < room.width;
-  return room.sizes.find(fits) ?? room.sizes[room.sizes.length - 1];
+const join = (units: string[], gap: string) => units.join(gap).replaceAll(`${GLUE}${gap}`, '').replaceAll(GLUE, '');
+
+/** The fewest lines the text needs at this size, split as evenly as it goes. `even` refuses a last line that is a leftover word. */
+function breakLines(units: string[], gap: string, tracking: number, max: number, even: boolean): string[][] | undefined {
+  const width = (from: number, to: number) => ems(join(units.slice(from, to), gap), tracking);
+  for (let count = 1; count <= MAX_LINES; count += 1) {
+    let best: { cost: number; cuts: number[] } | undefined;
+    const walk = (from: number, left: number, sizes: number[], cuts: number[]) => {
+      if (left === 1) {
+        const all = [...sizes, width(from, units.length)];
+        const cost = all.reduce((n, w) => n + w * w, 0);
+        const last = all[all.length - 1];
+        if (last <= max && (!even || count === 1 || last > 0.4 * Math.max(...all)) && (!best || cost < best.cost)) best = { cost, cuts };
+        return;
+      }
+      for (let to = from + 1; to <= units.length - left + 1; to += 1) if (width(from, to) <= max) walk(to, left - 1, [...sizes, width(from, to)], [...cuts, to]);
+    };
+    walk(0, count, [], []);
+    if (best) { const cuts = [0, ...best.cuts, units.length]; return cuts.slice(1).map((to, i) => units.slice(cuts[i], to)); }
+  }
+  return undefined;
 }
 
-/** A picture as Satori and resvg can read it: neither decodes WebP. */
-export async function ogArt(path: string, mode: OgArt['mode']): Promise<OgArt> {
+/** Size and lines of a title. One that cannot stand in three lines gives way to its first clause. */
+function setTitle(title: string, lang: OgLang, room: { width: number; sizes: number[] }): { size: number; lines: string[][] } {
+  const [tracking, gap] = [lang === 'ar' || lang === 'jp' ? 0 : -0.045, lang === 'jp' ? '' : ' '];
+  const clause = /^(.{8,}?)(?:[.:?]\s|[。：]|\s[|·]\s)/.exec(title)?.[1];
+  for (const text of clause ? [title, clause] : [title]) {
+    const units = pieces(text, lang);
+    for (const even of [true, false]) for (const size of room.sizes) {
+      const lines = breakLines(units, gap, tracking, room.width / size, even);
+      if (lines) return { size, lines };
+    }
+  }
+  const units = pieces(clause ?? title, lang);
+  for (let size = room.sizes[room.sizes.length - 1]; size > 24; size -= 2) {
+    const lines = breakLines(units, gap, tracking, room.width / size, false);
+    if (lines) return { size, lines };
+  }
+  return { size: 24, lines: [units] };
+}
+
+/** A picture as Satori and resvg can read it: neither decodes WebP. `rtl` takes the other side of a scene. */
+export async function ogArt(path: string, mode: OgArt['mode'] | 'logo', rtl = false): Promise<OgArt> {
   const source = sharp(path);
-  const { width = 0, height = 0 } = await source.metadata();
-  // the captures of the tools end in a one-pixel frame that would draw a line across the card
-  if (mode === 'screen') source.extract({ left: 8, top: 8, width: width - 16, height: height - 16 });
-  const { data, info } = await source
-    .resize({ width: 1240, height: 1240, fit: 'inside', withoutEnlargement: true })
-    .png()
-    .toBuffer({ resolveWithObject: true });
-  return { src: `data:image/png;base64,${data.toString('base64')}`, width: info.width, height: info.height, mode };
+  if (mode === 'scene') source.extract({ left: rtl ? 588 : 12, top: 0, width: OG_IMAGE_WIDTH, height: OG_IMAGE_HEIGHT });
+  else source.resize({ width: 1240, height: 1240, fit: 'inside', withoutEnlargement: true });
+  const { data, info } = await source.png().toBuffer({ resolveWithObject: true });
+  return { src: `data:image/png;base64,${data.toString('base64')}`, width: info.width, height: info.height, mode: mode === 'person' ? 'person' : 'scene' };
 }
 
-/** The one picture a card may carry. `rtl` mirrors the layout, never the picture. */
+/** The first of these studio scenes that exists (src/assets/og-art/scene-*.webp, names in src/data/ogScenes.ts). */
+export function ogScene(names: string[], rtl = false): Promise<OgArt> {
+  const path = names.map((n) => `src/assets/og-art/scene-${n}.webp`).find((p) => existsSync(resolve(process.cwd(), p)));
+  if (!path) throw new Error(`ogImage: no scene named ${names.join(', ')}`);
+  return ogArt(path, 'scene', rtl);
+}
+
 function place(art: OgArt, rtl: boolean): Node {
-  const side = (px: number) => (rtl ? { left: `${px}px` } : { right: `${px}px` });
-  const at = ([w, h]: readonly [number, number], style: Record<string, unknown>) => box({ position: 'absolute', width: `${w}px`, height: `${h}px`, ...style }, img(art.src, w, h));
-  const fit = (w: number, h: number) => {
-    const k = Math.min(w / art.width, h / art.height);
-    return [Math.round(art.width * k), Math.round(art.height * k)] as const;
-  };
-  if (art.mode === 'person') return at(fit(560, 590), { ...side(24), bottom: '0px' });
-  if (art.mode === 'scene') return at(fit(700, 438), { ...side(-36), bottom: '34px' });
-  if (art.mode === 'logo') return at(fit(300, 64), { ...side(PAD), bottom: `${PAD - 8}px` });
-  return at(fit(760, 560), { ...side(-120), top: '112px' });
+  if (art.mode === 'scene') return box({ position: 'absolute', left: '0px', top: '0px', width: '1200px', height: '630px' }, img(art.src, 1200, 630));
+  const k = Math.min(560 / art.width, 590 / art.height);
+  const [w, h] = [Math.round(art.width * k), Math.round(art.height * k)];
+  return box({ position: 'absolute', width: `${w}px`, height: `${h}px`, bottom: '0px', ...(rtl ? { left: '24px' } : { right: '24px' }) }, img(art.src, w, h));
 }
 
-export async function renderOgImage({ title: raw, lang = 'en', art }: OgImageInput) {
+export async function renderOgImage({ title: raw, lang = 'en', art, client }: OgImageInput) {
   // a number stays with its noun and a one-letter word never ends a line
   const title = raw.replace(/(^|\s)(\d+|\p{L}) (?=\p{L})/gu, '$1$2\u00a0');
   const rtl = lang === 'ar';
   const cjk = lang === 'jp';
-  const room = ROOM[art?.mode ?? 'type'];
-  const size = titleSize(title, lang, room);
-  const light = art?.mode === 'scene';
+  const { size, lines } = setTitle(title, lang, ROOM[art?.mode ?? 'type']);
   const family = rtl ? 'WioAr, Wio' : cjk ? 'WioJa, Wio' : 'Wio, WioJa, WioAr';
 
-  const run = (value: string, px: number, style: Record<string, unknown>): Node => {
-    if (!rtl && !cjk) return box(style, value);
-    const gap = rtl ? `${Math.round(px * 0.26)}px` : '0px';
-    return box({ ...style, flexWrap: 'wrap', flexDirection: rtl ? 'row-reverse' : 'row', justifyContent: 'flex-start', columnGap: gap }, pieces(value, lang).map((p) => {
-      // a full stop has no direction of its own and would land on the right of an Arabic word
-      const end = rtl ? /^(.*[\u0600-\u06ff])([.:!,;)]+)$/.exec(p) : null;
-      return end ? box({ flexDirection: 'row-reverse' }, [box({}, end[1]), box({}, end[2])]) : box({}, p);
-    }));
+  const piece = (p: string): Node => {
+    // a full stop has no direction of its own and would land on the right of an Arabic word
+    const end = rtl ? /^(.*[\u0600-\u06ff])([.:!,;)]+)$/.exec(p) : null;
+    return end ? box({ flexDirection: 'row-reverse' }, [box({}, end[1]), box({}, end[2])]) : box({}, p);
   };
+  const line = (units: string[]): Node => (rtl
+    ? box({ flexDirection: 'row-reverse', whiteSpace: 'nowrap', columnGap: `${Math.round(size * 0.26)}px` }, units.map(piece))
+    : box({ whiteSpace: 'nowrap' }, join(units, cjk ? '' : ' ')));
+  const logo = client && Math.min(170 / client.width, 40 / client.height);
 
   const svg = await satori(
-    box({ width: '1200px', height: '630px', position: 'relative', background: light ? PAPER : INK, padding: `${PAD - 12}px ${PAD}px ${PAD - 8}px`, fontFamily: family, color: light ? INK : PAPER, flexDirection: 'column', justifyContent: 'space-between', alignItems: rtl ? 'flex-end' : 'flex-start' }, [
+    box({ width: '1200px', height: '630px', position: 'relative', background: INK, padding: `${PAD - 8}px ${PAD}px ${PAD - 8}px`, fontFamily: family, color: PAPER, flexDirection: 'column', justifyContent: 'space-between', alignItems: rtl ? 'flex-end' : 'flex-start' }, [
       ...(art ? [place(art, rtl)] : []),
-      run(title, size, { width: `${room.width}px`, fontSize: `${size}px`, fontWeight: 600, lineHeight: rtl ? 1.28 : cjk ? 1.2 : 1.02, letterSpacing: rtl || cjk ? '0' : '-0.045em', textWrap: 'balance' }),
+      box({ flexDirection: 'column', alignItems: rtl ? 'flex-end' : 'flex-start', fontSize: `${size}px`, fontWeight: 600, lineHeight: rtl ? 1.28 : cjk ? 1.2 : 1.04, letterSpacing: rtl || cjk ? '0' : '-0.045em' }, lines.map(line)),
       box({ flexDirection: rtl ? 'row-reverse' : 'row', alignItems: 'center', gap: '16px' }, [
         img(TILE, 56, 56),
         box({ fontSize: '32px', fontWeight: 600, letterSpacing: '-0.03em', fontFamily: 'Wio' }, 'wojciech.io'),
+        ...(client && logo ? [box({ width: '2px', height: '36px', margin: '0 8px', background: '#4A4A4A' }), img(client.src, Math.round(client.width * logo), Math.round(client.height * logo))] : []),
       ]),
     ]) as never,
     { width: OG_IMAGE_WIDTH, height: OG_IMAGE_HEIGHT, fonts: FONTS },
