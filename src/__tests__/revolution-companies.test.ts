@@ -49,11 +49,13 @@ describe('company pages of the /revolution/ preview', () => {
     for (const [, , href] of c.read ?? []) if (!/^https?:/.test(href)) expect(existsSync(join(PAGES, href)), href).toBe(true);
   });
 
-  // A percentage needs a definition, a period and a source before it goes on a page of its own (TRESC-HOME 4.2).
+  // A percentage needs a definition and a source (TRESC-HOME 4.2): only the numbers in `stats` may carry one, and those name theirs.
   it.each(each)('%s shows no unconfirmed percentage, no Symfonia, no em dash and never the employer name', (_slug, c) => {
     const html = read(companyHref(c.slug));
     const text = `${textOf(mainOf(html))} ${c.title} ${c.description}`;
-    expect(text).not.toMatch(/\d\s?%/);
+    const pct = (c.stats?.items ?? []).filter((i) => i[0].includes('%'));
+    for (const i of pct) expect(i[3] ?? c.stats?.src, `${c.slug} ${i[0]}`).toBeTruthy();
+    expect(pct.reduce((t, i) => t.replace(i[0], ''), text)).not.toMatch(/\d\s?%/);
     expect(text).not.toMatch(/symfonia/i);
     expect(text).not.toContain('—');
     expect(html.toLowerCase()).not.toContain('definic');

@@ -52,7 +52,7 @@ export function CompanyPage() {
           <img src={src(720)} srcSet={c.small ? undefined : `${src(720)} 720w, ${src(1200)} 1200w`} sizes="(min-width: 900px) 46vw, 100vw" alt="" width="1200" height="800" fetchPriority="high" />
           <figcaption>{role.logos.length
             ? role.logos.map((l) => <img key={l.src} src={l.src} alt={l.alt} />)
-            : <b>{c.name}</b>}</figcaption>
+            : <b>{c.name}</b>}{c.credit && <a href={c.credit[1]} target="_blank" rel="noopener">{`Photo: ${c.credit[0]}`}</a>}</figcaption>
         </figure>
       </header>
 

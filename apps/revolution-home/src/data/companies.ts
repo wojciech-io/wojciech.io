@@ -32,6 +32,8 @@ export interface Company {
   /** file stem in public/revolution/h/foto, with a -720 and (unless small) a -1200 version */
   photo: string;
   small?: boolean;
+  /** a photo that is not free stock: whose it is, and the page it comes from */
+  credit?: [string, string];
 }
 
 const LIVE = 'https://wojciech.io/insights/';
@@ -177,7 +179,7 @@ export const COMPANIES: Company[] = [
       ['E-commerce campaigns', 'I ran the campaigns for the online store.'],
       ['Marketing and PR strategy', 'I built the strategy for marketing and public relations that the campaigns followed.'],
     ],
-    photo: 'moliera2-1',
+    photo: 'moliera2-1', credit: ['moliera2.com', 'https://www.moliera2.com/static/2/salon-moliera2-warszawa.html'],
   },
   {
     slug: 'city-of-lodz', key: 'lodz', name: 'City of Łódź Office', title: 'City of Łódź: eight years of city communication',
