@@ -1,8 +1,9 @@
-// Writes src/styles/chrome.css: the header, menu, phone sheet and footer rules of the React app, for the Astro pages.
+// Writes src/styles/chrome.css: the footer and newsletter form rules of the React app, for the Astro pages. The header and
+// the menu have one stylesheet for both halves, src/styles/menu.css, so nothing of them is copied here.
 //
 // The two halves of the site share one look, so the Astro chrome uses the app's own markup classes and its own rules
 // instead of a second hand-written copy. This script reads the built stylesheet of the app (npm run build:home) and
-// keeps the rules that can only match chrome elements. Run it after a change to the app's menu or footer:
+// keeps the rules that can only match chrome elements. Run it after a change to the app's footer:
 //
 //   npm run build:home && node scripts/build-chrome-css.mjs
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -12,10 +13,10 @@ const IN = 'public/revolution/assets/home/home.css';
 const OUT = 'src/styles/chrome.css';
 
 /** Classes that belong to the chrome. A selector is kept when every class in it is here. */
-const OWN = /^(nav(__[a-z]+)?|logo(__mk(--rev)?)?|wm(--dom)?|mm__wrap|rp(__[a-z]+)?|mp(--[a-z]+|__[a-z]+)?|mb(--s)?|mapp|ma(--[a-z]+|__[a-z]+)?|pa(--\d+|__[a-z0-9]+)?|mn(__pic|__lang)?|mc(--call)?|ms(__[a-z]+)?|mnl(__top)?|q-nlf(__[a-z]+)?|q-nlok|q-hp|q-arr|lang(__[a-z]+)?|sheet|sm(__[a-z0-9]+(--[a-z0-9]+)?)?|pf(__[a-z]+(--ghost)?)?|cv(__[ld])?)$/;
+const OWN = /^(logo(__mk(--rev)?)?|wm|q-nlf(__[a-z]+)?|q-nlok|q-hp|q-arr|pf(__[a-z]+(--ghost)?)?|cv(__[ld])?)$/;
 /** States and parts that only mean something next to one of the classes above. */
-const STATE = /^(on|is-open|is-up|is-on|is-in|has-mm|on-dark|end|mark|ph|q-btn(--lime)?)$/;
-const DEAD = /data-logo=|data-font|data-bg|mm__caret|rp__ic|nav__hi/;
+const STATE = /^(on|end|mark|ph|q-btn(--lime)?)$/;
+const DEAD = /data-logo=|data-font|data-bg/;
 
 const classes = (sel) => [...sel.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)].map((m) => m[1]);
 // The logo experiment is over: its :not() always matches. :root:root keeps the specificity it had.

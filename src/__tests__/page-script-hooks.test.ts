@@ -54,9 +54,13 @@ function code(source: string): string {
     .replace(/\{\/\*[\s\S]*?\*\/\}/g, ' ');
 }
 
+/** The header's markup is built in this file and placed with set:html, so its ids count for the page that imports it. */
+const MENU = readFileSync('src/lib/menu/render.ts', 'utf8');
+const withMarkup = (source: string) => (source.includes("/lib/menu/render'") ? source + MENU : source);
+
 const files = [...astroFiles(PAGES), ...astroFiles(COMPONENTS)].map((path) => ({
   file: relative(process.cwd(), path),
-  source: readFileSync(path, 'utf8'),
+  source: withMarkup(readFileSync(path, 'utf8')),
   scan: code(readFileSync(path, 'utf8')),
 }));
 

@@ -2,8 +2,8 @@ import { getCollection } from 'astro:content';
 import type { UiLocale } from '../data/uiStrings';
 import { insightLocale, insightSlug, type InsightPost } from './insights';
 
-/** The three articles of the Read panel, the same ones as on the React pages (NOTES in apps/revolution-home/src/main.tsx). */
-const PICKS = ['claude-fable-5-2-vs-gpt-6-astra', 'cee-b2b-saas-international-gtm', 'lead-scoring-that-survives-sales'] as const;
+/** The two articles of the Insights panel (src/lib/menu/data.ts). */
+const PICKS = ['claude-fable-5-2-vs-gpt-6-astra', 'lead-scoring-that-survives-sales'] as const;
 
 export interface MenuNote {
   slug: string;

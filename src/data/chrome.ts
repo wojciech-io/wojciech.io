@@ -1,6 +1,6 @@
-// The menu and the footer of the Astro pages: the same groups, words and order as the React pages
-// (MENU and Footer in apps/revolution-home/src/main.tsx). The words are written in English here and looked up in
-// src/data/revolution-i18n/<lang>.json, so both halves of the site say the same thing in all nine languages.
+// The footer of the Astro pages: the same groups, words and order as the React pages (Footer in
+// apps/revolution-home/src/main.tsx). The menu is in src/lib/menu/data.ts. The words of both are written in English and
+// looked up in src/data/revolution-i18n/<lang>.json, so both halves of the site say the same thing in all nine languages.
 import pl from './revolution-i18n/pl.json';
 import de from './revolution-i18n/de.json';
 import es from './revolution-i18n/es.json';
@@ -35,37 +35,13 @@ export function chromeText(locale: UiLocale) {
 const INSIGHTS_IN = new Set<UiLocale>(['en', 'pl', 'de', 'es', 'it', 'ar']);
 const COMPARE_IN = new Set<UiLocale>(['en', 'pl', 'de', 'es', 'it']);
 
-/** Address of a page in a language. The problem pages (/solutions/) are in English only. */
+/** Address of a page in a language. The problem pages (/solutions/) and the app pages (/apps/) are in English only. */
 export function chromeHref(path: string, locale: UiLocale): string {
-  if (!path.startsWith('/') || locale === 'en' || path.startsWith('/solutions/')) return path;
+  if (!path.startsWith('/') || locale === 'en' || path.startsWith('/solutions/') || path.startsWith('/apps/')) return path;
   if (path.startsWith('/insights/') && !INSIGHTS_IN.has(locale)) return path;
   if (path.startsWith('/compare/') && !COMPARE_IN.has(locale)) return path;
   return `/${locale}${path}`;
 }
-
-export interface ChromeLink {
-  t: string;
-  d: string;
-  href: string;
-  icon?: PhosphorName;
-}
-export interface ChromeGroup {
-  k: 'work' | 'solutions' | 'read' | 'me';
-  label: string;
-}
-
-export const GROUPS: readonly ChromeGroup[] = [
-  { k: 'work', label: 'Work' },
-  { k: 'solutions', label: 'Solutions' },
-  { k: 'read', label: 'Read' },
-  { k: 'me', label: 'About' },
-];
-
-export const PROOF: readonly ChromeLink[] = [
-  { t: 'Cases', d: 'Problem, build, result', href: '/work/', icon: 'briefcase' },
-  { t: 'The system', d: 'Before and after, one pipeline', href: '/#system', icon: 'selection' },
-  { t: 'Library', d: 'Free tools, repos, prompts and demos', href: '/library/', icon: 'books' },
-];
 
 export const APPS = [
   { k: 'relora', t: 'Relora', d: 'Who is waiting for your reply', href: '/app/?app=relora' },
@@ -73,50 +49,6 @@ export const APPS = [
   { k: 'growth', t: 'Growth B2C', d: 'The step where people stop', href: '/app/?app=growth' },
   { k: 'woody', t: 'Woody', d: 'Drafts held until you say yes', href: '/app/?app=woody' },
 ] as const;
-
-export const PROBLEMS: readonly ChromeLink[] = [
-  { t: 'Leads go cold', d: 'Replies drafted before the lead cools', href: '/solutions/leads-go-cold/' },
-  { t: 'Ad budget leaks', d: 'Ad spend traced to pipeline', href: '/solutions/ad-budget-leaks/' },
-  { t: 'Funnel drops', d: 'Find the step that loses people', href: '/solutions/funnel-drops/' },
-  { t: 'Nobody trusts the number', d: 'Every team reads the same pipeline', href: '/solutions/nobody-trusts-the-number/' },
-  { t: 'The CRM is a mess', d: 'Duplicates, owners, stages', href: '/solutions/crm-is-a-mess/' },
-  { t: 'We need an internal tool', d: 'A small app your team runs', href: '/solutions/internal-tool/' },
-];
-
-export const ROLES: readonly ChromeLink[] = [
-  { t: 'Founder or CEO', d: 'Where revenue leaks and what to fix first', href: '/?role=founder#broken', icon: 'user' },
-  { t: 'Sales lead', d: 'Fewer manual steps between form and call', href: '/?role=sales#broken', icon: 'funnel' },
-  { t: 'Marketing lead', d: 'Campaigns measured in pipeline', href: '/?role=marketing#broken', icon: 'megaphone' },
-  { t: 'RevOps', d: 'Data, routing and scoring that hold', href: '/?role=revops#broken', icon: 'stack' },
-];
-
-export const STAGES: readonly ChromeLink[] = [
-  { t: 'Founder-led sales', d: 'Up to 20 people in go-to-market', href: '/contact/?size=0', icon: 'bars-1' },
-  { t: 'Building the team', d: '20 to 100 people in go-to-market', href: '/contact/?size=1', icon: 'bars-2' },
-  { t: 'Growth has stalled', d: '100 to 500 people in go-to-market', href: '/contact/?size=2', icon: 'bars-3' },
-];
-
-export const READ: readonly ChromeLink[] = [
-  { t: 'All insights', d: '65 notes on GTM, CRM data and AI', href: '/insights/', icon: 'book-open' },
-  { t: 'Model comparisons', d: 'Head to head, scored on the work', href: '/compare/', icon: 'scales' },
-  { t: 'Operator playbooks', d: 'What I run, step by step', href: '/insights/?cat=Operator%20Playbooks', icon: 'list-checks' },
-  { t: 'Stack', d: 'The tools that power my CLI', href: '/stack/', icon: 'stack' },
-];
-
-export const ESPRESSO: ChromeLink = { t: 'AI Espresso', d: 'One short note on what changed in AI', href: '/newsletter/', icon: 'coffee' };
-
-export const ME: readonly ChromeLink[] = [
-  { t: 'About me', d: 'Twenty years in B2B growth', href: '/about/', icon: 'user' },
-  { t: 'Certificates', d: 'Google, HubSpot, Reforge and more', href: '/about/#certs', icon: 'seal' },
-  { t: 'References', d: 'What people I worked with say', href: '/about/#references', icon: 'quotes' },
-  { t: 'Contact', d: 'Write a brief in four clicks', href: '/contact/', icon: 'envelope' },
-];
-
-export const LENSES: readonly ChromeLink[] = [
-  { t: 'GTM', d: 'CRM, outbound and paid in one pipeline', href: '/gtm/', icon: 'funnel' },
-  { t: 'Marketing', d: 'Demand you can trace to revenue', href: '/marketing/', icon: 'megaphone' },
-  { t: 'Growth', d: 'One test a week, measured in revenue', href: '/growth/', icon: 'trend-up' },
-];
 
 /** Quotes stay in the words they were written in (they are in _invariant.json for the same reason). */
 export const QUOTES = [

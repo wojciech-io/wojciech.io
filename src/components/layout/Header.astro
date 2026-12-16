@@ -1,28 +1,19 @@
 ---
-// The header of the Astro pages. Same groups, markup and classes as Nav and Sheet in apps/revolution-home/src/main.tsx,
-// styled by src/styles/chrome.css (generated from the React app) and src/styles/chrome-astro.css (what Astro adds).
-// Words and links: src/data/chrome.ts.
-import Ph from '../ui/Ph.astro';
-import SearchModal from '../ui/SearchModal.astro';
-import ThemeToggle from '../ui/ThemeToggle.astro';
-import MenuApps from './chrome/MenuApps.astro';
-import MenuNotes from './chrome/MenuNotes.astro';
-import MenuSaid from './chrome/MenuSaid.astro';
-import NewsletterForm from './chrome/NewsletterForm.astro';
-import ProblemArt from './chrome/ProblemArt.astro';
+// The header of the Astro pages. The React pages draw the same one (apps/revolution-home/src/nav.tsx): what is in it
+// (src/lib/menu/data.ts), its markup (render.ts), its behaviour (wire.ts) and its looks (src/styles/menu.css) are shared.
 import { localizedHomeList } from '../../data/locales';
 import { localizedPageSlugs, type LocalizedPageSlug } from '../../data/localizedPages';
 import { getLocaleFromPath } from '../../data/uiStrings';
-import { CAL_BOOKING_LINK, SITE } from '../../data/site';
+import { CAL_BOOKING_LINK } from '../../data/site';
+import { chromeHref, chromeText } from '../../data/chrome';
 import { localizedInsightLocales } from '../../lib/insights';
-import { SOCIAL_MARKS } from '../../data/socialMarks';
-import { ESPRESSO, GROUPS, LENSES, ME, PROBLEMS, PROOF, READ, ROLES, STAGES, chromeHref, chromeText, type ChromeLink } from '../../data/chrome';
+import { menuNotes } from '../../lib/menuNotes';
+import { renderHeader, renderSheet, type MenuOptions } from '../../lib/menu/render';
 
 const pathname = Astro.url.pathname;
 const locale = getLocaleFromPath(pathname);
-const t = chromeText(locale);
-const to = (path: string) => chromeHref(path, locale);
-const bookHref = to('/contact/');
+// An article is linked in the page's language only where it has been translated.
+const notes = new Map((await menuNotes(locale)).map((n) => [`/insights/${n.slug}/`, n.href]));
 
 /* ---- languages ------------------------------------------------------------------------------------------- */
 // Arabic lives outside localizedHomeList, with its own set of pages under src/pages/ar.
@@ -44,383 +35,50 @@ const languages = [
   }),
   { code: 'AR', label: 'العربية', lang: 'ar', href: AR_PAGES.has(page) ? `/ar/${page}/` : '/ar/' },
 ];
-const position = languages.findIndex((l) => l.code === currentLanguageCode) + 1;
 
-const isExternal = (href: string) => href.startsWith('http');
-const say: ChromeLink[] = [
-  { t: 'LinkedIn', d: 'Updates and recommendations', href: SITE.linkedin },
-  { t: 'GitHub', d: 'The code behind the apps', href: SITE.github },
-];
+const options: MenuOptions = {
+  t: chromeText(locale),
+  href: (path) => notes.get(path) ?? chromeHref(path, locale),
+  languages: languages.map((l) => ({ code: l.code, name: l.label, lang: l.lang, href: l.href, current: l.code === currentLanguageCode, attrs: `data-lang-switch="${l.code}"` })),
+  // Opens the Cal.com scheduler in place (CalEmbed binds [data-cal-link]). The href stays a real link, so a blocked
+  // embed.js still lands the visitor on the contact page.
+  book: { href: chromeHref('/contact/', locale), attrs: `data-cal-link="${CAL_BOOKING_LINK}"` },
+};
 ---
 
-<header class="nav" id="site-nav" data-pagefind-ignore>
-  <a class="logo" href={to('/')} translate="no" aria-label={t('Wojciech Luszczynski, home')}>
-    <i class="logo__mk logo__mk--rev" aria-hidden="true"><img alt="" width="40" height="40" src="/revolution/h/brand/favicon.svg" /></i>
-    <span class="wm wm--dom" dir="ltr" aria-hidden="true">wojciech<em>.io</em></span>
-  </a>
-
-  <nav aria-label={t('Main')} class="nav__groups">
-    {GROUPS.map((g) => (
-      <button type="button" aria-expanded="false" aria-controls={`mm-${g.k}`} data-mm={g.k}><span>{t(g.label)}</span><Ph n="caret-down" s={12} /></button>
-    ))}
-    <div class="mm__wrap" id="mm">
-      <div class="rp__sz">
-        <div class="rp">
-          <div class="mp mp--work" id="mm-work" role="region" aria-label={t('Work')} hidden>
-            <div class="mb">
-              <p class="rp__h">{t('Proof')}</p>
-              <ul>{PROOF.map((l) => <li><a href={to(l.href)}><b>{t(l.t)}<Ph n="arrow-right" /></b><small>{t(l.d)}</small></a></li>)}</ul>
-            </div>
-            <div>
-              <p class="rp__h">{t('Apps I built')}</p>
-              <MenuApps locale={locale} class="mp__apps" />
-            </div>
-          </div>
-
-          <div class="mp mp--solutions" id="mm-solutions" role="region" aria-label={t('Solutions')} hidden>
-            <div>
-              <p class="rp__h">{t('By problem')}</p>
-              <div class="mp__prob">
-                {PROBLEMS.map((l, i) => <a href={to(l.href)}><span><b>{t(l.t)}</b><small>{t(l.d)}</small></span><ProblemArt n={i} /></a>)}
-              </div>
-            </div>
-            <div class="mb mb--s">
-              <p class="rp__h">{t('By role')}</p>
-              <ul>{ROLES.map((l) => <li><a href={to(l.href)}><b>{t(l.t)}<Ph n="arrow-right" /></b><small>{t(l.d)}</small></a></li>)}</ul>
-            </div>
-            <div class="mb mb--s">
-              <p class="rp__h">{t('By stage')}</p>
-              <ul>{STAGES.map((l) => <li><a href={to(l.href)}><b>{t(l.t)}<Ph n="arrow-right" /></b><small>{t(l.d)}</small></a></li>)}</ul>
-            </div>
-          </div>
-
-          <div class="mp mp--read" id="mm-read" role="region" aria-label={t('Read')} hidden>
-            <div class="mb">
-              <p class="rp__h">{t('Insights')}</p>
-              <ul>{READ.map((l) => <li><a href={to(l.href)}><b>{t(l.t)}<Ph n="arrow-right" /></b><small>{t(l.d)}</small></a></li>)}</ul>
-            </div>
-            <div>
-              <p class="rp__h">{t('Latest')}</p>
-              <MenuNotes locale={locale} class="mp__notes" />
-            </div>
-            <div>
-              <p class="rp__h">{t('Newsletter')}</p>
-              <div class="mnl">
-                <a class="mnl__top" href={to(ESPRESSO.href)}>
-                  <img alt="" loading="lazy" decoding="async" src="/revolution/h/scene/espresso.webp" />
-                  <b>AI Espresso</b><small>{t('Three AI stories with your first coffee')}</small>
-                </a>
-                <NewsletterForm locale={locale} id="nl-menu" />
-              </div>
-            </div>
-          </div>
-
-          <div class="mp mp--me" id="mm-me" role="region" aria-label={t('About')} hidden>
-            <div class="mb">
-              <p class="rp__h">{t('Me')}</p>
-              <ul>{ME.map((l) => <li><a href={to(l.href)}><b>{t(l.t)}<Ph n="arrow-right" /></b><small>{t(l.d)}</small></a></li>)}</ul>
-            </div>
-            <div>
-              <p class="rp__h">{t('What people say')}</p>
-              <MenuSaid locale={locale} />
-            </div>
-            <div>
-              <p class="rp__h">{t('Book a call')}</p>
-              <a class="mc mc--call" href={bookHref} data-cal-link={CAL_BOOKING_LINK} data-mp-cta="Book a call" data-mp-location="header">
-                <img alt="" loading="lazy" decoding="async" src="/revolution/h/menu/me.webp" />
-                <span><b>{t('Thirty minutes on your revenue leak')}</b><small>{t('You leave with one next step.')}</small><i>{t('Pick a time')} <Ph n="arrow-right" s={14} /></i></span>
-              </a>
-            </div>
-          </div>
-
-          <div class="rp__foot">
-            <p class="rp__h">{t('Lenses')}</p>
-            <ul>{LENSES.map((l) => <li><a href={to(l.href)}><Ph n={l.icon!} s={18} /><b>{t(l.t)}</b></a></li>)}</ul>
-            <span class="rp__talk">
-              <a href={SITE.linkedin} target="_blank" rel="noopener">LinkedIn</a>
-              <a href={SITE.github} target="_blank" rel="noopener">GitHub</a>
-              <a href={`mailto:${SITE.email}`}>{SITE.email}</a>
-              <a class="rp__book" href={bookHref} data-cal-link={CAL_BOOKING_LINK} data-mp-cta="Book a call" data-mp-location="header">{t('Book a call')} <Ph n="arrow-right" s="1em" /></a>
-            </span>
-          </div>
-        </div>
-      </div>
-    </div>
-  </nav>
-
-  <button class="nav__theme nav__search" type="button" onclick="openSearch()" aria-label={`${t('Search')} (Cmd+K)`}><Ph n="magnifying-glass" s={18} /></button>
-
-  <div class="lang">
-    <button class="lang__b" type="button" aria-expanded="false" aria-controls="lang-p" aria-label={`${t('Language')}: ${currentLanguageCode}`}><Ph n="globe" /><b>{currentLanguageCode}</b></button>
-    <div class="lang__p" id="lang-p">
-      <p class="lang__h"><span>{t('Language')}</span><span dir="ltr">{position} / {languages.length}</span></p>
-      <ul>
-        {languages.map((l) => (
-          <li><a href={l.href} hreflang={l.lang} lang={l.lang} data-lang-switch={l.code} aria-current={l.code === currentLanguageCode ? 'true' : undefined}><b>{l.code}</b><span>{l.label}</span><em>{l.code === currentLanguageCode && <Ph n="check" s={14} />}</em></a></li>
-        ))}
-      </ul>
-    </div>
-  </div>
-
-  <ThemeToggle />
-
-  {/* Opens the Cal.com scheduler in place (CalEmbed binds [data-cal-link]). The href stays a real link, so a
-      blocked embed.js still lands the visitor on the contact page. */}
-  <a class="nav__cta" href={bookHref} data-cal-link={CAL_BOOKING_LINK} data-mp-cta="Book a call" data-mp-location="header">{t('Book a call')}<i aria-hidden="true"><Ph n="arrow-right" s="1em" /></i></a>
-
-  <button class="nav__menu" id="mobile-nav-open" type="button" aria-expanded="false" aria-controls="mobile-nav-overlay" aria-label={t('Menu')} data-open={t('Menu')} data-close={t('Close')}><i aria-hidden="true"></i></button>
-</header>
-<i class="nav__scrim" id="nav-scrim" aria-hidden="true" data-pagefind-ignore></i>
-
-<div class="sheet" id="mobile-nav-overlay" role="dialog" aria-modal="true" aria-label={t('Menu')} aria-hidden="true" data-pagefind-ignore hidden>
-  <div class="sm">
-    <div class="sm__track">
-      <nav aria-label={t('Main')} class="sm__l1">
-        <ol>
-          {GROUPS.map((g, i) => (
-            <li style={`--i: ${i};`}><button type="button" data-sm={g.k} aria-controls={`sm-${g.k}`}><span>{t(g.label)}</span><Ph n="caret-right" s={20} class="flip" /></button></li>
-          ))}
-        </ol>
-        <a class="sm__feat sm__feat--l1" href={to('/#system')}>
-          <span class="sm__ft"><small>{t('Start here')}</small><b>{t('One pipeline from account to reply')}</b><i>{t('See before and after')} <Ph n="arrow-right" s={14} class="flip" /></i></span>
-        </a>
-      </nav>
-
-      <div class="sm__l2" inert>
-        <button type="button" class="sm__back"><Ph n="arrow-left" s={18} class="flip" /><span data-sm-title></span></button>
-
-        <div id="sm-work" data-sm-panel={t('Work')} hidden>
-          <div class="sm__col">
-            <p class="sm__h">{t('Proof')}</p>
-            <ul>{PROOF.map((l) => <li><a class="mobile-nav-link" href={to(l.href)}><span class="sm__ic"><Ph n={l.icon!} s={18} /></span><span class="sm__t"><b>{t(l.t)}</b><small>{t(l.d)}</small></span></a></li>)}</ul>
-          </div>
-          <div class="sm__col"><p class="sm__h">{t('Apps I built')}</p><MenuApps locale={locale} class="sm__apps" /></div>
-        </div>
-
-        <div id="sm-solutions" data-sm-panel={t('Solutions')} hidden>
-          <div class="sm__col">
-            <p class="sm__h">{t('By problem')}</p>
-            <ul>{PROBLEMS.map((l, i) => <li><a href={to(l.href)}><span class="sm__ic sm__ic--n"><b translate="no">{String(i + 1).padStart(2, '0')}</b></span><span class="sm__t"><b>{t(l.t)}</b><small>{t(l.d)}</small></span></a></li>)}</ul>
-          </div>
-          {([['By role', ROLES], ['By stage', STAGES], ['Lenses', LENSES]] as const).map(([h, list]) => (
-            <div class="sm__col">
-              <p class="sm__h">{t(h)}</p>
-              <ul>{list.map((l) => <li><a href={to(l.href)}><span class="sm__ic"><Ph n={l.icon!} s={18} /></span><span class="sm__t"><b>{t(l.t)}</b><small>{t(l.d)}</small></span></a></li>)}</ul>
-            </div>
-          ))}
-        </div>
-
-        <div id="sm-read" data-sm-panel={t('Read')} hidden>
-          <div class="sm__col">
-            <p class="sm__h">{t('Insights')}</p>
-            <ul>{READ.slice(0, 3).map((l) => <li><a class="mobile-nav-link" href={to(l.href)}><span class="sm__ic"><Ph n={l.icon!} s={18} /></span><span class="sm__t"><b>{t(l.t)}</b><small>{t(l.d)}</small></span></a></li>)}</ul>
-          </div>
-          <div class="sm__col">
-            <p class="sm__h">{t('Use')}</p>
-            <ul>
-              <li><a href={to(ESPRESSO.href)} data-mp-cta="AI Espresso" data-mp-location="mobile_nav"><span class="sm__ic"><Ph n="coffee" s={18} /></span><span class="sm__t"><b>AI Espresso</b><small>{t(ESPRESSO.d)}</small></span></a></li>
-              {READ.slice(3).map((l) => <li><a href={to(l.href)}><span class="sm__ic"><Ph n={l.icon!} s={18} /></span><span class="sm__t"><b>{t(l.t)}</b><small>{t(l.d)}</small></span></a></li>)}
-            </ul>
-          </div>
-          <div class="sm__col"><p class="sm__h">{t('Latest')}</p><MenuNotes locale={locale} class="sm__notes" /></div>
-          <div class="sm__col">
-            <p class="sm__h">{t('Newsletter')}</p>
-            <div class="mnl">
-              <a class="mnl__top" href={to(ESPRESSO.href)}>
-                <img alt="" loading="lazy" decoding="async" src="/revolution/h/scene/espresso.webp" />
-                <b>AI Espresso</b><small>{t('Three AI stories with your first coffee')}</small>
-              </a>
-              <NewsletterForm locale={locale} id="nl-sheet" />
-            </div>
-          </div>
-        </div>
-
-        <div id="sm-me" data-sm-panel={t('About')} hidden>
-          <div class="sm__col">
-            <p class="sm__h">{t('Me')}</p>
-            <ul>{ME.slice(0, 3).map((l) => <li><a class="mobile-nav-link" href={to(l.href)}><span class="sm__ic"><Ph n={l.icon!} s={18} /></span><span class="sm__t"><b>{t(l.t)}</b><small>{t(l.d)}</small></span></a></li>)}</ul>
-          </div>
-          <div class="sm__col">
-            <p class="sm__h">{t('Talk')}</p>
-            <ul>
-              <li><a href={to('/contact/')}><span class="sm__ic"><Ph n="envelope" s={18} /></span><span class="sm__t"><b>{t('Contact')}</b><small>{t('Write a brief in four clicks')}</small></span></a></li>
-              <li><a href={bookHref} data-cal-link={CAL_BOOKING_LINK} data-mp-cta="Book a call" data-mp-location="mobile_nav"><span class="sm__ic"><Ph n="calendar" s={18} /></span><span class="sm__t"><b>{t('Book a call')}</b><small>{t('Thirty minutes, English or Polish')}</small></span></a></li>
-              {say.map((l) => <li><a href={l.href} target={isExternal(l.href) ? '_blank' : undefined} rel="noopener"><span class="sm__ic"><i class="mark"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={SOCIAL_MARKS[l.t as 'LinkedIn' | 'GitHub']}></path></svg></i></span><span class="sm__t"><b>{l.t}</b><small>{t(l.d)}</small></span></a></li>)}
-            </ul>
-          </div>
-          <div class="sm__col"><p class="sm__h">{t('What people say')}</p><div class="sm__said"><MenuSaid locale={locale} /></div></div>
-        </div>
-      </div>
-    </div>
-
-    <div class="sm__foot">
-      <p class="sm__reach"><a href={`mailto:${SITE.email}`}>{SITE.email}</a><span><a href={SITE.linkedin} target="_blank" rel="noopener">LinkedIn</a><a href={SITE.github} target="_blank" rel="noopener">GitHub</a></span></p>
-      <div class="mn__lang" aria-label={t('Language')} role="group">
-        {languages.map((l) => <a href={l.href} hreflang={l.lang} lang={l.lang} data-lang-switch={l.code} title={l.label} aria-current={l.code === currentLanguageCode ? 'true' : undefined}>{l.code}</a>)}
-      </div>
-      <div class="sm__bar">
-        <a class="sm__btn sm__btn--go" href={bookHref} data-cal-link={CAL_BOOKING_LINK} data-mp-cta="Book a call" data-mp-location="mobile_nav">{t('Book a call')}<Ph n="arrow-right" s={18} class="flip" /></a>
-        <a class="sm__btn" href={to('/contact/')}>{t('How can I help')}</a>
-      </div>
-    </div>
-  </div>
-</div>
-<SearchModal />
+<Fragment set:html={renderHeader(options)} />
+<template id="menu-sheet" set:html={renderSheet(options)} />
 
 <script>
-  // The header of the React pages in plain JavaScript: panels open on hover or click, close on Escape, a click outside
-  // or a followed link. The ClientRouter swaps the body on every navigation, so everything is wired again each time.
-  const desktop = window.matchMedia('(min-width: 900px)');
-  const hover = window.matchMedia('(hover: hover) and (pointer: fine)');
-  let dispose: (() => void) | null = null;
+  import { openSearch, searchKeys } from '../../lib/menu/search';
+  import { wireMenu } from '../../lib/menu/wire';
 
-  function initHeader() {
-    dispose?.();
-    const nav = document.getElementById('site-nav');
-    const wrap = document.getElementById('mm');
-    const scrim = document.getElementById('nav-scrim');
-    const sheet = document.getElementById('mobile-nav-overlay');
-    const burger = document.getElementById('mobile-nav-open') as HTMLButtonElement | null;
-    if (!nav || !wrap || !scrim || !sheet || !burger) return;
-    const stop = new AbortController();
-    const on = { signal: stop.signal };
-    dispose = () => stop.abort();
-
-    /* ---- panels ---- */
-    const groups = [...nav.querySelectorAll<HTMLButtonElement>('[data-mm]')];
-    const region = wrap.querySelector<HTMLElement>('.rp');
-    let open = -1;
-    let timer = 0;
-    const show = (i: number) => {
-      window.clearTimeout(timer);
-      if (i === open) return;
-      if (i >= 0) {
-        region?.style.setProperty('--dir', open < 0 ? '0' : i > open ? '1' : '-1');
-        groups.forEach((b, k) => {
-          const panel = document.getElementById(`mm-${b.dataset.mm}`);
-          if (panel) panel.hidden = k !== i;
-        });
-        languages(false);
-      }
-      open = i;
-      groups.forEach((b, k) => {
-        b.classList.toggle('on', k === i);
-        b.setAttribute('aria-expanded', String(k === i));
-      });
-      wrap.classList.toggle('is-open', i >= 0);
-      nav.classList.toggle('has-mm', i >= 0);
-      scrim.classList.toggle('is-on', i >= 0);
-    };
-    const later = (i: number, wait: number) => {
-      window.clearTimeout(timer);
-      timer = window.setTimeout(() => show(i), wait);
-    };
-    groups.forEach((b, i) => {
-      b.addEventListener('click', () => show(open === i ? -1 : i), on);
-      b.addEventListener('pointerenter', () => hover.matches && later(i, open < 0 ? 110 : 90), on);
-    });
-    const area = nav.querySelector<HTMLElement>('.nav__groups');
-    area?.addEventListener('pointerleave', () => hover.matches && later(-1, 260), on);
-    wrap.addEventListener('pointerenter', () => hover.matches && window.clearTimeout(timer), on);
-    nav.addEventListener('focusout', (e) => {
-      if (open >= 0 && e.relatedTarget instanceof Node && !area?.contains(e.relatedTarget)) show(-1);
-    }, on);
-
-    /* ---- languages ---- */
-    const lang = nav.querySelector<HTMLElement>('.lang');
-    const langButton = lang?.querySelector<HTMLButtonElement>('.lang__b');
-    function languages(state: boolean) {
-      lang?.classList.toggle('is-open', state);
-      langButton?.setAttribute('aria-expanded', String(state));
-      if (state) document.dispatchEvent(new Event('wio:languages-open'));
-    }
-    langButton?.addEventListener('click', () => {
-      const next = !lang?.classList.contains('is-open');
-      show(-1);
-      languages(next);
-    }, on);
-
-    /* ---- phone menu ---- */
-    const card = sheet.querySelector<HTMLElement>('.sm');
-    const first = sheet.querySelector<HTMLElement>('.sm__l1');
-    const second = sheet.querySelector<HTMLElement>('.sm__l2');
-    const title = sheet.querySelector<HTMLElement>('[data-sm-title]');
-    let from: HTMLElement | null = null;
-    const level = (button: HTMLElement | null) => {
-      if (!card || !first || !second) return;
-      if (button) {
-        second.querySelectorAll<HTMLElement>('[data-sm-panel]').forEach((p) => {
-          p.hidden = p.id !== `sm-${button.dataset.sm}`;
-          if (!p.hidden && title) title.textContent = p.dataset.smPanel ?? '';
-        });
-        second.scrollTop = 0;
-        from = button;
-      }
-      card.classList.toggle('is-in', !!button);
-      second.inert = !button;
-      first.inert = !!button;
-      if (button) second.querySelector<HTMLElement>('.sm__back')?.focus({ preventScroll: true });
-      else from?.focus({ preventScroll: true });
-    };
-    const menu = (state: boolean) => {
-      if (state === !sheet.hidden) return;
-      if (state) {
-        from = null;
-        level(null);
-        show(-1);
-        document.dispatchEvent(new Event('wio:languages-open'));
-      }
-      sheet.hidden = !state;
-      sheet.setAttribute('aria-hidden', String(!state));
-      burger.setAttribute('aria-expanded', String(state));
-      burger.setAttribute('aria-label', (state ? burger.dataset.close : burger.dataset.open) ?? '');
-      nav.classList.toggle('is-open', state);
-      document.documentElement.classList.toggle('menu-open', state);
-      document.body.style.overflow = state ? 'hidden' : '';
-    };
-    burger.addEventListener('click', () => menu(sheet.hidden), on);
-    sheet.addEventListener('click', (e) => {
-      const el = e.target as HTMLElement;
-      const group = el.closest<HTMLElement>('[data-sm]');
-      if (group) level(group);
-      else if (el.closest('.sm__back')) level(null);
-      else if (el === sheet || el.closest('a')) menu(false);
-    }, on);
-    nav.addEventListener('click', (e) => {
-      if ((e.target as HTMLElement).closest('a, .nav__search')) { show(-1); menu(false); }
-    }, on);
-
-    /* ---- shared ---- */
-    document.addEventListener('pointerdown', (e) => {
-      if (!(e.target instanceof Node)) return;
-      if (!nav.contains(e.target)) show(-1);
-      if (!lang?.contains(e.target)) languages(false);
-    }, on);
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') {
-        if (open >= 0) { const b = groups[open]; show(-1); b.focus(); }
-        else if (lang?.classList.contains('is-open')) { languages(false); langButton?.focus(); }
-        else if (!sheet.hidden) { if (card?.classList.contains('is-in')) level(null); else { menu(false); burger.focus(); } }
-      } else if (e.key === 'Tab' && !sheet.hidden) {
-        // The header stays on top of the sheet, so the ring runs through both.
-        const ring = [...nav.querySelectorAll<HTMLElement>('a, button'), ...sheet.querySelectorAll<HTMLElement>('a, button, input')]
-          .filter((el) => el.offsetParent !== null && !el.closest('[inert]') && el.tabIndex >= 0);
-        const end = e.shiftKey ? ring[0] : ring[ring.length - 1];
-        if (document.activeElement === end) { e.preventDefault(); (e.shiftKey ? ring[ring.length - 1] : ring[0])?.focus(); }
-      }
-    }, on);
-    desktop.addEventListener('change', () => { show(-1); menu(false); }, on);
-    const up = () => nav.classList.toggle('is-up', window.scrollY > 24);
-    window.addEventListener('scroll', up, { passive: true, signal: stop.signal });
-    up();
+  // The choice is stored under `ws-theme`, the key the React pages use, so it holds across the whole site.
+  function flip() {
+    const root = document.documentElement;
+    const theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    root.dataset.theme = theme;
+    root.style.colorScheme = theme;
+    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', theme === 'dark' ? '#0A0A0A' : '#FFFFFF'));
+    try { localStorage.setItem('ws-theme', theme); } catch { /* private mode: the choice lasts for this page */ }
   }
 
-  document.addEventListener('astro:page-load', initHeader);
-  // If a navigation starts while the menu is open, the menu goes with the old body but the lock would stay.
-  document.addEventListener('astro:before-preparation', () => {
-    document.body.style.overflow = '';
-    document.documentElement.classList.remove('menu-open');
+  // The ClientRouter swaps the body on every navigation, so the header is wired again each time.
+  let stop: (() => void) | null = null;
+  searchKeys();
+  document.addEventListener('astro:page-load', () => {
+    stop?.();
+    const header = document.getElementById('site-nav');
+    const sheet = document.getElementById('menu-sheet') as HTMLTemplateElement | null;
+    stop = header && sheet && wireMenu(header, {
+      sheet: () => sheet.innerHTML,
+      onTheme: flip,
+      onSearch: () => void openSearch(),
+      onLanguages: () => document.dispatchEvent(new Event('wio:languages-open')),
+    });
   });
+  // A navigation that starts in the open menu takes the menu away and gives the page its scroll back.
+  document.addEventListener('astro:before-preparation', () => { stop?.(); stop = null; });
 </script>
 
 <script>

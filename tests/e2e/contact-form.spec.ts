@@ -65,16 +65,7 @@ test('a booking CTA of an Astro page opens the scheduler in place', async ({ pag
   const triggers = page.locator(`a[data-cal-link="${CAL_LINK}"]`);
   expect(await triggers.count(), 'no scheduler trigger on an Astro page').toBeGreaterThan(0);
 
-  // Desktop shows the header CTA directly. On mobile it lives inside the nav
-  // drawer, which is off-screen until opened: the element still reports as
-  // visible there, so the drawer has to be opened explicitly rather than
-  // relying on a visibility check.
-  const isMobile = (page.viewportSize()?.width ?? 1024) < 768;
-  if (isMobile) {
-    await page.locator('#mobile-nav-open').click();
-    await expect(page.locator('#mobile-nav-overlay')).toBeVisible();
-  }
-
+  // The header shows it at every width.
   await triggers.locator('visible=true').first().click();
 
   await expect(page.locator('cal-modal-box'), 'scheduler modal did not open').toHaveCount(1, {

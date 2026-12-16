@@ -124,15 +124,13 @@ describe('revolution i18n: the language list', () => {
     expect(out).toContain('<a href="/revolution/" hreflang="en" lang="en" data-lang="en"><b>EN</b>');
     expect(out).toMatch(/<a href="\/revolution\/pl\/"[^>]*aria-current="true"><b>PL<\/b>/);
     expect(out).toMatch(/<span class="soon" lang="it-IT" aria-disabled="true"><b>IT<\/b><span>Italiano<\/span><em>Soon<\/em>/);
-    expect(out).toMatch(/<button class="lang__b"[\s\S]*?<b>PL<\/b>/);
-    expect(out).toContain('<span>2 / 9</span>');
+    expect(out.match(/aria-current="true"><b>/g)).toHaveLength(1);
   });
 
   it('has no "Soon" left when every language has a href', () => {
     const all = Object.fromEntries(PREVIEW_LOCALES.map((l) => [l.key, `/x/${l.key}/`]));
     const out = renderLanguageLists(home, 'en', hrefs(all));
     expect(out).not.toMatch(/class="soon"/);
-    expect(out).toContain('<span>1 / 9</span>');
   });
 
   it('points finished languages at their preview home and the rest at the old home of that language', () => {
