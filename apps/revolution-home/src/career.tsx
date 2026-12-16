@@ -20,7 +20,7 @@ const Src = ({ s }: { s: [string, string] }) => <a href={s[1]} target="_blank" r
 export const Numbers = ({ of: { of, items, src } }: { of: NonNullable<(typeof COMPANIES)[number]['stats']> }) => (
   <div className={`cr-num is-${of}`}>
     <p><span>{OF[of]}</span>{src && <Src s={src} />}</p>
-    <ul>{items.map(([n, t, how, at]) => <li key={t}><b dir="ltr">{n}</b><span>{how ? <><strong>{t}</strong><em>{how}</em>{at && <Src s={at} />}</> : t}</span></li>)}</ul>
+    <ul>{items.map(([n, t, how, at]) => <li key={t}><b dir="ltr">{n}</b><span>{how ? <><strong>{t}</strong><em>{how}</em>{at && <Src s={at} />}</> : <>{t}{at && <Src s={at} />}</>}</span></li>)}</ul>
   </div>);
 const N = JOBS.length;
 const OPEN = JOBS.findIndex((j) => j.co.key === 'sentione');   /* the longest growth job is open first */
