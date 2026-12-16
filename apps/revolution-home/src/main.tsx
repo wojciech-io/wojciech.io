@@ -364,7 +364,7 @@ function Nav({ theme, flip }: { theme: string; flip: () => void }) {
       <button className="nav__theme" onClick={flip} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
         <span className={theme === 'dark' ? '' : 'on'}><Moon /></span><span className={theme === 'dark' ? 'on' : ''}><Sun /></span>
       </button>
-      <a className="nav__cta" href={CAL} target="_blank" rel="noopener">Book a call<i aria-hidden="true"><Ph n="arrow-right" /></i></a>
+      <a className="nav__cta" href={CAL} target="_blank" rel="noopener" {...mp(CAL, 'header')}>Book a call<i aria-hidden="true"><Ph n="arrow-right" /></i></a>
       <button ref={menuBtn} className="nav__menu" aria-expanded={open} aria-controls="menu" onClick={() => setOpen((v) => !v)}><span>{open ? 'Close' : 'Menu'}</span><i aria-hidden="true" /></button>
     </header>
     <i className={`nav__scrim${mm ? ' is-on' : ''}`} aria-hidden="true" />

@@ -11,6 +11,7 @@
  *
  * On load React renders the page again and replaces this markup (src/boot.tsx carries the entrance
  * animations over, so nothing replays). Until then:
+ *   - clicks and typed text are kept by a small inline script (early.mjs) and handed over after the mount;
  *   - phones get the phone hero, prerendered at 390×844 and shown below 900 px instead of the desktop one;
  *   - the Home holds all three heroes of the test (src/hero-test.ts): a in the page, b and c in <template>s, which
  *     load nothing; the head picks one and a script behind the hero puts it in place before the first paint;
@@ -27,6 +28,7 @@ import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright';
 import { keysOf, shapeOf } from '../../../src/lib/revolutionI18n.ts';
 import { TRANSLATED_PAGES } from '../../../src/data/revolution-i18n/locales.ts';
+import { withEarly } from './early.mjs';
 import { heroScript } from '../src/hero-test.ts';
 
 const ROOT = fileURLToPath(new URL('../../../', import.meta.url));
@@ -169,7 +171,7 @@ function writeShell(page, markup) {
   const script = html.indexOf(`<script type="module" src="${ENTRY}"`);
   const close = html.lastIndexOf('</div>', script);
   if (open < 0 || script < 0 || close < open) throw new Error(`${page}: no <div id="root"> before the module script`);
-  writeFileSync(file, `${html.slice(0, open)}<div id="root">${markup}</div>\n${html.slice(script)}`);
+  writeFileSync(file, withEarly(`${html.slice(0, open)}<div id="root">${markup}</div>\n${html.slice(script)}`));
 }
 
 /** The pick of the hero test in the head of the Home (src/hero-test.ts). Written first: the pages below are opened with it. */

@@ -15,6 +15,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { withEarly } from './early.mjs';
 import { SOLUTIONS, INDEX, urlOf, jsonLd } from '../src/data/solutions.ts';
 
 const PAGES = fileURLToPath(new URL('../../../public/revolution/', import.meta.url));
@@ -84,7 +85,7 @@ function write(file, html) {
     }
   }
   mkdirSync(dirname(path), { recursive: true });
-  writeFileSync(path, html);
+  writeFileSync(path, withEarly(html));
   console.log(file);
 }
 
