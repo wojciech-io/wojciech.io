@@ -2,7 +2,7 @@
  * The eleven jobs on About, told in three beats, and what each of them covered.
  * Company, title and years come from `roles` (about.ts); the headline, the projects and the link from companies.ts.
  *
- * `beats` and `DISCIPLINES` restate bullets of cv.ts and points of companies.ts. The first beat is the question the
+ * `beats` restate bullets of cv.ts and points of companies.ts. The first beat is the question the
  * job had to answer, not a claim about the state of the company. No numbers, and no tool is named: no source in this
  * repository says which products were used where.
  */
@@ -27,19 +27,4 @@ export const STORIES: Story[] = [
   { key: 'lodz', at: '50% 30%', beats: ['How does a city speak to everyone at once?', 'One city brand, from campaigns to press.', 'A calm public message when things go wrong.'] },
   { key: 'mbank', at: '60% 60%', beats: ['One new offer, many branches. How do they start together?', 'Branch campaigns, leaflets and sales materials.', 'The same offer at every counter.'] },
   { key: 'lcdnikp', short: 'LCDNiKP', at: '100% 50%', beats: ['Never built a website. Where do you start?', 'Practical classes in IT, CMS and web design.', 'Course materials to take home.'] },
-];
-
-/** What each job covered, only where a bullet in cv.ts says so. */
-export const DISCIPLINES: [string, string[]][] = [
-  ['Strategy', ['codilime', 'webwave', 'tekhuset', 'sentione', 'gigroup', 'marquard']],
-  ['SEO and content', ['codilime', 'webwave', 'tekhuset', 'sentione', 'marquard', 'lilla']],
-  ['Paid ads', ['codilime', 'webwave', 'tekhuset', 'marquard', 'lilla']],
-  ['Pages and conversion', ['codilime', 'webwave', 'tekhuset', 'sentione', 'getresponse', 'marquard', 'lilla']],
-  ['Email and lifecycle', ['codilime', 'webwave', 'sentione', 'getresponse']],
-  ['Product onboarding', ['webwave', 'getresponse']],
-  ['Data and reporting', ['codilime', 'webwave', 'tekhuset', 'getresponse', 'marquard', 'lilla']],
-  ['Sales and CRM', ['codilime', 'webwave', 'sentione', 'getresponse', 'mbank']],
-  ['AI', ['webwave', 'gigroup']],
-  ['Brand, PR and launches', ['sentione', 'lodz', 'mbank']],
-  ['Teams and training', ['gigroup', 'marquard', 'lcdnikp']],
 ];
