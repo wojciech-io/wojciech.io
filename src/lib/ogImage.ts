@@ -82,7 +82,7 @@ const ROOM = {
   logo: { width: 1072, height: 400, sizes: [116, 108, 100, 92, 84, 76, 68, 60] },
   person: { width: 600, height: 410, sizes: [92, 84, 76, 68, 60, 54, 48] },
   screen: { width: 500, height: 410, sizes: [76, 70, 64, 58, 52, 46, 42] },
-  scene: { width: 600, height: 400, sizes: [76, 70, 64, 58, 52, 46, 42] },
+  scene: { width: 520, height: 400, sizes: [76, 70, 64, 58, 52, 46, 42] },
 };
 
 function titleSize(title: string, lang: OgLang, room: { width: number; height: number; sizes: number[] }): number {
