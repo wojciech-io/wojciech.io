@@ -51,3 +51,34 @@ describe('menu and footer of the Astro pages', () => {
 
   it('translates', () => expect(chromeText('pl')('Read')).not.toBe('Read'));
 });
+
+// Light is the default everywhere; only a choice made on the site (`ws-theme`) changes it, never the system setting.
+describe('theme of the Astro pages', () => {
+  const layout = readFileSync('src/layouts/Layout.astro', 'utf8');
+  const script = layout.match(/<script is:inline>\s*(\(function\(\) \{\s*var d = document\.documentElement, t = null;[\s\S]*?\}\)\(\);)/)?.[1] ?? '';
+  const run = (stored: Record<string, string>) => {
+    const d = { dataset: {} as Record<string, string>, style: {} as Record<string, string> };
+    const metas = [{ content: '' }, { content: '' }];
+    new Function('document', 'localStorage', 'matchMedia', 'window', script)(
+      { documentElement: d, querySelectorAll: () => metas },
+      { getItem: (k: string) => stored[k] ?? null },
+      () => ({ matches: true }),
+      { matchMedia: () => ({ matches: true }) },
+    );
+    return [d.dataset.theme, d.style.colorScheme, ...metas.map((m) => m.content)];
+  };
+
+  it.each([
+    [{}, 'light', '#FFFFFF'],
+    [{ theme: 'dark' }, 'light', '#FFFFFF'],
+    [{ 'ws-theme': 'system' }, 'light', '#FFFFFF'],
+    [{ 'ws-theme': 'light' }, 'light', '#FFFFFF'],
+    [{ 'ws-theme': 'dark' }, 'dark', '#0A0A0A'],
+  ])('%j gives %s', (stored, theme, bar) => {
+    expect(run(stored as Record<string, string>)).toEqual([theme, theme, bar, bar]);
+  });
+
+  it('never reads the system setting', () => {
+    for (const f of ['src/layouts/Layout.astro', 'src/components/ui/ThemeToggle.astro']) expect(readFileSync(f, 'utf8')).not.toContain('prefers-color-scheme');
+  });
+});
