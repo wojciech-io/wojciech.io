@@ -4,7 +4,7 @@ import { useState } from 'react';
 import './library.css';
 import { library } from './data/library';
 import { APPS } from './showcase';
-import { AppUI } from './ui';
+import { AppCover, AppSprite } from './apps';
 import { Ph } from './ph';
 
 type Fact = { label: string; value: string };
@@ -17,7 +17,7 @@ type Item = {
 const items = () => (library().items as Item[]).filter((i) => i.type !== 'insight');
 const ext = (h?: string) => (h && /^https?:/.test(h) ? { target: '_blank', rel: 'noopener' } : {});
 
-/* apps drawn live by the kit, and the page that explains each one */
+/* apps whose cover is the window from the Home, and the page that explains each one */
 const KIT: Record<string, string> = { adsai: 'adsai', relora: 'relora', woody: 'woody', 'growth-analytics-b2c': 'growth' };
 /* the order of the app shelf: two large, six demos, two large prototypes, three small ones */
 const ORDER = ['relora', 'adsai', 'inbound-lead-review-agent', 'marketing-performance-hub', 'service-growth-analytics', 'team-task-board', 'growthhub', 'notchcue', 'growth-analytics-b2c', 'woody', 'ai-search-visibility', 'recruitify', 'apex'];
@@ -92,7 +92,7 @@ function Tree({ i }: { i: Item }) {
 
 function Cover({ i, dark }: { i: Item; dark: boolean }) {
   const app = APPS.find((a) => a.k === KIT[i.slug]);
-  if (app) return <span className="lb-ui"><AppUI app={app.k} id={app.shots[0].id} /></span>;
+  if (app) return <AppCover k={app.k} />;
   const p = i.preview;
   const src = p?.kind === 'screen' ? (dark && p.srcDark ? p.srcDark : p.src) : undefined;
   if (src) return <img className="lb-shot" src={src.startsWith('/') ? src : `/revolution/h/library/${src}`} alt="" loading="lazy" decoding="async" />;
@@ -115,9 +115,10 @@ function Card({ i, dark, cls }: { i: Item; dark: boolean; cls: string }) {
   const page = i.open?.kind === 'none' && KIT[i.slug] ? `/revolution/app.html?app=${KIT[i.slug]}` : undefined;
   const href = i.open?.kind === 'none' ? page : i.open?.href;
   const cover = <Cover i={i} dark={dark} />;
+  const pic = `lb-pic${i.type === 'tool' ? ' lb-pic--app' : ''}`;
   return (
     <article className={`lb-card ${cls}`}>
-      {href ? <a className="lb-pic" href={href} {...ext(href)} tabIndex={-1} aria-hidden="true">{cover}</a> : <span className="lb-pic" aria-hidden="true">{cover}</span>}
+      {href ? <a className={pic} href={href} {...ext(href)} tabIndex={-1} aria-hidden="true">{cover}</a> : <span className={pic} aria-hidden="true">{cover}</span>}
       <h3>{i.title}</h3>
       <p>{i.summary}</p>
       <div className="lb-foot">
@@ -146,6 +147,7 @@ export function LibraryPage({ theme }: { theme: string }) {
   }).filter((x) => x !== null);
   return (
     <main className="y-pg lb-pg">
+      <AppSprite />
       <header className="y-band">
         <div className="wrap">
           <p className="y-kick">Library</p>

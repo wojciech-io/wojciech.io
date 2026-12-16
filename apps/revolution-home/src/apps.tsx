@@ -155,10 +155,11 @@ const WHY: Record<string, ReactNode> = {
 };
 const TILE: Record<string, ReactNode> = { relora: 'DP', adsai: <I n="pause" />, growth: <I n="flask" />, woody: <I n="mail" /> };
 
-function Window({ k, ok, set }: { k: string; ok: boolean; set: (v: boolean) => void }) {
+/* without `set` the window is a picture of itself: nothing in it can be pressed */
+function Window({ k, ok, set }: { k: string; ok: boolean; set?: (v: boolean) => void }) {
   const w = WINDOWS[k], go = useRef<HTMLButtonElement>(null), undo = useRef<HTMLButtonElement>(null);
   /* the pressed button leaves, so the keyboard goes on to the one that takes its place */
-  const press = (v: boolean) => { set(v); requestAnimationFrame(() => (v ? undo : go).current?.focus({ preventScroll: true })); };
+  const press = (v: boolean) => { set?.(v); requestAnimationFrame(() => (v ? undo : go).current?.focus({ preventScroll: true })); };
   return (
     <div className={`aw-win${ok ? ' is-ok' : ''}`}>
       <div className="aw-bar"><h4>{w.title}</h4><Two t={w.crumb} ok={ok} /></div>
@@ -174,14 +175,20 @@ function Window({ k, ok, set }: { k: string; ok: boolean; set: (v: boolean) => v
         <h5>{w.ask}</h5>
         <div className="aw-why">{WHY[k]}</div>
         <div className="aw-act">
-          <button ref={go} type="button" className="aw-btn" aria-hidden={ok} tabIndex={ok ? -1 : undefined} onClick={() => press(true)}>{w.go}</button>
-          <div className="aw-done" aria-hidden={!ok}><span><I n="check" />{w.done}</span><button ref={undo} type="button" tabIndex={ok ? undefined : -1} onClick={() => press(false)}>Undo</button></div>
+          {set ? <>
+            <button ref={go} type="button" className="aw-btn" aria-hidden={ok} tabIndex={ok ? -1 : undefined} onClick={() => press(true)}>{w.go}</button>
+            <div className="aw-done" aria-hidden={!ok}><span><I n="check" />{w.done}</span><button ref={undo} type="button" tabIndex={ok ? undefined : -1} onClick={() => press(false)}>Undo</button></div>
+          </> : <span className="aw-btn">{w.go}</span>}
         </div>
       </div>
       <p className="aw-rule"><span className="aw-two"><I n="lock" /><I n="check" /></span><Two t={w.rule} ok={ok} /></p>
-      <span className="aw-sr" role="status">{ok ? w.rule[1] : ''}</span>
+      {set && <span className="aw-sr" role="status">{ok ? w.rule[1] : ''}</span>}
     </div>);
 }
+
+/* the same window as the cover of a Library card; the page puts the sprite in once */
+export const AppSprite = () => <div className="aw-sprite" aria-hidden="true" dangerouslySetInnerHTML={{ __html: SPRITE }} />;
+export const AppCover = ({ k }: { k: string }) => <div className="ax aw-still"><Window k={k} ok={false} /></div>;
 
 export function Apps() {
   const [a, setA] = useState(0);

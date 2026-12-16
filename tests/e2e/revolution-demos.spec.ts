@@ -53,6 +53,18 @@ const demos: Demo[] = [
       await expect(d.locator('[data-col="Done"] [data-card="call"]')).toBeVisible();
     },
   },
+  {
+    name: 'cohorts',
+    path: '/revolution/apps/service-growth-analytics.html',
+    play: async (page) => {
+      const d = page.locator('[data-rev-demo="cohorts"]');
+      await expect(d.locator('[data-save]')).toBeDisabled();
+      await d.locator('[data-seg="rule"] [data-v="full"]').click();
+      await expect(d.locator('[data-kpi="months"]')).toHaveText('Oct to Jun');
+      await d.locator('[data-save]').click();
+      await expect(d.locator('[data-undo]')).toBeVisible();
+    },
+  },
 ];
 
 for (const demo of demos) {
