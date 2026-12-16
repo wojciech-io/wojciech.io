@@ -12,7 +12,7 @@ const colours = async (page: Page) => (await page.$$eval('meta[name="theme-color
 
 test('theme-color follows the theme toggle and the saved choice', async ({ page }) => {
   await page.emulateMedia({ colorScheme: 'light' });
-  await page.goto('/revolution/');
+  await page.goto('/');
   const toggle = page.locator('header .nav__theme');
   test.skip(!(await toggle.isVisible()), 'no theme toggle on this viewport');
   await expect.poll(() => colours(page)).toEqual([LIGHT, LIGHT]);
@@ -33,7 +33,7 @@ test('theme-color follows the theme toggle and the saved choice', async ({ page 
 test('a phone switches the theme at once, without a crossfade', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await page.emulateMedia({ colorScheme: 'light' });
-  await page.goto('/revolution/');
+  await page.goto('/');
   const after = await page.evaluate(() => {
     let fades = 0;
     Object.assign(document, { startViewTransition: () => { fades += 1; } });

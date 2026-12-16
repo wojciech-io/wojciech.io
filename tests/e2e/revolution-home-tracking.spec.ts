@@ -1,16 +1,11 @@
 import { test, expect, type Page } from '@playwright/test';
 
 /**
- * Measurement on the React Home, before `/` ever switches to it.
+ * Measurement on the React pages.
  *
- * The React pages (apps/revolution-home) are static shells that load assets/home/home.js. They have to
- * behave like the Astro Home on three counts: the consent bar, the consent gate on GA4 and PostHog, and
- * the click tracking of CTAs tagged with data-mp-cta (apps/revolution-home/src/consent-analytics.ts, a
- * copy of the logic in ConsentAnalytics.astro, which stays untouched while `/` is the Astro Home).
- *
- * The /revolution/ preview is noindex and measures nothing on purpose (home-forms-analytics.spec.ts keeps
- * it that way), so this spec serves the same shell at `/`, where the public site will be. That is exactly
- * what the switch does, and it needs no change to the Astro Home.
+ * They are static shells that load assets/home/home.js. They have to behave like the Astro pages on three
+ * counts: the consent bar, the consent gate on GA4 and PostHog, and the click tracking of CTAs tagged with
+ * data-mp-cta (apps/revolution-home/src/consent-analytics.ts, a copy of the logic in ConsentAnalytics.astro).
  *
  * PostHog has no project key in CI, so the analytics chunk is replaced by a recorder with the same
  * exports. What is under test is what this repo owns: the tags, the consent gate and the click delegation.
@@ -42,12 +37,9 @@ interface Wire {
   analyticsChunk: string[];
 }
 
-/** Serve the React Home at `/`, answer every third party with a stub and replace the analytics chunk with a recorder. */
-async function serveReactHomeAtRoot(page: Page): Promise<Wire> {
+/** Answer every third party with a stub and replace the analytics chunk with a recorder. */
+async function stubWire(page: Page): Promise<Wire> {
   const wire: Wire = { gtm: [], thirdParty: [], analyticsChunk: [] };
-  const shell = await (await page.request.get('/revolution/index.html')).text();
-  expect(shell, 'the React shell').toContain('/revolution/assets/home/home.js');
-
   // Registered first, so it has the lowest priority: images, video and fonts are not needed here.
   await page.route('**/*', (route) =>
     ['image', 'media', 'font'].includes(route.request().resourceType()) ? route.abort() : route.fallback(),
@@ -65,11 +57,6 @@ async function serveReactHomeAtRoot(page: Page): Promise<Wire> {
     wire.analyticsChunk.push(route.request().url());
     return route.fulfill({ status: 200, contentType: 'application/javascript', body: RECORDER });
   });
-  await page.route(/^https?:\/\/[^/]+\/$/, (route) =>
-    route.request().resourceType() === 'document'
-      ? route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: shell })
-      : route.fallback(),
-  );
   return wire;
 }
 
@@ -83,8 +70,8 @@ const bookCall = (page: Page) => page.locator('a.pf__btn[href*="cal.com"]');
 const espresso = (page: Page) => page.locator('.pf__cols a', { hasText: 'AI Espresso' });
 
 test.describe('React Home: consent and click tracking', () => {
-  test('the footer "Book a call" and "AI Espresso" carry the same tags the Astro Home uses', async ({ page }) => {
-    await serveReactHomeAtRoot(page);
+  test('the footer "Book a call" and "AI Espresso" carry the same tags the Astro pages use', async ({ page }) => {
+    await stubWire(page);
     await page.goto('/');
     await expect(bookCall(page)).toBeAttached();
     await expect(bookCall(page)).toHaveAttribute('data-mp-cta', 'Book a call');
@@ -94,7 +81,7 @@ test.describe('React Home: consent and click tracking', () => {
   });
 
   test('before consent a click on "Book a call" sends nothing, and nothing is requested', async ({ page }) => {
-    const wire = await serveReactHomeAtRoot(page);
+    const wire = await stubWire(page);
     await page.goto('/');
     await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'shown');
     await swallowNavigation(page);
@@ -109,7 +96,7 @@ test.describe('React Home: consent and click tracking', () => {
   });
 
   test('declining keeps a click on "Book a call" silent', async ({ page }) => {
-    const wire = await serveReactHomeAtRoot(page);
+    const wire = await stubWire(page);
     await page.goto('/');
     await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'shown');
     await page.locator('#cookie-decline').click();
@@ -127,7 +114,7 @@ test.describe('React Home: consent and click tracking', () => {
   });
 
   test('after the visitor accepts, GA4 loads and a click on "Book a call" reaches the tracker once', async ({ page }) => {
-    const wire = await serveReactHomeAtRoot(page);
+    const wire = await stubWire(page);
     await page.goto('/');
     await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'shown');
     await page.locator('#cookie-accept').click();
@@ -145,7 +132,7 @@ test.describe('React Home: consent and click tracking', () => {
   });
 
   test('with consent stored, every tagged CTA on the page is counted, including AI Espresso', async ({ page }) => {
-    await serveReactHomeAtRoot(page);
+    await stubWire(page);
     await page.addInitScript(() => localStorage.setItem('cookie-consent', 'accepted'));
     await page.goto('/');
     await expect.poll(async () => (await calls(page)).some((c) => c[0] === 'trackPageViewed'), {
@@ -171,7 +158,7 @@ test.describe('React Home: consent and click tracking', () => {
   });
 
   test('a real click on the footer "AI Espresso" card is counted', async ({ page }) => {
-    await serveReactHomeAtRoot(page);
+    await stubWire(page);
     await page.addInitScript(() => localStorage.setItem('cookie-consent', 'accepted'));
     await page.goto('/');
     await expect.poll(async () => (await calls(page)).some((c) => c[0] === 'trackPageViewed')).toBe(true);
@@ -186,7 +173,7 @@ test.describe('React Home: consent and click tracking', () => {
   const modifierClick = (page: Page) => bookCall(page).dispatchEvent('click', { button: 0, ctrlKey: true, bubbles: true, cancelable: true });
 
   test('a modifier click on Book a call gets UTM parameters and, after consent, an outbound_clicked event', async ({ page }) => {
-    await serveReactHomeAtRoot(page);
+    await stubWire(page);
     await page.addInitScript(() => localStorage.setItem('cookie-consent', 'accepted'));
     await page.goto('/');
     await expect.poll(async () => (await calls(page)).some((c) => c[0] === 'trackPageViewed')).toBe(true);
@@ -209,7 +196,7 @@ test.describe('React Home: consent and click tracking', () => {
   });
 
   test('a plain click on Book a call opens the dialog: counted as the CTA, not as outbound', async ({ page }) => {
-    await serveReactHomeAtRoot(page);
+    await stubWire(page);
     await page.addInitScript(() => localStorage.setItem('cookie-consent', 'accepted'));
     await page.goto('/');
     await expect.poll(async () => (await calls(page)).some((c) => c[0] === 'trackPageViewed')).toBe(true);
@@ -225,7 +212,7 @@ test.describe('React Home: consent and click tracking', () => {
   });
 
   test('before consent a modifier click on Book a call still gets its UTM parameters but sends nothing', async ({ page }) => {
-    const wire = await serveReactHomeAtRoot(page);
+    const wire = await stubWire(page);
     await page.goto('/');
     await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'shown');
     await swallowNavigation(page);
@@ -238,7 +225,7 @@ test.describe('React Home: consent and click tracking', () => {
   });
 
   test('the prompt submit is counted after consent, without the typed text', async ({ page }) => {
-    await serveReactHomeAtRoot(page);
+    await stubWire(page);
     await page.route('**/api/ask', (route) => route.fulfill({ status: 503, body: 'off' }));
     await page.addInitScript(() => localStorage.setItem('cookie-consent', 'accepted'));
     await page.goto('/');
@@ -253,7 +240,7 @@ test.describe('React Home: consent and click tracking', () => {
   });
 
   test('before consent the prompt submit sends nothing', async ({ page }) => {
-    const wire = await serveReactHomeAtRoot(page);
+    const wire = await stubWire(page);
     await page.route('**/api/ask', (route) => route.fulfill({ status: 503, body: 'off' }));
     await page.goto('/');
     await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'shown');
@@ -268,18 +255,13 @@ test.describe('React Home: consent and click tracking', () => {
   });
 
   test('case links on the Cases page and the lens pages are counted after consent', async ({ page }) => {
-    await serveReactHomeAtRoot(page);
+    await stubWire(page);
     await page.addInitScript(() => localStorage.setItem('cookie-consent', 'accepted'));
     for (const [path, expected] of [
-      ['/revolution/cases.html', [/^Case\|cases_feature$/, /^Case\|cases_grid_[\w-]+$/]],
-      ['/revolution/gtm.html', [/^Case\|lens_(link|related)$/]],
+      ['/work/', [/^Case\|cases_feature$/, /^Case\|cases_grid_[\w-]+$/]],
+      ['/gtm/', [/^Case\|lens_(link|related)$/]],
     ] as const) {
-      const shell = await (await page.request.get(path)).text();
-      await page.unroute(/^https?:\/\/[^/]+\/$/);
-      await page.route(/^https?:\/\/[^/]+\/$/, (route) =>
-        route.request().resourceType() === 'document' ? route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: shell }) : route.fallback(),
-      );
-      await page.goto('/');
+      await page.goto(path);
       await expect.poll(async () => (await calls(page)).some((c) => c[0] === 'trackPageViewed')).toBe(true);
       const tagged = await page.evaluate(() => [...document.querySelectorAll<HTMLAnchorElement>('[data-mp-cta="Case"]')].map((a) => `${a.dataset.mpCta}|${a.dataset.mpLocation}`));
       for (const re of expected) expect(tagged.some((t) => re.test(t)), `${path}: ${re} in ${tagged.join(', ')}`).toBe(true);

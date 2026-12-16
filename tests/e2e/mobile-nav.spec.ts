@@ -9,10 +9,11 @@ async function openMobileNav(page: Page) {
   await expect(page.locator('#mobile-nav-open')).toHaveAttribute('aria-expanded', 'true');
 }
 
-test.describe('Mobile nav', () => {
+// The pages Astro renders (the articles and their index, comparisons, resources) have the menu of Layout.astro.
+test.describe('Mobile nav of the Astro pages', () => {
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto(pageUrl('/'));
+    await page.goto(pageUrl('/insights/'));
   });
 
   test('opens when hamburger is clicked', async ({ page }) => {
@@ -36,10 +37,20 @@ test.describe('Mobile nav', () => {
 
   test('closes when a nav link is clicked', async ({ page }) => {
     await openMobileNav(page);
-    await page.locator('#mobile-nav-overlay .mobile-nav-link[href="/work/"]').click();
-    await page.waitForURL(/\/work\/$/);
+    // another Astro page: the menu has to be closed on the page the link leads to as well
+    await page.locator('#mobile-nav-overlay .mobile-nav-link[href="/compare/"]').click();
+    await page.waitForURL(/\/compare\/$/);
     await expect(page.locator('#mobile-nav-overlay')).toHaveClass(/translate-x-full/);
     await expect(page.locator('#mobile-nav-open')).toHaveAttribute('aria-expanded', 'false');
+  });
+
+  test('a link to a React page leaves for it, with its own menu closed', async ({ page }) => {
+    await openMobileNav(page);
+    await page.locator('#mobile-nav-overlay .mobile-nav-link[href="/work/"]').click();
+    await page.waitForURL(/\/work\/$/);
+    await expect(page.locator('header button[aria-controls="menu"]')).toHaveAttribute('aria-expanded', 'false');
+    await expect(page.locator('#mobile-nav-overlay')).toHaveCount(0);
+    expect(await page.evaluate(() => document.body.style.overflow)).toBe('');
   });
 
   test('locks body scroll while open', async ({ page }) => {
@@ -50,9 +61,9 @@ test.describe('Mobile nav', () => {
   });
 });
 
-// The new Home at /revolution/ is a React page with its own menu: a "Menu" button in the header that opens a
+// The React pages (Home, Work, About ...) have their own menu: a "Menu" button in the header that opens a
 // sheet (role="dialog"). The first level is four group buttons; a tap drills into a group, Back returns.
-test.describe('New Home menu (the /revolution/ preview)', () => {
+test.describe('Menu of the React pages', () => {
   const GROUPS = ['Work', 'Solutions', 'Read', 'About'];
   const menuButton = (page: Page) => page.locator('header button[aria-controls="menu"]');
   const sheetOf = (page: Page) => page.locator('#menu');
@@ -60,7 +71,7 @@ test.describe('New Home menu (the /revolution/ preview)', () => {
 
   test.beforeEach(async ({ page }) => {
     await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto(pageUrl('/revolution/'));
+    await page.goto(pageUrl('/'));
     await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false');
     await expect(sheetOf(page)).toHaveCount(0);
     await menuButton(page).click();

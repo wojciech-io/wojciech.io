@@ -8,7 +8,7 @@ import { test, expect } from '@playwright/test';
  * hero shows by default is the preloaded one.
  */
 for (const h of ['a', 'c']) test(`version ${h}: the photo the hero paints is the one the head preloads`, async ({ page }) => {
-  await page.goto(`/revolution/?hero=${h}`);
+  await page.goto(`/?hero=${h}`);
   const preload = await page.locator('link[rel="preload"][as="image"]').first().getAttribute('href');
   expect(preload, 'image preload in the head').toBeTruthy();
   // The photo is the first paint; on wide screens the video takes its place once it plays (.me.is-on hides
@@ -22,7 +22,7 @@ for (const h of ['a', 'c']) test(`version ${h}: the photo the hero paints is the
 test('version b shows no photo and downloads none', async ({ page }) => {
   const photos: string[] = [];
   page.on('request', (r) => { if (/\/h\/me[\w-]*\.webp/.test(r.url())) photos.push(r.url()); });
-  await page.goto('/revolution/?hero=b');
+  await page.goto('/?hero=b');
   await expect(page.locator('#root .hb h1')).toBeVisible();
   await page.waitForTimeout(1000);
   expect(photos).toEqual([]);

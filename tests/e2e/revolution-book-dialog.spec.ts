@@ -9,8 +9,6 @@ import { test, expect, type Page } from '@playwright/test';
  *
  * Nothing leaves the machine: /api/lead is answered here, Cal.com is a stand-in window.Cal whose events are
  * fired by hand (book.tsx uses a window.Cal that is already there), and every other host gets an empty answer.
- * Measurement is tested at `/`, like revolution-home-tracking.spec.ts, because the /revolution/ preview
- * measures nothing on purpose.
  */
 
 type Call = [string, Record<string, unknown>?];
@@ -68,8 +66,8 @@ interface Wire {
   leads: Record<string, unknown>[];
 }
 
-/** No third party, /api/lead answered here, the analytics chunk replaced by a recorder; `atRoot` serves the shell at `/`. */
-async function stubWire(page: Page, atRoot?: string): Promise<Wire> {
+/** No third party, /api/lead answered here, the analytics chunk replaced by a recorder. */
+async function stubWire(page: Page): Promise<Wire> {
   const wire: Wire = { gtm: [], thirdParty: [], analyticsChunk: [], leads: [] };
   await page.addInitScript(CAL_STUB);
   await page.route('**/*', (route) =>
@@ -92,14 +90,6 @@ async function stubWire(page: Page, atRoot?: string): Promise<Wire> {
     wire.leads.push(route.request().postDataJSON());
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, id: LEAD_ID }) });
   });
-  if (atRoot) {
-    const shell = await (await page.request.get(atRoot)).text();
-    await page.route(/^https?:\/\/[^/]+\/(\?[^#]*)?$/, (route) =>
-      route.request().resourceType() === 'document'
-        ? route.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: shell })
-        : route.fallback(),
-    );
-  }
   return wire;
 }
 
@@ -124,10 +114,11 @@ async function fillStep1(page: Page) {
 }
 
 test.describe('Book a call dialog: every React page', () => {
-  for (const shell of ['index.html', 'contact.html', 'about.html', 'gtm.html', 'privacy.html', 'insight.html', '404.html']) {
-    test(`a plain click on Book a call opens the dialog on ${shell}`, async ({ page, context }) => {
+  // the last one has no page, so it answers with the not-found page
+  for (const path of ['/', '/contact/', '/about/', '/gtm/', '/privacy/', '/insights/measure-mature-cohorts/', '/no-such-page/']) {
+    test(`a plain click on Book a call opens the dialog on ${path}`, async ({ page, context }) => {
       const wire = await stubWire(page);
-      await page.goto(`/revolution/${shell}`);
+      await page.goto(path);
       const link = bookLink(page);
       await link.scrollIntoViewIfNeeded();
       const popups: string[] = [];
@@ -150,7 +141,7 @@ test.describe('Book a call dialog: every React page', () => {
   test('a modifier click leaves the dialog closed and opens Cal.com', async ({ page, context }) => {
     test.skip(test.info().project.name === 'mobile-safari', 'a phone has no modifier click');
     await stubWire(page);
-    await page.goto('/revolution/contact.html');
+    await page.goto('/contact/');
     const link = bookLink(page);
     await link.scrollIntoViewIfNeeded();
     const toCal = context.waitForEvent('request', (r) => r.url().includes(BOOKING));
@@ -164,26 +155,26 @@ test.describe('Book a call dialog: every React page', () => {
     const ctx = await browser.newContext({ javaScriptEnabled: false });
     const page = await ctx.newPage();
     await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, (route) => route.fulfill({ status: 204 }));
-    for (const shell of ['index.html', 'contact.html', 'about.html']) {
-      await page.goto(`/revolution/${shell}`);
+    for (const path of ['/', '/contact/', '/about/']) {
+      await page.goto(path);
       const hrefs = await page.locator(`a[href*="${BOOKING}"]`).evaluateAll((as) => as.map((a) => (a as HTMLAnchorElement).href));
-      expect(hrefs.length, shell).toBeGreaterThan(0);
+      expect(hrefs.length, path).toBeGreaterThan(0);
       for (const h of hrefs) expect(h).toMatch(/^https:\/\/cal\.com\/wojciech-luszczynski\/30-minutes/);
       expect(await page.locator('dialog.bk-dialog').count()).toBe(0);
     }
     await ctx.close();
   });
 
-  test('/revolution/#book opens the dialog on load, with chips from the address', async ({ page }) => {
+  test('/#book opens the dialog on load, with chips from the address', async ({ page }) => {
     await stubWire(page);
-    await page.goto('/revolution/?problem=leads-go-cold&role=sales#book');
+    await page.goto('/?problem=leads-go-cold&role=sales#book');
     await expect(dialog(page)).toHaveAttribute('open', '');
     await expect(dialog(page).locator('.bk-chips li')).toHaveText(['Problem: Leads go cold', 'I am: Sales']);
   });
 
   test('step 1 stores the lead and step 2 hands Cal.com the lead id, never the real calendar', async ({ page }) => {
     const wire = await stubWire(page);
-    await page.goto('/revolution/');
+    await page.goto('/');
     await bookLink(page).scrollIntoViewIfNeeded();
     await bookLink(page).click();
     await fillStep1(page);
@@ -197,7 +188,7 @@ test.describe('Book a call dialog: every React page', () => {
 
   test('the newsletter box starts empty, and a tick goes out with the lead', async ({ page }) => {
     const wire = await stubWire(page);
-    await page.goto('/revolution/?problem=leads-go-cold#book');
+    await page.goto('/?problem=leads-go-cold#book');
     const box = dialog(page).locator('.bk-check input');
     await expect(box).not.toBeChecked();
     await box.check();
@@ -209,7 +200,7 @@ test.describe('Book a call dialog: every React page', () => {
 
 test.describe('Book a call dialog: measurement after consent', () => {
   test('both steps reach PostHog and GA4 after consent, with no personal data', async ({ page }) => {
-    const wire = await stubWire(page, '/revolution/index.html');
+    const wire = await stubWire(page);
     await page.addInitScript(() => localStorage.setItem('cookie-consent', 'accepted'));
     await page.goto('/?problem=funnel-drops');
     await expect.poll(async () => (await calls(page)).some((c) => c[0] === 'trackPageViewed')).toBe(true);
@@ -237,7 +228,7 @@ test.describe('Book a call dialog: measurement after consent', () => {
   });
 
   test('a click made before React has loaded is counted once, with its place', async ({ page }) => {
-    await stubWire(page, '/revolution/index.html');
+    await stubWire(page);
     await page.addInitScript(() => localStorage.setItem('cookie-consent', 'accepted'));
     let release = () => {};
     const gate = new Promise<void>((r) => { release = r; });
@@ -253,7 +244,7 @@ test.describe('Book a call dialog: measurement after consent', () => {
   });
 
   test('before consent both steps send nothing', async ({ page }) => {
-    const wire = await stubWire(page, '/revolution/index.html');
+    const wire = await stubWire(page);
     await page.goto('/');
     await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'shown');
     await footerBook(page).scrollIntoViewIfNeeded();
@@ -271,7 +262,7 @@ test.describe('Book a call dialog: measurement after consent', () => {
   });
 
   test('after the visitor declines both steps send nothing', async ({ page }) => {
-    const wire = await stubWire(page, '/revolution/index.html');
+    const wire = await stubWire(page);
     await page.goto('/');
     await page.locator('#cookie-decline').click();
     await footerBook(page).scrollIntoViewIfNeeded();

@@ -12,14 +12,14 @@ test.describe('Contact page: ?q=', () => {
   });
 
   test('puts the question into the message field as plain text and into the brief', async ({ page }) => {
-    await page.goto(`/revolution/contact.html?q=${encodeURIComponent(QUESTION)}`);
+    await page.goto(`/contact/?q=${encodeURIComponent(QUESTION)}`);
     await expect(field(page)).toHaveValue(QUESTION);
     await expect(page.locator('.c-pre')).toContainText(QUESTION);
     await expect(page.locator('.c-pre b')).toHaveCount(0);
   });
 
   test('takes the question out of the address and keeps it over a reload, with other parameters left alone', async ({ page }) => {
-    await page.goto(`/revolution/contact.html?size=1&q=${encodeURIComponent(QUESTION)}`);
+    await page.goto(`/contact/?size=1&q=${encodeURIComponent(QUESTION)}`);
     await expect(field(page)).toHaveValue(QUESTION);
     await expect.poll(() => new URL(page.url()).search).toBe('?size=1');
     await page.reload();
@@ -27,21 +27,21 @@ test.describe('Contact page: ?q=', () => {
   });
 
   test('cuts a question that is too long and ignores an empty one', async ({ page }) => {
-    await page.goto(`/revolution/contact.html?q=${'a'.repeat(1500)}`);
+    await page.goto(`/contact/?q=${'a'.repeat(1500)}`);
     await expect(field(page)).toHaveValue('a'.repeat(1000));
-    await page.goto('/revolution/contact.html?q=%20%20');
+    await page.goto('/contact/?q=%20%20');
     await expect(page.locator('.c-card__acts button')).toBeVisible();
     await expect(field(page)).toHaveValue('');
   });
 
   test('works on a translated page', async ({ page }) => {
-    await page.goto(`/revolution/pl/contact.html?q=${encodeURIComponent('Leady stygną po demo')}`);
+    await page.goto(`/pl/contact/?q=${encodeURIComponent('Leady stygną po demo')}`);
     await expect(field(page)).toHaveValue('Leady stygną po demo');
   });
 });
 
 test.describe('AI Espresso in the menu', () => {
-  async function openRead(page: Page, device: 'desktop' | 'phone', path = '/revolution/about.html') {
+  async function openRead(page: Page, device: 'desktop' | 'phone', path = '/about/') {
     await page.setViewportSize(device === 'phone' ? { width: 390, height: 844 } : { width: 1440, height: 900 });
     const posts: string[] = [];
     await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (r) => r.abort());
@@ -102,7 +102,7 @@ test.describe('AI Espresso in the menu', () => {
   });
 
   for (const lang of ['pl', 'de', 'ar']) test(`speaks the language of the page (${lang})`, async ({ page }) => {
-    const { card, form } = await openRead(page, 'desktop', `/revolution/${lang}/about.html`);
+    const { card, form } = await openRead(page, 'desktop', `/${lang}/about/`);
     const button = form.locator('button');
     await expect(button).not.toContainText('Subscribe');
     await form.locator('input[type="email"]').fill('reader@example.com');

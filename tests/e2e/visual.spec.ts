@@ -11,6 +11,8 @@
 import { test, expect } from '@playwright/test';
 
 test.describe.configure({ mode: 'serial' });
+// long pages, walked from top to bottom before the capture
+test.setTimeout(90_000);
 
 test.beforeEach(({}, testInfo) => {
   test.skip(testInfo.project.name !== 'chromium-desktop', 'Visual baselines are captured in Chromium only.');
@@ -27,18 +29,29 @@ const VIEWPORTS = [
 
 const PAGES = [
   { name: 'home', path: '/' },
-  { name: 'about', path: '/about' },
-  { name: 'work', path: '/work' },
-  { name: 'ai-systems', path: '/ai-systems' },
-  { name: 'contact', path: '/contact' },
-  { name: 'insights', path: '/insights' },
+  { name: 'about', path: '/about/' },
+  { name: 'work', path: '/work/' },
+  { name: 'ai-systems', path: '/ai-systems/' },
+  { name: 'contact', path: '/contact/' },
+  { name: 'insights', path: '/insights/' },
 ];
 
 for (const viewport of VIEWPORTS) {
   for (const page of PAGES) {
     test(`visual: ${page.name} @ ${viewport.name}`, async ({ page: pwPage }) => {
       await pwPage.setViewportSize({ width: viewport.width, height: viewport.height });
+      await pwPage.emulateMedia({ reducedMotion: 'reduce' });
       await pwPage.goto(page.path);
+      await pwPage.waitForLoadState('networkidle');
+      // Sections appear and images load as they scroll into view, and a fullPage screenshot does not scroll.
+      // Without this walk half of the Home is blank in the baseline and a section could vanish unnoticed.
+      await pwPage.evaluate(async () => {
+        for (let y = 0; y < document.body.scrollHeight; y += window.innerHeight / 2) {
+          window.scrollTo(0, y);
+          await new Promise((r) => setTimeout(r, 100));
+        }
+        window.scrollTo(0, 0);
+      });
       await pwPage.waitForLoadState('networkidle');
       await pwPage.waitForTimeout(500);
 

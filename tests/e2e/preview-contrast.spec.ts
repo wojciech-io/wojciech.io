@@ -3,15 +3,16 @@ import { test, expect, type Page } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 /**
- * Contrast of every text node on the /revolution/ preview pages, in both modes (WCAG 2.x: 4.5:1, large text 3:1).
+ * Contrast of every text node on the pages of the site, in both modes (WCAG 2.x: 4.5:1, large text 3:1).
  * Catches the family of bug where a block keeps the ink colour of the other mode: dark ink on a near-black section
  * (a cream block inside a dark page, or a light-mode ink rule left on a dark band).
  *
  * Static pages: effective colours are computed here: opacity of the text and of every ancestor, background of the
  * first opaque ancestor. Text on images (photo heroes, .lb), gradients drawn by pseudo-elements and the app screens
- * inside mock-ups is skipped. maintenance.html is the one static page left; its mode is `ws-theme`, like the React pages'.
+ * inside mock-ups is skipped. These are the Astro pages (the index of articles and the articles; their mode is `theme`)
+ * and maintenance.html (`ws-theme`, like the React pages).
  *
- * React pages (the new Home, About, Insights ...): their backgrounds are often a sibling layer or an <img> under the
+ * React pages (Home, About, Work ...): their backgrounds are often a sibling layer or an <img> under the
  * text, which the ancestor walk above cannot see, so they are measured with axe-core's color-contrast rule, which
  * resolves the paint stack. Decorative text (aria-hidden) is left out, as on the static pages. The violations the
  * new pages shipped with are listed in preview-contrast.known.json: a design fix removes an entry (the test fails
@@ -21,26 +22,26 @@ import AxeBuilder from '@axe-core/playwright';
  */
 const PAGES = [
   // The Home opens with one of three heroes (apps/revolution-home/src/hero-test.ts): each one is measured.
-  '/revolution/?hero=a',
-  '/revolution/?hero=b',
-  '/revolution/?hero=c',
-  '/revolution/about.html',
-  '/revolution/insights.html',
-  '/revolution/cases.html',
-  '/revolution/contact.html',
-  '/revolution/stack.html',
-  '/revolution/library.html',
-  '/revolution/insight.html',
-  '/revolution/app.html',
-  // work.html, article.html, work/content-studio.html and apps/adsai.html only forward to pages measured here.
-  '/revolution/work/website-migration.html',
-  '/revolution/apps/team-task-board.html',
-  '/revolution/insights/measure-mature-cohorts.html',
-  '/revolution/newsletter.html',
-  '/revolution/privacy.html',
-  '/revolution/gtm.html',
-  '/revolution/marketing.html',
-  '/revolution/growth.html',
+  '/?hero=a',
+  '/?hero=b',
+  '/?hero=c',
+  '/about/',
+  '/insights/',
+  '/work/',
+  '/contact/',
+  '/stack/',
+  '/library/',
+  '/insights/lead-scoring-that-survives-sales/',
+  '/app/',
+  '/work/website-migration/',
+  '/apps/team-task-board/',
+  '/insights/measure-mature-cohorts/',
+  '/newsletter/',
+  '/privacy/',
+  '/gtm/',
+  '/marketing/',
+  '/growth/',
+  // shown while the site is down, so it stands alone and has no address of its own on the main domain
   '/revolution/maintenance.html',
 ];
 
@@ -70,7 +71,7 @@ for (const mode of ['light', 'dark'] as const) {
       test.skip(testInfo.project.name !== 'chromium-desktop', 'Measured once, at desktop width.');
       await page.emulateMedia({ colorScheme: mode, reducedMotion: 'reduce' });
       await page.addInitScript((m) => {
-        try { localStorage.setItem('wl-mode', m); localStorage.setItem('v4theme', m); localStorage.setItem('ws-theme', m); } catch { /* storage blocked */ }
+        try { localStorage.setItem('theme', m); localStorage.setItem('ws-theme', m); } catch { /* storage blocked */ }
       }, mode);
       await page.goto(path, { waitUntil: 'load' });
 
@@ -143,11 +144,11 @@ for (const mode of ['light', 'dark'] as const) {
  * (the IVISKIN and Neatsvor row on About did exactly that when a "white ground for every .s" rule matched img.s).
  */
 for (const mode of ['light', 'dark'] as const) {
-  for (const path of ['/revolution/about.html', '/revolution/work.html', '/revolution/gtm.html', '/revolution/marketing.html', '/revolution/growth.html']) {
+  for (const path of ['/about/', '/work/', '/gtm/', '/marketing/', '/growth/']) {
     test(`logo images have no background, ${mode} mode: ${path}`, async ({ page }) => {
       await page.emulateMedia({ colorScheme: mode, reducedMotion: 'reduce' });
       await page.addInitScript((m) => {
-        try { localStorage.setItem('wl-mode', m); localStorage.setItem('v4theme', m); } catch { /* storage blocked */ }
+        try { localStorage.setItem('ws-theme', m); } catch { /* storage blocked */ }
       }, mode);
       await page.goto(path, { waitUntil: 'load' });
       const boxed = await page.evaluate(() =>
@@ -171,7 +172,7 @@ for (const mode of ['light', 'dark'] as const) {
 test('footer column headings of the React pages meet 4.5:1 on their band', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'chromium-desktop', 'Measured once, at desktop width.');
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/revolution/');
+  await page.goto('/');
   await page.locator('.pf__cols h3').first().scrollIntoViewIfNeeded();
   const ratios = await page.evaluate(() => {
     const parse = (s: string) => { const m = (s.match(/[\d.]+/g) ?? ['0', '0', '0']).map(Number); return { r: m[0], g: m[1], b: m[2], a: m.length > 3 ? m[3] : 1 }; };

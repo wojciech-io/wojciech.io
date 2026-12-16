@@ -6,8 +6,8 @@ import { test, expect } from '@playwright/test';
  * Complements smoke.spec.ts (which only covers EN main pages) by adding
  * supporting pages + the SEO/feed surface.
  *
- * DE/DK/NO/JP routes are active. Legacy PL/IT/EN prefixes intentionally
- * redirect to root because they are not published locales.
+ * Every language is published under its own prefix except English, so only the
+ * old /en/ prefix redirects to the root.
  */
 
 const PAGES = [
@@ -20,33 +20,10 @@ const PAGES = [
 const BASE_URL = process.env.BASE_URL ?? 'http://localhost:4321';
 const IS_PROD = BASE_URL.includes('wojciech.io');
 
-const archivedInsightSlugs = [
-  'ai-adoption-framework-b2b-saas-growth-teams',
-  'astro-cloudflare-pages-portfolio-ai-workflow',
-  'b2b-crm-revenue-operations-system-guide',
-  'b2b-revenue-system-design-operator-framework',
-  'b2b-saas-growth-system-icp-acquisition-retention',
-  'cloudflare-migration-zero-trust-free-tier',
-  'framer-to-astro-build-vs-buy-website-rebuild',
-  'google-ads-ai-management-dashboard-guide',
-  'gtm-ai-agent-four-layer-architecture-guide',
-  'gtm-tools-build-vs-buy-decision-framework',
-  'how-to-build-booking-engine-product-architecture',
-  'how-to-build-gtm-ai-agent-outbound-crm',
-  'how-to-build-micro-saas-with-ai-tools',
-  'macos-teleprompter-macbook-notch-native-app',
-] as const;
-
 const redirectCases = [
-  { from: '/pl/about/', to: '/' },
-  { from: '/it/work/', to: '/' },
   { from: '/en/insights/', to: '/' },
   { from: '/blog/claude-code-vs-clay/', to: '/insights/claude-code-vs-clay/' },
   { from: '/blog/example-legacy-slug/', to: '/insights/example-legacy-slug/' },
-  ...archivedInsightSlugs.map((slug) => ({
-    from: `/insights/${slug}/`,
-    to: '/insights/',
-  })),
 ] as const;
 
 const pathnameForLocation = (location: string) => new URL(location, BASE_URL).pathname;

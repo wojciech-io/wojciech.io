@@ -1,17 +1,12 @@
 import { test, expect, type Page } from '@playwright/test';
 
 /**
- * Measurement on `/` and the CTAs of the new Home have to work, and neither shows in a green build:
+ * Measurement and the CTAs have to work on every page, and neither shows in a green build.
  *
- * - `/` serves the previous Home (Layout.astro) while the new Home is polished at /revolution/. The
- *   consent gate and the click delegation (ConsentAnalytics.astro) are shared by both, so those tests
- *   run on whatever is on `/`. The checks that depend on the new Home's own markup run when `/` loads
- *   the React bundle and are skipped, with the reason, otherwise. They are what keeps the switch from
- *   shipping a Home whose booking and newsletter CTAs carry no data-mp-* tags.
- * - The new Home (React) has no booking window and no newsletter form: "Book a call" opens Cal.com in a
- *   new tab and AI Espresso links to the newsletter. The tests of the static Home's booking window
- *   (focus trap, Escape) and of its form (`form[data-nl]` posting to /api/subscribe) are retired with it;
- *   the new Home's booking links are checked on /revolution/ instead.
+ * The site has two kinds of page with two copies of the same logic: the React pages (the Home, Work, About ...,
+ * apps/revolution-home/src/consent-analytics.ts) and the Astro pages (the articles and their index ...,
+ * ConsentAnalytics.astro). The consent gate and the click delegation are checked on one of each here; what only
+ * the React pages have is in revolution-home-tracking.spec.ts.
  *
  * PostHog has no project key in CI, so the analytics module is replaced by a
  * recorder with the same exports. That keeps the check on what this repo owns:
@@ -66,7 +61,8 @@ async function stubThirdParties(page: Page): Promise<Wire> {
     return route.fulfill({ status: 204 });
   });
 
-  await page.route(/\/_astro\/analytics\.[\w-]+\.js$/, (route) =>
+  // the module of the Astro pages and the chunk of the React bundle
+  await page.route(/\/(?:_astro\/analytics\.|revolution\/assets\/home\/chunks\/analytics-)[\w-]+\.js$/, (route) =>
     route.fulfill({ status: 200, contentType: 'application/javascript', body: RECORDER }),
   );
   return wire;
@@ -74,14 +70,19 @@ async function stubThirdParties(page: Page): Promise<Wire> {
 
 const calls = (page: Page): Promise<Call[]> => page.evaluate(() => (window as any).__calls ?? []);
 
-/** The new Home loads the React bundle; the previous Home does not. */
-const newHomeOnRoot = async (page: Page) => (await page.locator('script[src*="/revolution/assets/home/home.js"]').count()) > 0;
+const PAGES = [
+  // Booking in the footer button and the footer link list; newsletter in the footer card and the footer link list.
+  // The header menu renders its links only while open.
+  { path: '/', least: { 'Book a call': 2, 'AI Espresso': 2 } },
+  // Booking in the header and the phone menu, newsletter in the phone menu.
+  { path: '/insights/', least: { 'Book a call': 2, 'AI Espresso': 1 } },
+] as const;
 
-test.describe('`/`: click tracking and consent', () => {
-  test('every tagged CTA on `/` reaches the click tracker after consent', async ({ page }) => {
+for (const { path, least } of PAGES) test.describe(`${path}: click tracking and consent`, () => {
+  test('every tagged CTA reaches the click tracker after consent', async ({ page }) => {
     await stubThirdParties(page);
     await page.addInitScript(() => localStorage.setItem('cookie-consent', 'accepted'));
-    await page.goto('/');
+    await page.goto(path);
     await expect.poll(async () => (await calls(page)).some((c) => c[0] === 'trackPageViewed'), {
       message: 'page view never reached the tracker',
     }).toBe(true);
@@ -92,14 +93,7 @@ test.describe('`/`: click tracking and consent', () => {
         location: a.dataset.mpLocation,
       })),
     );
-    if (await newHomeOnRoot(page)) {
-      // Booking in the footer button and the footer link list; newsletter in the footer card and the
-      // footer link list. The header menu renders its links only while open.
-      expect(tagged.filter((t) => t.label === 'Book a call').length).toBeGreaterThanOrEqual(2);
-      expect(tagged.filter((t) => t.label === 'AI Espresso').length).toBeGreaterThanOrEqual(2);
-    } else {
-      expect(tagged.length, 'the previous Home has no tagged CTA at all').toBeGreaterThanOrEqual(1);
-    }
+    for (const [label, n] of Object.entries(least)) expect(tagged.filter((t) => t.label === label).length, label).toBeGreaterThanOrEqual(n);
 
     // The page navigates and opens the booking window on these clicks. Neither matters here.
     await page.evaluate(() => {
@@ -117,24 +111,9 @@ test.describe('`/`: click tracking and consent', () => {
     }
   });
 
-  test('a real click on the footer "Book a call" button is counted', async ({ page }) => {
-    await stubThirdParties(page);
-    await page.addInitScript(() => localStorage.setItem('cookie-consent', 'accepted'));
-    await page.goto('/');
-    test.skip(!(await newHomeOnRoot(page)), 'The new Home is at /revolution/ for now; this click is on its footer.');
-    // The button opens Cal.com in a new tab; only the count matters here.
-    await page.evaluate(() => window.addEventListener('click', (e) => e.preventDefault(), true));
-    const button = page.locator('a.pf__btn[href*="cal.com"]');
-    await button.scrollIntoViewIfNeeded();
-    await button.click();
-    await expect
-      .poll(async () => (await calls(page)).filter((c) => c[0] === 'trackCtaClicked').map((c) => (c[1] as { label?: string })?.label))
-      .toContain('Book a call');
-  });
-
   test('before consent nothing is requested, and declining keeps it that way', async ({ page }) => {
     const wire = await stubThirdParties(page);
-    await page.goto('/');
+    await page.goto(path);
     await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'shown');
     await page.waitForTimeout(1500);
     expect(wire.gtm, 'gtag requested before consent').toEqual([]);
@@ -148,7 +127,7 @@ test.describe('`/`: click tracking and consent', () => {
 
   test('accepting loads GA4 with the configured id and sends the page view', async ({ page }) => {
     const wire = await stubThirdParties(page);
-    await page.goto('/');
+    await page.goto(path);
     await page.locator('#cookie-accept').click();
 
     await expect.poll(() => wire.gtm).toEqual(['/gtag/js?id=G-4ED804XJLP']);
@@ -162,47 +141,45 @@ test.describe('`/`: click tracking and consent', () => {
     ]);
     await expect.poll(async () => (await calls(page)).some((c) => c[0] === 'trackPageViewed')).toBe(true);
   });
-
-  test('the /revolution/ preview stays out of the index and measures nothing', async ({ page }) => {
-    const wire = await stubThirdParties(page);
-    await page.addInitScript(() => localStorage.setItem('cookie-consent', 'accepted'));
-    await page.goto('/revolution/');
-    await page.waitForTimeout(1500);
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute('content', /noindex/);
-    await expect(page.locator('#cookie-banner')).toHaveCount(0);
-    expect(wire.gtm).toEqual([]);
-    expect(wire.thirdParty.filter((h) => /google|posthog/.test(h))).toEqual([]);
-  });
 });
 
-test.describe('New Home (/revolution/): booking links', () => {
-  test('every "Book a call" link opens Cal.com in a new tab without handing it the page', async ({ page }) => {
-    await stubThirdParties(page);
-    await page.goto('/revolution/');
-    const links = page.locator('a', { hasText: /book a call/i });
-    await expect(links.first()).toBeAttached();
-    const all = await links.evaluateAll((as) => as.map((a) => ({ href: (a as HTMLAnchorElement).href, target: (a as HTMLAnchorElement).target, rel: (a as HTMLAnchorElement).rel })));
-    expect(all.length).toBeGreaterThanOrEqual(2);
-    for (const a of all) {
-      expect(a.href, 'a booking link').toMatch(/^https:\/\/cal\.com\/wojciech-luszczynski\//);
-      expect(a.target).toBe('_blank');
-      expect(a.rel).toContain('noopener');
-    }
-  });
+test('a real click on the footer "Book a call" button of the Home is counted', async ({ page }) => {
+  await stubThirdParties(page);
+  await page.addInitScript(() => localStorage.setItem('cookie-consent', 'accepted'));
+  await page.goto('/');
+  // The button opens the booking dialog; only the count matters here.
+  await page.evaluate(() => window.addEventListener('click', (e) => e.preventDefault(), true));
+  const button = page.locator('a.pf__btn[href*="cal.com"]');
+  await button.scrollIntoViewIfNeeded();
+  await button.click();
+  await expect
+    .poll(async () => (await calls(page)).filter((c) => c[0] === 'trackCtaClicked').map((c) => (c[1] as { label?: string })?.label))
+    .toContain('Book a call');
 });
 
-test.describe('New Home (/revolution/): AI Espresso form on the article page', () => {
-  // The rail uses the newsletter SignUp form (pages3.tsx). It calls /api/subscribe only on wojciech.io;
-  // a local preview shows the next step and sends nothing, so these tests cover the form, not the request.
+test('every "Book a call" link of the Home opens Cal.com in a new tab without handing it the page', async ({ page }) => {
+  await stubThirdParties(page);
+  await page.goto('/');
+  const links = page.locator('a', { hasText: /book a call/i });
+  await expect(links.first()).toBeAttached();
+  const all = await links.evaluateAll((as) => as.map((a) => ({ href: (a as HTMLAnchorElement).href, target: (a as HTMLAnchorElement).target, rel: (a as HTMLAnchorElement).rel })));
+  expect(all.length).toBeGreaterThanOrEqual(2);
+  for (const a of all) {
+    expect(a.href, 'a booking link').toMatch(/^https:\/\/cal\.com\/wojciech-luszczynski\//);
+    expect(a.target).toBe('_blank');
+    expect(a.rel).toContain('noopener');
+  }
+});
+
+test.describe('AI Espresso form on the newsletter page', () => {
+  // SignUp (pages3.tsx) calls /api/subscribe only on wojciech.io; a local copy of the site shows the next step and
+  // sends nothing, so these tests cover the form, not the request.
   async function openForm(page: Page) {
     await stubThirdParties(page);
     const posts: unknown[] = [];
     await page.route('**/api/subscribe', async (route) => { posts.push(route.request().postDataJSON()); await route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }); });
-    await page.goto('/revolution/insight.html');
-    const form = page.locator('.z-esp form');
-    await expect(form).toBeAttached();
-    test.skip(!(await page.locator('.z-esp').isVisible()), 'the article rail is hidden on this viewport');
-    await page.locator('.z-esp').hover();
+    await page.goto('/newsletter/');
+    const form = page.locator('#root main form.q-nlf').first();
     await form.getByRole('textbox', { name: 'Email address' }).fill('reader@example.com');
     return { form, posts };
   }
@@ -211,20 +188,14 @@ test.describe('New Home (/revolution/): AI Espresso form on the article page', (
     const { form, posts } = await openForm(page);
     await form.getByRole('button', { name: /Subscribe free/ }).click();
     await expect(form.getByRole('status')).toContainText('consent');
+    await expect(form.getByRole('status')).toBeInViewport();
     expect(posts).toEqual([]);
-    // The open form can make the sticky rail taller than the window; the rail scrolls, so the message stays reachable.
-    await form.getByRole('status').scrollIntoViewIfNeeded();
-    await expect.poll(() => page.evaluate(() => {
-      const rail = document.querySelector('.z-rail')!.getBoundingClientRect();
-      const msg = document.querySelector('.z-esp [role="status"]')!.getBoundingClientRect();
-      return msg.bottom <= Math.min(rail.bottom, innerHeight) + 1;
-    })).toBe(true);
   });
 
   test('with consent it shows the confirm-by-email step', async ({ page }) => {
     const { form } = await openForm(page);
     await form.getByRole('checkbox').check();
     await form.getByRole('button', { name: /Subscribe free/ }).click();
-    await expect(page.locator('.z-esp').getByText('One click left')).toBeVisible();
+    await expect(page.locator('#root main').getByText('One click left')).toBeVisible();
   });
 });

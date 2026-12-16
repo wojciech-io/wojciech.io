@@ -6,17 +6,16 @@ import { test, expect } from '@playwright/test';
 // hand-tuned size or weight per component, each harmless on its own.
 const BUDGET = 24;
 
-// The new Home (the React page at /revolution/) has its own type scale and a longer page, so it gets its
-// own ceiling instead of the 24 of the other pages. The static Home it replaced measured 53 under a
-// ceiling of 56; the React Home is held to the same ceiling. Raise it only on purpose, the same way as BUDGET.
-const BUDGET_BY_PATH: Record<string, number> = { '/revolution/?hero=a': 56, '/revolution/?hero=b': 56, '/revolution/?hero=c': 56 };
+// The React pages have their own type scale (apps/revolution-home/src/tokens.css), and Home and About are long pages
+// with many kinds of block, so those two have ceilings of their own. Home keeps the one it had as a preview. About
+// measured 31 the day it moved to /about/ and is held there, with one to spare. Raise either only on purpose, the same way as BUDGET.
+const BUDGET_BY_PATH: Record<string, number> = { '/?hero=a': 56, '/?hero=b': 56, '/?hero=c': 56, '/about/': 32 };
 
 const PAGES = [
-  '/',
-  // one of three openings is drawn per visitor (hero-test.ts), so each one is held to the ceiling
-  '/revolution/?hero=a',
-  '/revolution/?hero=b',
-  '/revolution/?hero=c',
+  // the Home has three openings (hero-test.ts): a is what `/` shows, b and c only open with the parameter
+  '/?hero=a',
+  '/?hero=b',
+  '/?hero=c',
   '/about/',
   '/work/',
   '/insights/',
