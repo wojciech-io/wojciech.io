@@ -340,7 +340,9 @@ function Nav({ theme, flip }: { theme: string; flip: () => void }) {
   const [mx, setMx] = useState(0);
   const t = useRef<number>(0);
   const show = (k: string | null, d = 0) => { if (d && typingInMenu()) return; clearTimeout(t.current); t.current = window.setTimeout(() => setMm(k), d); };
-  useEffect(() => { if (!mm) return; const esc = (e: KeyboardEvent) => { if (e.key !== 'Escape') return; const top = document.querySelector<HTMLElement>('.nav__groups > [aria-expanded="true"]'); if (document.activeElement?.closest('.nav__groups')) top?.focus({ preventScroll: true }); setMm(null); }; const out = (e: PointerEvent) => !(e.target as Element).closest('.nav') && setMm(null); addEventListener('keydown', esc); addEventListener('pointerdown', out); return () => { removeEventListener('keydown', esc); removeEventListener('pointerdown', out); }; }, [mm]);
+  /* closed on purpose: a hover that is still waiting must not open it again */
+  const shut = () => { clearTimeout(t.current); setMm(null); };
+  useEffect(() => { if (!mm) return; const esc = (e: KeyboardEvent) => { if (e.key !== 'Escape') return; const top = document.querySelector<HTMLElement>('.nav__groups > [aria-expanded="true"]'); if (document.activeElement?.closest('.nav__groups')) top?.focus({ preventScroll: true }); shut(); }; const out = (e: PointerEvent) => { if (!(e.target as Element).closest('.nav')) shut(); }; addEventListener('keydown', esc); addEventListener('pointerdown', out); return () => { removeEventListener('keydown', esc); removeEventListener('pointerdown', out); }; }, [mm]);
   useEffect(() => {
     document.documentElement.classList.toggle('menu-open', open);
     if (!open) return;
