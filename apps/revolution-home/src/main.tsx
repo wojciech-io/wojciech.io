@@ -219,6 +219,9 @@ const GLYPH: Record<string, string> = {
   cal: 'M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Z',
   mail: 'M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48ZM203.43,64,128,133.15,52.57,64ZM216,192H40V74.19l82.59,75.71a8,8,0,0,0,10.82,0L216,74.19V192Z',
   stack: 'M230.91,172A8,8,0,0,1,228,182.91l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,36,169.09l92,53.65,92-53.65A8,8,0,0,1,230.91,172ZM220,121.09l-92,53.65L36,121.09A8,8,0,0,0,28,134.91l96,56a8,8,0,0,0,8.06,0l96-56A8,8,0,1,0,220,121.09ZM24,80a8,8,0,0,1,4-6.91l96-56a8,8,0,0,1,8.06,0l96,56a8,8,0,0,1,0,13.82l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,24,80Zm23.88,0L128,126.74,208.12,80,128,33.26Z',
+  cap: 'M251.76,88.94l-120-64a8,8,0,0,0-7.52,0l-120,64a8,8,0,0,0,0,14.12L32,117.87v48.42a15.91,15.91,0,0,0,4.06,10.65C49.16,191.53,78.51,216,128,216a130,130,0,0,0,48-8.76V240a8,8,0,0,0,16,0V199.51a115.63,115.63,0,0,0,27.94-22.57A15.91,15.91,0,0,0,224,166.29V117.87l27.76-14.81a8,8,0,0,0,0-14.12ZM128,200c-43.27,0-68.72-21.14-80-33.71V126.4l76.24,40.66a8,8,0,0,0,7.52,0L176,143.47v46.34C163.4,195.69,147.52,200,128,200Zm80-33.75a97.83,97.83,0,0,1-16,14.25V134.93l16-8.53ZM188,118.94l-.22-.13-56-29.87a8,8,0,0,0-7.52,14.12L171,128l-43,22.93L25,96,128,41.07,231,96Z',
+  chat: 'M128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-6.54-.67L40,216,52.47,178.6a8,8,0,0,0-.66-6.54A88,88,0,1,1,128,216Z',
+  screen: 'M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8Zm-48,48a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224Z',
 };
 /* team size: one, two or three rising bars, drawn on the same 256 grid */
 const BAR = ['M40,160h48v64H40Z', 'M104,112h48v112H104Z', 'M168,56h48v168H168Z'];
@@ -820,11 +823,12 @@ const Tile3d = ({ n }: { n: string }) => <img className="tile3d" src={`/revoluti
 const TILE: Record<string, string> = { espresso: 'espresso', insights: 'insights', work: 'library' };
 
 const SOC: [string, string, string][] = [['LinkedIn', 'https://www.linkedin.com/in/wojciech-luszczynski', 'LinkedIn'], ['GitHub', 'https://github.com/wojciechluszczynski', 'GitHub'], ['X', 'https://twitter.com/w_luszczynski', 'X'], ['Substack', 'https://substack.com/@wojciechluszczynski', 'Substack']];
-const FOOT: [string, [string, string, boolean?][]][] = [
-  ['Work', [['Selected work', './index.html#work'], ['Cases', 'cases.html'], ['GTM', 'gtm.html'], ['Marketing', 'marketing.html'], ['Growth', 'growth.html']]],
-  ['Read', [['Insights', 'insights.html'], ['AI Espresso', 'newsletter.html'], ['AI Academy', 'https://wojciech.io/apps/academy/', true], ['Library', 'library.html']]],
-  ['About', [['About me', 'about.html'], ['Stack', 'stack.html'], ['Certificates', 'about.html#certs'], ['NotchCue', 'https://wojciech.io/apps/notch/', true]]],
-  ['Talk', [['How can I help', PROMPT], ['Book a call', 'https://cal.com/wojciech-luszczynski/30-minutes', true], ['Contact', 'contact.html'], ['Privacy', 'privacy.html'], ['Cookies', 'cookies.html']]],
+/* the same small line icons as the navigation, one per link */
+const FOOT: [string, [string, string, string, boolean?][]][] = [
+  ['Work', [['flow', 'Selected work', './index.html#work'], ['case', 'Cases', 'cases.html'], ['pipe', 'GTM', 'gtm.html'], ['mega', 'Marketing', 'marketing.html'], ['up', 'Growth', 'growth.html']]],
+  ['Read', [['book', 'Insights', 'insights.html'], ['cup', 'AI Espresso', 'newsletter.html'], ['cap', 'AI Academy', 'https://wojciech.io/apps/academy/', true], ['shelf', 'Library', 'library.html']]],
+  ['About', [['me', 'About me', 'about.html'], ['stack', 'Stack', 'stack.html'], ['cert', 'Certificates', 'about.html#certs'], ['screen', 'NotchCue', 'https://wojciech.io/apps/notch/', true]]],
+  ['Talk', [['chat', 'How can I help', PROMPT], ['cal', 'Book a call', CAL, true], ['mail', 'Contact', 'contact.html']]],
 ];
 
 /* r21: the end is the hero again, at night: dark room, quiet photo, the question on the lime slab, then a real footer */
@@ -850,35 +854,15 @@ function Reads() {
   );
 }
 
-/* The shelf (Wojciech, 16.12.2026: "ta stopka jeszcze mi się generyczna wydaje"): six things from his desk standing on the
-   lime slab, each one a way on. Rendered with the article covers, so they are one set. On a phone there is room for four. */
-const SHELF: [string, string, string, boolean?][] = [
-  ['phone', 'Book a call', CAL, true], ['case', 'Cases', 'cases.html'], ['laptop', 'Apps', './index.html#work'],
-  ['robot', 'Library', 'library.html'], ['paper', 'Insights', 'insights.html'], ['cup', 'AI Espresso', 'newsletter.html'],
-];
-function Shelf() {
-  const [ref, seen] = useSeen<HTMLElement>('-6%');
-  return (
-    <nav className={`shelf${seen ? ' in' : ''}`} ref={ref} aria-label="On my desk">
-      {SHELF.map(([k, t, u, ext], i) => (
-        <a key={k} className={`shelf__i shelf__i--${k}`} style={{ '--i': i } as CSSProperties} href={ext ? u : R(u)} {...mp(u, 'footer')} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}>
-          <span className="shelf__o"><img src={`/revolution/h/shelf/${k}.webp`} alt="" width="420" height="420" loading="lazy" decoding="async" /></span><b>{t}</b>
-        </a>))}
-    </nav>
-  );
-}
-
 function End() {
   const [ref, seen] = useSeen<HTMLElement>('-10%');
   return (
     <section className={`end end--dark${seen ? " in" : ""}`} ref={ref} id="contact">
-      <div className="end__ph" aria-hidden="true" />
       <div className="end__in">
         <h2 className="end__h"><span>Where does your</span><span><b>revenue leak?</b></span></h2>
         <Prompt big />
       </div>
       <footer className="pf">
-        <Shelf />
         <div className="pf__slab">
           <div className="pf__grid">
             <div className="pf__id">
@@ -886,12 +870,14 @@ function End() {
               <span className="pf__acts"><a className="pf__btn" href={CAL} target="_blank" rel="noopener" {...mp(CAL, 'footer')}>Book a call <i aria-hidden="true"><Ph n="arrow-right" /></i></a><a className="pf__btn pf__btn--ghost" href={R("contact.html")}>Write a brief</a></span>
               <span className="pf__socs">{SOC.map(([t, u, mk]) => <a key={t} href={u} target="_blank" rel="noopener" aria-label={t} title={t}><Mark n={mk} /></a>)}</span>
             </div>
-            <div className="pf__cols">{FOOT.map(([h, items]) => <nav key={h} aria-label={h}><h3>{h}</h3>{items.map(([t, u, ext]) => <a key={t} href={R(u)} {...mp(u, 'footer')} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}>{t}</a>)}</nav>)}</div>
+            <div className="pf__cols">{FOOT.map(([h, items]) => <nav key={h} aria-label={h}><h3>{h}</h3>{items.map(([g, t, u, ext]) => <a key={t} href={R(u)} {...mp(u, 'footer')} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}><Glyph g={g} /><span>{t}</span></a>)}</nav>)}</div>
           </div>
         </div>
         <div className="pf__base">
           <a className="logo" href="./index.html" translate="no" aria-label="Wojciech Luszczynski, home"><Mk /><span className="wm"><i>Wojciech</i><b>Luszczynski</b></span></a>
           <span>© 2026</span>
+          <a className="pf__law" href={R('privacy.html')}>Privacy</a>
+          <a className="pf__law" href={R('cookies.html')}>Cookies</a>
           <button type="button" className="pf__up" onClick={() => scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' })}>Back to top <i aria-hidden="true">↑</i></button>
         </div>
       </footer>

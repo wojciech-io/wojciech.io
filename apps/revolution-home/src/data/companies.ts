@@ -72,7 +72,7 @@ export const COMPANIES: Company[] = [
     did: [
       ['Reporting on margin', 'I rebuilt the analytics so trading decisions start from ad spend, conversion and margin together.'],
       ['Checkout first', 'I worked on checkout, product pages and tracking, then kept running experiments in the store.'],
-      ['Search', 'Top search positions grew across the Nordic stores.'],
+      ['Search results', 'Top search positions grew across the Nordic stores.'],
       ['Two brands, one owner', 'SEO, PPC, conversion and merchandising for both brands were my job.'],
     ],
     refs: ['Johanna Elise Adolfsen', 'Ida Sofie Fritzø Visnes'],
@@ -118,7 +118,7 @@ export const COMPANIES: Company[] = [
     lede: 'GetResponse is a global email and marketing automation company. I ran its lifecycle marketing, from onboarding to expansion.',
     did: [
       ['Segments and tests', 'CRM segmentation, A/B tests and one way to measure campaigns globally.'],
-      ['Retention', 'Programs by region, language, cohort and funnel stage.'],
+      ['Keeping customers', 'Programs by region, language, cohort and funnel stage.'],
       ['Tied to a step', 'Every journey had a job: onboarding, activation, trial to paid or expansion.'],
       ['Rules for the CRM', 'Segments, send cadence, campaign QA and reporting followed the same routine.'],
     ],

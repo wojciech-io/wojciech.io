@@ -1,126 +1,62 @@
-/* Where I worked (About). One stage plays one job at a time in three beats: the question, what I built, how it ran.
-   Under it all eleven jobs as photos, the one on stage in colour. The stage moves on by itself
-   while it is on screen; a pointer or the keyboard on it holds the story, choosing a job or Pause stops it.
-   With reduced motion nothing plays and every scene stands in its last state. */
+/* Where I worked (About). A board of eleven logos; the chosen one opens the job under it: the title, what the company
+   does, what I was responsible for and, where there is one, a person from that company with their own words.
+   Everything comes from about.ts and companies.ts. No stock photos, no drawn results, nothing plays by itself. */
 import './career.css';
-import { useCallback, useEffect, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react';
-import { roles } from './data/about';
+import { useRef, useState, type KeyboardEvent } from 'react';
+import { references, roles, type Logo } from './data/about';
 import { COMPANIES, hrefOfRole } from './data/companies';
-import { STORIES } from './data/career';
-import { SCENES } from './career-scenes';
 import { tag } from './track';
 import { Ph } from './ph';
 
-const BEAT = [2600, 3400, 4400];
-const JOBS = STORIES.map((s) => ({ ...s, role: roles.find((r) => r.key === s.key)!, co: COMPANIES.find((c) => c.key === s.key)! }));
+/* names set as text where the company has no logo of its own on file */
+const NAME: Record<string, string> = { tekhuset: 'Tekhuset', marquard: 'Marquard Media', lilla: 'Lilla House', lcdnikp: 'LCDNiKP' };
+const JOBS = COMPANIES.map((co) => {
+  const role = roles.find((r) => r.key === co.key)!;
+  return { co, role, name: NAME[co.key], ref: references.find((r) => r.name === co.refs?.[0]) };
+});
 const N = JOBS.length;
-const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
-const v = (o: Record<string, string | number | undefined>) => o as CSSProperties;
-/* two project names whose words mean something else elsewhere on the site (data retention, the search button) */
-const SAY: Record<string, string> = { Retention: 'Keeping customers', Search: 'Search results' };
-const FOTO = '/revolution/h/foto/';
-
-function Logo({ i }: { i: number }) {
-  const j = JOBS[i], l = j.role.logos[0];
-  const img = l && <img className={`cr-logo is-${j.key}`} src={l.src} alt={j.role.company} />;
-  return j.short || !l ? <b className="cr-wm" translate="no">{j.short ?? j.role.company}</b> : img;
-}
-function Photo({ p, small, dir = '', c }: { p: string; small?: boolean; dir?: string; c?: string }) {
-  const f = `${FOTO}${dir}${p}`;
-  return <img className={c} src={`${f}-720.webp`} srcSet={small ? undefined : `${f}-720.webp 720w, ${f}-1200.webp 1200w`} sizes="(min-width: 900px) 64vw, 100vw" alt="" loading="lazy" decoding="async" />;
-}
+const OPEN = JOBS.findIndex((j) => j.co.key === 'sentione');   /* the longest growth job is open first */
+const Mark = ({ l, k }: { l: Logo; k?: string }) => <img className={`cr-logo${k ? ` is-${k}` : ''}`} src={l.src} alt={l.alt} loading="lazy" decoding="async" />;
 
 export function Career() {
-  const [at, setAt] = useState(0);
-  const [beat, setBeat] = useState(2);          /* the prerendered page shows the first story finished */
-  const [run, setRun] = useState(false);        /* the beats of this story are playing */
-  const [auto, setAuto] = useState(true);       /* and the next story follows */
-  const [hold, setHold] = useState(false);
-  const [live, setLive] = useState(false);      /* on screen */
-  const [met, setMet] = useState<number[]>([0]); /* photos load with their story and one ahead */
-  const root = useRef<HTMLDivElement>(null), stage = useRef<HTMLDivElement>(null), rail = useRef<HTMLDivElement>(null);
-  const begun = useRef(false);
-  const sw = useRef<[number, number] | null>(null);
-
-  const go = useCallback((i: number) => {
-    const n = (i + N) % N;
-    begun.current = true;
-    setAt(n); setBeat(calm() ? 2 : 0); setRun(!calm());
-    setMet((m) => Array.from(new Set([...m, n, (n + 1) % N])));
-  }, []);
-  const pick = (i: number) => { setAuto(false); go(i); };
-
-  useEffect(() => {
-    if (!stage.current) return;
-    if (calm()) { setAuto(false); return; }
-    const io = new IntersectionObserver(([e]) => {
-      setLive(e.isIntersecting);
-      if (e.isIntersecting && !begun.current) go(0);
-    }, { threshold: .4 });
-    io.observe(stage.current); return () => io.disconnect();
-  }, [go]);
-
-  useEffect(() => {
-    if (!live || !run || (beat === 2 && (!auto || hold))) return;
-    const t = setTimeout(() => (beat < 2 ? setBeat(beat + 1) : go(at + 1)), BEAT[beat]);
-    return () => clearTimeout(t);
-  }, [live, run, beat, at, auto, hold, go]);
-
-  /* keep the chosen job in sight on the sideways rail of a phone, without moving the page */
-  useEffect(() => {
-    const r = rail.current, b = r?.children[at] as HTMLElement | undefined; if (!r || !b || r.scrollWidth <= r.clientWidth + 2) return;
-    const d = b.getBoundingClientRect(), o = r.getBoundingClientRect();
-    r.scrollBy({ left: d.left + d.width / 2 - o.left - o.width / 2, behavior: calm() ? 'auto' : 'smooth' });
-  }, [at]);
-
-  const rtl = () => (document.documentElement.dir === 'rtl' ? -1 : 1);
+  const [at, setAt] = useState(OPEN);
+  const board = useRef<HTMLDivElement>(null), wait = useRef(0);
   const keys = (e: KeyboardEvent) => {
-    const to = e.key === 'ArrowRight' ? at + rtl() : e.key === 'ArrowLeft' ? at - rtl() : e.key === 'Home' ? 0 : e.key === 'End' ? N - 1 : null;
+    const d = document.documentElement.dir === 'rtl' ? -1 : 1;
+    const to = e.key === 'ArrowRight' ? at + d : e.key === 'ArrowLeft' ? at - d : e.key === 'Home' ? 0 : e.key === 'End' ? N - 1 : null;
     if (to === null) return;
-    e.preventDefault(); const n = (to + N) % N; pick(n); (rail.current?.children[n] as HTMLElement)?.focus({ preventScroll: true });
+    e.preventDefault(); const n = (to + N) % N; setAt(n); (board.current?.children[n] as HTMLElement)?.focus();
   };
-
+  /* a mouse resting on a logo opens it; passing over on the way somewhere else does not */
+  const rest = (i: number) => { clearTimeout(wait.current); wait.current = window.setTimeout(() => setAt(i), 110); };
   return (
-    <div className="cr" ref={root} onPointerEnter={(e) => { if (e.pointerType === 'mouse') setHold(true); }} onPointerLeave={() => setHold(false)}
-      onFocus={(e) => { if ((e.target as HTMLElement).matches(':focus-visible')) setHold(true); }} onBlur={() => setHold(false)}>
-      <div className="cr-stage" ref={stage} onTouchStart={(e) => { sw.current = [e.touches[0].clientX, e.touches[0].clientY]; }}
-        onTouchEnd={(e) => { const s = sw.current; sw.current = null; if (!s) return; const x = e.changedTouches[0].clientX - s[0], y = e.changedTouches[0].clientY - s[1]; if (Math.abs(x) > 48 && Math.abs(x) > Math.abs(y) * 1.6) pick(at + (x < 0 ? 1 : -1) * rtl()); }}>
-        <div className="cr-view" aria-hidden="true">
-          {JOBS.map((j, i) => { const S = SCENES[j.key]; const on = i === at; return (
-            <div key={j.key} className={`cr-sc is-${j.key}${on ? ' on' : ''}`} data-b={on ? beat : 2}>
-              {met.includes(i) && <div className="cr-ph" style={v({ '--at': j.at ?? '50% 50%', '--zoom': j.zoom ?? 1 })}><Photo p={j.co.photo} small={j.co.small} /><Photo p={j.co.photo} small={j.co.small} dir="kolor/" c="kol" /></div>}
-              <div className="cr-set"><S /></div>
-            </div>); })}
+    <div className="cr">
+      <div className="cr-board" onPointerLeave={() => clearTimeout(wait.current)}>
+        <div className="cr-tabs" role="tablist" aria-label="Jobs" ref={board} onKeyDown={keys}>
+        {JOBS.map(({ co, role, name }, i) => (
+          <button key={co.key} id={`cr-t-${co.key}`} type="button" role="tab" aria-selected={i === at} aria-controls={`cr-p-${co.key}`} tabIndex={i === at ? 0 : -1}
+            onClick={() => { clearTimeout(wait.current); setAt(i); }} onPointerEnter={(e) => { if (e.pointerType === 'mouse') rest(i); }}>
+            <span>{name ? <b translate="no">{name}</b> : <Mark l={role.logos[0]} k={co.key} />}</span>
+            <small dir="ltr">{role.period}</small>
+          </button>))}
         </div>
-        <div className="cr-tx">
-          {JOBS.map((j, i) => { const on = i === at; return (
-            <div key={j.key} id={`cr-p-${j.key}`} role="tabpanel" aria-labelledby={`cr-t-${j.key}`} className={`cr-p${on ? ' on' : ''}`} inert={!on}>
-              <p className="cr-who"><b>{j.role.company}</b><small dir="ltr">{j.role.period}</small><span>{j.role.title}</span></p>
-              <h3>{j.co.h1}</h3>
-              <ol className="cr-beats">{j.beats.map((t, b) => (
-                <li key={t} className={`${b === beat ? 'is-at' : ''}${b < beat ? ' is-done' : ''}${on && run && live ? ' is-run' : ''}`} style={v({ '--t': `${BEAT[b]}ms` })}>
-                  <button type="button" aria-current={on && b === beat ? 'step' : undefined} onClick={() => { setAuto(false); setRun(false); setBeat(b); }}><i aria-hidden="true" /><span>{t}</span></button>
-                </li>))}</ol>
-              <ul className="cr-did">{j.co.did.map(([h]) => <li key={h}>{SAY[h] ?? h}</li>)}</ul>
-              <a className="cr-more" href={hrefOfRole(j.key)} {...tag('Case', `about_role_${j.key}`)}>See the whole job<Ph n="arrow-right" s={16} /></a>
-            </div>); })}
-        </div>
+        <a href="https://www.linkedin.com/in/wojciech-luszczynski/" target="_blank" rel="noopener" {...tag('LinkedIn', 'about_roles')}><span><b translate="no">LinkedIn</b></span><Ph n="arrow-up-right" s={16} /></a>
       </div>
-
-      <div className="cr-low">
-        <div className="cr-rail" role="tablist" aria-label="Jobs" ref={rail} onKeyDown={keys}>
-          {JOBS.map((j, i) => (
-            <button key={j.key} id={`cr-t-${j.key}`} type="button" role="tab" aria-selected={i === at} aria-controls={`cr-p-${j.key}`} tabIndex={i === at ? 0 : -1}
-              className={`${i === at ? 'on' : ''}${i === at && auto && live ? ' is-run' : ''}`} onClick={() => pick(i)}>
-              <img className="cr-th" src={`${FOTO}kolor/${j.co.photo}-720.webp`} style={v({ '--at': j.at ?? '50% 50%' })} alt="" width="720" height="480" loading="lazy" decoding="async" />
-              <small dir="ltr">{j.role.period}</small><span><Logo i={i} /></span>
-            </button>))}
-        </div>
-        <div className="cr-ctl">
-          <button type="button" aria-label="Previous job" onClick={() => pick(at - 1)}><Ph n="arrow-left" s={16} /></button>
-          <button type="button" aria-label="Next job" onClick={() => pick(at + 1)}><Ph n="arrow-right" s={16} /></button>
-          <button type="button" className="cr-play" aria-label="Play the stories one after another" aria-pressed={auto} onClick={() => { if (!auto) { if (beat === 2) go(at + 1); else setRun(true); } setAuto(!auto); }}><Ph n={auto ? 'pause-fill' : 'play-fill'} s={14} /></button>
-        </div>
+      <div className="cr-jobs">
+        {JOBS.map(({ co, role, name, ref }, i) => (
+          <article key={co.key} id={`cr-p-${co.key}`} role="tabpanel" aria-labelledby={`cr-t-${co.key}`} className={i === at ? 'on' : ''} inert={i !== at}>
+            <div className="cr-l">
+              <p className="cr-who"><b>{role.company}</b><span>{co.sector}</span></p>
+              <h3>{role.title}</h3>
+              <p className="cr-lede">{co.lede}</p>
+              {name && role.logos.length > 0 && <p className="cr-brands">{role.logos.map((l) => <Mark key={l.src} l={l} />)}{role.wordmark && <b translate="no">{role.wordmark}</b>}</p>}
+              {ref && <figure><blockquote>{ref.text}</blockquote><figcaption>{ref.img && <img src={ref.img} alt="" width="44" height="44" loading="lazy" decoding="async" />}<span><b>{ref.name}</b><small>{ref.role}</small></span></figcaption></figure>}
+              <a className="cr-more" href={hrefOfRole(co.key)} {...tag('Case', `about_role_${co.key}`)}>See the whole job<Ph n="arrow-right" s={16} /></a>
+            </div>
+            <div className="cr-r">
+              <dl>{co.did.slice(0, 4).map(([h, x]) => <div key={h}><dt>{h}</dt><dd>{x}</dd></div>)}</dl>
+            </div>
+          </article>))}
       </div>
     </div>
   );
