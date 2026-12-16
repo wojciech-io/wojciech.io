@@ -17,7 +17,7 @@ export default defineConfig({
     emptyOutDir: true,
     modulePreload: false,
     rollupOptions: {
-      input: Object.fromEntries(["adsai", "lead", "search", "hub", "board"].map((n) => [n, path(`./src/${n}/main.tsx`)])),
+      input: Object.fromEntries(["adsai", "lead", "search", "hub", "board", "cohorts"].map((n) => [n, path(`./src/${n}/main.tsx`)])),
       output: { entryFileNames: "[name].js", chunkFileNames: "chunks/[name]-[hash].js" },
     },
   },

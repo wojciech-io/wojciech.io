@@ -9,7 +9,6 @@
 
 .lb-pic { position: relative; display: grid; place-items: center; aspect-ratio: 4 / 3; overflow: hidden; border-radius: var(--r-md); background: var(--paper-2); box-shadow: inset 0 0 0 1px var(--line); color: var(--ink); text-decoration: none; }
 .lb-card:is(.c2, .c4) > .lb-pic { aspect-ratio: 16 / 10; }
-.lb-pic:has(> .lb-shot) { aspect-ratio: 16 / 11; }
 .lb-card h3 { margin: 18px 0 0; font: var(--w-head) var(--fs-h5)/1.25 var(--font); letter-spacing: -.015em; text-wrap: balance; }
 .lb-card > p { margin: 8px 0 0; font: var(--w-text) var(--fs-ui)/1.55 var(--font); color: var(--ink-2); display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; }
 .c2 > p { max-width: 560px; font-size: var(--fs-body); }
@@ -22,13 +21,30 @@
 .lb-off { display: inline-flex; align-items: center; min-height: 40px; font: var(--w-text) var(--fs-ui) var(--font); color: var(--ink-3); }
 
 /* screens */
-.lb-ui { display: block; width: 88%; }
-.lb-shot { width: 86%; align-self: end; max-height: 86%; object-fit: cover; object-position: 0 0; border-radius: var(--r-sm) var(--r-sm) 0 0; box-shadow: 0 0 0 1px var(--line), var(--sh-pop); transition: translate .3s var(--ease-out); }
+/* every app sits in the same frame: a whole window, the same margin on all four sides. A drawn window is laid out at
+   --w and scaled to the frame; a picture is already cut to it (560 by 406). */
+.lb-pic--app { --m: 20px; container-type: size; }
+.lb-pic--app > :is(.lb-shot, .aw-still) { position: absolute; inset-block-start: var(--m); inset-inline-start: var(--m); border-radius: var(--r-sm); }
+.lb-shot { width: calc(100% - 2 * var(--m)); height: calc(100% - 2 * var(--m)); object-fit: cover; object-position: 0 0; box-shadow: 0 0 0 1px var(--line); }
+.lb-pg .aw-still { --w: 820px; --k: calc(100cqw - 2 * var(--m)); width: var(--w); height: calc(var(--w) * tan(atan2(100cqh - 2 * var(--m), var(--k)))); display: grid; scale: tan(atan2(var(--k), var(--w))); transform-origin: 0 0; text-align: start; }
+.lb-pg .aw-still:dir(rtl) { transform-origin: 100% 0; }
+.lb-pg .aw-still .aw-btn { display: grid; place-items: center; }
+/* a small cover keeps the scene and drops the card, so the number stays readable */
+@media (max-width: 1239px) {
+  .lb-card.c2 > .lb-pic--app { aspect-ratio: 4 / 3; }
+  .lb-pg .aw-still { --w: 520px; }
+  .lb-pg .aw-still .aw-win { grid-template: 48px minmax(0, 1fr) / minmax(0, 1fr); min-height: 0; padding: 0 8px 8px; }
+  .lb-pg .aw-still .aw-scene { grid-area: 2 / 1; padding: 20px; }
+  .lb-pg .aw-still :is(.aw-card, .aw-rule) { display: none; }
+  .lb-pg .aw-still :is(.aw-warm, .aw-spend, .aw-causes, .aw-text) { min-height: 0; }
+  .lb-pg .aw-still .aw-spend { grid-template-columns: 172px minmax(0, 1fr) 150px; }
+  .lb-pg .aw-still .aw-text h5 { display: none; }
+}
 .lb-mark { width: 76px; height: 76px; border-radius: 22%; }
 /* real files: a sheet that rises from the bottom edge of the cover */
 .lb-file { align-self: end; display: flex; flex-direction: column; width: 86%; height: 86%; overflow: hidden; border-radius: var(--r-sm) var(--r-sm) 0 0; background: var(--card); color: var(--ink); box-shadow: 0 0 0 1px var(--line), var(--sh-pop); transition: translate .3s var(--ease-out); }
 .lb-file--dark { background: var(--dark); color: #D6D6D6; box-shadow: 0 0 0 1px rgb(255 255 255 / .1); }
-@media (hover: hover) { .lb-card:hover :is(.lb-file, .lb-shot) { translate: 0 -4px; } }
+@media (hover: hover) { .lb-card:hover .lb-file { translate: 0 -4px; } }
 .lb-l { display: block; min-width: 0; font-style: normal; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lb-l::before { content: attr(data-t); }
 .lb-bar { display: flex; align-items: center; gap: 8px; flex: none; height: 38px; padding: 0 14px; border-bottom: 1px solid var(--line); font: var(--w-ui) var(--fs-micro) var(--font); }
@@ -58,10 +74,10 @@
   .lb-pg { padding-bottom: 64px; } .lb-group { padding-top: 56px; }
   /* each shelf is one swipe, so the page stays short; the next card always shows its edge */
   .lb-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 84%; gap: 12px; margin-inline: -16px; padding-inline: 16px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 16px; scrollbar-width: none; }
-  .lb-card.lb-card { grid-column: auto; scroll-snap-align: start; } .lb-card.lb-card > .lb-pic { aspect-ratio: 4 / 3; }
+  .lb-card.lb-card { grid-column: auto; scroll-snap-align: start; } .lb-card.lb-card > .lb-pic { aspect-ratio: 4 / 3; } .lb-pic--app { --m: 14px; }
   .lb-card > p, .c2 > p { font-size: var(--fs-ui); }
   .lb-pg .y-chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; margin-inline: -16px; padding-inline: 16px; } .lb-pg .y-chips button { flex: none; }
 }
-@media (prefers-reduced-motion: reduce) { .lb-card, .lb-file, .lb-shot, .lb-go { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .lb-card, .lb-file, .lb-go { transition: none; } }
 /* phone: one card per row, so the whole text fits; translations need a line more than English */
 @media (max-width: 899px) { .lb-card > p { display: block; overflow: visible; } }
