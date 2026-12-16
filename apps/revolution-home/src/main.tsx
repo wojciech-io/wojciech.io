@@ -454,8 +454,8 @@ const linkify = (t: string) => t.split(/(https?:\/\/[^\s)]+)/g).map((p, k) => !/
 type P = [number, number];
 type Cluster = { hub: P; to: P; c1: P; c2: P; nodes: [string, number, number][] };
 const CLUSTERS: Cluster[] = [
-  { hub: [213, 412], to: [556, 640], c1: [420, 412], c2: [520, 500], nodes: [['AWS', 60, 354], ['Kubernetes', 162, 354], ['Docker', 264, 354], ['GitHub', 366, 354], ['Cloudflare', 60, 470], ['Supabase', 162, 470], ['Terminal', 264, 470], ['Sentry', 366, 470]] },
-  { hub: [1227, 412], to: [830, 640], c1: [1020, 412], c2: [900, 500], nodes: [['BigQuery', 1074, 354], ['PostHog', 1176, 354], ['GA4', 1278, 354], ['Looker', 1380, 354], ['Google Ads', 1074, 470], ['Meta', 1176, 470], ['LinkedIn', 1278, 470], ['Semrush', 1380, 470]] },
+  { hub: [213, 192], to: [540, 610], c1: [560, 192], c2: [440, 420], nodes: [['AWS', 60, 134], ['Kubernetes', 162, 134], ['Docker', 264, 134], ['GitHub', 366, 134], ['Cloudflare', 60, 250], ['Supabase', 162, 250], ['Terminal', 264, 250], ['Sentry', 366, 250]] },
+  { hub: [1227, 192], to: [850, 610], c1: [890, 192], c2: [990, 420], nodes: [['BigQuery', 1074, 134], ['PostHog', 1176, 134], ['GA4', 1278, 134], ['Looker', 1380, 134], ['Google Ads', 1074, 250], ['Meta', 1176, 250], ['LinkedIn', 1278, 250], ['Semrush', 1380, 250]] },
   { hub: [213, 744], to: [600, 690], c1: [420, 744], c2: [520, 690], nodes: [['Claude', 60, 684], ['OpenAI', 162, 684], ['Gemini', 264, 684], ['Cursor', 366, 684], ['Zapier', 60, 804], ['Make', 162, 804], ['n8n', 264, 804], ['ElevenLabs', 366, 804]] },
   { hub: [1178, 744], to: [840, 690], c1: [1020, 744], c2: [920, 690], nodes: [['Figma', 1052, 684], ['Framer', 1136, 684], ['Canva', 1220, 684], ['Miro', 1304, 684], ['Nano Banana', 1388, 684], ['HubSpot', 1052, 804], ['Apollo', 1136, 804], ['Salesforce', 1220, 804], ['Lemlist', 1304, 804], ['Pipedrive', 1388, 804]] },
 ];
@@ -488,7 +488,7 @@ function Net() {
         const dist = Math.hypot(x - c.hub[0], y - c.hub[1]);
         return <span key={n} className={`node${y < c.hub[1] ? ' node--up' : ''}`} onPointerEnter={() => setHot(n)} onPointerLeave={() => setHot(null)} style={vars({ left: `${x}px`, top: `${y}px`, '--d': `${(0.72 + k * 0.08 + dist / 900 + i * 0.012).toFixed(3)}s`, '--z': (Math.abs(x - 720) / 720).toFixed(3) })}><b><Mark n={n} /></b><small>{n}</small></span>;
       }))}
-      {CLUSTERS.map((c, k) => { const [hx, hy] = c.hub; const name = hy < 600 ? (hx < 720 ? 'Build' : 'Measure') : (hx < 720 ? 'Automate' : 'Sell'); return <span key={name} className="hubtag" style={vars({ left: `${hx}px`, top: `${hy}px`, '--k': k })}>{name}</span>; })}
+      {CLUSTERS.map((c, k) => { const [hx, hy] = c.hub; const name = hy < 450 ? (hx < 720 ? 'Build' : 'Measure') : (hx < 720 ? 'Automate' : 'Sell'); return <span key={name} className="hubtag" style={vars({ left: `${hx}px`, top: `${hy}px`, '--k': k })}>{name}</span>; })}
     </div>
   );
 }
@@ -603,13 +603,13 @@ function Hero() {
     return () => { io.disconnect(); removeEventListener('pointermove', move); cancelAnimationFrame(raf); };
   }, []);
   return (
-    <section className="hero" ref={ref} style={{ height: `${Math.round(900 * s + Math.max(0, 1 - s) * 110)}px` }}>
+    <section className="hero" ref={ref} style={{ height: `${Math.round(900 * s)}px` }}>
       <div className="stage" style={vars({ '--s': s })}>
         <div className="arch" aria-hidden="true"><i className="arch__ring arch__ring--far" /><i className="arch__ring" /><i className="arch__ring arch__ring--far2" /><i className="arch__side" /><i className="arch__fill">{[1, 2, 3, 4].map((i) => <i key={i} className="arch__d" style={vars({ '--n': i })} />)}<i className="arch__beam" /><i className="arch__ue" /></i><i className="arch__floor" /></div>
         <div className="person"><Me /></div>
         <h1 className="head">
-          <span className="head__a"><span className="line" style={vars({ '--i': 0 })}><b>I build revenue systems.</b></span></span>{' '}
-          <span className="head__b"><span className="line" style={vars({ '--i': 2 })}><b>Then I run them.</b></span></span>
+          <span className="head__l"><b>I build <br />revenue <br />systems.</b></span>{' '}
+          <span className="head__r"><b>Then <br />I run <br />them.</b></span>
         </h1>
         <Net />
         <Prompt beat />
@@ -912,7 +912,7 @@ function Page() {
     <Nav theme={theme} flip={flip} />
       {!phone && new URLSearchParams(location.search).has("takes") && <Takes />}
     <main>
-      {/* three heroes on test (hero-test.ts): a the portrait in the middle, b the product window, c the person beside one lead */}
+      {/* a is the hero; b and c stay behind ?hero= (hero-test.ts, the test is off): a the portrait in the middle, b the product window, c the person beside one lead */}
       {variant === 'b' ? <HeroB phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} theme={theme} />
         : variant === 'c' ? <HeroC phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} person={<Me />} />
         : phone ? <PhoneHero /> : <Hero />}

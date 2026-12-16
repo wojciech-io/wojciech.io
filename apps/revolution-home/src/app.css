@@ -3281,10 +3281,22 @@ body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-top); poi
 @media (prefers-reduced-motion: no-preference) { .ask:not(.ask--big) .ask__caret { animation: caret 1.1s steps(1) infinite; } @keyframes caret { 50% { opacity: 0; } } }
 @media (max-width: 899px) { .ask:not(.ask--big) .ask__box { padding: 6px 6px 6px 16px; } .ask:not(.ask--big) .ask__field, .ask:not(.ask--big) .ask__box button { height: 48px; } .ask:not(.ask--big) .ask__field { --ph-h: 48px; } .ask:not(.ask--big) .ask__box button { width: 48px; } }
 
-/* centred hero: two lines in the middle, him under them, the tools either side of him (Wojciech, 15.12) */
-.hero .head { inset: 104px 0 auto; display: grid; justify-items: center; font-size: 84px; line-height: 1; text-align: center; }
-.head__a, .head__b { display: block; } .head__b { margin-top: 4px; } .head__b .line b { display: inline-block; padding: .03em .12em 0; background: var(--lime); color: var(--black); }
-.hero .person { left: 440px; top: 272px; width: 560px; height: 530px; }
-.hero .person { top: 282px; } .hero .head { top: 98px; } .hero .ask { width: 580px; }
+/* the hero: one line of thought on either side of him, the tools in the corners, the prompt across the front (16.12: back
+   to this from the centred headline). Every language sets its own three lines a side, so no word leaves the stage. */
+.hero .head { font-size: 88px; font-weight: 600; line-height: 1; }
+.hero :is(.head__l, .head__r) { top: 300px; white-space: nowrap; }
+.hero .head__l { right: 1036px; } .hero .head__r { left: 1036px; }
+.hero .head__l b { font-weight: inherit; }
+.hero .head__r b { font-weight: inherit; padding: 0 .09em; color: var(--black); background: linear-gradient(var(--lime) 0 0) 0 58% / 100% 72% no-repeat; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+@media (prefers-reduced-motion: no-preference) { .hero :is(.head__l, .head__r) b { display: block; animation: hd .8s var(--ease-out) .1s backwards; } .hero .head__r b { display: inline; animation: none; } @keyframes hd { from { opacity: 0; translate: 0 24px; } } }
+:root[data-theme="dark"] .hero .head__l { color: #F2F2F2; }
+:root[data-theme="dark"] .hero .net .node .mark svg path:not(.wire) { stroke: currentColor !important; } /* the wires are dim in dark, the tool icons are not */
+/* the hero prompt: one solid black field, one lime button, no glyph in front */
+:is(.hero, .mhero) .ask:not(.ask--big), :root[data-theme="dark"] :is(.hero, .mhero) .ask:not(.ask--big) { --f-bg: var(--black); --f-ink: #fff; --f-ph: rgb(255 255 255 / .8); --f-btn: var(--lime); --f-arrow: var(--black); --f-edge: transparent; }
+:root[data-theme="dark"] :is(.hero, .mhero) .ask:not(.ask--big) { --f-bg: #1C1C1C; --f-edge: rgb(255 255 255 / .28); }
+:is(.hero, .mhero) .ask:not(.ask--big) .ask__caret { display: none; }
+:is(.hero, .mhero) .ask:not(.ask--big) .ask__box { padding-left: 24px; }
+@media (max-width: 899px) { :is(.hero, .mhero) .ask:not(.ask--big) .ask__box { padding-left: 18px; } }
+@media (hover: hover) { :is(.hero, .mhero) .ask:not(.ask--big) .ask__box button:hover { background: #fff; } }
 /* the page stays one even tone; the old grey vignette ended in a visible edge on wide screens */
 .hero .stage::after, :root[data-theme] .hero .stage::after { background: none !important; }

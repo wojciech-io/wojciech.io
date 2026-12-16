@@ -1,15 +1,14 @@
 import { test, expect, type Page } from '@playwright/test';
 
 /**
- * The A/B/C test of the Home hero (apps/revolution-home/src/hero-test.ts) as a visitor meets it: one version before the
- * first paint, nothing stored and nothing sent before consent, the same version on the next visit after it, and the
- * version on every event that counts. Served at `/` like revolution-home-tracking.spec.ts, because the /revolution/
+ * The Home hero (apps/revolution-home/src/hero-test.ts) as a visitor meets it. The A/B/C test is off: everybody gets a
+ * before the first paint, b and c only show with ?hero=, and no version is stored or sent. Served at `/` like revolution-home-tracking.spec.ts, because the /revolution/
  * preview measures nothing; PostHog's chunk is replaced by a recorder.
  */
 type Call = [string, Record<string, unknown>?];
 const KEY = 'wio-hero';
 const SELECTOR: Record<string, string> = { a: '#root .hero, #root .mhero', b: '#root .hb', c: '#root .hc' };
-const CLAIM: Record<string, RegExp> = { a: /I build revenue systems\.\s*Then I run them\./, b: /20 years in growth,\s*now built into software\./, c: /Show me the leak\.\s*I’ll build the fix\./ };
+const CLAIM: Record<string, RegExp> = { a: /I build\s+revenue\s+systems\.\s*Then\s+I run\s+them\./, b: /20 years in growth,\s*now built into software\./, c: /Show me the leak\.\s*I’ll build the fix\./ };
 
 const NAMES = ['initAfterConsent', 'optOut', 'trackPageViewed', 'trackCtaClicked', 'trackHeroViewed', 'trackNewsletterCtaClicked', 'trackOutboundClicked', 'trackArticleViewed', 'trackArticleScrollDepth', 'trackBookStep1Submitted', 'trackBookBooked'];
 const RECORDER = `const c = (window.__calls = window.__calls || []);\n${NAMES.map((n) => `export const ${n} = (p) => c.push(['${n}', p]);`).join('\n')}`;
@@ -66,16 +65,13 @@ test.describe('the version a visitor sees', () => {
     });
   }
 
-  test('without a flag one of the three is drawn, and all three come up', async ({ page }) => {
-    const seen = new Set<string>();
+  test('without a flag everybody gets version a', async ({ page }) => {
     for (const r of [0.1, 0.5, 0.9]) {
       await page.addInitScript((v) => { Math.random = () => v; }, r);
       await page.goto('/revolution/');
-      const h = await hero(page);
-      await expect(page.locator(SELECTOR[h]).filter({ visible: true })).toHaveCount(1);
-      seen.add(h);
+      expect(await hero(page)).toBe('a');
+      await expect(page.locator(SELECTOR.a).filter({ visible: true })).toHaveCount(1);
     }
-    expect([...seen].sort()).toEqual(['a', 'b', 'c']);
   });
 
   test.describe('without JavaScript', () => {
@@ -110,43 +106,21 @@ test.describe('what is stored and sent', () => {
     expect(await ga(page)).toEqual([]);
   });
 
-  test('accepting sends one hero_viewed with the version on screen, and the next visits keep it', async ({ page }) => {
-    await serveHomeAtRoot(page);
-    await page.goto('/');
-    await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'shown');
-    const h = await hero(page);
-    await page.locator('#cookie-accept').click();
-    await expect.poll(() => named(page, 'trackHeroViewed')).toEqual([{ hero_variant: h }]);
-    expect((await ga(page)).filter((e) => e[1] === 'hero_viewed')).toEqual([['event', 'hero_viewed', { hero_variant: h }]]);
-    expect(await ga(page)).toContainEqual(['set', 'user_properties', { hero_variant: h }]);
-    expect(await stored(page)).toBe(h);
-    for (let i = 0; i < 5; i += 1) {
-      await page.reload();
-      expect(await hero(page)).toBe(h);
-    }
-    await expect.poll(async () => (await named(page, 'trackHeroViewed')).length).toBe(1);
-  });
-
-  test('CTA clicks, the prompt and the booking form carry the version', async ({ page }) => {
+  test('after consent no event carries a version and none is stored', async ({ page }) => {
     await serveHomeAtRoot(page);
     await page.route('**/api/ask', (route) => route.fulfill({ status: 503, body: 'off' }));
-    await page.addInitScript((k) => { localStorage.setItem('cookie-consent', 'accepted'); localStorage.setItem(k, 'c'); }, KEY);
+    await page.addInitScript(() => localStorage.setItem('cookie-consent', 'accepted'));
     await page.goto('/');
-    expect(await hero(page)).toBe('c');
-    await expect.poll(async () => (await named(page, 'trackHeroViewed')).length).toBe(1);
-
-    const box = page.locator('.hc .ask');
+    await expect.poll(async () => (await named(page, 'trackPageViewed')).length).toBe(1);
+    const box = page.locator('#root :is(.hero, .mhero) .ask');
     await box.locator('input[name="q"]').fill('Leads go cold');
     await box.locator('input[name="q"]').press('Enter');
-    await expect.poll(async () => (await named(page, 'trackCtaClicked')).map((c) => `${c.label}|${c.hero_variant}`)).toEqual(['Prompt submit|c']);
-
-    await page.evaluate(() => {
-      for (const event of ['book_step1_submitted', 'book_booked']) window.dispatchEvent(new CustomEvent('wio:book', { detail: { event, problem: 'leads-go-cold' } }));
-    });
-    await expect.poll(async () => (await named(page, 'trackBookStep1Submitted'))[0]?.hero_variant).toBe('c');
-    await expect.poll(async () => (await named(page, 'trackBookBooked'))[0]?.hero_variant).toBe('c');
-    const sent = (await ga(page)).filter((e) => String(e[1]).startsWith('book_'));
-    expect(sent.map((e) => [e[1], (e[2] as Record<string, unknown>).hero_variant])).toEqual([['book_step1_submitted', 'c'], ['book_booked', 'c']]);
+    await expect.poll(async () => (await named(page, 'trackCtaClicked')).map((c) => c.label)).toEqual(['Prompt submit']);
+    await page.evaluate(() => window.dispatchEvent(new CustomEvent('wio:book', { detail: { event: 'book_step1_submitted', problem: 'leads-go-cold' } })));
+    await expect.poll(async () => (await named(page, 'trackBookStep1Submitted')).length).toBe(1);
+    expect(await named(page, 'trackHeroViewed')).toEqual([]);
+    expect(JSON.stringify([await calls(page), await ga(page)])).not.toContain('hero_v');
+    expect(await stored(page)).toBeNull();
   });
 
   test('a forced version is neither counted nor stored', async ({ page }) => {
