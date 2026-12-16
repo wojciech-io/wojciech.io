@@ -372,21 +372,48 @@ function Nav({ theme, flip }: { theme: string; flip: () => void }) {
   </>);
 }
 
-/* ---------- prompt: the placeholder rolls through the problems people bring, one whole sentence at a time ---------- */
-const ASKS = ['Leads go cold after the first call…', 'The ad budget leaks somewhere…', 'The funnel drops at sign-up…', 'Nobody trusts the CRM…'];
+/* ---------- prompt: a composer. It types the problems people bring, one after another, until somebody takes over ---------- */
+const ASKS = ['Leads go cold after the first call', 'Ads are eating the budget', 'The funnel drops at sign-up', 'Nobody trusts the CRM'];
+const TIPS: [string, RN][] = [
+  ['Leads', <><circle cx="12" cy="8" r="4" /><path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5" /></>],
+  ['Ads', <><circle cx="12" cy="12" r="9" /><circle cx="12" cy="12" r="4.5" /><path d="M12 12h.01" /></>],
+  ['Funnel', <path d="M3.5 5h17l-6.5 7.800V19l-4-2v-4.200z" />],
+  ['CRM', <><ellipse cx="12" cy="5.5" rx="7.5" ry="3" /><path d="M4.5 5.5v13c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3v-13M4.5 12c0 1.66 3.36 3 7.5 3s7.5-1.34 7.5-3" /></>],
+];
+/* One sentence, shown up to its k-th letter. The whole text stays in the page (i18n.ts swaps it there), only the width of
+   its box follows the letters, so the cursor after it needs no position of its own and Arabic types from the right. */
+function typeText(el: HTMLElement, back: boolean, done?: () => void): () => void {
+  const text = el.firstChild, n = text?.textContent?.length ?? 0, range = document.createRange(), w: number[] = [0];
+  for (let k = 1; text && k <= n; k += 1) { range.setStart(text, 0); range.setEnd(text, k); w.push(range.getBoundingClientRect().width); }
+  let k = back ? n : 0, t = 0;
+  const step = () => {
+    el.style.width = `${w[k] ?? 0}px`;
+    if (k === (back ? 0 : n)) { if (!back) el.style.width = ''; done?.(); return; }
+    k += back ? -1 : 1;
+    t = window.setTimeout(step, back ? 11 : 26 + ((k * 37) % 5) * 9);
+  };
+  step();
+  return () => { clearTimeout(t); el.style.width = ''; };
+}
 function Prompt({ big, flow, beat }: { big?: boolean; flow?: boolean; beat?: boolean }) {
   const [i, set] = useState(0);
   const [val, setVal] = useState('');
   const [focus, setFocus] = useState(false);
   const still = focus || !!val;
-  useEffect(() => {
+  const ph = useRef<HTMLSpanElement>(null), typed = useRef(0);
+  const [put, setPut] = useState(false);
+  const [pick, setPick] = useState(-1);
+  useLayoutEffect(() => {
     if (calm() || still) return;
-    const next = () => set((k) => (k + 1) % ASKS.length);
+    let stop = () => {};
+    const line = () => ph.current?.querySelector<HTMLElement>('.on');
+    const next = () => { const el = line(); if (!el) return; stop(); setPut(false); stop = typeText(el, true, () => set((k) => (k + 1) % ASKS.length)); };
+    if (typed.current !== i) { typed.current = i; const el = line(); if (el) stop = typeText(el, false, () => setPut(true)); }
     /* in the hero with him in the middle the question changes as the pulse he sends arrives */
-    if (beat) { let t = 0; const off = onBeat((b) => { if (b === 'point') t = window.setTimeout(next, 1000); }); return () => { off(); clearTimeout(t); }; }
-    const t = setInterval(next, 3400);
-    return () => clearInterval(t);
-  }, [still, beat]);
+    if (beat) { let t = 0; const off = onBeat((b) => { if (b === 'point') t = window.setTimeout(next, 1000); }); return () => { off(); clearTimeout(t); stop(); }; }
+    const t = setTimeout(next, 4600);
+    return () => { clearTimeout(t); stop(); };
+  }, [still, beat, i]);
   /* r21: the CLI answers for real. POST /api/ask (tools/ask-api.ts, Claude on the dev server) streams plain text.
      Without a key on the server the panel says so and links the word-matching prompt page instead. */
   const [turns, setTurns] = useState<Turn[]>([]);
@@ -401,7 +428,7 @@ function Prompt({ big, flow, beat }: { big?: boolean; flow?: boolean; beat?: boo
     if (!q || busy) return;
     trackCta(via, flow ? 'hero_mobile' : big ? 'footer' : 'hero');
     const next: Turn[] = [...turns, { role: 'user', content: q }];
-    setTurns([...next, { role: 'assistant', content: '' }]); setVal(''); setBusy(true); setOff(null);
+    setTurns([...next, { role: 'assistant', content: '' }]); setVal(''); setPick(-1); setBusy(true); setOff(null);
     const ac = new AbortController(); ctl.current = ac;
     try {
       const r = await fetch('/api/ask', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ messages: next }), signal: ac.signal });
@@ -415,12 +442,15 @@ function Prompt({ big, flow, beat }: { big?: boolean; flow?: boolean; beat?: boo
       setTurns(next); setOff(q);
     } finally { if (ctl.current === ac) setBusy(false); }
   };
+  /* the sentence as it stands on the page, so it goes in in the visitor's language */
+  const field = useRef<HTMLInputElement>(null), said = useRef<string[]>([]);
+  const pickTip = (k: number) => { setPick(k); ph.current?.querySelectorAll('span').forEach((e, n) => { said.current[n] = e.textContent ?? ''; }); setVal(said.current[k] || ASKS[k]); field.current?.focus({ preventScroll: true }); };
   const close = () => { ctl.current?.abort(); setTurns([]); setOff(null); setBusy(false); };
   const send = (e: FormEvent<HTMLFormElement>) => { e.preventDefault(); void ask(val); };
   const open = turns.length > 0 || !!off;
   const lastQ = [...turns].reverse().find((t) => t.role === 'user')?.content ?? off;
   return (
-    <div className={`ask${big ? ' ask--big' : ''}${flow ? ' ask--flow' : ''}${open ? ' is-chat' : ''}`}>
+    <div className={`ask${big ? ' ask--big' : ''}${flow ? ' ask--flow' : ''}${open ? ' is-chat' : ''}${put ? ' is-put' : ''}`}>
       {open && <div className="chat" ref={log} role="log" aria-live="polite" aria-label="Answer">
         <button type="button" className="chat__x" onClick={close} aria-label="Close the answer">×</button>
         {turns.map((t, k) => t.role === 'user'
@@ -429,15 +459,16 @@ function Prompt({ big, flow, beat }: { big?: boolean; flow?: boolean; beat?: boo
         {big && !busy && lastQ && <a className="chat__book" href={CAL} target="_blank" rel="noopener" {...tag('Book a call', 'end_prompt')} data-book-question={lastQ}>Book a call about this<i aria-hidden="true"><Ph n="arrow-right" /></i></a>}
         {off && <p className="chat__off"><span>Live answers are off in this preview.</span> <a href={`${PROMPT}?q=${encodeURIComponent(off)}`}>See the matching plan and tools <Ph n="arrow-right" /></a></p>}
       </div>}
-      <form className="ask__box" onSubmit={send}>
-        <span className="ask__caret" aria-hidden="true">›</span>
+      <form className="ask__box" onSubmit={send} onPointerDown={(e) => { if (!(e.target as Element).closest('button, input')) { e.preventDefault(); field.current?.focus({ preventScroll: true }); } }}>
         <span className="ask__field">
-          <input name="q" maxLength={300} value={val} onChange={(e) => setVal(e.target.value)} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} aria-label="Describe what is broken" autoComplete="off" />
+          <input ref={field} name="q" maxLength={300} value={val} onChange={(e) => { setVal(e.target.value); setPick(-1); }} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} aria-label="Describe what is broken" autoComplete="off" />
           {!val && (open
             ? <span className="ask__ph" aria-hidden="true"><span className="on">{busy ? 'Answering…' : 'Ask a follow-up…'}</span></span>
-            : <span className="ask__ph" aria-hidden="true">{ASKS.map((a, k) => <span key={a} className={k === i ? 'on' : k === (i + ASKS.length - 1) % ASKS.length ? 'out' : ''}>{a}</span>)}</span>)}
+            : <span className="ask__ph" ref={ph} aria-hidden="true">{ASKS.map((a, k) => <span key={a} className={k === i ? 'on' : ''}>{a}</span>)}<i className="ask__cur" /></span>)}
         </span>
-        <button aria-label="Get an answer" disabled={busy}><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round"><path d="M12 19V5M5 12l7-7 7 7" /></svg></button>
+        <span className="ask__tips">{TIPS.map(([t, icon], k) => <button key={t} type="button" className={k === (val || open ? pick : i) ? 'on' : ''} onClick={() => pickTip(k)}><svg viewBox="0 0 24 24" aria-hidden="true">{icon}</svg>{t}</button>)}</span>
+        <kbd className="ask__key" aria-hidden="true" translate="no">Enter</kbd>
+        <button className="ask__send" aria-label="Ask" disabled={busy}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7" /></svg></button>
       </form>
     </div>
   );
@@ -506,9 +537,9 @@ function PhoneNet() {
     const el = me.current?.parentElement; if (!el) return;
     const lay = () => {
       const R = el.getBoundingClientRect(), T = 30, GAP = 14;
-      const head = el.querySelector('.mhead')?.getBoundingClientRect(), arch = el.querySelector('.mphoto__arch')?.getBoundingClientRect();
+      const head = el.querySelector('.hero__sub')?.getBoundingClientRect(), arch = el.querySelector('.mphoto__arch')?.getBoundingClientRect();
       if (!head || !arch) return;
-      /* the headline reads as one block; the tools sit in the band under it, a group either side of the head */
+      /* the text reads as one block; the tools sit in the band under it, a group either side of the head */
       type Z = [number, number, number, number];
       const mid = arch.left - R.left + arch.width / 2, y0 = head.bottom - R.top + 20, y1 = y0 + 2 * T + GAP;
       const A: Z = [16, mid - 64, y0, y1], B: Z = [mid + 64, R.width - 16, y0, y1];
@@ -561,18 +592,21 @@ function useGo(ref: RefObject<HTMLElement | null>) {
   useEffect(() => { if (calm()) return; return onBeat((b) => ref.current?.classList.toggle('is-go', b === 'point')); }, [ref]);
 }
 
-/* phone: headline over a map of tools, the photo on the arch, one figure, the prompt */
+/* The same two sentences on a wide screen (one either side of him, line by line) and on a phone (one block, the breaks
+   are off): a translation is written once. */
+const CLAIM = <><span className="head__l"><b>Your CRM <br />knows who <br />wants to buy.</b></span>{' '}<span className="head__r"><b>Your reps <br /><mark>don’t yet.</mark></b></span></>;
+const CLAIM_SUB = <p className="hero__sub">I connect your ads, CRM and inbox. Your reps start the day with a list of who to call.</p>;
+
+/* phone: headline, then him in the grey room with the tools either side of his head, the prompt */
 function PhoneHero() {
   const ref = useRef<HTMLElement>(null);
   useGo(ref);
   return (
     <section className="mhero" ref={ref}>
       <PhoneNet />
-      <h1 className="mhead">
-        <span className="mhead__l"><span className="line" style={vars({ '--i': 0 })}><b>I build revenue systems.</b></span></span>
-        {' '}<span className="mhead__r"><span className="line" style={vars({ '--i': 1 })}><b>Then I run them.</b></span></span>
-      </h1>
-      <div className="mphoto"><i className="mphoto__arch" aria-hidden="true" /><Me /></div>
+      <h1 className="mhead">{CLAIM}</h1>
+      {CLAIM_SUB}
+      <div className="mphoto"><i className="hero__room" aria-hidden="true" /><i className="mphoto__arch" aria-hidden="true" /><Me /></div>
       <Prompt flow beat />
     </section>
   );
@@ -605,12 +639,10 @@ function Hero() {
   return (
     <section className="hero" ref={ref} style={{ height: `${Math.round(900 * s)}px` }}>
       <div className="stage" style={vars({ '--s': s })}>
+        <i className="hero__room" aria-hidden="true" />
         <div className="arch" aria-hidden="true"><i className="arch__ring arch__ring--far" /><i className="arch__ring" /><i className="arch__ring arch__ring--far2" /><i className="arch__side" /><i className="arch__fill">{[1, 2, 3, 4].map((i) => <i key={i} className="arch__d" style={vars({ '--n': i })} />)}<i className="arch__beam" /><i className="arch__ue" /></i><i className="arch__floor" /></div>
         <div className="person"><Me /></div>
-        <h1 className="head">
-          <span className="head__l"><b>I build <br />revenue <br />systems.</b></span>{' '}
-          <span className="head__r"><b>Then <br />I run <br />them.</b></span>
-        </h1>
+        <div className="hero__copy"><h1 className="head">{CLAIM}</h1>{CLAIM_SUB}</div>
         <Net />
         <Prompt beat />
       </div>

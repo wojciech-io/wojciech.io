@@ -8,7 +8,7 @@ import { test, expect, type Page } from '@playwright/test';
 type Call = [string, Record<string, unknown>?];
 const KEY = 'wio-hero';
 const SELECTOR: Record<string, string> = { a: '#root .hero, #root .mhero', b: '#root .hb', c: '#root .hc' };
-const CLAIM: Record<string, RegExp> = { a: /I build\s+revenue\s+systems\.\s*Then\s+I run\s+them\./, b: /20 years in growth,\s*now built into software\./, c: /Show me the leak\.\s*I’ll build the fix\./ };
+const CLAIM: Record<string, RegExp> = { a: /Your CRM knows who wants to buy\.\s*Your reps\s+don’t yet\./, b: /You open your CRM\.\s*You know who to call\./, c: /A customer\s*asks for a quote\.\s*The reply is\s*already waiting\./ };
 
 const NAMES = ['initAfterConsent', 'optOut', 'trackPageViewed', 'trackCtaClicked', 'trackHeroViewed', 'trackNewsletterCtaClicked', 'trackOutboundClicked', 'trackArticleViewed', 'trackArticleScrollDepth', 'trackBookStep1Submitted', 'trackBookBooked'];
 const RECORDER = `const c = (window.__calls = window.__calls || []);\n${NAMES.map((n) => `export const ${n} = (p) => c.push(['${n}', p]);`).join('\n')}`;
