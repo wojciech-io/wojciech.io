@@ -2,11 +2,12 @@ import NumberFlow from "@number-flow/react"
 import { animate, useReducedMotion } from "motion/react"
 import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { CAMPAIGNS, SEGMENTS, pln, type Id, type Seg } from "./data"
-import { CAMPAIGN_ICON, Icon, SEGMENT_ICON } from "./icons"
+import { CAMPAIGN_ICON, SEGMENT_ICON } from "./icons"
+import { Icon } from "@/shared/icons"
 
 type Flows = Record<Id, Partial<Record<Seg, number>>>
 const format = { useGrouping: "always" } as const
-const PORT = 3
+const PORT = 2
 const sum = (f: Flows, s: Seg) => CAMPAIGNS.reduce((a, c) => a + (f[c.id][s] ?? 0), 0)
 const budget = (f: Flows, id: Id) => Object.values(f[id]).reduce((a, b) => a + (b ?? 0), 0)
 
@@ -32,7 +33,7 @@ function useMoving(target: Flows) {
   return shown
 }
 
-/** Where today's budget lands: campaigns on the left, segments on the right, band height is money. What leaves the segments is hatched orange. The state before a decision stays as a dotted outline. */
+/** Where today's budget lands: campaigns on the left, segments on the right, band height is money. What leaves the segments is orange. The state before a decision stays as a dotted outline. */
 export function Flow({ flows, before, selected, onSelect, done }: { flows: Flows; before: Flows; selected: Id; onSelect: (id: Id) => void; done: Id[] }) {
   const ref = useRef<HTMLDivElement>(null)
   const [w, setW] = useState(800)
@@ -43,7 +44,7 @@ export function Flow({ flows, before, selected, onSelect, done }: { flows: Flows
   }, [])
 
   const small = w < 480
-  const H = small ? 372 : 404, GAP = small ? 34 : 36
+  const H = small ? 356 : 380, GAP = small ? 34 : 36
   const total = SEGMENTS.reduce((a, s) => a + sum(before, s.id), 0)
   const k = (H - GAP * 3) / total
   const L = small ? 92 : w < 640 ? 180 : 244
@@ -76,7 +77,6 @@ export function Flow({ flows, before, selected, onSelect, done }: { flows: Flows
   return (
     <div ref={ref} className={`flow${small ? " sm" : ""}`} style={{ height: H }}>
       <svg width={w} height={H} className="flow-svg" aria-hidden="true">
-        <defs>{["hatch", "hatch-dim"].map((id) => <pattern key={id} id={id} className={id} width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="7" height="7" /><rect width="1.75" height="7" /></pattern>)}</defs>
         {now.map((r) => <path key={r.key} d={r.d} className={`rib${r.s.id === "out" ? " leak" : ""}${r.c.id === selected ? " sel" : ""}${grown(r) ? " gain" : ""}`} />)}
         {bands(before).filter(grown).map((r) => <path key={"b" + r.key} d={r.d} className="rib sel" />)}
         {bands(before).filter((r) => flows[r.c.id][r.s.id] === 0).map((r) => <path key={"g" + r.key} d={r.d} className="ghost" />)}

@@ -1,154 +1,149 @@
-import NumberFlow from "@number-flow/react"
-import { AnimatePresence, MotionConfig, motion } from "motion/react"
-import { Switch } from "radix-ui"
+import { motion } from "motion/react"
 import { useReducer, useState } from "react"
-import { BorderBeam } from "@/magicui/border-beam"
-import { Bar, Segmented, Stage } from "@/shared/Stage"
-import { FEEDS, OCTOBER, RULES, SEGMENTS, compute, daily, fmt, initial, reduce, type Action, type State } from "./model"
+import { siGoogleads, siMeta } from "simple-icons"
+import { FEEDS, OCTOBER, RULES, SEGMENTS, compute, daily, fmt, initial, reduce, type Rule, type State } from "./model"
+import { Toggle } from "@/shared/controls"
 import { mount } from "@/shared/embed"
+import { Big, Diff, Done, Frame, Mark, N, Seg, Timeline, type Event } from "@/shared/Frame"
+import { Icon, type IconName } from "@/shared/icons"
 import stageCss from "@/shared/stage.css?inline"
 import css from "./styles.css?inline"
 
-const I = ({ d, size = 16 }: { d: string; size?: number }) => <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
-const ICON = { chart: "M4 20V10M10 20V4M16 20v-7M22 20H2", check: "M4 12l5 5L20 6" }
-type Send = (a: Action) => void
-const Num = ({ v }: { v: number }) => <NumberFlow value={Math.round(v)} locales="pl-PL" format={{ useGrouping: "always" }} />
+const ease = { duration: 0.5, ease: [0.16, 1, 0.3, 1] } as const
+const Brand = ({ d }: { d: string }) => <svg width="17" height="17" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={d} /></svg>
+const Source = ({ id, mono }: { id: string; mono: string }) => <i className="tile">{id === "google" ? <Brand d={siGoogleads.path} /> : id === "meta" ? <Brand d={siMeta.path} /> : id === "linkedin" ? mono : <Icon n={id === "organic" ? "search" : "calendar"} size={17} />}</i>
 
-function Kpis({ s }: { s: State }) {
-  const c = compute(s.seg, s.late, s.rule)
-  const soft = c.status !== "Final"
+const WHY: [string, string][] = [
+  ["LinkedIn sent 28 of 30 days.", "Divide that by a full month of leads and the cost looks too low."],
+  ["You pick how to fill the gap.", "The rule is written next to the number."],
+  ["The published number says provisional.", "Nobody reads an estimate as final."],
+]
+const RULE_NOTE: Record<Rule, string> = { wait: "no number yet", est: "LinkedIn's usual daily spend", last: "October's cost per SQL", ex: "no LinkedIn spend or leads" }
+
+function Chart({ s }: { s: State }) {
+  const data = daily(s.seg, s.late, s.rule)
+  const max = Math.max(...daily(s.seg, false, "wait").map((d) => d.google + d.meta + d.linkedin)) * 1.04
+  const [pt, setPt] = useState<number | null>(null)
+  const d = pt == null ? null : data[pt]
+  const h = (v: number) => ({ height: `${(v / max) * 100}%` })
+  const gap = { wait: "29 and 30 Nov missing", est: "29 and 30 Nov estimated", last: "29 and 30 Nov at October's rate", ex: "LinkedIn left out" }[s.rule]
   return (
-    <div className="kpis">
-      <div className={soft ? "soft" : ""} data-kpi="spend"><span>Spend</span><b><i>{c.approx}</i><Num v={c.spend} /><small> PLN</small></b><em>{c.status === "Final" ? "invoiced and exported" : c.status === "Waiting" ? "known so far" : s.rule === "ex" ? "without LinkedIn" : "includes a filled gap"}</em></div>
-      <div data-kpi="sql"><span>Qualified leads (SQL)</span><b><Num v={c.sql} /></b><em>{s.late && s.rule === "ex" ? "LinkedIn leads left out too" : "counted in the CRM"}</em></div>
-      <div className={`main${soft ? " soft" : ""}`} data-kpi="cpl"><span>Cost per SQL</span><b>{c.cpl == null ? <u>Pending</u> : <><i>{c.approx}</i><Num v={c.cpl} /><small> PLN</small></>}</b><em>{c.cpl == null ? "no ratio from mismatched days" : s.late && s.rule === "ex" ? "not comparable with October" : s.seg === "all" ? `October, final: ${OCTOBER} PLN` : "this segment only"}</em></div>
-      <div className={`state ${c.status.toLowerCase()}`} data-kpi="status"><span>Report status</span><AnimatePresence mode="popLayout" initial={false}><motion.b key={c.status} initial={{ y: 24, opacity: 0 }} animate={{ y: 0, opacity: 1 }} exit={{ y: -24, opacity: 0 }}>{c.status}</motion.b></AnimatePresence><em>{c.status === "Final" ? "safe to quote" : c.status === "Waiting" ? "choose a rule or wait" : "label travels with it"}</em></div>
+    <section className="chart" aria-label="Daily paid spend in November">
+      <p className="read"><b>{d ? `${d.day} November` : "Daily paid spend"}</b>{d ? <span>LinkedIn {d.missing && s.rule === "wait" ? "no data" : s.late && s.rule === "ex" ? "left out" : `${d.missing ? "≈ " : ""}${fmt(d.linkedin)}`} · Google {fmt(d.google)} · Meta {fmt(d.meta)} PLN</span> : s.late && <span className="warn">{gap}</span>}</p>
+      <div className="days" onMouseLeave={() => setPt(null)}>
+        {data.map((x, i) => (
+          <button key={x.day} type="button" data-day={x.day} className={`${x.missing ? `gap ${s.rule}` : ""}${pt === i ? " on" : ""}`} aria-label={`${x.day} November`} onMouseEnter={() => setPt(i)} onFocus={() => setPt(i)} onClick={() => setPt(i)}>
+            <motion.i className="m" initial={false} animate={h(x.meta)} transition={ease} /><motion.i className="g" initial={false} animate={h(x.google)} transition={ease} /><motion.i className="l" initial={false} animate={h(x.linkedin)} transition={ease} />
+          </button>
+        ))}
+      </div>
+      <p className="axis"><span>1 Nov</span><span className="key"><i className="l" />LinkedIn<i className="g" />Google<i className="m" />Meta</span><span>30 Nov</span></p>
+    </section>
+  )
+}
+
+function Channels({ s, pick }: { s: State; pick: (id: string) => void }) {
+  const c = compute(s.seg, s.late, s.rule)
+  return (
+    <div className="chans">
+      <div className="tr th" aria-hidden="true"><span>Channel</span><span>Spend</span><span>SQL</span><span>Cost per SQL</span></div>
+      {c.rows.map((r) => (
+        <button key={r.c.id} type="button" className={`tr${r.off ? " off" : ""}`} data-row={r.c.id} aria-pressed={s.row === r.c.id} onClick={() => pick(r.c.id)}>
+          <span className="ch"><Source id={r.c.id} mono={r.c.mono} /><span><b>{r.c.name}</b><small className={r.late ? "warn" : ""}>{r.c.id === "linkedin" && !s.late ? "just landed" : FEEDS[r.c.id].state}</small></span></span>
+          <span data-l="Spend">{r.off ? "left out" : r.spend == null ? "no cost" : `${r.approx}${fmt(r.spend)}`}</span>
+          <span data-l="SQL">{r.sql}</span>
+          <span data-l="Cost per SQL" className={r.late && r.cpl == null && !r.off ? "warn" : ""}>{r.cpl == null ? (r.late && !r.off ? "pending" : "none") : `${r.approx}${fmt(r.cpl)}`}</span>
+        </button>
+      ))}
     </div>
   )
 }
 
-function Chart({ s }: { s: State }) {
-  const data = daily(s.seg, s.late, s.rule)
-  const max = Math.max(...daily(s.seg, false, "wait").map((d) => d.google + d.meta + d.linkedin)) * 1.08
-  const [pt, setPt] = useState<number | null>(null)
-  const d = pt == null ? null : data[pt]
-  const h = (v: number) => `${(v / max) * 100}%`
-  const kind = !s.late ? "" : s.rule
-  return (
-    <section className="panel chart">
-      <header><h3>Daily paid spend, 1–30 November</h3><ul className="key"><li><i className="g" />Google</li><li><i className="l" />LinkedIn</li><li><i className="m" />Meta</li>{s.late && <li><i className="x" />missing days</li>}</ul></header>
-      <div className="bars" onMouseLeave={() => setPt(null)}>
-        {data.map((x, i) => (
-          <button key={x.day} type="button" data-day={x.day} className={`${x.missing ? `gap ${kind}` : ""}${pt === i ? " on" : ""}`} aria-label={`${x.day} November`} onMouseEnter={() => setPt(i)} onFocus={() => setPt(i)} onClick={() => setPt(i)}>
-            <motion.i className="m" animate={{ height: h(x.meta) }} />
-            <motion.i className="l" animate={{ height: h(x.linkedin) }} />
-            <motion.i className="g" animate={{ height: h(x.google) }} />
-          </button>
-        ))}
-        {s.late && <motion.span key={s.rule} className="flag" initial={{ opacity: 0, y: 6 }} animate={{ opacity: 1, y: 0 }}>{s.rule === "wait" ? "29–30: no data yet" : s.rule === "est" ? "29–30: estimated" : s.rule === "last" ? "29–30: October rate" : "LinkedIn removed"}</motion.span>}
-      </div>
-      <p className="read" aria-live="polite">{d ? <><b>{d.day} Nov</b> Google {fmt(d.google)} · LinkedIn {d.missing && s.rule === "wait" ? "no data" : s.late && s.rule === "ex" ? "left out" : `${d.missing ? "≈ " : ""}${fmt(d.linkedin)}`} · Meta {fmt(d.meta)} PLN</> : "Point at a day to read it. Events are invoices and sit only in the table."}</p>
-    </section>
-  )
-}
-
-function Table({ s, send }: { s: State; send: Send }) {
-  const c = compute(s.seg, s.late, s.rule)
-  const top = Math.max(...c.rows.map((r) => r.sql))
-  return (
-    <section className="panel channels" aria-label="Channels">
-      <div className="tr th" aria-hidden="true"><span>Channel</span><span>Spend</span><span>SQL</span><span>Cost / SQL</span></div>
-      {c.rows.map((r) => {
-        const state = r.c.id === "linkedin" && !s.late ? "just landed" : FEEDS[r.c.id].state
-        return (
-          <button key={r.c.id} type="button" className={`tr${r.late ? " late" : ""}${r.off ? " off" : ""}`} data-row={r.c.id} aria-pressed={s.row === r.c.id} onClick={() => send({ type: "row", id: r.c.id })}>
-            {s.row === r.c.id && <motion.i layoutId="rowbg" className="rowbg" />}
-            <span className="ch"><s>{r.c.mono}</s><span><b>{r.c.name}</b><small>{state}</small></span></span>
-            <span data-l="Spend">{r.off ? "left out" : r.spend == null ? "no cost" : `${r.approx}${fmt(r.spend)}`}</span>
-            <span data-l="SQL" className="sql"><i style={{ width: `${(r.sql / top) * 100}%` }} />{r.sql}</span>
-            <span data-l="Cost / SQL">{r.cpl == null ? (r.late && !r.off ? "pending" : "–") : `${r.approx}${fmt(r.cpl)}`}</span>
-          </button>
-        )
-      })}
-    </section>
-  )
-}
-
-function Reader({ s, send }: { s: State; send: Send }) {
-  const c = compute(s.seg, s.late, s.rule)
-  const p = s.published
-  const view = p ?? { seg: s.seg, status: c.status, cpl: c.cpl, approx: c.approx, note: c.note, t: "" }
-  const outdated = !!p && (p.seg !== s.seg || p.status !== c.status || p.note !== c.note)
-  const name = SEGMENTS.find((x) => x[0] === view.seg)![1]
-  return (
-    <section className="panel reader" aria-label="What the reader gets">
-      <p className="cap">What the reader gets</p>
-      <motion.article key={p ? p.t : "draft"} className={p ? "sent" : "draft"} initial={{ scale: 0.96, opacity: 0.4 }} animate={{ scale: 1, opacity: 1 }}>
-        <header><span>Fernwood · November</span><em className={view.status.toLowerCase()}>{view.status}</em></header>
-        <small>Cost per SQL · {name}</small>
-        <strong>{view.cpl == null ? "Not yet" : `${view.approx}${fmt(view.cpl)} PLN`}</strong>
-        <p>{view.note}</p>
-        <footer>{p ? <><I d={ICON.check} size={14} />Published {p.t}</> : "Draft, nothing sent"}</footer>
-        {p && !outdated && <BorderBeam size={70} duration={5} borderWidth={2} colorFrom="#0A0A0A" colorTo="#F59E0B" />}
-      </motion.article>
-      <AnimatePresence>{outdated && <motion.p className="stale" initial={{ height: 0, opacity: 0 }} animate={{ height: "auto", opacity: 1 }} exit={{ height: 0, opacity: 0 }}>The page now shows {c.status.toLowerCase()} figures. The published copy has not changed.</motion.p>}</AnimatePresence>
-      <div className="acts">
-        <button type="button" className="btn primary" data-publish disabled={c.cpl == null || (!!p && !outdated)} onClick={() => send({ type: "publish" })}>{c.cpl == null ? "Choose a rule to publish" : p && !outdated ? "Published" : `Publish as ${c.status.toLowerCase()}`}</button>
-        {p && <button type="button" className="btn" data-undo onClick={() => send({ type: "undo" })}>Undo</button>}
-      </div>
-    </section>
-  )
-}
-
-function Feed({ s }: { s: State }) {
-  const f = FEEDS[s.row]
-  const li = s.row === "linkedin"
-  const name = compute(s.seg, s.late, s.rule).rows.find((r) => r.c.id === s.row)!.c.name
-  const log = li ? [...s.mine, ...f.log] : f.log
-  const missing = li && s.late
-  return (
-    <section className="panel feed" aria-label="Feed log">
-      <p className="cap">{name} · feed log</p>
-      <div className="days" aria-hidden="true">{Array.from({ length: 14 }, (_, i) => <i key={i} className={missing && i > 11 ? "g" : ""} />)}</div>
-      <p className="range"><span>17 Nov</span><b>{missing ? "12 of 14 days final" : "14 of 14 days final"}</b><span>30 Nov</span></p>
-      <ul>
-        <AnimatePresence initial={false}>
-          {log.slice(0, 4).map((g) => <motion.li layout key={`${s.row}${g.t}${g.x}`} initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }} className={g.warn && s.late ? "warn" : ""}><time>{g.t}</time><span>{g.x}</span></motion.li>)}
-        </AnimatePresence>
-      </ul>
-      <p className="owner">Owner: {f.owner}</p>
-    </section>
-  )
-}
-
-const WHY = [
-  "A late feed is visible before anyone quotes the number.",
-  "A person chooses the rule, and it is written next to the figure.",
-  "The label travels with the export, so an estimate is never read as final.",
-]
-
 function App() {
   const [s, send] = useReducer(reduce, undefined, initial)
+  const [view, setView] = useState<"Report" | "Channels">("Report")
+  const c = compute(s.seg, s.late, s.rule)
+  const p = s.published
+  const outdated = !!p && (p.seg !== s.seg || p.status !== c.status || p.note !== c.note)
+  const live = !!p && !outdated
+  const shown = p ?? { ...c, seg: s.seg }
+  const row = c.rows.find((r) => r.c.id === s.row)!
+  const feed = FEEDS[s.row]
+  const li = s.row === "linkedin"
+  const segment = SEGMENTS.find((x) => x[0] === shown.seg)![1]
+  const reset = () => { send({ type: "reset" }); setView("Report") }
+  const r = (v: number | null, approx: string) => (v == null ? "none" : `${approx}${fmt(v)} PLN`)
+  const choose = (v: Rule) => send({ type: "rule", v })
+
+  const log = [...s.mine, ...FEEDS.linkedin.log].slice(0, 4).reverse()
+  const items: Event[] = [
+    ...log.map((g): Event => ({ key: g.t + g.x, t: g.t, x: g.x, icon: /published/.test(g.x) ? "check" : /chose|withdrew/.test(g.x) ? "pen" : /rejected/.test(g.x) ? "x" : /pending|missing/.test(g.x) ? "clock" : "sync" as IconName })),
+    live ? { key: "final", icon: "flag", next: true, x: <><b>Final report</b>when LinkedIn lands</> } : { key: "pub", icon: "file", next: true, on: true, x: <><b>Report</b>{c.cpl == null ? "waits for your rule" : "ready to publish"}</> },
+  ]
+
   return (
-    <MotionConfig reducedMotion="user">
-      <Stage title="One feed is late." mark="The report says so." steps={["Spot the gap", "Choose a rule", "Publish it"]} step={s.step} onStep={(n) => send({ type: "step", n })} why={WHY}>
-        <div className="win">
-          <Bar name="Performance hub" icon={<I d={ICON.chart} size={15} />} onReset={() => send({ type: "reset" })}><Segmented id="seg" label="Segment" value={s.seg} options={SEGMENTS} onChange={(v) => send({ type: "seg", v })} /></Bar>
-          <div className={`ctrl${s.late ? " late" : ""}`}>
-            <label className="sw"><Switch.Root className="track" checked={s.late} onCheckedChange={(on) => send({ type: "late", on })} data-sw="late"><Switch.Thumb className="thumb" /></Switch.Root>LinkedIn feed is late</label>
-            {s.late
-              ? <div className="rule"><span>Missing days:</span><Segmented id="rule" label="Rule for the missing days" value={s.rule} options={RULES} onChange={(v) => send({ type: "rule", v })} /></div>
-              : <span className="ok"><I d={ICON.check} />All five sources are final.</span>}
-          </div>
-          <Kpis s={s} />
-          <div className="cols">
-            <div className="stack"><Chart s={s} /><Table s={s} send={send} /></div>
-            <div className="stack"><Reader s={s} send={send} /><Feed s={s} /></div>
-          </div>
-        </div>
-      </Stage>
-    </MotionConfig>
+    <Frame name="Performance hub" mark={<Mark n="chart" />} title={["One feed is late.", "The report says so."]} steps={["Gap", "Rule", "Publish"]} step={s.step} onStep={(n) => { send({ type: "step", n }); setView("Report") }} why={WHY[s.step - 1]} tabs={["Report", "Channels"] as const} view={view} onView={setView} onReset={reset}>
+      <div className="body">
+        <section className="scene">
+          <header>
+            <div data-kpi="cpl"><Big label="Cost per SQL, November" unit={c.cpl == null ? null : s.seg === "all" && !(s.late && s.rule === "ex") ? `PLN, October ${OCTOBER}` : "PLN"}>{c.cpl == null ? <span className="none">Pending</span> : <>{c.approx}<N v={Math.round(c.cpl)} /></>}</Big></div>
+            <div className="side col">
+              <Seg id="seg" label="Segment" value={s.seg} options={SEGMENTS.map(([v, t]) => [v, v === "all" ? "All" : t] as const)} onChange={(v) => send({ type: "seg", v })} />
+              <dl>
+                <div data-kpi="spend"><dt>Spend</dt><dd>{c.approx}<N v={c.spend} /> PLN</dd></div>
+                <div data-kpi="sql"><dt>SQL</dt><dd><N v={c.sql} /></dd></div>
+                <div data-kpi="status"><dt>Report</dt><dd className={c.status === "Waiting" ? "warn" : ""}>{c.status}</dd></div>
+              </dl>
+            </div>
+          </header>
+          {view === "Report" ? <Chart s={s} /> : <Channels s={s} pick={(id) => send({ type: "row", id })} />}
+        </section>
+
+        {view === "Report" ? (
+          <aside className="card">
+            <h3><i className="tile">in</i><span><b>LinkedIn Ads</b>{s.late ? "28 of 30 days" : "30 of 30 days"}</span><em className={`tag${s.late ? " hot" : ""}`}>{s.late ? "2 days late" : "Final"}</em></h3>
+            <p className="line">{s.late ? "What should the report show for 29 and 30 November?" : "All five sources are in. The number is final."}</p>
+            {s.late && (
+              <div className="rules" role="radiogroup" aria-label="Rule for the missing days" data-seg="rule" onKeyDown={(e) => {
+                if (!e.key.startsWith("Arrow")) return
+                e.preventDefault()
+                const i = RULES.findIndex(([v]) => v === s.rule), next = RULES[(i + (/Right|Down/.test(e.key) ? 1 : -1) + RULES.length) % RULES.length][0]
+                choose(next)
+                ;(e.currentTarget.querySelector(`[data-v="${next}"]`) as HTMLElement).focus()
+              }}>
+                {RULES.map(([v, t]) => {
+                  const r = compute(s.seg, true, v)
+                  return <button key={v} type="button" role="radio" aria-checked={s.rule === v} tabIndex={s.rule === v ? 0 : -1} data-v={v} onClick={() => choose(v)}><i /><span><b>{t}</b>{RULE_NOTE[v]}</span><em>{r.cpl == null ? "none" : `${r.approx}${fmt(r.cpl)}`}</em></button>
+                })}
+              </div>
+            )}
+            <div className="reads">
+              <p className="cap">{p ? `Published at ${p.t}` : "The report will say"}</p>
+              <p><b>{shown.cpl == null ? "Cost per SQL pending." : `${shown.approx}${fmt(shown.cpl)} PLN, ${shown.status.toLowerCase()}.`}</b> {segment}. {shown.note}</p>
+            </div>
+            <div className="actions" aria-live="polite">
+              {outdated && <p className="warn">The published report still shows the old number.</p>}
+              {live ? <Done title={`Published as ${p!.status.toLowerCase()}`} by={`by you at ${p!.t}`} undo={() => send({ type: "undo" })} /> : (
+                <div className={p ? "pair" : "whole"}>{p && <button type="button" className="btn" data-undo onClick={() => send({ type: "undo" })}>Undo</button>}<button type="button" className="btn primary wide" data-publish disabled={c.cpl == null} onClick={() => send({ type: "publish" })}>{c.cpl == null ? "Choose a rule first" : `Publish as ${c.status.toLowerCase()}`}</button></div>
+              )}
+              <Toggle id="late" on={s.late} onChange={(on) => send({ type: "late", on })}>LinkedIn is late</Toggle>
+            </div>
+          </aside>
+        ) : (
+          <aside className="card">
+            <h3><Source id={row.c.id} mono={row.c.mono} /><span><b>{row.c.name}</b>{feed.owner.split(" · ")[0]}</span><em className={`tag${row.late ? " hot" : ""}`}>{row.late ? "2 days late" : "Complete"}</em></h3>
+            <p className="line">{row.late ? "Days 29 and 30 are still missing." : row.c.id === "events" ? "Events have no export." : "Every day of November is in."}</p>
+            {row.c.id !== "events" && <><div className="strip30" aria-hidden="true">{Array.from({ length: 30 }, (_, i) => <i key={i} className={row.late && i > 27 ? "no" : ""} />)}</div><p className="axis"><span>1 Nov</span><span>30 Nov</span></p></>}
+            <ul className="feed">{feed.log.filter(() => !li || s.late).map((g) => <li key={g.t}><time>{g.t}</time>{g.x}</li>)}{li && !s.late && <li><time>now</time>Export complete, 30 of 30 days.</li>}</ul>
+            <Diff sums rows={[["Spend", null, r(row.spend, row.approx)], ["SQL", null, `${row.sql}`], ["Cost per SQL", null, row.cpl == null ? (row.late && !row.off ? "pending" : "none") : r(row.cpl, row.approx)]]} />
+            <div className="actions">{li && s.late ? <><span><b>2 hours</b>late before the owner gets an alert</span><button type="button" className="btn" onClick={() => setView("Report")}>Choose a rule</button></> : <span><b>{feed.state === "2 days late" ? "just landed" : feed.state}</b>last update</span>}</div>
+          </aside>
+        )}
+
+        <Timeline title="LinkedIn feed, 1 December" items={items} />
+      </div>
+    </Frame>
   )
 }
 
-mount("hub", "a hub", [stageCss, css], App)
+mount("hub", "hub", [stageCss, css], App)

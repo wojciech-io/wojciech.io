@@ -1,22 +1,19 @@
-import NumberFlow from "@number-flow/react"
-import { MotionConfig, motion } from "motion/react"
-import { useEffect, useState } from "react"
+import { motion } from "motion/react"
+import { useState } from "react"
 import { CAMPAIGNS, FORECAST, PERIOD, PLAN, ROAS14, SPENT, TIMES, dayLabel, pln, type Id } from "./data"
 import { Evidence } from "./Evidence"
 import { Flow } from "./Flow"
-import { CAMPAIGN_ICON, GadsIcon, Icon, Logo } from "./icons"
-import { mount, useDemoRoot } from "@/shared/embed"
+import { CAMPAIGN_ICON, GadsIcon, Logo } from "./icons"
+import { mount } from "@/shared/embed"
+import { Big, Diff, Done, Frame, N, Seg, Timeline } from "@/shared/Frame"
+import { Icon } from "@/shared/icons"
 import stageCss from "@/shared/stage.css?inline"
 import css from "./styles.css?inline"
 
 type View = "Today" | "Month"
-type Mode = "light" | "dark"
 type Entry = { id: Id; t: string }
 const camp = (id: Id) => CAMPAIGNS.find((c) => c.id === id)!
 const BEFORE = Object.fromEntries(CAMPAIGNS.map((c) => [c.id, c.flow])) as Record<Id, (typeof CAMPAIGNS)[number]["flow"]>
-const N = ({ v, d = 0, suffix }: { v: number; d?: number; suffix?: string }) => (
-  <NumberFlow value={v} locales={d ? "en-US" : "pl-PL"} format={{ useGrouping: "always", minimumFractionDigits: d, maximumFractionDigits: d }} suffix={suffix} />
-)
 
 function RoasChart({ pt, setPt }: { pt: number; setPt: (i: number) => void }) {
   const x = (i: number) => ((i + 0.5) * 100) / 14
@@ -57,51 +54,13 @@ function Pace({ value }: { value: number }) {
   )
 }
 
-/** Light or dark. Starts from the theme of the page and follows it until someone picks one here. */
-function useMode() {
-  const { portal } = useDemoRoot()
-  const page = () => (document.documentElement.dataset.theme === "dark" ? "dark" : "light") as Mode
-  const [own, setOwn] = useState<Mode | null>(null)
-  const [site, setSite] = useState<Mode>(page)
-  useEffect(() => {
-    const mo = new MutationObserver(() => setSite(page()))
-    mo.observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] })
-    return () => mo.disconnect()
-  }, [])
-  const mode = own ?? site
-  useEffect(() => { portal.dataset.mode = mode }, [mode, portal])
-  return [mode, setOwn] as const
-}
-
-function Tabs({ view, setView }: { view: View; setView: (v: View) => void }) {
-  return (
-    <nav className="tabs" aria-label="AdsAI">
-      {(["Today", "Month"] as const).map((v) => <button key={v} type="button" data-view={v} aria-current={view === v ? "page" : undefined} onClick={() => setView(v)}>{v}{view === v && <motion.i layoutId="tab" transition={{ duration: 0.25, ease: [0.16, 1, 0.3, 1] }} />}</button>)}
-    </nav>
-  )
-}
-
-function Seg({ value, onChange }: { value: "7" | "30"; onChange: (v: "7" | "30") => void }) {
-  return (
-    <div className="seg" role="radiogroup" aria-label="Period" onKeyDown={(e) => { if (e.key.startsWith("Arrow")) { e.preventDefault(); const n = value === "7" ? "30" : "7"; onChange(n); (e.currentTarget.querySelector(`[data-v="${n}"]`) as HTMLElement).focus() } }}>
-      {(["7", "30"] as const).map((v) => (
-        <button key={v} type="button" role="radio" aria-checked={value === v} tabIndex={value === v ? 0 : -1} data-v={v} onClick={() => onChange(v)}>
-          {value === v && <motion.i layoutId="segbg" />}<span>{v} days</span>
-        </button>
-      ))}
-    </div>
-  )
-}
-
-const STEPS = ["Spend", "Change", "Log"]
-const WHY = [
+const WHY: [string, string][] = [
   ["200 of today's 950 PLN pays for searches like “free software download”.", "One campaign does it."],
   ["You see the new budget before Google Ads does.", "Nothing changes until you confirm."],
   ["Every change has a time, a name and an Undo.", "The month forecast moves with it."],
 ]
 
 function App() {
-  const [mode, setMode] = useMode()
   const [view, setView] = useState<View>("Today")
   const [period, setPeriod] = useState<"7" | "30">("30")
   const [selected, setSelected] = useState<Id>("gen")
@@ -132,116 +91,70 @@ function App() {
 
   const budget = CAMPAIGNS.reduce((a, x) => a + Object.values(flows[x.id]).reduce((q, v) => q + (v ?? 0), 0), 0)
 
-  const strip = (
-    <section className="strip">
-      <h3>Change log</h3>
-      <ol className="line-log">
-        <li className="past"><i><Icon n="sync" size={14} /></i><time>06:10</time><span>Google Ads sync, 4 campaigns.</span></li>
-        <li className="past"><i><Icon n="flag" size={14} /></i><time>06:12</time><span>Agent flagged 3 campaigns.</span></li>
-        {slots.map((x, i) => {
-          const e = log[i]
-          return e ? (
-            <li key={x.id} className="mine"><i><Icon n="check" size={14} w={2.5} /></i><time>{e.t}</time><span><b>You</b> {x.act!.log}.</span><button type="button" className="undo" onClick={() => undo(x.id)}>Undo</button></li>
-          ) : (
-            <li key={x.id} className={`next${x.id === selected ? " on" : ""}`}><i><Icon n={CAMPAIGN_ICON[x.id]} size={14} /></i><button type="button" onClick={() => { select(x.id); setView("Today") }}><b>{x.short}</b>{x.stake} PLN a day</button></li>
-          )
-        })}
-      </ol>
-    </section>
-  )
+  const strip = <Timeline title="Change log" items={[
+    { key: "sync", icon: "sync", t: "06:10", x: "Google Ads sync, 4 campaigns." },
+    { key: "flag", icon: "flag", t: "06:12", x: "Agent flagged 3 campaigns." },
+    ...slots.map((x, i) => log[i]
+      ? { key: x.id, icon: "check" as const, t: log[i].t, x: <><b className="you">You</b> {x.act!.log}.</>, undo: { id: x.id, run: () => undo(x.id) } }
+      : { key: x.id, icon: CAMPAIGN_ICON[x.id], next: true, on: x.id === selected, x: <><b>{x.short}</b>{x.stake} PLN a day</>, open: () => { select(x.id); setView("Today") } }),
+  ]} />
 
   return (
-    <MotionConfig reducedMotion="user">
-      <div className="stage">
-        <header className="hero">
-          <h2>Three ad decisions.<br /><u>Done by 8:34.</u></h2>
-          <ol className="steps">
-            {STEPS.map((t, i) => (
-              <li key={t}><button type="button" data-step={i + 1} aria-current={step === i + 1 ? "step" : undefined} onClick={() => goStep(i + 1)}>
-                {step === i + 1 && <motion.i layoutId="stepbg" />}<b>0{i + 1}</b><span>{t}</span>
-              </button></li>
-            ))}
-          </ol>
-        </header>
+    <Frame name="AdsAI" mark={<Logo />} title={["Three ad decisions.", "Done by 8:34."]} steps={["Spend", "Change", "Log"]} step={step} onStep={goStep} why={WHY[step - 1]} tabs={["Today", "Month"] as const} view={view} onView={setView} onReset={reset}>
+      {view === "Today" ? (
+        <div className="body">
+          <section className="scene">
+            <header>
+              <Big label="At stake today" unit="PLN"><N v={stake} /></Big>
+              <div className="side"><h3>Where today's {pln(budget)} PLN goes</h3><p>{armed ? "preview, not applied" : open.length ? `${open.length} to decide, pick a campaign` : "all decided"}</p></div>
+            </header>
+            <Flow flows={flows} before={BEFORE} selected={selected} onSelect={select} done={done} />
+          </section>
 
-        <div className="win">
-          <div className="bar">
-            <span className="logo"><Logo />AdsAI</span>
-            <Tabs view={view} setView={setView} />
-            <span className="grow" />
-            <span className="sample">sample data</span>
-            <button type="button" className="reset" data-reset onClick={reset}><Icon n="reset" size={14} />Reset</button>
-            <div className="mode" role="group" aria-label="Theme">{(["light", "dark"] as const).map((v) => <button key={v} type="button" data-mode-set={v} aria-pressed={mode === v} aria-label={v === "light" ? "Light" : "Dark"} onClick={() => setMode(v)}><Icon n={v === "light" ? "sun" : "moon"} /></button>)}</div>
-          </div>
-
-          {view === "Today" ? (
-            <div className="body">
-              <section className="scene">
-                <header>
-                  <div className="big"><span>At stake today</span><b data-stake><N v={stake} /> <small>PLN</small></b></div>
-                  <div className="side"><h3>Where today's {pln(budget)} PLN goes</h3><p>{armed ? "preview, not applied" : open.length ? `${open.length} to decide, pick a campaign` : "all decided"}</p></div>
-                </header>
-                <Flow flows={flows} before={BEFORE} selected={selected} onSelect={select} done={done} />
-              </section>
-
-              <aside className="card">
-                <h3><i className="gi"><GadsIcon size={19} /></i><span><b>{c.name}</b>{c.type} · ROAS {c.roas}</span><em className={`tag ${isDone ? "done" : c.tag.toLowerCase()}`}>{isDone ? "Done" : c.tag}</em></h3>
-                <p className="line">{isArmed ? c.act!.question : c.line}</p>
-                <Evidence id={selected} applied={applied(selected)} compact={isArmed} />
-                {isArmed && c.act && (
-                  <dl className="diff">{[...c.act.diff, ...(c.act.delta ? [["Month forecast", `${pln(forecast)} PLN`, `${pln(forecast + c.act.delta)} PLN`]] : [])].map(([k, a, b]) => <div key={k}><dt>{k}</dt><dd><s>{a}</s><Icon n="arrow" /><b>{b}</b></dd></div>)}</dl>
-                )}
-                <div className="actions" aria-live="polite">
-                  {!c.act ? (
-                    <><span>No decision needed today.</span>{nextOpen && <button type="button" className="btn" onClick={() => select(nextOpen.id)}>Go to {nextOpen.short}</button>}</>
-                  ) : isDone ? (
-                    <>
-                      <div className="ok"><i><Icon n="check" size={20} w={2.25} /></i><span><b>{c.act.done}</b>by you at {log.find((l) => l.id === c.id)?.t}</span><button type="button" className="btn" data-undo={c.id} onClick={() => undo(c.id)}><Icon n="undo" />Undo</button></div>
-                      {nextOpen && <button type="button" className="btn primary wide" data-next onClick={() => select(nextOpen.id)}>Next: {nextOpen.short}, {nextOpen.stake} PLN a day <Icon n="arrow" /></button>}
-                    </>
-                  ) : isArmed ? (
-                    <div className="row"><button type="button" className="btn" data-no onClick={() => setArmed(null)}>Cancel</button><button type="button" className="btn primary" data-yes onClick={() => confirm(c.id)}>Confirm</button></div>
-                  ) : (
-                    <><span><b>{c.stake} PLN</b>a day at stake</span><button type="button" className="btn primary" data-act={c.id} onClick={() => setArmed(c.id)}>{c.act.label}</button></>
-                  )}
-                </div>
-              </aside>
-
-              {strip}
+          <aside className="card">
+            <h3><i className="tile"><GadsIcon size={18} /></i><span><b>{c.name}</b>{c.type} · ROAS {c.roas}</span><em className={`tag${isDone ? " ink" : c.tag === "Urgent" ? " hot" : ""}`}>{isDone ? "Done" : c.tag}</em></h3>
+            <p className="line">{isArmed ? c.act!.question : c.line}</p>
+            <Evidence id={selected} applied={applied(selected)} compact={isArmed} />
+            {isArmed && c.act && <Diff rows={[...c.act.diff, ...(c.act.delta ? [["Month forecast", `${pln(forecast)} PLN`, `${pln(forecast + c.act.delta)} PLN`] as const] : [])]} />}
+            <div className="actions" aria-live="polite">
+              {!c.act ? (
+                <><span>No decision needed today.</span>{nextOpen && <button type="button" className="btn" onClick={() => select(nextOpen.id)}>Go to {nextOpen.short}</button>}</>
+              ) : isDone ? (
+                <><Done title={c.act.done} by={`by you at ${log.find((l) => l.id === c.id)?.t}`} undo={() => undo(c.id)} id={c.id} />
+                  {nextOpen && <button type="button" className="btn primary wide" data-next onClick={() => select(nextOpen.id)}>Next: {nextOpen.short}, {nextOpen.stake} PLN a day</button>}</>
+              ) : isArmed ? (
+                <div className="pair"><button type="button" className="btn" data-no onClick={() => setArmed(null)}>Cancel</button><button type="button" className="btn primary" data-yes onClick={() => confirm(c.id)}>Confirm</button></div>
+              ) : (
+                <><span><b>{c.stake} PLN</b>a day at stake</span><button type="button" className="btn primary" data-act={c.id} onClick={() => setArmed(c.id)}>{c.act.label}</button></>
+              )}
             </div>
-          ) : (
-            <div className="body month">
-              <section className="scene">
-                <header>
-                  <div className="big"><span>ROAS</span><b><N v={p.roas} d={2} /><small>x {p.d[2]}</small></b></div>
-                  <div className="side">
-                    <Seg value={period} onChange={setPeriod} />
-                    <dl><div><dt>Spend</dt><dd><N v={p.spend} /> PLN <em>{p.d[0]}</em></dd></div><div><dt>Conv. value</dt><dd><N v={p.value} /> PLN <em>{p.d[1]}</em></dd></div></dl>
-                  </div>
-                </header>
-                <RoasChart pt={pt} setPt={setPt} />
-              </section>
-
-              <aside className="card">
-                <h3><span><b>Month pacing</b>day 22 of 30</span></h3>
-                <div className="pace"><b><N v={forecast} /> <small>PLN</small></b><span>forecast for the month</span></div>
-                <Pace value={forecast} />
-                <dl className="diff sums">
-                  <div><dt>Spent so far</dt><dd>{pln(SPENT)} PLN</dd></div>
-                  <div><dt>Plan</dt><dd>{pln(PLAN)} PLN</dd></div>
-                  <div><dt>Under plan</dt><dd><span><N v={PLAN - forecast} /> PLN</span></dd></div>
-                </dl>
-              </aside>
-
-              {strip}
-            </div>
-          )}
+          </aside>
+          {strip}
         </div>
+      ) : (
+        <div className="body">
+          <section className="scene">
+            <header>
+              <Big label="ROAS" unit={`x ${p.d[2]}`}><N v={p.roas} d={2} /></Big>
+              <div className="side col">
+                <Seg id="period" label="Period" value={period} options={[["7", "7 days"], ["30", "30 days"]] as const} onChange={setPeriod} />
+                <dl><div><dt>Spend</dt><dd><N v={p.spend} /> PLN <em>{p.d[0]}</em></dd></div><div><dt>Conv. value</dt><dd><N v={p.value} /> PLN <em>{p.d[1]}</em></dd></div></dl>
+              </div>
+            </header>
+            <RoasChart pt={pt} setPt={setPt} />
+          </section>
 
-        <p className="why"><small>0{step} {STEPS[step - 1]}</small><span><b>{WHY[step - 1][0]}</b> {WHY[step - 1][1]}</span></p>
-      </div>
-    </MotionConfig>
+          <aside className="card">
+            <h3><span><b>Month pacing</b>day 22 of 30</span></h3>
+            <div className="pace"><b><N v={forecast} /> <small>PLN</small></b><span>forecast for the month</span></div>
+            <Pace value={forecast} />
+            <div className="push"><Diff sums rows={[["Spent so far", null, `${pln(SPENT)} PLN`], ["Plan", null, `${pln(PLAN)} PLN`], ["Under plan", null, <><N v={PLAN - forecast} /> PLN</>]]} /></div>
+          </aside>
+          {strip}
+        </div>
+      )}
+    </Frame>
   )
 }
 
-mount("adsai", "a adsai dark", [stageCss, css], App)
+mount("adsai", "adsai", [stageCss, css], App)
