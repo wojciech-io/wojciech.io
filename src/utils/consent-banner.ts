@@ -88,13 +88,13 @@ function setState(state: 'shown' | 'hidden'): void {
   if (banner) banner.dataset.state = state;
 }
 
-/** True when the bar would sit on the Home prompt, or right against it. It keeps its box while hidden. */
+/** True while the Home prompt is on screen and not yet well above the card. The card keeps its box while hidden. */
 function coversPrompt(): boolean {
   const bar = getBanner()?.getBoundingClientRect();
   if (!bar) return false;
   return [...document.querySelectorAll('.ask__box')].some((el) => {
     const box = el.getBoundingClientRect();
-    return box.right > bar.left && box.left < bar.right && box.bottom + CLEAR > bar.top && box.top < bar.bottom;
+    return box.bottom + CLEAR > bar.top && box.top < bar.bottom;
   });
 }
 

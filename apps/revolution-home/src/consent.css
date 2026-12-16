@@ -1,7 +1,6 @@
-/* Analytics consent bar of every page (consent.ts on the React pages, CookieBanner.astro on the Astro ones).
-   Cut from the same material as the nav: same height, radius, hairline and side edge, no shadow. It sits under the
-   nav's reading-end edge, so it never covers the headline or the byline. The two buttons are equal and neutral:
-   lime stays with the page's own action. 44 px targets. */
+/* Analytics consent card of every page (consent.ts on the React pages, CookieBanner.astro on the Astro ones).
+   A small card in the bottom corner, in line with the nav: a question, one sentence, two answers. The buttons are
+   equal and neutral: lime stays with the page's own action. */
 .cnb {
   position: fixed;
   inset-block-end: max(16px, env(safe-area-inset-bottom, 0px));
@@ -17,25 +16,22 @@
   transition: translate .25s ease-in, opacity .2s ease, visibility 0s .25s;
 }
 .cnb__in {
-  display: flex;
-  align-items: center;
-  gap: 20px;
   box-sizing: border-box;
-  min-height: 60px;
-  padding: 8px 8px 8px 16px;
-  padding-inline: 16px 8px;
+  width: 364px;
+  padding: 16px;
   border-radius: 8px;
   background: #fff;
   color: #0a0a0a;
-  box-shadow: 0 0 0 1px rgb(10 10 10 / .16);
+  box-shadow: 0 0 0 1px rgb(10 10 10 / .1), 0 12px 32px -12px rgb(10 10 10 / .2);
 }
-html[data-theme='dark'] .cnb__in { background: #0a0a0a; color: #f5f5f3; box-shadow: 0 0 0 1px rgb(255 255 255 / .16); }
-.cnb__t { margin: 0; max-width: 292px; font-size: 13px; line-height: 18px; color: rgb(10 10 10 / .66); text-wrap: pretty; }
+html[data-theme='dark'] .cnb__in { background: #161616; color: #f5f5f3; box-shadow: 0 0 0 1px rgb(255 255 255 / .14); }
+.cnb__h { margin: 0; font: 600 15px/20px var(--font); letter-spacing: -.01em; color: inherit; text-wrap: balance; }
+.cnb__t { margin: 4px 0 14px; font-size: 14px; line-height: 20px; color: rgb(10 10 10 / .66); text-wrap: pretty; }
 html[data-theme='dark'] .cnb__t { color: rgb(255 255 255 / .66); }
 .cnb__t a { color: #0a0a0a; text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 30%, transparent); text-underline-offset: 3px; white-space: nowrap; }
 html[data-theme='dark'] .cnb__t a { color: #f5f5f3; }
-.cnb__b { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 6px; flex: none; }
-.cnb button { height: 44px; padding: 0 16px; border: 0; border-radius: 6px; background: none; color: inherit; box-shadow: inset 0 0 0 1px rgb(10 10 10 / .16); font: var(--w-ui) var(--fs-ui)/1 var(--font); white-space: nowrap; cursor: pointer; transition: background-color .15s, color .15s, box-shadow .15s; }
+.cnb__b { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.cnb button { height: 40px; padding: 0 10px; border: 0; border-radius: 6px; background: none; color: inherit; box-shadow: inset 0 0 0 1px rgb(10 10 10 / .16); font: var(--w-ui) var(--fs-ui)/1 var(--font); white-space: nowrap; cursor: pointer; transition: background-color .15s, color .15s, box-shadow .15s; }
 html[data-theme='dark'] .cnb button { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .24); }
 @media (hover: hover) {
   .cnb button:hover { background: #0a0a0a; color: #fff; box-shadow: none; }
@@ -46,12 +42,11 @@ html[data-theme='dark'] .cnb button { box-shadow: inset 0 0 0 1px rgb(255 255 25
 @media (max-width: 899px) { .cnb { inset-inline-end: 14px; } }
 @media (max-width: 640px) {
   .cnb { inset-inline: 14px; inset-block-end: max(14px, env(safe-area-inset-bottom, 0px)); }
-  .cnb__in { display: grid; gap: 12px; padding: 14px 8px 8px; }
-  .cnb__t { max-width: none; padding-inline: 8px; }
-  .cnb button { padding: 0 8px; }
+  .cnb__in { width: auto; }
+  .cnb button { height: 44px; }
 }
 @media print { .cnb { display: none; } }
 /* the last line of the footer stays reachable while the card is up */
-body:has(.cnb[data-state='shown']) .pf { padding-block-end: 108px; }
+body:has(.cnb[data-state='shown']) .pf { padding-block-end: 188px; }
 @media (prefers-reduced-motion: reduce) { .cnb, .cnb[data-state='hidden'] { transition: none; translate: none; } }
-@media (max-width: 640px) { body:has(.cnb[data-state='shown']) .pf { padding-block-end: 168px; } }
+@media (max-width: 640px) { body:has(.cnb[data-state='shown']) .pf { padding-block-end: 192px; } }

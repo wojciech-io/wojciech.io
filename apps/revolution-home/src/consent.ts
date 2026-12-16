@@ -40,6 +40,9 @@ function banner(): HTMLElement {
   el.setAttribute('aria-live', 'polite');
   const inner = document.createElement('div');
   inner.className = 'cnb__in';
+  const title = document.createElement('p');
+  title.className = 'cnb__h';
+  title.textContent = t.title;
   const p = document.createElement('p');
   p.className = 'cnb__t';
   const link = document.createElement('a');
@@ -59,7 +62,7 @@ function banner(): HTMLElement {
   yes.type = 'button';
   yes.textContent = t.accept;
   actions.append(no, yes);
-  inner.append(p, actions);
+  inner.append(title, p, actions);
   el.append(inner);
   return el;
 }

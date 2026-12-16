@@ -54,7 +54,7 @@ describe('getUiStrings', () => {
     const REQUIRED = [
       'nav.work', 'nav.aiSystems', 'nav.insights', 'nav.allInsights', 'nav.compare', 'nav.tools', 'nav.stack', 'nav.about', 'nav.contact',
       'cta.bookCall', 'cta.nextStep',
-      'cookie.bannerText', 'cookie.privacyPolicy', 'cookie.accept', 'cookie.reject', 'cookie.settings', 'cookie.label',
+      'cookie.title', 'cookie.bannerText', 'cookie.privacyPolicy', 'cookie.accept', 'cookie.reject', 'cookie.settings', 'cookie.label',
       'footer.getInTouch', 'footer.allWriting', 'footer.brandTagline', 'footer.bottomTagline',
     ];
     for (const locale of ['en', ...NON_EN_LOCALES] as const) {
