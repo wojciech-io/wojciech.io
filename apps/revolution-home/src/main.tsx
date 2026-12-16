@@ -21,6 +21,7 @@ import { shownHero } from './hero-test';
 import { onBeat, POINT, sendBeat } from './data/hero-story';
 import { motion } from 'motion/react';
 import './mega.css';
+import './nav-dark.css';
 import { AppArt, Espresso, Notes, ProblemArt, Said, typingInMenu } from './menu-art';
 import { PROBLEMS, ROLES, SOLUTION } from './data/broken';
 import { LibraryPage, CasesPage, StackPage, AppPage } from './pages2';
@@ -342,7 +343,8 @@ function Sheet({ close }: { close: () => void }) {
 
 function Nav({ theme, flip }: { theme: string; flip: () => void }) {
   const [up, setUp] = useState(false);
-  const [lime, setLime] = useState(false);
+  /* the bar stands on the always-dark footer: it takes the dark look there, in the light theme too */
+  const [foot, setFoot] = useState(false);
   const [open, setOpen] = useState(false);
   const menuBtn = useRef<HTMLButtonElement>(null);
   const [mm, setMm] = useState<string | null>(null);
@@ -360,11 +362,11 @@ function Nav({ theme, flip }: { theme: string; flip: () => void }) {
   }, [open]);
   useEffect(() => {
     const end = document.querySelector('.end');
-    const on = () => { setUp(scrollY > 24); setLime(!!end && end.getBoundingClientRect().top < 76); };
+    const on = () => { setUp(scrollY > 24); setFoot(!!end && end.getBoundingClientRect().top < 76); };
     on(); addEventListener('scroll', on, { passive: true }); return () => removeEventListener('scroll', on);
   }, []);
   return (<>
-    <header className={`nav${up || mm ? ' is-up' : ''}${mm ? ' has-mm' : ''}${lime && !open ? ' on-lime' : ''}${open ? ' is-open' : ''}`}>
+    <header className={`nav${up || mm ? ' is-up' : ''}${mm ? ' has-mm' : ''}${foot && !open ? ' on-dark' : ''}${open ? ' is-open' : ''}`}>
       <a className="logo" href="./index.html" translate="no" aria-label="Wojciech Luszczynski, home"><Mk /><span className="wm wm--dom" aria-hidden="true">wojciech<em>.io</em></span></a>
       <nav aria-label="Main" className="nav__groups" onPointerLeave={() => show(null, 260)} onPointerEnter={() => mm && show(mm)}>
         {MENU.map((g) => <button key={g.k} type="button" className={mm === g.k ? 'on' : ''} aria-expanded={mm === g.k} onPointerEnter={(e) => { if (e.pointerType !== 'mouse') return; setMx(e.currentTarget.getBoundingClientRect().left + e.currentTarget.offsetWidth / 2 - (e.currentTarget.closest('.nav') as HTMLElement).getBoundingClientRect().left); show(g.k, mm ? 110 : 90); }} onClick={(e) => { setMx(e.currentTarget.getBoundingClientRect().left + e.currentTarget.offsetWidth / 2 - (e.currentTarget.closest('.nav') as HTMLElement).getBoundingClientRect().left); show(mm === g.k ? null : g.k); }}>{mm === g.k && <motion.i layoutId="nav-hi" className="nav__hi" aria-hidden="true" transition={GLIDE} />}<span>{g.label}</span><Ph n="caret-down" s={12} /></button>)}

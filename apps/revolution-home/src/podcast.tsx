@@ -26,19 +26,22 @@ const Logo = ({ n }: { n: string }) => {
 export function Podcast({ at }: { at: 'newsletter' | 'about' | 'insights' }) {
   const [on, setOn] = useState(false);
   const e = EPISODE;
+  /* the player takes the card's place: one thing from Spotify on the page, never a player inside a card */
+  if (on) return (
+    <section className="wrap pod" aria-label="Podcast">
+      <iframe ref={(f) => f?.focus({ preventScroll: true })} className="pod__fr" src={`https://open.spotify.com/embed/episode/${e.id}?utm_source=generator&theme=0`} title="AI Espresso" height="232" allow="clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" />
+    </section>
+  );
   return (
     <section className="wrap pod" aria-label="Podcast">
-      <div className={`pod__card${on ? ' is-on' : ''}`}>
+      <div className="pod__card">
         <div className="pod__art" aria-hidden="true">{e.marks.map((n) => <span key={n}><Logo n={n} /></span>)}</div>
         <div className="pod__tx">
           <p className="pod__top"><Logo n="Spotify" /><b>AI Espresso, the podcast</b><span>In Polish</span></p>
-          {on ? <iframe className="pod__fr" src={`https://open.spotify.com/embed/episode/${e.id}?utm_source=generator&theme=0`} title="AI Espresso" height="152" allow="clipboard-write; encrypted-media; fullscreen; picture-in-picture" referrerPolicy="strict-origin-when-cross-origin" />
-            : <>
-              <h3 lang="pl" translate="no">{e.title}</h3>
-              <p className="pod__meta"><time dateTime={e.iso}>{e.date}</time><span>{e.length}</span></p>
-            </>}
+          <h3 lang="pl" translate="no">{e.title}</h3>
+          <p className="pod__meta"><time dateTime={e.iso}>{e.date}</time><span>{e.length}</span></p>
           <div className="pod__act">
-            {!on && <button type="button" className="pod__play" onClick={() => { setOn(true); trackCta('Podcast', at); }}><i aria-hidden="true"><Ph n="play-fill" s={16} /></i>Listen here</button>}
+            <button type="button" className="pod__play" onClick={() => { setOn(true); trackCta('Podcast', at); }}><i aria-hidden="true"><Ph n="play-fill" s={16} /></i>Listen here</button>
             <a href={SPOTIFY} target="_blank" rel="noopener" {...tag('Podcast', at)}>Open in Spotify<Ph n="arrow-up-right" s={14} /></a>
           </div>
         </div>

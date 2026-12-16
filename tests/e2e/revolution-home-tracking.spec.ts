@@ -80,7 +80,7 @@ const ctaCalls = async (page: Page) => (await calls(page)).filter((c) => c[0] ==
 const swallowNavigation = (page: Page) => page.evaluate(() => window.addEventListener('click', (e) => e.preventDefault(), true));
 
 const bookCall = (page: Page) => page.locator('a.pf__btn[href*="cal.com"]');
-const espresso = (page: Page) => page.locator('a.pf__esp');
+const espresso = (page: Page) => page.locator('.pf__cols a', { hasText: 'AI Espresso' });
 
 test.describe('React Home: consent and click tracking', () => {
   test('the footer "Book a call" and "AI Espresso" carry the same tags the Astro Home uses', async ({ page }) => {
