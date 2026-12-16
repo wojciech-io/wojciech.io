@@ -1,0 +1,70 @@
+/* Role cards on About (role-cards.tsx). Tokens only. One step per card is lit; the rest is quiet until the process plays. */
+.rw-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); }
+.rw-grid > li { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; }
+.rw { display: grid; grid-row: span 4; grid-template-rows: subgrid; row-gap: 0; padding: var(--s-5); border-radius: var(--r-md); background: var(--paper-2); color: var(--ink); text-decoration: none; transition: box-shadow var(--d-2) var(--ease-ui), scale var(--d-1) var(--ease-out); }
+.rw__top { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--s-3); align-content: start; font: var(--w-text) var(--t-ui) var(--font); color: var(--ink-3); }
+.rw__top b { font: var(--w-ui) var(--t-ui) var(--font); color: var(--ink); }
+.rw__top > span { grid-column: 1 / -1; }
+.rw__top small { font: var(--w-text) var(--t-ui) var(--font); font-variant-numeric: tabular-nums; }
+.rw__h { margin-top: var(--s-6); padding-inline-end: var(--s-4); font: var(--w-head) var(--fs-h3)/1.12 var(--font); letter-spacing: -.028em; text-wrap: balance; }
+
+.rw__st { position: relative; list-style: none; margin: var(--s-5) -8px 0; padding: 0; display: grid; align-content: end; }
+.rw__st > li { position: relative; display: grid; grid-template-columns: 12px minmax(0, 1fr) 64px; align-items: center; gap: var(--s-3); min-height: 44px; padding: 6px 12px; border-radius: var(--r-sm); font: var(--w-ui) var(--t-ui) var(--font); color: var(--ink-3); transition: color var(--d-2) var(--ease-ui); }
+/* the rail: each step draws the half above and the half below its dot. Grey all the way, ink as far as the process has got */
+.rw__st > li:not(:first-child)::before, .rw__st > li:not(:last-child)::after { content: ""; position: absolute; inset-inline-start: 17.25px; top: 0; bottom: calc(50% + 7px); width: 1.5px; background: linear-gradient(var(--ink), var(--ink)) 0 0 / 100% 0% no-repeat var(--line-strong); }
+.rw__st > li:not(:last-child)::after { top: calc(50% + 7px); bottom: 0; }
+.rw__st > .is-at::before { top: -4px !important; bottom: calc(50% + 10px) !important; } .rw__st > .is-at::after { top: calc(50% + 10px) !important; bottom: -4px !important; }
+.rw__dot { position: relative; z-index: 3; width: 7px; height: 7px; margin: auto; border-radius: 50%; background: var(--paper-2); box-shadow: 0 0 0 1.5px var(--ink-3); transition: background var(--d-2), box-shadow var(--d-2), scale var(--d-2) var(--spring); }
+.rw__tx { display: grid; gap: 1px; min-width: 0; text-wrap: pretty; } .rw__tx small { font: var(--w-text) var(--t-small) var(--font); color: var(--ink-2); }
+.rw__st svg { justify-self: end; overflow: visible; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; opacity: .62; transition: opacity var(--d-2); }
+/* only drawings with a direction turn round for right-to-left; a tick or a chart does not */
+[dir="rtl"] .rw__st svg.is-dir { scale: -1 1; }
+.rw__st svg .q { stroke: var(--line-strong); } .rw__st svg .b { fill: currentColor; stroke: none; } .rw__st svg .s { fill: var(--paper); }
+.rw__st svg .d { stroke-dasharray: 1; stroke-dashoffset: 0; }
+
+/* the lit step: the one raised surface of the card */
+.rw__st > .is-at { min-height: 64px; margin-block: 4px; background: var(--paper); box-shadow: var(--edge); color: var(--ink); }
+:root[data-theme="dark"] .rw__st > .is-at { background: var(--paper-3); } :root[data-theme="dark"] .rw__st > .is-at .s { fill: var(--paper-3); }
+.rw__st > .is-at svg { opacity: 1; }
+.rw__st > .is-at .rw__dot { background: var(--lime); box-shadow: 0 0 0 1.5px var(--ink), 0 0 0 5px rgb(210 255 0 / .4); }
+
+/* playing: steps not reached yet step back, reached ones come forward and draw themselves */
+.rw__st > .is-off { color: var(--ink-3); } .rw__st > .is-off svg { opacity: .3; }
+.rw__st > .is-in { color: var(--ink); } .rw__st > .is-in svg { opacity: 1; }
+.rw__st > .is-in .rw__dot { background: var(--ink); box-shadow: 0 0 0 1.5px var(--ink); }
+.rw.is-run .is-at.is-in .rw__dot { background: var(--lime); box-shadow: 0 0 0 1.5px var(--ink), 0 0 0 5px rgb(210 255 0 / .4); }
+.rw.is-run .is-at.is-off .rw__dot { background: var(--paper); box-shadow: 0 0 0 1.5px var(--ink-3); }
+.rw__st > li.is-in:not(:last-child):has(+ .is-in)::after { background-size: 100% 100%; transition: background-size .16s linear; }
+.rw__st > li.is-in:not(:first-child)::before { background-size: 100% 100%; transition: background-size .16s .12s linear; }
+@media (prefers-reduced-motion: no-preference) {
+  .is-run .is-in svg .d { animation: rw-d .6s calc(var(--k, 0) * 70ms) var(--ease-out) backwards; }
+  .is-run .is-in svg .b { transform-box: fill-box; transform-origin: 50% 100%; animation: rw-b .45s calc(var(--k, 0) * 70ms) var(--ease-out) backwards; }
+  .is-run .is-in svg .knob { animation: rw-knob .5s .12s var(--ease-out) backwards; }
+}
+@keyframes rw-d { from { stroke-dashoffset: 1; } }
+@keyframes rw-b { from { opacity: 0; transform: scaleY(.2); } }
+@keyframes rw-knob { from { transform: translateX(-24px); } }
+
+.rw__ft { display: flex; align-items: end; justify-content: space-between; gap: var(--s-4); margin-top: var(--s-5); padding-top: var(--s-4); border-top: 1px solid var(--line); font: var(--w-text) var(--t-small) var(--font); color: var(--ink-3); }
+.rw__ft > span { display: grid; gap: 2px; } .rw__ft b { font: var(--w-ui) var(--t-small) var(--font); color: var(--ink); }
+.rw__ft .ph { flex: none; color: var(--ink); transition: translate var(--d-2) var(--ease-out); } [dir="rtl"] :is(.rw__ft, .rw-list) .ph { rotate: 180deg; }
+@media (hover: hover) { .rw:hover { box-shadow: var(--sh-float); } .rw:hover .rw__ft .ph, .rw-list a:hover .ph { translate: 4px 0; } [dir="rtl"] .rw:hover .rw__ft .ph, [dir="rtl"] .rw-list a:hover .ph { translate: -4px 0; } }
+
+.rw-sub { margin: var(--s-8) 0 var(--s-4); font: var(--w-head) var(--fs-h4)/1.2 var(--font); letter-spacing: var(--track-tight); }
+.rw-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+.rw-list li { border-bottom: 1px solid var(--line); }
+.rw-list a { display: grid; grid-template-columns: 120px minmax(0, 1fr) minmax(0, 1.5fr) 16px; align-items: center; gap: var(--s-5); padding: 18px 0; color: var(--ink); text-decoration: none; transition: opacity var(--d-2); }
+.rw-list small { justify-self: start; font: var(--w-text) var(--t-ui) var(--font); font-variant-numeric: tabular-nums; color: var(--ink-3); }
+.rw-list a > span { display: grid; gap: 2px; } .rw-list b { font: var(--w-ui) var(--t-body) var(--font); } .rw-list span > span { font: var(--w-text) var(--t-ui) var(--font); color: var(--ink-3); }
+.rw-list .ph { transition: translate var(--d-2) var(--ease-out); }
+@media (hover: hover) { .rw-list:hover a:not(:hover) { opacity: .5; } }
+
+@media (max-width: 1199px) { .rw-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 767px) {
+  /* one row that slides, so six companies do not push the page down */
+  .rw-grid { grid-template-columns: none; grid-template-rows: repeat(4, auto); grid-auto-flow: column; grid-auto-columns: min(84%, 360px); gap: 0 var(--s-3); margin-inline: -20px; padding-inline: 20px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: 20px; scrollbar-width: none; }
+  .rw-grid::-webkit-scrollbar { display: none; } .rw-grid > li { scroll-snap-align: start; }
+  .rw { padding: 20px; } .rw__h { margin-top: var(--s-5); }
+  .rw-list a { grid-template-columns: minmax(0, 1fr) 16px; gap: 6px var(--s-4); padding: 20px 0; }
+  .rw-list small, .rw-list__co, .rw-list__do { grid-column: 1; } .rw-list .ph { grid-column: 2; grid-row: 1 / span 3; }
+}

@@ -1,12 +1,14 @@
 /* r27 subpage templates, in the home page's own language: condensed uppercase heads with the lime slab, photo cards, dark slabs, round pills. */
 import { Fragment, useEffect, useMemo, useState, type ComponentType, type ReactNode } from 'react';
 import { featured, latest, agents, playbooks, pairs, cats, type Post } from './data/insights';
-import { roles, facts, education, languages } from './data/about';
+import { facts, education, languages } from './data/about';
 import ART from './data/article.json';
 import { Scorer, Routing, Dash, useStepSpy } from './story';
 import { Badges } from './showcase';
 import { SignUp } from './pages3';
 import { References } from './people';
+import { AboutMe } from './about-me';
+import { RoleCards } from './role-cards';
 import { OnThisPage } from './on-this-page';
 import { ICONS } from './icons.js';
 import { Ph } from './ph';
@@ -233,28 +235,22 @@ export function InsightPage() {
 const TOOLKIT = ['HubSpot', 'Salesforce', 'Pipedrive', 'Apollo', 'Smartlead', 'LinkedIn', 'BigQuery', 'GA4', 'PostHog', 'Looker', 'Mixpanel', 'Tag Manager', 'Claude', 'Claude Code', 'OpenAI', 'n8n', 'Make', 'Zapier', 'Cloudflare', 'Astro', 'Supabase', 'GitHub', 'Sentry', 'Notion'];
 /* main.tsx still passes Quote, the carousel that References replaced; the prop goes when that file is free to edit */
 export function AboutPage({ Mark }: { Mark: ComponentType<{ n: string }>; Quote?: ComponentType }) {
-  const [hot, setHot] = useState<string | null>(null);
   return (
     <main className="x-pg">
-      <header className="x-ab wrap">
+      <div className="ab-band"><header className="x-ab wrap">
         <div className="x-ab__l">
           <Crumbs items={[['Home', './index.html'], ['About']]} />
           <h1 className="x-h1">Twenty years<br />in B2B growth.<br /><mark>One job.</mark></h1>
           <p className="x-ab__lede">Find where revenue leaks, build the system that stops it, then run it. From city hall press rooms to growth at SaaS companies across five markets. In English or Polish.</p>
           <div className="x-ab__cta"><a className="btn btn--lime x-btn" href="https://cal.com/wojciech-luszczynski/30-minutes" target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="about_hero">Book a 30-minute call<i aria-hidden="true"><Ph n="arrow-right" /></i></a><a className="btn" href="https://www.linkedin.com/in/wojciech-luszczynski" target="_blank" rel="noopener">LinkedIn<i aria-hidden="true"><Ph n="arrow-up-right" /></i></a></div>
         </div>
-        <figure className="x-ab__me"><img src="/revolution/h/me.webp" alt="Wojciech Luszczynski" /></figure>
-      </header>
+        <AboutMe />
+      </header></div>
       <section className="x-facts wrap">{facts.map((f) => <div key={f.label}><b>{f.n}</b><span><em>{f.unit}</em>{f.label}</span></div>)}</section>
 
       <section className="wrap x-sec" id="roles">
         <div className="sec__top"><h2 className="h2">Where I <mark>worked</mark></h2><span className="x-note">Newest first</span></div>
-        <div className="x-roles">{roles.map((r) => (
-          <article key={r.key} className={`x-role${hot === r.key ? ' on' : ''}`} onPointerEnter={() => setHot(r.key)} onPointerLeave={() => setHot(null)} tabIndex={0} onFocus={() => setHot(r.key)} onBlur={() => setHot(null)}>
-            <img src={`/revolution/h/foto/${r.key}.webp`} alt="" loading="lazy" decoding="async" />
-            <span className="x-role__top"><small>{r.period}</small></span>
-            <span className="x-role__tx"><b>{r.big}</b><span className="x-role__co">{r.company}<small>{r.title}</small></span><span className="x-role__line">{r.line}</span></span>
-          </article>))}</div>
+        <RoleCards />
       </section>
 
       <section className="x-band x-sec">
