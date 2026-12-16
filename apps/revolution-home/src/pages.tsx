@@ -4,7 +4,8 @@ import { featured, latest, agents, playbooks, pairs, cats, type Post } from './d
 import { roles, facts, education, languages } from './data/about';
 import ART from './data/article.json';
 import { Scorer, Routing, Dash, useStepSpy } from './story';
-import { Badges } from './showcase';
+import { Badges } from './badges';
+import { Toolkit } from './toolkit';
 import { SignUp } from './pages3';
 import { References } from './people';
 import { OnThisPage } from './on-this-page';
@@ -230,7 +231,6 @@ export function InsightPage() {
 }
 
 /* ---------- About ---------- */
-const TOOLKIT = ['HubSpot', 'Salesforce', 'Pipedrive', 'Apollo', 'Smartlead', 'LinkedIn', 'BigQuery', 'GA4', 'PostHog', 'Looker', 'Mixpanel', 'Tag Manager', 'Claude', 'Claude Code', 'OpenAI', 'n8n', 'Make', 'Zapier', 'Cloudflare', 'Astro', 'Supabase', 'GitHub', 'Sentry', 'Notion'];
 /* main.tsx still passes Quote, the carousel that References replaced; the prop goes when that file is free to edit */
 export function AboutPage({ Mark }: { Mark: ComponentType<{ n: string }>; Quote?: ComponentType }) {
   const [hot, setHot] = useState<string | null>(null);
@@ -260,7 +260,7 @@ export function AboutPage({ Mark }: { Mark: ComponentType<{ n: string }>; Quote?
       <section className="x-band x-sec">
         <div className="wrap">
           <div className="sec__top"><h2 className="h2">What I <mark>run on</mark></h2><span className="x-note">In production for clients</span></div>
-          <ul className="x-kit">{TOOLKIT.map((t) => <li key={t}><Mark n={t} /><span>{t}</span></li>)}</ul>
+          <Toolkit Mark={Mark} />
         </div>
       </section>
 
