@@ -121,6 +121,27 @@ describe('the brief queue (POST /api/leads/run)', () => {
     expect(get(lead.id)).toMatchObject({ status: 'brief_failed', brief_attempts: 3 });
   });
 
+  it('deletes a lead and its brief 12 months after step 1, whatever the status, and mails nobody about it', async () => {
+    const monthsAgo = (months: number, extra = 0) => {
+      const d = new Date();
+      d.setUTCMonth(d.getUTCMonth() - months);
+      return new Date(d.getTime() + extra).toISOString();
+    };
+    const old = (['received', 'booked', 'draft_ready', 'sent', 'call_done', 'brief_failed'] as const)
+      .map((status) => insert({ status, created_at: monthsAgo(12, -MIN), brief_token: newBriefToken(), brief_json: '{}' }));
+    const kept = insert({ status: 'call_done', created_at: monthsAgo(12, 60 * MIN), confirm_sent_at: new Date().toISOString() });
+    const report = await runQueue(env() as never);
+    expect(report.deleted).toBe(old.length);
+    expect(db.sql.prepare('SELECT id FROM leads').all()).toEqual([{ id: kept.id }]);
+    expect(net.mails).toHaveLength(0);
+  });
+
+  it('deletes old leads also on a day when the brief limit is used up', async () => {
+    for (let i = 0; i < 40; i++) insert({ status: 'sent', brief_at: new Date().toISOString(), confirm_sent_at: new Date().toISOString() });
+    insert({ status: 'sent', created_at: '2020-01-01T00:00:00.000Z' });
+    expect(await runQueue(env() as never)).toMatchObject({ capped: true, deleted: 1 });
+  });
+
   it('fails cleanly without a model key', async () => {
     const lead = insert();
     await runQueue(env() as never);

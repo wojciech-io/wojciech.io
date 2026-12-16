@@ -1,13 +1,9 @@
-// The maintained double-opt-in app (apps/subscribe, KV + Resend). The previous
-// default pointed at a legacy Vercel deployment nothing maintains anymore.
-const DEFAULT_SUBSCRIBE_API_URL = 'https://subscribe.wojciech.io/api/subscribe';
-
 import { rateLimit, clientIp } from '../_utils/ratelimit';
+import { requestConfirmation, type NewsletterEnv } from '../_utils/newsletter';
 
 interface PagesFunctionContext {
   request: Request;
-  env: {
-    SUBSCRIBE_API_URL?: string;
+  env: NewsletterEnv & {
     RATE_LIMIT?: KVNamespace;
   };
 }
@@ -68,27 +64,7 @@ export async function onRequestPost({ request, env }: PagesFunctionContext) {
     return json({ ok: false, error: 'Consent is required to subscribe.' }, { status: 400 });
   }
 
-  const subscribeApiUrl = env.SUBSCRIBE_API_URL || DEFAULT_SUBSCRIBE_API_URL;
-  return proxySubscribe(subscribeApiUrl, { email });
-}
-
-async function proxySubscribe(subscribeApiUrl: string, payload: { email: string }) {
-  const response = await fetch(subscribeApiUrl, {
-    method: 'POST',
-    headers: {
-      'content-type': 'application/json',
-      // Workers fetch sends no User-Agent; the zone-level scanner guard 403s
-      // curl-style or empty agents, so identify as a regular client.
-      'user-agent': 'Mozilla/5.0 (compatible; wojciech.io-subscribe-proxy)',
-    },
-    body: JSON.stringify({
-      email: payload.email,
-      newsletter: true,
-      consent: true,
-      source: 'wojciech.io/subscribe',
-    }),
-  });
-
+  const response = await requestConfirmation(env, email, 'wojciech.io/subscribe');
   const data = (await response.json().catch(() => null)) as Record<string, unknown> | null;
 
   if (!response.ok) {
