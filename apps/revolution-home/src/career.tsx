@@ -63,7 +63,7 @@ export function Career() {
             </div>
             <div className="cr-r">
               {co.stats && <Numbers of={co.stats} />}
-              <dl>{co.did.filter(([h]) => !co.stats?.covers?.includes(h)).slice(0, 4).map(([h, x]) => <div key={h}><dt>{h}</dt><dd>{x}</dd></div>)}</dl>
+              <dl>{co.did.filter(([h]) => !co.stats?.covers?.includes(h)).slice(0, (co.stats?.items[0][2] ? 3 : 4)).map(([h, x]) => <div key={h}><dt>{h}</dt><dd>{x}</dd></div>)}</dl>
             </div>
           </article>))}
       </div>
