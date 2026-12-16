@@ -64,10 +64,10 @@ test('a phone gets a closed contents list above the article and it jumps to the 
   }, id)).toBeGreaterThanOrEqual(0);
 });
 
-test('a wide screen shows the contents list open', async ({ page }) => {
+test('a wide screen shows the contents list beside the text', async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto(ARTICLE);
-  const links = page.locator('details[data-toc]').getByRole('link');
+  const links = page.locator('nav[data-toc-rail]').getByRole('link');
   await expect(links.first()).toBeVisible();
   // every entry leads to a heading of the article
   for (const href of await links.evaluateAll((as) => as.map((a) => a.getAttribute('href')!))) await expect(page.locator(`[id="${href.slice(1)}"]`)).toHaveCount(1);

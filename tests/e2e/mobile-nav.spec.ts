@@ -35,18 +35,10 @@ test.describe('Mobile nav of the Astro pages', () => {
     await expect(page.locator('#mobile-nav-open')).toHaveAttribute('aria-expanded', 'false');
   });
 
-  test('closes when a nav link is clicked', async ({ page }) => {
+  test('a link inside a group leads to a React page, with its own menu closed', async ({ page }) => {
     await openMobileNav(page);
     await page.locator('#mobile-nav-overlay [data-sm="work"]').click();
     await page.locator('#sm-work a[href="/work/"]').first().click();
-    await page.waitForURL(/\/work\/$/);
-    await expect(page.locator('#mobile-nav-overlay')).toBeHidden();
-    await expect(page.locator('#mobile-nav-open')).toHaveAttribute('aria-expanded', 'false');
-  });
-
-  test('a link to a React page leaves for it, with its own menu closed', async ({ page }) => {
-    await openMobileNav(page);
-    await page.locator('#mobile-nav-overlay .mobile-nav-link[href="/work/"]').click();
     await page.waitForURL(/\/work\/$/);
     await expect(page.locator('header button[aria-controls="menu"]')).toHaveAttribute('aria-expanded', 'false');
     await expect(page.locator('#mobile-nav-overlay')).toHaveCount(0);

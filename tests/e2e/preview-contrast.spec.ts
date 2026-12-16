@@ -91,7 +91,13 @@ for (const mode of ['light', 'dark'] as const) {
 
       const fails = await page.evaluate(() => {
         type C = { r: number; g: number; b: number; a: number };
-        const parse = (s: string): C => { const m = (s.match(/[\d.]+/g) ?? ['0', '0', '0']).map(Number); return { r: m[0], g: m[1], b: m[2], a: m.length > 3 ? m[3] : 1 }; };
+        // the canvas turns any notation (rgb, oklch, color-mix) into 8-bit sRGB
+        const pen = document.createElement('canvas').getContext('2d', { willReadFrequently: true })!;
+        const parse = (s: string): C => {
+          pen.clearRect(0, 0, 1, 1); pen.fillStyle = s; pen.fillRect(0, 0, 1, 1);
+          const [r, g, b, a] = pen.getImageData(0, 0, 1, 1).data;
+          return { r, g, b, a: a / 255 };
+        };
         const lum = ({ r, g, b }: C) => { const f = (v: number) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
         const over = (top: C, bot: C): C => ({ r: top.r * top.a + bot.r * (1 - top.a), g: top.g * top.a + bot.g * (1 - top.a), b: top.b * top.a + bot.b * (1 - top.a), a: 1 });
         const out: string[] = [];

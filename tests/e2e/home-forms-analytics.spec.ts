@@ -104,8 +104,9 @@ for (const { path, least } of PAGES) test.describe(`${path}: click tracking and 
     });
 
     const seen = (await calls(page))
-      .filter((c) => c[0] === 'trackCtaClicked')
-      .map((c) => `${c[1]!.label}|${c[1]!.location}`);
+      .filter((c) => c[0] === 'trackCtaClicked' || c[0] === 'trackNewsletterCtaClicked')
+      // the newsletter button has an event of its own, without a label
+      .map((c) => `${c[0] === 'trackNewsletterCtaClicked' ? 'newsletter' : c[1]!.label}|${c[1]!.location}`);
     for (const t of tagged) {
       expect(seen, `${t.label} / ${t.location} was clicked and not counted`).toContain(`${t.label}|${t.location}`);
     }
