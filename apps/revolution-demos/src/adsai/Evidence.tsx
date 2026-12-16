@@ -1,5 +1,5 @@
 import type { Id } from "./data"
-import { Icon } from "./icons"
+import { Icon } from "@/shared/icons"
 
 const Mark = () => <i className="fw">F</i>
 
