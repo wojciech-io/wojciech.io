@@ -5,7 +5,6 @@
    and 2), so this component returns null. The quote is optional and comes only from a decision maker.
    The third number of the PDF stays in Insights and gets no stand-in (question 3). */
 import './home-sections.css';
-import { Ph } from './ph';
 
 type Receipt = {
   id: string;
@@ -44,7 +43,7 @@ export function Receipts({ items = RECEIPTS }: { items?: Receipt[] }) {
             <p className="hs-rcpt__src">{r.period} · {r.role} · source: {r.source}</p>
             {r.quote && <blockquote className="hs-rcpt__q">“{r.quote.text}”</blockquote>}
             {r.quote && <figcaption className="hs-rcpt__by">{r.quote.name}, {r.quote.title}</figcaption>}
-            <a className="hs-more" href={r.story}>Read the story<Ph n="arrow-right" /></a>
+            <a className="hs-more" href={r.story}>Read the story</a>
           </figure>
         ))}
       </div>

@@ -78,7 +78,7 @@ export function Badges({ Mark }: { Mark?: ComponentType<{ n: string }> }) {
       <div className="bdgs__top"><h2 className="bdgs__h" id="certs-h">Certified in growth, analytics and AI</h2><a href={CERTS_URL} target="_blank" rel="noopener">Verify on LinkedIn <Ph n="arrow-up-right" /></a></div>
       <ul className="bdgs__row">
         {LIST.map(({ l, c }) => {
-          const body = <><Art l={l} Mark={Mark} /><span className="bdg__cap"><b>{c.name.replace(/ Certificate$/, '')}</b><small>{issuer(c.issuer)}</small>{c.href && <em>View certificate<Ph n="arrow-up-right" /></em>}</span></>;
+          const body = <><Art l={l} Mark={Mark} /><span className="bdg__cap"><b>{c.name.replace(/ Certificate$/, '')}</b><small>{issuer(c.issuer)}</small>{c.href && <em>View certificate</em>}</span></>;
           return <li key={c.name}>{c.href ? <a className="bdg" href={c.href} target="_blank" rel="noopener" {...tag('Certificate', 'about_certificates')}>{body}</a> : <div className="bdg">{body}</div>}</li>;
         })}
       </ul>

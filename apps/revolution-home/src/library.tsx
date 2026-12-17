@@ -55,7 +55,7 @@ function AppCard({ i, dark }: { i: Item; dark: boolean }) {
         <h3>{i.title}</h3>
         <p>{i.line}</p>
         <div className="lb-foot">
-          {href ? <a href={href} {...ext(href)}>{page ? 'How it works' : i.open?.label}<Ph n={/^https?:/.test(href) ? 'arrow-up-right' : 'arrow-right'} s={15} /></a> : <span>{i.open?.label}</span>}
+          {href ? <a href={href} {...ext(href)}>{page ? 'How it works' : i.open?.label}{/^https?:/.test(href) && <Ph n="arrow-up-right" s={15} />}</a> : <span>{i.open?.label}</span>}
           <small>{i.kind}</small>
         </div>
       </div>
@@ -118,7 +118,7 @@ function Act({ i, full }: { i: Item; full?: boolean }) {
   const [done, go] = useCopy(i.body, i.open?.href);
   const cls = full ? 'lb-go' : 'lb-act', label = i.open?.label, hint = full ? {} : { 'aria-label': label, 'aria-describedby': `lb-${i.slug}` };
   if (isCopy(i)) return <button type="button" className={`${cls}${done ? ' is-done' : ''}`} onClick={go} aria-live="polite" {...hint}>{full && <span>{done ? 'Copied' : label}</span>}<Ph n={done ? 'check' : 'copy'} s={16} /></button>;
-  return <a className={cls} href={i.open?.href} {...ext(i.open?.href)} {...hint}>{full && <span>{label}</span>}{actionIcon(i)}</a>;
+  return <a className={cls} href={i.open?.href} {...ext(i.open?.href)} {...hint}>{full && <span>{label}</span>}{full && i.open?.kind !== 'download' ? null : actionIcon(i)}</a>;
 }
 function Command({ c }: { c: string }) {
   const [done, go] = useCopy(c);

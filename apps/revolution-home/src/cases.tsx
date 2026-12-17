@@ -3,7 +3,6 @@
    case pages under /work already publish: no numbers, no company names (question 5). Lifecycle interventions
    (a take-home) and Content studio (a redirect to Woody) stay off the Home (question 7). */
 import './home-sections.css';
-import { Ph } from './ph';
 import { tag } from './track';
 import { ROLE_LABEL, useRole, type RoleId } from './role';
 
@@ -69,12 +68,12 @@ export function Cases({ full = false }: { full?: boolean }) {
                 <div><dt>Problem</dt><dd>“{c.problem}”</dd></div>
                 <div><dt>Built</dt><dd>{c.built}</dd></div>
               </dl>
-              <span className="hs-case__ft"><em className="hs-tag">{c.status}</em><span className="hs-more">Read the case<Ph n="arrow-right" /></span></span>
+              <span className="hs-case__ft"><em className="hs-tag">{c.status}</em></span>
             </a>
           </li>
         ))}
       </ul>
-      {!full && <a className="hs-link" href="cases.html">All cases<Ph n="arrow-right" /></a>}
+      {!full && <a className="hs-link" href="cases.html">All cases</a>}
     </section>
   );
 }

@@ -1,7 +1,6 @@
 import './broken.css';
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { PROBLEMS, ROLES, SOLUTION, type RoleId } from './data/broken';
-import { Ph } from './ph';
 import { BrokenScene } from './broken-scenes';
 
 /* Six problems as one list, one open at a time, each with a product scene that shows the fix at work.
@@ -70,7 +69,7 @@ export function Broken({ ask }: { ask?: ReactNode }) {
                 <p>{p.build}</p>
                 {/* every role's line is in the page, so each one is translated and can be found by search engines */}
                 {ROLES.map((r) => <p key={r.id} className="brk__mine" hidden={role !== r.id}><b>{r.pre}</b><span>{p.lines[r.id]}</span></p>)}
-                <a className="brk__go" href={SOLUTION(p.slug)}>How I fix it<i aria-hidden="true"><Ph n="arrow-right" /></i></a>
+                <a className="brk__go" href={SOLUTION(p.slug)}>How I fix it</a>
               </div>
               <div className="brk__stage"><BrokenScene slug={p.slug} on={i === at} /></div>
             </div>
