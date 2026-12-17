@@ -64,7 +64,7 @@ export const certifications = cvData.certifications;
    in cv.ts: IBMI Berlin's mini MBA programme in business administration and management, 2021, from him on 17.12.2026. */
 type EduIcon = 'briefcase' | 'chart-line-up' | 'graduation-cap' | 'books' | 'student';
 const LEVEL: Record<string, { icon: EduIcon; level: string; field?: string }> = {
-  'Executive MBA': { icon: 'briefcase', level: 'Executive MBA' },
+  'Executive MBA': { icon: 'briefcase', level: 'Executive MBA', field: 'Business administration and management' },
   'MSc Journalism & Social Comms': { icon: 'graduation-cap', level: 'Master’s degree', field: 'Journalism and social communication' },
   'Post-graduate · Public Relations': { icon: 'books', level: 'Postgraduate studies', field: 'Public relations' },
   'BSc International Relations': { icon: 'student', level: 'Bachelor’s degree', field: 'International relations' },

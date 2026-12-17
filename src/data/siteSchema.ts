@@ -33,7 +33,7 @@ export const siteSchema = (authorName: string): Record<string, unknown>[] => [
     ],
     // Education by level, as the About page lists it: no school names there, so none here either.
     hasCredential: [
-      { '@type': 'EducationalOccupationalCredential', name: 'Executive MBA', credentialCategory: 'degree' },
+      { '@type': 'EducationalOccupationalCredential', name: 'Executive MBA, Business Administration and Management', credentialCategory: 'degree' },
       { '@type': 'EducationalOccupationalCredential', name: 'Mini MBA, Business Administration and Management', credentialCategory: 'certificate' },
       { '@type': 'EducationalOccupationalCredential', name: "Master's degree, Journalism and Social Communication", credentialCategory: 'degree' },
       { '@type': 'EducationalOccupationalCredential', name: 'Postgraduate studies, Public Relations', credentialCategory: 'certificate' },
