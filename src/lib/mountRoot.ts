@@ -236,10 +236,25 @@ export function mountPage(source: string, page: string, locale: PreviewLocale, o
   return html.replace(/<a\b[^>]*\bdata-lang="(\w+)"[^>]*>/g, (tag, key: string) => tag.replace(/href="[^"]*"/, () => `href="${langHref(key)}"`));
 }
 
+/**
+ * Preview pages that became no page of the site, sent to the nearest one (17.12, after the switch). The library of
+ * the design (`system.html`) and the page shown while the site is down (`maintenance.html`) stay as they are.
+ */
+export const RETIRED: Readonly<Record<string, string>> = {
+  'work.html': '/work/',
+  'work/content-studio.html': '/work/',
+  'apps/adsai.html': '/work/',
+  'article.html': '/insights/',
+};
+
 /** Old preview addresses, with and without `.html`, sent to the page they became. */
 export function previewRedirects(): string[] {
   const out: string[] = [];
   const add = (from: string, to: string) => out.push(`${from}  ${to}  301`);
+  for (const [page, to] of Object.entries(RETIRED)) {
+    add(`/revolution/${page.replace(/\.html$/, '')}`, to);
+    add(`/revolution/${page}`, to);
+  }
   for (const page of [...MOUNTED_PAGES, ...NOT_MOUNTED]) {
     if (page === NOT_FOUND) continue;
     for (const l of mountedLocales(page)) {
