@@ -121,6 +121,14 @@ He has 20 years of hands-on experience across marketing and digital, including 1
 
 ${career}
 
+## Education
+
+- Executive MBA in Business Administration and Management (2021)
+- Mini MBA in Business Administration and Management (2021)
+- Master's degree in Journalism and Social Communication (2022)
+- Postgraduate studies in Public Relations (2017)
+- Bachelor's degree in International Relations (2010)
+
 ## Core expertise
 
 - GTM strategy and revenue architecture
