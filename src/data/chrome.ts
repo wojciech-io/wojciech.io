@@ -62,7 +62,7 @@ export interface FootLink {
   t: string;
   href: string;
   icon: PhosphorName;
-  cta?: 'Book a call' | 'AI Espresso';
+  cta?: 'Book a call' | 'newsletter';
 }
 
 export const FOOT: ReadonlyArray<{ h: string; links: readonly FootLink[] }> = [
@@ -75,7 +75,7 @@ export const FOOT: ReadonlyArray<{ h: string; links: readonly FootLink[] }> = [
   ] },
   { h: 'Read', links: [
     { t: 'Insights', href: '/insights/', icon: 'book-open' },
-    { t: 'AI Espresso', href: '/newsletter/', icon: 'coffee', cta: 'AI Espresso' },
+    { t: 'AI Espresso', href: '/newsletter/', icon: 'coffee', cta: 'newsletter' },
     { t: 'Podcast', href: 'https://open.spotify.com/show/3zbzzBw7i1Q0dlDHgPeaKZ', icon: 'microphone' },
     { t: 'AI Academy', href: '/apps/academy/', icon: 'graduation-cap' },
     { t: 'Library', href: '/library/', icon: 'books' },

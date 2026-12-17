@@ -33,6 +33,7 @@ class Safe extends Component<{ children: RN }, { bad: boolean }> { state = { bad
 import { ICONS } from './icons.js';
 import { Cover } from './covers';
 import { Ph } from './ph';
+import { LogoLink } from './logo-link';
 import { mp, trackCta, tag } from './track';
 
 const PROMPT = '/revolution/contact.html';
@@ -554,10 +555,10 @@ function Mk() { return (<i className="logo__mk logo__mk--rev" aria-hidden="true"
 
 /* ---------- apps ---------- */
 const APPS: [string, string, string, string, string][] = [
-  ['relora', 'Relora', 'Who is waiting for your reply', '/revolution/demos/relora/index.html', '#0C7A57'],
-  ['adsai', 'AdsAI', 'Where the ad budget leaks', '/revolution/demos/adsai/index.html', '#2B3BE0'],
-  ['growth', 'Growth B2C', 'The step where people stop', '/revolution/demos/growth/index.html', '#7C22E0'],
-  ['woody', 'Woody', 'Drafts held until you say yes', '/revolution/demos/woody/index.html', '#D4481A'],
+  ['relora', 'Relora', 'Who is waiting for your reply', '/revolution/demos/relora/', '#0C7A57'],
+  ['adsai', 'AdsAI', 'Where the ad budget leaks', '/revolution/demos/adsai/', '#2B3BE0'],
+  ['growth', 'Growth B2C', 'The step where people stop', '/revolution/demos/growth/', '#7C22E0'],
+  ['woody', 'Woody', 'Drafts held until you say yes', '/revolution/demos/woody/', '#D4481A'],
 ];
 function App({ a: [k, name, line, url, c], i, theme }: { a: (typeof APPS)[number]; i: number; theme: string }) {
   const [ref, seen] = useSeen<HTMLAnchorElement>('-8%');
@@ -604,7 +605,7 @@ function Quote() {
 }
 
 const Filled = ({ n }: { n: string }) => <i className="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d={markPath(n)} /></svg></i>;
-const SOC: [string, string, string][] = [['LinkedIn', 'https://www.linkedin.com/in/wojciech-luszczynski', 'LinkedIn'], ['GitHub', 'https://github.com/wojciechluszczynski', 'GitHub'], ['X', 'https://twitter.com/w_luszczynski', 'X'], ['Substack', 'https://substack.com/@wojciechluszczynski', 'Substack'], ['Spotify', SPOTIFY, 'Spotify']];
+const SOC: [string, string, string][] = [['LinkedIn', 'https://www.linkedin.com/in/wojciech-luszczynski', 'LinkedIn'], ['GitHub', 'https://github.com/wojciechluszczynski', 'GitHub'], ['X', 'https://x.com/w_luszczynski', 'X'], ['Substack', 'https://substack.com/@wojciechluszczynski', 'Substack'], ['Spotify', SPOTIFY, 'Spotify']];
 /* the same small line icons as the navigation, one per link */
 const FOOT: [string, [string, string, string, boolean?][]][] = [
   ['Work', [['flow', 'Selected work', './index.html#work'], ['case', 'Cases', 'cases.html'], ['pipe', 'GTM', 'gtm.html'], ['mega', 'Marketing', 'marketing.html'], ['up', 'Growth', 'growth.html']]],
@@ -728,7 +729,7 @@ function Page() {
     d.startViewTransition && fade ? d.startViewTransition(run) : run();
   };
   /* Definic is in the strip only, on his word (Wojciech, 16.12.2026). It is not a role in cv.ts, so no page claims a title or results there. */
-  const logos = [{ src: '/revolution/assets/logos/definic.svg', alt: 'Definic' } as (typeof roles)[number]['logos'][number], ...roles.flatMap((r) => r.logos)];
+  const logos = [{ src: '/revolution/assets/logos/definic.svg', alt: 'Definic', site: 'https://definic.ai' } as (typeof roles)[number]['logos'][number], ...roles.flatMap((r) => r.logos)];
   const pg = document.body.dataset.page;
   if (pg) return (<>
     <Nav flip={flip} />
@@ -745,7 +746,7 @@ function Page() {
       {variant === 'b' ? <HeroB phone={phone} theme={theme} />
         : variant === 'c' ? <HeroC phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} person={<Me />} />
         : phone ? <PhoneHero /> : <Hero />}
-      <div className="logos" aria-label="Where I worked"><div>{[0, 1].flatMap((c) => logos.map((l) => <img key={c + l.src} src={l.src} alt={c ? '' : l.alt} aria-hidden={c ? true : undefined} style={vars({ '--k': l.k ?? 1 })} />))}</div></div>
+      <div className="logos" aria-label="Where I worked"><div>{[0, 1].flatMap((c) => logos.map((l) => <LogoLink key={c + l.src} l={l} hidden={!!c}><img src={l.src} alt={c ? '' : l.alt} aria-hidden={c ? true : undefined} style={vars({ '--k': l.k ?? 1 })} /></LogoLink>))}</div></div>
       {/* with b the prompt stands under the six problems: that hero is the window alone (Wojciech, 16.12) */}
       <Broken ask={variant === 'b' ? <Prompt spot="problems" /> : undefined} />
       <HomeBlocks theme={theme} />
