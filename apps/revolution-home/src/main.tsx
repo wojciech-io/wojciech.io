@@ -33,6 +33,7 @@ class Safe extends Component<{ children: RN }, { bad: boolean }> { state = { bad
 import { ICONS } from './icons.js';
 import { Cover } from './covers';
 import { Ph } from './ph';
+import { LogoLink } from './logo-link';
 import { mp, trackCta, tag } from './track';
 
 const PROMPT = '/revolution/contact.html';
@@ -728,7 +729,7 @@ function Page() {
     d.startViewTransition && fade ? d.startViewTransition(run) : run();
   };
   /* Definic is in the strip only, on his word (Wojciech, 16.12.2026). It is not a role in cv.ts, so no page claims a title or results there. */
-  const logos = [{ src: '/revolution/assets/logos/definic.svg', alt: 'Definic' } as (typeof roles)[number]['logos'][number], ...roles.flatMap((r) => r.logos)];
+  const logos = [{ src: '/revolution/assets/logos/definic.svg', alt: 'Definic', site: 'https://definic.ai' } as (typeof roles)[number]['logos'][number], ...roles.flatMap((r) => r.logos)];
   const pg = document.body.dataset.page;
   if (pg) return (<>
     <Nav flip={flip} />
@@ -745,7 +746,7 @@ function Page() {
       {variant === 'b' ? <HeroB phone={phone} theme={theme} />
         : variant === 'c' ? <HeroC phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} person={<Me />} />
         : phone ? <PhoneHero /> : <Hero />}
-      <div className="logos" aria-label="Where I worked"><div>{[0, 1].flatMap((c) => logos.map((l) => <img key={c + l.src} src={l.src} alt={c ? '' : l.alt} aria-hidden={c ? true : undefined} style={vars({ '--k': l.k ?? 1 })} />))}</div></div>
+      <div className="logos" aria-label="Where I worked"><div>{[0, 1].flatMap((c) => logos.map((l) => <LogoLink key={c + l.src} l={l} hidden={!!c}><img src={l.src} alt={c ? '' : l.alt} aria-hidden={c ? true : undefined} style={vars({ '--k': l.k ?? 1 })} /></LogoLink>))}</div></div>
       {/* with b the prompt stands under the six problems: that hero is the window alone (Wojciech, 16.12) */}
       <Broken ask={variant === 'b' ? <Prompt spot="problems" /> : undefined} />
       <HomeBlocks theme={theme} />
