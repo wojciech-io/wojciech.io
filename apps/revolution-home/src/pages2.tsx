@@ -4,14 +4,17 @@ import './case-cards.css';
 import { useMemo, useState, type ComponentType } from 'react';
 import { library } from './data/library';
 import { roles, type Role } from './data/about';
-import { casePhoto } from './data/case-photos';
+import { TALL, casePicture } from './data/case-pictures';
 import { COMPANIES, hrefOfRole } from './data/companies';
 import { featured, latest, playbooks, type Post } from './data/insights';
 import { APPS } from './showcase';
 import { AppUI } from './ui';
 import { Cases } from './cases';
+import { Plate } from './toolkit';
+import { USES } from './data/toolkit';
 import { Ph } from './ph';
 import { tag } from './track';
+import { Cover } from './covers';
 
 type Item = { slug: string; type: string; kind: string; title: string; summary: string; status?: string; preview?: { kind: string; src?: string; srcDark?: string }; open?: { kind: string; href?: string; label: string; size?: string; command?: string }; app?: { mark?: string } };
 const items = () => library().items as Item[];
@@ -21,7 +24,7 @@ const Arrow = () => <Ph n="caret-right" s={14} />;
 export { LibraryPage } from './library';
 
 /* ---------- Cases ---------- */
-const NOTES: Post[] = [featured, ...latest, ...playbooks].filter((p, k, a) => p.photo && ['GTM Architecture', 'Enterprise GTM', 'Operator Playbooks', 'Products'].includes(p.cat) && a.findIndex((x) => x.slug === p.slug) === k);
+const NOTES: Post[] = [featured, ...latest, ...playbooks].filter((p, k, a) => p.company && ['GTM Architecture', 'Enterprise GTM', 'Operator Playbooks', 'Products'].includes(p.cat) && a.findIndex((x) => x.slug === p.slug) === k);
 const noteHref = (p: Post) => (p.slug === 'lead-scoring-that-survives-sales' ? 'insight.html' : `https://wojciech.io/insights/${p.slug}/`);
 /* Under the photo of these two goes the headline of their company page: the first words of `line` do not stand alone */
 const HEADLINE = ['sentione', 'tekhuset'];
@@ -30,12 +33,10 @@ const cards = roles.map((r) => ({
   line: r.line.charAt(0).toUpperCase() + r.line.slice(1),
   small: HEADLINE.includes(r.key) ? COMPANIES.find((c) => c.key === r.key)!.h1 : r.line.split(/[,.]/)[0],
 }));
-/* Gi Group and Łódź leave a margin inside the logo file, SentiOne stacks its name */
-const TALL = ['sentione', 'gigroup', 'lodz'];
-/** The photo of a role with its logo on it. Decorative: the tags under the photo name the company. */
-const Photo = ({ r, big }: { r: Role; big?: boolean }) => (
+/** The picture of a role with its logo on it. Decorative: the tags under it name the company. */
+const Picture = ({ r, big }: { r: Role; big?: boolean }) => (
   <>
-    <img key={r.key} src={casePhoto(r.key, 1200)} srcSet={`${casePhoto(r.key, 720)} 720w, ${casePhoto(r.key, 1200)} 1200w`} sizes={big ? '(max-width: 900px) 100vw, 760px' : '(max-width: 900px) 100vw, 680px'} alt="" loading={big ? undefined : 'lazy'} decoding="async" />
+    <img key={r.key} src={casePicture(r.key, 1200)} srcSet={`${casePicture(r.key, 720)} 720w, ${casePicture(r.key, 1200)} 1200w`} sizes={big ? '(max-width: 900px) 100vw, 760px' : '(max-width: 900px) 100vw, 680px'} alt="" loading={big ? undefined : 'lazy'} decoding="async" />
     <span className="y-mark" aria-hidden="true" translate="no">
       {r.logos.slice(0, 2).map((l) => <img key={l.src} className={TALL.includes(r.key) ? 'is-tall' : undefined} src={l.src} alt="" />)}
       {r.wordmark && <span>{r.wordmark}</span>}
@@ -47,13 +48,13 @@ export function CasesPage() {
   const top = cards.slice(0, 3);
   const r = top[f];
   return (
-    <main className="y-pg">
+    <main id="main" className="y-pg">
       <section className="y-dark">
         <div className="wrap">
           <h1>Real results from<br />teams doing real work</h1>
           <div className="y-feat">
             <a className="y-feat__pic is-co" href={hrefOfRole(r.key)} {...tag('Case', 'cases_feature')}>
-              <Photo r={r} big />
+              <Picture r={r} big />
               <span className="y-metric"><b>{r.big}</b><small>{r.small}</small></span>
             </a>
             <div className="y-feat__txt">
@@ -72,7 +73,7 @@ export function CasesPage() {
         <div className="y-cases">
           {cards.map((x) => (
             <a key={x.key} className="y-case" href={hrefOfRole(x.key)} {...tag('Case', `cases_grid_${x.key}`)}>
-              <span className="y-case__pic is-co"><Photo r={x} /><span className="y-metric"><b>{x.big}</b></span></span>
+              <span className="y-case__pic is-co"><Picture r={x} /><span className="y-metric"><b>{x.big}</b></span></span>
               <p className="y-tags"><span>{x.company}</span><span className="y-years">{x.period}</span></p>
               <h3>{x.line}</h3>
               <p className="y-who"><span>{x.title}</span></p>
@@ -85,7 +86,7 @@ export function CasesPage() {
         <div className="y-sec__top"><h2 className="h2">Field notes <mark>from the work</mark></h2><p>How the same problems looked from the inside.</p></div>
         <div className="y-cases y-cases--3">{NOTES.map((p) => (
           <a key={p.slug} className="y-case" href={noteHref(p)} {...ext(noteHref(p))}>
-            <span className="y-case__pic"><img src={`/revolution/h/foto/${p.photo}.webp`} alt="" loading="lazy" /></span>
+            <Cover id={p.slug} />
             <p className="y-tags"><span>{p.cat}</span><span>{p.min} min</span></p>
             <h3>{p.title}</h3>
             <span className="y-pill y-pill--wide">Read the note<Arrow /></span>
@@ -96,40 +97,41 @@ export function CasesPage() {
 }
 
 /* ---------- Stack ---------- */
-type Tool = { n: string; mk: string; cat: string; d: string; url: string };
+type Tool = { n: string; mk: string; cat: string; url: string };
+/* what each one is for: data/toolkit.ts */
 const STACK: Tool[] = [
-  { n: 'Claude', mk: 'Claude', cat: 'AI models and agents', d: 'The model I write, review and reason with every day.', url: 'https://claude.ai' },
-  { n: 'Claude Code', mk: 'Claude Code', cat: 'AI models and agents', d: 'The CLI that builds these pages, the apps and the GTM agents.', url: 'https://claude.com/claude-code' },
-  { n: 'Codex', mk: 'Codex', cat: 'AI models and agents', d: 'The second coding agent, for a second opinion on the same task.', url: 'https://openai.com/codex' },
-  { n: 'OpenAI', mk: 'OpenAI', cat: 'AI models and agents', d: 'GPT models, tested head to head in Insights.', url: 'https://openai.com' },
-  { n: 'Gemini', mk: 'Gemini', cat: 'AI models and agents', d: 'Google models, scored on the same work.', url: 'https://gemini.google.com' },
-  { n: 'Grok', mk: 'Grok', cat: 'AI models and agents', d: 'xAI models, in the same comparisons.', url: 'https://x.ai' },
-  { n: 'MCP', mk: 'MCP', cat: 'AI models and agents', d: 'The protocol that lets agents reach the CRM, docs and data.', url: 'https://modelcontextprotocol.io' },
-  { n: 'Cloudflare', mk: 'Cloudflare Workers', cat: 'Build and host', d: 'Pages and Workers: every site under wojciech.io runs here.', url: 'https://cloudflare.com' },
-  { n: 'Astro', mk: 'Astro', cat: 'Build and host', d: 'The framework behind wojciech.io and its subdomains.', url: 'https://astro.build' },
-  { n: 'Next.js', mk: 'Next.js', cat: 'Build and host', d: 'For the newer apps, Relora among them.', url: 'https://nextjs.org' },
-  { n: 'React', mk: 'React', cat: 'Build and host', d: 'The interface layer of every app and demo.', url: 'https://react.dev' },
-  { n: 'Supabase', mk: 'Supabase', cat: 'Build and host', d: 'The default database and auth for my apps.', url: 'https://supabase.com' },
-  { n: 'Stripe', mk: 'Stripe', cat: 'Build and host', d: 'Payments, where an app takes money.', url: 'https://stripe.com' },
-  { n: 'GitHub', mk: 'GitHub Actions', cat: 'Build and host', d: 'Repos, pull requests and the CI that gates every deploy.', url: 'https://github.com/wojciechluszczynski' },
-  { n: 'HubSpot', mk: 'HubSpot', cat: 'GTM and CRM', d: 'CRM, marketing automation and reporting.', url: 'https://hubspot.com' },
-  { n: 'Pipedrive', mk: 'Pipedrive', cat: 'GTM and CRM', d: 'The sales pipeline when a team wants it simple.', url: 'https://pipedrive.com' },
-  { n: 'Clay', mk: 'Clay', cat: 'GTM and CRM', d: 'Enrichment and account research before outreach.', url: 'https://clay.com' },
-  { n: 'Smartlead', mk: 'Smartlead', cat: 'GTM and CRM', d: 'Cold email sending for outbound.', url: 'https://smartlead.ai' },
-  { n: 'GA4', mk: 'GA4', cat: 'Data and analytics', d: 'Web analytics, wired to the CRM so a visit can become revenue.', url: 'https://analytics.google.com' },
-  { n: 'PostHog', mk: 'PostHog', cat: 'Data and analytics', d: 'Product analytics and CTA tracking on this site.', url: 'https://posthog.com' },
-  { n: 'Sentry', mk: 'Sentry', cat: 'Data and analytics', d: 'Errors from the apps, before a user reports them.', url: 'https://sentry.io' },
+  { n: 'Claude', mk: 'Claude', cat: 'AI models and agents', url: 'https://claude.ai' },
+  { n: 'Claude Code', mk: 'Claude Code', cat: 'AI models and agents', url: 'https://claude.com/claude-code' },
+  { n: 'Codex', mk: 'Codex', cat: 'AI models and agents', url: 'https://openai.com/codex' },
+  { n: 'OpenAI', mk: 'OpenAI', cat: 'AI models and agents', url: 'https://openai.com' },
+  { n: 'Gemini', mk: 'Gemini', cat: 'AI models and agents', url: 'https://gemini.google.com' },
+  { n: 'Grok', mk: 'Grok', cat: 'AI models and agents', url: 'https://x.ai' },
+  { n: 'MCP', mk: 'MCP', cat: 'AI models and agents', url: 'https://modelcontextprotocol.io' },
+  { n: 'Cloudflare', mk: 'Cloudflare Workers', cat: 'Build and host', url: 'https://cloudflare.com' },
+  { n: 'Astro', mk: 'Astro', cat: 'Build and host', url: 'https://astro.build' },
+  { n: 'Next.js', mk: 'Next.js', cat: 'Build and host', url: 'https://nextjs.org' },
+  { n: 'React', mk: 'React', cat: 'Build and host', url: 'https://react.dev' },
+  { n: 'Supabase', mk: 'Supabase', cat: 'Build and host', url: 'https://supabase.com' },
+  { n: 'Stripe', mk: 'Stripe', cat: 'Build and host', url: 'https://stripe.com' },
+  { n: 'GitHub', mk: 'GitHub Actions', cat: 'Build and host', url: 'https://github.com/wojciechluszczynski' },
+  { n: 'HubSpot', mk: 'HubSpot', cat: 'GTM and CRM', url: 'https://hubspot.com' },
+  { n: 'Pipedrive', mk: 'Pipedrive', cat: 'GTM and CRM', url: 'https://pipedrive.com' },
+  { n: 'Clay', mk: 'Clay', cat: 'GTM and CRM', url: 'https://clay.com' },
+  { n: 'Smartlead', mk: 'Smartlead', cat: 'GTM and CRM', url: 'https://smartlead.ai' },
+  { n: 'GA4', mk: 'GA4', cat: 'Data and analytics', url: 'https://analytics.google.com' },
+  { n: 'PostHog', mk: 'PostHog', cat: 'Data and analytics', url: 'https://posthog.com' },
+  { n: 'Sentry', mk: 'Sentry', cat: 'Data and analytics', url: 'https://sentry.io' },
 ];
 const CATS = ['All', ...Array.from(new Set(STACK.map((t) => t.cat)))];
 const FLOAT: [number, number, number][] = [[6, 30, -8], [17, 70, 6], [28, 22, 4], [80, 26, -6], [90, 64, 8], [70, 72, -4], [12, 50, 0], [86, 44, 0]];
 export function StackPage({ Mark }: { Mark: ComponentType<{ n: string }> }) {
   const [c, setC] = useState('All');
   const [q, setQ] = useState('');
-  const list = useMemo(() => STACK.filter((t) => (c === 'All' || t.cat === c) && (t.n + ' ' + t.d).toLowerCase().includes(q.toLowerCase())), [c, q]);
+  const list = useMemo(() => STACK.filter((t) => (c === 'All' || t.cat === c) && (t.n + ' ' + USES[t.n].d).toLowerCase().includes(q.toLowerCase())), [c, q]);
   return (
-    <main className="y-pg">
+    <main id="main" className="y-pg">
       <header className="y-band y-band--float">
-        {FLOAT.map(([x, y, r], k) => <span key={k} className="y-float" style={{ left: `${x}%`, top: `${y}%`, rotate: `${r}deg`, animationDelay: `${k * -0.7}s` }}><Mark n={STACK[[1, 7, 14, 11, 0, 18, 9, 19][k]].mk} /></span>)}
+        {FLOAT.map(([x, y, r], k) => <span key={k} className="ky y-float" style={{ left: `${x}%`, top: `${y}%`, rotate: `${r}deg`, animationDelay: `${k * -0.7}s` }}><Mark n={STACK[[1, 7, 14, 11, 0, 18, 9, 19][k]].mk} /></span>)}
         <div className="wrap y-band__c">
           <p className="y-kick">Stack</p>
           <h1>The tools that power my CLI</h1>
@@ -143,9 +145,9 @@ export function StackPage({ Mark }: { Mark: ComponentType<{ n: string }> }) {
         </div>
         <div className="y-tools">{list.map((t) => (
           <a key={t.n} className="y-tool" href={t.url} target="_blank" rel="noopener">
-            <span className="y-tool__ic"><Mark n={t.mk} /></span>
+            <Plate n={t.n} Mark={Mark} />
             <h3>{t.n}</h3>
-            <p>{t.d}</p>
+            <div className="tk-says"><p>{USES[t.n].d}</p><div><small>What you can do with it</small><p>{USES[t.n].x}</p></div></div>
             <span className="y-pill">{t.cat}<Arrow /></span>
           </a>))}
           {!list.length && <p className="y-none">Nothing in the stack matches “{q}”.</p>}
@@ -168,9 +170,9 @@ export function AppPage({ theme }: { theme: string }) {
   const sum = sentences(a.sum);
   const repo = items().find((i) => i.slug === `repo-${a.k}`)?.open?.href;
   return (
-    <main className="y-pg v-pg">
+    <main id="main" className="y-pg v-pg">
       <header className="wrap v-hero">
-        <span className="v-badge"><img src={`/revolution/h/screen/${a.icon}-icon.svg`} alt="" width="22" height="22" />{a.name} · {a.state}</span>
+        <span className="v-badge"><img src={`/revolution/h/screen/${a.icon}-mark.svg`} alt="" width="22" height="22" />{a.name} · {a.state}</span>
         <h1>{a.tag}</h1>
         <p>{sum[0]}</p>
         <div className="v-cta">

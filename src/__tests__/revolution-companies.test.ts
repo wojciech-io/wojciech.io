@@ -3,7 +3,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { COMPANIES, companyHref, companyUrl } from '../../apps/revolution-home/src/data/companies';
 import { references, roles } from '../../apps/revolution-home/src/data/about';
-import { CASE_PHOTOS, casePhoto } from '../../apps/revolution-home/src/data/case-photos';
+import { CASE_PICTURES, casePicture } from '../../apps/revolution-home/src/data/case-pictures';
 import { TRANSLATED_PAGES } from '../data/revolution-i18n/locales';
 
 /*
@@ -45,15 +45,17 @@ describe('company pages of the /revolution/ preview', () => {
 
   it.each(each)('%s names only people who are in the references, and only files that exist', (_slug, c) => {
     for (const n of c.refs ?? []) expect(references.map((r) => r.name)).toContain(n);
-    for (const w of c.small ? [720] : [720, 1200]) expect(existsSync(join(PAGES, 'h', 'foto', `${c.photo}-${w}.webp`))).toBe(true);
+    expect(read(companyHref(c.slug))).toContain(casePicture(c.key, 1200));
     for (const [, , href] of c.read ?? []) if (!/^https?:/.test(href)) expect(existsSync(join(PAGES, href)), href).toBe(true);
   });
 
-  // A percentage needs a definition, a period and a source before it goes on a page of its own (TRESC-HOME 4.2).
+  // A percentage needs a definition and a source (TRESC-HOME 4.2): only the numbers in `stats` may carry one, and those name theirs.
   it.each(each)('%s shows no unconfirmed percentage, no Symfonia, no em dash and never the employer name', (_slug, c) => {
     const html = read(companyHref(c.slug));
     const text = `${textOf(mainOf(html))} ${c.title} ${c.description}`;
-    expect(text).not.toMatch(/\d\s?%/);
+    const pct = (c.stats?.items ?? []).filter((i) => i[0].includes('%'));
+    for (const i of pct) expect(i[3] ?? c.stats?.src, `${c.slug} ${i[0]}`).toBeTruthy();
+    expect(pct.reduce((t, i) => t.replace(i[0], ''), text)).not.toMatch(/\d\s?%/);
     expect(text).not.toMatch(/symfonia/i);
     expect(text).not.toContain('—');
     expect(html.toLowerCase()).not.toContain('definic');
@@ -65,12 +67,11 @@ describe('company pages of the /revolution/ preview', () => {
     expect(text).not.toMatch(/\d\s?%/);
   });
 
-  it('has a photo with a source for every card on the Cases page', () => {
-    expect(Object.keys(CASE_PHOTOS).sort()).toEqual(roles.map((r) => r.key).sort());
+  it('has a picture for every card on the Cases page', () => {
     const html = read('cases.html');
-    for (const key of Object.keys(CASE_PHOTOS)) {
-      expect(html).toContain(casePhoto(key, 1200));
-      for (const w of [720, 1200] as const) expect(existsSync(join(PAGES, '..', casePhoto(key, w))), `${key} ${w}`).toBe(true);
+    for (const key of CASE_PICTURES) {
+      expect(html).toContain(casePicture(key, 1200));
+      for (const w of [720, 1200] as const) expect(existsSync(join(PAGES, '..', casePicture(key, w))), `${key} ${w}`).toBe(true);
     }
   });
 

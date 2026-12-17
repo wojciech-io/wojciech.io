@@ -46,15 +46,18 @@ describe('/revolution/ pages version their CSS and JS', () => {
         if (!inPreview && /^(?:[a-z][a-z0-9+.-]*:|\/)/i.test(url)) continue; // external or absolute elsewhere
         const rel = inPreview ? path.slice('/revolution/'.length) : posix.normalize(posix.join(pageDir, path));
         const want = `v=${versionOfFile(root, rel)}`;
+        // The module entry (home.js) keeps its plain address: its chunks import it so (src/lib/previewAssetVersions.ts).
+        if (path === '/revolution/assets/home/home.js') { if (query) wrong.push(`${url} should have no query`); continue; }
         if (query !== want) wrong.push(`${url} should end in ?${want}`);
       }
       expect(wrong, wrong.join('\n')).toEqual([]);
     },
   );
 
-  it('versions the Home (index.html, a React page) in the first place: its bundle and stylesheet', () => {
+  it('versions the Home (index.html, a React page) in the first place: its stylesheet, not its module entry', () => {
     const html = readFileSync(join(root, 'index.html'), 'utf8');
-    for (const name of ['/revolution/assets/home/home.css', '/revolution/assets/home/home.js']) {
+    expect(html).toContain('<script type="module" src="/revolution/assets/home/home.js">');
+    for (const name of ['/revolution/assets/home/home.css']) {
       const at = html.indexOf(`${name}?v=`);
       expect(at, `${name} has no ?v=`).toBeGreaterThan(-1);
       expect(html.slice(at + name.length + 3, at + name.length + 14), name).toMatch(/^[0-9a-f]{10}"$/);

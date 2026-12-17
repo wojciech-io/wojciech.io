@@ -89,22 +89,7 @@ const skipToContent = skipToContentLabels[htmlLang] ?? 'Skip to content';
     {preloadImage === '/images/wojciech-hero-loft.webp' && (
       <link rel="preload" as="image" imagesrcset="/images/wojciech-hero-loft-640.webp 640w, /images/wojciech-hero-loft-960.webp 960w, /images/wojciech-hero-loft.webp 1448w" imagesizes="(min-width: 768px) 720px, calc(100vw - 48px)" media="(max-width: 1023px)" fetchpriority="high" />
     )}
-    <script is:inline>
-      document.documentElement.classList.add('js');
-      (function() {
-        try {
-          var t = localStorage.getItem('theme');
-          var d = document.documentElement;
-          if (t === 'dark' || (!t && window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)) {
-            d.dataset.theme = 'dark';
-            d.style.colorScheme = 'dark';
-          } else {
-            d.dataset.theme = 'light';
-            d.style.colorScheme = 'light';
-          }
-        } catch(_) {}
-      })();
-    </script>
+    <script is:inline>document.documentElement.classList.add('js');</script>
     <LangCookie />
     <SEOHead
       title={title}
@@ -119,16 +104,28 @@ const skipToContent = skipToContentLabels[htmlLang] ?? 'Skip to content';
       updatedAt={updatedAt}
       schema={schema}
     />
+    {/* Light unless the visitor chose dark on this site (`ws-theme`, the key of the React pages). The system setting is
+        not read. After SEOHead, because its own small script still reads the old key. */}
+    <script is:inline>
+      (function() {
+        var d = document.documentElement, t = null;
+        try { t = localStorage.getItem('ws-theme'); } catch(_) {}
+        t = t === 'dark' || t === 'light' ? t : 'light';
+        d.dataset.theme = t;
+        d.style.colorScheme = t;
+        document.querySelectorAll('meta[name="theme-color"]').forEach(function(m) { m.content = t === 'dark' ? '#0A0A0A' : '#FFFFFF'; });
+      })();
+    </script>
     <ClientRouter />
   </head>
   <body class="min-h-dvh flex flex-col">
     <a
       href="#main-content"
-      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:rounded-[var(--radius-btn)] focus:bg-[var(--color-accent)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[var(--color-accent-text)] focus:outline-none"
+      class="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[9999] focus:rounded-[var(--radius-btn)] focus:bg-[var(--color-accent-cta)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-[var(--color-accent-text)] focus:outline-none"
     >{skipToContent}</a>
     <AnnouncementBar />
     <Header />
-    <main id="main-content" class="flex-1" transition:animate="fade" data-pagefind-body>
+    <main id="main-content" class="flex-1 w-full" transition:animate="fade" data-pagefind-body>
       <slot />
     </main>
     <Footer data-pagefind-ignore />
@@ -224,10 +221,10 @@ const skipToContent = skipToContentLabels[htmlLang] ?? 'Skip to content';
       function applyStoredTheme() {
         try {
           const d = document.documentElement;
-          const t = localStorage.getItem('theme');
-          const mode = t === 'dark' || (!t && window.matchMedia('(prefers-color-scheme: dark)').matches) ? 'dark' : 'light';
+          const mode = localStorage.getItem('ws-theme') === 'dark' ? 'dark' : 'light';
           d.dataset.theme = mode;
           d.style.colorScheme = mode;
+          document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute('content', mode === 'dark' ? '#0A0A0A' : '#FFFFFF'));
         } catch (_) {}
       }
 

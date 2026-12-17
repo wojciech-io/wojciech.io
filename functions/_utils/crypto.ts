@@ -63,7 +63,12 @@ export async function verifyToken(token: string, secret: string, maxAgeMs: numbe
   const [tsStr, rand, sigStr] = parts;
   const payload = `${tsStr}.${rand}`;
   const expectedSig = await hmac(payload, secret);
-  const actualSig = b64uDecode(sigStr);
+  let actualSig: Uint8Array;
+  try {
+    actualSig = b64uDecode(sigStr);
+  } catch {
+    return false; // not base64url: a made-up cookie, not a server error
+  }
   if (!timingSafeEqual(actualSig, expectedSig)) return false;
   const ts = Number(tsStr);
   if (!Number.isFinite(ts)) return false;

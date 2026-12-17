@@ -3,7 +3,9 @@
    and apps/ (one template, data/notes.json + data/proofs.ts), AI Espresso, Privacy, Cookies and 404.
    Copy comes from the previous pages. Classes are q-*, styles in pages3.css. */
 import { forgetHero, HERO_KEY } from './hero-test';
+import { withdrawConsent } from '../../../src/utils/consent-banner';
 import './pages3.css';
+import { Obj } from './obj';
 import { Fragment, useEffect, useRef, useState, type ComponentType, type FormEvent, type ReactNode } from 'react';
 import { LENSES, type Lens } from './data/lens';
 import NOTES from './data/notes.json';
@@ -12,6 +14,7 @@ import { APPS } from './showcase';
 import { AppUI } from './ui';
 import { Ph } from './ph';
 import { mp } from './track';
+import { CASE_SCENES } from './case-scene';
 
 type MarkT = ComponentType<{ n: string }>;
 const CAL = 'https://cal.com/wojciech-luszczynski/30-minutes';
@@ -176,7 +179,7 @@ function Rail({ k, steps, note, who }: Lens['rail'] & { who: string }) {
           <span className="q-rail__t"><b>{t}</b><small>{d}</small></span>
           <i className="q-rail__bar" aria-hidden="true" />
         </li>))}</ol>
-      <p className="q-rail__note"><img src="/revolution/h/me.webp" alt="" width="40" height="40" /><span>{note}<small>Wojciech Luszczynski · {who}</small></span></p>
+      <p className="q-rail__note"><img src="/revolution/h/me-face.webp" alt="" width="40" height="40" /><span>{note}<small>Wojciech Luszczynski · {who}</small></span></p>
     </div>
   );
 }
@@ -223,7 +226,7 @@ function Tools() {
         <p className="q-kick">In production</p>
         <h2 className="h2">Tools I run <mark>it with</mark></h2>
         <p className="q-p">Every screen is the running tool on made-up sample data.</p>
-        <div className="q-tabs q-tabs--lg" role="group" aria-label="Tools">{list.map((x, i) => <button key={x.k} type="button" aria-pressed={i === k} className={i === k ? 'on' : ''} onClick={() => setK(i)}><img src={`/revolution/h/screen/${x.icon}-icon.svg`} alt="" width="22" height="22" />{x.name}</button>)}</div>
+        <div className="q-tabs q-tabs--lg" role="group" aria-label="Tools">{list.map((x, i) => <button key={x.k} type="button" aria-pressed={i === k} className={i === k ? 'on' : ''} onClick={() => setK(i)}><img src={`/revolution/h/screen/${x.icon}-mark.svg`} alt="" width="22" height="22" />{x.name}</button>)}</div>
         <p className="q-p q-tools__d" key={a.k}>{a.sum}</p>
         <a className="y-pill" href={`app.html?app=${a.k}`}>How {a.name} works<Arrow /></a>
       </div>
@@ -307,7 +310,7 @@ function Related({ items, h = 'Read next' }: { items: [string, string, string][]
 export function LensPage({ Mark }: { Mark: MarkT }) {
   const L = LENSES[(document.body.dataset.lens ?? 'gtm') as Lens['key']] ?? LENSES.gtm;
   return (
-    <main className="q-pg">
+    <main id="main" className="q-pg">
       <header className="wrap q-lh">
         <div className="q-lh__tx">
           <nav className="x-crumbs" aria-label="Breadcrumb"><a href="./index.html">Home</a><i aria-hidden="true">/</i><b aria-current="page">{L.title}</b></nav>
@@ -323,12 +326,12 @@ export function LensPage({ Mark }: { Mark: MarkT }) {
         <div className="sec__top q-top"><h2 className="h2">{L.builds.h[0]} <mark>{L.builds.h[1]}</mark></h2></div>
         <div className={`q-builds q-builds--${L.builds.items.length}`}>{L.builds.items.map((b, i) => (
           <article key={b.t} className="q-build" style={{ ['--i' as string]: i }}>
-            <span className="q-build__n num">{String(i + 1).padStart(2, '0')}</span>
+            <Obj n={b.pic} className="q-build__pic" />
             <h3>{b.t}</h3>
             <p>{b.d}</p>
             <ul className="q-ticks">{b.pts.map((x) => <li key={x}><Tick />{x}</li>)}</ul>
             <div className="q-build__ft">
-              <span className="q-build__tools" aria-label={`Built with ${b.tools.join(', ')}`}>{b.tools.map((t) => <span key={t} title={t}><Mark n={t} /></span>)}</span>
+              <span className="q-build__tools" aria-label={`Built with ${b.tools.join(', ')}`}>{b.tools.map((t) => <span key={t} className="ky" title={t}><Mark n={t} /></span>)}</span>
               {b.link && <a className="q-link" href={b.link[1]} {...mp(b.link[1], 'lens_link')}>{b.link[0]}<Arrow /></a>}
             </div>
           </article>))}</div>
@@ -396,18 +399,21 @@ export function NotePage() {
     const last = groups[groups.length - 1];
     if (prose && Array.isArray(last)) last.push(b); else groups.push(prose ? [b] : b);
   }
-  const visual = P ? <ProofPanel p={P} /> : N.img ? <figure className="q-shot"><span className="q-shot__bar" aria-hidden="true"><i /><i /><i /><b>{N.title}</b><em>Sample data</em></span><img src={N.img} alt={N.imgAlt ?? ''} /></figure> : null;
+  const Scene = CASE_SCENES[key];
+  const visual = Scene ? <Scene /> : P ? <ProofPanel p={P} /> : N.img ? <figure className="q-shot"><span className="q-shot__bar" aria-hidden="true"><i /><i /><i /><b>{N.title}</b><em>Sample data</em></span><img src={N.img} alt={N.imgAlt ?? ''} /></figure> : null;
   return (
-    <main className={`q-pg q-note q-note--${N.kind}`}>
+    <main id="main" className={`q-pg q-note q-note--${N.kind}`}>
       <header className={`wrap q-nh${visual ? ' has-viz' : ''}`}>
         <div className="q-nh__tx">
           <nav className="x-crumbs" aria-label="Breadcrumb"><a href={kindHref}>{kindLabel}</a><i aria-hidden="true">/</i><b aria-current="page">{N.area}</b></nav>
-          {status && <span className={`q-chip q-status${/use|live/i.test(status) ? ' is-on' : ''}`}>{status}</span>}
+          {status && (Scene
+            ? <p className={`q-status${/proposal/i.test(status) ? '' : ' is-on'}`}><i aria-hidden="true" /><span>{status}</span></p>
+            : <span className={`q-chip q-status${/use|live/i.test(status) ? ' is-on' : ''}`}>{status}</span>)}
           <h1 className="q-nh__h1">{N.title}</h1>
           <p className="q-lede q-lede--two"><span>{N.lede[0]}</span> {N.lede[1]}</p>
-          {N.read && <p className="q-by"><img src="/revolution/h/me.webp" alt="" width="40" height="40" /><span><b>Wojciech Luszczynski</b><small>{N.read}</small></span></p>}
+          {N.read && <p className="q-by"><img src="/revolution/h/me-face.webp" alt="" width="40" height="40" /><span><b>Wojciech Luszczynski</b><small>{N.read}</small></span></p>}
           {meta.filter(([k]) => k !== 'Status').length > 0 && <dl className="q-meta">{meta.filter(([k]) => k !== 'Status').map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
-          {N.acts && <div className="q-acts">{N.acts.map(([t, h], i) => <Go key={t} className={`q-btn ${i ? 'q-btn--ghost' : 'q-btn--lime'}`} href={h}>{t}{!i && <Arrow />}</Go>)}</div>}
+          {N.acts && <div className="q-acts">{N.acts.map(([t, h], i) => <Go key={t} className={Scene && i > 1 ? 'q-more' : `q-btn ${i ? 'q-btn--ghost' : 'q-btn--lime'}`} href={h}>{t}{!i && <Arrow />}</Go>)}</div>}
         </div>
         {visual && <div className="q-nh__viz">{visual}</div>}
       </header>
@@ -444,20 +450,8 @@ export function NotePage() {
   );
 }
 
-/* ---------- AI Espresso ---------- */
-const ISSUE: [string, string, string, string, string][] = [
-  ['Routing', 'GitHub ships Opus 4.8 fast mode to Copilot.', 'It lands the same week Anthropic retires fast mode for 4.6.', 'Teams will pick models per task and per budget. The routing layer is the new architecture.', 'github.blog'],
-  ['Seats', 'OpenAI folds Codex into ChatGPT Business seats.', 'One per-user price now covers ChatGPT and Codex.', 'Flat pricing makes agent coding a default, not a line item someone has to justify.', 'help.openai.com'],
-  ['Supply chain', 'GitHub locks the Actions cache for untrusted triggers.', 'Forked pull requests get read-only cache.', 'Agentic CI runs more outside code. Cache isolation is now part of the threat model.', 'github.blog'],
-];
-const ARCHIVE: [string, string, string][] = [
-  ['Fast mode becomes architecture.', 'Routing', 'June 29'], ['Agents become an operational resource.', 'Lifecycle', 'June 28'], ['Production needs runtime, memory, a gate.', 'Runtime', 'June 27'],
-  ['Top models arrive through gates.', 'Access', 'June 26'], ['The workspace is set. Now the rules.', 'Control', 'June 25'], ['Agents get hands, now meters.', 'Telemetry', 'June 24'],
-  ['Agents become company infrastructure.', 'Infra', 'June 23'], ['An agent is not enough without a checker.', 'Trust', 'June 21'], ['Control becomes the product.', 'Ops', 'June 20'],
-  ['The agent stack turns enterprise.', 'Auth', 'June 18'], ['Discovery, auth, and runtime replace glue.', 'Runtime', 'June 17'], ['The agent really costs now.', 'Ops', 'June 16'],
-  ['Cost, control, runtime.', 'Runtime', 'June 12'], ['Agent workflow grows up.', 'Workflow', 'June 11'], ['Agents get memory and limits.', 'Security', 'June 10'],
-];
-const FOLLOW: [string, string][] = [['Claude', 'https://www.anthropic.com/claude'], ['OpenAI', 'https://openai.com/'], ['Gemini', 'https://gemini.google.com/'], ['Perplexity', 'https://www.perplexity.ai/'], ['GitHub', 'https://github.com/'], ['AWS', 'https://aws.amazon.com/'], ['Cloudflare', 'https://www.cloudflare.com/'], ['HubSpot', 'https://www.hubspot.com/'], ['Salesforce', 'https://www.salesforce.com/'], ['Pipedrive', 'https://www.pipedrive.com/'], ['Apollo', 'https://www.apollo.io/'], ['Lemlist', 'https://www.lemlist.com/'], ['Smartlead', 'https://www.smartlead.ai/'], ['Slack', 'https://slack.com/'], ['Notion', 'https://www.notion.com/'], ['n8n', 'https://n8n.io/'], ['Make', 'https://www.make.com/'], ['Zapier', 'https://zapier.com/'], ['ElevenLabs', 'https://elevenlabs.io/'], ['PostHog', 'https://posthog.com/'], ['Mixpanel', 'https://mixpanel.com/'], ['GA4', 'https://marketingplatform.google.com/about/analytics/'], ['Tag Manager', 'https://marketingplatform.google.com/about/tag-manager/'], ['BigQuery', 'https://cloud.google.com/bigquery'], ['Looker', 'https://cloud.google.com/looker'], ['Google Ads', 'https://ads.google.com/'], ['Semrush', 'https://www.semrush.com/'], ['LinkedIn', 'https://www.linkedin.com/'], ['Meta', 'https://www.meta.com/'], ['Supabase', 'https://supabase.com/'], ['Astro', 'https://astro.build/'], ['Sentry', 'https://sentry.io/']];
+/* ---------- AI Espresso: the sign-up (the page itself is espresso.tsx) ---------- */
+export const FOLLOW: [string, string][] = [['Claude', 'https://www.anthropic.com/claude'], ['OpenAI', 'https://openai.com/'], ['Gemini', 'https://gemini.google.com/'], ['Perplexity', 'https://www.perplexity.ai/'], ['GitHub', 'https://github.com/'], ['AWS', 'https://aws.amazon.com/'], ['Cloudflare', 'https://www.cloudflare.com/'], ['HubSpot', 'https://www.hubspot.com/'], ['Salesforce', 'https://www.salesforce.com/'], ['Pipedrive', 'https://www.pipedrive.com/'], ['Apollo', 'https://www.apollo.io/'], ['Lemlist', 'https://www.lemlist.com/'], ['Smartlead', 'https://www.smartlead.ai/'], ['Slack', 'https://slack.com/'], ['Notion', 'https://www.notion.com/'], ['n8n', 'https://n8n.io/'], ['Make', 'https://www.make.com/'], ['Zapier', 'https://zapier.com/'], ['ElevenLabs', 'https://elevenlabs.io/'], ['PostHog', 'https://posthog.com/'], ['Mixpanel', 'https://mixpanel.com/'], ['GA4', 'https://marketingplatform.google.com/about/analytics/'], ['Tag Manager', 'https://marketingplatform.google.com/about/tag-manager/'], ['BigQuery', 'https://cloud.google.com/bigquery'], ['Looker', 'https://cloud.google.com/looker'], ['Google Ads', 'https://ads.google.com/'], ['Semrush', 'https://www.semrush.com/'], ['LinkedIn', 'https://www.linkedin.com/'], ['Meta', 'https://www.meta.com/'], ['Supabase', 'https://supabase.com/'], ['Astro', 'https://astro.build/'], ['Sentry', 'https://sentry.io/']];
 export function SignUp({ id }: { id: string }) {
   const t0 = useRef(Date.now());
   const [st, setSt] = useState<'idle' | 'busy' | 'ok'>('idle');
@@ -492,70 +486,10 @@ export function SignUp({ id }: { id: string }) {
     </form>
   );
 }
-export function NewsletterPage({ Mark, Cup }: { Mark: MarkT; Cup: ComponentType }) {
-  const [open, setOpen] = useState(0);
-  const [hold, setHold] = useState(false);
-  const [topic, setTopic] = useState('All');
-  useEffect(() => { if (hold || calm()) return; const t = setTimeout(() => setOpen((open + 1) % ISSUE.length), 4200); return () => clearTimeout(t); }, [open, hold]);
-  const topics = ['All', ...Array.from(new Set(ARCHIVE.map((a) => a[1])))];
-  const list = ARCHIVE.filter((a) => topic === 'All' || a[1] === topic);
-  return (
-    <main className="q-pg q-nl">
-      <header className="wrap q-nlh">
-        <div className="q-nlh__tx">
-          <p className="q-nlh__brand"><Cup /><b>AI Espresso</b></p>
-          <h1 className="q-h1">AI moved <mark>overnight</mark></h1>
-          <p className="q-lede">Three changes that touch GTM work, in your inbox on weekday mornings. Under three minutes.</p>
-          <SignUp id="nl-top" />
-          <p className="q-small">Prefer Substack? <a href="https://substack.com/@wojciechluszczynski" target="_blank" rel="noopener">Read it there</a>.</p>
-        </div>
-        <div className="q-phone" onPointerEnter={() => setHold(true)} onPointerLeave={() => setHold(false)}>
-          <div className="q-phone__bar"><span className="num">7:02</span><b>AI Espresso</b><span>30 June</span></div>
-          <ol>{ISSUE.map(([tp, h, sub, why, src], i) => (
-            <li key={tp} className={i === open ? 'on' : ''}>
-              <button type="button" aria-expanded={i === open} onClick={() => setOpen(i)}><span className="q-chip">{tp}</span><b>{h}</b></button>
-              <div className="q-phone__more"><div><p>{sub}</p><p className="q-phone__why"><small>Why it matters</small>{why}</p><span className="q-phone__src">{src}</span></div></div>
-            </li>))}</ol>
-        </div>
-      </header>
-
-      <In className="wrap q-sec">
-        <div className="sec__top q-top"><h2 className="h2">Three things. <mark>One swipe each.</mark></h2><p className="q-p">The issue lands before the first call. Less scrolling, more signal.</p></div>
-        <div className="q-swipe">{ISSUE.map(([tp, h, sub, why, src], i) => (
-          <article key={tp} className="q-story" style={{ ['--i' as string]: i }}>
-            <p className="q-story__n"><span className="num">{String(i + 1).padStart(2, '0')}</span><span className="q-chip">{tp}</span></p>
-            <h3>{h}</h3><p>{sub}</p>
-            <p className="q-story__why"><small>Why it matters</small>{why}</p>
-            <span className="q-story__src">{src}</span>
-          </article>))}</div>
-      </In>
-
-      <In className="wrap q-sec q-arch">
-        <div className="q-sec__l"><p className="q-kick">Archive</p><h2 className="h2">Pick a topic. <mark>Skip the rest.</mark></h2><p className="q-p">Browse the June issues by topic.</p></div>
-        <div>
-          <div className="y-chips" role="group" aria-label="Topics">{topics.map((t) => <button key={t} type="button" aria-pressed={t === topic} className={t === topic ? 'on' : ''} onClick={() => setTopic(t)}>{t}</button>)}</div>
-          <ol className="q-arch__list" key={topic}>{list.map(([h, tp, d], i) => <li key={h} style={{ ['--i' as string]: i }}><b>{h}</b><span className="q-chip">{tp}</span><time>{d}</time></li>)}</ol>
-        </div>
-      </In>
-
-      <In className="wrap q-sec">
-        <div className="sec__top q-top"><h2 className="h2">Tools I <mark>follow</mark></h2><p className="q-p">The sources behind each issue.</p></div>
-        <ul className="q-follow">{FOLLOW.map(([n, u], i) => <li key={n} style={{ ['--i' as string]: i }}><a href={u} target="_blank" rel="noopener"><Mark n={n} /><span>{n === 'GA4' ? 'Google Analytics' : n === 'Lemlist' ? 'lemlist' : n}</span></a></li>)}</ul>
-      </In>
-
-      <In className="wrap q-sec">
-        <div className="q-book q-book--nl">
-          <div><h2>Wake up briefed.</h2><p>Three things that matter in AI. Under three minutes.</p></div>
-          <SignUp id="nl-end" />
-        </div>
-      </In>
-    </main>
-  );
-}
 
 /* ---------- Privacy and Cookies ---------- */
 const PRIVACY: [string, string, ReactNode][] = [
-  ['who', 'Who runs this site', <p key="1">Wojciech Łuszczyński, a self-employed GTM architect based in Berlin. Write to <a href="mailto:hello@wojciech.io">hello@wojciech.io</a> about anything on this page.</p>],
+  ['who', 'Who runs this site', <p key="1">Wojciech Luszczynski, a self-employed GTM architect working remotely. Write to <a href="mailto:hello@wojciech.io">hello@wojciech.io</a> about anything on this page.</p>],
   ['collect', 'What I collect', <ul key="2" className="q-ticks"><li><Tick /><span><b>Anonymous analytics</b> (PostHog, EU hosting, and Google Analytics), only after you accept analytics. No ads, no selling of data.</span></li><li><Tick /><span><b>Error reports</b> (Sentry) when the site breaks, so I can fix it. They contain the page address and the browser type.</span></li><li><Tick /><span><b>The Book a call form</b>: your name, work email, company, team size, the problem you picked and the question you typed. If you book a time, also the meeting time and link.</span></li><li><Tick /><span><b>Your email</b>, if you subscribe to the AI Espresso newsletter. You can unsubscribe with one click.</span></li><li><Tick /><span><b>The questions you type on the home page</b>. Anthropic’s Claude gets them to write the answer.</span></li></ul>],
   ['basis', 'Why, and on what basis', <dl key="3" className="q-basis"><div><dt>Your consent</dt><dd>Analytics. You can withdraw consent at any time through the Cookies link in the footer.</dd></div><div><dt>My legitimate interest</dt><dd>Error reports and basic security, to keep the site working. To stop spam, the form keeps your IP address for up to 24 hours.</dd></div><div><dt>Your request</dt><dd>The newsletter, booking a call, and preparing for it: I read your answers and write you a short brief about your company.</dd></div></dl>],
   ['others', 'Who else handles it', <Fragment key="7"><p>Cloudflare stores the form answers. Resend delivers the emails. Cal.com runs the calendar. I also see the list in a private Google Sheet.</p><p>Anthropic’s Claude helps write the brief. It gets your company, your answers and your public homepage, not your name or email. If you put personal details into the question, they go along with it.</p><p>The brief has its own private link, which works for 30 days. Anyone you share the link with can open it.</p></Fragment>],
@@ -566,7 +500,7 @@ const PRIVACY: [string, string, ReactNode][] = [
 function Storage() {
   const read = () => {
     let consent = 'Not set', theme = 'Not set', hero = 'Not set';
-    try { consent = localStorage.getItem('cookie-consent') ?? 'Not set'; theme = localStorage.getItem('ws-theme') ?? 'Not set, follows your system'; hero = localStorage.getItem(HERO_KEY)?.toUpperCase() ?? 'Not set'; } catch { consent = theme = hero = 'Storage is blocked'; }
+    try { consent = localStorage.getItem('cookie-consent') ?? 'Not set'; theme = localStorage.getItem('ws-theme') ?? 'Not set, light by default'; hero = localStorage.getItem(HERO_KEY)?.toUpperCase() ?? 'Not set'; } catch { consent = theme = hero = 'Storage is blocked'; }
     const names = document.cookie.split(';').map((c) => c.split('=')[0].trim()).filter((n) => /^(_ga|ph_)/.test(n));
     return { consent: consent === 'accepted' ? 'Accepted' : consent === 'declined' ? 'Declined' : consent, theme: theme === 'dark' ? 'Dark' : theme === 'light' ? 'Light' : theme, hero, cookies: names.length ? names.join(', ') : 'None' };
   };
@@ -575,7 +509,7 @@ function Storage() {
   return (
     <div className="q-store">
       <dl>{([['Analytics choice', s.consent], ['Theme', s.theme], ['Home page version', s.hero], ['Analytics cookies', s.cookies]] as [string, string][]).map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
-      <button type="button" className="q-btn q-btn--ink" onClick={() => { try { localStorage.removeItem('cookie-consent'); } catch {} forgetHero(); set(read()); setMsg('Your analytics choice is forgotten. The banner asks again on your next visit.'); }}>Forget my analytics choice</button>
+      <button type="button" className="q-btn q-btn--ink" onClick={async () => { await withdrawConsent(null); forgetHero(); set(read()); setMsg('Your analytics choice is forgotten. The banner asks again on your next visit.'); }}>Forget my analytics choice</button>
       <p className="q-small" role="status" aria-live="polite">{msg}</p>
     </div>
   );
@@ -583,7 +517,7 @@ function Storage() {
 const COOKIES: [string, string, ReactNode][] = [
   ['stored', 'What is stored in your browser', <ul key="1" className="q-ticks"><li><Tick /><span><b>Your choice about analytics</b> (local storage). Without it the banner would ask on every visit.</span></li><li><Tick /><span><b>Your theme</b>, light or dark (local storage).</span></li><li><Tick /><span><b>Which version of the home page you saw</b> (local storage), only after you accept analytics. I compare three openings, and you keep seeing the same one.</span></li><li><Tick /><span><b>Analytics cookies</b> from PostHog and Google Analytics, set only after you accept analytics.</span></li></ul>],
   ['now', 'What this browser holds right now', <Storage key="2" />],
-  ['not', 'What is not', <p key="3">No advertising cookies, no cross-site tracking, no profile sold to anyone.</p>],
+  ['not', 'What is not', <Fragment key="3"><p>No advertising cookies, no cross-site tracking, no profile sold to anyone.</p><p>The podcast player comes from Spotify. It loads only after you press Listen here, and Spotify may then set its own cookies.</p></Fragment>],
   ['change', 'Change your mind', <p key="4">Clear this site’s storage in your browser settings, or use the cookie banner again after clearing it. Declining analytics does not change what the site does.</p>],
   ['logos', 'Logos and brand names', <p key="5">Company names and logos shown here belong to their owners and appear only to describe my work history. See the <a href="privacy.html">privacy page</a> for details.</p>],
 ];
@@ -595,7 +529,7 @@ export function LegalPage({ kind }: { kind: 'privacy' | 'cookies' }) {
     f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f);
   }, [S]);
   return (
-    <main className="q-pg q-legal">
+    <main id="main" className="q-pg q-legal">
       <header className="wrap q-legal__hd">
         <nav className="x-crumbs" aria-label="Breadcrumb"><a href="./index.html">Home</a><i aria-hidden="true">/</i><span>Legal</span><i aria-hidden="true">/</i><b aria-current="page">{kind === 'privacy' ? 'Privacy' : 'Cookies'}</b></nav>
         <h1 className="q-h1">{kind === 'privacy' ? 'Privacy' : 'Cookies'}</h1>
@@ -621,8 +555,9 @@ const WHERE: [string, string, string][] = [
 ];
 export function NotFound() {
   return (
-    <main className="q-pg q-nf">
+    <main id="main" className="q-pg q-nf">
       <header className="wrap q-nf__hd">
+        <Obj n="chain" className="q-nf__pic" />
         <p className="q-nf__code num" aria-hidden="true">404</p>
         <h1 className="q-h1">This page <mark>leads nowhere</mark></h1>
         <p className="q-lede">The link is old or mistyped. Everything else still runs: pick one of the pages below or book a call.</p>

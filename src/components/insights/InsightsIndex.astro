@@ -1,0 +1,334 @@
+---
+// The insights index in every language that has one. The layout of the React preview (InsightsPage in
+// apps/revolution-home/src/pages.tsx): title row, featured carousel, two promos, three cards per topic. Under them,
+// what the preview left out: the full list. Every article of the language is in it, so the index is a way into all
+// of them and not only into the newest. The category buttons and the search field work on that list.
+import '../../styles/insights.css';
+import { chromeHref, chromeText } from '../../data/chrome';
+import { personName } from '../../data/site';
+import type { UiLocale } from '../../data/uiStrings';
+import { isAgentPiece } from '../../lib/clusters';
+import { feedPath } from '../../lib/feedPaths';
+import { byDate, categoryName, comparisonOf, coverSlug } from '../../lib/insightIndex';
+import type { InsightPost } from '../../lib/insights';
+import Cover from '../ui/Cover.astro';
+import Ph from '../ui/Ph.astro';
+import Title from '../ui/Title.astro';
+import InsightCard from './InsightCard.astro';
+
+interface Props {
+  locale: UiLocale;
+  posts: InsightPost[];
+  hrefOf: (post: InsightPost) => string;
+  readOf: (post: InsightPost) => string;
+  dateOf: (post: InsightPost) => string;
+  /** Set when the articles are not in the language of the page (Arabic lists the English ones). */
+  lang?: string;
+  h1: string;
+  lead: string;
+  byline: string;
+  labels: {
+    featured: string;
+    articles: string;
+    comparisonsLead: string;
+    agentsHeading: string;
+    agentsLead: string;
+    playbooksHeading: string;
+    playbooksLead: string;
+    empty: string;
+    emptyHint: string;
+  };
+  ask?: { kicker: string; heading: string; body: string; cta: string };
+}
+const { locale, posts, hrefOf, readOf, dateOf, lang, h1, lead, byline, labels, ask } = Astro.props;
+const t = chromeText(locale);
+const dir = lang && locale === 'ar' ? 'ltr' : undefined;
+// "1 article, 65 articles", and the Polish three forms. Arabic keeps one word for every number, as before.
+const FORMS: Partial<Record<UiLocale, Record<string, string>>> = {
+  en: { one: 'article', other: 'articles' },
+  pl: { one: 'artykuł', few: 'artykuły', many: 'artykułów', other: 'artykułów' },
+  de: { one: 'Artikel', other: 'Artikel' },
+  es: { one: 'artículo', other: 'artículos' },
+  it: { one: 'articolo', other: 'articoli' },
+};
+const forms = FORMS[locale] ?? { other: labels.articles };
+const unit = (n: number) => forms[new Intl.PluralRules(locale).select(n)] ?? forms.other;
+
+const featured = posts.find((p) => p.data.featured) ?? posts[0];
+const rest = posts.filter((p) => p !== featured).sort(byDate);
+const slides = [featured, ...rest.slice(0, 3)];
+const latest = rest.slice(3, 6);
+const shown = new Set([...slides, ...latest]);
+const pairs = rest.filter((p) => comparisonOf(p));
+const agents = rest.filter(isAgentPiece);
+const playbooks = rest.filter((p) => !comparisonOf(p) && !isAgentPiece(p));
+// Three of a kind that are not higher up already; the group falls back to its newest when there are too few.
+const three = (list: InsightPost[]) => {
+  const fresh = list.filter((p) => !shown.has(p));
+  const out = (fresh.length >= 3 ? fresh : list).slice(0, 3);
+  out.forEach((p) => shown.add(p));
+  return out;
+};
+const agentCards = three(agents);
+const playbookCards = three(playbooks);
+const pairCards = three(pairs);
+
+const all = [...posts].sort(byDate);
+const groupsOf = (p: InsightPost) => [isAgentPiece(p) && 'agents', playbooks.includes(p) && 'playbooks'].filter((g): g is string => Boolean(g));
+const counts = new Map<string, number>();
+for (const p of posts) if (p.data.category) counts.set(p.data.category, (counts.get(p.data.category) ?? 0) + 1);
+const categories = [...counts.keys()].sort();
+const newestPair = pairs.map((p) => comparisonOf(p)!.names).find((n) => n.length === 2);
+const card = { locale, lang };
+const compareHref = chromeHref('/compare/', locale);
+const newsletterHref = chromeHref('/newsletter/', locale);
+---
+
+<div class="z-index" data-insights>
+  <header class="wrap z-top">
+    <div>
+      <p class="kick">{t('Insights')}</p>
+      <h1 class="t-h1 mt-4" transition:name="page-title-insights">{h1}</h1>
+      <p class="z-top__l">{lead}</p>
+    </div>
+    <div class="z-top__act">
+      <label class="z-find">
+        <Ph n="magnifying-glass" s={17} />
+        <input type="search" data-find placeholder={t('Search notes')} aria-label={t('Search notes')} autocomplete="off" />
+      </label>
+      <a class="z-ic" href={feedPath(locale)} aria-label="RSS" title="RSS"><Ph n="rss" s={18} /></a>
+    </div>
+  </header>
+
+  <div class="wrap z-chips" id="cat-nav" role="tablist" aria-label={t('Explore categories')}>
+    <button type="button" role="tab" class="cat-btn z-chip" data-cat="All" aria-selected="true">{t('All')}<span>{posts.length}</span></button>
+    {categories.map((c) => <button type="button" role="tab" class="cat-btn z-chip" data-cat={c} aria-selected="false">{categoryName(c, locale)}<span>{counts.get(c)}</span></button>)}
+  </div>
+
+  <div class="z-home" data-home>
+    <section class="wrap" aria-label={labels.featured} data-carousel>
+      <div class="z-feats">
+        {slides.map((p, i) => {
+          const Heading = i === 0 ? 'h2' : 'h3';
+          return (
+            <a class:list={['z-feat', i === 0 && 'is-on']} href={hrefOf(p)} hreflang={lang} tabindex={i === 0 ? undefined : -1} aria-hidden={i === 0 ? undefined : 'true'} data-slide {...(i === 0 ? { 'data-featured-article': true } : {})}>
+              <span class="z-feat__tx">
+                <small>{i === 0 ? labels.featured : t('Article')} · {readOf(p)}</small>
+                <Heading lang={lang} dir={dir}><Title text={p.data.title} /></Heading>
+                <span class="z-feat__p" lang={lang} dir={dir}>{p.data.description}</span>
+                <span class="z-by"><img src="/revolution/h/me-face.webp" alt="" width="40" height="40" /><span><b>{personName(locale)}</b><small>{byline}</small></span></span>
+              </span>
+              <Cover slug={coverSlug(p)} image={p.data.coverImage} names={comparisonOf(p)?.names} sizes="(max-width: 899px) 92vw, 680px" eager={i === 0} />
+            </a>
+          );
+        })}
+      </div>
+      <div class="z-segs">
+        {slides.map((p, i) => <button type="button" class:list={[i === 0 && 'on']} aria-label={p.data.title} data-seg={i}><i></i></button>)}
+        <span class="z-segs__nav">
+          <button type="button" class="z-ic z-ic--sm" aria-label={t('Previous')} data-step="-1"><Ph n="caret-left" s={14} /></button>
+          <button type="button" class="z-ic z-ic--sm z-ic--ink" aria-label={t('Next')} data-step="1"><Ph n="caret-right" s={14} /></button>
+        </span>
+      </div>
+    </section>
+
+    <section class="wrap z-promos" aria-label="AI Espresso">
+      <a class="z-promo z-promo--dark" href={newsletterHref} data-mp-cta="AI Espresso" data-mp-location="insights_promo">
+        <span>
+          <b>{t('Three AI stories with your first coffee')}</b>
+          <span class="z-promo__p">{t('AI Espresso, on weekday mornings. Free, leave any time.')}</span>
+          <span class="z-promo__btn">{t('Subscribe free')}</span>
+        </span>
+        <img class="z-promo__pic" src="/revolution/h/covers/resource-newsletter-d-s.webp" alt="" width="640" height="400" loading="lazy" decoding="async" />
+      </a>
+      <a class="z-promo" href={compareHref}>
+        <span>
+          <b>{t('Compare AI models on the work')}</b>
+          <span class="z-promo__p">{labels.comparisonsLead}</span>
+          <span class="z-more">{t('Explore comparisons')}<Ph n="caret-right" s={14} /></span>
+        </span>
+        {newestPair && <span class="z-promo__vs" aria-hidden="true" dir="ltr"><em>{newestPair[0]}</em><em>vs</em><em>{newestPair[1]}</em></span>}
+      </a>
+    </section>
+
+    <section class="wrap z-row" aria-labelledby="latest-heading">
+      <div class="z-row__h">
+        <h2 id="latest-heading">{t('Latest')}</h2>
+        <a class="z-more" href="#all-articles">{t('View all')}<Ph n="caret-right" s={14} /></a>
+      </div>
+      <div class="z-grid">{latest.map((p) => <InsightCard {...card} post={p} href={hrefOf(p)} read={readOf(p)} date={dateOf(p)} />)}</div>
+    </section>
+
+    {agentCards.length > 0 && (
+      <section class="wrap z-row" aria-labelledby="agents-heading">
+        <div class="z-row__h">
+          <div><h2 id="agents-heading">{labels.agentsHeading}</h2><p>{labels.agentsLead}</p></div>
+          <button type="button" class="z-more" data-filter-cat="agents">{t('View all')}<Ph n="caret-right" s={14} /></button>
+        </div>
+        <div class="z-grid">{agentCards.map((p) => <InsightCard {...card} post={p} href={hrefOf(p)} read={readOf(p)} date={dateOf(p)} />)}</div>
+      </section>
+    )}
+
+    {playbookCards.length > 0 && (
+      <section class="wrap z-row" aria-labelledby="playbooks-heading">
+        <div class="z-row__h">
+          <div><h2 id="playbooks-heading">{labels.playbooksHeading}</h2><p>{labels.playbooksLead}</p></div>
+          <button type="button" class="z-more" data-filter-cat="playbooks">{t('View all')}<Ph n="caret-right" s={14} /></button>
+        </div>
+        <div class="z-grid">{playbookCards.map((p) => <InsightCard {...card} post={p} href={hrefOf(p)} read={readOf(p)} date={dateOf(p)} />)}</div>
+      </section>
+    )}
+
+    {pairCards.length > 0 && (
+      <section class="wrap z-row" aria-labelledby="comparisons-heading">
+        <div class="z-row__h">
+          <div><h2 id="comparisons-heading">{t('Head to head')}</h2><p>{labels.comparisonsLead}</p></div>
+          <a class="z-more" href={compareHref}>{t('View all')}<Ph n="caret-right" s={14} /></a>
+        </div>
+        <div class="z-grid">{pairCards.map((p) => <InsightCard {...card} post={p} href={hrefOf(p)} read={readOf(p)} date={dateOf(p)} />)}</div>
+      </section>
+    )}
+  </div>
+
+  <section class="wrap z-row" id="all-articles" aria-labelledby="all-heading">
+    <div class="z-row__h">
+      <h2 id="all-heading"><span data-all-title data-all={t('All insights')} data-agents={labels.agentsHeading} data-playbooks={labels.playbooksHeading}>{t('All insights')}</span><small id="article-count" aria-live="polite" data-locale={locale} data-forms={JSON.stringify(forms)}><span data-n>{posts.length}</span> <span data-unit>{unit(posts.length)}</span></small></h2>
+      <button type="button" class="z-more" data-filter-cat="All" data-back hidden>{t('Back to all')}<Ph n="caret-right" s={14} /></button>
+    </div>
+    <div class="z-list" data-list>
+      {all.map((p) => <InsightCard {...card} row post={p} href={hrefOf(p)} read={readOf(p)} date={dateOf(p)} groups={groupsOf(p)} />)}
+    </div>
+    <p id="no-results" class="z-none" hidden>{labels.empty} {labels.emptyHint}</p>
+  </section>
+
+  {ask && (
+    <section class="wrap pg-sec page-ask">
+      <div class="ask">
+        <div>
+          <p class="ask__k">{ask.kicker}</p>
+          <h2 class="t-h2">{ask.heading}</h2>
+          <p class="ask__p">{ask.body}</p>
+        </div>
+        <div class="ask__acts"><a class="btnx btnx--ink" href={newsletterHref} data-mp-cta="newsletter" data-mp-location="insights_ask">{ask.cta}<Ph n="arrow-right" s={16} class="flip" /></a></div>
+      </div>
+    </section>
+  )}
+</div>
+
+<script>
+  // Nothing here asserts an element exists: an index without a filter is still an index.
+  function init() {
+    const root = document.querySelector<HTMLElement>('[data-insights]');
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = '1';
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s);
+    const $$ = <T extends HTMLElement>(s: string) => [...root.querySelectorAll<T>(s)];
+
+    /* ---- the full list: category and search ---- */
+    const chips = $$<HTMLButtonElement>('.cat-btn');
+    const rows = $$('.js-article');
+    const home = $('[data-home]');
+    const list = $('[data-list]');
+    const find = $<HTMLInputElement>('[data-find]');
+    const title = $('[data-all-title]');
+    const count = $('#article-count');
+    const forms: Record<string, string> = JSON.parse(count?.dataset.forms ?? '{}');
+    const plural = new Intl.PluralRules(count?.dataset.locale);
+    const none = $('#no-results');
+    const back = $('[data-back]');
+    let cat = 'All';
+
+    const apply = (push = false) => {
+      const q = (find?.value ?? '').trim().toLowerCase();
+      const plain = cat === 'All' && !q;
+      let n = 0;
+      for (const row of rows) {
+        const inCat = cat === 'All' || row.dataset.category === cat || (row.dataset.groups ?? '').split(' ').includes(cat);
+        const hit = inCat && (!q || (row.textContent ?? '').toLowerCase().includes(q));
+        row.hidden = !hit;
+        if (hit) n++;
+      }
+      for (const c of chips) c.setAttribute('aria-selected', String(c.dataset.cat === cat));
+      if (home) home.hidden = !plain;
+      if (back) back.hidden = plain;
+      if (none) none.hidden = n > 0;
+      const num = count?.querySelector('[data-n]');
+      const unit = count?.querySelector('[data-unit]');
+      if (num && unit) {
+        num.textContent = String(n);
+        unit.textContent = forms[plural.select(n)] ?? forms.other;
+      }
+      list?.classList.toggle('is-cards', !plain);
+      if (title) {
+        const chip = chips.find((c) => c.dataset.cat === cat && cat !== 'All');
+        title.textContent = chip?.firstChild?.textContent ?? title.dataset[cat] ?? title.dataset.all ?? '';
+      }
+      if (push) {
+        const url = new URL(location.href);
+        if (cat === 'All') url.searchParams.delete('cat');
+        else url.searchParams.set('cat', cat);
+        url.hash = '';
+        history.replaceState(history.state, '', url.toString());
+      }
+    };
+    const pick = (next: string, push: boolean) => {
+      cat = next;
+      if (next === 'All' && find) find.value = '';
+      apply(push);
+    };
+    chips.forEach((c) => c.addEventListener('click', () => pick(c.dataset.cat ?? 'All', true)));
+    $$<HTMLButtonElement>('[data-filter-cat]').forEach((b) => b.addEventListener('click', () => {
+      pick(b.dataset.filterCat ?? 'All', true);
+      scrollTo({ top: 0, behavior: 'instant' });
+    }));
+    find?.addEventListener('input', () => apply());
+    const wanted = new URL(location.href).searchParams.get('cat') ?? 'All';
+    const known = wanted === 'All' || wanted === 'agents' || wanted === 'playbooks' || chips.some((c) => c.dataset.cat === wanted);
+    pick(known ? wanted : 'All', false);
+
+    /* ---- the carousel: moves on every six seconds, waits while someone points at it or is inside it ---- */
+    const box = $('[data-carousel]');
+    const slides = $$<HTMLAnchorElement>('[data-slide]');
+    const segs = $$<HTMLButtonElement>('[data-seg]');
+    if (!box || !home || slides.length < 2) return;
+    let at = 0;
+    let held = false;
+    let timer = 0;
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const plan = () => {
+      clearTimeout(timer);
+      if (!still && !held) timer = window.setTimeout(() => (root.isConnected ? go(at + 1) : undefined), 6000);
+    };
+    const go = (to: number) => {
+      at = (to + slides.length) % slides.length;
+      slides.forEach((s, i) => {
+        const on = i === at;
+        s.classList.toggle('is-on', on);
+        s.tabIndex = on ? 0 : -1;
+        if (on) s.removeAttribute('aria-hidden');
+        else s.setAttribute('aria-hidden', 'true');
+      });
+      segs.forEach((s, i) => {
+        s.className = i === at ? 'on' : i < at ? 'done' : '';
+        if (i === at) s.setAttribute('aria-current', 'true');
+        else s.removeAttribute('aria-current');
+      });
+      plan();
+    };
+    const hold = (v: boolean) => {
+      held = v;
+      home.classList.toggle('is-held', v);
+      // The bar restarts with the wait, so the two never disagree.
+      if (v) clearTimeout(timer);
+      else go(at);
+    };
+    segs.forEach((s, i) => s.addEventListener('click', () => go(i)));
+    $$<HTMLButtonElement>('[data-step]').forEach((b) => b.addEventListener('click', () => go(at + Number(b.dataset.step))));
+    box.addEventListener('pointerenter', (e) => e.pointerType === 'mouse' && hold(true));
+    box.addEventListener('pointerleave', (e) => e.pointerType === 'mouse' && hold(false));
+    box.addEventListener('focusin', () => hold(true));
+    box.addEventListener('focusout', (e) => !box.contains(e.relatedTarget as Node | null) && hold(false));
+    go(0);
+  }
+  document.addEventListener('astro:page-load', init);
+</script>

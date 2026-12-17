@@ -1,7 +1,9 @@
 /* The three service pages of the preview (GTM, Marketing, Growth). Copy taken over from the previous
    public/revolution/{gtm,marketing,growth}.html; nothing here is new claim or new number. */
 
-export type Build = { t: string; d: string; pts: string[]; tools: string[]; link?: [string, string] };
+import type { ObjName } from './objects';
+/** `pic`: the object on the card (data/objects.ts). */
+export type Build = { t: string; pic: ObjName; d: string; pts: string[]; tools: string[]; link?: [string, string] };
 export type Lens = {
   key: 'gtm' | 'marketing' | 'growth';
   title: string;
@@ -49,10 +51,10 @@ export const LENSES: Record<Lens['key'], Lens> = {
     builds: {
       h: ['What I build', 'for GTM'],
       items: [
-        { t: 'Pipeline architecture', d: 'CRM, outbound, and paid connected into one operating model.', pts: ['Shared lifecycle stages in the CRM', 'Outbound and paid writing to the same records', 'One pipeline view for the Monday review'], tools: ['HubSpot', 'Pipedrive', 'Make'], link: ['Case: form to CRM handoff', 'work/form-to-crm-handoff.html'] },
-        { t: 'RevOps and attribution', d: 'Stage definitions and reports that show where deals stall.', pts: ['Stage definitions sales agrees to', 'Routing with an owner per segment', 'Attribution from first touch to won'], tools: ['GA4', 'PostHog', 'HubSpot'], link: ['See the performance hub', 'apps/marketing-performance-hub.html'] },
-        { t: 'Outbound', d: 'Account lists scored on buying signals, with AI drafts a person approves.', pts: ['ICP score from real buying signals', 'A drafted first line per account', 'A human check before anything is sent'], tools: ['Apollo', 'LinkedIn', 'Claude'], link: ['See Relora', 'app.html?app=relora'] },
-        { t: 'Paid decisions', d: 'AdsAI puts today’s decisions above the charts. About $5 per optimisation run.', pts: ['A decision queue with the data inline', 'One row per campaign: ICP fit, ROAS, state', 'Budget and pacing alerts in the morning'], tools: ['Google Ads'], link: ['See AdsAI', 'app.html?app=adsai'] },
+        { t: 'Pipeline architecture', pic: 'layers', d: 'CRM, outbound, and paid connected into one operating model.', pts: ['Shared lifecycle stages in the CRM', 'Outbound and paid writing to the same records', 'One pipeline view for the Monday review'], tools: ['HubSpot', 'Pipedrive', 'Make'], link: ['Case: form to CRM handoff', 'work/form-to-crm-handoff.html'] },
+        { t: 'RevOps and attribution', pic: 'gauge', d: 'Stage definitions and reports that show where deals stall.', pts: ['Stage definitions sales agrees to', 'Routing with an owner per segment', 'Attribution from first touch to won'], tools: ['GA4', 'PostHog', 'HubSpot'], link: ['See the performance hub', 'apps/marketing-performance-hub.html'] },
+        { t: 'Outbound', pic: 'chat', d: 'Account lists scored on buying signals, with AI drafts a person approves.', pts: ['ICP score from real buying signals', 'A drafted first line per account', 'A human check before anything is sent'], tools: ['Apollo', 'LinkedIn', 'Claude'], link: ['See Relora', 'app.html?app=relora'] },
+        { t: 'Paid decisions', pic: 'receipt', d: 'AdsAI puts today’s decisions above the charts. About $5 per optimisation run.', pts: ['A decision queue with the data inline', 'One row per campaign: ICP fit, ROAS, state', 'Budget and pacing alerts in the morning'], tools: ['Google Ads'], link: ['See AdsAI', 'app.html?app=adsai'] },
       ],
     },
     proof: 'cost',
@@ -95,9 +97,9 @@ export const LENSES: Record<Lens['key'], Lens> = {
     builds: {
       h: ['Marketing', 'I build'],
       items: [
-        { t: 'Positioning', d: 'One sentence on who you are for and why you win. The site, the deck and outbound all use it.', pts: ['One positioning sentence', 'A message house for site and sales', 'A homepage rewritten to it'], tools: ['Claude', 'Notion'], link: ['See Woody', 'app.html?app=woody'] },
-        { t: 'Traceable demand', d: 'Channels and content tagged so every lead shows its source in the CRM.', pts: ['Source rules shared by the CRM and analytics', 'Content mapped to pipeline stages', 'A monthly channel review'], tools: ['Google Ads', 'GA4'], link: ['See the performance hub', 'apps/marketing-performance-hub.html'] },
-        { t: 'Point of view', d: 'I publish one opinion a week on LinkedIn and the blog. Sales picks the topics with me.', pts: ['Content pillars agreed with sales', 'A weekly publishing rhythm', 'A voice check before anything is published'], tools: ['Canva', 'Figma'], link: ['Read the notes', 'insights.html'] },
+        { t: 'Positioning', pic: 'keys', d: 'One sentence on who you are for and why you win. The site, the deck and outbound all use it.', pts: ['One positioning sentence', 'A message house for site and sales', 'A homepage rewritten to it'], tools: ['Claude', 'Notion'], link: ['See Woody', 'app.html?app=woody'] },
+        { t: 'Traceable demand', pic: 'funnel', d: 'Channels and content tagged so every lead shows its source in the CRM.', pts: ['Source rules shared by the CRM and analytics', 'Content mapped to pipeline stages', 'A monthly channel review'], tools: ['Google Ads', 'GA4'], link: ['See the performance hub', 'apps/marketing-performance-hub.html'] },
+        { t: 'Point of view', pic: 'chat', d: 'I publish one opinion a week on LinkedIn and the blog. Sales picks the topics with me.', pts: ['Content pillars agreed with sales', 'A weekly publishing rhythm', 'A voice check before anything is published'], tools: ['Canva', 'Figma'], link: ['Read the notes', 'insights.html'] },
       ],
     },
     proof: 'pov',
@@ -140,9 +142,9 @@ export const LENSES: Record<Lens['key'], Lens> = {
     builds: {
       h: ['How it', 'runs'],
       items: [
-        { t: 'Weekly experiments', d: 'A ranked backlog, one test a week, results read in revenue.', pts: ['A backlog ranked by impact, confidence and ease', 'One test a week', 'Results read in revenue'], tools: ['PostHog', 'GA4'], link: ['See growth analytics', 'apps/service-growth-analytics.html'] },
-        { t: 'Activation and retention', d: 'I define the activation event, track it in PostHog and fix the step where users drop.', pts: ['The activation event, defined and tracked', 'Weekly cohorts in PostHog', 'Fixes for the step where users drop'], tools: ['Supabase', 'PostHog'], link: ['See Growth B2C', 'app.html?app=growth'] },
-        { t: 'Lifecycle messaging', d: 'Emails and in-app messages triggered by what users do, set up once in the CRM.', pts: ['Triggers set by what users do', 'Messages set up once in the CRM', 'Every branch reported in the CRM'], tools: ['Slack', 'Notion', 'Make'], link: ['Case: lifecycle interventions', 'work/lifecycle-intervention-design.html'] },
+        { t: 'Weekly experiments', pic: 'toggle', d: 'A ranked backlog, one test a week, results read in revenue.', pts: ['A backlog ranked by impact, confidence and ease', 'One test a week', 'Results read in revenue'], tools: ['PostHog', 'GA4'], link: ['See growth analytics', 'apps/service-growth-analytics.html'] },
+        { t: 'Activation and retention', pic: 'bars', d: 'I define the activation event, track it in PostHog and fix the step where users drop.', pts: ['The activation event, defined and tracked', 'Weekly cohorts in PostHog', 'Fixes for the step where users drop'], tools: ['Supabase', 'PostHog'], link: ['See Growth B2C', 'app.html?app=growth'] },
+        { t: 'Lifecycle messaging', pic: 'letter', d: 'Emails and in-app messages triggered by what users do, set up once in the CRM.', pts: ['Triggers set by what users do', 'Messages set up once in the CRM', 'Every branch reported in the CRM'], tools: ['Slack', 'Notion', 'Make'], link: ['Case: lifecycle interventions', 'work/lifecycle-intervention-design.html'] },
       ],
     },
     proof: 'cohort',

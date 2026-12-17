@@ -1,4 +1,5 @@
 import { rateLimit, clientIp } from '../_utils/ratelimit';
+import { isSameOrigin } from './ask';
 
 interface PagesFunctionContext {
   request: Request;
@@ -28,6 +29,9 @@ function json(data: unknown, init: ResponseInit = {}) {
 }
 
 export async function onRequestPost({ request, env }: PagesFunctionContext) {
+  // Only the site's own pages may send: no other site, no plain script.
+  if (!isSameOrigin(request)) return json({ error: 'Forbidden' }, { status: 403 });
+
   // Anti-abuse: 5 messages / 10 min / IP (protects Resend quota and the inbox).
   const rl = await rateLimit(env.RATE_LIMIT, `contact:${clientIp(request)}`, 5, 600);
   if (!rl.ok) return rl.response!;

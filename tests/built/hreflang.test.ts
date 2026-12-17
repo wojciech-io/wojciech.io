@@ -26,6 +26,7 @@ const EXPECTED_ABOUT_ALTERNATES: Array<[string, string]> = [
   ['it-IT', 'https://wojciech.io/it/about/'],
   ['es-ES', 'https://wojciech.io/es/about/'],
   ['pl', 'https://wojciech.io/pl/about/'],
+  ['ar', 'https://wojciech.io/ar/about/'],
 ];
 
 const EXPECTED_CV_ALTERNATES: Array<[string, string]> = [

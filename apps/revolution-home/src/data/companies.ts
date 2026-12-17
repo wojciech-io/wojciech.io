@@ -5,7 +5,8 @@
  * a live Insights article about that company (codilime: lead-scoring-that-survives-sales, tekhuset:
  * nordic-market-entry-unknown-brand, sentione: cee-b2b-saas-international-gtm). Title and period come from `roles`.
  *
- * Percentages stay off these pages until each has a definition, a period and a source (the same rule as receipts.tsx).
+ * `stats` (16.12.2026, his request): `mine` are results and scope already public on wojciech.io/cv and /about, in his
+ * words; the others describe the company, not him, each read on the company's own page that day. Never mix the two.
  * These pages are roles with a name on them. The practice cases under work/ are anonymous, so neither links to the other.
  */
 export interface Company {
@@ -21,13 +22,13 @@ export interface Company {
   h1: string;
   lede: string;
   did: [string, string][];
+  /** whose the numbers are, the numbers (a result also says what brought it, from the same cv.ts bullet), their source;
+      `covers`: points of `did` the results already tell, left out beside them */
+  stats?: { of: 'results' | 'scope' | 'promoted' | 'company'; items: [string, string, string?, [string, string]?][]; src?: [string, string]; covers?: string[] };
   /** names in `references` (about.ts), people who worked with me there */
   refs?: string[];
   /** label, title, address: at most two */
   read?: [string, string, string][];
-  /** file stem in public/revolution/h/foto, with a -720 and (unless small) a -1200 version */
-  photo: string;
-  small?: boolean;
 }
 
 const LIVE = 'https://wojciech.io/insights/';
@@ -39,6 +40,7 @@ export const COMPANIES: Company[] = [
     sector: 'B2B technology services',
     h1: 'Which account to call first',
     lede: 'CodiLime sells cloud and network security work to technical buyers. I built the lead score, and the funnel dashboard that went out with it.',
+    stats: { of: 'company', items: [['250', 'engineers'], ['>90%', 'of clients are based in Silicon Valley']], src: ['codilime.com', 'https://codilime.com/about/'] },
     did: [
       ['Lead scoring', 'The score sets account priority. The dashboard shows whether that account got worked, and how fast.'],
       ['One enterprise plan', 'Content, SEO, paid tests, lifecycle emails and sales follow-up, planned together.'],
@@ -46,14 +48,14 @@ export const COMPANIES: Company[] = [
       ['Weekly pipeline review', 'Campaign data went into a weekly review, and revenue decisions came out of it.'],
     ],
     read: [['Article', 'Lead scoring that survives contact with sales', 'insight.html'], ['Article', 'Put a review step before an AI-driven CRM update', 'insights/ai-review-before-crm-write.html']],
-    photo: 'codilime-2',
   },
   {
     slug: 'webwave', key: 'webwave', name: 'WebWave', title: 'WebWave: from first visit to paid plan',
     description: 'Positioning, acquisition sprints and growth reporting for WebWave, an AI website builder.',
     sector: 'AI website builder',
     h1: 'From first visit to paid plan',
-    lede: 'WebWave is an AI website builder. I worked on how it presents itself, how people start a trial and what they hear after signing up.',
+    lede: 'Six months of strategic growth and GTM advice for an AI website builder: positioning, the trial and everything people hear after signing up.',
+    stats: { of: 'company', items: [['550k+', 'users'], ['94', 'countries with customers'], ['2023', 'joined the WeNet group', '', ['antyweb.pl', 'https://antyweb.pl/webwave-dolacza-do-grupy-wenet']]], src: ['webwave.me', 'https://webwave.me/about'] },
     did: [
       ['Positioning', 'I rewrote the AI message around three things: using the builder, starting a trial and bringing in partners.'],
       ['Acquisition sprints', 'Paid, SEO, activation emails and onboarding inside the product.'],
@@ -61,7 +63,6 @@ export const COMPANIES: Company[] = [
       ['One message after sign-up', 'Website funnels, CRM follow-up and onboarding messages follow one path to conversion.'],
     ],
     read: [['Article', 'Measure activation with a mature denominator', 'insights/measure-mature-cohorts.html']],
-    photo: 'webwave-1',
   },
   {
     slug: 'tekhuset', key: 'tekhuset', name: 'Tekhuset', title: 'Tekhuset: Nordic growth for IVISKIN and Neatsvor',
@@ -69,15 +70,15 @@ export const COMPANIES: Company[] = [
     sector: 'Nordic ecommerce',
     h1: 'An unknown brand loses at checkout',
     lede: 'I ran Nordic growth for IVISKIN and Neatsvor. Both stores had to earn trust before more traffic was worth buying.',
+    stats: { of: 'results', items: [['+25%', 'conversion in the Nordic stores', 'Checkout, product pages and tracking first, then tests in the store.'], ['Top 3', 'in Nordic search results', 'IVISKIN and Neatsvor climbed into the top 3 and top 5.', ['LinkedIn', 'https://www.linkedin.com/in/wojciech-luszczynski/']]], src: ['wojciech.io/cv', 'https://wojciech.io/cv/'], covers: ['Checkout first', 'Search results'] },
     did: [
       ['Reporting on margin', 'I rebuilt the analytics so trading decisions start from ad spend, conversion and margin together.'],
       ['Checkout first', 'I worked on checkout, product pages and tracking, then kept running experiments in the store.'],
-      ['Search', 'Top search positions grew across the Nordic stores.'],
+      ['Search results', 'Top search positions grew across the Nordic stores.'],
       ['Two brands, one owner', 'SEO, PPC, conversion and merchandising for both brands were my job.'],
     ],
     refs: ['Johanna Elise Adolfsen', 'Ida Sofie Fritzø Visnes'],
     read: [['Article', 'Selling into the Nordics when nobody there has heard of you', `${LIVE}nordic-market-entry-unknown-brand/`], ['Article', 'Find the ecommerce step worth testing', 'insights/find-ecommerce-friction.html']],
-    photo: 'tekhuset-1',
   },
   {
     slug: 'sentione', key: 'sentione', name: 'SentiOne', title: 'SentiOne: five markets, one weekly rhythm',
@@ -85,30 +86,31 @@ export const COMPANIES: Company[] = [
     sector: 'B2B SaaS, social listening and conversational AI',
     h1: 'Five markets, one weekly rhythm',
     lede: 'A buyer in Chicago has no reference point for a software company from Central Europe. I ran growth in the EU, UK, US, LATAM and the UAE as one operation.',
+    stats: { of: 'results', items: [['+80%', 'new customers', 'Launch messages tied to the product roadmap, and tests across the customer lifecycle.'], ['+50%', 'website traffic', 'SEO, articles that explain the category, and work with analysts.'], ['+20%', 'sales', 'Tests of landing pages and offers.']], src: ['wojciech.io/cv', 'https://wojciech.io/cv/'], covers: ['Category content', 'Experiments'] },
     did: [
       ['One rhythm', 'The same weekly routine, the same pipeline definitions and one log of experiments in every market.'],
       ['Local in three places', 'We adapted the proof, the way the problem is described and the buying process. The rest stayed shared.'],
       ['Category content', 'SEO, category content and analyst education put SentiOne into the words each market already used.'],
       ['Experiments', 'Messages followed the product roadmap. Lifecycle, landing page and offer tests ran alongside.'],
-      ['Named accounts in the UAE', 'Buyers in the Gulf reward depth over reach, so the work there was account-based.'],
+      ['Named accounts in the UAE', 'Buyers in the Gulf reward depth over reach, so the work there was account-based. In 2022 e& enterprise became a partner and offered SentiOne Automate to its own customers.'],
     ],
     refs: ['Daniel Kajak', 'Martyna Knitter', 'Felix Ostrowicki'],
     read: [['Article', 'Running GTM for a CEE B2B SaaS across five markets at once', `${LIVE}cee-b2b-saas-international-gtm/`]],
-    photo: 'sentione-1',
   },
   {
     slug: 'gi-group', key: 'gigroup', name: 'Gi Group Holding', title: 'Gi Group Holding: AI for HR operations',
     description: 'AI initiatives, HR process mapping and adoption programs across country units at Gi Group Holding.',
     sector: 'HR tech and enterprise AI',
     h1: 'AI for HR teams, country by country',
-    lede: 'I led the AI initiatives and the internal innovation roadmap for HR operations at Gi Group Holding.',
+    lede: 'A one-year contract in Milan, partly remote. I built the AI roadmap for HR and recruitment operations.',
+    stats: { of: 'company', items: [['34', 'countries'], ['8k+', 'people'], ['20k+', 'client companies']], src: ['gigroupholding.com, 2022', 'https://www.gigroupholding.com/fy2022-performance-results-gi-group-holding-2'] },
     did: [
       ['Process map', 'I mapped HR processes across country units, shared services, recruiting and delivery.'],
       ['From idea to pilot', 'AI use cases became recruiting pilots and service workflows.'],
+      ['Plans with risk controls', 'Each use case got a project plan, risk controls and a rollout roadmap, agreed with suppliers and local market owners.'],
       ['Adoption', 'I ran programs for executives, operations teams, change leads and local markets, and prepared the materials.'],
     ],
     read: [['Article', 'Put a review step before an AI-driven CRM update', 'insights/ai-review-before-crm-write.html']],
-    photo: 'gigroup-1', small: true,
   },
   {
     slug: 'getresponse', key: 'getresponse', name: 'GetResponse', title: 'GetResponse: lifecycle marketing after sign-up',
@@ -116,42 +118,54 @@ export const COMPANIES: Company[] = [
     sector: 'Email and marketing automation',
     h1: 'What a customer hears after signing up',
     lede: 'GetResponse is a global email and marketing automation company. I ran its lifecycle marketing, from onboarding to expansion.',
+    stats: { of: 'company', items: [['350k+', 'customers worldwide'], ['183', 'countries'], ['27', 'languages in the platform', '', ['destinationcrm.com, 2018', 'https://www.destinationcrm.com/Articles/CRM-News/CRM-Across-the-Wire/GetResponse-Enhances-Its-Marketing-Platform-128020.aspx']]], src: ['getresponse.com', 'https://www.getresponse.com/about'] },
     did: [
       ['Segments and tests', 'CRM segmentation, A/B tests and one way to measure campaigns globally.'],
-      ['Retention', 'Programs by region, language, cohort and funnel stage.'],
+      ['Keeping customers', 'Programs by region, language, cohort and funnel stage.'],
       ['Tied to a step', 'Every journey had a job: onboarding, activation, trial to paid or expansion.'],
       ['Rules for the CRM', 'Segments, send cadence, campaign QA and reporting followed the same routine.'],
     ],
     refs: ['Sławomir Sulikowski', 'Rob Sikorski', 'Piotr Sobczyk'],
     read: [['Article', 'Build email segments a reviewer can audit', 'insights/overlap-safe-email-audiences.html']],
-    photo: 'getresponse-1',
   },
   {
     slug: 'marquard-media', key: 'marquard', name: 'Marquard Media Group', title: 'Marquard Media Group: nine portals, one strategy',
     description: 'One digital strategy, rebuilt SEO and shared attribution reporting for nine portals at Marquard Media Group.',
     sector: 'Media group',
     h1: 'Nine portals, one strategy',
-    lede: 'Cosmopolitan, Esquire and Harper’s Bazaar were among the titles. I was responsible for the digital strategy of all nine portals.',
+    lede: 'I was responsible for the digital strategy of all nine portals: Playboy, Cosmopolitan, Harper’s Bazaar, Joy, Esquire, CKM, Kozaczek, Papilot and Zeberka.',
+    stats: { of: 'scope', items: [['9', 'portals'], ['21', 'people in five teams, sales included'], ['1.18M', 'users of Kozaczek.pl in September 2019', '', ['wirtualnemedia.pl', 'https://www.wirtualnemedia.pl/artykul/koniec-playboy-ckm-cosmopolitan-esquire-harper-s-bazaar-joy-marquard-media-polska-rezygnuje-z-tytulow-prasowych-prace-straci-ok-50-osob']]], src: ['LinkedIn', 'https://www.linkedin.com/in/wojciech-luszczynski/'] },
     did: [
       ['Strategy', 'SEO, UX, PPC, audience growth and monetization, planned together.'],
       ['SEO rebuilt', 'I changed how the portals worked on search: visibility, technical upkeep and the pace of publishing.'],
+      ['ShoppieGo', 'An app for finding discount coupons in augmented reality. I took it to market, from requirements to launch, for shoppers and for brands.'],
       ['One attribution report', 'Editorial, product and sales made decisions from the same numbers.'],
       ['Many owners', 'I coordinated digital teams, vendors, editors and brand owners.'],
     ],
     read: [['Article', 'Measure AI search visibility with repeatable questions', 'insights/evaluate-ai-search-visibility.html']],
-    photo: 'marquard-1',
   },
   {
     slug: 'lilla-house', key: 'lilla', name: 'Lilla House Digital', title: 'Lilla House Digital: leads for local property',
     description: 'SEO, paid campaigns and offer pages for local property at Lilla House Digital.',
     sector: 'SEO, paid, social and content',
     h1: 'Leads for local property',
-    lede: 'I was Head of Marketing at Lilla House Digital. The work was property offers, sold locally.',
+    lede: 'Lilla House Digital is a marketing agency in Łódź. I was Head of Marketing and ran campaigns for local property and service offers.',
     did: [
       ['Search and paid', 'I built lead generation from SEO and paid ads, down to the sales page.'],
       ['Offer pages', 'I improved the pages, the tracking and the local content, with lead quality in mind.'],
+      ['Budget by result', 'I measured campaigns against ROI, moved spend to what worked and managed the agencies and vendors.'],
     ],
-    photo: 'lilla-1',
+  },
+  {
+    slug: 'moliera2', key: 'moliera2', name: 'Moliera2', title: 'Moliera2: campaigns for designer fashion',
+    description: 'E-commerce campaigns and a marketing and PR strategy for Moliera2, an online store with designer fashion.',
+    sector: 'Fashion e-commerce',
+    h1: 'Campaigns for designer fashion',
+    lede: 'Moliera2 is an online store with designer clothes for women and men. I ran a project for it in 2018.',
+    did: [
+      ['E-commerce campaigns', 'I ran the campaigns for the online store.'],
+      ['Marketing and PR strategy', 'I built the strategy for marketing and public relations that the campaigns followed.'],
+    ],
   },
   {
     slug: 'city-of-lodz', key: 'lodz', name: 'City of Łódź Office', title: 'City of Łódź: eight years of city communication',
@@ -159,11 +173,17 @@ export const COMPANIES: Company[] = [
     sector: 'Public sector, brand and PR',
     h1: 'Eight years of speaking for a city',
     lede: 'I led marketing communication and PR at the City of Łódź Office.',
+    stats: { of: 'promoted', items: [
+      ['104', 'city buildings in the Mia100 Kamienic renewal', 'I promoted the programme that renovated the city’s old tenement houses.', ['dzieje.pl, 2014', 'https://dzieje.pl/node/25843']],
+      ['345', 'couples applied for city IVF support', 'In its first year. I helped tell residents that the programme existed.', ['mp.pl, 2017', 'https://www.mp.pl/pacjent/ciaza/aktualnosci/170750,lodz-po-roku-dzialania-miejskiego-programu-in-vitro-88-ciaz-i-22-dzieci']],
+    ] },
     did: [
-      ['City brand', 'Brand communication, PR campaigns and the story told to the city’s stakeholders.'],
+      ['lodz.pl and social media', 'The rollout of the lodz.pl portal, the social media strategy and new channels to reach residents.'],
+      ['Residents and districts', 'Everyday communication with residents and support for the districts of the city.'],
+      ['The team', 'I put together and led the communications and social media team, and managed the communications budget.'],
       ['Press and crisis', 'Media relations, crisis communication and public messages across city projects.'],
+      ['City brand', 'Brand communication, PR campaigns and the story told to the city’s stakeholders.'],
     ],
-    photo: 'lodz-1',
   },
   {
     slug: 'mbank', key: 'mbank', name: 'mBank', title: 'mBank: retail banking launches',
@@ -171,12 +191,12 @@ export const COMPANIES: Company[] = [
     sector: 'Retail banking',
     h1: 'Retail banking launches',
     lede: 'I was a Retail Marketing Specialist at mBank, early in my career.',
+    stats: { of: 'company', items: [['5.7M', 'retail customers']], src: ['mbank.pl, 2024', 'https://www.mbank.pl/pdf/relacje-inwestorskie/raport-roczny/2024/management-board-report.pdf'] },
     did: [
       ['Launches', 'I coordinated retail launches, branch campaigns and product communication.'],
       ['Sales materials', 'I supported acquisition and sales materials, and the rollout of customer offers.'],
     ],
     refs: ['Dariusz Gołębiewski'],
-    photo: 'mbank-3',
   },
   {
     slug: 'lcdnikp', key: 'lcdnikp', name: 'LCDNiKP', title: 'LCDNiKP: teaching IT to adults',
@@ -188,7 +208,6 @@ export const COMPANIES: Company[] = [
       ['Classes', 'Practical IT, CMS and web design.'],
       ['Course materials', 'I prepared materials on office tools, internet services and publishing.'],
     ],
-    photo: 'lcdnikp-2',
   },
 ];
 

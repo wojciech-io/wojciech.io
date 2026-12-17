@@ -42,11 +42,10 @@ const owner = personName(getLocaleFromPath(Astro.url.pathname));
   description={magnet.meta.description}
   schema={[breadcrumbSchema, pageSchema]}
 >
-  <section class="relative overflow-hidden pt-20 pb-14 border-b border-[var(--color-border)]">
-    <div class="relative mx-auto max-w-6xl px-6">
+  <section class="pg">
+    <div class="wrap relative">
       <div class="flex items-center gap-3 mb-4">
-        <span class="h-px w-9 bg-[var(--color-accent-cta)]" aria-hidden="true"></span>
-        <a href="/resources/" class="obs-label-accent">Resources</a>
+        <a href="/resources/" class="kick">Resources</a>
       </div>
       <h1 class="t-h1 text-[var(--color-text)] mb-5 max-w-3xl">{magnet.title}</h1>
       <p class="t-lead text-[var(--color-text-muted)] max-w-2xl">
@@ -55,8 +54,8 @@ const owner = personName(getLocaleFromPath(Astro.url.pathname));
     </div>
   </section>
 
-  <section class="py-[var(--space-section)] border-b border-[var(--color-border)]">
-    <div class="mx-auto max-w-6xl px-6 grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-16">
+  <section class="pg-sec">
+    <div class="wrap grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-16">
       <div>
         <h2 class="t-h3 text-[var(--color-text)] mb-6">What you get</h2>
         <ul class="magnet-list">
@@ -91,7 +90,7 @@ const owner = personName(getLocaleFromPath(Astro.url.pathname));
                 <input type="checkbox" id="magnet-consent" name="consent" required />
                 <span>I agree to receive the AI Espresso newsletter by email from {owner} and accept the <a href="/terms/">Terms</a> and <a href="/privacy/">Privacy policy</a>. Unsubscribe anytime.</span>
               </label>
-              <button type="submit" id="magnet-btn" class="t-button btn-press magnet-submit">Open the downloads</button>
+              <button type="submit" id="magnet-btn" class="btnx btnx--lime">Open the downloads</button>
               <p id="magnet-status" class="magnet-status" role="status" aria-live="polite"></p>
             </form>
           </div>
@@ -123,9 +122,9 @@ const owner = personName(getLocaleFromPath(Astro.url.pathname));
   </section>
 
   {magnet.offer && (
-    <section class="py-12 border-b border-[var(--color-border)]">
-      <div class="mx-auto max-w-6xl px-6">
-        <div class="magnet-offer">
+    <section class="pg-sec">
+      <div class="wrap">
+        <div class="panel panel--pad">
           <h2 class="t-h3 text-[var(--color-text)] mb-2">{magnet.offer.heading}</h2>
           <p class="t-small text-[var(--color-text-muted)] max-w-2xl">{magnet.offer.body}</p>
         </div>
@@ -135,15 +134,15 @@ const owner = personName(getLocaleFromPath(Astro.url.pathname));
 
   <!-- The one call to action on the page. Same booking behaviour as CTABand,
        without its secondary button. page-ask hides the footer sign-up band. -->
-  <section class="page-ask bg-[var(--color-bg)] py-14 md:py-20">
-    <div class="mx-auto max-w-6xl px-6">
-      <div class="cta-ink relative overflow-hidden rounded-[var(--radius-card)] bg-[var(--color-ink)] text-[var(--color-ink-text)] px-6 py-12 md:px-12 md:py-16">
-        <h2 class="t-h2 text-[var(--color-ink-text)] max-w-2xl">{magnet.cta.heading}</h2>
-        <div class="mt-8">
+  <section class="page-ask pg-sec">
+    <div class="wrap">
+      <div class="ask">
+        <h2 class="t-h2">{magnet.cta.heading}</h2>
+        <div class="ask__acts">
           <a
             href="/contact/"
             data-cal-link={CAL_BOOKING_LINK}
-            class="t-button btn-press inline-flex items-center justify-center gap-2 rounded-[var(--radius-btn)] bg-[var(--color-accent-cta)] px-6 py-3.5 text-[var(--color-accent-text)] transition-colors hover:bg-[var(--color-accent-cta-hi)]"
+            class="btnx btnx--ink"
             data-mp-cta={magnet.cta.button}
             data-mp-location="lead_magnet"
           >
@@ -224,146 +223,23 @@ const owner = personName(getLocaleFromPath(Astro.url.pathname));
 </script>
 
 <style>
-  .magnet-list {
-    display: grid;
-    gap: 1rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .magnet-list li {
-    position: relative;
-    padding-left: 1.5rem;
-    max-width: 40rem;
-  }
-  .magnet-list li::before {
-    content: '';
-    position: absolute;
-    left: 0;
-    top: 0.6em;
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 999px;
-    background: var(--color-accent-cta);
-  }
-
-  .magnet-panel {
-    align-self: start;
-    padding: 1.75rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-card);
-    background: var(--color-surface);
-  }
-  .magnet-form {
-    display: grid;
-    gap: 0.875rem;
-  }
-  .magnet-input {
-    width: 100%;
-    padding: 0.8rem 1rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-btn);
-    background: var(--color-bg);
-    color: var(--color-text);
-    font: inherit;
-  }
-  .magnet-input:focus-visible,
-  .magnet-submit:focus-visible,
-  .magnet-file:focus-visible {
-    outline: 2px solid var(--color-accent-hi);
-    outline-offset: 2px;
-  }
-  .magnet-hp {
-    position: absolute;
-    left: -9999px;
-    width: 1px;
-    height: 1px;
-    overflow: hidden;
-  }
-  .magnet-consent {
-    display: flex;
-    gap: 0.625rem;
-    align-items: flex-start;
-    font-size: 0.8125rem;
-    line-height: 1.5;
-    color: var(--color-text-muted);
-  }
-  .magnet-consent input {
-    margin-top: 0.2rem;
-  }
-  .magnet-consent a {
-    text-decoration: underline;
-  }
-  .magnet-submit {
-    padding: 0.85rem 1.25rem;
-    border: 0;
-    border-radius: var(--radius-btn);
-    background: var(--color-accent-cta);
-    color: var(--color-accent-text);
-    cursor: pointer;
-  }
-  .magnet-submit:hover:not(:disabled) {
-    background: var(--color-accent-cta-hi);
-  }
-  .magnet-submit:disabled {
-    opacity: 0.6;
-    cursor: progress;
-  }
-  .magnet-status {
-    min-height: 1.25rem;
-    margin: 0;
-    font-size: 0.8125rem;
-    color: var(--color-text-muted);
-  }
-  .magnet-status.is-error {
-    color: #b42318;
-  }
-  :global(:root[data-theme='dark']) .magnet-status.is-error {
-    color: #f87171;
-  }
-  @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme='light'])) .magnet-status.is-error {
-      color: #f87171;
-    }
-  }
-
-  .magnet-file-list {
-    display: grid;
-    gap: 0.75rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-  .magnet-file {
-    display: flex;
-    gap: 0.875rem;
-    align-items: flex-start;
-    padding: 0.875rem 1rem;
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-btn);
-    background: var(--color-surface-2);
-    transition: border-color 0.2s;
-  }
-  .magnet-file:hover {
-    border-color: var(--color-accent-hi);
-  }
-  .magnet-file-icon {
-    display: inline-flex;
-    flex: none;
-    align-items: center;
-    justify-content: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    border-radius: var(--radius-badge);
-    border: 1px solid color-mix(in srgb, var(--color-accent) 30%, transparent);
-    background: color-mix(in srgb, var(--color-accent) 10%, transparent);
-    color: var(--color-accent-hi);
-  }
-
-  .magnet-offer {
-    padding: 1.5rem 1.75rem;
-    border-left: 3px solid var(--color-accent-cta);
-    background: var(--color-surface);
-    border-radius: 0 var(--radius-card) var(--radius-card) 0;
-  }
+  .magnet-list { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+  .magnet-list li { position: relative; max-width: 40rem; padding-left: 20px; }
+  .magnet-list li::before { content: ''; position: absolute; left: 0; top: 0.75em; width: 9px; height: 1px; background: var(--ink-3); }
+  .magnet-panel { align-self: start; padding: 28px; border-radius: var(--r-md); background: var(--paper-2); }
+  .magnet-form { display: grid; gap: 14px; }
+  .magnet-input { width: 100%; height: 48px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--paper); color: var(--ink); font: inherit; }
+  .magnet-input:focus-visible, .magnet-file:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .magnet-hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+  .magnet-consent { display: flex; align-items: flex-start; gap: 10px; color: var(--ink-2); font: var(--w-text) var(--fs-small)/1.5 var(--font); }
+  .magnet-consent input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--ink); }
+  .magnet-consent a { text-decoration: underline; }
+  .magnet-form .btnx:disabled { opacity: 0.6; cursor: progress; }
+  .magnet-status { min-height: 20px; margin: 0; color: var(--ink-2); font: var(--w-text) var(--fs-small)/1.5 var(--font); }
+  .magnet-status.is-error { color: #b42318; }
+  :global(:root[data-theme='dark']) .magnet-status.is-error { color: #f87171; }
+  .magnet-file-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .magnet-file { display: flex; align-items: flex-start; gap: 14px; padding: 14px 16px; border-radius: var(--r-sm); background: var(--paper); text-decoration: none; transition: background-color var(--d-1) var(--ease-ui); }
+  @media (hover: hover) { .magnet-file:hover { background: var(--paper-3); } }
+  .magnet-file-icon { display: inline-grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: var(--r-xs); background: var(--a-6); color: var(--ink); }
 </style>

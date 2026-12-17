@@ -6,25 +6,20 @@ import { staticPages } from '../../src/__tests__/revolution-pages';
 import { COUNTDOWN_COPY, COUNTDOWN_EVENT, COUNTDOWN_STORAGE_KEY, COUNTDOWN_TARGET } from '../../src/data/countdown';
 
 /**
- * The countdown bar must be in the built HTML of the home page and of every other page, in every
- * language, carrying the one target from src/data/countdown.ts. Every page that uses Layout.astro,
- * `/` included, renders AnnouncementBar.astro. The static preview pages carry a hand-written copy of
+ * The countdown bar must be in the built HTML of the Astro pages, in every language they have, carrying the one target from src/data/countdown.ts. Every page that uses Layout.astro
+ * renders AnnouncementBar.astro; the React pages, `/` included since the switch of 16.12.2026, have no bar. The static preview pages carry a hand-written copy of
  * the bar (kept equal by src/__tests__/countdown.test.ts). The new Home at /revolution/ is a React page
  * without a bar. The old hero band with the 1 December copy must be gone everywhere.
  */
 
-const HOMES = [
-  { path: '/', locale: 'en' },
-  { path: '/pl/', locale: 'pl' },
-  { path: '/de/', locale: 'de' },
-  { path: '/dk/', locale: 'dk' },
-  { path: '/no/', locale: 'no' },
-  { path: '/jp/', locale: 'jp' },
-  { path: '/it/', locale: 'it' },
-  { path: '/es/', locale: 'es' },
-  { path: '/ar/', locale: 'ar' },
+const ASTRO_PAGES = [
+  { path: '/insights/', locale: 'en' },
+  { path: '/pl/insights/', locale: 'pl' },
+  { path: '/de/insights/', locale: 'de' },
+  { path: '/it/insights/', locale: 'it' },
+  { path: '/es/insights/', locale: 'es' },
 ];
-const OTHER_PAGES = ['/gtm/', '/about/', '/work/', '/insights/', '/pl/about/', '/de/about/'];
+const REACT_PAGES = ['/', '/about/', '/work/', '/gtm/', '/pl/', '/ar/about/'];
 
 const attr = (doc: string, name: string) => {
   for (const m of doc.matchAll(/\b([\w-]+)="([^"]*)"/g)) if (m[1] === name) return m[2];
@@ -43,7 +38,7 @@ describe('countdown bar in the built site', () => {
     expect(home.match(/<meta name="theme-color"/g)).toHaveLength(2);
   });
 
-  it.each(HOMES)('$path carries the strip in its own language, no hero band', ({ path, locale }) => {
+  it.each(ASTRO_PAGES)('$path carries the strip in its own language, no hero band', ({ path, locale }) => {
     const doc = html(path);
     const bar = doc.match(/<aside[^>]*id="wio-announcement"[^>]*>[\s\S]*?<\/aside>/)?.[0] ?? '';
     expect(bar, 'no countdown strip').not.toBe('');
@@ -62,12 +57,8 @@ describe('countdown bar in the built site', () => {
     expect(doc).not.toMatch(/data-countdown=|class="rv /);
   });
 
-  it.each(OTHER_PAGES)('%s carries the strip, named', (path) => {
-    const doc = html(path);
-    expect(doc).toContain('id="wio-announcement"');
-    expect(doc).toContain(`data-target="${COUNTDOWN_TARGET}"`);
-    const locale = path.startsWith('/pl/') ? 'pl' : path.startsWith('/de/') ? 'de' : 'en';
-    expect(doc).toContain(`>${COUNTDOWN_COPY[locale].event}</strong>`);
+  it.each(REACT_PAGES)('%s carries no strip: the date it counted to was the launch of this site', (path) => {
+    expect(html(path)).not.toContain('id="wio-announcement"');
   });
 });
 

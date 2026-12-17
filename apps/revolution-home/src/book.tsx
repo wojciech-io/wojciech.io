@@ -15,6 +15,7 @@ import { useEffect, useId, useRef, useState, type ChangeEvent, type FormEvent } 
 import { Ph } from './ph';
 import { site } from './data/site';
 import './book.css';
+import { Obj } from './obj';
 
 export const BOOK_PROBLEMS: Record<string, string> = {
   'leads-go-cold': 'Leads go cold',
@@ -99,7 +100,7 @@ function cal(): CalFn {
 /**
  * The site tokens as Cal.com embed variables, read from the page as it stands (light or dark), so the calendar
  * takes the page's surfaces, greys, borders, radius and the lime accent. The iframe keeps Cal.com's own font:
- * the embed has no option to load Geist.
+ * the embed has no option to load our typeface.
  */
 function calVars(): Record<string, string> {
   const css = getComputedStyle(document.documentElement);
@@ -318,7 +319,7 @@ export function BookCall(props: BookProps) {
 
       {step === 3 && (
         <div className="bk-step bk-done" role="status">
-          <span className="bk-tick" aria-hidden="true"><Ph n="check" /></span>
+          <Obj n="ball" className="bk-ball" />
           <p className="bk-h">Booked. The invite is in your inbox. I read your notes before we talk.</p>
         </div>
       )}

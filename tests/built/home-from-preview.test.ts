@@ -6,13 +6,9 @@ import { HOME_BUNDLE, HOME_STYLES, reactPages } from '../../src/__tests__/revolu
 import { DIST, html, jsonLd, requireDist, text } from './helpers';
 
 /**
- * Two Homes live side by side while the new one is polished:
- *
- *  - `/` is the Astro Home (src/pages/index.astro, Layout.astro): indexable, with the consent bar and the
- *    data-mp-* CTA tagging that ConsentAnalytics.astro turns into click events. Checked unconditionally.
- *  - /revolution/ is the new Home, a React page (apps/revolution-home). Its shells, and those of the other
- *    React pages, must stay out of the index and out of analytics, and must load a bundle whose address
- *    changes with its bytes.
+ * The new Home is `/` since 16.12.2026: src/lib/mountRoot.ts takes the React pages built at /revolution/ and writes
+ * them to their root addresses with a head of their own. The files at /revolution/ stay in the build as the source
+ * and answer with a 301 (tests/built/new-site-at-root.test.ts).
  *
  * The suites that used to read the static preview through src/lib/revolutionHome.ts (relative URLs, one
  * <h1>, "Soon" languages, CTA tags, newsletter form, versioned g22 assets of the module output) are
@@ -73,8 +69,11 @@ describe('new Home as `/`', () => {
     expect(blocks.find((b) => b['@type'] === 'WebSite')?.['@id']).toBe('https://wojciech.io/#website');
   });
 
-  it.skipIf(!newHomeOnRoot)('wires consent and the same analytics rules', () => {
-    expect(page).toContain('id="cookie-banner"');
+  it.skipIf(!newHomeOnRoot)('loads the bundle that asks for consent, and no analytics before it', () => {
+    // The banner and the gate are part of the React bundle (apps/revolution-home/src/consent.ts).
+    const bundle = text(HOME_BUNDLE);
+    expect(bundle).toContain('cookie-banner');
+    expect(bundle).toContain('cookie-consent');
     expect(page).not.toMatch(
       /<script[^>]+src="https?:\/\/(?:www\.googletagmanager\.com|www\.google-analytics\.com|eu-assets\.i\.posthog\.com|static\.cloudflareinsights\.com)/i,
     );
@@ -107,10 +106,12 @@ describe('React preview pages (/revolution/)', () => {
     expect(doc).toContain('<div id="root">');
   });
 
-  it.each(shells)('%s loads the bundle at an address that changes with its bytes (?v= = version of the file)', (p) => {
+  it.each(shells)('%s loads the stylesheet by its bytes (?v=) and the module entry by the address its chunks import', (p) => {
     const doc = builtShell(p);
     const root = join(DIST, 'revolution');
-    for (const url of [HOME_BUNDLE, HOME_STYLES]) {
+    // Two addresses for the entry would load React twice; home.js is served no-cache instead (public/_headers).
+    expect(doc).toContain(`<script type="module" src="${HOME_BUNDLE}">`);
+    for (const url of [HOME_STYLES]) {
       const at = doc.match(new RegExp(`"${url.replace(/[./]/g, '\\$&')}\\?v=([0-9a-f]{10})"`));
       expect(at, `${url} has no ?v=<10 hex>`).not.toBeNull();
       expect(at![1], url).toBe(versionOfFile(root, url.slice('/revolution/'.length)));

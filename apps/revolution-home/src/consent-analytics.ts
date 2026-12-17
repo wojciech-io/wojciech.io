@@ -10,10 +10,11 @@
  * one of them. The data-mp-* attributes are live: do not remove them.
  */
 
+import { readConsent } from '../../../src/utils/consent-banner';
 import { countedHero, keepHero } from './hero-test';
 
 const GA_ID = 'G-4ED804XJLP';
-const hasAnalyticsConsent = () => localStorage.getItem('cookie-consent') === 'accepted';
+const hasAnalyticsConsent = () => readConsent() === 'accepted';
 
 type Analytics = typeof import('../../../src/utils/analytics');
 

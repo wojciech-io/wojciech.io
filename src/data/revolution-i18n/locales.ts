@@ -76,6 +76,7 @@ export const TRANSLATED_PAGES: readonly string[] = [
   'work/lilla-house.html',
   'work/marquard-media.html',
   'work/mbank.html',
+  'work/moliera2.html',
   'work/multichannel-data-engine.html',
   'work/sentione.html',
   'work/tekhuset.html',

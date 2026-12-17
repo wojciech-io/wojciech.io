@@ -6,7 +6,7 @@ import { test, expect } from '@playwright/test';
  * 2. The data-m patterns (draw, words, scene) do what motion.js documents.
  */
 
-const PAGES = ['/revolution/?hero=a', '/revolution/?hero=b', '/revolution/?hero=c', '/revolution/gtm.html', '/revolution/marketing.html', '/revolution/growth.html'];
+const PAGES = ['/?hero=a', '/?hero=b', '/?hero=c', '/gtm/', '/marketing/', '/growth/'];
 
 for (const path of PAGES) {
   test(`reduced motion shows every data-m block at once: ${path}`, async ({ page }) => {
@@ -48,7 +48,7 @@ const FIXTURE = `
 
 async function fixture(page: import('@playwright/test').Page, reduce: boolean) {
   await page.emulateMedia({ reducedMotion: reduce ? 'reduce' : 'no-preference' });
-  await page.goto('/revolution/gtm.html');
+  await page.goto('/gtm/');
   await page.setContent(FIXTURE);
   await page.addStyleTag({ url: '/revolution/assets/motion/motion.css' });
   await page.addScriptTag({ url: '/revolution/assets/motion/motion.js' });

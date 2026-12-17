@@ -5,8 +5,10 @@ import './company.css';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { COMPANIES, companyHref } from './data/companies';
 import { references, roles } from './data/about';
+import { TALL, casePicture } from './data/case-pictures';
 import { Ph } from './ph';
 import { tag } from './track';
+import { Numbers } from './career';
 
 const CAL = 'https://cal.com/wojciech-luszczynski/30-minutes';
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -32,10 +34,9 @@ export function CompanyPage() {
   const role = roles.find((r) => r.key === c.key)!;
   const next = COMPANIES[(at + 1) % COMPANIES.length];
   const said = (c.refs ?? []).map((n) => references.find((r) => r.name === n)).filter((r): r is (typeof references)[number] => !!r);
-  const src = (w: number) => `/revolution/h/foto/${c.photo}-${w}.webp`;
   const book = tag('Book a call', `company_${c.slug}`);
   return (
-    <main className="q-pg co-pg">
+    <main id="main" className="q-pg co-pg">
       <header className="wrap co-hd">
         <div className="q-lh__tx">
           <nav className="x-crumbs" aria-label="Breadcrumb"><a href="cases.html">Cases</a><i aria-hidden="true">/</i><b aria-current="page">{c.name}</b></nav>
@@ -48,16 +49,19 @@ export function CompanyPage() {
           </dl>
         </div>
         <figure className="co-pic">
-          <img src={src(720)} srcSet={c.small ? undefined : `${src(720)} 720w, ${src(1200)} 1200w`} sizes="(min-width: 900px) 46vw, 100vw" alt="" width="1200" height="800" fetchPriority="high" />
+          <img src={casePicture(c.key, 720)} srcSet={`${casePicture(c.key, 720)} 720w, ${casePicture(c.key, 1200)} 1200w`} sizes="(min-width: 900px) 46vw, 100vw" alt="" width="1200" height="900" fetchPriority="high" />
           <figcaption>{role.logos.length
-            ? role.logos.map((l) => <img key={l.src} src={l.src} alt={l.alt} />)
+            ? role.logos.map((l) => <img key={l.src} className={TALL.includes(c.key) ? 'is-tall' : undefined} src={l.src} alt={l.alt} />)
             : <b>{c.name}</b>}</figcaption>
         </figure>
       </header>
 
       <In className="wrap q-sec q-fqs">
         <div className="q-sec__l"><h2 className="h2">What I <mark>did</mark></h2></div>
-        <dl className="co-did">{c.did.map(([h, x], i) => <div key={h} style={{ ['--i' as string]: i }}><dt>{h}</dt><dd>{x}</dd></div>)}</dl>
+        <div>
+          {c.stats && <Numbers of={c.stats} />}
+          <dl className="co-did">{c.did.map(([h, x], i) => <div key={h} style={{ ['--i' as string]: i }}><dt>{h}</dt><dd>{x}</dd></div>)}</dl>
+        </div>
       </In>
 
       {said.length > 0 && <In className="wrap q-sec">

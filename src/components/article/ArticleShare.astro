@@ -8,7 +8,8 @@ interface Props {
   label?: string;
   copyLabel?: string;
   copiedLabel?: string;
-  layout?: 'row' | 'column';
+  /** `bare` leaves the label to screen readers: the rail of an article has no room for it. */
+  layout?: 'row' | 'bare';
 }
 
 const {
@@ -46,29 +47,27 @@ const targets = [
   },
 ];
 
-const btn =
-  'inline-flex h-9 w-9 items-center justify-center rounded-full border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text-muted)] transition-colors hover:border-[var(--color-text)] hover:text-[var(--color-text)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--color-accent)]';
 ---
 
-<div class:list={['article-share flex gap-3', layout === 'column' ? 'flex-col items-start' : 'flex-wrap items-center']} data-share-url={url} data-share-title={title}>
-  <span class="t-label text-[var(--color-text-dim)]">{label}</span>
-  <div class="flex flex-wrap items-center gap-2">
+<div class:list={['article-share', layout === 'bare' && 'article-share--bare']} data-share-url={url} data-share-title={title}>
+  <span class="article-share__l">{label}</span>
+  <div class="article-share__b">
     {targets.map((s) => (
       <a
         href={s.href}
         target="_blank"
         rel="noopener noreferrer"
-        class={btn}
+        class="z-ic z-ic--sm"
         aria-label={`${label}: ${s.name}`}
         title={s.name}
         data-share-network={s.name.toLowerCase()}
         set:html={s.icon}
       />
     ))}
-    <button type="button" class={btn} aria-label={copyLabel} title={copyLabel} data-share-copy data-copied-label={copiedLabel}>
+    <button type="button" class="z-ic z-ic--sm" aria-label={copyLabel} title={copyLabel} data-share-copy data-copied-label={copiedLabel}>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
     </button>
-    <button type="button" class:list={[btn, 'hidden']} aria-label={label} title={label} data-share-native>
+    <button type="button" class="z-ic z-ic--sm hidden" aria-label={label} title={label} data-share-native>
       <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>
     </button>
   </div>
@@ -108,11 +107,3 @@ const btn =
   wire();
   document.addEventListener('astro:page-load', wire);
 </script>
-
-<style>
-  .article-share :global(.is-copied) {
-    border-color: var(--color-accent-cta);
-    background: var(--color-accent-cta);
-    color: var(--color-accent-text);
-  }
-</style>

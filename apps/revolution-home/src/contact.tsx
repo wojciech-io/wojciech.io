@@ -27,7 +27,7 @@ function useIn<T extends HTMLElement>() {
 }
 const Arrow = () => <Ph n="arrow-right" s={14} />;
 
-const FACES = ['/revolution/h/me.webp', '/revolution/h/img/robert-sikorski-getresponse.webp', '/revolution/h/img/ida-sofie-visnes-tekhuset.webp', '/revolution/h/img/dariusz-golebiewski-mbank.webp', '/revolution/h/img/johanna-adolfsen.webp'];
+const FACES = ['/revolution/h/me-face.webp', '/revolution/h/img/robert-sikorski-getresponse.webp', '/revolution/h/img/ida-sofie-visnes-tekhuset.webp', '/revolution/h/img/dariusz-golebiewski-mbank.webp', '/revolution/h/img/johanna-adolfsen.webp'];
 const STEPS = ['Where does it hurt?', 'How big is the team?', 'When do you want to start?', 'Anything I should read first?'];
 
 /* ?q= is what the visitor typed into a prompt on another page (main.tsx, early-inline.js); it starts the note. It leaves
@@ -63,7 +63,7 @@ export function ContactPage() {
   const can = step === 0 ? areas.length > 0 : step === 1 ? size >= 0 : step === 2 ? when >= 0 : true;
 
   return (
-    <main className="c-pg">
+    <main id="main" className="c-pg">
       <section className="wrap c-top">
         <div className="c-faces" aria-hidden="true">{FACES.map((f, i) => <img key={f} src={f} alt="" style={{ zIndex: 9 - i, animationDelay: `${i * 70}ms` }} />)}</div>
         <h1>Tell me where <mark>revenue leaks</mark></h1>
@@ -101,7 +101,7 @@ export function ContactPage() {
 
       <section className="wrap c-next">
         <h2 className="c-h2">What happens next</h2>
-        <ol ref={nref} className={ninn ? 'in' : ''}>{NEXT.map(([t, d], i) => <li key={t} style={{ transitionDelay: `${i * 160}ms` }}><em>{String(i + 1).padStart(2, '0')}</em><b>{t}</b><p>{d}</p></li>)}</ol>
+        <ol ref={nref} className={ninn ? 'in' : ''}>{NEXT.map(([t, d], i) => <li key={t} style={{ transitionDelay: `${i * 160}ms` }}><em className={`ky${i === 2 ? ' on' : ''}`}>{String(i + 1).padStart(2, '0')}</em><b>{t}</b><p>{d}</p></li>)}</ol>
       </section>
 
       <section className="wrap c-faq">

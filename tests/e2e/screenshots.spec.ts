@@ -25,11 +25,11 @@ const VIEWPORTS = [
 
 const PAGES = [
   { name: 'home', path: '/' },
-  { name: 'about', path: '/about' },
-  { name: 'work', path: '/work' },
-  { name: 'ai-systems', path: '/ai-systems' },
-  { name: 'contact', path: '/contact' },
-  { name: 'insights', path: '/insights' },
+  { name: 'about', path: '/about/' },
+  { name: 'work', path: '/work/' },
+  { name: 'ai-systems', path: '/ai-systems/' },
+  { name: 'contact', path: '/contact/' },
+  { name: 'insights', path: '/insights/' },
 ];
 
 test.describe.configure({ mode: 'serial' });

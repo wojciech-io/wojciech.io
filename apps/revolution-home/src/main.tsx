@@ -1,28 +1,28 @@
 import './tokens.css';
 import './app.css';
-import './sheet.css';
 import { mount } from './boot';
-import { LangPick, LangRow } from './lang';
+import { Nav } from './nav';
 import { useId, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent as RPE, type RefObject } from 'react';
 import { roles, references } from './data/about';
 import { lazy, Suspense, Component, type ReactNode as RN } from 'react';
 const Arch3D = (() => null) as unknown as React.FC; /* the 3D arch stays in the workshop */
 import { InsightsPage, InsightPage, AboutPage } from './pages';
+import { SPOTIFY } from './podcast';
+import './footer.css';
+import { markPath } from './brand-marks';
+import { feedHref } from './i18n';
 import { Pipeline } from './showcase';
 import { Apps } from './apps';
 import { Broken } from './broken';
 import { HeroB } from './hero-b';
 import { HeroC } from './hero-c';
-import { shownHero } from './hero-test';
+import { shownHero, HERO_SRCSET, HERO_SIZES } from './hero-test';
 import { onBeat, POINT, sendBeat } from './data/hero-story';
-import { motion } from 'motion/react';
-import './mega.css';
-import { AppArt, Espresso, Notes, ProblemArt, Said, typingInMenu } from './menu-art';
-import { PROBLEMS, ROLES, SOLUTION } from './data/broken';
 import { LibraryPage, CasesPage, StackPage, AppPage } from './pages2';
 import { ContactPage } from './contact';
 import { BookDialog } from './book-dialog';
-import { LensPage, NotePage, NewsletterPage, LegalPage, NotFound } from './pages3';
+import { LensPage, NotePage, LegalPage, NotFound } from './pages3';
+import { NewsletterPage } from './espresso';
 import { SolutionPage, SolutionsIndex } from './solutions';
 import { CompanyPage } from './company';
 import { Paths } from './paths';
@@ -31,6 +31,7 @@ import { Receipts } from './receipts';
 import { People } from './people';
 class Safe extends Component<{ children: RN }, { bad: boolean }> { state = { bad: false }; static getDerivedStateFromError() { return { bad: true }; } render() { return this.state.bad ? null : this.props.children; } }
 import { ICONS } from './icons.js';
+import { Cover } from './covers';
 import { Ph } from './ph';
 import { mp, trackCta, tag } from './track';
 
@@ -110,7 +111,7 @@ function useClipBeat() {
 function Me() {
   const v = useTake();
   const still = v === '9' || v === '0'
-    ? <img src="/revolution/h/me-point.webp" alt="Wojciech Luszczynski holding a laptop" width="1050" height="1350" fetchPriority="high" />
+    ? <img src="/revolution/h/me-point.webp" srcSet={HERO_SRCSET} sizes={HERO_SIZES} alt="Wojciech Luszczynski holding a laptop" width="1050" height="1350" fetchPriority="high" />
     : <img src="/revolution/h/me.webp" alt="Wojciech Luszczynski holding a laptop" width="1219" height="2100" fetchPriority="high" />;
   const [ok, set] = useState(false);
   const beat = useClipBeat();
@@ -129,252 +130,29 @@ function Me() {
   );
 }
 
-const LINKS: [string, string, boolean?][] = [['Work', '#work'], ['About', 'about.html'], ['Library', 'library.html'], ['Insights', 'https://wojciech.io/insights/', true]];
-
-/* ---------- nav: a floating island ---------- */
-const Sun = () => <Ph n="sun" s={18} />;
-const Moon = () => <Ph n="moon" s={18} />;
-
-
-/* ---------- r28 menu, after Ramp's Products panel: named sections with a hairline, a grey icon tile, a title and one line;
-   a grey Featured column on the right. Three triggers, each a panel; the panel morphs height and slides in the direction you move. ---------- */
-type MItem = { g?: string; n?: string; t: string; d: string; href: string; ext?: boolean; icon?: string; mk?: string };
-type MCol = { h: string; items: MItem[] };
-type MFeat = { img: string; k: string; t: string; d: string; href: string; cta: string; ext?: boolean };
-/* a group can have a Featured card (feat); the panel of Read shows its articles instead */
-type MGroup = { k: string; label: string; cols: MCol[]; items: MItem[]; feat?: MFeat; foot?: MCol };
 const CAL = 'https://cal.com/wojciech-luszczynski/30-minutes';
-const grp = (k: string, label: string, cols: MCol[], feat?: MFeat, foot?: MCol): MGroup => ({ k, label, cols, feat, foot, items: cols.flatMap((c) => c.items) });
-const MENU: MGroup[] = [
-  grp('work', 'Work', [
-    { h: 'Proof', items: [
-      { g: 'case', t: 'Cases', d: 'Problem, build, result', href: 'cases.html' },
-      { g: 'flow', t: 'The system', d: 'Before and after, one pipeline', href: './index.html#system' },
-      { g: 'shelf', t: 'Library', d: 'Free tools, repos, prompts and demos', href: 'library.html' },
-    ] },
-    { h: 'Apps I built', items: [
-      { icon: '/revolution/h/screen/relora-mark.svg', t: 'Relora', d: 'Who is waiting for your reply', href: 'app.html?app=relora' },
-      { icon: '/revolution/h/screen/adsai-mark.svg', t: 'AdsAI', d: 'Where the ad budget leaks', href: 'app.html?app=adsai' },
-      { icon: '/revolution/h/screen/growth-mark.svg', t: 'Growth B2C', d: 'The step where people stop', href: 'app.html?app=growth' },
-      { icon: '/revolution/h/screen/woody-mark.svg', t: 'Woody', d: 'Drafts held until you say yes', href: 'app.html?app=woody' },
-    ] },
-  ], { img: '/revolution/h/menu/work.webp', k: 'Start here', t: 'One pipeline from account to reply', d: 'How a lead moves once the tools work as one.', href: './index.html#system', cta: 'See before and after' }),
-  grp('solutions', 'Solutions', [
-    { h: 'By problem', items: PROBLEMS.map((p) => ({ n: p.n, t: p.t, d: p.d, href: SOLUTION(p.slug) })) },
-    { h: 'By role', items: ROLES.map((r) => ({ g: r.g, t: r.menu, d: r.d, href: `./index.html?role=${r.id}#broken` })) },
-    /* team size in sales, marketing and growth; the same thresholds as the contact form, which opens on that answer */
-    { h: 'By stage', items: [
-      { g: 'st1', t: 'Founder-led sales', d: 'Up to 20 people in go-to-market', href: 'contact.html?size=0' },
-      { g: 'st2', t: 'Building the team', d: '20 to 100 people in go-to-market', href: 'contact.html?size=1' },
-      { g: 'st3', t: 'Growth has stalled', d: '100 to 500 people in go-to-market', href: 'contact.html?size=2' },
-    ] },
-  ], undefined, { h: 'Lenses', items: [
-    { g: 'pipe', t: 'GTM', d: 'CRM, outbound and paid in one pipeline', href: 'gtm.html' },
-    { g: 'mega', t: 'Marketing', d: 'Demand you can trace to revenue', href: 'marketing.html' },
-    { g: 'up', t: 'Growth', d: 'One test a week, measured in revenue', href: 'growth.html' },
-  ] }),
-  grp('read', 'Read', [
-    { h: 'Insights', items: [
-      { g: 'book', t: 'All insights', d: '65 notes on GTM, CRM data and AI', href: 'insights.html' },
-      { g: 'vs', t: 'Model comparisons', d: 'Head to head, scored on the work', href: 'insights.html' },
-      { g: 'list', t: 'Operator playbooks', d: 'What I run, step by step', href: 'insights.html' },
-    ] },
-    { h: 'Use', items: [
-      { g: 'cup', t: 'AI Espresso', d: 'One short note on what changed in AI', href: 'newsletter.html' },
-      { g: 'stack', t: 'Stack', d: 'The tools that power my CLI', href: 'stack.html' },
-    ] },
-  ]),
-  grp('me', 'About', [
-    { h: 'Me', items: [
-      { g: 'me', t: 'About me', d: 'Twenty years in B2B growth', href: 'about.html' },
-      { g: 'cert', t: 'Certificates', d: 'Google, HubSpot, Reforge and more', href: 'about.html#certs' },
-      { g: 'quote', t: 'References', d: 'What people I worked with say', href: 'about.html#references' },
-    ] },
-    { h: 'Talk', items: [
-      { g: 'mail', t: 'Contact', d: 'Write a brief in four clicks', href: 'contact.html' },
-      { g: 'cal', t: 'Book a call', d: 'Thirty minutes, English or Polish', href: CAL, ext: true },
-      { mk: 'LinkedIn', t: 'LinkedIn', d: 'Updates and recommendations', href: 'https://www.linkedin.com/in/wojciech-luszczynski', ext: true },
-      { mk: 'GitHub', t: 'GitHub', d: 'The code behind the apps', href: 'https://github.com/wojciechluszczynski', ext: true },
-    ] },
-  ], { img: '/revolution/h/menu/me.webp', k: 'Book a call', t: 'Thirty minutes on your revenue leak', d: 'You leave with one next step.', href: CAL, cta: 'Pick a time', ext: true }),
-];
-const ext = (e?: boolean) => (e ? { target: '_blank', rel: 'noopener' } : {});
-/* menu glyphs: Phosphor Icons, regular weight. One family, one grid, one stroke.
+/* footer glyphs: Phosphor Icons, regular weight. One family, one grid, one stroke.
    Copyright (c) 2023 Phosphor Icons, MIT License, https://github.com/phosphor-icons/core */
 const GLYPH: Record<string, string> = {
+  mic: 'M128,176a48.05,48.05,0,0,0,48-48V64a48,48,0,0,0-96,0v64A48.05,48.05,0,0,0,128,176ZM96,64a32,32,0,0,1,64,0v64a32,32,0,0,1-64,0Zm40,143.6V240a8,8,0,0,1-16,0V207.6A80.11,80.11,0,0,1,48,128a8,8,0,0,1,16,0,64,64,0,0,0,128,0,8,8,0,0,1,16,0A80.11,80.11,0,0,1,136,207.6Z',
   pipe: 'M230.6,49.53A15.81,15.81,0,0,0,216,40H40A16,16,0,0,0,28.19,66.76l.08.09L96,139.17V216a16,16,0,0,0,24.87,13.32l32-21.34A16,16,0,0,0,160,194.66V139.17l67.74-72.32.08-.09A15.8,15.8,0,0,0,230.6,49.53ZM40,56h0Zm106.18,74.58A8,8,0,0,0,144,136v58.66L112,216V136a8,8,0,0,0-2.16-5.47L40,56H216Z',
   mega: 'M228.54,86.66l-176.06-54A16,16,0,0,0,32,48V192a16,16,0,0,0,16,16,16,16,0,0,0,4.52-.65L136,181.73V192a16,16,0,0,0,16,16h32a16,16,0,0,0,16-16v-29.9l28.54-8.75A16.09,16.09,0,0,0,240,138V102A16.09,16.09,0,0,0,228.54,86.66ZM136,165,48,192V48l88,27Zm48,27H152V176.82L184,167Zm40-54-.11,0L152,160.08V79.92l71.89,22,.11,0v36Z',
   up: 'M240,56v64a8,8,0,0,1-16,0V75.31l-82.34,82.35a8,8,0,0,1-11.32,0L96,123.31,29.66,189.66a8,8,0,0,1-11.32-11.32l72-72a8,8,0,0,1,11.32,0L136,140.69,212.69,64H168a8,8,0,0,1,0-16h64A8,8,0,0,1,240,56Z',
   flow: 'M245.66,74.34l-32-32a8,8,0,0,0-11.32,11.32L220.69,72H208c-49.33,0-61.05,28.12-71.38,52.92-9.38,22.51-16.92,40.59-49.48,42.84a40,40,0,1,0,.1,16c43.26-2.65,54.34-29.15,64.14-52.69C161.41,107,169.33,88,208,88h12.69l-18.35,18.34a8,8,0,0,0,11.32,11.32l32-32A8,8,0,0,0,245.66,74.34ZM48,200a24,24,0,1,1,24-24A24,24,0,0,1,48,200Z',
   book: 'M232,48H160a40,40,0,0,0-32,16A40,40,0,0,0,96,48H24a8,8,0,0,0-8,8V200a8,8,0,0,0,8,8H96a24,24,0,0,1,24,24,8,8,0,0,0,16,0,24,24,0,0,1,24-24h72a8,8,0,0,0,8-8V56A8,8,0,0,0,232,48ZM96,192H32V64H96a24,24,0,0,1,24,24V200A39.81,39.81,0,0,0,96,192Zm128,0H160a39.81,39.81,0,0,0-24,8V88a24,24,0,0,1,24-24h64Z',
-  vs: 'M239.43,133l-32-80h0a8,8,0,0,0-9.16-4.84L136,62V40a8,8,0,0,0-16,0V65.58L54.26,80.19A8,8,0,0,0,48.57,85h0v.06L16.57,165a7.92,7.92,0,0,0-.57,3c0,23.31,24.54,32,40,32s40-8.69,40-32a7.92,7.92,0,0,0-.57-3L66.92,93.77,120,82V208H104a8,8,0,0,0,0,16h48a8,8,0,0,0,0-16H136V78.42L187,67.1,160.57,133a7.92,7.92,0,0,0-.57,3c0,23.31,24.54,32,40,32s40-8.69,40-32A7.92,7.92,0,0,0,239.43,133ZM56,184c-7.53,0-22.76-3.61-23.93-14.64L56,109.54l23.93,59.82C78.76,180.39,63.53,184,56,184Zm144-32c-7.53,0-22.76-3.61-23.93-14.64L200,77.54l23.93,59.82C222.76,148.39,207.53,152,200,152Z',
-  list: 'M224,128a8,8,0,0,1-8,8H128a8,8,0,0,1,0-16h88A8,8,0,0,1,224,128ZM128,72h88a8,8,0,0,0,0-16H128a8,8,0,0,0,0,16Zm88,112H128a8,8,0,0,0,0,16h88a8,8,0,0,0,0-16ZM82.34,42.34,56,68.69,45.66,58.34A8,8,0,0,0,34.34,69.66l16,16a8,8,0,0,0,11.32,0l32-32A8,8,0,0,0,82.34,42.34Zm0,64L56,132.69,45.66,122.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Zm0,64L56,196.69,45.66,186.34a8,8,0,0,0-11.32,11.32l16,16a8,8,0,0,0,11.32,0l32-32a8,8,0,0,0-11.32-11.32Z',
   cup: 'M80,56V24a8,8,0,0,1,16,0V56a8,8,0,0,1-16,0Zm40,8a8,8,0,0,0,8-8V24a8,8,0,0,0-16,0V56A8,8,0,0,0,120,64Zm32,0a8,8,0,0,0,8-8V24a8,8,0,0,0-16,0V56A8,8,0,0,0,152,64Zm96,56v8a40,40,0,0,1-37.51,39.91,96.59,96.59,0,0,1-27,40.09H208a8,8,0,0,1,0,16H32a8,8,0,0,1,0-16H56.54A96.3,96.3,0,0,1,24,136V88a8,8,0,0,1,8-8H208A40,40,0,0,1,248,120ZM200,96H40v40a80.27,80.27,0,0,0,45.12,72h69.76A80.27,80.27,0,0,0,200,136Zm32,24a24,24,0,0,0-16-22.62V136a95.78,95.78,0,0,1-1.2,15A24,24,0,0,0,232,128Z',
   shelf: 'M231.65,194.55,198.46,36.75a16,16,0,0,0-19-12.39L132.65,34.42a16.08,16.08,0,0,0-12.3,19l33.19,157.8A16,16,0,0,0,169.16,224a16.25,16.25,0,0,0,3.38-.36l46.81-10.06A16.09,16.09,0,0,0,231.65,194.55ZM136,50.15c0-.06,0-.09,0-.09l46.8-10,3.33,15.87L139.33,66Zm6.62,31.47,46.82-10.05,3.34,15.9L146,97.53Zm6.64,31.57,46.82-10.06,13.3,63.24-46.82,10.06ZM216,197.94l-46.8,10-3.33-15.87L212.67,182,216,197.85C216,197.91,216,197.94,216,197.94ZM104,32H56A16,16,0,0,0,40,48V208a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V48A16,16,0,0,0,104,32ZM56,48h48V64H56Zm0,32h48v96H56Zm48,128H56V192h48v16Z',
   me: 'M230.92,212c-15.23-26.33-38.7-45.21-66.09-54.16a72,72,0,1,0-73.66,0C63.78,166.78,40.31,185.66,25.08,212a8,8,0,1,0,13.85,8c18.84-32.56,52.14-52,89.07-52s70.23,19.44,89.07,52a8,8,0,1,0,13.85-8ZM72,96a56,56,0,1,1,56,56A56.06,56.06,0,0,1,72,96Z',
   case: 'M216,56H176V48a24,24,0,0,0-24-24H104A24,24,0,0,0,80,48v8H40A16,16,0,0,0,24,72V200a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V72A16,16,0,0,0,216,56ZM96,48a8,8,0,0,1,8-8h48a8,8,0,0,1,8,8v8H96ZM216,72v41.61A184,184,0,0,1,128,136a184.07,184.07,0,0,1-88-22.38V72Zm0,128H40V131.64A200.19,200.19,0,0,0,128,152a200.25,200.25,0,0,0,88-20.37V200ZM104,112a8,8,0,0,1,8-8h32a8,8,0,0,1,0,16H112A8,8,0,0,1,104,112Z',
   cert: 'M225.86,102.82c-3.77-3.94-7.67-8-9.14-11.57-1.36-3.27-1.44-8.69-1.52-13.94-.15-9.76-.31-20.82-8-28.51s-18.75-7.85-28.51-8c-5.25-.08-10.67-.16-13.94-1.52-3.56-1.47-7.63-5.37-11.57-9.14C146.28,23.51,138.44,16,128,16s-18.27,7.51-25.18,14.14c-3.94,3.77-8,7.67-11.57,9.14C88,40.64,82.56,40.72,77.31,40.8c-9.76.15-20.82.31-28.51,8S41,67.55,40.8,77.31c-.08,5.25-.16,10.67-1.52,13.94-1.47,3.56-5.37,7.63-9.14,11.57C23.51,109.72,16,117.56,16,128s7.51,18.27,14.14,25.18c3.77,3.94,7.67,8,9.14,11.57,1.36,3.27,1.44,8.69,1.52,13.94.15,9.76.31,20.82,8,28.51s18.75,7.85,28.51,8c5.25.08,10.67.16,13.94,1.52,3.56,1.47,7.63,5.37,11.57,9.14C109.72,232.49,117.56,240,128,240s18.27-7.51,25.18-14.14c3.94-3.77,8-7.67,11.57-9.14,3.27-1.36,8.69-1.44,13.94-1.52,9.76-.15,20.82-.31,28.51-8s7.85-18.75,8-28.51c.08-5.25.16-10.67,1.52-13.94,1.47-3.56,5.37-7.63,9.14-11.57C232.49,146.28,240,138.44,240,128S232.49,109.73,225.86,102.82Zm-11.55,39.29c-4.79,5-9.75,10.17-12.38,16.52-2.52,6.1-2.63,13.07-2.73,19.82-.1,7-.21,14.33-3.32,17.43s-10.39,3.22-17.43,3.32c-6.75.1-13.72.21-19.82,2.73-6.35,2.63-11.52,7.59-16.52,12.38S132,224,128,224s-9.15-4.92-14.11-9.69-10.17-9.75-16.52-12.38c-6.1-2.52-13.07-2.63-19.82-2.73-7-.1-14.33-.21-17.43-3.32s-3.22-10.39-3.32-17.43c-.1-6.75-.21-13.72-2.73-19.82-2.63-6.35-7.59-11.52-12.38-16.52S32,132,32,128s4.92-9.15,9.69-14.11,9.75-10.17,12.38-16.52c2.52-6.1,2.63-13.07,2.73-19.82.1-7,.21-14.33,3.32-17.43S70.51,56.9,77.55,56.8c6.75-.1,13.72-.21,19.82-2.73,6.35-2.63,11.52-7.59,16.52-12.38S124,32,128,32s9.15,4.92,14.11,9.69,10.17,9.75,16.52,12.38c6.1,2.52,13.07,2.63,19.82,2.73,7,.1,14.33.21,17.43,3.32s3.22,10.39,3.32,17.43c.1,6.75.21,13.72,2.73,19.82,2.63,6.35,7.59,11.52,12.38,16.52S224,124,224,128,219.08,137.15,214.31,142.11ZM173.66,98.34a8,8,0,0,1,0,11.32l-56,56a8,8,0,0,1-11.32,0l-24-24a8,8,0,0,1,11.32-11.32L112,148.69l50.34-50.35A8,8,0,0,1,173.66,98.34Z',
-  quote: 'M100,56H40A16,16,0,0,0,24,72v64a16,16,0,0,0,16,16h60v8a32,32,0,0,1-32,32,8,8,0,0,0,0,16,48.05,48.05,0,0,0,48-48V72A16,16,0,0,0,100,56Zm0,80H40V72h60ZM216,56H156a16,16,0,0,0-16,16v64a16,16,0,0,0,16,16h60v8a32,32,0,0,1-32,32,8,8,0,0,0,0,16,48.05,48.05,0,0,0,48-48V72A16,16,0,0,0,216,56Zm0,80H156V72h60Z',
   cal: 'M208,32H184V24a8,8,0,0,0-16,0v8H88V24a8,8,0,0,0-16,0v8H48A16,16,0,0,0,32,48V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V48A16,16,0,0,0,208,32ZM72,48v8a8,8,0,0,0,16,0V48h80v8a8,8,0,0,0,16,0V48h24V80H48V48ZM208,208H48V96H208V208Z',
   mail: 'M224,48H32a8,8,0,0,0-8,8V192a16,16,0,0,0,16,16H216a16,16,0,0,0,16-16V56A8,8,0,0,0,224,48ZM203.43,64,128,133.15,52.57,64ZM216,192H40V74.19l82.59,75.71a8,8,0,0,0,10.82,0L216,74.19V192Z',
   stack: 'M230.91,172A8,8,0,0,1,228,182.91l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,36,169.09l92,53.65,92-53.65A8,8,0,0,1,230.91,172ZM220,121.09l-92,53.65L36,121.09A8,8,0,0,0,28,134.91l96,56a8,8,0,0,0,8.06,0l96-56A8,8,0,1,0,220,121.09ZM24,80a8,8,0,0,1,4-6.91l96-56a8,8,0,0,1,8.06,0l96,56a8,8,0,0,1,0,13.82l-96,56a8,8,0,0,1-8.06,0l-96-56A8,8,0,0,1,24,80Zm23.88,0L128,126.74,208.12,80,128,33.26Z',
+  cap: 'M251.76,88.94l-120-64a8,8,0,0,0-7.52,0l-120,64a8,8,0,0,0,0,14.12L32,117.87v48.42a15.91,15.91,0,0,0,4.06,10.65C49.16,191.53,78.51,216,128,216a130,130,0,0,0,48-8.76V240a8,8,0,0,0,16,0V199.51a115.63,115.63,0,0,0,27.94-22.57A15.91,15.91,0,0,0,224,166.29V117.87l27.76-14.81a8,8,0,0,0,0-14.12ZM128,200c-43.27,0-68.72-21.14-80-33.71V126.4l76.24,40.66a8,8,0,0,0,7.52,0L176,143.47v46.34C163.4,195.69,147.52,200,128,200Zm80-33.75a97.83,97.83,0,0,1-16,14.25V134.93l16-8.53ZM188,118.94l-.22-.13-56-29.87a8,8,0,0,0-7.52,14.12L171,128l-43,22.93L25,96,128,41.07,231,96Z',
+  chat: 'M128,24A104,104,0,0,0,36.18,176.88L24.83,210.93a16,16,0,0,0,20.24,20.24l34.05-11.35A104,104,0,1,0,128,24Zm0,192a87.87,87.87,0,0,1-44.06-11.81,8,8,0,0,0-6.54-.67L40,216,52.47,178.6a8,8,0,0,0-.66-6.54A88,88,0,1,1,128,216Z',
+  screen: 'M208,40H48A24,24,0,0,0,24,64V176a24,24,0,0,0,24,24H208a24,24,0,0,0,24-24V64A24,24,0,0,0,208,40Zm8,136a8,8,0,0,1-8,8H48a8,8,0,0,1-8-8V64a8,8,0,0,1,8-8H208a8,8,0,0,1,8,8Zm-48,48a8,8,0,0,1-8,8H96a8,8,0,0,1,0-16h64A8,8,0,0,1,168,224Z',
 };
-/* team size: one, two or three rising bars, drawn on the same 256 grid */
-const BAR = ['M40,160h48v64H40Z', 'M104,112h48v112H104Z', 'M168,56h48v168H168Z'];
-const BAR_O = ['', 'M104,112h48v112H104ZM116,124V212h24V124Z', 'M168,56h48v168H168ZM180,68V212h24V68Z'];
-['st1', 'st2', 'st3'].forEach((k, n) => { GLYPH[k] = BAR.map((b, i) => (i <= n ? b : BAR_O[i])).join(''); });
-const MIc = ({ m, cls, size }: { m: MItem; cls: string; size: number }) => (
-  <span className={`${cls}${m.icon ? ` ${cls}--app` : ''}${m.n ? ` ${cls}--n` : ''}`}>{m.icon ? <img src={m.icon} alt="" width={size} height={size} /> : m.n ? <b translate="no">{m.n}</b> : m.mk ? <Mark n={m.mk} /> : <Glyph g={m.g!} />}</span>);
 const Glyph = ({ g }: { g: string }) => <svg viewBox="0 0 256 256" width="18" height="18" fill="currentColor" aria-hidden="true"><path d={GLYPH[g]} /></svg>;
-const GLIDE = { type: 'spring', stiffness: 520, damping: 42, mass: 0.7 } as const;
-/* the links of a group as plain large names; small = the quieter lists (role, stage) */
-const Big = ({ c, close, small }: { c: MCol; close: () => void; small?: boolean }) => (
-  <div className={`mb${small ? ' mb--s' : ''}`}><p className="rp__h">{c.h}</p>
-    <ul>{c.items.map((m) => <li key={m.t}><a href={m.href} {...ext(m.ext)} {...mp(m.href, 'header')} onClick={close}><b>{m.t}<Ph n="arrow-right" s={16} /></b><small>{m.d}</small></a></li>)}</ul></div>);
-const AppTiles = ({ c, close, at }: { c: MCol; close: () => void; at: string }) => <>{c.items.map((m) => (
-  <a key={m.t} className="mapp" href={m.href} {...mp(m.href, at)} onClick={close}><AppArt k={m.href.split('app=')[1]} /><b>{m.t}</b><small>{m.d}</small></a>))}</>;
-/* each group has its own layout, all of one height, so the panel never jumps between them */
-function MegaBody({ g, close }: { g: MGroup; close: () => void }) {
-  const [a, b, d] = g.cols, f = g.feat;
-  return (
-    <div className={`mp mp--${g.k}`}>
-      {g.k === 'work' && <><Big c={a} close={close} /><div><p className="rp__h">{b.h}</p><div className="mp__apps"><AppTiles c={b} close={close} at="header" /></div></div></>}
-      {g.k === 'solutions' && <>
-        <div><p className="rp__h">{a.h}</p><div className="mp__prob">{a.items.map((m) => <a key={m.t} href={m.href} {...mp(m.href, 'header')} onClick={close}><span><b>{m.t}</b><small>{m.d}</small></span><ProblemArt n={m.n!} /></a>)}</div></div>
-        <Big c={b} close={close} small /><Big c={d} close={close} small /></>}
-      {g.k === 'read' && <><Big c={{ h: a.h, items: [...a.items, b.items[1]] }} close={close} /><div><p className="rp__h">Latest</p><div className="mp__notes"><Notes close={close} /></div></div>
-        <div><p className="rp__h">Newsletter</p><Espresso id="nl-menu" close={close} /></div></>}
-      {g.k === 'me' && <><Big c={{ h: a.h, items: [...a.items, b.items[0]] }} close={close} /><div><p className="rp__h">What people say</p><Said close={close} /></div>
-        {f && <div><p className="rp__h">{f.k}</p><a className="mc mc--call" href={f.href} {...ext(f.ext)} {...mp(f.href, 'header')} onClick={close}><img src={f.img} alt="" decoding="async" /><span><b>{f.t}</b><small>{f.d}</small><i>{f.cta} <Ph n="arrow-right" s={14} /></i></span></a></div>}</>}
-    </div>
-  );
-}
-function Mega({ at, close }: { at: string; close: () => void }) {
-  const g = MENU.find((x) => x.k === at)!, foot = MENU.find((x) => x.foot)!.foot;
-  const idx = MENU.findIndex((x) => x.k === at);
-  const prev = useRef(idx), dir = idx === prev.current ? 0 : idx > prev.current ? 1 : -1;
-  useEffect(() => { prev.current = idx; }, [idx]);
-  const inner = useRef<HTMLDivElement>(null);
-  const [h, setH] = useState<number | null>(null);
-  useLayoutEffect(() => { const el = inner.current; if (!el) return; const ro = new ResizeObserver(() => setH(el.offsetHeight)); ro.observe(el); setH(el.offsetHeight); return () => ro.disconnect(); }, []);
-  return (
-    <div className="rp__sz" style={{ height: h ?? undefined }}>
-      <div className="rp" ref={inner} role="region" aria-label={g.label} style={vars({ '--dir': dir })}>
-        <MegaBody g={g} key={at} close={close} />
-        <div className="rp__foot">
-          {foot && <><p className="rp__h">{foot.h}</p>
-          <ul>{foot.items.map((m) => <li key={m.t}><a href={m.href} onClick={close}><Glyph g={m.g!} /><b>{m.t}</b></a></li>)}</ul></>}
-          <span className="rp__talk"><a href="https://www.linkedin.com/in/wojciech-luszczynski" target="_blank" rel="noopener" onClick={close}>LinkedIn</a><a href="https://github.com/wojciechluszczynski" target="_blank" rel="noopener" onClick={close}>GitHub</a><a href="mailto:hello@wojciech.io" onClick={close}>hello@wojciech.io</a><a className="rp__book" href={CAL} target="_blank" rel="noopener" {...mp(CAL, 'header')} onClick={close}>Book a call <Ph n="arrow-right" /></a></span>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-/* ---------- phone menu: Ramp/Perk pattern. Three groups fold open one at a time, every row has an icon, a name and one
-   line on what is behind it, and the two actions sit in a bar at the bottom where the thumb is. ---------- */
-/* Phone and tablet menu (15.12, after Webb+, Clay, Stripe and NVRMND): a card that grows out of the bar over a dimmed page,
-   numbered top-level entries, a tap drills into the group (Stripe's chevrons) instead of an accordion, and the way in at the
-   foot: e-mail, socials, language and the lime Book a call in thumb reach. On a tablet the card sits under the button. */
-function Sheet({ close }: { close: () => void }) {
-  const [at, setAt] = useState<string | null>(null);
-  /* the entry that has focus on the first level: the top one at first, then the group the reader came back from */
-  const [from, setFrom] = useState(MENU[0].k);
-  const entry = useRef<HTMLButtonElement>(null), back = useRef<HTMLButtonElement>(null);
-  useEffect(() => { (at ? back : entry).current?.focus({ preventScroll: true }); }, [at]);
-  const g = MENU.find((x) => x.k === at);
-  return (
-    <div className="sheet" id="menu" role="dialog" aria-modal="true" aria-label="Menu" onClick={(e) => e.target === e.currentTarget && close()}>
-      <div className={`sm${g ? ' is-in' : ''}`}>
-        <div className="sm__track">
-          <nav aria-label="Main" className="sm__l1" inert={!!g}>
-            <ol>{MENU.map((x, i) => (
-              <li key={x.k} style={vars({ '--i': i })}><button ref={x.k === from ? entry : undefined} type="button" onClick={() => { setFrom(x.k); setAt(x.k); }}>
-                <small translate="no">{String(i + 1).padStart(2, '0')}</small><span>{x.label}</span><Ph n="arrow-right" s={20} />
-              </button></li>))}</ol>
-            {MENU[0].feat && <a className="sm__feat sm__feat--l1" href={MENU[0].feat.href} {...ext(MENU[0].feat.ext)} {...mp(MENU[0].feat.href, 'mobile_nav')} onClick={close}>
-              <span className="sm__ft"><small>{MENU[0].feat.k}</small><b>{MENU[0].feat.t}</b><i>{MENU[0].feat.cta} <Ph n="arrow-right" s={14} /></i></span>
-            </a>}
-          </nav>
-          <div className="sm__l2" inert={!g}>
-            {g && <>
-              <button ref={back} type="button" className="sm__back" onClick={() => setAt(null)}><Ph n="arrow-left" s={18} />{g.label}</button>
-              {[...g.cols, ...(g.foot ? [g.foot] : [])].map((c) => (
-                <div key={c.h} className="sm__col">
-                  <p className="sm__h">{c.h}</p>
-                  {c.items[0].icon ? <div className="sm__apps"><AppTiles c={c} close={close} at="mobile_nav" /></div> : <ul>{c.items.map((it) => (
-                    <li key={it.t}><a href={it.href} {...ext(it.ext)} {...mp(it.href, 'mobile_nav')} onClick={close}>
-                      <MIc m={it} cls="sm__ic" size={36} />
-                      <span className="sm__t"><b>{it.t}</b><small>{it.d}</small></span>
-                    </a></li>))}</ul>}
-                </div>))}
-              {g.k === 'read' && <><div className="sm__col"><p className="sm__h">Latest</p><div className="sm__notes"><Notes close={close} /></div></div>
-                <div className="sm__col"><p className="sm__h">Newsletter</p><Espresso id="nl-sheet" close={close} /></div></>}
-              {g.k === 'me' && <div className="sm__col"><p className="sm__h">What people say</p><div className="sm__said"><Said close={close} /></div></div>}
-              {g.feat && <a className="sm__feat" href={g.feat.href} {...ext(g.feat.ext)} {...mp(g.feat.href, 'mobile_nav')} onClick={close}>
-                <span className="sm__pic"><img src={g.feat.img} alt="" loading="lazy" decoding="async" /></span>
-                <span className="sm__ft"><small>{g.feat.k}</small><b>{g.feat.t}</b><i>{g.feat.cta} <Ph n="arrow-right" s={14} /></i></span>
-              </a>}
-            </>}
-          </div>
-        </div>
-        <div className="sm__foot">
-          <p className="sm__reach"><a href="mailto:hello@wojciech.io">hello@wojciech.io</a><span><a href="https://www.linkedin.com/in/wojciech-luszczynski" target="_blank" rel="noopener">LinkedIn</a><a href="https://github.com/wojciechluszczynski" target="_blank" rel="noopener">GitHub</a></span></p>
-          <LangRow />
-          <div className="sm__bar">
-            <a className="sm__btn sm__btn--go" href={CAL} target="_blank" rel="noopener" {...mp(CAL, 'mobile_nav')} onClick={close}>Book a call<Ph n="arrow-right" s={18} /></a>
-            <a className="sm__btn" href={PROMPT} onClick={close}>How can I help</a>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-function Nav({ theme, flip }: { theme: string; flip: () => void }) {
-  const [up, setUp] = useState(false);
-  const [lime, setLime] = useState(false);
-  const [open, setOpen] = useState(false);
-  const menuBtn = useRef<HTMLButtonElement>(null);
-  const [mm, setMm] = useState<string | null>(null);
-  const [mx, setMx] = useState(0);
-  const t = useRef<number>(0);
-  const show = (k: string | null, d = 0) => { if (d && typingInMenu()) return; clearTimeout(t.current); t.current = window.setTimeout(() => setMm(k), d); };
-  /* closed on purpose: a hover that is still waiting must not open it again */
-  const shut = () => { clearTimeout(t.current); setMm(null); };
-  useEffect(() => { if (!mm) return; const esc = (e: KeyboardEvent) => { if (e.key !== 'Escape') return; const top = document.querySelector<HTMLElement>('.nav__groups > [aria-expanded="true"]'); if (document.activeElement?.closest('.nav__groups')) top?.focus({ preventScroll: true }); shut(); }; const out = (e: PointerEvent) => { if (!(e.target as Element).closest('.nav')) shut(); }; addEventListener('keydown', esc); addEventListener('pointerdown', out); return () => { removeEventListener('keydown', esc); removeEventListener('pointerdown', out); }; }, [mm]);
-  useEffect(() => {
-    document.documentElement.classList.toggle('menu-open', open);
-    if (!open) return;
-    const esc = (e: KeyboardEvent) => { if (e.key !== 'Escape') return; setOpen(false); menuBtn.current?.focus({ preventScroll: true }); };
-    addEventListener('keydown', esc); return () => removeEventListener('keydown', esc);
-  }, [open]);
-  useEffect(() => {
-    const end = document.querySelector('.end');
-    const on = () => { setUp(scrollY > 24); setLime(!!end && end.getBoundingClientRect().top < 76); };
-    on(); addEventListener('scroll', on, { passive: true }); return () => removeEventListener('scroll', on);
-  }, []);
-  return (<>
-    <header className={`nav${up || mm ? ' is-up' : ''}${mm ? ' has-mm' : ''}${lime && !open ? ' on-lime' : ''}${open ? ' is-open' : ''}`}>
-      <a className="logo" href="./index.html" translate="no" aria-label="Wojciech Luszczynski, home"><Mk /><span className="wm wm--dom" aria-hidden="true">wojciech<em>.io</em></span></a>
-      <nav aria-label="Main" className="nav__groups" onPointerLeave={() => show(null, 260)} onPointerEnter={() => mm && show(mm)}>
-        {MENU.map((g) => <button key={g.k} type="button" className={mm === g.k ? 'on' : ''} aria-expanded={mm === g.k} onPointerEnter={(e) => { if (e.pointerType !== 'mouse') return; setMx(e.currentTarget.getBoundingClientRect().left + e.currentTarget.offsetWidth / 2 - (e.currentTarget.closest('.nav') as HTMLElement).getBoundingClientRect().left); show(g.k, mm ? 110 : 90); }} onClick={(e) => { setMx(e.currentTarget.getBoundingClientRect().left + e.currentTarget.offsetWidth / 2 - (e.currentTarget.closest('.nav') as HTMLElement).getBoundingClientRect().left); show(mm === g.k ? null : g.k); }}>{mm === g.k && <motion.i layoutId="nav-hi" className="nav__hi" aria-hidden="true" transition={GLIDE} />}<span>{g.label}</span><Ph n="caret-down" s={12} /></button>)}
-        <div className={`mm__wrap${mm ? ' is-open' : ''}`} style={vars({ '--mx': `${mx}px` })} onPointerEnter={() => show(mm)}>
-          <i className="mm__caret" aria-hidden="true" />
-          {mm && <Mega at={mm} close={() => setMm(null)} />}
-        </div>
-      </nav>
-      <LangPick />
-      <button className="nav__theme" onClick={flip} aria-label={theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'}>
-        <span className={theme === 'dark' ? '' : 'on'}><Moon /></span><span className={theme === 'dark' ? 'on' : ''}><Sun /></span>
-      </button>
-      <a className="nav__cta" href={CAL} target="_blank" rel="noopener" {...mp(CAL, 'header')}>Book a call<i aria-hidden="true"><Ph n="arrow-right" /></i></a>
-      <button ref={menuBtn} className="nav__menu" aria-expanded={open} aria-controls="menu" onClick={() => setOpen((v) => !v)}><span>{open ? 'Close' : 'Menu'}</span><i aria-hidden="true" /></button>
-    </header>
-    <i className={`nav__scrim${mm ? ' is-on' : ''}`} aria-hidden="true" />
-    {open && <Sheet close={() => setOpen(false)} />}
-  </>);
-}
 
 /* ---------- prompt: a composer. It types the problems people bring, one after another, until somebody takes over ---------- */
 const ASKS = ['Leads go cold after the first call', 'Ads are eating the budget', 'The funnel drops at sign-up', 'Nobody trusts the CRM'];
@@ -426,6 +204,16 @@ function Prompt({ big, flow, beat, spot }: { big?: boolean; flow?: boolean; beat
   const ctl = useRef<AbortController | null>(null);
   const log = useRef<HTMLDivElement>(null);
   useEffect(() => { log.current?.scrollTo({ top: log.current.scrollHeight }); }, [turns, off]);
+  /* on a phone the answer stands under the prompt: bring it into the window when it opens, and when it is complete only if
+     it is still partly on screen, so a visitor who scrolled on is not pulled back */
+  const asked = useRef(0);
+  useEffect(() => {
+    const el = log.current;
+    if (!flow || !turns.length || !el) return;
+    const r = el.getBoundingClientRect(), opened = turns.length > asked.current;
+    asked.current = turns.length;
+    if (opened || (r.bottom > 0 && r.top < innerHeight)) el.scrollIntoView({ block: 'nearest', behavior: calm() ? 'auto' : 'smooth' });
+  }, [flow, busy, turns.length, off]);
   useEffect(() => () => ctl.current?.abort(), []);
   const ask = async (raw: string, via = 'Prompt submit') => {
     const q = raw.trim();
@@ -774,7 +562,7 @@ function App({ a: [k, name, line, url, c], i, theme }: { a: (typeof APPS)[number
     <a ref={ref} className={`app${seen ? ' in' : ''}`} style={vars({ '--c': c, '--i': i % 2 })} href={url} target="_blank" rel="noopener"
       onPointerMove={(e) => { if (e.pointerType !== 'mouse' || calm()) return; const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--tx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3)); e.currentTarget.style.setProperty('--ty', ((e.clientY - r.top) / r.height - 0.5).toFixed(3)); }}
       onPointerLeave={(e) => { e.currentTarget.style.setProperty('--tx', '0'); e.currentTarget.style.setProperty('--ty', '0'); }}>
-      <span className="app__shot app__shot--clean"><img className="app__ico" src={`/revolution/h/screen/${k}-icon.svg`} alt="" width="40" height="40" /><img className="app__scr" src={`/revolution/h/screen/${k}-${theme}.webp`} alt={`${name}: ${line}`} width="1400" height="875" loading="lazy" decoding="async" /></span>
+      <span className="app__shot app__shot--clean"><img className="app__ico" src={`/revolution/h/screen/${k}-mark.svg`} alt="" width="40" height="40" /><img className="app__scr" src={`/revolution/h/screen/${k}-${theme}.webp`} alt={`${name}: ${line}`} width="1400" height="875" loading="lazy" decoding="async" /></span>
       <span className="app__foot"><span><b translate="no">{name}</b><small>{line}</small></span><i aria-hidden="true"><Ph n="arrow-right" /></i></span>
     </a>
   );
@@ -812,24 +600,21 @@ function Quote() {
   );
 }
 
-/* The 3D tiles (public/revolution/h/brand/3d): the same shapes as the logo, rendered. From 40px up; smaller places use flat icons. */
-const Tile3d = ({ n }: { n: string }) => <img className="tile3d" src={`/revolution/h/brand/3d/${n}.webp`} alt="" width="96" height="96" loading="lazy" decoding="async" />;
-const TILE: Record<string, string> = { espresso: 'espresso', insights: 'insights', work: 'library' };
-const EspMark = () => <Tile3d n="espresso" />;
-
-const SOC: [string, string, string][] = [['LinkedIn', 'https://www.linkedin.com/in/wojciech-luszczynski', 'LinkedIn'], ['GitHub', 'https://github.com/wojciechluszczynski', 'GitHub'], ['X', 'https://twitter.com/w_luszczynski', 'X'], ['Substack', 'https://substack.com/@wojciechluszczynski', 'Substack']];
-const FOOT: [string, [string, string, boolean?][]][] = [
-  ['Work', [['Selected work', './index.html#work'], ['Cases', 'cases.html'], ['GTM', 'gtm.html'], ['Marketing', 'marketing.html'], ['Growth', 'growth.html']]],
-  ['Read', [['Insights', 'insights.html'], ['AI Espresso', 'newsletter.html'], ['AI Academy', 'https://wojciech.io/apps/academy/', true], ['Library', 'library.html']]],
-  ['About', [['About me', 'about.html'], ['Stack', 'stack.html'], ['Certificates', 'about.html#certs'], ['NotchCue', 'https://wojciech.io/apps/notch/', true]]],
-  ['Talk', [['How can I help', PROMPT], ['Book a call', 'https://cal.com/wojciech-luszczynski/30-minutes', true], ['Contact', 'contact.html'], ['Privacy', 'privacy.html'], ['Cookies', 'cookies.html']]],
+const Filled = ({ n }: { n: string }) => <i className="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d={markPath(n)} /></svg></i>;
+const SOC: [string, string, string][] = [['LinkedIn', 'https://www.linkedin.com/in/wojciech-luszczynski', 'LinkedIn'], ['GitHub', 'https://github.com/wojciechluszczynski', 'GitHub'], ['X', 'https://twitter.com/w_luszczynski', 'X'], ['Substack', 'https://substack.com/@wojciechluszczynski', 'Substack'], ['Spotify', SPOTIFY, 'Spotify']];
+/* the same small line icons as the navigation, one per link */
+const FOOT: [string, [string, string, string, boolean?][]][] = [
+  ['Work', [['flow', 'Selected work', './index.html#work'], ['case', 'Cases', 'cases.html'], ['pipe', 'GTM', 'gtm.html'], ['mega', 'Marketing', 'marketing.html'], ['up', 'Growth', 'growth.html']]],
+  ['Read', [['book', 'Insights', 'insights.html'], ['cup', 'AI Espresso', 'newsletter.html'], ['mic', 'Podcast', SPOTIFY, true], ['cap', 'AI Academy', 'https://wojciech.io/apps/academy/', true], ['shelf', 'Library', 'library.html']]],
+  ['About', [['me', 'About me', 'about.html'], ['stack', 'Stack', 'stack.html'], ['cert', 'Certificates', 'about.html#certs'], ['screen', 'NotchCue', 'https://wojciech.io/apps/notch/', true]]],
+  ['Talk', [['chat', 'How can I help', PROMPT], ['cal', 'Book a call', CAL, true], ['mail', 'Contact', 'contact.html']]],
 ];
 
 /* r21: the end is the hero again, at night: dark room, quiet photo, the question on the lime slab, then a real footer */
 const READS: [string, string, string, string, string, boolean][] = [
-  ['espresso', 'AI Espresso', 'Short notes on the AI tools I use for real work.', 'Read the newsletter', 'newsletter.html', false],
-  ['insights', 'Insights', 'Longer pieces on GTM, CRM data and AI adoption.', 'Read the articles', 'insights.html', false],
-  ['work', 'Library', 'Tools, files and demos I use with clients.', 'Open the Library', 'library.html', false],
+  ['resource-newsletter', 'AI Espresso', 'Three AI stories with your first coffee. Under three minutes.', 'Read the newsletter', 'newsletter.html', false],
+  ['page-insights', 'Insights', 'Longer pieces on GTM, CRM data and AI adoption.', 'Read the articles', 'insights.html', false],
+  ['page-library', 'Library', 'Tools, files and demos I use with clients.', 'Open the Library', 'library.html', false],
 ];
 function Reads() {
   const [ref, seen] = useSeen<HTMLElement>('-10%');
@@ -838,9 +623,9 @@ function Reads() {
       <div className="sec__top"><h2 className="h2" id="reads-h">Read <mark>more</mark></h2></div>
       <div className="reads__grid">
         {READS.map(([k, h, p, cta, url, ext], i) => (
-          <a key={k} className={`read read--${k}`} href={R(url)} {...mp(url, 'reads')} style={vars({ '--i': i })} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}>
-            <img src={`/revolution/h/scene/${k}.webp`} alt="" width="1280" height="720" loading="lazy" decoding="async" />
-            <span className="read__txt"><Tile3d n={TILE[k]} /><b>{h}</b><span>{p}</span><i>{cta} <em aria-hidden="true"><Ph n="arrow-right" /></em></i></span>
+          <a key={k} className="read" href={R(url)} {...mp(url, 'reads')} style={vars({ '--i': i })} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}>
+            <Cover id={k} sizes="(max-width: 899px) 92vw, 440px" />
+            <span className="read__txt"><b>{h}</b><span>{p}</span><i>{cta} <em aria-hidden="true"><Ph n="arrow-right" /></em></i></span>
           </a>
         ))}
       </div>
@@ -852,32 +637,25 @@ function End() {
   const [ref, seen] = useSeen<HTMLElement>('-10%');
   return (
     <section className={`end end--dark${seen ? " in" : ""}`} ref={ref} id="contact">
-      <div className="end__ph" aria-hidden="true" />
       <div className="end__in">
         <h2 className="end__h"><span>Where does your</span><span><b>revenue leak?</b></span></h2>
         <Prompt big />
       </div>
       <footer className="pf">
-        <div className="pf__slab">
-          <div className="pf__grid">
-            <div className="pf__id">
-              <b>Revenue systems for B2B teams. I build them, then run them with you.</b>
-              <span className="pf__acts"><a className="pf__btn" href={CAL} target="_blank" rel="noopener" {...mp(CAL, 'footer')}>Book a call <i aria-hidden="true"><Ph n="arrow-right" /></i></a><a className="pf__btn pf__btn--ghost" href={R("contact.html")}>Write a brief</a></span>
-              <span className="pf__socs">{SOC.map(([t, u, mk]) => <a key={t} href={u} target="_blank" rel="noopener" aria-label={t} title={t}><Mark n={mk} /></a>)}</span>
-            </div>
-            <div className="pf__cols">{FOOT.map(([h, items]) => <nav key={h} aria-label={h}><h3>{h}</h3>{items.map(([t, u, ext]) => <a key={t} href={R(u)} {...mp(u, 'footer')} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}>{t}</a>)}</nav>)}</div>
+        <div className="pf__in">
+          <div className="pf__id">
+            <a className="logo pf__logo" href="./index.html" translate="no" aria-label="Wojciech Luszczynski, home"><Mk /><span className="wm"><i>Wojciech</i><b>Luszczynski</b></span></a>
+            <p>Revenue systems for B2B teams. I build them, then run them with you.</p>
+            <span className="pf__acts"><a className="pf__btn" href={CAL} target="_blank" rel="noopener" {...mp(CAL, 'footer')}>Book a call <i aria-hidden="true"><Ph n="arrow-right" /></i></a><a className="pf__btn pf__btn--ghost" href={R("contact.html")}>Write a brief</a></span>
           </div>
-          <a className="pf__esp" href={R("newsletter.html")} {...mp("newsletter.html", 'footer')}>
-            <span className="pf__cup" aria-hidden="true"><EspMark /></span>
-            <span className="pf__esp-t"><b>AI Espresso</b><span>One short note a week on the AI tools I use for real work.</span></span>
-            <span className="pf__sub">Subscribe <i aria-hidden="true"><Ph n="arrow-right" /></i></span>
-          </a>
-          <p className="pf__big" aria-hidden="true">Revenue, built and run</p>
+          <div className="pf__cols">{FOOT.map(([h, items]) => <nav key={h} aria-label={h}><h3>{h}</h3>{items.map(([g, t, u, ext]) => <a key={t} href={R(u)} {...mp(u, 'footer')} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}><Glyph g={g} /><span>{t}</span></a>)}</nav>)}</div>
         </div>
         <div className="pf__base">
-          <a className="logo" href="./index.html" translate="no" aria-label="Wojciech Luszczynski, home"><Mk /><span className="wm"><i>Wojciech</i><b>Luszczynski</b></span></a>
+          <span className="pf__socs">{SOC.map(([t, u, mk]) => <a key={t} href={u} target="_blank" rel="noopener" aria-label={t} title={t}>{markPath(mk) ? <Filled n={mk} /> : <Mark n={mk} />}</a>)}<a href={feedHref()} target="_blank" rel="noopener" aria-label="RSS" title="RSS"><Filled n="RSS" /></a></span>
           <span>© 2026</span>
-          <a className="pf__llms" href="https://wojciech.io/llms.txt" target="_blank" rel="noopener">llms.txt</a>
+          <a href={R('privacy.html')}>Privacy</a>
+          <a href={R('cookies.html')}>Cookies</a>
+          <button type="button" className="pf__ck" data-consent-open="">Cookie settings</button>
           <button type="button" className="pf__up" onClick={() => scrollTo({ top: 0, behavior: calm() ? 'auto' : 'smooth' })}>Back to top <i aria-hidden="true">↑</i></button>
         </div>
       </footer>
@@ -934,19 +712,20 @@ function Page() {
     const fade = !phone && !calm() && matchMedia('(hover: hover) and (pointer: fine)').matches;
     d.startViewTransition && fade ? d.startViewTransition(run) : run();
   };
-  const logos = roles.flatMap((r) => r.logos);
+  /* Definic is in the strip only, on his word (Wojciech, 16.12.2026). It is not a role in cv.ts, so no page claims a title or results there. */
+  const logos = [{ src: '/revolution/assets/logos/definic.svg', alt: 'Definic' } as (typeof roles)[number]['logos'][number], ...roles.flatMap((r) => r.logos)];
   const pg = document.body.dataset.page;
   if (pg) return (<>
-    <Nav theme={theme} flip={flip} />
-    {pg === 'insights' ? <InsightsPage /> : pg === 'insight' ? <InsightPage /> : pg === 'library' ? <LibraryPage theme={theme} /> : pg === 'cases' ? <CasesPage /> : pg === 'stack' ? <StackPage Mark={Mark} /> : pg === 'app' ? <AppPage theme={theme} /> : pg === 'contact' ? <ContactPage /> : pg === 'lens' ? <LensPage Mark={Mark} /> : pg === 'solution' ? <SolutionPage /> : pg === 'solutions' ? <SolutionsIndex /> : pg === 'company' ? <CompanyPage /> : pg === 'note' ? <NotePage /> : pg === 'newsletter' ? <NewsletterPage Mark={Mark} Cup={EspMark} /> : pg === 'privacy' || pg === 'cookies' ? <LegalPage kind={pg} /> : pg === '404' ? <NotFound /> : <AboutPage Mark={Mark} Quote={Quote} />}
+    <Nav flip={flip} />
+    {pg === 'insights' ? <InsightsPage /> : pg === 'insight' ? <InsightPage /> : pg === 'library' ? <LibraryPage theme={theme} /> : pg === 'cases' ? <CasesPage /> : pg === 'stack' ? <StackPage Mark={Mark} /> : pg === 'app' ? <AppPage theme={theme} /> : pg === 'contact' ? <ContactPage /> : pg === 'lens' ? <LensPage Mark={Mark} /> : pg === 'solution' ? <SolutionPage /> : pg === 'solutions' ? <SolutionsIndex /> : pg === 'company' ? <CompanyPage /> : pg === 'note' ? <NotePage /> : pg === 'newsletter' ? <NewsletterPage Mark={Mark} /> : pg === 'privacy' || pg === 'cookies' ? <LegalPage kind={pg} /> : pg === '404' ? <NotFound /> : <AboutPage Mark={Mark} Quote={Quote} />}
     <End />
     <BookDialog />
   </>);
   const variant = shownHero();
   return (<>
-    <Nav theme={theme} flip={flip} />
+    <Nav flip={flip} />
       {!phone && new URLSearchParams(location.search).has("takes") && <Takes />}
-    <main>
+    <main id="main">
       {/* a is the hero; b and c stay behind ?hero= (hero-test.ts, the test is off): a the portrait in the middle, b the product window, c the person beside one lead */}
       {variant === 'b' ? <HeroB phone={phone} theme={theme} />
         : variant === 'c' ? <HeroC phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} person={<Me />} />

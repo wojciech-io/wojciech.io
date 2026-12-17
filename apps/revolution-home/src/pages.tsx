@@ -1,18 +1,21 @@
 /* r27 subpage templates, in the home page's own language: condensed uppercase heads with the lime slab, photo cards, dark slabs, round pills. */
 import { Fragment, useEffect, useMemo, useState, type ComponentType, type ReactNode } from 'react';
 import { featured, latest, agents, playbooks, pairs, cats, type Post } from './data/insights';
-import { roles, facts, education, languages } from './data/about';
+import { facts, education, languages } from './data/about';
 import ART from './data/article.json';
 import { Scorer, Routing, Dash, useStepSpy } from './story';
-import { Badges } from './showcase';
+import { Badges } from './badges';
+import { Toolkit } from './toolkit';
 import { SignUp } from './pages3';
 import { References } from './people';
+import { AboutMe } from './about-me';
+import { Career } from './career';
 import { OnThisPage } from './on-this-page';
-import { ICONS } from './icons.js';
 import { Ph } from './ph';
+import { Cover } from './covers';
+import { Podcast } from './podcast';
+import { feedHref } from './i18n';
 
-const SCENES = ['insights', 'gtm', 'marketing', 'growth', 'work', 'espresso', 'call'];
-const pic = (p: Post, i: number) => (p.photo ? `/revolution/h/foto/${p.photo}.webp` : `/revolution/h/scene/${SCENES[i % SCENES.length]}.webp`);
 const href = (p: Post) => (p.slug === ART.slug ? 'insight.html' : `https://wojciech.io/insights/${p.slug}/`);
 const go = (p: Post) => (p.slug === ART.slug ? {} : { target: '_blank', rel: 'noopener' });
 const md = (t: string): ReactNode[] => t.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+\))/g).map((s, i) => {
@@ -28,38 +31,21 @@ function Crumbs({ items }: { items: [string, string?][] }) {
 /* r30 Insights after ramp.com/blog: a quiet title row, a grey featured carousel with segment timers, two promo cards,
    then one row of three per topic with "View all". Cards: picture, small kicker, bold title, three grey lines. */
 const Chev = ({ d = 1 }: { d?: number }) => <Ph n={d > 0 ? 'caret-right' : 'caret-left'} s={14} />;
-/* r39 head-to-head covers: the two makers' marks facing each other, light and dark in turn, so a row of them is not one black slab repeated */
-const MAKER = (m: string) => (/claude/i.test(m) ? 'Claude' : /gpt|chatgpt/i.test(m) ? 'OpenAI' : /gemini/i.test(m) ? 'Gemini' : /perplexity/i.test(m) ? 'Perplexity' : '');
-export function VsPic({ a, b, i = 0 }: { a: string; b: string; i?: number }) {
-  return (
-    <span className={`z-pic z-vs${i % 2 ? ' z-vs--lt' : ''}`}>
-      {[a, b].map((m, k) => { const mk = MAKER(m); return (
-        <span key={k} className="z-vs__side">
-          {mk ? <i className="z-vs__mk" dangerouslySetInnerHTML={{ __html: (ICONS as Record<string, string>)[mk] }} /> : <i className="z-vs__mk z-vs__mk--l">{m[0]}</i>}
-          <b>{m}</b>
-        </span>); })}
-      <em>vs</em>
-    </span>);
-}
-function Pic({ p, i }: { p: Post; i: number }) {
-  if (p.vs && !p.photo) return <VsPic a={p.vs[0]} b={p.vs[1]} i={i} />;
-  return <span className="z-pic"><img src={pic(p, i)} alt="" loading="lazy" decoding="async" /></span>;
-}
-function Card({ p, i }: { p: Post; i: number }) {
+function Card({ p }: { p: Post }) {
   return (
     <a className="z-card" href={href(p)} {...go(p)}>
-      <Pic p={p} i={i} />
+      <Cover id={p.slug} />
       <small>{p.cat} · {p.min} min read</small>
       <b>{p.title}</b>
       {p.dek && <span>{p.dek}</span>}
     </a>);
 }
-const Author = ({ sub }: { sub?: string }) => <span className="z-by"><img src="/revolution/h/me.webp" alt="" /><span><b>Wojciech Luszczynski</b><small>{sub ?? 'GTM Architect'}</small></span></span>;
+const Author = ({ sub }: { sub?: string }) => <span className="z-by"><img src="/revolution/h/me-face.webp" alt="" width="40" height="40" /><span><b>Wojciech Luszczynski</b><small>{sub ?? 'GTM Architect'}</small></span></span>;
 
 /* ---------- Insights ---------- */
 export function InsightsPage() {
   const all = useMemo(() => [featured, ...latest, ...agents, ...playbooks].filter((p, i, a) => a.findIndex((x) => x.slug === p.slug) === i), []);
-  const slides = useMemo(() => [featured, ...latest.filter((p) => p.photo), latest[0]].filter((p, i, a) => a.findIndex((x) => x.slug === p.slug) === i).slice(0, 5), []);
+  const slides = useMemo(() => [featured, ...latest.filter((p) => p.company), latest[0]].filter((p, i, a) => a.findIndex((x) => x.slug === p.slug) === i).slice(0, 5), []);
   const [cat, setCat] = useState('All');
   const [q, setQ] = useState('');
   const [find, setFind] = useState(false);
@@ -69,15 +55,15 @@ export function InsightsPage() {
   useEffect(() => { if (hold) return; const t = setTimeout(() => setSl((sl + 1) % slides.length), 6000); return () => clearTimeout(t); }, [sl, hold, slides.length]);
   const list = all.filter((p) => (cat === 'All' || p.cat === cat) && (!q || p.title.toLowerCase().includes(q.toLowerCase())));
   const home = cat === 'All' && !q;
-  const S = slides[sl];
   const rows: [string, Post[], string][] = [['Latest', latest, 'All'], ['Agents and AI systems', agents, 'AI Agents'], ['Operator playbooks', playbooks, 'Operator Playbooks']];
   return (
-    <main className="z-pg">
+    <main id="main" className="z-pg">
       <header className="wrap z-top">
         <h1>Insights</h1>
         <div className="z-top__act">
           {find ? <label className="z-find"><Ph n="magnifying-glass" s={16} /><input autoFocus value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search 65 notes" aria-label="Search notes" onBlur={() => !q && setFind(false)} /></label>
             : <button className="z-ic" aria-label="Search" onClick={() => setFind(true)}><Ph n="magnifying-glass" s={17} /></button>}
+          <a className="z-ic" href={feedHref()} target="_blank" rel="noopener" aria-label="RSS" title="RSS"><Ph n="rss" s={18} /></a>
           <div className="z-cats">
             <button className="z-btn" aria-expanded={menu} onClick={() => setMenu(!menu)}>{cat === 'All' ? 'Explore categories' : cat}</button>
             {menu && <div className="z-cats__menu">{cats.map((c) => <button key={c.name} className={cat === c.name ? 'on' : ''} onClick={() => { setCat(c.name); setMenu(false); }}>{c.name}<span>{c.n}</span></button>)}</div>}
@@ -87,16 +73,17 @@ export function InsightsPage() {
 
       {home ? <>
         <section className="wrap" onPointerEnter={() => setHold(true)} onPointerLeave={() => setHold(false)}>
-          <a className="z-feat" href={href(S)} {...go(S)} key={S.slug}>
-            <span className="z-feat__tx">
-              <small>{S === featured ? 'Featured' : 'Article'} · {S.min} min read</small>
-              <b>{S.title}</b>
-              {S.dek && <span>{S.dek}</span>}
-              <Author />
-            </span>
-            {S.score ? <span className="z-feat__chart"><small>{S.score.note}</small>{[S.score.a, S.score.b].map(([n, v], k) => <span key={n} className={k ? '' : 'a'} style={{ ['--w' as string]: `${v}%` }}><b>{n}</b><i>{v}</i></span>)}</span>
-              : <span className="z-feat__pic"><img src={pic(S, 0)} alt="" /></span>}
-          </a>
+          {/* every slide sits in the same cell, so the carousel is always as tall as its tallest slide */}
+          <div className="z-feats">{slides.map((x, k) => (
+            <a className={`z-feat${k === sl ? ' is-on' : ''}`} href={href(x)} {...go(x)} key={x.slug} {...(k === sl ? {} : { tabIndex: -1, 'aria-hidden': true })}>
+              <span className="z-feat__tx">
+                <small>{x === featured ? 'Featured' : 'Article'} · {x.min} min read</small>
+                <b>{x.title}</b>
+                {x.dek && <span>{x.dek}</span>}
+                <Author />
+              </span>
+              <Cover id={x.slug} sizes="(max-width: 899px) 92vw, 620px" />
+            </a>))}</div>
           <div className="z-segs">
             {slides.map((x, k) => <button key={x.slug} aria-label={x.title} className={k === sl ? 'on' : k < sl ? 'done' : ''} onClick={() => setSl(k)}><i style={{ animationPlayState: hold ? 'paused' : 'running' }} /></button>)}
             <span className="z-segs__nav"><button className="z-ic z-ic--sm" aria-label="Previous" onClick={() => setSl((sl + slides.length - 1) % slides.length)}><Chev d={-1} /></button><button className="z-ic z-ic--sm z-ic--ink" aria-label="Next" onClick={() => setSl((sl + 1) % slides.length)}><Chev /></button></span>
@@ -104,7 +91,7 @@ export function InsightsPage() {
         </section>
         <section className="wrap z-promos">
           <a className="z-promo z-promo--dark" href="https://substack.com/@wojciechluszczynski" target="_blank" rel="noopener" data-mp-cta="AI Espresso" data-mp-location="insights_promo">
-            <b>One short note a week on AI work</b><span>AI Espresso. Free, no spam, leave any time.</span>
+            <b>Three AI stories with your first coffee</b><span>AI Espresso, on weekday mornings. Free, leave any time.</span>
             <i className="z-promo__btn">Subscribe on Substack</i>
           </a>
           <a className="z-promo" href="#vs" onClick={() => setCat('AI Systems')}>
@@ -113,21 +100,21 @@ export function InsightsPage() {
           </a>
         </section>
         {rows.map(([h, ps, c], r) => (
-          <section key={h} className="wrap z-row">
+          <Fragment key={h}><section className="wrap z-row">
             <div className="z-row__h"><h2>{h}</h2><button onClick={() => { setCat(c); scrollTo({ top: 0, behavior: 'smooth' }); }}>View all <Chev /></button></div>
-            <div className="z-grid">{ps.slice(0, 3).map((p, i) => <Card key={p.slug} p={p} i={i + r * 3} />)}</div>
-          </section>))}
+            <div className="z-grid">{ps.slice(0, 3).map((p, i) => <Card key={p.slug} p={p} />)}</div>
+          </section>{r === 0 && <Podcast at="insights" />}</Fragment>))}
         <section className="wrap z-row" id="vs">
           <div className="z-row__h"><h2>Head to head</h2><button onClick={() => setCat('AI Systems')}>View all <Chev /></button></div>
           <div className="z-grid">{pairs.slice(0, 3).map((p, i) => (
             <a key={p.a + p.b} className="z-card" href="https://wojciech.io/insights/" target="_blank" rel="noopener">
-              <VsPic a={p.a} b={p.b} i={i + 1} />
+              <Cover id={`${p.a}|${p.b}`} />
               <small>AI Systems · {p.min} min read</small><b>{p.a} vs {p.b}</b><span>{p.what}</span>
             </a>))}</div>
         </section>
       </> : <section className="wrap z-row">
         <div className="z-row__h"><h2>{q ? `Results for “${q}”` : cat}<small>{list.length} notes</small></h2><button onClick={() => { setCat('All'); setQ(''); setFind(false); }}>Back to all <Chev /></button></div>
-        <div className="z-grid">{list.map((p, i) => <Card key={p.slug} p={p} i={i} />)}</div>
+        <div className="z-grid">{list.map((p, i) => <Card key={p.slug} p={p} />)}</div>
         {!list.length && <p className="z-none">No note matches. Try another word.</p>}
       </section>}
     </main>
@@ -176,7 +163,7 @@ export function InsightPage() {
     f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f);
   }, []);
   return (
-    <main className="z-pg">
+    <main id="main" className="z-pg">
       <div className="x-prog" style={{ transform: `scaleX(${prog})` }} aria-hidden="true" />
       <header className="wrap z-ahero">
         <div>
@@ -204,7 +191,7 @@ export function InsightPage() {
           <div className="z-esp">
             <span className="z-esp__top"><Ph n="coffee" s={18} /><b>AI Espresso</b><small>1 min</small></span>
             <span className="z-esp__more">
-              <span>Have a minute? One short note a week on what changed in AI for revenue teams.</span>
+              <span>Have three minutes? Three AI stories for revenue teams, on weekday mornings.</span>
               <SignUp id="esp-rail" />
             </span>
           </div>
@@ -223,44 +210,38 @@ export function InsightPage() {
       </div>
       <section className="wrap z-row">
         <div className="z-row__h"><h2>Read next</h2><a href="insights.html">All insights <Chev /></a></div>
-        <div className="z-grid">{[latest[0], latest[2], playbooks[1]].map((p, i) => <Card key={p.slug} p={p} i={i + 1} />)}</div>
+        <div className="z-grid">{[latest[0], latest[2], playbooks[1]].map((p, i) => <Card key={p.slug} p={p} />)}</div>
       </section>
     </main>
   );
 }
 
 /* ---------- About ---------- */
-const TOOLKIT = ['HubSpot', 'Salesforce', 'Pipedrive', 'Apollo', 'Smartlead', 'LinkedIn', 'BigQuery', 'GA4', 'PostHog', 'Looker', 'Mixpanel', 'Tag Manager', 'Claude', 'Claude Code', 'OpenAI', 'n8n', 'Make', 'Zapier', 'Cloudflare', 'Astro', 'Supabase', 'GitHub', 'Sentry', 'Notion'];
 /* main.tsx still passes Quote, the carousel that References replaced; the prop goes when that file is free to edit */
 export function AboutPage({ Mark }: { Mark: ComponentType<{ n: string }>; Quote?: ComponentType }) {
-  const [hot, setHot] = useState<string | null>(null);
   return (
-    <main className="x-pg">
-      <header className="x-ab wrap">
+    <main id="main" className="x-pg">
+      <div className="ab-band"><header className="x-ab wrap">
         <div className="x-ab__l">
           <Crumbs items={[['Home', './index.html'], ['About']]} />
           <h1 className="x-h1">Twenty years<br />in B2B growth.<br /><mark>One job.</mark></h1>
           <p className="x-ab__lede">Find where revenue leaks, build the system that stops it, then run it. From city hall press rooms to growth at SaaS companies across five markets. In English or Polish.</p>
           <div className="x-ab__cta"><a className="btn btn--lime x-btn" href="https://cal.com/wojciech-luszczynski/30-minutes" target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="about_hero">Book a 30-minute call<i aria-hidden="true"><Ph n="arrow-right" /></i></a><a className="btn" href="https://www.linkedin.com/in/wojciech-luszczynski" target="_blank" rel="noopener">LinkedIn<i aria-hidden="true"><Ph n="arrow-up-right" /></i></a></div>
         </div>
-        <figure className="x-ab__me"><img src="/revolution/h/me.webp" alt="Wojciech Luszczynski" /></figure>
-      </header>
+        <AboutMe />
+      </header></div>
       <section className="x-facts wrap">{facts.map((f) => <div key={f.label}><b>{f.n}</b><span><em>{f.unit}</em>{f.label}</span></div>)}</section>
+      <Podcast at="about" />
 
       <section className="wrap x-sec" id="roles">
         <div className="sec__top"><h2 className="h2">Where I <mark>worked</mark></h2><span className="x-note">Newest first</span></div>
-        <div className="x-roles">{roles.map((r) => (
-          <article key={r.key} className={`x-role${hot === r.key ? ' on' : ''}`} onPointerEnter={() => setHot(r.key)} onPointerLeave={() => setHot(null)} tabIndex={0} onFocus={() => setHot(r.key)} onBlur={() => setHot(null)}>
-            <img src={`/revolution/h/foto/${r.key}.webp`} alt="" loading="lazy" decoding="async" />
-            <span className="x-role__top"><small>{r.period}</small></span>
-            <span className="x-role__tx"><b>{r.big}</b><span className="x-role__co">{r.company}<small>{r.title}</small></span><span className="x-role__line">{r.line}</span></span>
-          </article>))}</div>
+        <Career />
       </section>
 
       <section className="x-band x-sec">
         <div className="wrap">
           <div className="sec__top"><h2 className="h2">What I <mark>run on</mark></h2><span className="x-note">In production for clients</span></div>
-          <ul className="x-kit">{TOOLKIT.map((t) => <li key={t}><Mark n={t} /><span>{t}</span></li>)}</ul>
+          <Toolkit Mark={Mark} />
         </div>
       </section>
 

@@ -1,6 +1,8 @@
 /* The six problem pages (solutions/<slug>.html) and their index (solutions.html). Content: data/solutions.ts.
    Built from the parts of the other inner pages (q-* in pages3.css); what is new is in solutions.css (s-*). */
 import './solutions.css';
+import { Cover } from './covers';
+import { Obj } from './obj';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { SOLUTIONS, ROLES, INDEX, PATHS, bookHref, type RoleId, type Solution, type ProofItem, type Extra } from './data/solutions';
 import { PROOFS } from './data/proofs';
@@ -98,6 +100,7 @@ function Paths({ s, e }: { s: Solution; e: Extract<Extra, { t: 'paths' }> }) {
       <div className="s-paths">{cards.map((c, i) => (
         <article key={c.label} className="s-path" style={{ ['--i' as string]: i }}>
           <p className="s-path__k">{c.label}</p>
+          <Obj n={i ? 'layers' : 'gauge'} className="s-path__pic" />
           <h3>{c.h}</h3>
           <p className="s-path__when">{c.when}</p>
           <ul className="q-ticks">{c.items.map((x) => <li key={x}><Tick />{x}</li>)}</ul>
@@ -143,7 +146,7 @@ export function SolutionPage() {
   const others = SOLUTIONS.filter((x) => x.slug !== s.slug);
   const q = role ? `?role=${role}` : '';
   return (
-    <main className="q-pg s-pg">
+    <main id="main" className="q-pg s-pg">
       <header className="wrap q-lh s-hd">
         <div className="q-lh__tx">
           <nav className="x-crumbs" aria-label="Breadcrumb"><a href="./index.html">Home</a><i aria-hidden="true">/</i><a href={`solutions.html${q}`}>{INDEX.crumb}</a><i aria-hidden="true">/</i><b aria-current="page">{s.label}</b></nav>
@@ -205,7 +208,7 @@ export function SolutionsIndex() {
   const pre = ROLES.find((r) => r.id === role);
   const q = role ? `?role=${role}` : '';
   return (
-    <main className="q-pg s-pg">
+    <main id="main" className="q-pg s-pg">
       <header className="wrap s-ih">
         <nav className="x-crumbs" aria-label="Breadcrumb"><a href="./index.html">Home</a><i aria-hidden="true">/</i><b aria-current="page">{INDEX.crumb}</b></nav>
         <p className="q-kick">{INDEX.kick}</p>
@@ -217,7 +220,7 @@ export function SolutionsIndex() {
         <ol className="s-list">{SOLUTIONS.map((s, i) => (
           <li key={s.slug} style={{ ['--i' as string]: i }}>
             <a className="s-card" href={`solutions/${s.slug}.html${q}`}>
-              <span className="s-card__n num">{s.n}</span>
+              <Cover id={`page-${s.slug}`} className="s-card__pic" sizes="(max-width: 899px) 92vw, 280px" />
               <div className="s-card__tx">
                 <h2>{s.label}</h2>
                 <span className="s-card__q">“{s.question}”</span>

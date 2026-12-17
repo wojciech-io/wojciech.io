@@ -1,115 +1,102 @@
 import { test, expect, type Page } from '@playwright/test';
 
-const BASE_URL = process.env.BASE_URL ?? 'http://localhost:4321';
-const pageUrl = (path: string) => new URL(path, BASE_URL).toString();
+// The phone menu, the same on the React pages and on the pages Astro renders (src/lib/menu/). A sheet under the bar with
+// two levels: four large names first, then the links of one group.
+const menuButton = (page: Page) => page.locator('header .nav__menu');
+const sheetOf = (page: Page) => page.locator('#menu');
+const groupsOf = (page: Page) => sheetOf(page).locator('.msh__one nav button');
+const GROUPS = ['Solutions', 'Work', 'Insights'];
 
-async function openMobileNav(page: Page) {
-  await page.locator('#mobile-nav-open').click();
-  await expect(page.locator('#mobile-nav-overlay')).toHaveClass(/translate-x-0/);
-  await expect(page.locator('#mobile-nav-open')).toHaveAttribute('aria-expanded', 'true');
-}
-
-test.describe('Mobile nav', () => {
-  test.beforeEach(async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto(pageUrl('/'));
-  });
-
-  test('opens when hamburger is clicked', async ({ page }) => {
-    await openMobileNav(page);
-    await expect(page.locator('#mobile-nav-overlay')).toHaveAttribute('aria-hidden', 'false');
-  });
-
-  test('closes when close button is clicked', async ({ page }) => {
-    await openMobileNav(page);
-    await page.locator('#mobile-nav-close').click();
-    await expect(page.locator('#mobile-nav-overlay')).toHaveClass(/translate-x-full/);
-    await expect(page.locator('#mobile-nav-open')).toHaveAttribute('aria-expanded', 'false');
-  });
-
-  test('closes when Escape is pressed', async ({ page }) => {
-    await openMobileNav(page);
-    await page.keyboard.press('Escape');
-    await expect(page.locator('#mobile-nav-overlay')).toHaveClass(/translate-x-full/);
-    await expect(page.locator('#mobile-nav-open')).toHaveAttribute('aria-expanded', 'false');
-  });
-
-  test('closes when a nav link is clicked', async ({ page }) => {
-    await openMobileNav(page);
-    await page.locator('#mobile-nav-overlay .mobile-nav-link[href="/work/"]').click();
-    await page.waitForURL(/\/work\/$/);
-    await expect(page.locator('#mobile-nav-overlay')).toHaveClass(/translate-x-full/);
-    await expect(page.locator('#mobile-nav-open')).toHaveAttribute('aria-expanded', 'false');
-  });
-
-  test('locks body scroll while open', async ({ page }) => {
-    await openMobileNav(page);
-    await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe('hidden');
-    await page.locator('#mobile-nav-close').click();
-    await expect.poll(() => page.evaluate(() => document.body.style.overflow)).toBe('');
-  });
-});
-
-// The new Home at /revolution/ is a React page with its own menu: a "Menu" button in the header that opens a
-// sheet (role="dialog"). The first level is four group buttons; a tap drills into a group, Back returns.
-test.describe('New Home menu (the /revolution/ preview)', () => {
-  const GROUPS = ['Work', 'Solutions', 'Read', 'About'];
-  const menuButton = (page: Page) => page.locator('header button[aria-controls="menu"]');
-  const sheetOf = (page: Page) => page.locator('#menu');
-  const groupsOf = (page: Page) => sheetOf(page).locator('nav[aria-label="Main"] li button');
-
-  test.beforeEach(async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto(pageUrl('/revolution/'));
-    await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false');
-    await expect(sheetOf(page)).toHaveCount(0);
-    await menuButton(page).click();
-    await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'true');
-    await expect(sheetOf(page)).toBeVisible();
-  });
-
-  test('opens as a dialog with four groups and Book a call', async ({ page }) => {
-    const sheet = sheetOf(page);
-    await expect(sheet).toHaveAttribute('role', 'dialog');
-    await expect(sheet).toHaveAttribute('aria-label', 'Menu');
-    await expect(groupsOf(page).locator('span')).toHaveText(GROUPS);
-    await expect(groupsOf(page).first()).toBeFocused();
-    const book = sheet.getByRole('link', { name: 'Book a call' });
-    await expect(book).toBeInViewport();
-    await expect(book).toHaveAttribute('href', /^https:\/\/(app\.)?cal\.com\//);
-  });
-
-  for (const [i, name] of GROUPS.entries()) {
-    test(`a tap opens ${name} with its links, and Back returns to it`, async ({ page }) => {
-      const sheet = sheetOf(page);
-      const group = groupsOf(page).nth(i);
-      const back = sheet.locator('.sm__back');
-      await group.click();
-      await expect(back).toHaveText(name);
-      await expect(sheet.locator('nav[aria-label="Main"]')).toHaveAttribute('inert', '');
-      await expect(back).toBeFocused();
-      const links = sheet.locator('.sm__l2 li a');
-      expect(await links.count()).toBeGreaterThanOrEqual(2);
-      await expect(links.first()).toBeInViewport();
-      for (const href of await links.evaluateAll((as) => as.map((a) => a.getAttribute('href')))) expect(href).toBeTruthy();
-
-      await back.click();
-      await expect(links).toHaveCount(0);
-      await expect(group).toBeFocused();
-      await expect(group).toBeInViewport();
+for (const [half, path] of [['React', '/about/'], ['Astro', '/insights/']] as const) {
+  test.describe(`Phone menu on a page of the ${half} half`, () => {
+    test.beforeEach(async ({ page }) => {
+      await page.setViewportSize({ width: 375, height: 812 });
+      await page.goto(path);
+      await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false');
+      await expect(sheetOf(page)).toHaveCount(0);
+      await expect(async () => {
+        await menuButton(page).click();
+        await expect(sheetOf(page)).toBeVisible({ timeout: 500 });
+      }).toPass();
+      await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'true');
     });
-  }
 
-  for (const level of ['the first level', 'a group'] as const) {
-    test(`Escape closes it from ${level} and gives focus back to the Menu button`, async ({ page }) => {
-      if (level === 'a group') {
-        await groupsOf(page).nth(1).click();
-        await expect(sheetOf(page).locator('.sm__back')).toBeFocused();
+    test('opens as a dialog with three groups, About and Book a call', async ({ page }) => {
+      const sheet = sheetOf(page);
+      await expect(sheet).toHaveAttribute('role', 'dialog');
+      await expect(sheet).toHaveAttribute('aria-label', 'Menu');
+      await expect(groupsOf(page)).toHaveText(GROUPS);
+      await expect(groupsOf(page).first()).toBeFocused();
+      await expect(sheet.getByRole('link', { name: 'About' })).toHaveAttribute('href', '/about/');
+      await expect(sheet.getByRole('link', { name: 'Book a call' })).toBeInViewport();
+    });
+
+    for (const [i, name] of GROUPS.entries()) {
+      test(`a tap opens ${name} with its links, and Back returns to it`, async ({ page }) => {
+        const level = sheetOf(page).locator('.msh__two:visible');
+        await groupsOf(page).nth(i).click();
+        await expect(level.getByRole('heading')).toHaveText(name);
+        await expect(level.getByRole('button', { name: 'Back' })).toBeFocused();
+        await expect(groupsOf(page).first()).toBeHidden();
+        await expect(level.locator('.msh__list a')).toHaveCount(6);
+        await expect(level.locator('.msh__list a').first()).toBeInViewport();
+        await expect.poll(() => level.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
+
+        await level.getByRole('button', { name: 'Back' }).click();
+        await expect(level).toHaveCount(0);
+        await expect(groupsOf(page).nth(i)).toBeFocused();
+      });
+    }
+
+    test('lists the nine languages', async ({ page }) => {
+      await sheetOf(page).getByRole('button', { name: 'Language' }).click();
+      const links = sheetOf(page).locator('.msh__langs a');
+      await expect(links).toHaveCount(9);
+      await expect(links.nth(1)).toHaveText(/Polski/);
+      await expect(links.nth(1)).toHaveAttribute('href', new RegExp(`/pl${path}$`));
+    });
+
+    test('changes the theme and stays open', async ({ page }) => {
+      await sheetOf(page).getByRole('button', { name: 'Switch to dark mode' }).click();
+      await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+      await expect(sheetOf(page).getByRole('button', { name: 'Switch to light mode' })).toBeVisible();
+    });
+
+    test('the page behind does not scroll while it is open', async ({ page }) => {
+      const lock = () => page.evaluate(() => getComputedStyle(document.documentElement).overflowY);
+      expect(await lock()).toBe('hidden');
+      await menuButton(page).click();
+      await expect(sheetOf(page)).toHaveCount(0);
+      expect(await lock()).not.toBe('hidden');
+    });
+
+    test('Tab stays in the bar and the menu', async ({ page }) => {
+      for (let i = 0; i < 12; i += 1) {
+        await page.keyboard.press('Tab');
+        expect(await page.evaluate(() => !!document.activeElement?.closest('#menu, #site-nav'))).toBe(true);
       }
-      await page.keyboard.press('Escape');
+    });
+
+    for (const level of ['the first level', 'a group'] as const) {
+      test(`Escape leaves ${level}`, async ({ page }) => {
+        if (level === 'a group') {
+          await groupsOf(page).nth(1).click();
+          await page.keyboard.press('Escape');
+          await expect(groupsOf(page).nth(1)).toBeFocused();
+        }
+        await page.keyboard.press('Escape');
+        await expect(sheetOf(page)).toHaveCount(0);
+        await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false');
+        await expect(menuButton(page)).toBeFocused();
+      });
+    }
+
+    test('a link leads to its page, with the menu closed', async ({ page }) => {
+      await groupsOf(page).nth(1).click();
+      await sheetOf(page).getByRole('link', { name: 'All cases' }).click();
+      await page.waitForURL(/\/work\/$/);
       await expect(sheetOf(page)).toHaveCount(0);
       await expect(menuButton(page)).toHaveAttribute('aria-expanded', 'false');
-      await expect(menuButton(page)).toBeFocused();
     });
-  }
-});
+  });
+}

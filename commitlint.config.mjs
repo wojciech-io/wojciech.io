@@ -6,6 +6,7 @@ const MERGED_AS_IS = new Set([
   'wip: system pass',
   'content(revolution): no figures in the Marketing lens case',
   'content(revolution): Symfonia and its +30% only in Insights',
+  'feat(revolution): the Lodz job shows the programmes, the portal and the channels, job pages show the numbers',
 ]);
 
 export default {
@@ -15,7 +16,7 @@ export default {
       message.startsWith(
         'fix(subscribe): stop the self-proxy loop killing signups, rewire form for ClientRouter, espresso emails'
       ),
-    // Already merged into feat/revolution-new-home; renaming them would mean
+    // Already merged into feat/revolution-new-home or pushed on feat/revolution-16-12; renaming them would mean
     // rewriting a shared branch. Exact first lines, so nothing new gets through.
     (message) => MERGED_AS_IS.has(message.split('\n')[0]),
   ],

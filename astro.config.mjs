@@ -8,11 +8,12 @@ import { readFileSync, readdirSync, existsSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { ALL_LOCALES } from './src/data/locale-codes.ts';
 import { versionPreviewTree } from './src/lib/previewAssetVersions.ts';
+import { cardsForAstroPages, mountedUrls, mountNewSite } from './src/lib/mountRoot.ts';
 import { buildPreviewLocales } from './src/lib/revolutionLocalePages.ts';
 
 const sentryAuthToken = process.env.SENTRY_AUTH_TOKEN;
 const sentryDsn = process.env.PUBLIC_SENTRY_DSN ?? 'https://eeed3e8af9a62f73f7ae309873dddc50@o4511411558678528.ingest.de.sentry.io/4511411564314704';
-const noindexSitemapPaths = new Set(['/cv/', '/privacy/', '/stack/', '/status/', '/subscribe/', '/bites/']);
+const noindexSitemapPaths = new Set(['/cv/', '/privacy/', '/pl/privacy/', '/ar/privacy/', '/status/', '/subscribe/', '/bites/']);
 
 /**
  * The static /revolution/ preview links its CSS and JS by bare path, and the zone's Browser Cache TTL
@@ -48,6 +49,23 @@ function buildRevolutionLocales() {
         const { pages, missing } = buildPreviewLocales(fileURLToPath(dir));
         logger.info(`built ${pages} preview pages in ${Object.keys(missing).length === 0 ? 'every' : 'some'} language`);
         for (const [page, keys] of Object.entries(missing)) logger.warn(`${page}: ${keys.length} strings with no translation stay English`);
+      },
+    },
+  };
+}
+
+/**
+ * The new pages on the main domain. Runs last of the three, on finished preview pages, and takes the
+ * addresses the previous design had. See src/lib/mountRoot.ts.
+ */
+function mountNewSiteAtRoot() {
+  return {
+    name: 'mount-new-site',
+    hooks: {
+      /** @param {{ dir: URL, logger: { info: (message: string) => void } }} options */
+      'astro:build:done': async ({ dir, logger }) => {
+        logger.info(`put ${await mountNewSite(fileURLToPath(dir))} new pages on their root addresses`);
+        logger.info(`drew ${await cardsForAstroPages(fileURLToPath(dir))} share cards for the other pages`);
       },
     },
   };
@@ -137,10 +155,13 @@ export default defineConfig({
   integrations: [
     buildRevolutionLocales(),
     versionRevolutionAssets(),
+    mountNewSiteAtRoot(),
     mdx(),
     sitemap({
       filter: isIndexableSitemapUrl,
       serialize: serializeSitemapItem,
+      // Pages the build mounts after Astro's own routes; an address both have is listed once.
+      customPages: mountedUrls(),
     }),
     sentry({
       enabled: {

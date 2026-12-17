@@ -5,9 +5,6 @@ import { test, expect } from '@playwright/test';
  *
  * Catches broken /privacy links (historical CookieBanner bug) and any
  * regressions in cross-page navigation.
- *
- * Locale index pages (DE/DK/NO/JP) reinstated as locale sprint is active.
- * PL/IT removed as legacy routes redirect to /.
  */
 
 const PAGES_TO_AUDIT = [
@@ -23,6 +20,10 @@ const PAGES_TO_AUDIT = [
   '/dk/',
   '/no/',
   '/jp/',
+  '/pl/',
+  '/it/',
+  '/es/',
+  '/ar/',
 ];
 
 test('cookie banner /privacy link resolves (was 404 historically)', async ({ page }) => {

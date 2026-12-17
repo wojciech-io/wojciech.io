@@ -42,11 +42,14 @@ export function shell({ title, description, url, body, graph }) {
 <link rel="apple-touch-icon" href="/revolution/h/brand/apple-touch-icon.png">
 <link rel="manifest" href="/revolution/h/brand/site.webmanifest">
 <script>(function(){var r=document.documentElement,t=null;try{t=localStorage.getItem('ws-theme')}catch(e){}r.dataset.theme=t==='dark'||t==='light'?t:'light';r.dataset.bg='lobby'})()</script>
-<link rel="preload" href="/revolution/h/geist.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/revolution/h/wojciech-io-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/revolution/h/wojciech-io-500.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="/revolution/h/wojciech-io-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/revolution/assets/home/home.css">
 ${graph.map(ld).join('\n')}
 </head>
 <body ${body}>
+<a class="skip" href="#main">Skip to content</a>
 <div id="root"></div>
 <script type="module" src="${ENTRY}"></script>
 </body>

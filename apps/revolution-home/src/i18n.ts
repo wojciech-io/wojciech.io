@@ -12,6 +12,8 @@
  */
 
 import { lookup, normalise } from '../../../src/lib/revolutionI18n';
+import { feedPath } from '../../../src/lib/feedPaths';
+import { rootHref } from '../../../src/lib/rootPages';
 
 export interface LangLink {
   key: string;
@@ -26,10 +28,14 @@ export interface I18nConfig {
   /** Locale key of this page: en, pl, de ... */
   lang: string;
   langs: LangLink[];
-  /** English segment -> translation. Absent on the English page. */
+  /** English segment -> translation. Absent on the English page; on the others loadTable() fetches it from `ts`. */
   t?: Record<string, string>;
+  /** Address of the string table of this language, a file every page of it shares (src/lib/revolutionLocalePages.ts). */
+  ts?: string;
   /** Preview pages that exist in every language, e.g. index.html. */
   pages?: string[];
+  /** Set on the main domain (src/lib/mountRoot.ts): this page's address, and the Astro pages of this language. */
+  root?: { here: string; own: string[] };
 }
 
 export function readConfig(): I18nConfig | null {
@@ -41,6 +47,17 @@ export function readConfig(): I18nConfig | null {
     return null;
   }
 }
+
+/** Fetches the string table into the config. The head preloads the same address, so this usually finds it waiting. */
+export async function loadTable(cfg: I18nConfig | null): Promise<void> {
+  if (!cfg?.ts || cfg.t) return;
+  const r = await fetch(cfg.ts);
+  if (!r.ok) throw new Error(`i18n: ${cfg.ts} answered ${r.status}`);
+  cfg.t = (await r.json()) as Record<string, string>;
+}
+
+/** The RSS feed of this page's language (src/lib/feeds.ts); languages without articles get the English one. */
+export const feedHref = (): string => feedPath(readConfig()?.lang);
 
 /* ---------------------------------------------------------------- the same rules as revolutionI18n.ts */
 
@@ -105,7 +122,7 @@ function serialise(node: Node): string {
       const el = c as Element;
       const tag = el.localName;
       let attrs = '';
-      for (const a of Array.from(el.attributes)) attrs += ` ${a.name}="${escAttr(ATTRS.includes(a.name) || a.name === 'href' ? (englishAttr(el, a.name) ?? a.value) : a.value)}"`;
+      for (const a of Array.from(el.attributes)) attrs += ` ${a.name}="${escAttr(ATTRS.includes(a.name) || a.name === 'href' || a.name === 'target' ? (englishAttr(el, a.name) ?? a.value) : a.value)}"`;
       out += `<${tag}${attrs}>`;
       if (!VOID.has(tag)) out += `${serialise(el)}</${tag}>`;
     }
@@ -195,6 +212,14 @@ function fixLink(el: Element, cfg: I18nConfig): void {
   // the English href is remembered like a text attribute, so a segment's key never sees the rewritten link
   const href = englishAttr(el, 'href');
   if (!href) return;
+  if (cfg.root) {
+    const to = rootHref(href, { lang: cfg.lang, here: cfg.root.here, pages: cfg.pages ?? [], own: cfg.root.own });
+    if (to === null) return;
+    setAttr(el, 'href', to);
+    // the preview opened the live site in a new tab; here it is the same site
+    if (/^https:\/\/wojciech\.io(?:[/?#]|$)/.test(href)) setAttr(el, 'target', '_self');
+    return;
+  }
   const m = /^(?:\.\/|\/revolution\/)?((?:[\w-]+\/)?[\w-]+\.html)([?#].*)?$/.exec(href);
   if (!m) return;
   const page = m[1];
@@ -237,9 +262,24 @@ function segmentOf(node: Node, root: Element): Element | null {
   return found;
 }
 
+/** The English page on the main domain has no text to change, only its links. */
+function keepLinks(root: Element, cfg: I18nConfig): () => void {
+  const fix = (el: Element) => { fixLink(el, cfg); el.querySelectorAll('a[href]').forEach((a) => fixLink(a, cfg)); };
+  fix(root);
+  const mo = new MutationObserver((records) => {
+    for (const r of records) {
+      if (r.type === 'attributes') fixLink(r.target as Element, cfg);
+      else for (const n of Array.from(r.addedNodes)) if (n.nodeType === 1) fix(n as Element);
+    }
+    mo.takeRecords();
+  });
+  mo.observe(root, { subtree: true, childList: true, attributes: true, attributeFilter: ['href'] });
+  return () => mo.disconnect();
+}
+
 /** Translate `root` now and keep translating what React renders into it. Returns a stop function. */
 export function translatePage(root: Element, cfg: I18nConfig): () => void {
-  if (!cfg.t || cfg.lang === 'en') return () => {};
+  if (!cfg.t || cfg.lang === 'en') return cfg.root ? keepLinks(root, cfg) : () => {};
   walk(root, cfg);
   const mo = new MutationObserver((records) => {
     const todo = new Set<Element>();

@@ -1,17 +1,17 @@
 import { test, expect, type Page } from '@playwright/test';
 
 /**
- * The interactive demos of the /revolution/ preview (built from apps/revolution-demos into a shadow root).
+ * The interactive demos of the app and insight pages (built from apps/revolution-demos into a shadow root).
  * One real click path per demo, plus the things that break when a demo is dropped into a page: script errors,
  * sideways scroll, text below 11.5px and menus that open outside the shadow root.
  */
 type Demo = { name: string; path: string; play: (page: Page) => Promise<void> };
 
 const demos: Demo[] = [
-  // adsai: apps/adsai.html now forwards to app.html?app=adsai, which links the full AdsAI app instead of the embedded demo.
+  // adsai: /apps/adsai/ now forwards to /app/?app=adsai, which links the full AdsAI app instead of the embedded demo.
   {
     name: 'lead',
-    path: '/revolution/apps/inbound-lead-review-agent.html',
+    path: '/apps/inbound-lead-review-agent/',
     play: async (page) => {
       const d = page.locator('[data-rev-demo="lead"]');
       await d.locator('[data-ask="0"]').click();
@@ -24,7 +24,7 @@ const demos: Demo[] = [
   },
   {
     name: 'search',
-    path: '/revolution/insights/evaluate-ai-search-visibility.html',
+    path: '/insights/evaluate-ai-search-visibility/',
     play: async (page) => {
       const d = page.locator('[data-rev-demo="search"]');
       await d.locator('[data-run="1"]').click();
@@ -34,7 +34,7 @@ const demos: Demo[] = [
   },
   {
     name: 'hub',
-    path: '/revolution/apps/marketing-performance-hub.html',
+    path: '/apps/marketing-performance-hub/',
     play: async (page) => {
       const d = page.locator('[data-rev-demo="hub"]');
       await d.locator('[data-seg="rule"] [data-v="est"]').click();
@@ -45,12 +45,24 @@ const demos: Demo[] = [
   },
   {
     name: 'board',
-    path: '/revolution/apps/team-task-board.html',
+    path: '/apps/team-task-board/',
     play: async (page) => {
       const d = page.locator('[data-rev-demo="board"]');
       await d.locator('[data-card="call"] .status').click();
       await d.locator('.opt', { hasText: 'Done' }).click();
       await expect(d.locator('[data-col="Done"] [data-card="call"]')).toBeVisible();
+    },
+  },
+  {
+    name: 'cohorts',
+    path: '/apps/service-growth-analytics/',
+    play: async (page) => {
+      const d = page.locator('[data-rev-demo="cohorts"]');
+      await expect(d.locator('[data-save]')).toBeDisabled();
+      await d.locator('[data-seg="rule"] [data-v="full"]').click();
+      await expect(d.locator('[data-kpi="months"]')).toHaveText('Oct to Jun');
+      await d.locator('[data-save]').click();
+      await expect(d.locator('[data-undo]')).toBeVisible();
     },
   },
 ];
@@ -83,7 +95,7 @@ for (const demo of demos) {
 test('revolution demo: a task card can be dragged to another column', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'chromium-desktop', 'Columns sit side by side only on a wide screen.');
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/revolution/apps/team-task-board.html', { waitUntil: 'load' });
+  await page.goto('/apps/team-task-board/', { waitUntil: 'load' });
   const d = page.locator('[data-rev-demo="board"]');
   await d.locator('[data-col="Queued"]').evaluate((el) => el.scrollIntoView({ block: 'center' }));
   const grip = (await d.locator('[data-card="mapping"] .grip').boundingBox())!;

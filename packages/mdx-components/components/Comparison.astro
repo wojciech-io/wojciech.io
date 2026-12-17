@@ -29,14 +29,17 @@ const {
 } = Astro.props;
 
 const useCards = items.length > 0;
-const cols = useCards ? Math.min(Math.max(items.length, 2), 3) : 2;
+// Three fit side by side; two and four stand in pairs.
+const cols = useCards && items.length % 2 === 1 && items.length > 2 ? 3 : 2;
+// Lime means "this one". When every side is accented, none of them is.
+const pick = items.filter((item) => item.tone === 'accent').length === 1;
 ---
 
 <figure class="w">
   <div class="w-versus" style={`--cols:${cols}`}>
     {useCards ? (
       items.map((item) => (
-        <section class="w-versus__side" data-emph={item.tone === 'accent' ? '' : undefined}>
+        <section class="w-versus__side" data-emph={pick && item.tone === 'accent' ? '' : undefined}>
           <p class="w-versus__label">
             <span>{item.label}</span>
             {item.tag && <span class="w-versus__tag" data-tone={item.tone === 'warning' ? 'warn' : undefined}>{item.tag}</span>}

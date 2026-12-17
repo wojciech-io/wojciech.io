@@ -3,6 +3,7 @@ import { getUiStringsForPath } from '../../../src/data/uiStrings';
 import { initConsentBanner } from '../../../src/utils/consent-banner';
 import { initConsentAnalytics } from './consent-analytics';
 import { initOutboundTelemetry } from './outbound';
+import { forgetHero } from './hero-test';
 
 /**
  * Analytics consent for the React pages: the same banner contract, the same localStorage key and the
@@ -25,6 +26,7 @@ export function initConsent(): void {
   // Outbound first: it gives the link its UTM parameters before the CTA click is counted.
   initOutboundTelemetry();
   initConsentAnalytics();
+  window.addEventListener('analytics-consent-withdrawn', forgetHero);
 }
 
 function banner(): HTMLElement {
@@ -34,14 +36,17 @@ function banner(): HTMLElement {
   el.className = 'cnb';
   el.dataset.state = 'hidden';
   el.setAttribute('role', 'dialog');
-  el.setAttribute('aria-label', 'Analytics consent');
+  el.setAttribute('aria-label', t.label);
   el.setAttribute('aria-live', 'polite');
   const inner = document.createElement('div');
   inner.className = 'cnb__in';
+  const title = document.createElement('p');
+  title.className = 'cnb__h';
+  title.textContent = t.title;
   const p = document.createElement('p');
   p.className = 'cnb__t';
   const link = document.createElement('a');
-  link.href = '/privacy/';
+  link.href = /^\/(pl|ar)\//.exec(location.pathname)?.[0].concat('privacy/') ?? '/privacy/';
   link.textContent = t.privacyPolicy;
   p.append(`${t.bannerText} `, link);
   const actions = document.createElement('div');
@@ -57,7 +62,7 @@ function banner(): HTMLElement {
   yes.type = 'button';
   yes.textContent = t.accept;
   actions.append(no, yes);
-  inner.append(p, actions);
+  inner.append(title, p, actions);
   el.append(inner);
   return el;
 }

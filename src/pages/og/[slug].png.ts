@@ -1,7 +1,8 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
 import { insightSlug, isLocalePost } from '../../lib/insights';
-import { ogPngResponse, renderOgImage } from '../../lib/ogImage';
+import { astroScenes } from '../../data/ogScenes';
+import { ogPngResponse, ogScene, renderOgImage } from '../../lib/ogImage';
 
 export async function getStaticPaths() {
   const posts = await getCollection('insights', isLocalePost('en'));
@@ -10,16 +11,7 @@ export async function getStaticPaths() {
 
 export const GET: APIRoute = async ({ props }) => {
   const { post } = props as { post: Awaited<ReturnType<typeof getCollection<'insights'>>>[number] };
-  const title = post.data.title;
-  const category = post.data.category ?? 'Insights';
-  const tags = post.data.tags.slice(0, 3).join(' · ');
+  const art = await ogScene(astroScenes(`insights/${insightSlug(post)}/`));
 
-  return ogPngResponse(
-    await renderOgImage({
-      title,
-      eyebrow: category,
-      description: post.data.description,
-      meta: tags || 'wojciech.io',
-    }),
-  );
+  return ogPngResponse(await renderOgImage({ title: post.data.title, art }));
 };

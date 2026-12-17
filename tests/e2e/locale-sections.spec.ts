@@ -1,73 +1,37 @@
 import { test, expect } from '@playwright/test';
 
 /**
- * Verifies that locale homepage sections render translated headings
- * instead of hardcoded English. Checks eyebrows and h2 text in
- * ProjectsSection, AILeverage, InsightsPreview, TestimonialsSection.
+ * The Home in every language shows its section headings in that language, not in English, and says its language.
+ * The translations live in src/data/revolution-i18n/ and are swapped in by the build and again by React, so this
+ * reads the page after React has started.
  */
 
-const LOCALE_SECTIONS = [
-  {
-    path: '/de/',
-    work: 'Ausgewählte Projekte',
-    ai: 'AI-Systeme',
-    writing: 'Texte',
-    testimonials: 'Referenzen',
-  },
-  {
-    path: '/pl/',
-    work: 'Wybrane projekty',
-    ai: 'Systemy AI',
-    writing: 'Artykuły',
-    testimonials: 'Rekomendacje',
-  },
-  {
-    path: '/jp/',
-    work: '実績',
-    ai: 'AIシステム',
-    writing: '記事',
-    testimonials: '推薦の声',
-  },
-  {
-    path: '/it/',
-    work: 'Lavori selezionati',
-    ai: 'Sistemi AI',
-    writing: 'Articoli',
-    testimonials: 'Testimonianze',
-  },
-] as const;
+const SECTIONS = {
+  '/': { lang: 'en', cases: 'Cases', apps: 'Apps I built', work: 'How we can work', references: 'References', people: 'People I worked with', more: 'Read more' },
+  '/de/': { lang: 'de-DE', cases: 'Fallstudien', apps: 'Apps, die ich gebaut habe', work: 'So können wir zusammenarbeiten', references: 'Referenzen', people: 'Mit wem ich gearbeitet habe', more: 'Mehr lesen' },
+  '/pl/': { lang: 'pl', cases: 'Case studies', apps: 'Aplikacje, które zbudowałem', work: 'Jak możemy współpracować', references: 'Referencje', people: 'Ludzie, z którymi pracowałem', more: 'Czytaj więcej' },
+  '/jp/': { lang: 'ja-JP', cases: '事例', apps: 'つくったアプリ', work: 'ご一緒する方法', references: '推薦コメント', people: '一緒に働いた人たち', more: '続きを読む' },
+  '/it/': { lang: 'it-IT', cases: 'Case study', apps: 'App che ho costruito', work: 'Come possiamo lavorare insieme', references: 'Referenze', people: 'Persone con cui ho lavorato', more: 'Leggi altro' },
+} as const;
 
-for (const loc of LOCALE_SECTIONS) {
-  test(`${loc.path} has translated section eyebrows`, async ({ page }) => {
-    await page.goto(loc.path);
-    const body = await page.textContent('body');
-    expect(body, `work eyebrow on ${loc.path}`).toContain(loc.work);
-    expect(body, `ai eyebrow on ${loc.path}`).toContain(loc.ai);
-    expect(body, `writing eyebrow on ${loc.path}`).toContain(loc.writing);
-    expect(body, `testimonials eyebrow on ${loc.path}`).toContain(loc.testimonials);
+for (const [path, { lang, ...words }] of Object.entries(SECTIONS)) {
+  test(`${path} has its section headings in its own language`, async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(path);
+    await page.waitForFunction(() => !(window as unknown as { __wioEarly?: unknown }).__wioEarly); // React has taken over
+    await expect(page.locator('html')).toHaveAttribute('lang', lang);
+    await expect(page.locator('#root h1').filter({ visible: true })).toHaveCount(1);
+    const seen = () => page.locator('#root main').locator('h2, .eyebrow').evaluateAll((els) => els.map((e) => (e as HTMLElement).innerText.replace(/\s+/g, ' ').trim().toLowerCase()));
+    // Japanese wraps without spaces, so a line break may or may not come out as one
+    const norm = (t: string) => (path === '/jp/' ? t.replace(/\s/g, '') : t).toLowerCase();
+    for (const word of Object.values(words)) await expect.poll(async () => (await seen()).map(norm), `"${word}" on ${path}`).toContain(norm(word));
   });
 }
 
-test('EN homepage still uses English section headings', async ({ page }) => {
-  await page.goto('/');
-  const body = await page.textContent('body');
-  expect(body).toContain('Selected work');
-  expect(body).toContain('AI systems');
-  expect(body).toContain('Writing');
-  expect(body).toContain('Testimonials');
-});
-
-// The new Home is a React page at /revolution/ (noindex) until it is polished and put on `/`.
-// It has its own section names, not the "Selected work / Writing" headings of the page above.
-// ?hero=a: without it the page draws one of the three openings (apps/revolution-home/src/hero-test.ts).
-test('the new Home preview is English and carries its own section headings', async ({ page }) => {
-  await page.goto('/revolution/?hero=a');
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page.locator('h1')).toHaveCount(1);
-  await expect(page.locator('h1')).toContainText('Your CRM knows who');
-  const headings = await page.locator('h2').allTextContents();
-  for (const h of ['Apps I built', 'People I worked with', 'Read more']) {
-    expect(headings.map((t) => t.replace(/\s+/g, ' ').trim()), h).toContain(h);
-  }
+test('the English Home has one headline and its Book a call link', async ({ page }) => {
+  await page.goto('/?hero=a');
+  const h1 = page.locator('h1');
+  await expect(h1).toHaveCount(1);
+  await expect(h1).toContainText('Your CRM knows who');
   await expect(page.getByRole('link', { name: /Book a call/ }).first()).toBeAttached();
 });

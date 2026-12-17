@@ -1,4 +1,4 @@
-/* The small interactive panels of the case and note pages, one per page, rebuilt as data.
+/* The small interactive panels of the note pages, one per page, rebuilt as data (the case pages have case-scene.tsx; two solution pages show the two work panels).
    States and wording come from the previous pages (assets/motion/r8-work.js and assets/v4/note-proof.js);
    every value is fictional and every panel says so. */
 
@@ -18,18 +18,10 @@ export type State = {
 };
 export type Proof = { t: string; k: string; aria: string; cap?: string; mode: 'tabs' | 'button' | 'toggle' | 'approval'; toggle?: string; start?: number; states: State[]; draft?: string };
 
-const funnel = (hot: number): Bar[] => [['Product views', '1,200', 100], ['Basket', '180', 15], ['Checkout', '108', 9], ['Orders', '72', 6]].map(([k, n, w], i) => ({ k: k as string, n: n as string, w: w as number, hot: i === hot || i === hot - 1 }));
-const lifecycle = (sig: string, act: string, own: string): Row[] => [{ k: 'Signal', b: sig }, { k: 'Check', b: 'Eligible', s: 'Eligible', on: true }, { k: 'Action', b: act }, { k: 'Owner', b: own }];
 const feeds = (late: boolean): Row[] => [
   { b: 'Ads', sub: 'Refreshed 06:10', s: 'Current', on: true },
   { b: 'Web analytics', sub: 'Refreshed 06:12', s: 'Current', on: true },
   late ? { b: 'CRM', sub: 'Waiting for the export', s: 'Delayed', hot: true } : { b: 'CRM', sub: 'Refreshed 06:41', s: 'Current', on: true },
-];
-const batches = (b2: 'Planned' | 'Checked' | 'Live'): Row[] => [
-  { k: 'Batch 1', b: '/pricing-old', s: 'Live', on: true },
-  { k: 'Batch 1', b: '/solutions/crm', s: 'Live', on: true },
-  { k: 'Batch 2', b: '/blog/launch', s: b2, on: b2 === 'Live' },
-  { k: 'Batch 2', b: '/contact-us', s: b2, on: b2 === 'Live' },
 ];
 
 export const PROOFS: Record<string, Proof> = {
@@ -42,47 +34,13 @@ export const PROOFS: Record<string, Proof> = {
       walk: ['Submitting a demo request on the website.', 'The form received it.', 'Six of six fields went to the matching CRM fields.', 'The routing rule picked the owner.', 'The measurement event was recorded.'],
       foot: ['Form to sales record', '1 record, 1 owner'],
     }],
-  },
-  'work/ecommerce-funnel-diagnosis': {
-    t: 'Funnel', k: 'Illustrative numbers', aria: 'Funnel from product views to orders. Fictional values.', cap: 'Illustration with fictional data. Pick a step to see what carries on.', mode: 'tabs',
-    states: [
-      { label: 'Basket', bars: funnel(1), read: 'Product views to basket: 15% carry on, 1,020 stop. This is the largest drop of the three.', foot: ['Largest drop', 'Test the basket step'] },
-      { label: 'Checkout', bars: funnel(2), read: 'Basket to checkout: 60% carry on, 72 stop.', foot: ['Largest drop', 'Test the basket step'] },
-      { label: 'Orders', bars: funnel(3), read: 'Checkout to orders: 67% carry on, 36 stop.', foot: ['Largest drop', 'Test the basket step'] },
-    ],
-  },
-  'work/industry-landing-pages': {
-    t: 'Landing pages', k: '3 sample segments', aria: 'Three segments, one general page or one page per segment. Fictional values.', cap: 'Illustration with fictional data. Switch between the two structures.', mode: 'tabs', start: 1,
-    states: [
-      { label: 'One general page', rows: [{ k: 'Segments A, B, C', b: 'One product page', s: 'One general answer' }], read: 'Three segments land on one general page. It answers none of them in particular.', foot: ['One measurement framework', '1 page'] },
-      { label: 'A page per segment', rows: ['A', 'B', 'C'].map((x) => ({ k: `Segment ${x}`, b: `Page ${x}`, s: 'Next step tracked', on: true })), read: 'Each segment gets its own page. Every page records the same event, use_case_view.', foot: ['One measurement framework', '3 pages'] },
-    ],
-  },
-  'work/lifecycle-intervention-design': {
-    t: 'Scenarios', k: 'Not built', aria: 'Lifecycle scenarios, each with an owner and an action. Fictional values.', cap: 'Illustration with fictional data. Pick a scenario to follow its path.', mode: 'tabs',
-    states: [
-      { label: 'Onboarding stalled', rows: lifecycle('Onboarding stalled', 'A person approves', 'CS lead'), read: 'A stalled onboarding is eligible, and a person approves the action. The CS lead owns it.' },
-      { label: 'Usage drops', rows: lifecycle('Usage drops', 'Draft a check-in', 'CS lead'), read: 'A drop in usage is eligible. The system drafts a check-in and the CS lead owns it.' },
-      { label: 'Billing issue', rows: lifecycle('Billing issue', 'A person approves', 'Finance'), read: 'A billing issue is eligible, and a person approves the action. Finance owns it.' },
-    ],
-  },
-  'work/multichannel-data-engine': {
+  },  'work/multichannel-data-engine': {
     t: 'Feeds', k: '3 sources', aria: 'Source feeds with their own run state, one of them late. Fictional values.', cap: 'Illustration with fictional data. Deliver the late export and watch the snapshot.', mode: 'button',
     states: [
       { go: 'Deliver the CRM export', rows: feeds(true), read: 'The CRM export is late. Ads and web analytics keep their own refresh and their own snapshot.', foot: ['Snapshot, 3 Nov', 'Held back for the CRM'] },
       { go: 'Make the CRM late again', rows: feeds(false), read: 'The export arrived. Its snapshot is saved and the period validates.', foot: ['Snapshot, 3 Nov', 'Validated for the period'] },
     ],
-  },
-  'work/website-migration': {
-    t: 'Redirect map', k: '4 URLs', aria: 'Redirect map with four sample URLs. Fictional values.', cap: 'Illustration with fictional data. Check a batch, then release it.', mode: 'button',
-    states: [
-      { go: 'Check batch 2', rows: batches('Planned'), meter: .5, read: 'Batch 1 is live. Batch 2 has not been checked yet.', foot: ['Old URLs with a live successor', '2 of 4 live'] },
-      { go: 'Release batch 2', rows: batches('Checked'), meter: .5, read: 'Batch 2 passed the checks on templates, forms and key paths. It has not gone live yet.', foot: ['Old URLs with a live successor', '2 of 4 live'] },
-      { go: 'Start over', rows: batches('Live'), meter: 1, read: 'All four old URLs now point to a live successor.', foot: ['Old URLs with a live successor', '4 of 4 live'] },
-    ],
-  },
-
-  'insights/ai-review-before-crm-write': {
+  },  'insights/ai-review-before-crm-write': {
     t: 'Approval', k: 'Fictional draft · edit it and watch the approval', aria: 'A draft reply approved as version 3 for one action, the CRM note. Fictional values.', mode: 'approval',
     draft: 'Thanks for the details. You are comparing vendors this quarter, so I will send the integration list and ask when you plan to decide.',
     states: [{ read: 'Version 3 is approved for one action: the CRM note. Change one character in the draft.' }],

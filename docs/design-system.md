@@ -4,58 +4,27 @@ Reference for all design tokens, typography, spacing, colour, and component conv
 
 > **Decisions, rules, the list of things we do not do, and the review rubric live in [`DESIGN.md`](../DESIGN.md).** This page is a reference for tokens and components. Where it disagrees with `src/styles/tokens.css` or `packages/mdx-components/styles/widgets.css`, the CSS wins. The article widgets were redesigned on 2026-10-20 (see "Widgets v3" in `DESIGN.md`); entries below that describe their old look are out of date.
 
-Source of truth: `src/styles/tokens.css`. All values below are extracted from that file; update this page when changing a token. The subdomain apps get the same file through `@wojciech/tokens` (`packages/tokens/index.css` only re-imports it), so there is no second copy to keep in sync.
+Source of truth: `apps/revolution-home/src/tokens.css`, shared by the React and the Astro pages. `src/styles/tokens.css` imports it and maps the older `--color-*` and `--text-*` names to its roles. New CSS uses the role names.
 
 ---
 
 ## Colour
 
-### Light theme (default)
-
-| Token | Value | Usage |
-|---|---|---|
-| `--color-bg` | `#f8f5ee` | Page background |
-| `--color-surface` | `#ffffff` | Card backgrounds |
-| `--color-surface-2` | `#f1eee7` | Nested surface, tag backgrounds |
-| `--color-border` | `#dfdbd1` | Default dividers |
-| `--color-border-2` | `#cec8bb` | Stronger dividers, focused borders |
-| `--color-text` | `#171717` | Body text |
-| `--color-text-muted` | `#66645f` | Secondary text, captions |
-| `--color-text-dim` | `#6e6a63` | Placeholder, helper text |
-| `--color-accent` | `#171717` | Eyebrow labels, accent text |
-| `--color-accent-cta` | `#ebff00` | CTA button background only |
-| `--color-accent-cta-hi` | `#d4e600` | CTA button hover |
-| `--color-accent-hi` | `#000000` | Hover state for accent text |
-| `--color-accent-lo` | `#f3ff59` | Pale yellow tint for subtle backgrounds |
-| `--color-accent-text` | `#0c0c0c` | Text on accent (lime) background |
-| `--color-success` | `#166534` | Success states |
-
-### Dark theme (`data-theme="dark"`)
-
-| Token | Value | Usage |
-|---|---|---|
-| `--color-bg` | `#0c0c0c` | Page background |
-| `--color-surface` | `#171717` | Card backgrounds |
-| `--color-surface-2` | `#222222` | Nested surface |
-| `--color-border` | `#2a2a2a` | Default dividers |
-| `--color-border-2` | `#3a3a3a` | Stronger dividers |
-| `--color-text` | `#f2f2f2` | Body text |
-| `--color-text-muted` | `#888888` | Secondary text |
-| `--color-text-dim` | `#848180` | Helper text |
-| `--color-accent` | `#ebff00` | Primary accent (lime — safe on dark bg) |
-| `--color-accent-cta` | `#ebff00` | CTA button background |
-| `--color-accent-cta-hi` | `#f5ff66` | CTA button hover |
-| `--color-accent-hi` | `#f5ff66` | Hover state |
-| `--color-accent-lo` | `#2a2a2a` | Subtle backgrounds (neutral dark tint) |
-| `--color-accent-text` | `#0c0c0c` | Text on lime background |
-| `--color-success` | `#4ade80` | Success states |
+| Role | Light | Dark | Usage |
+|---|---|---|---|
+| `--paper` | `#FFFFFF` | `#0A0A0A` | Page |
+| `--paper-2` | `#F3F3F3` | `#161616` | Panel fill, section band |
+| `--paper-3` | `#E8E8E8` | `#222222` | Pressed state, track of bars |
+| `--ink` | `#0A0A0A` | `#F5F5F5` | Text, dark buttons |
+| `--ink-2`, `--ink-3` | ink at 66%, 58% | same shares of the light ink | Secondary text; captions |
+| `--line`, `--line-strong` | ink at 10%, 16% | same shares of the light ink | Hairlines; input borders |
+| `--lime` | `#D2FF00` | `#D2FF00` | Main button, closing panel, one mark per widget |
 
 ### Colour rules
 
-- Never use raw hex in component styles. Always use a CSS token.
-- The lime (`#ebff00`) is reserved for CTA buttons and primary interactive accents. Do not apply it to decorative elements or body text in light theme.
-- In dark theme the lime can appear on text accent labels (eyebrows, highlights). In light theme use `--color-accent` (near-black) for text accents.
-- `--color-accent-lo` is different in light vs dark: pale yellow tint in light, neutral dark tint in dark. Components that use it must look correct in both modes.
+- Never use raw hex in component styles, except `#0A0A0A` for text on lime, which is the same in both themes.
+- Lime is never text on a light page.
+- Light is the default. `localStorage['ws-theme']` (`light` or `dark`) is the only thing that changes it.
 
 ---
 
@@ -65,16 +34,11 @@ Source of truth: `src/styles/tokens.css`. All values below are extracted from th
 
 | Token | Family | Usage |
 |---|---|---|
-| `--font-sans` | `'Geist', ui-sans-serif, system-ui, sans-serif` | All body and UI text |
-| `--font-mono` | `'Geist Mono', ui-monospace, monospace` | Code blocks, metadata, timestamps |
+| `--font` (`--font-sans`) | `wojciech-io` 400, 500, 600 | All text |
+| `--font` on `lang="ar"` / `lang="ja"` | adds `wojciech-io Arabic` / `wojciech-io Japanese` | Loaded only on those pages |
+| `--font-code` | system monospace | Code and commands |
 
-Fonts are self-hosted at `/public/fonts/`. No CDN. Required preloads in `SEOHead.astro`:
-```
-Geist-Regular.woff2
-Geist-SemiBold.woff2
-Geist-Bold.woff2
-GeistMono-Regular.woff2  (loaded on demand — not preloaded on every page)
-```
+The files are in `public/revolution/h/`. No CDN.
 
 ### Type scale
 
@@ -118,19 +82,21 @@ Fluid utility sizes (Tailwind `text-fluid-*` classes, replace breakpoint pairs):
 
 Every piece of text takes one role, defined once in `src/styles/global.css` (`@utility t-*`). Components add a colour and, where emphasis is needed, `font-semibold`; they never set their own size, weight, leading or tracking. `heading-roles.test.ts` enforces this for h1 and h2.
 
-| Role | Class | Family | Size | Weight | Tracking | Use |
-|---|---|---|---|---|---|---|
-| Display | `t-display` | Geist | `--text-hero` (38 → 72px) | 600 | −0.03em | Landing hero h1 |
-| H1 | `t-h1` | Geist | `--text-h1` (28 → 48px) | 600 | −0.02em | Page h1, featured story title |
-| H2 | `t-h2` | Geist | `--text-h2` (24 → 40px) | 600 | −0.02em | Section headings |
-| H3 | `t-h3` | Geist | `--text-h3` (18 → 24px) | 600 | −0.02em | Card titles, list items, sub-sections |
-| Lead | `t-lead` | Geist | `--text-lead` (16 → 20px) | 400 | 0 | Paragraph under a heading |
-| Body | `t-body` | Geist | 16px | 400 | 0 | Running text |
-| Small | `t-small` | Geist | 14px | 400 | 0 | Card descriptions |
-| Caption | `t-caption` | Geist | 12px | 400 | 0 | Footnotes, legal line |
-| Label | `t-label` | Geist Mono | 11px | 600 | 0.12em, uppercase | Eyebrows, categories, pills (`obs-label`, `obs-label-accent`) |
-| Data | `t-data` | Geist Mono | 13px | 400 | 0 | Dates, figures, inline code |
-| Button | `t-button` | Geist Mono | 12px | 600 | 0.08em, uppercase | Every button and CTA link |
+| Role | Class | Size | Weight | Tracking | Use |
+|---|---|---|---|---|---|
+| Display | `t-display` | `--text-hero` | 500 | −0.035em | Landing hero h1 |
+| H1 | `t-h1` | `--text-h1` | 500 | −0.035em | Page h1 |
+| H2 | `t-h2` | `--text-h2` | 500 | −0.03em | Section headings |
+| H3 | `t-h3` | `--text-h3` | 500 | −0.02em | Card titles, sub-sections |
+| Lead | `t-lead` | `--text-lead` | 400 | 0 | Paragraph under a heading |
+| Body | `t-body` | 16px | 400 | 0 | Running text |
+| Small | `t-small` | 14px | 400 | 0 | Card descriptions |
+| Caption | `t-caption` | 12px | 400 | 0 | Footnotes |
+| Label | `t-label`, `.kick` | 13px | 600, 500 | 0 | Line above a heading, sentence case |
+| Data | `t-data` | 13px | 400 | 0 | Dates, figures |
+| Button | `t-button`, `.btnx` | 14px | 600, 500 | 0 | Buttons |
+
+Page blocks (`.wrap`, `.pg-head`, `.panel`, `.tag`, `.btnx`, `.ask`, `.legal`) are in `src/styles/pages.css`.
 
 Scoped CSS follows the same scale: a `font-size` in a component `<style>` block is one of the role sizes (0.6875, 0.75, 0.875 or 1rem, or `--text-lead` / `--text-h3` / `--text-h2` / `--text-h1` / `--text-hero`), weight 400 or 600, tracking −0.02em, 0.08em or 0.12em.
 
@@ -141,7 +107,6 @@ Exempt, because the text is part of a drawing rather than copy: the illustrated 
 ### Typography rules
 
 - Articles (`src/content/insights`) render at `--text-body-lg` for body text, `--width-prose: 65ch` max-width.
-- Eyebrow labels: `--text-xs`, `font-weight: 600`, `letter-spacing: 0.1em`, uppercase, `--color-accent`.
 - Do not use `font-size` in px in component styles; use a token or Tailwind class.
 - Landing hero h1: `text-[length:var(--text-hero)] font-semibold leading-[1.02] tracking-[-0.03em]`. Page h1 (about, work, insights, …): `--text-h1`, semibold. No per-page `clamp()` for either; `hero-typography.test.ts` enforces it.
 
@@ -192,20 +157,11 @@ Exempt, because the text is part of a drawing rather than copy: the illustrated 
 
 | Token | Value | Usage |
 |---|---|---|
-| `--radius-sm` | `0.375rem` (6px) | Tags, small chips |
-| `--radius-card` | `0.5rem` (8px) | Cards, panels |
-| `--radius-btn` | `0.4375rem` (7px) | Buttons |
-| `--radius-badge` | `9999px` | Pill badges |
-| `--radius-input` | `0.4375rem` (7px) | Form inputs |
+| `--r-xs` | 4px | Tags, chips |
+| `--r-sm` | 6px | Buttons, inputs |
+| `--r-md` | 8px | Panels, pictures |
 
----
-
-## Shadows
-
-| Token | Value |
-|---|---|
-| `--shadow-card` | Soft multi-layer box shadow (light: warm tint; dark: opaque black) |
-| `--shadow-card-hover` | `none` in light; subtle lime glow in dark |
+Panels have no shadow and no border.
 
 ---
 
@@ -221,29 +177,11 @@ Exempt, because the text is part of a drawing rather than copy: the illustrated 
 
 ## Component conventions
 
-### Cards
-- `border-radius: var(--radius-card)`
-- `box-shadow: var(--shadow-card)`
-- `background: var(--color-surface)`
-- Hover: border-color shifts to `--color-border-2`; no background change in light, subtle glow shadow in dark
-
-### Buttons
-- Primary CTA: `background: var(--color-accent-cta)`, `color: var(--color-accent-text)`, hover `--color-accent-cta-hi`
-- Secondary / ghost: `border: 1px solid var(--color-border-2)`, `color: var(--color-text)`, transparent background
-- Icon buttons: `border-radius: var(--radius-btn)`, minimum 44×44px tap target
-
-### Chips / badges
-- Background `var(--color-surface-2)`, border `var(--color-border)`, `border-radius: var(--radius-badge)`
-- Accent chip: border and background use `--color-accent-lo`, text `--color-accent`
-
-### Eyebrow labels
-```css
-font-size: var(--text-xs);
-font-weight: 600;
-letter-spacing: 0.1em;
-text-transform: uppercase;
-color: var(--color-accent);
-```
+- Panel: `.panel`, grey fill, 8px corner. `.panel--pad` adds the padding.
+- Buttons: `.btnx` with `--lime` (main), `--ink` (on lime) or `--ghost` (second choice). At least 44px high.
+- Chips: `.tag`, grey fill; `.tag--lime` for one status.
+- Line above a heading: `.kick`, sentence case, `--ink-3`.
+- Closing call to action: `.ask`, one per page.
 
 ---
 
@@ -763,7 +701,7 @@ Client-side interactive components for rich article experiences. Each uses a sin
 #### Header
 **Path:** `src/components/layout/Header.astro`
 **Props:** none
-**Use:** Global header with navigation, theme toggle, and responsive menu behavior.
+**Use:** Global header: menu panels, phone menu, search, languages and theme. Content, markup and behaviour are shared with the React pages (`src/lib/menu/`, `src/styles/menu.css`).
 **Example:** `<Header />`
 
 #### Nav

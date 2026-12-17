@@ -1,0 +1,97 @@
+---
+// The AI Espresso form: the markup of SignUp in apps/revolution-home/src/pages3.tsx, for the menu, the phone sheet,
+// the article band and the footer. Every copy posts to /api/subscribe with the same honeypot and timing signal.
+// The script at the bottom serves all of them.
+import Ph from '../../ui/Ph.astro';
+import { chromeHref, chromeText } from '../../../data/chrome';
+import type { UiLocale } from '../../../data/uiStrings';
+
+interface Props {
+  locale: UiLocale;
+  /** Unique on the page: the status line and its inputs point at it. */
+  id: string;
+}
+const { locale, id } = Astro.props;
+const t = chromeText(locale);
+const terms = locale === 'pl' ? '/pl/regulamin/' : '/terms/';
+const consent = t('I agree to get AI Espresso by email. <a href="https://wojciech.io/terms/" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html">Privacy</a>. Unsubscribe anytime.')
+  .replace(/href="https:\/\/wojciech\.io\/terms\/"/, `href="${terms}"`)
+  .replace(/href="privacy\.html"/, `href="${chromeHref('/privacy/', locale)}"`);
+---
+
+<div
+  class="nlf-box"
+  data-nlf
+  data-bad-email={t('Please enter a valid email address.')}
+  data-bad-consent={t('Please tick the consent box. It is required to send you the newsletter.')}
+  data-failed={t('Something went wrong. Try again.')}
+>
+  <form class="q-nlf" novalidate>
+    <div class="q-nlf__row">
+      <input type="email" name="email" required placeholder="you@company.com" aria-label={t('Email address')} autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" aria-describedby={`${id}-s`} />
+      <button class="q-btn q-btn--lime" type="submit">{t('Subscribe free')}<Ph n="arrow-right" s={15} class="q-arr" /></button>
+    </div>
+    <input class="q-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
+    <label class="q-nlf__c"><input type="checkbox" name="consent" required aria-describedby={`${id}-s`} /><span set:html={consent} /></label>
+    <p class="q-nlf__s" id={`${id}-s`} role="status" aria-live="polite"></p>
+  </form>
+  <div class="q-nlok" role="status" tabindex="-1" hidden>
+    <b>{t('One click left. Check your inbox.')}</b>
+    <span>{t('We sent a confirmation link. Click it and the next issue is yours.')}</span>
+    <small>{t('Nothing after a minute or two? Look in spam or the promotions tab.')}</small>
+  </div>
+</div>
+
+<script>
+  // Wired on astro:page-load: the ClientRouter replaces the body, so a listener bound once would die with it.
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('[data-nlf]').forEach((box) => {
+      const form = box.querySelector<HTMLFormElement>('form');
+      const status = box.querySelector<HTMLElement>('.q-nlf__s');
+      const done = box.querySelector<HTMLElement>('.q-nlok');
+      if (!form || !status || !done || box.dataset.wired === '1') return;
+      box.dataset.wired = '1';
+      const email = form.elements.namedItem('email') as HTMLInputElement;
+      const consent = form.elements.namedItem('consent') as HTMLInputElement;
+      const trap = form.elements.namedItem('website') as HTMLInputElement;
+      const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+      // Bot timing signal: people do not submit within two seconds of load.
+      const loadedAt = Date.now();
+
+      const fail = (message: string | undefined, field?: HTMLInputElement) => {
+        status.textContent = message ?? '';
+        field?.setAttribute('aria-invalid', 'true');
+        field?.focus();
+      };
+
+      form.addEventListener('submit', async (event) => {
+        event.preventDefault();
+        if (form.getAttribute('aria-busy') === 'true') return;
+        status.textContent = '';
+        email.removeAttribute('aria-invalid');
+        consent.removeAttribute('aria-invalid');
+        const address = email.value.trim().toLowerCase();
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(address)) return fail(box.dataset.badEmail, email);
+        if (!consent.checked) return fail(box.dataset.badConsent, consent);
+        form.setAttribute('aria-busy', 'true');
+        if (button) button.disabled = true;
+        try {
+          const res = await fetch('/api/subscribe', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: address, consent: true, website: trap.value || '', elapsed: Date.now() - loadedAt }),
+          });
+          if (!res.ok) throw new Error('failed');
+          form.hidden = true;
+          done.hidden = false;
+          done.focus();
+        } catch {
+          fail(box.dataset.failed);
+        } finally {
+          form.removeAttribute('aria-busy');
+          if (button) button.disabled = false;
+        }
+      });
+    });
+  });
+</script>

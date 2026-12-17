@@ -2,6 +2,8 @@
 import { SITE, personName } from '../../data/site';
 import { getLocaleFromPath } from '../../data/uiStrings';
 import { hreflangToOgLocale } from '../../data/locales';
+import { siteSchema } from '../../data/siteSchema';
+import { feedPath } from '../../lib/feedPaths';
 // Polish diacritics on Polish pages only; Latin spelling everywhere else.
 const authorName = personName(getLocaleFromPath(Astro.url.pathname));
 
@@ -71,56 +73,7 @@ const ogLocaleAlternates = [
 ];
 const publishedISO = publishedAt ? new Date(publishedAt).toISOString() : undefined;
 const updatedISO = updatedAt ? new Date(updatedAt).toISOString() : undefined;
-const baseSchema = [
-  {
-    '@context': 'https://schema.org',
-    '@type': 'Person',
-    '@id': SITE.url + '/#person',
-    name: authorName,
-    alternateName: 'Wojtek Luszczynski',
-    url: SITE.url + '/',
-    image: SITE.url + '/images/wojciech-avatar-2026-384.webp',
-    jobTitle: 'GTM Architect & Growth Operator',
-    description: 'GTM Architect and Growth Operator building AI-native revenue systems for B2B SaaS. Connects marketing strategy, SEO, content, paid acquisition, CRM, automation and AI workflows into one operating model. Creator of Relora, Ads Assistant, Akademia AI, and the GTM Agent Starter Pack.',
-    knowsAbout: [
-      'Growth marketing',
-      'GTM architecture',
-      'Performance marketing',
-      'Marketing automation',
-      'AI-native revenue systems',
-      'B2B SaaS growth',
-      'Revenue operations',
-      'CRM architecture',
-      'Outbound automation',
-      'Paid acquisition',
-      'Analytics',
-      'Brand communication',
-      'AI agent workflows',
-      'ICP scoring',
-    ],
-    sameAs: [
-      SITE.linkedin,
-      SITE.twitter.replace('twitter.com', 'x.com'),
-      SITE.github,
-      SITE.substack,
-      SITE.medium,
-    ],
-    workExample: [
-      { '@type': 'SoftwareApplication', name: 'NotchCue', url: SITE.notchUrl, applicationCategory: 'Productivity', operatingSystem: 'macOS' },
-      { '@type': 'SoftwareApplication', name: 'Relora', applicationCategory: 'BusinessApplication' },
-      { '@type': 'SoftwareApplication', name: 'Ads Assistant', applicationCategory: 'BusinessApplication' },
-    ],
-  },
-  {
-    '@context': 'https://schema.org',
-    '@type': 'WebSite',
-    '@id': SITE.url + '/#website',
-    name: siteTitle,
-    url: SITE.url + '/',
-    inLanguage: 'en',
-    author: { '@type': 'Person', name: authorName, url: SITE.url + '/' },
-  },
-];
+const baseSchema = siteSchema(authorName);
 const pageSchema = Array.isArray(schema) ? schema : schema ? [schema] : [];
 const schemaItems = [...baseSchema, ...pageSchema];
 ---
@@ -130,8 +83,8 @@ const schemaItems = [...baseSchema, ...pageSchema];
 {!standalone && (
   <>
     <meta name="color-scheme" content="dark light" />
-    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#141009" />
-    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f4f3ef" />
+    <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0A0A0A" />
+    <meta name="theme-color" media="(prefers-color-scheme: light)" content="#FFFFFF" />
   </>
 )}
 
@@ -151,8 +104,8 @@ const schemaItems = [...baseSchema, ...pageSchema];
 ))}
 {!standalone && (
   <>
-    <link rel="preload" href="/fonts/Geist-Regular.woff2?v=2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/Geist-SemiBold.woff2?v=2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/revolution/h/wojciech-io-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/revolution/h/wojciech-io-500.woff2" as="font" type="font/woff2" crossorigin />
   </>
 )}
 
@@ -192,17 +145,17 @@ const schemaItems = [...baseSchema, ...pageSchema];
 }
 
 <!-- Feed autodiscovery -->
-<link rel="alternate" type="application/rss+xml" title={`${authorName} · Insights`} href="/rss.xml" />
+<link rel="alternate" type="application/rss+xml" title={`${authorName} · Insights`} href={feedPath(Astro.url.pathname.split('/')[1])} />
 <link rel="alternate" type="application/feed+json" title={`${authorName} · Insights`} href="/feed.json" />
 <link rel="alternate" type="application/rss+xml" title={`${authorName} · Changelog`} href="/changelog.rss" />
 
 <!-- Favicon -->
-<link rel="icon" type="image/svg+xml" href={`/favicon${iconSuffix}.svg?v=11`} />
-<link rel="icon" type="image/png" sizes="16x16" href={`/favicon${iconSuffix}-16x16.png?v=11`} />
-<link rel="icon" type="image/png" sizes="32x32" href={`/favicon${iconSuffix}-32x32.png?v=11`} />
-<link rel="icon" type="image/png" sizes="64x64" href={`/favicon${iconSuffix}-64x64.png?v=11`} />
-<link rel="icon" type="image/x-icon" href={`/favicon${iconSuffix}.ico?v=11`} />
-<link rel="apple-touch-icon" sizes="180x180" href={`/apple-touch-icon${iconSuffix}.png?v=11`} />
+<link rel="icon" type="image/svg+xml" href={`/favicon${iconSuffix}.svg?v=12`} />
+<link rel="icon" type="image/png" sizes="16x16" href={`/favicon${iconSuffix}-16x16.png?v=12`} />
+<link rel="icon" type="image/png" sizes="32x32" href={`/favicon${iconSuffix}-32x32.png?v=12`} />
+<link rel="icon" type="image/png" sizes="64x64" href={`/favicon${iconSuffix}-64x64.png?v=12`} />
+<link rel="icon" type="image/x-icon" href={`/favicon${iconSuffix}.ico?v=12`} />
+<link rel="apple-touch-icon" sizes="180x180" href={`/apple-touch-icon${iconSuffix}.png?v=12`} />
 <link rel="manifest" href={isArabic ? "/site-ar.webmanifest" : "/site.webmanifest"} />
 <!-- Home-screen web app: iOS reads these to open the icon full-screen (no Safari
      chrome) instead of a browser tab. Pairs with "display": "standalone" in the
@@ -213,15 +166,3 @@ const schemaItems = [...baseSchema, ...pageSchema];
 <meta name="apple-mobile-web-app-status-bar-style" content="default" />
 <meta name="apple-mobile-web-app-title" content="Wojciech" />
 
-{!standalone && (
-  <script is:inline>
-    (() => {
-      const root = document.documentElement;
-      const stored = localStorage.getItem('theme');
-      const preferred = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-      const theme = stored === 'light' || stored === 'dark' ? stored : preferred;
-      root.dataset.theme = theme;
-      root.style.colorScheme = theme;
-    })();
-  </script>
-)}

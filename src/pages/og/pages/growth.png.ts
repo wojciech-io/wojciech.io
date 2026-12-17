@@ -1,9 +1,10 @@
 import type { APIRoute } from 'astro';
-import { ogPngResponse } from '../../../lib/ogImage';
-import { renderLensOgImage } from '../../../lib/lensOgImage';
+import { PAGE_SCENES } from '../../../data/ogScenes';
+import { ogPngResponse, ogScene, renderOgImage } from '../../../lib/ogImage';
 
-// Bespoke lens share card. A dedicated static route so it wins precedence over the
-// generic [page].png.ts (which has no 'growth' entry in OG_PAGES).
-export const GET: APIRoute = async () => {
-  return ogPngResponse(await renderLensOgImage('growth'));
-};
+// Kept at its old address for links that were shared before the redesign; the page itself uses /og/site/.
+export const GET: APIRoute = async () =>
+  ogPngResponse(await renderOgImage({
+    title: 'Growth for B2B SaaS: activation to revenue',
+    art: await ogScene([PAGE_SCENES['growth.html']]),
+  }));

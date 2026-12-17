@@ -1,13 +1,10 @@
 ---
 import { getCollection } from 'astro:content';
-import Layout from '../../../layouts/Layout.astro';
-import ComparisonRow from '../../../components/insights/ComparisonRow.astro';
-import { CARD_SIZES, coverImg, FEATURED_SIZES } from '../../../lib/coverSources';
+import InsightsIndex from '../../../components/insights/InsightsIndex.astro';
 import { getLocalizedPage } from '../../../data/localizedPages';
-import { localizedHome, type LocaleKey } from '../../../data/locales';
+import { localizedHome } from '../../../data/locales';
 import { SITE } from '../../../data/site';
-import { compareLabels } from '../../../lib/compare';
-import { isAgentPiece } from '../../../lib/clusters';
+import Layout from '../../../layouts/Layout.astro';
 import {
   insightLocaleLabels,
   insightSlug,
@@ -22,51 +19,17 @@ export async function getStaticPaths() {
   return localizedInsightLocales.map((locale) => ({ params: { locale } }));
 }
 
-const locale = Astro.params.locale as LocaleKey;
+const locale = Astro.params.locale as (typeof localizedInsightLocales)[number];
 const localeCopy = localizedHome[locale];
 const pageCopy = getLocalizedPage(locale, 'insights');
 const labels = insightLocaleLabels[locale];
-const hub = compareLabels[locale as keyof typeof compareLabels] ?? compareLabels.en;
 const allPosts = (await getCollection('insights', isLocalePost(locale))).sort(sortInsights);
-const featuredPost = allPosts.find((post) => post.data.featured);
-// Date order below the hero, not sortInsights order. That sort floats every
-// `featured` post to the top, which is right when one post is the hero and
-// wrong for the list under it: six flagged posts once pushed articles from
-// June above the current week and read as a broken sort.
-const restPosts = allPosts
-  .filter((post) => post !== featuredPost)
-  .sort((a, b) => b.data.publishedAt.getTime() - a.data.publishedAt.getTime());
-
-// Same front-page shape as the canonical index: a lead with weight, a
-// visibly smaller trio, then named bands. Polish is the locale that converts,
-// so it gets the layout rather than inheriting the old card wall.
-const COMPARISON_TITLE = /^(.+?)\s+vs\.?\s+(.+?):\s*(.+)$/;
-type Comparison = { post: (typeof restPosts)[number]; left: string; right: string; angle: string };
-
-const comparisons: Comparison[] = [];
-const essays: typeof restPosts = [];
-for (const post of restPosts) {
-  const m = post.data.seoTitle?.match(COMPARISON_TITLE);
-  if (m) comparisons.push({ post, left: m[1], right: m[2], angle: m[3] });
-  else essays.push(post);
-}
-comparisons.sort((a, b) => b.post.data.publishedAt.getTime() - a.post.data.publishedAt.getTime());
-
-const secondary = restPosts.slice(0, 3);
-const secondarySet = new Set(secondary);
-// The full run lives at /<locale>/compare/, grouped by model. This page keeps
-// the newest five and hands off, so the front page stops reading as a
-// benchmark feed and every comparison gains a second way in.
-const allComparisons = comparisons.filter((c) => !secondarySet.has(c.post));
-const tableRows = allComparisons.slice(0, 5);
-// Same agents band as the canonical index: nothing listed twice, the rest of
-// the cluster between the comparisons and the playbooks.
-const shownAbove = new Set([...secondary, ...tableRows.map((r) => r.post)]);
-const agentPosts = restPosts.filter((p) => isAgentPiece(p) && !shownAbove.has(p));
-const agentSet = new Set(agentPosts);
-const playbooks = essays.filter((e) => !secondarySet.has(e) && !agentSet.has(e));
-const AGENTS_VISIBLE = 6;
-const PLAYBOOKS_VISIBLE = 6;
+const empty = {
+  pl: { empty: 'Brak artykułów.', emptyHint: 'Wybierz inną kategorię albo wpisz inne słowo.' },
+  de: { empty: 'Keine Artikel gefunden.', emptyHint: 'Wählen Sie eine andere Kategorie oder ein anderes Wort.' },
+  es: { empty: 'No hay artículos.', emptyHint: 'Prueba otra categoría u otra palabra.' },
+  it: { empty: 'Nessun articolo.', emptyHint: 'Prova un\'altra categoria o un\'altra parola.' },
+}[locale];
 
 const formatDate = (date: Date) =>
   date.toLocaleDateString(localeCopy.htmlLang, { day: '2-digit', month: 'short', year: 'numeric' });
@@ -91,217 +54,15 @@ const breadcrumbSchema = {
   alternates={localizedInsightIndexAlternates()}
   schema={breadcrumbSchema}
 >
-  <div class="mx-auto max-w-6xl px-6 py-[var(--space-section)]">
-    <div class="mb-10 max-w-3xl">
-      <p class="t-label mb-3 text-[var(--color-accent)]">{pageCopy.eyebrow}</p>
-      <h1 class="t-h1 mb-4 text-[var(--color-text)]">
-        {pageCopy.h1}
-      </h1>
-      <p class="t-lead text-[var(--color-text-muted)]">{pageCopy.lead}</p>
-      <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2">
-        <a href="/pl/rss.xml" class="t-small group inline-flex items-center gap-2 text-[var(--color-text-muted)] transition-colors hover:text-[var(--color-text)]">
-          <svg class="h-4 w-4 text-[var(--color-accent)]" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-            <path d="M6.18 15.64a2.18 2.18 0 0 1 2.18 2.18C8.36 19 7.38 20 6.18 20 5 20 4 19 4 17.82a2.18 2.18 0 0 1 2.18-2.18zM4 4.44A15.56 15.56 0 0 1 19.56 20h-2.83A12.73 12.73 0 0 0 4 7.27zM4 10.1a9.9 9.9 0 0 1 9.9 9.9h-2.83A7.07 7.07 0 0 0 4 12.93z"/>
-          </svg>
-          Subskrybuj przez RSS
-        </a>
-      </div>
-    </div>
-
-    {featuredPost && (
-      <a
-        href={`/${locale}/insights/${insightSlug(featuredPost)}/`}
-        class="group mb-14 grid items-center gap-8 md:grid-cols-12 md:gap-10"
-      >
-        <div class="flex flex-col gap-4 md:col-span-7">
-          <span class="t-caption text-[var(--color-text-dim)]">
-            {formatDate(featuredPost.data.publishedAt)} · {readTime(featuredPost.body, locale)}
-          </span>
-          <h2 class="t-h2 text-pretty text-[var(--color-text)] transition-colors group-hover:text-[var(--color-accent-hi)] md:t-h1">
-            {featuredPost.data.title}
-          </h2>
-          <p class="t-lead max-w-[34rem] text-[var(--color-text-muted)]">{featuredPost.data.description}</p>
-          <span class="t-caption text-[var(--color-accent-hi)]">{labels.readArticle} →</span>
-        </div>
-        {featuredPost.data.coverImage && (
-          <div class="overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-border)] md:col-span-5">
-            <img
-              {...coverImg(featuredPost.data.coverImage, FEATURED_SIZES)}
-              alt=""
-              width="1200"
-              height="630"
-              loading="eager"
-              fetchpriority="high"
-              decoding="async"
-              class="aspect-[1200/630] w-full object-cover transition-transform duration-500 group-hover:scale-[1.02]"
-            />
-          </div>
-        )}
-      </a>
-    )}
-
-    {secondary.length > 0 && (
-      <div class="mb-14 grid gap-7 border-t border-[var(--color-border)] pt-8 sm:grid-cols-3">
-        {secondary.map((post) => (
-          <a href={`/${locale}/insights/${insightSlug(post)}/`} class="group flex flex-col gap-3">
-            {post.data.coverImage && (
-              <div class="overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-border)]">
-                <img
-                  {...coverImg(post.data.coverImage, CARD_SIZES)}
-                  alt=""
-                  width="1200"
-                  height="630"
-                  loading="lazy"
-                  decoding="async"
-                  class="aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
-                />
-              </div>
-            )}
-            <span class="t-caption text-[var(--color-text-dim)]">
-              {formatDate(post.data.publishedAt)} · {readTime(post.body, locale)}
-            </span>
-            <h3 class="t-h3 text-pretty text-[var(--color-text)] transition-colors group-hover:text-[var(--color-accent-hi)]">
-              {post.data.title}
-            </h3>
-          </a>
-        ))}
-      </div>
-    )}
-
-    {tableRows.length > 0 && (
-      <section class="mb-14" aria-labelledby="comparisons-heading">
-        <div class="mb-4 flex items-end justify-between gap-6">
-          <div>
-            <h2 id="comparisons-heading" class="t-h3 mb-1 text-[var(--color-text)]">{labels.comparisonsHeading}</h2>
-            <p class="t-small text-[var(--color-text-dim)]">{labels.comparisonsLead}</p>
-          </div>
-          <a href={`/${locale}/compare/`} class="t-caption shrink-0 text-[var(--color-accent-hi)] transition-colors hover:text-[var(--color-text)]">
-            {allComparisons.length} →
-          </a>
-        </div>
-        <div class="overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-border)]">
-          <div class="hidden grid-cols-[minmax(0,21rem)_1fr_auto] gap-6 border-b border-[var(--color-border-2)] bg-[var(--color-surface-2)] px-5 py-3 md:grid">
-            <span class="t-label text-[var(--color-text-dim)]">{labels.colPair}</span>
-            <span class="t-label text-[var(--color-text-dim)]">{labels.colVerdict}</span>
-            <span class="t-label text-right text-[var(--color-text-dim)]">{labels.colDate}</span>
-          </div>
-          {tableRows.map(({ post, left, right, angle }) => (
-            <ComparisonRow
-              href={`/${locale}/insights/${insightSlug(post)}/`}
-              left={left}
-              right={right}
-              angle={angle}
-              categoryKey={post.data.category ?? ''}
-              date={formatDate(post.data.publishedAt)}
-              read={readTime(post.body, locale)}
-            />
-          ))}
-        </div>
-        <a
-          href={`/${locale}/compare/`}
-          class="mt-6 flex items-center justify-between gap-6 rounded-[var(--radius-card)] border border-[var(--color-border-2)] px-5 py-4 transition-colors hover:border-[var(--color-accent-cta)]"
-        >
-          <span>
-            <span class="t-small block font-semibold text-[var(--color-text)]">{hub.byModel}</span>
-            <span class="t-caption block text-[var(--color-text-dim)]">{hub.byModelLead}</span>
-          </span>
-          <span class="t-caption shrink-0 text-[var(--color-accent-hi)]">→</span>
-        </a>
-      </section>
-    )}
-
-    {agentPosts.length > 0 && (
-      <section class="mb-14" aria-labelledby="agents-heading">
-        <div class="mb-5 flex items-end justify-between gap-6 border-t border-[var(--color-border-2)] pt-8">
-          <div>
-            <h2 id="agents-heading" class="t-h3 mb-1 text-[var(--color-text)]">{labels.agentsHeading}</h2>
-            <p class="t-small text-[var(--color-text-dim)]">{labels.agentsLead}</p>
-          </div>
-          <span class="t-caption shrink-0 text-[var(--color-text-dim)]">{agentPosts.length} {labels.playbooksUnit}</span>
-        </div>
-        <div class="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
-          {agentPosts.map((post, i) => (
-            <a
-              href={`/${locale}/insights/${insightSlug(post)}/`}
-              class:list={[
-                'group flex flex-col gap-2.5 border-l border-[var(--color-border-2)] pl-5 transition-colors hover:border-[var(--color-accent-cta)]',
-                i >= AGENTS_VISIBLE && 'agent-extra hidden',
-              ]}
-            >
-              <span class="t-caption text-[var(--color-text-dim)]">
-                {post.data.category ?? labels.article} · {readTime(post.body, locale)}
-              </span>
-              <h3 class="t-h3 text-pretty text-[var(--color-text)] transition-colors group-hover:text-[var(--color-accent-hi)]">
-                {post.data.title}
-              </h3>
-              <p class="t-small line-clamp-2 text-[var(--color-text-muted)]">{post.data.description}</p>
-            </a>
-          ))}
-        </div>
-        {agentPosts.length > AGENTS_VISIBLE && (
-          <button
-            type="button"
-            id="agents-more"
-            class="t-button mt-7 rounded-[var(--radius-btn)] border border-[var(--color-border-2)] px-4 py-2.5 text-[var(--color-text)] transition-colors hover:border-[var(--color-accent-cta)]"
-          >
-            {labels.showMore}
-          </button>
-        )}
-      </section>
-    )}
-
-    {playbooks.length > 0 && (
-      <section class="mb-16" aria-labelledby="playbooks-heading">
-        <div class="mb-5 flex items-end justify-between gap-6 border-t border-[var(--color-border-2)] pt-8">
-          <div>
-            <h2 id="playbooks-heading" class="t-h3 mb-1 text-[var(--color-text)]">{labels.playbooksHeading}</h2>
-            <p class="t-small text-[var(--color-text-dim)]">{labels.playbooksLead}</p>
-          </div>
-          <span class="t-caption shrink-0 text-[var(--color-text-dim)]">{playbooks.length} {labels.playbooksUnit}</span>
-        </div>
-        <div class="grid gap-7 sm:grid-cols-2 lg:grid-cols-3">
-          {playbooks.map((post, i) => (
-            <a
-              href={`/${locale}/insights/${insightSlug(post)}/`}
-              class:list={[
-                'group flex flex-col gap-2.5 border-l border-[var(--color-border-2)] pl-5 transition-colors hover:border-[var(--color-accent-cta)]',
-                i >= PLAYBOOKS_VISIBLE && 'playbook-extra hidden',
-              ]}
-            >
-              <span class="t-caption text-[var(--color-text-dim)]">
-                {post.data.category ?? labels.article} · {readTime(post.body, locale)}
-              </span>
-              <h3 class="t-h3 text-pretty text-[var(--color-text)] transition-colors group-hover:text-[var(--color-accent-hi)]">
-                {post.data.title}
-              </h3>
-              <p class="t-small line-clamp-2 text-[var(--color-text-muted)]">{post.data.description}</p>
-            </a>
-          ))}
-        </div>
-        {playbooks.length > PLAYBOOKS_VISIBLE && (
-          <button
-            type="button"
-            id="playbooks-more"
-            class="t-button mt-7 rounded-[var(--radius-btn)] border border-[var(--color-border-2)] px-4 py-2.5 text-[var(--color-text)] transition-colors hover:border-[var(--color-accent-cta)]"
-          >
-            {labels.showMore}
-          </button>
-        )}
-      </section>
-    )}
-
-  </div>
+  <InsightsIndex
+    locale={locale}
+    posts={allPosts}
+    hrefOf={(p) => `/${locale}/insights/${insightSlug(p)}/`}
+    readOf={(p) => readTime(p.body, locale)}
+    dateOf={(p) => formatDate(p.data.publishedAt)}
+    h1={pageCopy.h1}
+    lead={pageCopy.lead}
+    byline={labels.bylineRole}
+    labels={{ ...labels, ...empty }}
+  />
 </Layout>
-
-<script>
-  // Both bands cap what they show and keep the rest in the DOM, so a crawler
-  // still reaches every article. Nothing here asserts an element exists.
-  const liftCap = (buttonId: string, itemClass: string) => {
-    document.getElementById(buttonId)?.addEventListener('click', (e) => {
-      document.querySelectorAll(itemClass).forEach((el) => el.classList.remove('hidden'));
-      (e.currentTarget as HTMLElement).remove();
-    });
-  };
-  liftCap('playbooks-more', '.playbook-extra');
-  liftCap('agents-more', '.agent-extra');
-</script>

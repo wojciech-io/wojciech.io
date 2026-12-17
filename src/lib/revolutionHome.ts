@@ -45,5 +45,9 @@ function versionOf(urlPath: string): string {
 
 /** `/revolution/assets/x.css` -> `/revolution/assets/x.css?v=<hash>` in <link> and <script> tags. */
 export function versionAssets(html: string): string {
-  return html.replace(VERSIONED_ASSET, (_whole, open: string, url: string, query: string | undefined, close: string) => `${open}${withVersion(url, query, versionOf(url))}${close}`);
+  // The module entry keeps its plain address: see versionPreviewHtml in previewAssetVersions.ts.
+  return html.replace(VERSIONED_ASSET, (_whole, open: string, url: string, query: string | undefined, close: string) => {
+    const version = versionOf(url); // a missing file still fails the build
+    return /\btype="module"/.test(open) ? `${open}${url}${close}` : `${open}${withVersion(url, query, version)}${close}`;
+  });
 }

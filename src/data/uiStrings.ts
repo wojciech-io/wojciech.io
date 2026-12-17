@@ -32,10 +32,15 @@ export interface UiStrings {
     nextStep: string;
   };
   cookie: {
+    title: string;
     bannerText: string;
     privacyPolicy: string;
     accept: string;
     reject: string;
+    /** Footer control that brings the banner back. */
+    settings: string;
+    /** Accessible name of the banner. */
+    label: string;
   };
   footer: {
     getInTouch: string;
@@ -65,10 +70,13 @@ const en: UiStrings = {
     nextStep: 'Next step',
   },
   cookie: {
-    bannerText: 'PostHog and Google Analytics, anonymous, EU data, no ads.',
+    title: 'Can I count this visit?',
+    bannerText: 'Cookies from Google Analytics and PostHog show me what people read here. No ads.',
     privacyPolicy: 'Privacy policy',
-    accept: 'Accept analytics',
+    accept: 'Yes, count it',
     reject: 'No thanks',
+    settings: 'Cookie settings',
+    label: 'Analytics consent',
   },
   footer: {
     getInTouch: 'Get in touch →',
@@ -96,10 +104,13 @@ const pl: UiStrings = {
     nextStep: 'Następny krok',
   },
   cookie: {
-    bannerText: 'PostHog i Google Analytics: anonimowo, dane w UE, bez reklam.',
+    title: 'Mogę policzyć tę wizytę?',
+    bannerText: 'Cookies z Google Analytics i PostHoga pokazują mi, co ludzie tu czytają. Bez reklam.',
     privacyPolicy: 'Polityka prywatności',
-    accept: 'Akceptuję',
+    accept: 'Tak, policz',
     reject: 'Nie, dzięki',
+    settings: 'Ustawienia cookies',
+    label: 'Zgoda na analitykę',
   },
   footer: {
     getInTouch: 'Napisz do mnie →',
@@ -127,10 +138,13 @@ const de: UiStrings = {
     nextStep: 'Nächster Schritt',
   },
   cookie: {
-    bannerText: 'PostHog und Google Analytics: anonym, EU-Daten, keine Werbung.',
+    title: 'Darf ich diesen Besuch zählen?',
+    bannerText: 'Cookies von Google Analytics und PostHog zeigen mir, was gelesen wird. Keine Werbung.',
     privacyPolicy: 'Datenschutz',
-    accept: 'Akzeptieren',
+    accept: 'Ja, zählen',
     reject: 'Nein, danke',
+    settings: 'Cookie-Einstellungen',
+    label: 'Einwilligung zur Analyse',
   },
   footer: {
     getInTouch: 'Kontakt aufnehmen →',
@@ -158,10 +172,13 @@ const dk: UiStrings = {
     nextStep: 'Næste skridt',
   },
   cookie: {
-    bannerText: 'PostHog og Google Analytics: anonymt, EU-data, ingen annoncer.',
+    title: 'Må jeg tælle besøget med?',
+    bannerText: 'Cookies fra Google Analytics og PostHog viser mig, hvad der bliver læst her. Ingen annoncer.',
     privacyPolicy: 'Privatlivspolitik',
-    accept: 'Accepter',
+    accept: 'Ja, tæl med',
     reject: 'Nej tak',
+    settings: 'Cookieindstillinger',
+    label: 'Samtykke til statistik',
   },
   footer: {
     getInTouch: 'Tag kontakt →',
@@ -189,10 +206,13 @@ const no: UiStrings = {
     nextStep: 'Neste steg',
   },
   cookie: {
-    bannerText: 'PostHog og Google Analytics: anonymt, EU-data, ingen annonser.',
+    title: 'Kan jeg telle dette besøket?',
+    bannerText: 'Cookies fra Google Analytics og PostHog viser meg hva som blir lest her. Ingen annonser.',
     privacyPolicy: 'Personvern',
-    accept: 'Godta',
+    accept: 'Ja, tell med',
     reject: 'Nei takk',
+    settings: 'Cookie-innstillinger',
+    label: 'Samtykke til statistikk',
   },
   footer: {
     getInTouch: 'Ta kontakt →',
@@ -220,10 +240,13 @@ const jp: UiStrings = {
     nextStep: '次のステップ',
   },
   cookie: {
-    bannerText: 'PostHog と Google Analytics で匿名計測。EU 保管、広告なし。',
+    title: 'この訪問を集計してもいいですか？',
+    bannerText: 'Google Analytics と PostHog の Cookie で、どのページが読まれているかを確認します。広告はありません。',
     privacyPolicy: 'プライバシーポリシー',
     accept: '許可する',
     reject: '許可しない',
+    settings: 'Cookie 設定',
+    label: 'アクセス解析への同意',
   },
   footer: {
     getInTouch: 'お問い合わせ →',
@@ -251,10 +274,13 @@ const it: UiStrings = {
     nextStep: 'Prossimo passo',
   },
   cookie: {
-    bannerText: 'PostHog e Google Analytics: anonimo, dati in UE, niente pubblicità.',
+    title: 'Posso contare questa visita?',
+    bannerText: 'I cookie di Google Analytics e PostHog mi mostrano cosa si legge qui. Niente pubblicità.',
     privacyPolicy: 'Privacy',
-    accept: 'Accetta',
+    accept: 'Sì, contala',
     reject: 'No, grazie',
+    settings: 'Preferenze cookie',
+    label: 'Consenso alle statistiche',
   },
   footer: {
     getInTouch: 'Scrivimi →',
@@ -282,10 +308,13 @@ const es: UiStrings = {
     nextStep: 'Siguiente paso',
   },
   cookie: {
-    bannerText: 'PostHog y Google Analytics: anónimo, datos en la UE, sin publicidad.',
+    title: '¿Puedo contar esta visita?',
+    bannerText: 'Las cookies de Google Analytics y PostHog me muestran qué se lee aquí. Sin publicidad.',
     privacyPolicy: 'Privacidad',
-    accept: 'Aceptar',
+    accept: 'Sí, cuéntala',
     reject: 'No, gracias',
+    settings: 'Configurar cookies',
+    label: 'Consentimiento de analítica',
   },
   footer: {
     getInTouch: 'Escríbeme →',
@@ -313,10 +342,13 @@ const ar: UiStrings = {
     nextStep: 'الخطوة التالية',
   },
   cookie: {
-    bannerText: 'PostHog و Google Analytics: بشكل مجهول، بيانات في الاتحاد الأوروبي، بلا إعلانات.',
+    title: 'هل يمكنني احتساب هذه الزيارة؟',
+    bannerText: 'تُظهر لي ملفات تعريف الارتباط من Google Analytics و PostHog ما يقرؤه الزوار هنا. بلا إعلانات.',
     privacyPolicy: 'سياسة الخصوصية',
-    accept: 'أوافق',
+    accept: 'نعم، احتسبها',
     reject: 'لا، شكرًا',
+    settings: 'إعدادات ملفات تعريف الارتباط',
+    label: 'الموافقة على التحليلات',
   },
   footer: {
     getInTouch: 'تواصل معي ←',

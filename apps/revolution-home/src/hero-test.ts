@@ -25,6 +25,11 @@ export const HERO_SPLIT: string = 'a';
 export const HERO_KEY = 'wio-hero';
 /** The portrait of a and c. The script preloads it, so a visitor who gets b does not download it. */
 export const HERO_PHOTO = '/revolution/h/me-point.webp';
+/** The <img> and the preload share these, so the browser picks the same file for both: phones take the 560 px copy. */
+export const HERO_SRCSET = '/revolution/h/me-point-560.webp 560w, /revolution/h/me-point.webp 1050w';
+export const HERO_SIZES = '(max-width: 899px) 276px, 610px';
+/** The room behind him in version a is the largest paint on a phone. Without a preload the browser finds it only in the stylesheet. */
+export const HERO_ROOM = { light: '/revolution/h/room.webp', dark: '/revolution/h/room-dark.webp' };
 
 /** The inline script of the Home shell. ES5 on purpose: it runs as it is, before the bundle. */
 export const heroScript = (): string =>
@@ -33,7 +38,10 @@ export const heroScript = (): string =>
   + `try{if(localStorage.getItem('cookie-consent')==='accepted')h=localStorage.getItem('${HERO_KEY}')||''}catch(e){}`
   + `if(h.length!==1||s.indexOf(h)<0)h=s.charAt(Math.floor(Math.random()*s.length))}`
   + `r.dataset.hero=h;`
-  + `if(h!=='b'){var l=d.createElement('link');l.rel='preload';l.as='image';l.fetchPriority='high';l.href='${HERO_PHOTO}';d.head.appendChild(l)}})()`;
+  + `if(h!=='b'){var l=d.createElement('link');l.rel='preload';l.as='image';l.fetchPriority='high';l.href='${HERO_PHOTO}';`
+  + `l.imageSrcset='${HERO_SRCSET}';l.imageSizes='${HERO_SIZES}';d.head.appendChild(l)}`
+  + `if(h==='a'){var m=d.createElement('link');m.rel='preload';m.as='image';m.fetchPriority='high';`
+  + `m.href=r.dataset.theme==='dark'?'${HERO_ROOM.dark}':'${HERO_ROOM.light}';d.head.appendChild(m)}})()`;
 
 /** The version this page shows. A page without the script (tests, a missing shell) is a. */
 export const shownHero = (): HeroVariant => (document.documentElement.dataset.hero as HeroVariant | undefined) ?? 'a';

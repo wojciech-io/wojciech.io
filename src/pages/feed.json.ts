@@ -1,11 +1,10 @@
 import { getCollection } from 'astro:content';
 import type { APIRoute } from 'astro';
+import { FEEDS, newestFirst } from '../lib/feeds';
 
 export const GET: APIRoute = async ({ site }) => {
   const posts = (await getCollection('insights', ({ data }) => !data.draft)).sort(
-    (a, b) =>
-      Number(b.data.featured) - Number(a.data.featured) ||
-      b.data.publishedAt.getTime() - a.data.publishedAt.getTime(),
+    newestFirst,
   );
 
   const origin = (site ?? new URL('https://wojciech.io/')).origin;
@@ -16,9 +15,10 @@ export const GET: APIRoute = async ({ site }) => {
     title: 'Wojciech Luszczynski · Insights',
     home_page_url: `${origin}/`,
     feed_url: feedUrl,
-    description:
-      'Articles on growth, AI systems, GTM architecture, and building revenue systems for B2B SaaS.',
-    language: 'en-US',
+    description: FEEDS.en.description,
+    icon: `${origin}/favicon-512x512.png`,
+    favicon: `${origin}/favicon-64x64.png`,
+    language: 'en',
     authors: [
       {
         name: 'Wojciech Luszczynski',
@@ -34,9 +34,7 @@ export const GET: APIRoute = async ({ site }) => {
       const url = localeMatch
         ? `${origin}/${localeMatch[1]}/insights/${slug}/`
         : `${origin}/insights/${slug}/`;
-      const ogImage = post.data.ogImage
-        ? `${origin}${post.data.ogImage}`
-        : `${origin}/og/${slug}.png`;
+      const cover = new URL(post.data.coverImage ?? post.data.ogImage ?? `/og/${slug}.png`, origin).href;
 
       return {
         id: url,
@@ -44,7 +42,7 @@ export const GET: APIRoute = async ({ site }) => {
         title: post.data.title,
         summary: post.data.description,
         content_text: post.data.description,
-        image: ogImage,
+        image: cover,
         language: localeMatch ? localeMatch[1] : 'en',
         date_published: post.data.publishedAt.toISOString(),
         ...(post.data.updatedAt
