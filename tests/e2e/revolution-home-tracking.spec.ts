@@ -62,6 +62,10 @@ async function stubWire(page: Page): Promise<Wire> {
 
 const calls = (page: Page): Promise<Call[]> => page.evaluate(() => (window as any).__calls ?? []);
 const ctaCalls = async (page: Page) => (await calls(page)).filter((c) => c[0] === 'trackCtaClicked').map((c) => c[1] as Record<string, string>);
+/** Every counted CTA as label|location: the newsletter has an event of its own (newsletter_cta_clicked), without a label. */
+const allCtas = async (page: Page) => (await calls(page))
+  .filter((c) => c[0] === 'trackCtaClicked' || c[0] === 'trackNewsletterCtaClicked')
+  .map((c) => `${c[0] === 'trackNewsletterCtaClicked' ? 'newsletter' : (c[1] as Record<string, string>).label}|${(c[1] as Record<string, string>).location}`);
 
 /** The page opens Cal.com in a new tab on this click; only the count matters here. */
 const swallowNavigation = (page: Page) => page.evaluate(() => window.addEventListener('click', (e) => e.preventDefault(), true));
@@ -76,7 +80,7 @@ test.describe('React Home: consent and click tracking', () => {
     await expect(bookCall(page)).toBeAttached();
     await expect(bookCall(page)).toHaveAttribute('data-mp-cta', 'Book a call');
     await expect(bookCall(page)).toHaveAttribute('data-mp-location', 'footer');
-    await expect(espresso(page)).toHaveAttribute('data-mp-cta', 'AI Espresso');
+    await expect(espresso(page)).toHaveAttribute('data-mp-cta', 'newsletter');
     await expect(espresso(page)).toHaveAttribute('data-mp-location', 'footer');
   });
 
@@ -148,7 +152,7 @@ test.describe('React Home: consent and click tracking', () => {
       [...document.querySelectorAll<HTMLAnchorElement>('[data-mp-cta]')].map((a) => `${a.dataset.mpCta}|${a.dataset.mpLocation}`),
     );
     expect(tagged.filter((t) => t.startsWith('Book a call')).length).toBeGreaterThanOrEqual(2);
-    expect(tagged.filter((t) => t.startsWith('AI Espresso')).length).toBeGreaterThanOrEqual(2);
+    expect(tagged.filter((t) => t.startsWith('newsletter|')).length).toBeGreaterThanOrEqual(2);
 
     await swallowNavigation(page);
     await page.evaluate(() => {
@@ -156,8 +160,7 @@ test.describe('React Home: consent and click tracking', () => {
         a.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, view: window }));
       }
     });
-    const seen = (await ctaCalls(page)).map((c) => `${c.label}|${c.location}`);
-    expect(seen.sort()).toEqual([...tagged].sort());
+    expect((await allCtas(page)).sort()).toEqual([...tagged].sort());
   });
 
   test('a real click on the footer "AI Espresso" card is counted', async ({ page }) => {
@@ -168,7 +171,7 @@ test.describe('React Home: consent and click tracking', () => {
     await swallowNavigation(page);
     await espresso(page).scrollIntoViewIfNeeded();
     await espresso(page).click();
-    await expect.poll(async () => (await ctaCalls(page)).map((c) => c.label)).toEqual(['AI Espresso']);
+    await expect.poll(() => allCtas(page)).toEqual(['newsletter|footer']);
   });
 
   // Book a call opens the dialog (book-dialog.tsx) on a plain click, so only a click that leaves for Cal.com,
