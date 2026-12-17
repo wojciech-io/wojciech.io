@@ -19,7 +19,7 @@ export const HOME_IDS = {
 export const HOME_FAQ: ReadonlyArray<{ q: string; a: string }> = [
   {
     q: 'Who is Wojciech Luszczynski?',
-    a: 'A GTM architect and growth operator for B2B SaaS. He builds revenue systems and then runs them. His track record is twenty years across ten roles, from city communication in Łódź to Head of Growth at SentiOne.',
+    a: 'An AI-native revenue operator for B2B SaaS. He builds revenue systems and then runs them. His track record is twenty years across ten roles, from public-sector communication to Head of Growth at SentiOne. He works remotely and travels to clients across Europe.',
   },
   {
     q: 'What does he get hired for?',
@@ -57,7 +57,7 @@ export function homeSchema(): Record<string, unknown>[] {
       name: 'Wojciech Luszczynski, GTM and growth for B2B SaaS',
       url: `${SITE.url}/`,
       description:
-        'Fractional GTM architect connecting CRM, outbound, paid acquisition and AI workflows into one operating model for B2B SaaS and tech teams.',
+        'Fractional AI-native revenue operator connecting CRM, outbound, paid acquisition and AI workflows into one operating model for B2B SaaS and tech teams.',
       founder: personRef,
       provider: personRef,
       areaServed: 'Worldwide',
@@ -68,7 +68,7 @@ export function homeSchema(): Record<string, unknown>[] {
       '@type': 'WebPage',
       '@id': HOME_IDS.webpage,
       url: `${SITE.url}/`,
-      name: 'Wojciech Luszczynski · AI-native GTM operator',
+      name: 'Wojciech Luszczynski · AI-native revenue operator',
       inLanguage: 'en',
       isPartOf: { '@id': HOME_IDS.website },
       about: personRef,

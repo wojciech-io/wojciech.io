@@ -4,9 +4,10 @@ Public operating brief for AI coding assistants working on `wojciech.io`.
 
 ## Product
 
-`wojciech.io` is a public Astro site for Wojciech Łuszczyński: GTM architect,
-growth operator, and builder of AI-native revenue systems for B2B SaaS and
-technology companies.
+`wojciech.io` is a public Astro site for Wojciech Łuszczyński, an AI-native
+revenue operator: he builds revenue systems for B2B SaaS and technology
+companies, then runs them. The site names no city and no address: he works
+remotely and travels to clients across Europe.
 
 ## Stack
 

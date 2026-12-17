@@ -10,7 +10,7 @@ export const siteSchema = (authorName: string): Record<string, unknown>[] => [
     '@type': 'Person',
     '@id': SITE.url + '/#person',
     name: authorName,
-    alternateName: 'Wojtek Luszczynski',
+    alternateName: ['Wojciech Łuszczyński', 'Wojtek Luszczynski'],
     url: SITE.url + '/',
     image: SITE.url + '/images/wojciech-avatar-2026-384.webp',
     // The role the Home states ("an AI-native revenue operator"), in every language and in llms.txt.

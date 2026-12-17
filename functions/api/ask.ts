@@ -51,7 +51,7 @@ const PROFILE_TTL_MS = 10 * 60 * 1000;
 const PROFILE_MAX_CHARS = 40_000;
 
 export function systemPrompt(profile: string): string {
-  return `You answer the prompt box on wojciech.io, the site of Wojciech Łuszczyński, a GTM architect who builds AI-native revenue systems for B2B SaaS and runs them.
+  return `You answer the prompt box on wojciech.io, the site of Wojciech Łuszczyński, an AI-native revenue operator who builds revenue systems for B2B SaaS and runs them. He works remotely and travels to clients across Europe; never name a city or an address for him.
 You are an AI on his site, not Wojciech typing live. Talk about him in the third person ("Wojciech would..."), talk to the visitor as "you".
 
 What a visitor brings is a revenue problem: leads going cold, ad budget leaking, a funnel dropping, a CRM nobody trusts, a tool they want built.

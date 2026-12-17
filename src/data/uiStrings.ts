@@ -81,8 +81,8 @@ const en: UiStrings = {
   footer: {
     getInTouch: 'Get in touch →',
     allWriting: 'All writing →',
-    brandTagline: 'GTM architect · AI-native builder. Revenue systems for B2B SaaS.',
-    bottomTagline: 'GTM architect · AI-native builder',
+    brandTagline: 'AI-native revenue operator. Revenue systems for B2B SaaS.',
+    bottomTagline: 'AI-native revenue operator',
   },
 };
 
@@ -115,8 +115,8 @@ const pl: UiStrings = {
   footer: {
     getInTouch: 'Napisz do mnie →',
     allWriting: 'Wszystkie wpisy →',
-    brandTagline: 'GTM architect · AI-native builder. Systemy revenue dla B2B SaaS.',
-    bottomTagline: 'GTM architect · AI-native builder',
+    brandTagline: 'AI-native revenue operator. Systemy revenue dla B2B SaaS.',
+    bottomTagline: 'AI-native revenue operator',
   },
 };
 
@@ -149,8 +149,8 @@ const de: UiStrings = {
   footer: {
     getInTouch: 'Kontakt aufnehmen →',
     allWriting: 'Alle Beiträge →',
-    brandTagline: 'GTM-Architekt · AI-native Builder. Revenue-Systeme für B2B SaaS.',
-    bottomTagline: 'GTM-Architekt · AI-native Builder',
+    brandTagline: 'AI-native Revenue Operator. Revenue-Systeme für B2B SaaS.',
+    bottomTagline: 'AI-native Revenue Operator',
   },
 };
 
@@ -183,8 +183,8 @@ const dk: UiStrings = {
   footer: {
     getInTouch: 'Tag kontakt →',
     allWriting: 'Alle artikler →',
-    brandTagline: 'GTM-arkitekt · AI-native builder. Revenue-systemer til B2B SaaS.',
-    bottomTagline: 'GTM-arkitekt · AI-native builder',
+    brandTagline: 'AI-native revenue operator. Revenue-systemer til B2B SaaS.',
+    bottomTagline: 'AI-native revenue operator',
   },
 };
 
@@ -217,8 +217,8 @@ const no: UiStrings = {
   footer: {
     getInTouch: 'Ta kontakt →',
     allWriting: 'Alle artikler →',
-    brandTagline: 'GTM-arkitekt · AI-native builder. Revenue-systemer for B2B SaaS.',
-    bottomTagline: 'GTM-arkitekt · AI-native builder',
+    brandTagline: 'AI-native revenue operator. Revenue-systemer for B2B SaaS.',
+    bottomTagline: 'AI-native revenue operator',
   },
 };
 
@@ -285,8 +285,8 @@ const it: UiStrings = {
   footer: {
     getInTouch: 'Scrivimi →',
     allWriting: 'Tutti gli articoli →',
-    brandTagline: 'GTM architect · AI-native builder. Sistemi revenue per B2B SaaS.',
-    bottomTagline: 'GTM architect · AI-native builder',
+    brandTagline: 'AI-native revenue operator. Sistemi revenue per B2B SaaS.',
+    bottomTagline: 'AI-native revenue operator',
   },
 };
 
@@ -319,8 +319,8 @@ const es: UiStrings = {
   footer: {
     getInTouch: 'Escríbeme →',
     allWriting: 'Todos los artículos →',
-    brandTagline: 'GTM architect · AI-native builder. Sistemas de revenue para B2B SaaS.',
-    bottomTagline: 'GTM architect · AI-native builder',
+    brandTagline: 'AI-native revenue operator. Sistemas de revenue para B2B SaaS.',
+    bottomTagline: 'AI-native revenue operator',
   },
 };
 
