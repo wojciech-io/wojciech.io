@@ -9,6 +9,7 @@ import { TALL, casePicture } from './data/case-pictures';
 import { Ph } from './ph';
 import { tag } from './track';
 import { Numbers } from './career';
+import { LogoLink } from './logo-link';
 
 const CAL = 'https://cal.com/wojciech-luszczynski/30-minutes';
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -51,7 +52,7 @@ export function CompanyPage() {
         <figure className="co-pic">
           <img src={casePicture(c.key, 720)} srcSet={`${casePicture(c.key, 720)} 720w, ${casePicture(c.key, 1200)} 1200w`} sizes="(min-width: 900px) 46vw, 100vw" alt="" width="1200" height="900" fetchPriority="high" />
           <figcaption>{role.logos.length
-            ? role.logos.slice(0, 2).map((l) => <img key={l.src} className={TALL.includes(c.key) || l.tall ? 'is-tall' : undefined} src={l.src} alt={l.alt} />)
+            ? role.logos.slice(0, 2).map((l) => <LogoLink key={l.src} l={l}><img className={TALL.includes(c.key) || l.tall ? 'is-tall' : undefined} src={l.src} alt={l.alt} /></LogoLink>)
             : <b>{c.name}</b>}</figcaption>
         </figure>
       </header>

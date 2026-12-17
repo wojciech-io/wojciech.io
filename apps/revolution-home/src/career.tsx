@@ -7,6 +7,7 @@ import { references, roles, type Logo } from './data/about';
 import { COMPANIES, hrefOfRole } from './data/companies';
 import { tag } from './track';
 import { Ph } from './ph';
+import { LogoLink } from './logo-link';
 
 /* names set as text where the company has no logo of its own on file */
 const NAME: Record<string, string> = {};
@@ -58,7 +59,7 @@ export function Career() {
               <p className="cr-who"><b>{role.company}</b><span>{co.sector}</span></p>
               <h3>{role.title}</h3>
               <p className="cr-lede">{co.lede}</p>
-              {brands.length > 0 && <p className="cr-brands">{brands.map((l) => <Mark key={l.src} l={l} />)}{role.wordmark && <b translate="no">{role.wordmark}</b>}</p>}
+              {brands.length > 0 && <p className="cr-brands">{brands.map((l) => <LogoLink key={l.src} l={l}><Mark l={l} /></LogoLink>)}{role.wordmark && <b translate="no">{role.wordmark}</b>}</p>}
               {ref && <figure><blockquote dir="auto">{ref.text}</blockquote><figcaption>{ref.img && <img src={ref.img} alt="" width="44" height="44" loading="lazy" decoding="async" />}<span><b>{ref.name}</b><small>{ref.role}</small></span></figcaption></figure>}
               <a className="cr-more" href={hrefOfRole(co.key)} {...tag('Case', `about_role_${co.key}`)}>See the whole job<Ph n="arrow-right" s={16} /></a>
             </div>
