@@ -68,7 +68,7 @@ export function Cases({ full = false }: { full?: boolean }) {
                 <div><dt>Problem</dt><dd>“{c.problem}”</dd></div>
                 <div><dt>Built</dt><dd>{c.built}</dd></div>
               </dl>
-              <span className="hs-case__ft"><em className="hs-tag">{c.status}</em><span className="hs-more">Read the case</span></span>
+              <span className="hs-case__ft"><em className="hs-tag">{c.status}</em></span>
             </a>
           </li>
         ))}

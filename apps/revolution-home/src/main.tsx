@@ -566,7 +566,7 @@ function App({ a: [k, name, line, url, c], i, theme }: { a: (typeof APPS)[number
       onPointerMove={(e) => { if (e.pointerType !== 'mouse' || calm()) return; const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--tx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3)); e.currentTarget.style.setProperty('--ty', ((e.clientY - r.top) / r.height - 0.5).toFixed(3)); }}
       onPointerLeave={(e) => { e.currentTarget.style.setProperty('--tx', '0'); e.currentTarget.style.setProperty('--ty', '0'); }}>
       <span className="app__shot app__shot--clean"><img className="app__ico" src={`/revolution/h/screen/${k}-mark.svg`} alt="" width="40" height="40" /><img className="app__scr" src={`/revolution/h/screen/${k}-${theme}.webp`} alt={`${name}: ${line}`} width="1400" height="875" loading="lazy" decoding="async" /></span>
-      <span className="app__foot"><span><b translate="no">{name}</b><small>{line}</small></span><i aria-hidden="true"><Ph n="arrow-right" /></i></span>
+      <span className="app__foot"><span><b translate="no">{name}</b><small>{line}</small></span></span>
     </a>
   );
 }

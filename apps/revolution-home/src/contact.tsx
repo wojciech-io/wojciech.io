@@ -25,7 +25,6 @@ function useIn<T extends HTMLElement>() {
   useEffect(() => { const io = new IntersectionObserver(([e]) => e.isIntersecting && set(true), { rootMargin: '-15%' }); ref.current && io.observe(ref.current); return () => io.disconnect(); }, []);
   return [ref, inn] as const;
 }
-const Arrow = () => <Ph n="arrow-right" s={14} />;
 
 const FACES = ['/revolution/h/me-face.webp', '/revolution/h/img/robert-sikorski-getresponse.webp', '/revolution/h/img/ida-sofie-visnes-tekhuset.webp', '/revolution/h/img/dariusz-golebiewski-mbank.webp', '/revolution/h/img/johanna-adolfsen.webp'];
 const STEPS = ['Where does it hurt?', 'How big is the team?', 'When do you want to start?', 'Anything I should read first?'];
@@ -93,9 +92,9 @@ export function ContactPage() {
         </form>
         <div className="c-progress"><span>{done ? 'Ready to send' : 'Write your brief'}</span><i><u style={{ width: `${(Math.min(step, 4) / 4) * 100}%` }} /></i><span>{String(Math.min(step + 1, 4)).padStart(2, '0')} / 04</span></div>
         <div className="c-ways">
-          <a className="c-way" href={CAL} target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="contact"><small>Skip the brief</small><b>Book a 30-minute call</b><i><Arrow /></i></a>
-          <button className="c-way" onClick={copy}><small>{copied ? 'Copied' : 'Email'}</small><b>{MAIL}</b><i>{copied ? '✓' : <Arrow />}</i></button>
-          <a className="c-way" href="https://www.linkedin.com/in/wojciech-luszczynski" target="_blank" rel="noopener"><small>LinkedIn</small><b>Send a message</b><i><Arrow /></i></a>
+          <a className="c-way" href={CAL} target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="contact"><small>Skip the brief</small><b>Book a 30-minute call</b></a>
+          <button className="c-way" onClick={copy}><small>{copied ? 'Copied' : 'Email'}</small><b>{MAIL}</b></button>
+          <a className="c-way" href="https://www.linkedin.com/in/wojciech-luszczynski" target="_blank" rel="noopener"><small>LinkedIn</small><b>Send a message</b></a>
         </div>
       </section>
 

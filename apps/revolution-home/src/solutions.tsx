@@ -12,7 +12,6 @@ import { Ph } from './ph';
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ext = (h: string) => (/^https?:/.test(h) ? { target: '_blank', rel: 'noopener' } : {});
-const Arrow = () => <Ph n="arrow-right" s={15} className="q-arr" />;
 const Tick = () => <Ph n="check" s={14} />;
 /** Every booking link carries the tags ConsentAnalytics reads (clicks on <a data-mp-cta>). */
 const track = (slug: string) => ({ 'data-mp-cta': 'Book a call', 'data-mp-location': `solutions_${slug}` });
@@ -86,7 +85,6 @@ function ProofCard({ p, i }: { p: ProofItem; i: number }) {
       <small>{p.kind === p.status ? p.kind : `${p.kind} · ${p.status}`}</small>
       <b>{p.title}</b>
       <span>{p.line}</span>
-      <Arrow />
     </a>
   );
 }
@@ -194,7 +192,7 @@ export function SolutionPage() {
       <In className="wrap q-sec q-rel">
         <h2 className="q-h3">Other problems</h2>
         <div className="q-rel__grid s-others">{others.map((x, i) => (
-          <a key={x.slug} className="q-relc" href={`solutions/${x.slug}.html${q}`} style={{ ['--i' as string]: i }}><small>{x.n} · {x.label}</small><b>{x.menu}</b><Arrow /></a>))}</div>
+          <a key={x.slug} className="q-relc" href={`solutions/${x.slug}.html${q}`} style={{ ['--i' as string]: i }}><small>{x.n} · {x.label}</small><b>{x.menu}</b></a>))}</div>
       </In>
 
       <Book slug={s.slug} />

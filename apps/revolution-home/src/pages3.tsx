@@ -20,7 +20,6 @@ type MarkT = ComponentType<{ n: string }>;
 const CAL = 'https://cal.com/wojciech-luszczynski/30-minutes';
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ext = (h?: string) => (h && /^https?:/.test(h) ? { target: '_blank', rel: 'noopener' } : {});
-const Arrow = () => <Ph n="arrow-right" s={15} className="q-arr" />;
 const Tick = () => <Ph n="check" s={14} />;
 
 /* entry once, when a block comes into view; the motion itself is CSS on the prototype's curves */
@@ -305,7 +304,7 @@ function Related({ items, h = 'Read next' }: { items: [string, string, string][]
     <In className="wrap q-sec q-rel">
       <h2 className="q-h3">{h}</h2>
       <div className="q-rel__grid">{items.map(([c, t, href], i) => (
-        <a key={href} className="q-relc" href={href} {...ext(href)} {...mp(href, 'lens_related')} style={{ ['--i' as string]: i }}><small>{c}</small><b>{t}</b><Arrow /></a>))}</div>
+        <a key={href} className="q-relc" href={href} {...ext(href)} {...mp(href, 'lens_related')} style={{ ['--i' as string]: i }}><small>{c}</small><b>{t}</b></a>))}</div>
     </In>
   );
 }
@@ -569,7 +568,7 @@ export function NotFound() {
       </header>
       <In className="wrap q-sec">
         <h2 className="q-h3">Where to next</h2>
-        <ol className="q-where">{WHERE.map(([t, d, h], i) => <li key={h} style={{ ['--i' as string]: i }}><a href={h} {...mp(h, 'not_found')}><span className="num">{String(i + 1).padStart(2, '0')}</span><b>{t}</b><small>{d}</small><Arrow /></a></li>)}</ol>
+        <ol className="q-where">{WHERE.map(([t, d, h], i) => <li key={h} style={{ ['--i' as string]: i }}><a href={h} {...mp(h, 'not_found')}><span className="num">{String(i + 1).padStart(2, '0')}</span><b>{t}</b><small>{d}</small></a></li>)}</ol>
       </In>
     </main>
   );

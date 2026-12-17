@@ -13,7 +13,6 @@ import { Numbers } from './career';
 const CAL = 'https://cal.com/wojciech-luszczynski/30-minutes';
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ext = (h: string) => (/^https?:/.test(h) ? { target: '_blank', rel: 'noopener' } : {});
-const Arrow = () => <Ph n="arrow-right" s={15} className="q-arr" />;
 
 /* entry once, when a block comes into view (as on the other inner pages) */
 function In({ className = '', children }: { className?: string; children: ReactNode }) {
@@ -80,9 +79,9 @@ export function CompanyPage() {
       <In className="wrap q-sec q-rel">
         <h2 className="q-h3">Next up</h2>
         <div className="q-rel__grid">
-          {(c.read ?? []).map(([k, h, href]) => <a key={href} className="q-relc" href={href} {...ext(href)}><small>{k}</small><b>{h}</b><Arrow /></a>)}
-          {!c.read && <a className="q-relc" href="cases.html"><small>Cases</small><b>Problems I fixed and what changed</b><Arrow /></a>}
-          <a className="q-relc" href={companyHref(next.slug)} {...tag('Case', `company_${c.slug}`)}><small>{next.name}</small><b>{next.h1}</b><Arrow /></a>
+          {(c.read ?? []).map(([k, h, href]) => <a key={href} className="q-relc" href={href} {...ext(href)}><small>{k}</small><b>{h}</b></a>)}
+          {!c.read && <a className="q-relc" href="cases.html"><small>Cases</small><b>Problems I fixed and what changed</b></a>}
+          <a className="q-relc" href={companyHref(next.slug)} {...tag('Case', `company_${c.slug}`)}><small>{next.name}</small><b>{next.h1}</b></a>
         </div>
       </In>
 
