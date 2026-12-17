@@ -13,7 +13,7 @@ export const SITE = {
   linkedinHandle: 'wojciech-luszczynski',
   github:      'https://github.com/wojciechluszczynski',
   githubHandle:'wojciechluszczynski',
-  twitter:     'https://twitter.com/w_luszczynski',
+  twitter:     'https://x.com/w_luszczynski',
   twitterHandle:'w_luszczynski',
   substack:    'https://substack.com/@wojciechluszczynski',
   medium:      'https://medium.com/@wluszczynski',
@@ -26,6 +26,13 @@ export const SITE = {
 
 /** Cal.com booking link ("user/event-slug"). Single source of truth for the
  *  inline calendar on /contact and every popup trigger across the site. */
+/**
+ * Pinterest's domain claim for wojciech.io (profile wojciechio, approved by Wojtek 17.12.2026). Pinterest reads
+ * it from the head of https://wojciech.io/, so every page carries it: the Astro layout and the React pages that
+ * src/lib/mountRoot.ts puts on the root addresses.
+ */
+export const PINTEREST_DOMAIN_VERIFY = '0ce53e0cc8549bc1f207313136a4ec4c';
+
 export const CAL_BOOKING_LINK = 'wojciech-luszczynski/30-minutes';
 
 /** The name as a visitor should read it: Polish diacritics on Polish pages

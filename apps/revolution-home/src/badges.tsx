@@ -26,6 +26,7 @@ const LOOKS: Look[] = [
   { name: 'Advanced Growth Series', short: 'Reforge', shape: 'shield', c: '#6C7BE0', c2: '#3B4AA8' },
   { name: 'GA4 Advanced Academy', short: 'Google', shape: 'shield', c: '#EF8A0C', c2: '#B85200', mark: 'GA4' },
   { name: 'Artificial Intelligence Micro-Certification (AIC)', art: 'Artificial Intelligence', short: 'Product School', shape: 'shield', c: '#4B7BF0', c2: '#1C46B8' },
+  { name: 'Product-Led Growth Micro-Certification (PLGC)', art: 'Product‑Led Growth', short: 'Product School', shape: 'shield', c: '#1E9E6A', c2: '#0C6B46' },
   { name: 'Bing Ads Accredited Professional', art: 'Bing Ads Accredited', short: 'Microsoft', shape: 'round', c: '#1B8DE0', c2: '#005094', mark: 'Microsoft' },
 ];
 const SHAPE: Record<Shape, string> = {
