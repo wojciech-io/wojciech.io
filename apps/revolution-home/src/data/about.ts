@@ -59,7 +59,26 @@ export const facts = [
 export const skills = cvData.skills.en;
 export const tools = cvData.tools;
 export const certifications = cvData.certifications;
-export const education = cvData.education.map((e) => ({ degree: e.degree.en, school: e.school, year: e.year.replace(/\s*–\s*/g, '–') }));
+/* Education by level, not by school (his notes, 17.12.2026): a Phosphor line icon, the level, the field and the year.
+   No school names ("Bez nazw szkół"). Keyed by the English degree in cv.ts, which holds the year. The Mini MBA is not
+   in cv.ts: IBMI Berlin's mini MBA programme in business administration and management, 2021, from him on 17.12.2026. */
+type EduIcon = 'briefcase' | 'chart-line-up' | 'graduation-cap' | 'books' | 'student';
+const LEVEL: Record<string, { icon: EduIcon; level: string; field?: string }> = {
+  'Executive MBA': { icon: 'briefcase', level: 'Executive MBA', field: 'Business administration and management' },
+  'MSc Journalism & Social Comms': { icon: 'graduation-cap', level: 'Master’s degree', field: 'Journalism and social communication' },
+  'Post-graduate · Public Relations': { icon: 'books', level: 'Postgraduate studies', field: 'Public relations' },
+  'BSc International Relations': { icon: 'student', level: 'Bachelor’s degree', field: 'International relations' },
+};
+const fromCv = cvData.education.map((e) => {
+  const l = LEVEL[e.degree.en];
+  if (!l) throw new Error(`about.ts has no level for ${e.degree.en}`);
+  return { ...l, year: e.year.replace(/\s*–\s*/g, '–') };
+});
+export const education: Array<{ icon: EduIcon; level: string; field?: string; year?: string }> = [
+  fromCv[0],
+  { icon: 'chart-line-up', level: 'Mini MBA', field: 'Business administration and management', year: '2021' },
+  ...fromCv.slice(1),
+];
 export const languages = cvData.languages.map((l) => ({ name: l.name.en, level: l.level.en }));
 
 export interface Reference { text: string; name: string; role: string; rel: string; img?: string; li: string; translated?: boolean }
