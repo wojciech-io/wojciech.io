@@ -3,7 +3,7 @@
    sizes (13 to 14 px), one lit focus (the drafted reply) and the rest hushed. Relora on sample data: the thread with
    Daniel, what Relora read, the draft with its sources, and the account beside it. The site's neutrals and the lime,
    nothing else. */
-import { useEffect, useRef, useState, type ComponentType, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ComponentType, type CSSProperties } from 'react';
 import { at, DUE, LEADS, path, pts, TODAY, tween, vec, Y } from './data/hero-story';
 import { drawWire, foldAway, popPort, riseIn, runSignal, unfold } from './hero-motion';
 import './hero-b.css';
@@ -58,8 +58,9 @@ function Window() {
 
     /* from today's reading to the edge of the reply: down and across on a wide window, straight down on a phone */
     const route = (): { at: [number, number]; side: 'left' | 'top' } => {
-      const a = inn.getBoundingClientRect(), b = chart.getBoundingClientRect();
-      const x = b.left - a.left + b.width * .8, y = b.top - a.top + (Y(pts(v)[7][1]) / 240) * b.height + 17, l = box.offsetLeft, t = box.offsetTop;
+      /* the window may be scaled down (HeroB): screen pixels back to its own */
+      const a = inn.getBoundingClientRect(), b = chart.getBoundingClientRect(), z = a.width / inn.offsetWidth || 1;
+      const x = (b.left - a.left + b.width * .8) / z, y = (b.top - a.top + (Y(pts(v)[7][1]) / 240) * b.height) / z + 17, l = box.offsetLeft, t = box.offsetTop;
       const small = phone(), my = t + Math.round(box.offsetHeight / 2), to: [number, number] = small ? [x, t] : [l, my];
       wire.setAttribute('d', small ? `M${x} ${y} V${t}` : `M${x} ${y} V${my - 10} Q${x} ${my} ${x + 10} ${my} H${l}`);
       port.style.left = `${to[0]}px`; port.style.top = `${to[1]}px`;
@@ -107,7 +108,7 @@ function Window() {
     /* the pointer */
     const hand = cur.current!;
     const spot = (x: number, y: number, ms: number) => { hand.style.transition = ms ? `translate ${ms}ms cubic-bezier(.45, 0, .15, 1), opacity .25s` : 'opacity .25s'; hand.style.translate = `${x}px ${y}px`; };
-    const over = (s: string, fx: number, fy: number, ms: number) => { const a = el.getBoundingClientRect(), b = [...el.querySelectorAll(s)].map((n) => n.getBoundingClientRect()).find((r) => r.width); if (b) spot(b.left - a.left + b.width * fx, b.top - a.top + b.height * fy, ms); };
+    const over = (s: string, fx: number, fy: number, ms: number) => { const a = el.getBoundingClientRect(), z = a.width / el.offsetWidth || 1, b = [...el.querySelectorAll(s)].map((n) => n.getBoundingClientRect()).find((r) => r.width); if (b) spot((b.left - a.left + b.width * fx) / z, (b.top - a.top + b.height * fy) / z, ms); };
     const press = (b: boolean) => hand.classList.toggle('is-down', b);
     const seen = (b: boolean) => { hand.style.opacity = b ? '1' : '0'; };
 
@@ -198,14 +199,27 @@ function Window() {
   );
 }
 
+/* On a computer the hero ends where the strip of logos starts (app.css --hero-h), so on a short screen the whole
+   window is scaled down to fit above it, the way hero a's stage is, instead of being cut off at the bottom. */
+const FIT_GAP = 32;
+
 export function HeroB({ phone }: { phone: boolean; theme?: string; Mark?: MarkT }) {
+  const sec = useRef<HTMLElement>(null), out = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const s = sec.current!, o = out.current!;
+    if (phone) { o.style.scale = ''; return; }
+    const fit = () => { const k = Math.min(1, (s.clientHeight - o.offsetTop - FIT_GAP) / o.offsetHeight); o.style.scale = k < 1 ? String(Math.max(k, .5)) : ''; };
+    fit();
+    const ro = new ResizeObserver(fit); ro.observe(s); ro.observe(s.firstElementChild!);
+    return () => ro.disconnect();
+  }, [phone]);
   return (
-    <section className={phone ? 'hb hb--phone' : 'hb'}>
+    <section className={phone ? 'hb hb--phone' : 'hb'} ref={sec}>
       <div className="hb__in">
         <h1 className="hb__h"><span className="hb__l1">You open your CRM.</span> <span className="hb__l2"><mark>You know who to call.</mark></span></h1>
         <p className="hb__sub">I build tools for B2B sales.</p>
       </div>
-      <div className="hb__out"><div className="hb__plate"><Window /></div></div>
+      <div className="hb__out" ref={out}><div className="hb__plate"><Window /></div></div>
     </section>
   );
 }

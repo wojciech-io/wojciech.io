@@ -403,12 +403,15 @@ function PhoneHero() {
   );
 }
 
+/* The strip of logos closes the first screen under every hero, so the stage fits the screen less the strip (prerender.mjs HERO_FIT, --logos-h in app.css). */
+const LOGOS_H = 92;
+
 function Hero() {
   const ref = useRef<HTMLElement>(null);
   useGo(ref);
   const [s, setS] = useState(1);
   useLayoutEffect(() => {
-    const fit = () => { const w = document.documentElement.clientWidth, h = innerHeight; setS(Math.min(w / 1440, Math.max(h, 640) / 900)); };
+    const fit = () => { const w = document.documentElement.clientWidth, h = innerHeight; setS(Math.min(w / 1440, Math.max(h - LOGOS_H, 548) / 900)); };
     fit(); addEventListener('resize', fit); return () => removeEventListener('resize', fit);
   }, []);
   /* pointer and scroll, eased, written as three variables; each layer moves by its own depth */
