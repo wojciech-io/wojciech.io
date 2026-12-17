@@ -555,10 +555,10 @@ function Mk() { return (<i className="logo__mk logo__mk--rev" aria-hidden="true"
 
 /* ---------- apps ---------- */
 const APPS: [string, string, string, string, string][] = [
-  ['relora', 'Relora', 'Who is waiting for your reply', '/revolution/demos/relora/index.html', '#0C7A57'],
-  ['adsai', 'AdsAI', 'Where the ad budget leaks', '/revolution/demos/adsai/index.html', '#2B3BE0'],
-  ['growth', 'Growth B2C', 'The step where people stop', '/revolution/demos/growth/index.html', '#7C22E0'],
-  ['woody', 'Woody', 'Drafts held until you say yes', '/revolution/demos/woody/index.html', '#D4481A'],
+  ['relora', 'Relora', 'Who is waiting for your reply', '/revolution/demos/relora/', '#0C7A57'],
+  ['adsai', 'AdsAI', 'Where the ad budget leaks', '/revolution/demos/adsai/', '#2B3BE0'],
+  ['growth', 'Growth B2C', 'The step where people stop', '/revolution/demos/growth/', '#7C22E0'],
+  ['woody', 'Woody', 'Drafts held until you say yes', '/revolution/demos/woody/', '#D4481A'],
 ];
 function App({ a: [k, name, line, url, c], i, theme }: { a: (typeof APPS)[number]; i: number; theme: string }) {
   const [ref, seen] = useSeen<HTMLAnchorElement>('-8%');
@@ -605,7 +605,7 @@ function Quote() {
 }
 
 const Filled = ({ n }: { n: string }) => <i className="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d={markPath(n)} /></svg></i>;
-const SOC: [string, string, string][] = [['LinkedIn', 'https://www.linkedin.com/in/wojciech-luszczynski', 'LinkedIn'], ['GitHub', 'https://github.com/wojciechluszczynski', 'GitHub'], ['X', 'https://twitter.com/w_luszczynski', 'X'], ['Substack', 'https://substack.com/@wojciechluszczynski', 'Substack'], ['Spotify', SPOTIFY, 'Spotify']];
+const SOC: [string, string, string][] = [['LinkedIn', 'https://www.linkedin.com/in/wojciech-luszczynski', 'LinkedIn'], ['GitHub', 'https://github.com/wojciechluszczynski', 'GitHub'], ['X', 'https://x.com/w_luszczynski', 'X'], ['Substack', 'https://substack.com/@wojciechluszczynski', 'Substack'], ['Spotify', SPOTIFY, 'Spotify']];
 /* the same small line icons as the navigation, one per link */
 const FOOT: [string, [string, string, string, boolean?][]][] = [
   ['Work', [['flow', 'Selected work', './index.html#work'], ['case', 'Cases', 'cases.html'], ['pipe', 'GTM', 'gtm.html'], ['mega', 'Marketing', 'marketing.html'], ['up', 'Growth', 'growth.html']]],

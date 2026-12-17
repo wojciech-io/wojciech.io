@@ -61,7 +61,26 @@ export const facts = [
 export const skills = cvData.skills.en;
 export const tools = cvData.tools;
 export const certifications = cvData.certifications;
-export const education = cvData.education.map((e) => ({ degree: e.degree.en, school: e.school, year: e.year.replace(/\s*–\s*/g, '–') }));
+/* Education by level, not by school (his notes, 17.12.2026): a Phosphor line icon, the level, the field and the year.
+   No school names ("Bez nazw szkół"). Keyed by the English degree in cv.ts, which holds the year. The Mini MBA is not
+   in cv.ts: IBMI Berlin's mini MBA programme in business administration and management, 2021, from him on 17.12.2026. */
+type EduIcon = 'briefcase' | 'chart-line-up' | 'graduation-cap' | 'books' | 'student';
+const LEVEL: Record<string, { icon: EduIcon; level: string; field?: string }> = {
+  'Executive MBA': { icon: 'briefcase', level: 'Executive MBA', field: 'Business administration and management' },
+  'MSc Journalism & Social Comms': { icon: 'graduation-cap', level: 'Master’s degree', field: 'Journalism and social communication' },
+  'Post-graduate · Public Relations': { icon: 'books', level: 'Postgraduate studies', field: 'Public relations' },
+  'BSc International Relations': { icon: 'student', level: 'Bachelor’s degree', field: 'International relations' },
+};
+const fromCv = cvData.education.map((e) => {
+  const l = LEVEL[e.degree.en];
+  if (!l) throw new Error(`about.ts has no level for ${e.degree.en}`);
+  return { ...l, year: e.year.replace(/\s*–\s*/g, '–') };
+});
+export const education: Array<{ icon: EduIcon; level: string; field?: string; year?: string }> = [
+  fromCv[0],
+  { icon: 'chart-line-up', level: 'Mini MBA', field: 'Business administration and management', year: '2021' },
+  ...fromCv.slice(1),
+];
 export const languages = cvData.languages.map((l) => ({ name: l.name.en, level: l.level.en }));
 
 export interface Reference { text: string; name: string; role: string; rel: string; img?: string; li: string; translated?: boolean }
@@ -80,7 +99,6 @@ export const references: Reference[] = [
   { text: 'Wojtek is thorough. He doesn\'t leave loose ends, and you can trust that what he delivers has been checked.', name: 'Piotr Sobczyk', role: 'Runs Captains.pl', rel: 'Same team at GetResponse, now partners at Captains.pl · Dec 2026', img: '/revolution/h/img/refs/piotr-sobczyk.webp', li: 'https://www.linkedin.com/in/piotrsobczyk/' },
   { text: 'Very reliable, thorough, and full of inspiration. A highly motivated and business-oriented member of the team.', name: 'Marcin Idczak', role: 'Tax Manager · PwC', rel: 'Same team · Jan 2021', img: '/revolution/h/img/refs/marcin-idczak.webp', li: 'https://www.linkedin.com/in/marcin-i-5a6b7780/' },
   { text: 'We had the opportunity to cooperate on projects for SentiOne, including the online brand popularity ranking – Social Index. I sincerely recommend!', name: 'Rafał Miazga', role: 'Co-Owner · 4overland.eu', rel: 'Partner company · Jul 2022', img: '/revolution/h/img/refs/rafal-miazga.webp', li: 'https://www.linkedin.com/in/rafalmiazga/' },
-  { text: 'I have been working with Wojciech on the project of modernization of big websites like zeberka.pl. Willingness to hear and understand every side is a good advantage for heads of a department.', name: 'Martyna Badera', role: 'SAFe Scrum Master · Rockwell Automation', rel: 'Wojciech\'s client · Aug 2019', li: 'https://www.linkedin.com/in/martyna-badera-247636161/' },
   { text: 'Wojciech has a lot of experience in public relations. The projects he runs are buttoned up to the last detail.', name: 'Wiktoria Czarnecka', role: 'Historical marketing & PR', rel: 'Different team · Aug 2019', img: '/revolution/h/img/refs/wiktoria-czarnecka.webp', li: 'https://www.linkedin.com/in/wiktoriaczarnecka/', translated: true },
   { text: 'Wojciech\'s contribution to the SentiOne Listen product has been nothing short of extraordinary. His mastery of data-driven strategies has led to continuous growth in our key metrics and translated into many leads and sales.', name: 'Tomasz Tomaszewski', role: 'Product & AI · SentiOne', rel: 'Different team · Jul 2023', img: '/revolution/h/img/refs/tomasz-tomaszewski.webp', li: 'https://www.linkedin.com/in/tom-tomaszewski/' },
   { text: 'Working with Wojtek was a real pleasure. Projects delivered on time, always plenty of fresh ideas, and support backed by expert knowledge and experience.', name: 'Adam Góra', role: 'Master Data Governance · DOZ S.A.', rel: 'Same team · Aug 2019', img: '/revolution/h/img/refs/adam-gora.webp', li: 'https://www.linkedin.com/in/adam-g%C3%B3ra-4612b1124/', translated: true },
@@ -94,5 +112,5 @@ export const channels = [
   { k: 'GitHub', name: 'wojciechluszczynski', note: 'operator-cmo and gtm-agent-repo', href: 'https://github.com/wojciechluszczynski' },
   { k: 'YouTube', name: 'InfoShare 2023 talk', note: 'AI systems, GTM and the products I built', href: 'https://www.youtube.com/watch?v=UWJN-DwqDbE' },
   { k: 'Substack', name: '@wojciechluszczynski', note: 'Newsletter', href: 'https://substack.com/@wojciechluszczynski' },
-  { k: 'X', name: '@w_luszczynski', note: 'Short notes', href: 'https://twitter.com/w_luszczynski' },
+  { k: 'X', name: '@w_luszczynski', note: 'Short notes', href: 'https://x.com/w_luszczynski' },
 ];

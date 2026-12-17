@@ -4,8 +4,19 @@
 import { defineConfig } from "vite"
 import react from "@vitejs/plugin-react"
 import { fileURLToPath } from "node:url"
+import { createHash } from "node:crypto"
+import { existsSync, readFileSync, readdirSync } from "node:fs"
 
 const path = (p) => fileURLToPath(new URL(p, import.meta.url))
+
+// The demos (apps/revolution-demos, built first by `npm run prebuild`) are mounted at run time by pages3.tsx. Their
+// entries have plain names, so the bundle asks for each by `?v=<first 10 hex chars of its sha256>`, the same version
+// src/lib/previewAssetVersions.ts gives the files a page links. Their chunks have hashed names written into the entry.
+const DEMOS = path("../../public/revolution/assets/demos")
+const demoVersions = existsSync(DEMOS)
+  ? Object.fromEntries(readdirSync(DEMOS).filter((f) => f.endsWith(".js")).map((f) =>
+      [f.slice(0, -3), createHash("sha256").update(readFileSync(`${DEMOS}/${f}`)).digest("hex").slice(0, 10)]))
+  : {}
 
 export default defineConfig({
   base: "/revolution/assets/home/",
@@ -15,6 +26,7 @@ export default defineConfig({
   envPrefix: ['VITE_', 'PUBLIC_'],
   envDir: path('../..'),
   plugins: [react()],
+  define: { __DEMO_VERSIONS__: JSON.stringify(demoVersions) },
   build: {
     outDir: path("../../public/revolution/assets/home"),
     emptyOutDir: true,

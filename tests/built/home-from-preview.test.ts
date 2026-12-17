@@ -42,7 +42,7 @@ describe('Astro Home on `/`', () => {
 
   it.skipIf(newHomeOnRoot)('tags its booking and newsletter CTAs for the click tracker, with a location each', () => {
     const tags = [...page.matchAll(/data-mp-cta="([^"]+)" data-mp-location="([^"]+)"/g)].map((m) => `${m[1]} @ ${m[2]}`);
-    for (const tag of ['Book a call @ header', 'Book a call @ cta_band', 'Book a call @ mobile_nav', 'AI Espresso @ mobile_nav']) {
+    for (const tag of ['Book a call @ header', 'Book a call @ cta_band', 'Book a call @ mobile_nav', 'newsletter @ mobile_nav']) {
       expect(tags, tag).toContain(tag);
     }
   });
@@ -106,12 +106,11 @@ describe('React preview pages (/revolution/)', () => {
     expect(doc).toContain('<div id="root">');
   });
 
-  it.each(shells)('%s loads the stylesheet by its bytes (?v=) and the module entry by the address its chunks import', (p) => {
+  it.each(shells)('%s loads the stylesheet and the module entry by their bytes (?v=)', (p) => {
     const doc = builtShell(p);
     const root = join(DIST, 'revolution');
-    // Two addresses for the entry would load React twice; home.js is served no-cache instead (public/_headers).
-    expect(doc).toContain(`<script type="module" src="${HOME_BUNDLE}">`);
-    for (const url of [HOME_STYLES]) {
+    expect(doc).toContain(`<script type="module" src="${HOME_BUNDLE}?v=`);
+    for (const url of [HOME_STYLES, HOME_BUNDLE]) {
       const at = doc.match(new RegExp(`"${url.replace(/[./]/g, '\\$&')}\\?v=([0-9a-f]{10})"`));
       expect(at, `${url} has no ?v=<10 hex>`).not.toBeNull();
       expect(at![1], url).toBe(versionOfFile(root, url.slice('/revolution/'.length)));

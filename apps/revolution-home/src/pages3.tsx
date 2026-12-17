@@ -69,10 +69,14 @@ function Go({ href, className, children }: { href: string; className?: string; c
   if (href.startsWith('#')) return <a className={className} href={href} onClick={(e) => { e.preventDefault(); document.getElementById(href.slice(1))?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth', block: 'start' }); }}>{children}</a>;
   return <a className={className} href={href} {...ext(href)}>{children}</a>;
 }
+/* content versions of the demo entries, written in by the build (vite.config.mjs): a deploy never pairs this bundle with an old demo */
+declare const __DEMO_VERSIONS__: Record<string, string> | undefined;
+const DEMO_VERSIONS: Record<string, string> = typeof __DEMO_VERSIONS__ === 'undefined' ? {} : __DEMO_VERSIONS__;
 /* an interactive demo of apps/revolution-demos, mounted into its host by its own module */
 function Demo({ id, label }: { id: string; label?: string }) {
   useEffect(() => {
-    const src = `/revolution/assets/demos/${id}.js`;
+    const v = DEMO_VERSIONS[id];
+    const src = `/revolution/assets/demos/${id}.js${v ? `?v=${v}` : ''}`;
     if (document.querySelector(`script[src="${src}"]`)) return;
     const s = document.createElement('script'); s.type = 'module'; s.src = src; document.body.appendChild(s);
   }, [id]);
