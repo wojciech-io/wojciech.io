@@ -1,6 +1,5 @@
 ---
 import ProjectCover, { type ProjectCoverType } from './ProjectCover.astro';
-import Icon from './Icon.astro';
 type CoverType = ProjectCoverType;
 type Cluster = 'ai-gtm' | 'growth-architecture' | 'products-shipped';
 
@@ -61,7 +60,6 @@ const proof = [
   { label: labels.outcome ?? 'Outcome', value: outcome },
 ].filter((item) => item.value);
 
-const ctaLabel = external ? (labels.viewProject ?? 'View project') : (labels.explore ?? 'Explore');
 
 /* Measured on production rather than derived from the classes, because the
  * declared values were not what the page renders. At 375px the card is 297px
@@ -79,7 +77,7 @@ const PROJECT_CARD_SIZES = '(max-width: 767px) 79vw, (max-width: 1279px) 46vw, 5
   {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
   {...(revealIndex !== undefined ? { 'data-reveal-index': revealIndex } : {})}
   class:list={[
-    'group flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] card-hover',
+    'group flex h-full flex-col overflow-hidden rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface)] card-hover hover:bg-[var(--paper-3)] focus-visible:bg-[var(--paper-3)]',
     revealIndex !== undefined && 'reveal-scale',
   ]}
 >
@@ -99,7 +97,7 @@ const PROJECT_CARD_SIZES = '(max-width: 767px) 79vw, (max-width: 1279px) 46vw, 5
       ))}
     </div>
 
-    <h3 class="t-body mb-2 font-semibold text-[var(--color-text)] transition-colors duration-150 group-hover:text-[var(--color-accent-hi)]">
+    <h3 class="t-body mb-2 font-semibold text-[var(--color-text)] group-hover:underline group-focus-visible:underline decoration-1 underline-offset-4">
       {title}
     </h3>
 
@@ -116,9 +114,5 @@ const PROJECT_CARD_SIZES = '(max-width: 767px) 79vw, (max-width: 1279px) 46vw, 5
       </dl>
     )}
 
-    <span class="t-caption mt-auto flex items-center gap-1 text-[var(--color-text-dim)] transition-colors duration-150 group-hover:text-[var(--color-accent)]">
-      {ctaLabel}
-      <Icon name="arrow-right" class="h-3 w-3 transition-transform duration-150 group-hover:translate-x-1 rtl-flip-x" />
-    </span>
   </div>
 </a>

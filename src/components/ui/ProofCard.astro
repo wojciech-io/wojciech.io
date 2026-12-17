@@ -18,14 +18,13 @@ interface Props {
   viewLabel?: string;
 }
 
-import Icon from './Icon.astro';
 
-const { title, description, tags = [], metrics = [], href, image, icon, featured = false, viewLabel = 'View' } = Astro.props;
+const { title, description, tags = [], metrics = [], href, image, icon, featured = false } = Astro.props;
 ---
 
 <div class:list={[
   'panel group relative h-full overflow-hidden transition-colors',
-  href && 'hover:bg-[var(--paper-3)]',
+  href && 'hover:bg-[var(--paper-3)] focus-within:bg-[var(--paper-3)]',
   featured && 'is-featured',
 ]}>
 
@@ -76,7 +75,7 @@ const { title, description, tags = [], metrics = [], href, image, icon, featured
     )}
 
     {/* Title */}
-    <h3 class="t-body font-semibold text-[var(--color-text)] mb-2 group-hover:text-[var(--color-accent-hi)] transition-colors duration-150">
+    <h3 class="t-body font-semibold text-[var(--color-text)] mb-2 group-hover:underline group-focus-within:underline decoration-1 underline-offset-4">
       {href ? (
         <a href={href} target="_blank" rel="noopener noreferrer" class="after:absolute after:inset-0">
           {title}
@@ -88,14 +87,6 @@ const { title, description, tags = [], metrics = [], href, image, icon, featured
 
     {/* Description */}
     <p class="t-small text-[var(--color-text-muted)] mb-5">{description}</p>
-
-    {/* Arrow if has link */}
-    {href && (
-      <div class="t-caption flex items-center gap-1.5 text-[var(--color-text-dim)] group-hover:text-[var(--color-accent)] transition-colors duration-150">
-        <span>{viewLabel}</span>
-        <Icon name="arrow-right" class="rtl-flip-x w-3 h-3 translate-x-0 group-hover:translate-x-1 transition-transform duration-150" />
-      </div>
-    )}
 
     {/* Metrics */}
     {metrics.length > 0 && (

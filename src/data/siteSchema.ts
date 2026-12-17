@@ -46,6 +46,7 @@ export const siteSchema = (authorName: string): Record<string, unknown>[] => [
       SITE.substack,
       SITE.medium,
       SITE.spotify,
+      SITE.pinterest,
     ],
     workExample: [
       { '@type': 'SoftwareApplication', name: 'NotchCue', url: SITE.notchUrl, applicationCategory: 'Productivity', operatingSystem: 'macOS' },

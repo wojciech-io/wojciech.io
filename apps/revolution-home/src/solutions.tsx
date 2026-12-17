@@ -12,7 +12,6 @@ import { Ph } from './ph';
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ext = (h: string) => (/^https?:/.test(h) ? { target: '_blank', rel: 'noopener' } : {});
-const Arrow = () => <Ph n="arrow-right" s={15} className="q-arr" />;
 const Tick = () => <Ph n="check" s={14} />;
 /** Every booking link carries the tags ConsentAnalytics reads (clicks on <a data-mp-cta>). */
 const track = (slug: string) => ({ 'data-mp-cta': 'Book a call', 'data-mp-location': `solutions_${slug}` });
@@ -86,7 +85,6 @@ function ProofCard({ p, i }: { p: ProofItem; i: number }) {
       <small>{p.kind === p.status ? p.kind : `${p.kind} · ${p.status}`}</small>
       <b>{p.title}</b>
       <span>{p.line}</span>
-      <Arrow />
     </a>
   );
 }
@@ -105,7 +103,7 @@ function Paths({ s, e }: { s: Solution; e: Extract<Extra, { t: 'paths' }> }) {
           <p className="s-path__when">{c.when}</p>
           <ul className="q-ticks">{c.items.map((x) => <li key={x}><Tick />{x}</li>)}</ul>
           <p className="s-path__keep"><span>You keep</span><b>{c.keep}</b></p>
-          <a className={`q-btn ${i ? 'q-btn--ink' : 'q-btn--ghost'}`} href={bookHref(s.slug)} target="_blank" rel="noopener" {...track(s.slug)}>{c.cta}<Arrow /></a>
+          <a className={`q-btn ${i ? 'q-btn--ink' : 'q-btn--ghost'}`} href={bookHref(s.slug)} target="_blank" rel="noopener" {...track(s.slug)}>{c.cta}</a>
         </article>))}</div>
     </In>
   );
@@ -123,7 +121,7 @@ function ExtraBlock({ s }: { s: Solution }) {
   return (
     <In className="wrap q-sec q-fqs">
       <div className="q-sec__l"><p className="q-kick">{e.kick}</p><h2 className="h2">{e.h}</h2></div>
-      <div className="s-prose">{e.x.map((p) => <p key={p}>{p}</p>)}{e.link && <a className="q-link" href={e.link[1]}>{e.link[0]}<Arrow /></a>}</div>
+      <div className="s-prose">{e.x.map((p) => <p key={p}>{p}</p>)}{e.link && <a className="q-link" href={e.link[1]}>{e.link[0]}</a>}</div>
     </In>
   );
 }
@@ -133,7 +131,7 @@ function Book({ slug }: { slug: string }) {
     <In className="wrap q-sec">
       <div className="q-book">
         <div><h2>Is there a system worth fixing?</h2><p>Thirty minutes on your pipeline. You get a written next step the same day.</p></div>
-        <span className="q-book__acts"><a className="q-btn q-btn--ink" href={bookHref(slug)} target="_blank" rel="noopener" {...track(slug)}>Book a call<Arrow /></a><a className="q-btn q-btn--ghost" href="contact.html">Write a brief</a></span>
+        <span className="q-book__acts"><a className="q-btn q-btn--ink" href={bookHref(slug)} target="_blank" rel="noopener" {...track(slug)}>Book a call</a><a className="q-btn q-btn--ghost" href="contact.html">Write a brief</a></span>
       </div>
     </In>
   );
@@ -154,7 +152,7 @@ export function SolutionPage() {
           <h1 className="q-h1 s-h1">{s.h1}</h1>
           <blockquote className="s-ask"><p>“{s.question}”</p></blockquote>
           <p className="q-lede">{s.build}</p>
-          <div className="q-acts"><a className="q-btn q-btn--lime" href={bookHref(s.slug)} target="_blank" rel="noopener" {...track(s.slug)}>Book a call<Arrow /></a><Jump className="q-btn q-btn--ghost" to="build">See what I build</Jump></div>
+          <div className="q-acts"><a className="q-btn q-btn--lime" href={bookHref(s.slug)} target="_blank" rel="noopener" {...track(s.slug)}>Book a call</a><Jump className="q-btn q-btn--ghost" to="build">See what I build</Jump></div>
         </div>
         <Screen s={s} />
       </header>
@@ -194,7 +192,7 @@ export function SolutionPage() {
       <In className="wrap q-sec q-rel">
         <h2 className="q-h3">Other problems</h2>
         <div className="q-rel__grid s-others">{others.map((x, i) => (
-          <a key={x.slug} className="q-relc" href={`solutions/${x.slug}.html${q}`} style={{ ['--i' as string]: i }}><small>{x.n} · {x.label}</small><b>{x.menu}</b><Arrow /></a>))}</div>
+          <a key={x.slug} className="q-relc" href={`solutions/${x.slug}.html${q}`} style={{ ['--i' as string]: i }}><small>{x.n} · {x.label}</small><b>{x.menu}</b></a>))}</div>
       </In>
 
       <Book slug={s.slug} />
@@ -227,14 +225,14 @@ export function SolutionsIndex() {
                 <span className="s-card__b">{s.build}</span>
                 {pre && <span className="s-card__r"><b>{pre.prefix}:</b> {s.roles[pre.id]}</span>}
               </div>
-              <span className="s-card__go">How I fix it<Arrow /></span>
+              <span className="s-card__go">How I fix it</span>
             </a>
           </li>))}</ol>
       </In>
       <In className="wrap q-sec">
         <div className="q-book">
           <div><h2>Not sure which one it is?</h2><p>Thirty minutes on your pipeline. You get a written next step the same day.</p></div>
-          <span className="q-book__acts"><a className="q-btn q-btn--ink" href="https://cal.com/wojciech-luszczynski/30-minutes" target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="solutions_index">Book a call<Arrow /></a><a className="q-btn q-btn--ghost" href="contact.html">Write a brief</a></span>
+          <span className="q-book__acts"><a className="q-btn q-btn--ink" href="https://cal.com/wojciech-luszczynski/30-minutes" target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="solutions_index">Book a call</a><a className="q-btn q-btn--ghost" href="contact.html">Write a brief</a></span>
         </div>
       </In>
     </main>

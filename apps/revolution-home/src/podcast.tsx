@@ -47,7 +47,7 @@ export function Podcast({ at }: { at: 'newsletter' | 'about' | 'insights' }) {
           <p className="pod__meta"><time dateTime={e.iso}>{e.date}</time><span>{e.length}</span></p>
           <div className="pod__act">
             <button type="button" className="pod__play" onClick={() => { setOn(true); trackCta('Podcast', at); }}><i aria-hidden="true"><Ph n="play-fill" s={16} /></i>Listen here</button>
-            <a href={`https://open.spotify.com/episode/${e.id}`} target="_blank" rel="noopener" {...tag('Podcast', at)}>Open in Spotify<Ph n="arrow-up-right" s={14} /></a>
+            <a href={`https://open.spotify.com/episode/${e.id}`} target="_blank" rel="noopener" {...tag('Podcast', at)}>Open in Spotify</a>
           </div>
         </div>
       </div>

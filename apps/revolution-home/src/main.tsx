@@ -249,8 +249,8 @@ function Prompt({ big, flow, beat, spot }: { big?: boolean; flow?: boolean; beat
         {turns.map((t, k) => t.role === 'user'
           ? <p key={k} className="chat__q">{t.content}</p>
           : <div key={k} className="chat__a">{t.content ? linkify(t.content) : <i className="chat__dots" aria-label="Thinking"><b /><b /><b /></i>}</div>)}
-        {big && !busy && lastQ && <a className="chat__book" href={CAL} target="_blank" rel="noopener" {...tag('Book a call', 'end_prompt')} data-book-question={lastQ}>Book a call about this<i aria-hidden="true"><Ph n="arrow-right" /></i></a>}
-        {off && <p className="chat__off"><span>Live answers are off in this preview.</span> <a href={`${PROMPT}?q=${encodeURIComponent(off)}`}>See the matching plan and tools <Ph n="arrow-right" /></a></p>}
+        {big && !busy && lastQ && <a className="chat__book" href={CAL} target="_blank" rel="noopener" {...tag('Book a call', 'end_prompt')} data-book-question={lastQ}>Book a call about this</a>}
+        {off && <p className="chat__off"><span>Live answers are off in this preview.</span> <a href={`${PROMPT}?q=${encodeURIComponent(off)}`}>See the matching plan and tools</a></p>}
       </div>}
       <form className="ask__box" onSubmit={send} onPointerDown={(e) => { if (!(e.target as Element).closest('button, input')) { e.preventDefault(); field.current?.focus({ preventScroll: true }); } }}>
         <span className="ask__field">
@@ -270,7 +270,7 @@ type Turn = { role: 'user' | 'assistant'; content: string };
 /* only a link whose host is cal.com becomes the booking button; a URL that merely contains 'cal.com/' stays a plain link */
 const isCal = (u: string) => { try { const h = new URL(u.replace(/[.,]$/, '')).hostname; return h === 'cal.com' || h.endsWith('.cal.com'); } catch { return false; } };
 const linkify = (t: string) => t.split(/(https?:\/\/[^\s)]+)/g).map((p, k) => !/^https?:\/\//.test(p) ? p
-  : isCal(p) ? <a key={k} className="chat__book" href={p.replace(/[.,]$/, '')} {...mp(p.replace(/[.,]$/, ''), 'prompt_answer')} target="_blank" rel="noopener">Book a 30-minute call<i aria-hidden="true"><Ph n="arrow-right" /></i></a>
+  : isCal(p) ? <a key={k} className="chat__book" href={p.replace(/[.,]$/, '')} {...mp(p.replace(/[.,]$/, ''), 'prompt_answer')} target="_blank" rel="noopener">Book a 30-minute call</a>
   : <a key={k} href={p.replace(/[.,]$/, '')} target="_blank" rel="noopener">{p.replace(/^https?:\/\//, '').replace(/[.,]$/, '')}</a>);
 
 /* ---------- hero: one 1440×900 composition, scaled as a whole, so nothing collides at any desktop width ---------- */
@@ -567,7 +567,7 @@ function App({ a: [k, name, line, url, c], i, theme }: { a: (typeof APPS)[number
       onPointerMove={(e) => { if (e.pointerType !== 'mouse' || calm()) return; const r = e.currentTarget.getBoundingClientRect(); e.currentTarget.style.setProperty('--tx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3)); e.currentTarget.style.setProperty('--ty', ((e.clientY - r.top) / r.height - 0.5).toFixed(3)); }}
       onPointerLeave={(e) => { e.currentTarget.style.setProperty('--tx', '0'); e.currentTarget.style.setProperty('--ty', '0'); }}>
       <span className="app__shot app__shot--clean"><img className="app__ico" src={`/revolution/h/screen/${k}-mark.svg`} alt="" width="40" height="40" /><img className="app__scr" src={`/revolution/h/screen/${k}-${theme}.webp`} alt={`${name}: ${line}`} width="1400" height="875" loading="lazy" decoding="async" /></span>
-      <span className="app__foot"><span><b translate="no">{name}</b><small>{line}</small></span><i aria-hidden="true"><Ph n="arrow-right" /></i></span>
+      <span className="app__foot"><span><b translate="no">{name}</b><small>{line}</small></span></span>
     </a>
   );
 }
@@ -605,7 +605,7 @@ function Quote() {
 }
 
 const Filled = ({ n }: { n: string }) => <i className="mark" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d={markPath(n)} /></svg></i>;
-const SOC: [string, string, string][] = [['LinkedIn', 'https://www.linkedin.com/in/wojciech-luszczynski', 'LinkedIn'], ['GitHub', 'https://github.com/wojciechluszczynski', 'GitHub'], ['X', 'https://x.com/w_luszczynski', 'X'], ['Substack', 'https://substack.com/@wojciechluszczynski', 'Substack'], ['Spotify', SPOTIFY, 'Spotify']];
+const SOC: [string, string, string][] = [['LinkedIn', 'https://www.linkedin.com/in/wojciech-luszczynski', 'LinkedIn'], ['GitHub', 'https://github.com/wojciechluszczynski', 'GitHub'], ['X', 'https://x.com/w_luszczynski', 'X'], ['Substack', 'https://substack.com/@wojciechluszczynski', 'Substack'], ['Pinterest', 'https://www.pinterest.com/wojciechio/', 'Pinterest'], ['Spotify', SPOTIFY, 'Spotify']];
 /* the same small line icons as the navigation, one per link */
 const FOOT: [string, [string, string, string, boolean?][]][] = [
   ['Work', [['flow', 'Selected work', './index.html#work'], ['case', 'Cases', 'cases.html'], ['pipe', 'GTM', 'gtm.html'], ['mega', 'Marketing', 'marketing.html'], ['up', 'Growth', 'growth.html']]],
@@ -629,7 +629,7 @@ function Reads() {
         {READS.map(([k, h, p, cta, url, ext], i) => (
           <a key={k} className="read" href={R(url)} {...mp(url, 'reads')} style={vars({ '--i': i })} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}>
             <Cover id={k} sizes="(max-width: 899px) 92vw, 440px" />
-            <span className="read__txt"><b>{h}</b><span>{p}</span><i>{cta} <em aria-hidden="true"><Ph n="arrow-right" /></em></i></span>
+            <span className="read__txt"><b>{h}</b><span>{p}</span><i>{cta}</i></span>
           </a>
         ))}
       </div>
@@ -662,7 +662,7 @@ function End() {
           <div className="pf__id">
             <a className="logo pf__logo" href="./index.html" translate="no" aria-label="Wojciech Luszczynski, home"><Mk /><span className="wm"><i>Wojciech</i><b>Luszczynski</b></span></a>
             <p>Revenue systems for B2B teams. I build them, then run them with you.</p>
-            <span className="pf__acts"><a className="pf__btn" href={CAL} target="_blank" rel="noopener" {...mp(CAL, 'footer')}>Book a call <i aria-hidden="true"><Ph n="arrow-right" /></i></a><a className="pf__btn pf__btn--ghost" href={R("contact.html")}>Write a brief</a></span>
+            <span className="pf__acts"><a className="pf__btn" href={CAL} target="_blank" rel="noopener" {...mp(CAL, 'footer')}>Book a call</a><a className="pf__btn pf__btn--ghost" href={R("contact.html")}>Write a brief</a></span>
           </div>
           <div className="pf__cols">{FOOT.map(([h, items]) => <nav key={h} aria-label={h}><h3>{h}</h3>{items.map(([g, t, u, ext]) => <a key={t} href={R(u)} {...mp(u, 'footer')} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}><Glyph g={g} /><span>{t}</span></a>)}</nav>)}</div>
         </div>
@@ -696,7 +696,7 @@ export function HomeBlocks({ theme }: { theme?: string }) {
     <section className="apps wrap" id="work">
       <div className="sec__top">
         <h2 className="h2">Apps I <mark>built</mark></h2>
-        <a className="btn" href={R('library.html')}>Everything in the Library<i aria-hidden="true"><Ph n="arrow-right" /></i></a>
+        <a className="btn" href={R('library.html')}>Everything in the Library</a>
       </div>
       <Apps />
     </section>

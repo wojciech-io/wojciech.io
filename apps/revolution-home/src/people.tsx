@@ -33,7 +33,7 @@ export function People() {
           </li>
         ))}
       </ul>
-      {more > 0 && <a className="hs-link" href="about.html#references">{`${more} more people I worked with`}<Ph n="arrow-right" /></a>}
+      {more > 0 && <a className="hs-link" href="about.html#references">{`${more} more people I worked with`}</a>}
     </section>
   );
 }
@@ -74,7 +74,7 @@ export function References() {
           {references.map((p, i) => (
             <li key={p.name}><button type="button" className={i === at ? 'is-on' : undefined} aria-pressed={i === at} aria-controls={`rf-say-${i}`} {...on(i)}><Face p={p} size={160} kind="wall" /><span>{p.name}</span></button></li>
           ))}
-          <li><a className="rf-more" href={RECS} target="_blank" rel="noopener"><span><Ph n="arrow-up-right" /></span><b>All on LinkedIn</b></a></li>
+          <li><a className="rf-more" href={RECS} target="_blank" rel="noopener"><span>All on LinkedIn</span></a></li>
         </ul>
       </div>
     </section>
