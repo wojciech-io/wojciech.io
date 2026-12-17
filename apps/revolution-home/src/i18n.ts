@@ -217,7 +217,7 @@ function fixLink(el: Element, cfg: I18nConfig): void {
     if (to === null) return;
     setAttr(el, 'href', to);
     // the preview opened the live site in a new tab; here it is the same site
-    if (href.startsWith('https://wojciech.io')) setAttr(el, 'target', '_self');
+    if (/^https:\/\/wojciech\.io(?:[/?#]|$)/.test(href)) setAttr(el, 'target', '_self');
     return;
   }
   const m = /^(?:\.\/|\/revolution\/)?((?:[\w-]+\/)?[\w-]+\.html)([?#].*)?$/.exec(href);

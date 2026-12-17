@@ -78,7 +78,7 @@ function rewriteLinks(html: string, ctx: RootLinkContext): string {
     const to = href === undefined ? null : rootHref(href, ctx);
     if (href === undefined || to === null) return tag;
     const out = tag.replace(`href="${href}"`, () => `href="${to}"`);
-    return /^https:\/\/wojciech\.io/.test(href) ? out.replace(/ target="_blank"/, '').replace(/ rel="noopener"/, '') : out;
+    return /^https:\/\/wojciech\.io(?:[/?#]|$)/.test(href) ? out.replace(/ target="_blank"/, '').replace(/ rel="noopener"/, '') : out;
   });
 }
 
@@ -363,10 +363,10 @@ export async function mountNewSite(dist: string): Promise<number> {
 /** The page shown while the site is down stands alone, in English only; its share card is the scene of its subject too. */
 async function cardForMaintenance(dist: string): Promise<void> {
   const path = join(dist, 'revolution', 'maintenance.html');
-  if (!existsSync(path)) return;
-  const html = readFileSync(path, 'utf8');
+  let html: string;
+  try { html = readFileSync(path, 'utf8'); } catch (e) { if ((e as NodeJS.ErrnoException).code === 'ENOENT') return; throw e; }
   const was = /<meta property="og:image" content="([^"]+)"/.exec(html)?.[1];
-  const title = unesc(/<h1>([\s\S]*?)<\/h1>/.exec(html)?.[1]?.replace(/<[^>]+>/g, '') ?? '');
+  const title = plain(/<h1>([\s\S]*?)<\/h1>/.exec(html)?.[1] ?? '');
   if (!was || !title) throw new Error('mountRoot: maintenance.html has no og:image or no heading');
   const card = await writeCard(dist, 'en', 'maintenance', { title, lang: 'en', art: await artOf('maintenance.html') });
   writeFileSync(path, html.replaceAll(was, SITE + card));
