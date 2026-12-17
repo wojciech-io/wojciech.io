@@ -54,8 +54,11 @@
 # `max-age=14400`, and so does `max-age=0` on /search/pagefind.js (measured 2026-12-01). No max-age value
 # below four hours can win, so the lifetime is not what these rules set. `no-cache` is: the browser
 # keeps the file but must revalidate it before every use (a 304 when unchanged), whatever max-age
-# is attached to the response. The preview pages also link these files with ?v=<content hash>, added
-# at build time (src/lib/previewAssetVersions.ts), which is what makes a deploy show at once.
+# is attached to the response. Measured on 2026-12-17 the React entry /revolution/assets/home/home.js
+# still came back as `max-age=14400`, so a returning visitor ran the old bundle against new HTML. What
+# makes a deploy show at once is the address: every page links these files, the module entries
+# included, with ?v=<content hash> added at build time (src/lib/previewAssetVersions.ts), and home.js
+# asks for the demos it mounts the same way (apps/revolution-home/vite.config.mjs).
 # Images, fonts and video under /revolution/ are untouched.
 /revolution/assets/*.css
   Cache-Control: no-cache
