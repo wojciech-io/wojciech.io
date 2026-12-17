@@ -90,7 +90,7 @@ export function InsightsPage() {
           </div>
         </section>
         <section className="wrap z-promos">
-          <a className="z-promo z-promo--dark" href="https://substack.com/@wojciechluszczynski" target="_blank" rel="noopener" data-mp-cta="AI Espresso" data-mp-location="insights_promo">
+          <a className="z-promo z-promo--dark" href="https://substack.com/@wojciechluszczynski" target="_blank" rel="noopener" data-mp-cta="newsletter" data-mp-location="insights_promo">
             <b>Three AI stories with your first coffee</b><span>AI Espresso, on weekday mornings. Free, leave any time.</span>
             <i className="z-promo__btn">Subscribe on Substack</i>
           </a>
@@ -249,7 +249,7 @@ export function AboutPage({ Mark }: { Mark: ComponentType<{ n: string }>; Quote?
       <Badges Mark={Mark} />
 
       <section className="wrap x-sec x-cred">
-        <div><h3>Education</h3><ul>{education.map((e) => <li key={e.degree}><b>{e.degree}</b><span>{e.school}</span><em>{e.year}</em></li>)}</ul></div>
+        <div><h3>Education</h3><ul className="x-edu">{education.map((e) => <li key={e.level}><i aria-hidden="true"><Ph n={e.icon} /></i><b>{e.level}</b>{e.field && <span>{e.field}</span>}{e.year && <em>{e.year}</em>}</li>)}</ul></div>
         <div><h3>Languages</h3><ul>{languages.map((l) => <li key={l.name}><b>{l.name}</b><span>{l.level}</span></li>)}</ul></div>
       </section>
     </main>
