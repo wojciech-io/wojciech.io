@@ -21,7 +21,7 @@ import { onBeat, POINT, sendBeat } from './data/hero-story';
 import { LibraryPage, CasesPage, StackPage, AppPage } from './pages2';
 import { ContactPage } from './contact';
 import { BookDialog } from './book-dialog';
-import { LensPage, NotePage, LegalPage, NotFound } from './pages3';
+import { LensPage, NotePage, LegalPage, NotFound, SignUp } from './pages3';
 import { NewsletterPage } from './espresso';
 import { SolutionPage, SolutionsIndex } from './solutions';
 import { CompanyPage } from './company';
@@ -646,6 +646,18 @@ function End() {
         <Prompt big />
       </div>
       <footer className="pf">
+        {/* AI Espresso on every page (Wojciech, 17.12.2026), the block the Astro pages show above their footer
+            (FooterNewsletter.astro). The newsletter page has the form twice already, so it is left out there. */}
+        {document.body.dataset.page !== 'newsletter' && (
+          <section className="fnl" aria-label="AI Espresso">
+            <a className="fnl__pitch" href={R('newsletter.html')} {...mp('newsletter.html', 'footer')}>
+              <img src="/revolution/h/covers/resource-newsletter-d-s.webp" alt="" width="176" height="132" loading="lazy" decoding="async" />
+              <span className="fnl__t">AI Espresso</span>
+              <span className="fnl__s">Three AI stories with your first coffee. Under three minutes.</span>
+            </a>
+            <SignUp id="nl-foot" />
+          </section>
+        )}
         <div className="pf__in">
           <div className="pf__id">
             <a className="logo pf__logo" href="./index.html" translate="no" aria-label="Wojciech Luszczynski, home"><Mk /><span className="wm"><i>Wojciech</i><b>Luszczynski</b></span></a>
