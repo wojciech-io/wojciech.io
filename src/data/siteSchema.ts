@@ -31,17 +31,13 @@ export const siteSchema = (authorName: string): Record<string, unknown>[] => [
       'AI agent workflows',
       'ICP scoring',
     ],
-    // Education by level, as the About page lists it (cv.ts). The MBA school's current name is from the POL-on register (renamed 21.06.2024).
-    alumniOf: [
-      { '@type': 'CollegeOrUniversity', name: 'University of Łódź', alternateName: 'Uniwersytet Łódzki', url: 'https://www.uni.lodz.pl/' },
-      { '@type': 'CollegeOrUniversity', name: 'Warsaw School of Economics', alternateName: 'Szkoła Główna Handlowa w Warszawie', url: 'https://www.sgh.waw.pl/' },
-      { '@type': 'CollegeOrUniversity', name: 'Uczelnia Biznesu i Nauk Stosowanych „Varsovia”', url: 'https://varsovia.study/' },
-    ],
+    // Education by level, as the About page lists it: no school names there, so none here either.
     hasCredential: [
-      { '@type': 'EducationalOccupationalCredential', name: 'Executive MBA', credentialCategory: 'degree', recognizedBy: { '@type': 'CollegeOrUniversity', name: 'Uczelnia Biznesu i Nauk Stosowanych „Varsovia”' } },
-      { '@type': 'EducationalOccupationalCredential', name: "Master's degree, Journalism and Social Communication", credentialCategory: 'degree', recognizedBy: { '@type': 'CollegeOrUniversity', name: 'University of Łódź' } },
-      { '@type': 'EducationalOccupationalCredential', name: 'Postgraduate studies, Public Relations', credentialCategory: 'certificate', recognizedBy: { '@type': 'CollegeOrUniversity', name: 'Warsaw School of Economics' } },
-      { '@type': 'EducationalOccupationalCredential', name: "Bachelor's degree, International Relations", credentialCategory: 'degree', recognizedBy: { '@type': 'CollegeOrUniversity', name: 'University of Łódź' } },
+      { '@type': 'EducationalOccupationalCredential', name: 'Executive MBA', credentialCategory: 'degree' },
+      { '@type': 'EducationalOccupationalCredential', name: 'Mini MBA, Business Administration and Management', credentialCategory: 'certificate' },
+      { '@type': 'EducationalOccupationalCredential', name: "Master's degree, Journalism and Social Communication", credentialCategory: 'degree' },
+      { '@type': 'EducationalOccupationalCredential', name: 'Postgraduate studies, Public Relations', credentialCategory: 'certificate' },
+      { '@type': 'EducationalOccupationalCredential', name: "Bachelor's degree, International Relations", credentialCategory: 'degree' },
     ],
     sameAs: [
       SITE.linkedin,

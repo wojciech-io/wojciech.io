@@ -123,10 +123,11 @@ ${career}
 
 ## Education
 
-- Executive MBA (2021), Uczelnia Biznesu i Nauk Stosowanych „Varsovia”
-- Master's degree in Journalism and Social Communication (2022), University of Łódź
-- Postgraduate studies in Public Relations (2017), Warsaw School of Economics
-- Bachelor's degree in International Relations (2010), University of Łódź
+- Executive MBA (2021)
+- Mini MBA in Business Administration and Management
+- Master's degree in Journalism and Social Communication (2022)
+- Postgraduate studies in Public Relations (2017)
+- Bachelor's degree in International Relations (2010)
 
 ## Core expertise
 

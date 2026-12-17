@@ -249,7 +249,7 @@ export function AboutPage({ Mark }: { Mark: ComponentType<{ n: string }>; Quote?
       <Badges Mark={Mark} />
 
       <section className="wrap x-sec x-cred">
-        <div><h3>Education</h3><ul className="x-edu">{education.map((e) => <li key={e.level}><i aria-hidden="true"><Ph n={e.icon} /></i><b>{e.level}</b><span>{e.field && <span>{e.field}</span>}<small>{e.school}</small></span><em>{e.year}</em></li>)}</ul></div>
+        <div><h3>Education</h3><ul className="x-edu">{education.map((e) => <li key={e.level}><i aria-hidden="true"><Ph n={e.icon} /></i><b>{e.level}</b>{e.field && <span>{e.field}</span>}{e.year && <em>{e.year}</em>}</li>)}</ul></div>
         <div><h3>Languages</h3><ul>{languages.map((l) => <li key={l.name}><b>{l.name}</b><span>{l.level}</span></li>)}</ul></div>
       </section>
     </main>
