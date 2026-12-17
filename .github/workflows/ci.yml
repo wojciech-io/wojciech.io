@@ -69,12 +69,18 @@ jobs:
 
       - run: npm run test:unit
 
+  # The suite took 12 to 15 minutes on one runner, the longest wait of every
+  # pull request. Four runners each take a quarter of the tests; the check that
+  # branch protection requires is the summary job below, under the old name.
   e2e:
-    name: E2E (Playwright)
+    name: E2E shard ${{ matrix.shard }}/4
     runs-on: ubuntu-latest
     needs: build
-    # The suite alone takes about 10 minutes since the revolution pages joined it.
     timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -199,7 +205,7 @@ jobs:
       # The static markup assertions that used to run here (seo, hreflang,
       # locale-html-lang, meta-assets) live in `npm run test:built`.
       - name: Run browser-dependent E2E
-        run: npx playwright test tests/e2e
+        run: npx playwright test tests/e2e --shard=${{ matrix.shard }}/4
         env:
           CI: "true"
           PW_SKIP_BUILD: "1"
@@ -211,7 +217,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
-          name: page-screenshots
+          name: page-screenshots-${{ matrix.shard }}
           path: page-screenshots/
           if-no-files-found: warn
 
@@ -219,6 +225,22 @@ jobs:
         if: always()
         uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7
         with:
-          name: playwright-report
+          name: playwright-report-${{ matrix.shard }}
           path: playwright-report/
           retention-days: 7
+
+  # The one E2E check that branch protection requires. Green only when every
+  # shard passed; a skipped or cancelled shard counts as a failure.
+  e2e-result:
+    name: E2E (Playwright)
+    runs-on: ubuntu-latest
+    needs: e2e
+    if: always()
+    timeout-minutes: 2
+    steps:
+      - name: All shards passed
+        env:
+          RESULT: ${{ needs.e2e.result }}
+        run: |
+          echo "E2E shards: $RESULT"
+          test "$RESULT" = "success"
