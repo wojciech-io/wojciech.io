@@ -72,7 +72,7 @@ export const GET: APIRoute = async ({ site }) => {
   const articleList = latest
     .map((post) => {
       const slug = post.id.replace(/\.mdx?$/, '');
-      return `- [${post.data.title}](${origin}/insights/${slug}): ${post.data.description}`;
+      return `- [${post.data.title}](${origin}/insights/${slug}/): ${post.data.description}`;
     })
     .join('\n');
 
@@ -94,12 +94,14 @@ export const GET: APIRoute = async ({ site }) => {
 - [GTM](${origin}/gtm/): CRM, outbound, paid and RevOps wired into one pipeline you can trust.
 - [Marketing](${origin}/marketing/): positioning, demand and brand you can trace to revenue.
 - [Growth](${origin}/growth/): experiments, activation, retention and lifecycle, measured in revenue.
+- [Solutions](${origin}/solutions/): six revenue problems he fixes, from leads that go cold to a number nobody trusts, each with how the fix works.
+- [AI systems](${origin}/ai-systems/): how he builds with Claude Code, MCP and automation, and what runs in production.
 - [Work](${origin}/work/): case studies and systems built and still running in production.
 - [About](${origin}/about/): background, 20 years of experience, and the operating model.
 - [Insights](${origin}/insights/): original articles on AI-native GTM and growth systems.
 - [Model comparisons](${origin}/compare/): every AI model comparison on this site, indexed by model. Published price, the independent Artificial Analysis score, and measured cost per finished task rather than price per million tokens.
-- [Contact](${origin}/contact/): book a 30-minute call directly on the live calendar (timezone auto-detected), or reach him on LinkedIn.
-- [AI Espresso newsletter](https://subscribe.wojciech.io/): a day of AI, in one sip.
+- [Contact](${origin}/contact/): a short brief form (four questions, it writes the email for you), a 30-minute call on the live calendar, email or LinkedIn.
+- [AI Espresso newsletter](${origin}/newsletter/): three AI changes that touch GTM work, every weekday morning, under three minutes. Free.
 
 ## Model comparisons, by model
 
@@ -145,23 +147,23 @@ Everything listed below is Wojciech's original work: designed, built and operate
 
 **GTM Agent Starter Pack**: Claude Code agent system for B2B outbound. Reads operator identity from CLAUDE.md, scores prospects against ICP, drafts personalised sequences, enriches CRM. Cost per full run: $2-8.
 
-**Ads Assistant**: Google Ads management dashboard with AI-powered ICP lead scoring (0-100 via OpenAI) and creative fatigue tracking. Shifts optimisation from CPL to CPL-ICP-fit.
+**Relora**: a personal CRM for B2B relationships. Shows who is waiting for a reply, drafts the answer from your own notes and sends nothing until you approve it.
 
-**Wojciech Coach**: AI coaching system built on top of Claude that delivers structured growth and GTM coaching in a conversational interface. Combines curated operator knowledge with real client context.
+**AdsAI**: a Google Ads screen that shows where today's budget leaks and what to pause or change.
 
-**Relora**: B2B relationship intelligence platform. Models contact networks as a graph, surfaces shortest warm intro paths to target companies, integrates relationship strength data with pipeline management.
+**Growth B2C**: a prototype that explains why a return rate fell, year on year, by channel and mix.
+
+**Woody**: a content tool for a team. Drafts texts in the brand voice, checks them for SEO and GEO, and a text reaches the calendar only when the person assigned to that voice approves it. Waiting list: ${origin}/woody/
 
 **Akademia AI**: Audio-first course platform for AI tools and growth workflows. Every module is scripted for headphones. Auto-generated PDF certificates via Supabase Edge Functions. Stripe payments.
 
 **NotchCue**: macOS utility that renders scrolling text in the MacBook notch area under the camera: for maintaining eye contact during demos and sales calls. Built in Swift/AppKit.
 
-**Booking Engine**: Custom web booking system with real-time availability and automated confirmation flows.
-
-Full product catalogue at ${origin}/work/.
+Relora, AdsAI, Growth B2C and Woody run as live demos on the home page. Full product catalogue at ${origin}/work/.
 
 ## Writing and insights
 
-All content at ${origin}/insights is original, based on systems Wojciech has personally built and run. ${translationLine} The full text of every article is available in one file at ${origin}/llms-full.txt.
+All content at ${origin}/insights/ is original, based on systems Wojciech has personally built and run. ${translationLine} The full text of every article is available in one file at ${origin}/llms-full.txt.
 
 Latest articles (newest first; ${posts.length} published in total):
 
@@ -177,23 +179,24 @@ ${articleList}
 - [Japanese site](${origin}/jp/)
 - [Italian site](${origin}/it/)
 - [Spanish site](${origin}/es/)
-- [What I'm doing now](${origin}/now)
-- [AI Espresso newsletter](${SITE.subscribeUrl}/)
+- [Arabic site](${origin}/ar/)
+- [What I'm doing now](${origin}/now/)
+- [AI Espresso newsletter](${origin}/newsletter/)
 - [AI Espresso podcast on Spotify, in Polish](${SITE.spotify})
 - [AI Academy](${origin}/apps/academy/)
 - [NotchCue app](${origin}/apps/notch/)
-- [Writing](${origin}/insights)
+- [Writing](${origin}/insights/)
 - RSS, one feed per language: ${feeds}
 - [JSON feed, all languages](${origin}/feed.json)
 - [LinkedIn](https://www.linkedin.com/in/wojciech-luszczynski/)
 - [GitHub](https://github.com/wojciechluszczynski)
-- [X](${SITE.twitter.replace('twitter.com', 'x.com')})
+- [X](${SITE.twitter})
 - [Substack](${SITE.substack})
 - [Contact](${origin}/contact/)
 
 ## Availability and engagement
 
-Wojciech Luszczynski is available for fractional engagements as a GTM Architect and Growth Operator. He works with B2B SaaS and technology companies in the EU, UK, US, and LATAM markets. Engagement mode: strategy, build, and ship. To get in touch, book a 30-minute call on the live calendar at ${origin}/contact, or message him on LinkedIn. There is no contact form.
+Wojciech Luszczynski is available for fractional engagements as a GTM Architect and Growth Operator. He works with B2B SaaS and technology companies in the EU, UK, US, and LATAM markets. Engagement mode: strategy, build, and ship. To get in touch, use ${origin}/contact/: answer four short questions and the page writes the brief as an email you send yourself, or book a 30-minute call on the live calendar there. LinkedIn works too.
 
 ## Quoting this site
 

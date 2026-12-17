@@ -33,7 +33,7 @@ export const siteSchema = (authorName: string): Record<string, unknown>[] => [
     ],
     sameAs: [
       SITE.linkedin,
-      SITE.twitter.replace('twitter.com', 'x.com'),
+      SITE.twitter,
       SITE.github,
       SITE.substack,
       SITE.medium,

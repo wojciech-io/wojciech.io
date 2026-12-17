@@ -92,5 +92,5 @@ export const channels = [
   { k: 'GitHub', name: 'wojciechluszczynski', note: 'operator-cmo and gtm-agent-repo', href: 'https://github.com/wojciechluszczynski' },
   { k: 'YouTube', name: 'InfoShare 2023 talk', note: 'AI systems, GTM and the products I built', href: 'https://www.youtube.com/watch?v=UWJN-DwqDbE' },
   { k: 'Substack', name: '@wojciechluszczynski', note: 'Newsletter', href: 'https://substack.com/@wojciechluszczynski' },
-  { k: 'X', name: '@w_luszczynski', note: 'Short notes', href: 'https://twitter.com/w_luszczynski' },
+  { k: 'X', name: '@w_luszczynski', note: 'Short notes', href: 'https://x.com/w_luszczynski' },
 ];
