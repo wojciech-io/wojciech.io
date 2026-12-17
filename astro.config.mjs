@@ -13,7 +13,8 @@ import { buildPreviewLocales } from './src/lib/revolutionLocalePages.ts';
 
 const sentryAuthToken = process.env.SENTRY_AUTH_TOKEN;
 const sentryDsn = process.env.PUBLIC_SENTRY_DSN ?? 'https://eeed3e8af9a62f73f7ae309873dddc50@o4511411558678528.ingest.de.sentry.io/4511411564314704';
-const noindexSitemapPaths = new Set(['/cv/', '/privacy/', '/pl/privacy/', '/ar/privacy/', '/status/', '/bites/']);
+// /terms/ and /pl/regulamin/ say noindex in their head; a sitemap that lists them contradicts that (audit 17.12.2026).
+const noindexSitemapPaths = new Set(['/cv/', '/privacy/', '/pl/privacy/', '/ar/privacy/', '/status/', '/bites/', '/terms/', '/pl/regulamin/']);
 
 /**
  * The static /revolution/ preview links its CSS and JS by bare path, and the zone's Browser Cache TTL

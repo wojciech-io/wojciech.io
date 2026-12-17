@@ -42,7 +42,7 @@ export const GET: APIRoute = async ({ site }) => {
     '',
     '> Full text of every published English insight, newest first. This is the',
     '> content companion to the curated overview at ' + origin + '/llms.txt.',
-    '> Author: Wojciech Luszczynski (GTM Architect and Growth Operator).',
+    '> Author: Wojciech Luszczynski (AI-native revenue operator).',
     '',
     `Articles: ${posts.length}. Generated from the live content collection.`,
     '',

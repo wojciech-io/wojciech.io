@@ -210,8 +210,10 @@ describe('localizedPages helper functions', () => {
   it('localizedPageAlternates returns x-default, en, and one entry per locale', () => {
     for (const slug of EXPECTED_SLUGS) {
       const alternates = localizedPageAlternates(slug);
-      // x-default + en + 4 locales
-      expect(alternates.length).toBe(2 + EXPECTED_LOCALES.length);
+      // x-default + en + one per locale, + ar where Astro builds an Arabic version of the page
+      const arabic = slug === 'ai-systems' ? 1 : 0;
+      expect(alternates.length).toBe(2 + EXPECTED_LOCALES.length + arabic);
+      if (arabic) expect(alternates.find((a) => a.lang === 'ar')?.href).toBe(`https://wojciech.io/ar/${slug}/`);
 
       const xDefault = alternates.find((a) => a.lang === 'x-default');
       expect(xDefault?.href).toBe(`https://wojciech.io/${slug}/`);

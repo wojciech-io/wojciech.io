@@ -12,10 +12,11 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import sharp from 'sharp';
-import { ROOT_DESCRIPTIONS, ROOT_TITLES } from '../data/rootSeo';
+import { NOTE_PUBLISHED, ROOT_DESCRIPTIONS, ROOT_TITLES } from '../data/rootSeo';
 import { PREVIEW_LOCALES, TRANSLATED_PAGES, type PreviewLocale } from '../data/revolution-i18n/locales';
 import { hreflangToOgLocale } from '../data/locales';
-import { PINTEREST_DOMAIN_VERIFY, personName } from '../data/site';
+import { PINTEREST_DOMAIN_VERIFY, SITE as SITE_DATA, personName, titleWithSite } from '../data/site';
+import { espressoSchema } from '../data/espressoSchema';
 import { siteSchema } from '../data/siteSchema';
 import { ogArt, ogScene, renderOgImage, type OgArt } from './ogImage';
 import { astroScenes, PAGE_SCENES } from '../data/ogScenes';
@@ -100,7 +101,7 @@ export function pageText(source: string, page: string, locale: PreviewLocale): {
   const description = ROOT_DESCRIPTIONS[page]?.[locale.key] ?? unesc(/<meta name="description" content="([^"]*)">/.exec(source)?.[1] ?? '');
   if (!heading || !description) throw new Error(`mountRoot: ${locale.key}/${page} has no title or description`);
   // People search for the name, so the Home leads with it; everywhere else the subject comes first.
-  return { title: page === 'index.html' ? `${name} · ${heading}` : `${heading} · wojciech.io`, heading, description };
+  return { title: page === 'index.html' ? `${name} · ${heading}` : titleWithSite(heading), heading, description };
 }
 
 /** The kind of page schema.org knows each page as; a WebPage unless named here. */
@@ -185,6 +186,25 @@ export function mountPage(source: string, page: string, locale: PreviewLocale, o
   const alternates = index && locales.length > 1
     ? [`<link rel="alternate" hreflang="x-default" href="${SITE}${rootPath(page)}">`, ...HREFLANG_ORDER.flatMap((key) => locales.filter((l) => l.key === key)).map((l) => `<link rel="alternate" hreflang="${l.hreflang}" href="${SITE}${rootPath(page, l.key)}">`)]
     : [];
+  // A short note under insights/ is an article: its date, author and picture, the way the Astro articles give them.
+  const published = page.startsWith('insights/') ? NOTE_PUBLISHED[page] : undefined;
+  if (page.startsWith('insights/') && !published) throw new Error(`mountRoot: ${page} has no date in NOTE_PUBLISHED (src/data/rootSeo.ts)`);
+  const article = published ? {
+    '@context': 'https://schema.org', '@type': 'BlogPosting', '@id': `${url}#article`, url,
+    headline: text.heading, description: text.description, image: `${SITE}${image}`, inLanguage: locale.htmlLang,
+    datePublished: published, author: { '@type': 'Person', '@id': `${SITE}/#person`, name, url: `${SITE}/` },
+    publisher: { '@id': `${SITE}/#person` }, mainEntityOfPage: { '@id': `${url}#webpage` }, isPartOf: { '@id': `${SITE}/#website` },
+  } : null;
+  // The newsletter page shows both forms of AI Espresso: the newsletter, which the Astro footer describes on its pages,
+  // and the podcast in Polish on Spotify, which had no entity at all (audit of 17.12.2026).
+  const espresso = page === 'newsletter.html' ? [
+    espressoSchema(locale.key),
+    {
+      '@context': 'https://schema.org', '@type': 'PodcastSeries', '@id': `${SITE}/newsletter/#podcast`, name: 'AI Espresso',
+      description: 'AI Espresso as a podcast, in Polish.', url: SITE_DATA.spotify, inLanguage: 'pl',
+      author: { '@id': `${SITE}/#person` }, sameAs: [SITE_DATA.spotify],
+    },
+  ] : [];
   const webPage = {
     '@context': 'https://schema.org', '@type': PAGE_TYPES[page] ?? 'WebPage', '@id': `${url}#webpage`, url,
     name: text.title, description: text.description, inLanguage: locale.htmlLang,
@@ -198,7 +218,8 @@ export function mountPage(source: string, page: string, locale: PreviewLocale, o
     `<meta name="p:domain_verify" content="${PINTEREST_DOMAIN_VERIFY}">`,
     ...(index ? [`<link rel="canonical" href="${url}">`] : ['<meta name="robots" content="noindex, follow">']),
     ...alternates,
-    '<meta property="og:type" content="website">',
+    `<meta property="og:type" content="${published ? 'article' : 'website'}">`,
+    ...(published ? [`<meta property="article:published_time" content="${published}T00:00:00.000Z">`, `<meta property="article:author" content="${SITE}/about/">`] : []),
     `<meta property="og:url" content="${url}">`,
     `<meta property="og:title" content="${title}">`,
     `<meta property="og:description" content="${description}">`,
@@ -217,7 +238,7 @@ export function mountPage(source: string, page: string, locale: PreviewLocale, o
     `<meta name="twitter:image" content="${SITE}${image}">`,
     `<meta name="twitter:image:alt" content="${title}">`,
     ...(errorScript ? [`<script type="module" src="${errorScript}"></script>`] : []),
-    ...(index ? [...siteSchema(name), webPage, ...pageSchema(source, page, url, text, locale.htmlLang, parent)].map((o) => `<script type="application/ld+json">${json(o)}</script>`) : []),
+    ...(index ? [...siteSchema(name), webPage, ...(article ? [article] : []), ...espresso, ...pageSchema(source, page, url, text, locale.htmlLang, parent)].map((o) => `<script type="application/ld+json">${json(o)}</script>`) : []),
   ].join('\n');
   html = html.replace(/<meta name="robots" content="noindex, nofollow">/, () => head);
 
@@ -306,8 +327,11 @@ async function writeCard(dist: string, lang: string, name: string, input: Parame
   return `${card}?v=${createHash('sha256').update(jpg).digest('hex').slice(0, 10)}`;
 }
 
-/** Cards drawn by hand for one article or one product stay. */
-const OWN_CARD = /\/images\/insights\/share\/|\/apps\/notch\//;
+/**
+ * The card drawn for one product stays. The four drawn charts four comparisons had under /images/insights/share/
+ * go (audit of 17.12.2026): no title on them, and two bars for two values, which DESIGN.md rules out.
+ */
+const OWN_CARD = /\/apps\/notch\//;
 
 /** A share card in the new design for every page Astro still builds: articles, comparisons, terms. */
 export async function cardsForAstroPages(dist: string): Promise<number> {

@@ -37,6 +37,15 @@ export const PINTEREST_DOMAIN_VERIFY = '0ce53e0cc8549bc1f207313136a4ec4c';
 
 export const CAL_BOOKING_LINK = 'wojciech-luszczynski/30-minutes';
 
+/**
+ * A page title with the site's name after it, when both fit the 60 characters a search result shows. A longer
+ * title goes alone: the result names the site above the title anyway (WebSite in the structured data), and a cut
+ * "· wojci…" says nothing. 205 of 550 titles ran past 60 only because of the name (audit of 17.12.2026).
+ */
+export const TITLE_LIMIT = 60;
+const TITLE_SUFFIX = ' · wojciech.io';
+export const titleWithSite = (title: string): string => (title.length + TITLE_SUFFIX.length <= TITLE_LIMIT ? `${title}${TITLE_SUFFIX}` : title);
+
 /** The name as a visitor should read it: Polish diacritics on Polish pages
  *  only, the Latin spelling everywhere else (titles, nav, schema, captions). */
 export function personName(locale?: string | null): string {
