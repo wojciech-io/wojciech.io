@@ -62,7 +62,14 @@ export function astroPages(dist: string, lang: string): string[] {
   return out.sort();
 }
 
-const attr = (tag: string, name: string) => new RegExp(`\\b${name}="([^"]*)"`).exec(tag)?.[1];
+/** The value of one attribute of a tag, read without building a regex from the name. */
+const attr = (tag: string, name: string): string | undefined => {
+  const at = tag.search(/\s/) < 0 ? -1 : tag.indexOf(` ${name}="`);
+  if (at < 0) return undefined;
+  const from = at + name.length + 3;
+  const to = tag.indexOf('"', from);
+  return to < 0 ? undefined : tag.slice(from, to);
+};
 
 /** Links of the prerendered markup. One that opened the live site in a new tab from the preview is now a page of the same site. */
 function rewriteLinks(html: string, ctx: RootLinkContext): string {
@@ -100,7 +107,12 @@ export function pageText(source: string, page: string, locale: PreviewLocale): {
 const PAGE_TYPES: Record<string, string> = { 'about.html': 'ProfilePage', 'contact.html': 'ContactPage', 'cases.html': 'CollectionPage', 'solutions.html': 'CollectionPage' };
 /** Pages that sit under another one, for the breadcrumb: a case under Work, a problem under Solutions. */
 export const parentOf = (page: string): string | null => (page.startsWith('work/') ? 'cases.html' : page.startsWith('solutions/') ? 'solutions.html' : null);
-const plain = (html: string) => unesc(html.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+/** Text of a bit of markup: tags go until none is left, then any stray angle bracket, then entities are read. */
+const plain = (html: string): string => {
+  let text = html;
+  for (let before = ''; before !== text;) { before = text; text = text.replace(/<[^<>]*>/g, ''); }
+  return unesc(text.replace(/[<>]/g, '')).replace(/\s+/g, ' ').trim();
+};
 
 /**
  * What the old Astro pages told search engines about themselves and the new ones had lost (17.12): the questions a
