@@ -1,5 +1,5 @@
 ---
-import { SITE, personName } from '../../data/site';
+import { SITE, personName, titleWithSite } from '../../data/site';
 import { getLocaleFromPath } from '../../data/uiStrings';
 import { hreflangToOgLocale } from '../../data/locales';
 import { siteSchema } from '../../data/siteSchema';
@@ -30,7 +30,7 @@ interface Props {
 
 const {
   title,
-  description = `${SITE.name}, growth operator, GTM architect, AI-native builder.`,
+  description = `${SITE.name}, AI-native revenue operator: builds revenue systems, then runs them.`,
   canonical,
   ogImage = '/og-default.png',
   ogImageAlt,
@@ -47,8 +47,9 @@ const {
 const siteTitle = authorName;
 // Shorter brand suffix keeps SERP titles closer to Google's ~60ch
 // truncation point; the full author name still lives in og:site_name and
-// the Person JSON-LD, so brand signal isn't lost.
-const fullTitle = title ? `${title} · wojciech.io` : siteTitle;
+// the Person JSON-LD, so brand signal isn't lost. A title that would pass 60
+// with it goes without it (titleWithSite).
+const fullTitle = title ? titleWithSite(title) : siteTitle;
 
 /* The Arabic site runs on gold, not lime. A favicon is an external file, so the
  * token remap under lang="ar" cannot reach it, and /ar/ was serving the lime

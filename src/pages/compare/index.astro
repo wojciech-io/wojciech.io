@@ -3,7 +3,7 @@ import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import CompareHub from '../../components/insights/CompareHub.astro';
 import { SITE } from '../../data/site';
-import { insightSlug, isLocalePost } from '../../lib/insights';
+import { compareAlternates, insightSlug, isLocalePost } from '../../lib/insights';
 import { compareLabels, comparisonPosts } from '../../lib/compare';
 
 const all = await getCollection('insights', isLocalePost('en'));
@@ -31,7 +31,7 @@ const listSchema = {
   description,
   url: SITE.url + '/compare/',
   inLanguage: 'en',
-  isPartOf: { '@type': 'WebSite', name: 'wojciech.io', url: SITE.url + '/' },
+  isPartOf: { '@id': `${SITE.url}/#website` },
   mainEntity: {
     '@type': 'ItemList',
     numberOfItems: posts.length,
@@ -49,6 +49,7 @@ const listSchema = {
   title={title}
   description={description}
   canonical="/compare/"
+  alternates={compareAlternates()}
   ogImage="/og/pages/insights.png"
   schema={[breadcrumbSchema, listSchema]}
 >

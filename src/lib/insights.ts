@@ -284,6 +284,20 @@ export function localizedInsightIndexAlternates() {
       lang: locale,
       href: `https://wojciech.io/${locale}/insights/`,
     })),
+    // The Arabic index lists the short notes in Arabic (src/pages/ar/insights/index.astro).
+    { lang: 'ar', href: 'https://wojciech.io/ar/insights/' },
+  ];
+}
+
+/** The model comparison hub exists in English and in every language that has articles. */
+export function compareAlternates() {
+  return [
+    { lang: 'x-default', href: 'https://wojciech.io/compare/' },
+    { lang: 'en', href: 'https://wojciech.io/compare/' },
+    ...localizedInsightLocales.map((locale) => ({
+      lang: locale,
+      href: `https://wojciech.io/${locale}/compare/`,
+    })),
   ];
 }
 

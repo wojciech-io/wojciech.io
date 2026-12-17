@@ -3,6 +3,8 @@ import type { APIRoute } from 'astro';
 import { cvData } from '../data/cv';
 import { SITE } from '../data/site';
 import { FEEDS } from '../lib/feeds';
+import notes from '../../apps/revolution-home/src/data/notes.json';
+import { NOTE_PUBLISHED } from '../data/rootSeo';
 
 // Curated overview for AI engines and answer engines. The positioning prose is
 // hand-maintained; the "Writing and insights" list is GENERATED at build time
@@ -82,15 +84,22 @@ export const GET: APIRoute = async ({ site }) => {
     .join('\n');
   const feeds = Object.values(FEEDS).map((f) => `[${f.language}](${origin}${f.path})`).join(', ');
 
+  // The short notes of the new site live at /insights/<slug>/ in nine languages but outside the content
+  // collection, so the list above never had them (audit of 17.12.2026).
+  const shortNotes = Object.entries(notes as Record<string, { kind: string; title: string; description: string }>)
+    .filter(([key, note]) => note.kind === 'insights' && key.startsWith('insights/'))
+    .map(([key, note]) => `- [${note.title}](${origin}/${key}/): ${note.description} Published ${NOTE_PUBLISHED[`${key}.html`] ?? 'undated'}.`)
+    .join('\n');
+
   const body = `# Wojciech Luszczynski: wojciech.io
 
-> GTM Architect and Growth Operator building AI-native revenue systems for B2B SaaS and technology companies.
+> AI-native revenue operator. Builds revenue systems for B2B SaaS and technology companies, then runs them: GTM, growth and the tools behind them.
 
 > Full article corpus (every published insight, full text): [llms-full.txt](${origin}/llms-full.txt)
 
 ## Key pages
 
-- [Home](${origin}/): AI-native GTM operator building revenue systems for B2B SaaS.
+- [Home](${origin}/): an AI-native revenue operator who builds revenue systems for B2B SaaS, then runs them.
 - [GTM](${origin}/gtm/): CRM, outbound, paid and RevOps wired into one pipeline you can trust.
 - [Marketing](${origin}/marketing/): positioning, demand and brand you can trace to revenue.
 - [Growth](${origin}/growth/): experiments, activation, retention and lifecycle, measured in revenue.
@@ -111,7 +120,7 @@ ${comparisonIndex}
 
 ## Who is Wojciech Luszczynski?
 
-Wojciech Luszczynski (also: Wojtek Luszczynski) is a growth, GTM and AI-native marketing operator working with B2B SaaS and technology companies in Europe and internationally. He is the sole author and creator of everything published across the wojciech.io ecosystem.
+Wojciech Luszczynski (also: Wojtek Luszczynski) is an AI-native revenue operator: a growth and GTM operator working with B2B SaaS and technology companies in Europe and internationally. He is the sole author and creator of everything published across the wojciech.io ecosystem.
 
 He builds revenue systems for companies that have a real product but not yet a reliable revenue engine. His work connects marketing strategy, positioning, SEO, content, paid acquisition, CRM, analytics, automation and AI workflows into practical operating models: not as separate tactics, but as one system.
 
@@ -153,7 +162,7 @@ Content is not a publishing calendar. It is a compounding distribution and trust
 
 Everything listed below is Wojciech's original work: designed, built and operated by him as proof-of-system artefacts from his GTM and AI practice.
 
-**GTM Agent Starter Pack**: Claude Code agent system for B2B outbound. Reads operator identity from CLAUDE.md, scores prospects against ICP, drafts personalised sequences, enriches CRM. Cost per full run: $2-8.
+**GTM Agent Starter Pack**: Claude Code agent system for B2B outbound. Reads operator identity from CLAUDE.md, scores prospects against ICP, drafts personalised sequences, enriches CRM. Cost per full run: $2-8, measured on his own runs and broken down in ${origin}/insights/how-to-build-gtm-ai-agent-outbound-crm/.
 
 **Relora**: a personal CRM for B2B relationships. Shows who is waiting for a reply, drafts the answer from your own notes and sends nothing until you approve it.
 
@@ -176,6 +185,10 @@ All content at ${origin}/insights/ is original, based on systems Wojciech has pe
 Latest articles (newest first; ${posts.length} published in total):
 
 ${articleList}
+
+Short notes, two minutes each, in all nine languages of the site:
+
+${shortNotes}
 
 ## Where to find Wojciech
 
@@ -205,7 +218,7 @@ ${articleList}
 
 ## Availability and engagement
 
-Wojciech Luszczynski is available for fractional engagements as a GTM Architect and Growth Operator. He works with B2B SaaS and technology companies in the EU, UK, US, and LATAM markets. Engagement mode: strategy, build, and ship. To get in touch, use ${origin}/contact/: answer four short questions and the page writes the brief as an email you send yourself, or book a 30-minute call on the live calendar there. LinkedIn works too.
+Wojciech Luszczynski is available for fractional engagements as an AI-native revenue operator: GTM architecture, growth and the systems behind them. He works with B2B SaaS and technology companies in the EU, UK, US, and LATAM markets. Engagement mode: strategy, build, and ship. To get in touch, use ${origin}/contact/: answer four short questions and the page writes the brief as an email you send yourself, or book a 30-minute call on the live calendar there. LinkedIn works too.
 
 ## Quoting this site
 

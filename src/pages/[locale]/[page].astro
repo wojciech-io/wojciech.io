@@ -11,6 +11,7 @@ import {
 } from '../../data/localizedPages';
 import { localizedHome } from '../../data/locales';
 import { SITE } from '../../data/site';
+import { breadcrumbSchema } from '../../data/siteSchema';
 import Icon from '../../components/ui/Icon.astro';
 
 export function getStaticPaths() {
@@ -25,15 +26,16 @@ export function getStaticPaths() {
 const { copy } = Astro.props as { copy: LocalizedPageCopy };
 const locale = localizedHome[copy.locale];
 const canonical = `/${copy.locale}/${copy.slug}/`;
-const schema = {
+const schema = [{
   '@context': 'https://schema.org',
   '@type': copy.slug === 'contact' ? 'ContactPage' : 'WebPage',
   name: copy.title,
   description: copy.description,
   inLanguage: htmlLangForLocale(copy.locale),
   url: `${SITE.url}${canonical}`,
-  isPartOf: { '@type': 'WebSite', name: 'wojciech.io', url: SITE.url + '/' },
-};
+  isPartOf: { '@id': `${SITE.url}/#website` },
+  about: { '@id': `${SITE.url}/#person` },
+}, breadcrumbSchema([{ name: 'wojciech.io', url: `${SITE.url}/${copy.locale}/` }, { name: copy.title, url: `${SITE.url}${canonical}` }])];
 
 const isContact = copy.slug === 'contact';
 

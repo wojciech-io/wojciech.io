@@ -118,7 +118,7 @@ const pageCopy: Record<LocaleKey, Record<CorePageSlug, Omit<LocalizedPageCopy, '
       ],
     },
     "insights": {
-      title: 'AI & GTM Insights · Operator Notes',
+      title: 'AI- und GTM-Insights: Operator Notes',
       description: 'Praktische Hinweise zu AI-Systemen, GTM-Architektur und Umsatzsystemen.',
       eyebrow: 'Insights',
       h1: 'Operator Notes zu AI, GTM und Revenue-Architektur.',
@@ -970,6 +970,9 @@ export function getLocalizedPage(locale: LocaleKey, slug: LocalizedPageSlug): Lo
   };
 }
 
+/** Pages whose Arabic version Astro builds (src/pages/ar/), so the set of every language names it as well. */
+const ARABIC_ASTRO_PAGES: readonly string[] = ['ai-systems'];
+
 export function localizedPageAlternates(slug: LocalizedPageSlug) {
   return [
     { lang: 'x-default', href: `https://wojciech.io/${slug}/` },
@@ -978,6 +981,19 @@ export function localizedPageAlternates(slug: LocalizedPageSlug) {
       lang: locale.hreflang,
       href: `https://wojciech.io/${locale.path}/${slug}/`,
     })),
+    ...(ARABIC_ASTRO_PAGES.includes(slug) ? [{ lang: 'ar', href: `https://wojciech.io/ar/${slug}/` }] : []),
+  ];
+}
+
+/**
+ * The hreflang set of a page that exists in English and Arabic only (/now/, /resources/, /apps/notch/). Both
+ * versions give the same set; before 17.12.2026 only the Arabic one did, and a link that is not returned is ignored.
+ */
+export function englishArabicAlternates(path: string) {
+  return [
+    { lang: 'x-default', href: `https://wojciech.io${path}` },
+    { lang: 'en', href: `https://wojciech.io${path}` },
+    { lang: 'ar', href: `https://wojciech.io/ar${path}` },
   ];
 }
 

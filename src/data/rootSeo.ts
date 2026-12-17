@@ -1,20 +1,21 @@
 import type { PreviewLocaleKey } from './revolution-i18n/locales';
 
 /**
- * Meta descriptions of the main pages on the root addresses. In the preview these pages share one sentence;
+ * Meta descriptions of the main pages on the root addresses. No city in them: About names its first employer as a
+ * kind of work, not as a place (audit of 17.12.2026; the case page of that employer keeps its name). In the preview these pages share one sentence;
  * in the index each needs its own. Pages missing here (services, companies, problems) carry their own already.
  */
 export const ROOT_DESCRIPTIONS: Record<string, Record<PreviewLocaleKey, string>> = {
   'about.html': {
-    en: 'Twenty years in marketing, growth and GTM, from the City of Łódź to B2B SaaS. Roles, companies and what I do now.',
-    pl: 'Dwadzieścia lat w marketingu, growth i GTM: od Urzędu Miasta Łodzi po B2B SaaS. Stanowiska, firmy i to, czym zajmuję się teraz.',
-    de: 'Zwanzig Jahre Marketing, Growth und GTM, von der Stadt Łódź bis B2B SaaS. Stationen, Unternehmen und meine Arbeit heute.',
-    es: 'Veinte años en marketing, growth y GTM, del Ayuntamiento de Łódź al SaaS B2B. Puestos, empresas y lo que hago ahora.',
-    it: 'Vent’anni tra marketing, growth e GTM, dal Comune di Łódź al SaaS B2B. Ruoli, aziende e ciò che faccio oggi.',
-    dk: 'Tyve år med marketing, growth og GTM, fra Łódź Kommune til B2B SaaS. Roller, virksomheder og hvad jeg laver nu.',
-    no: 'Tjue år med markedsføring, growth og GTM, fra Łódź kommune til B2B SaaS. Roller, selskaper og hva jeg gjør nå.',
-    jp: 'マーケティング、グロース、GTMに20年。ウッチ市役所からB2B SaaSまでの役職と企業、そして現在の仕事を紹介します。',
-    ar: 'عشرون عامًا في التسويق والنمو وGTM، من بلدية وودج إلى شركات B2B SaaS. المناصب والشركات وما أعمل عليه اليوم.',
+    en: 'Twenty years in marketing, growth and GTM, from city communications to B2B SaaS. Roles, companies and what I do now.',
+    pl: 'Dwadzieścia lat w marketingu, growth i GTM: od komunikacji miasta po B2B SaaS. Stanowiska, firmy i to, czym zajmuję się teraz.',
+    de: 'Zwanzig Jahre Marketing, Growth und GTM, von der Stadtkommunikation bis B2B SaaS. Stationen, Unternehmen und meine Arbeit heute.',
+    es: 'Veinte años en marketing, growth y GTM, de la comunicación municipal al SaaS B2B. Puestos, empresas y lo que hago ahora.',
+    it: 'Vent’anni tra marketing, growth e GTM, dalla comunicazione di un comune al SaaS B2B. Ruoli, aziende e ciò che faccio oggi.',
+    dk: 'Tyve år med marketing, growth og GTM, fra kommunal kommunikation til B2B SaaS. Roller, virksomheder og hvad jeg laver nu.',
+    no: 'Tjue år med markedsføring, growth og GTM, fra kommunal kommunikasjon til B2B SaaS. Roller, selskaper og hva jeg gjør nå.',
+    jp: 'マーケティング、グロース、GTMに20年。自治体の広報からB2B SaaSまでの役職と企業、そして現在の仕事を紹介します。',
+    ar: 'عشرون عامًا في التسويق والنمو وGTM، من التواصل البلدي إلى شركات B2B SaaS. المناصب والشركات وما أعمل عليه اليوم.',
   },
   'cases.html': {
     en: 'Companies I worked for and systems I built: what was broken, what I changed and what can be checked.',
@@ -167,4 +168,19 @@ export const ROOT_TITLES: Record<string, Record<PreviewLocaleKey, string>> = {
     jp: 'AI Espresso：GTMチームのためのAIニュース',
     ar: 'AI Espresso: أخبار الذكاء الاصطناعي لفرق GTM',
   },
+};
+
+/**
+ * When each short note under insights/ was first published: the commit that added all seven (#776, 20.11.2026).
+ * The notes carry no date in their markup, and an article without one reads as undated to search engines. A new
+ * note without a date here fails the build (src/lib/mountRoot.ts).
+ */
+export const NOTE_PUBLISHED: Readonly<Record<string, string>> = {
+  'insights/ai-review-before-crm-write.html': '2026-11-20',
+  'insights/dashboard-with-late-data.html': '2026-11-20',
+  'insights/evaluate-ai-search-visibility.html': '2026-11-20',
+  'insights/find-ecommerce-friction.html': '2026-11-20',
+  'insights/keep-ownership-through-handoffs.html': '2026-11-20',
+  'insights/measure-mature-cohorts.html': '2026-11-20',
+  'insights/overlap-safe-email-audiences.html': '2026-11-20',
 };

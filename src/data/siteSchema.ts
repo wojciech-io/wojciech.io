@@ -13,8 +13,9 @@ export const siteSchema = (authorName: string): Record<string, unknown>[] => [
     alternateName: 'Wojtek Luszczynski',
     url: SITE.url + '/',
     image: SITE.url + '/images/wojciech-avatar-2026-384.webp',
-    jobTitle: 'GTM Architect & Growth Operator',
-    description: 'GTM Architect and Growth Operator building revenue systems for B2B SaaS. Connects marketing strategy, SEO, content, paid acquisition, CRM, automation and AI workflows into one operating model. Creator of Relora, Ads Assistant, Akademia AI, and the GTM Agent Starter Pack.',
+    // The role the Home states ("an AI-native revenue operator"), in every language and in llms.txt.
+    jobTitle: 'AI-native revenue operator',
+    description: 'AI-native revenue operator for B2B SaaS and technology companies: builds revenue systems, then runs them. Connects GTM architecture, growth, marketing, SEO, content, paid acquisition, CRM, automation and AI workflows into one operating model. Creator of Relora, AdsAI, Akademia AI and the GTM Agent Starter Pack.',
     knowsAbout: [
       'Growth marketing',
       'GTM architecture',
@@ -51,7 +52,7 @@ export const siteSchema = (authorName: string): Record<string, unknown>[] => [
     workExample: [
       { '@type': 'SoftwareApplication', name: 'NotchCue', url: SITE.notchUrl, applicationCategory: 'Productivity', operatingSystem: 'macOS' },
       { '@type': 'SoftwareApplication', name: 'Relora', applicationCategory: 'BusinessApplication' },
-      { '@type': 'SoftwareApplication', name: 'Ads Assistant', applicationCategory: 'BusinessApplication' },
+      { '@type': 'SoftwareApplication', name: 'AdsAI', applicationCategory: 'BusinessApplication' },
     ],
   },
   {
@@ -60,7 +61,15 @@ export const siteSchema = (authorName: string): Record<string, unknown>[] => [
     '@id': SITE.url + '/#website',
     name: authorName,
     url: SITE.url + '/',
-    inLanguage: 'en',
-    author: { '@type': 'Person', name: authorName, url: SITE.url + '/' },
+    // One site in nine languages, each under its own prefix.
+    inLanguage: ['en', 'pl', 'de-DE', 'es-ES', 'it-IT', 'da-DK', 'nb-NO', 'ja-JP', 'ar'],
+    author: { '@id': SITE.url + '/#person' },
   },
 ];
+
+/** Where a page sits: the Home of its language first, the page last. The new pages name the Home "wojciech.io". */
+export const breadcrumbSchema = (steps: ReadonlyArray<{ name: string; url: string }>): Record<string, unknown> => ({
+  '@context': 'https://schema.org',
+  '@type': 'BreadcrumbList',
+  itemListElement: steps.map((step, i) => ({ '@type': 'ListItem', position: i + 1, name: step.name, item: step.url })),
+});
