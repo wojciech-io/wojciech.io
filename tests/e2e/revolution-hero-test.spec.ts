@@ -43,7 +43,7 @@ test.describe('the version a visitor sees', () => {
         new PerformanceObserver((l) => { for (const e of l.getEntries()) (window as any).__shift += (e as any).value; }).observe({ type: 'layout-shift', buffered: true });
       });
       await page.goto(`/?hero=${h}`, { waitUntil: 'commit' });
-      const h1 = page.locator('#root h1').filter({ visible: true });
+      const h1 = page.locator('#root :is(h1, [role="heading"][aria-level="1"])').filter({ visible: true });
       await expect(h1).toHaveCount(1);
       await expect(h1).toHaveText(CLAIM[h]);
       const before = await h1.boundingBox();
@@ -75,14 +75,14 @@ test.describe('the version a visitor sees', () => {
     test.use({ javaScriptEnabled: false });
     test('version a is there', async ({ page }) => {
       await page.goto('/');
-      await expect(page.locator('#root h1').filter({ visible: true })).toHaveText(CLAIM.a);
+      await expect(page.locator('#root :is(h1, [role="heading"][aria-level="1"])').filter({ visible: true })).toHaveText(CLAIM.a);
     });
   });
 
   test('a translated page shows the translated claim of every version', async ({ page }) => {
     for (const h of ['a', 'b', 'c']) {
       await page.goto(`/pl/?hero=${h}`);
-      const h1 = page.locator('#root h1').filter({ visible: true });
+      const h1 = page.locator('#root :is(h1, [role="heading"][aria-level="1"])').filter({ visible: true });
       await expect(h1).toHaveCount(1);
       await expect(h1).not.toHaveText(CLAIM[h]);
       await expect(h1).toHaveText(/\p{L}{3,}/u);
