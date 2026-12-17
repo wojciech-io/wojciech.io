@@ -44,7 +44,10 @@ const initials = (n: string) => n.split(/\s+/).filter(Boolean).map((w) => w[0]).
    word. Every quote is in the page, stacked in one cell, so the stage keeps its height whoever speaks. Someone without a
    photo gets initials. The last tile leads to LinkedIn, where the recommendations were written. */
 const RECS = 'https://www.linkedin.com/in/wojciech-luszczynski/details/recommendations/';
-const Face = ({ p, size }: { p: (typeof references)[number]; size: number }) => (p.img ? <img src={p.img} alt="" width={size} height={size} loading="lazy" decoding="async" /> : <span className="rf-ini" aria-hidden="true">{initials(p.name)}</span>);
+/* refs/sq/ holds each person's own photo at its real resolution (mostly 640 px, square): no upscaling, no painted-in edges.
+   The 800 x 704 files next to it stay for the small faces elsewhere on the site. */
+const sq = (src: string) => src.replace('/refs/', '/refs/sq/');
+const Face = ({ p, size }: { p: (typeof references)[number]; size: number }) => (p.img ? <img src={sq(p.img)} alt="" width={size} height={size} loading="lazy" decoding="async" /> : <span className="rf-ini" aria-hidden="true">{initials(p.name)}</span>);
 const long = (t: string) => (t.length > 230 ? 'is-long' : t.length > 150 ? 'is-mid' : undefined);
 export function References() {
   const [at, on] = useLit();
