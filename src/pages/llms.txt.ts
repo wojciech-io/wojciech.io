@@ -121,6 +121,13 @@ He has 20 years of hands-on experience across marketing and digital, including 1
 
 ${career}
 
+## Education
+
+- Executive MBA (2021), Uczelnia Biznesu i Nauk Stosowanych „Varsovia”
+- Master's degree in Journalism and Social Communication (2022), University of Łódź
+- Postgraduate studies in Public Relations (2017), Warsaw School of Economics
+- Bachelor's degree in International Relations (2010), University of Łódź
+
 ## Core expertise
 
 - GTM strategy and revenue architecture

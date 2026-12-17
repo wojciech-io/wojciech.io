@@ -936,7 +936,7 @@ export const cvData: CvData = {
         it: 'Executive MBA',
         es: 'Executive MBA',
       },
-      school: 'Collegium Humanum',
+      school: 'Uczelnia Biznesu i Nauk Stosowanych „Varsovia”',
       year: '2021',
     },
     {
