@@ -46,6 +46,25 @@ describe.each(pages)('$path', ({ page, lang, path }) => {
     }
   });
 
+  it('describes itself to search engines: the questions it answers, the service it offers, where it sits', () => {
+    if (ROOT_NOINDEX.includes(page)) return;
+    const graph = [...doc.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]) as Record<string, unknown>);
+    const types = graph.map((o) => o['@type']);
+    expect(types).toContain('Person');
+    // FAQPage only with the questions on the page, in its language.
+    const asked = (doc.match(/class="x-faq/g) ?? []).length;
+    const faq = graph.find((o) => o['@type'] === 'FAQPage') as { mainEntity: Array<{ name: string; acceptedAnswer: { text: string } }> } | undefined;
+    expect(faq?.mainEntity.length ?? 0).toBe(asked);
+    for (const q of faq?.mainEntity ?? []) expect(q.name.length * q.acceptedAnswer.text.length).toBeGreaterThan(0);
+    if (/data-page="(?:solution|lens)"/.test(doc)) expect(types).toContain('Service');
+    if (page !== 'index.html') {
+      const crumbs = graph.find((o) => o['@type'] === 'BreadcrumbList') as { itemListElement: Array<{ item: string }> } | undefined;
+      expect(crumbs?.itemListElement.at(-1)?.item).toBe(url);
+    }
+    if (page === 'contact.html') expect(types).toContain('ContactPage');
+    if (page === 'cases.html') expect(types).toContain('CollectionPage');
+  });
+
   it('has a share card of its own', () => {
     const image = one(doc, /<meta property="og:image" content="https:\/\/wojciech\.io([^"?]+)/) ?? '';
     expect(image).toMatch(new RegExp(`^/og/site/${lang}/`));

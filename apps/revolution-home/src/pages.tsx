@@ -57,7 +57,7 @@ export function InsightsPage() {
   const home = cat === 'All' && !q;
   const rows: [string, Post[], string][] = [['Latest', latest, 'All'], ['Agents and AI systems', agents, 'AI Agents'], ['Operator playbooks', playbooks, 'Operator Playbooks']];
   return (
-    <main className="z-pg">
+    <main id="main" className="z-pg">
       <header className="wrap z-top">
         <h1>Insights</h1>
         <div className="z-top__act">
@@ -163,7 +163,7 @@ export function InsightPage() {
     f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f);
   }, []);
   return (
-    <main className="z-pg">
+    <main id="main" className="z-pg">
       <div className="x-prog" style={{ transform: `scaleX(${prog})` }} aria-hidden="true" />
       <header className="wrap z-ahero">
         <div>
@@ -220,7 +220,7 @@ export function InsightPage() {
 /* main.tsx still passes Quote, the carousel that References replaced; the prop goes when that file is free to edit */
 export function AboutPage({ Mark }: { Mark: ComponentType<{ n: string }>; Quote?: ComponentType }) {
   return (
-    <main className="x-pg">
+    <main id="main" className="x-pg">
       <div className="ab-band"><header className="x-ab wrap">
         <div className="x-ab__l">
           <Crumbs items={[['Home', './index.html'], ['About']]} />

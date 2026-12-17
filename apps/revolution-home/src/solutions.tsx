@@ -146,7 +146,7 @@ export function SolutionPage() {
   const others = SOLUTIONS.filter((x) => x.slug !== s.slug);
   const q = role ? `?role=${role}` : '';
   return (
-    <main className="q-pg s-pg">
+    <main id="main" className="q-pg s-pg">
       <header className="wrap q-lh s-hd">
         <div className="q-lh__tx">
           <nav className="x-crumbs" aria-label="Breadcrumb"><a href="./index.html">Home</a><i aria-hidden="true">/</i><a href={`solutions.html${q}`}>{INDEX.crumb}</a><i aria-hidden="true">/</i><b aria-current="page">{s.label}</b></nav>
@@ -208,7 +208,7 @@ export function SolutionsIndex() {
   const pre = ROLES.find((r) => r.id === role);
   const q = role ? `?role=${role}` : '';
   return (
-    <main className="q-pg s-pg">
+    <main id="main" className="q-pg s-pg">
       <header className="wrap s-ih">
         <nav className="x-crumbs" aria-label="Breadcrumb"><a href="./index.html">Home</a><i aria-hidden="true">/</i><b aria-current="page">{INDEX.crumb}</b></nav>
         <p className="q-kick">{INDEX.kick}</p>

@@ -92,16 +92,18 @@ describe('versionPreviewHtml', () => {
     expect(versionPreviewHtml(html, '', root)).toBe(html);
   });
 
-  it('versions links by site path into /revolution/ (the React bundle) from a page in any folder', () => {
+  it('versions links by site path into /revolution/ from a page in any folder, all but the module entry', () => {
     put('assets/home/home.js', 'react()');
     put('assets/home/home.css', 'r{}');
     const tags = '<link rel="stylesheet" href="/revolution/assets/home/home.css"><script type="module" src="/revolution/assets/home/home.js"></script>';
     const want =
       `<link rel="stylesheet" href="/revolution/assets/home/home.css?v=${v('assets/home/home.css')}">` +
-      `<script type="module" src="/revolution/assets/home/home.js?v=${v('assets/home/home.js')}"></script>`;
+      // its chunks import the entry by its plain address; a second address would load a second React
+      '<script type="module" src="/revolution/assets/home/home.js"></script>';
     expect(versionPreviewHtml(tags, '', root)).toBe(want);
     expect(versionPreviewHtml(tags, 'apps', root)).toBe(want);
     expect(versionPreviewHtml(want, '', root), 'idempotent').toBe(want);
+    expect(versionPreviewHtml(want.replace('home.js"', 'home.js?v=0123456789"'), '', root), 'an old ?v= on the entry goes').toBe(want);
     expect(() => versionPreviewHtml('<script type="module" src="/revolution/assets/home/gone.js"></script>', '', root)).toThrow(/gone\.js/);
   });
 

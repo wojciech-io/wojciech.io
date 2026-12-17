@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { describe, expect, it } from 'vitest';
-import { HERO_KEY, HERO_PHOTO, HERO_SPLIT, heroScript } from '../../apps/revolution-home/src/hero-test';
+import { HERO_KEY, HERO_PHOTO, HERO_ROOM, HERO_SPLIT, heroScript } from '../../apps/revolution-home/src/hero-test';
 
 /**
  * The A/B/C test of the Home hero (apps/revolution-home/src/hero-test.ts): the script in the head of the shell is the
@@ -11,9 +11,9 @@ import { HERO_KEY, HERO_PHOTO, HERO_SPLIT, heroScript } from '../../apps/revolut
  */
 const shell = readFileSync(join(process.cwd(), 'public/revolution/index.html'), 'utf8');
 
-function pick(search: string, store: Record<string, string> = {}, random = Math.random) {
+function pick(search: string, store: Record<string, string> = {}, random = Math.random, theme = 'light') {
   const writes: string[] = [];
-  const dataset: Record<string, string> = {};
+  const dataset: Record<string, string> = { theme };
   const preloads: string[] = [];
   runInNewContext(heroScript(), {
     URLSearchParams,
@@ -51,12 +51,14 @@ describe('the pick of the Home hero', () => {
     expect(pick('?hero=d', {}, last)).toMatchObject({ hero: HERO_SPLIT.at(-1), forced: false });
   });
 
-  it('writes nothing, and preloads the portrait only for a version that shows it', () => {
+  it('writes nothing, and preloads the portrait only for a version that shows it, and the room of version a in its theme', () => {
     for (const h of ['a', 'b', 'c']) {
       const p = pick(`?hero=${h}`);
       expect(p.writes).toEqual([]);
-      expect(p.preloads).toEqual(h === 'b' ? [] : [HERO_PHOTO]);
+      expect(p.preloads).toEqual(h === 'b' ? [] : h === 'a' ? [HERO_PHOTO, HERO_ROOM.light] : [HERO_PHOTO]);
     }
+    expect(pick('?hero=a', {}, Math.random, 'dark').preloads).toEqual([HERO_PHOTO, HERO_ROOM.dark]);
+    for (const f of [...Object.values(HERO_ROOM), '/revolution/h/me-point-560.webp']) expect(existsSync(join(process.cwd(), 'public', f)), f).toBe(true);
   });
 });
 

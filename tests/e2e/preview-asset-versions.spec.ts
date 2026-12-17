@@ -32,7 +32,8 @@ for (const path of ['/', '/gtm/', '/pl/about/']) test(`${path} requests its bund
   await page.goto(path);
   await page.waitForFunction(() => (document.getElementById('root')?.childElementCount ?? 0) > 0);
 
-  expect(seen.some((u) => /^\/revolution\/assets\/home\/home\.js\?v=[0-9a-f]{10}$/.test(u)), seen.join('\n')).toBe(true);
+  // The module entry once, by its plain address: the chunks import it so, and a second address is a second React.
+  expect(seen.filter((u) => u.startsWith('/revolution/assets/home/home.js')), seen.join('\n')).toEqual(['/revolution/assets/home/home.js']);
   expect(seen.some((u) => /^\/revolution\/assets\/home\/home\.css\?v=[0-9a-f]{10}$/.test(u)), seen.join('\n')).toBe(true);
   const bare = seen.filter((u) => !VERSIONED.test(u) && !HASHED_NAME.test(u.split('?')[0]));
   expect(bare, `requested without a version:\n${bare.join('\n')}`).toEqual([]);

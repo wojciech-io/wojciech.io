@@ -71,7 +71,11 @@ export function versionPreviewHtml(html: string, pageDir: string, root: string):
     // The React pages link their bundle by site path (/revolution/assets/home/home.js). Vite names the entry and
     // its stylesheet without a hash, so they need the same ?v= as the relative links of the static pages.
     if (url.startsWith(PREVIEW_PATH)) {
-      return `${open}${withVersion(url, query, versionOfFile(root, url.slice(PREVIEW_PATH.length)))}${close}`;
+      // Not the module entry: its chunks import it by its plain address, and a second address loads a second copy
+      // (two Reacts, and every page that loads a chunk breaks). It is served with no-cache (public/_headers).
+      const version = versionOfFile(root, url.slice(PREVIEW_PATH.length)); // a missing file still fails the build
+      if (/\btype="module"/.test(open)) return `${open}${url}${close}`;
+      return `${open}${withVersion(url, query, version)}${close}`;
     }
     if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|\/)/i.test(url)) return whole; // absolute, external or data:
     const rel = posix.normalize(posix.join(pageDir, url));

@@ -310,7 +310,7 @@ function Related({ items, h = 'Read next' }: { items: [string, string, string][]
 export function LensPage({ Mark }: { Mark: MarkT }) {
   const L = LENSES[(document.body.dataset.lens ?? 'gtm') as Lens['key']] ?? LENSES.gtm;
   return (
-    <main className="q-pg">
+    <main id="main" className="q-pg">
       <header className="wrap q-lh">
         <div className="q-lh__tx">
           <nav className="x-crumbs" aria-label="Breadcrumb"><a href="./index.html">Home</a><i aria-hidden="true">/</i><b aria-current="page">{L.title}</b></nav>
@@ -402,7 +402,7 @@ export function NotePage() {
   const Scene = CASE_SCENES[key];
   const visual = Scene ? <Scene /> : P ? <ProofPanel p={P} /> : N.img ? <figure className="q-shot"><span className="q-shot__bar" aria-hidden="true"><i /><i /><i /><b>{N.title}</b><em>Sample data</em></span><img src={N.img} alt={N.imgAlt ?? ''} /></figure> : null;
   return (
-    <main className={`q-pg q-note q-note--${N.kind}`}>
+    <main id="main" className={`q-pg q-note q-note--${N.kind}`}>
       <header className={`wrap q-nh${visual ? ' has-viz' : ''}`}>
         <div className="q-nh__tx">
           <nav className="x-crumbs" aria-label="Breadcrumb"><a href={kindHref}>{kindLabel}</a><i aria-hidden="true">/</i><b aria-current="page">{N.area}</b></nav>
@@ -529,7 +529,7 @@ export function LegalPage({ kind }: { kind: 'privacy' | 'cookies' }) {
     f(); addEventListener('scroll', f, { passive: true }); return () => removeEventListener('scroll', f);
   }, [S]);
   return (
-    <main className="q-pg q-legal">
+    <main id="main" className="q-pg q-legal">
       <header className="wrap q-legal__hd">
         <nav className="x-crumbs" aria-label="Breadcrumb"><a href="./index.html">Home</a><i aria-hidden="true">/</i><span>Legal</span><i aria-hidden="true">/</i><b aria-current="page">{kind === 'privacy' ? 'Privacy' : 'Cookies'}</b></nav>
         <h1 className="q-h1">{kind === 'privacy' ? 'Privacy' : 'Cookies'}</h1>
@@ -555,7 +555,7 @@ const WHERE: [string, string, string][] = [
 ];
 export function NotFound() {
   return (
-    <main className="q-pg q-nf">
+    <main id="main" className="q-pg q-nf">
       <header className="wrap q-nf__hd">
         <Obj n="chain" className="q-nf__pic" />
         <p className="q-nf__code num" aria-hidden="true">404</p>

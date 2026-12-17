@@ -205,9 +205,14 @@ describe.each(TRANSLATED_LOCALES.filter((l) => i18n.tables[l.key]))('revolution 
     const built = buildLocalePage('index.html', sources.get('index.html') as string, locale, i18n);
     const json = /<script type="application\/json" id="rev-i18n">([^<]*)<\/script>/.exec(built.html)?.[1];
     expect(json, 'no #rev-i18n config in the page').toBeTruthy();
-    const config = JSON.parse(json as string) as { lang: string; langs: Array<{ key: string; href: string | null }>; t: Record<string, string>; pages: string[] };
+    const config = JSON.parse(json as string) as { lang: string; langs: Array<{ key: string; href: string | null }>; t?: Record<string, string>; ts: string; pages: string[] };
     expect(config.lang).toBe(locale.key);
-    expect(config.t).toEqual(table);
+    // The table is a file of its own, shared by every page of the language and preloaded by the head.
+    expect(config.t).toBeUndefined();
+    const file = built.files.find((f) => `/revolution/${f.path}` === config.ts);
+    expect(file, `the page ships ${config.ts}`).toBeTruthy();
+    expect(JSON.parse(file!.content)).toEqual(table);
+    expect(built.html).toContain(`<link rel="preload" href="${config.ts}" as="fetch" type="application/json" crossorigin>`);
     expect(config.pages).toEqual([...TRANSLATED_PAGES]);
     expect(config.langs.find((l) => l.key === locale.key)?.href).toBe(previewPath(locale.key, 'index.html'));
   });
@@ -272,7 +277,7 @@ describe('revolution i18n: registry', () => {
   it('holds the prerendered page, not an empty shell (run apps/revolution-home/scripts/prerender.mjs)', () => {
     const html = sources.get('index.html') as string;
     expect(html).not.toContain('<div id="root"></div>');
-    expect(html).toMatch(/<div id="root">[\s\S]*<main>[\s\S]*<section class="hero"/);
+    expect(html).toMatch(/<div id="root">[\s\S]*<main id="main">[\s\S]*<section class="hero"/);
     expect(html).toContain('<section class="mhero"');
     expect(html).toContain('class="lang__p"');
   });

@@ -146,13 +146,20 @@ async function heroTemplates() {
         c.querySelectorAll('.hc__person[style]').forEach((e) => e.removeAttribute('style'));
         return c.outerHTML;
       }, sel);
-      out += `<template data-hero="${h}" data-w="${w}">${html}</template>`;
+      out += `<template data-hero="${h}" data-w="${w}">${asHeading(html)}</template>`;
       if (h === 'b' && w === 'wide') ask = await tab.evaluate(() => document.querySelector('#root .brk__ask').outerHTML);
       await ctx.close();
     }
   }
   return { heroes: out + HERO_SWAP, ask: `<template data-hero-ask>${ask}</template>${ASK_SWAP}` };
 }
+
+/**
+ * The raw page has one <h1>: the hero of wide screens. The phone hero and the hidden versions b and c carry the same
+ * level as an ARIA heading, so a reader that does not run scripts finds one headline, and screen readers still find
+ * the heading of the hero they see. React renders a real <h1> for the hero it shows. app.css styles both alike.
+ */
+const asHeading = (html) => html.replace(/<h1\b/g, '<div role="heading" aria-level="1"').replace(/<\/h1>/g, '</div>');
 
 /** Every string of b and c: their scenes walk through three people on their own, so they are watched, not clicked. */
 async function heroStates() {
@@ -357,7 +364,7 @@ for (const page of pages) {
   let markup = await tab.evaluate(cleanRoot, phoneHero);
   if (phoneHero) {
     // lazy: the photo of a hidden hero is never fetched; for the version that is shown the head preloads it
-    const a = phoneHero.replace('<img ', '<img loading="lazy" ');
+    const a = asHeading(phoneHero.replace('<img ', '<img loading="lazy" '));
     const { heroes, ask } = await heroTemplates();
     markup = HERO_CSS + markup.replace(phoneHero, () => `${HERO_FIT}${a}${heroes}`).replace(/(<section class="hero"[\s\S]*?<div class="person"><(?:span class="me"><)?img )/, '$1loading="lazy" ') + ask;
   }

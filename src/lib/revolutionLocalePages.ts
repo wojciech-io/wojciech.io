@@ -214,21 +214,35 @@ function markBookingLinks(html: string): string {
 }
 
 /**
- * What the React app of the page needs to know (apps/revolution-home/src/i18n.ts): the language, where the
- * other languages live, which pages exist in every language, and the string table that translates what
- * React renders. Inserted last, so nothing else rewrites it.
+ * The string table of a language as its own file. Every page of that language shares it, so the browser downloads
+ * it once and caches it; inlined, it made each translated page about 235 kB heavier. The name carries a hash of the
+ * content, so a changed table is a new address.
  */
-function embedConfig(html: string, page: string, locale: PreviewLocaleKey, i18n: RevolutionI18n, table?: Table): string {
+export function tableFile(locale: PreviewLocaleKey, table: Table): { path: string; content: string; src: string } {
+  const content = JSON.stringify(table);
+  const version = createHash('sha256').update(content).digest('hex').slice(0, 10);
+  const path = `assets/i18n/table.${locale}.${version}.json`;
+  return { path, content, src: `${BASE}/${path}` };
+}
+
+/**
+ * What the React app of the page needs to know (apps/revolution-home/src/i18n.ts): the language, where the
+ * other languages live, which pages exist in every language, and where the string table that translates what
+ * React renders lives (`ts`). The head preloads the table, so it arrives with the bundle. Inserted last, so
+ * nothing else rewrites it.
+ */
+function embedConfig(html: string, page: string, locale: PreviewLocaleKey, i18n: RevolutionI18n, tableSrc?: string): string {
   const hrefs = languageHrefs(i18n, page);
   const config = {
     lang: locale,
     langs: PREVIEW_LOCALES.map((l) => ({ key: l.key, code: l.code, name: l.name, lang: l.htmlLang, href: hrefs.get(l.key) ?? null })),
     pages: TRANSLATED_PAGES,
-    ...(table ? { t: table } : {}),
+    ...(tableSrc ? { ts: tableSrc } : {}),
   };
   const json = JSON.stringify(config).replace(/</g, '\\u003c');
   if (!html.includes('</head>')) throw new Error('revolutionLocalePages: no </head>');
-  return html.replace('</head>', () => `<script type="application/json" id="rev-i18n">${json}</script>\n</head>`);
+  const preload = tableSrc ? `<link rel="preload" href="${tableSrc}" as="fetch" type="application/json" crossorigin>\n` : '';
+  return html.replace('</head>', () => `${preload}<script type="application/json" id="rev-i18n">${json}</script>\n</head>`);
 }
 
 export interface BuildResult {
@@ -268,7 +282,8 @@ export function buildLocalePage(page: string, source: string, locale: PreviewLoc
   html = keepPageCurtain(html);
   html = versionAssets(html);
   const patched = patchScripts(html, locale.key, i18n.root);
-  return { html: embedConfig(patched.html, page, locale.key, i18n, table), files: patched.files, missing: [...new Set([...text.missing, ...scripts.missing, ...css.missing])] };
+  const file = tableFile(locale.key, table);
+  return { html: embedConfig(patched.html, page, locale.key, i18n, file.src), files: [...patched.files, { path: file.path, content: file.content }], missing: [...new Set([...text.missing, ...scripts.missing, ...css.missing])] };
 }
 
 /** Every key the English page needs a table entry for: segments plus registered script strings. */

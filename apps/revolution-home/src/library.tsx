@@ -197,7 +197,7 @@ export function LibraryPage({ theme }: { theme: string }) {
   const files = shown.filter(([t]) => t !== GROUPS[0][0]);
   const first = at === null ? files[0]?.[1][0]?.slug : undefined;
   return (
-    <main className="y-pg lb-pg">
+    <main id="main" className="y-pg lb-pg">
       <AppSprite />
       <header className="y-band">
         <div className="wrap">

@@ -48,7 +48,7 @@ export function CasesPage() {
   const top = cards.slice(0, 3);
   const r = top[f];
   return (
-    <main className="y-pg">
+    <main id="main" className="y-pg">
       <section className="y-dark">
         <div className="wrap">
           <h1>Real results from<br />teams doing real work</h1>
@@ -129,7 +129,7 @@ export function StackPage({ Mark }: { Mark: ComponentType<{ n: string }> }) {
   const [q, setQ] = useState('');
   const list = useMemo(() => STACK.filter((t) => (c === 'All' || t.cat === c) && (t.n + ' ' + USES[t.n].d).toLowerCase().includes(q.toLowerCase())), [c, q]);
   return (
-    <main className="y-pg">
+    <main id="main" className="y-pg">
       <header className="y-band y-band--float">
         {FLOAT.map(([x, y, r], k) => <span key={k} className="ky y-float" style={{ left: `${x}%`, top: `${y}%`, rotate: `${r}deg`, animationDelay: `${k * -0.7}s` }}><Mark n={STACK[[1, 7, 14, 11, 0, 18, 9, 19][k]].mk} /></span>)}
         <div className="wrap y-band__c">
@@ -170,7 +170,7 @@ export function AppPage({ theme }: { theme: string }) {
   const sum = sentences(a.sum);
   const repo = items().find((i) => i.slug === `repo-${a.k}`)?.open?.href;
   return (
-    <main className="y-pg v-pg">
+    <main id="main" className="y-pg v-pg">
       <header className="wrap v-hero">
         <span className="v-badge"><img src={`/revolution/h/screen/${a.icon}-mark.svg`} alt="" width="22" height="22" />{a.name} · {a.state}</span>
         <h1>{a.tag}</h1>

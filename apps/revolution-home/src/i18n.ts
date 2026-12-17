@@ -28,8 +28,10 @@ export interface I18nConfig {
   /** Locale key of this page: en, pl, de ... */
   lang: string;
   langs: LangLink[];
-  /** English segment -> translation. Absent on the English page. */
+  /** English segment -> translation. Absent on the English page; on the others loadTable() fetches it from `ts`. */
   t?: Record<string, string>;
+  /** Address of the string table of this language, a file every page of it shares (src/lib/revolutionLocalePages.ts). */
+  ts?: string;
   /** Preview pages that exist in every language, e.g. index.html. */
   pages?: string[];
   /** Set on the main domain (src/lib/mountRoot.ts): this page's address, and the Astro pages of this language. */
@@ -44,6 +46,14 @@ export function readConfig(): I18nConfig | null {
   } catch {
     return null;
   }
+}
+
+/** Fetches the string table into the config. The head preloads the same address, so this usually finds it waiting. */
+export async function loadTable(cfg: I18nConfig | null): Promise<void> {
+  if (!cfg?.ts || cfg.t) return;
+  const r = await fetch(cfg.ts);
+  if (!r.ok) throw new Error(`i18n: ${cfg.ts} answered ${r.status}`);
+  cfg.t = (await r.json()) as Record<string, string>;
 }
 
 /** The RSS feed of this page's language (src/lib/feeds.ts); languages without articles get the English one. */

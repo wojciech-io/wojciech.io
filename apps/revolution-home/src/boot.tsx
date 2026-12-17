@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { flushSync } from 'react-dom';
-import { readConfig, translatePage } from './i18n';
+import { loadTable, readConfig, translatePage, type I18nConfig } from './i18n';
 import { initConsent } from './consent';
 import { failEarly, takeEarly } from './early';
 import { NEEDS_LIBRARY, loadLibrary } from './data/library';
@@ -17,16 +17,19 @@ import { NEEDS_LIBRARY, loadLibrary } from './data/library';
  *
  * What the visitor clicked or typed on the prerendered page is handed over last (early.ts).
  */
-export function mount(page: ReactNode): void {
-  if (!NEEDS_LIBRARY.includes(document.body.dataset.page ?? '')) return start(page);
-  loadLibrary().then(() => start(page)).catch((e) => { failEarly(); throw e; });
+export function mount(page: ReactNode | (() => Promise<ReactNode>)): void {
+  // What the page needs before React may replace the prerendered markup: its own code, the Library data on the pages
+  // that list it, and the string table of a translated page. Until then the prerendered page stays as it is.
+  const cfg = readConfig();
+  const made = typeof page === 'function' ? page() : Promise.resolve(page);
+  const library = NEEDS_LIBRARY.includes(document.body.dataset.page ?? '') ? loadLibrary() : null;
+  Promise.all([made, library, loadTable(cfg)]).then(([node]) => start(node, cfg)).catch((e) => { failEarly(); throw e; });
 }
 
-function start(page: ReactNode): void {
+function start(page: ReactNode, cfg: I18nConfig | null): void {
   fontTrial();
   initConsent();
   const root = document.getElementById('root')!;
-  const cfg = readConfig();
   const started = prerenderStart(root);
   const handOver = takeEarly(root);
   const r = createRoot(root);

@@ -96,6 +96,38 @@ export function pageText(source: string, page: string, locale: PreviewLocale): {
   return { title: page === 'index.html' ? `${name} · ${heading}` : `${heading} · wojciech.io`, heading, description };
 }
 
+/** The kind of page schema.org knows each page as; a WebPage unless named here. */
+const PAGE_TYPES: Record<string, string> = { 'about.html': 'ProfilePage', 'contact.html': 'ContactPage', 'cases.html': 'CollectionPage', 'solutions.html': 'CollectionPage' };
+/** Pages that sit under another one, for the breadcrumb: a case under Work, a problem under Solutions. */
+export const parentOf = (page: string): string | null => (page.startsWith('work/') ? 'cases.html' : page.startsWith('solutions/') ? 'solutions.html' : null);
+const plain = (html: string) => unesc(html.replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+
+/**
+ * What the old Astro pages told search engines about themselves and the new ones had lost (17.12): the questions a
+ * page answers (FAQPage, read from its own markup, so each language gets its own words), the service a solution or
+ * lens page offers, and where the page sits (BreadcrumbList).
+ */
+export function pageSchema(source: string, page: string, url: string, text: { heading: string; description: string }, lang: string, parent?: { name: string; url: string }): Record<string, unknown>[] {
+  const out: Record<string, unknown>[] = [];
+  const faq = [...source.matchAll(/<div class="x-faq[^"]*">[\s\S]*?<button[^>]*>([\s\S]*?)<i aria-hidden="true">\+<\/i><\/button>[\s\S]*?<div><p>([\s\S]*?)<\/p><\/div><\/div>/g)]
+    .map((m) => ({ '@type': 'Question', name: plain(m[1]), acceptedAnswer: { '@type': 'Answer', text: plain(m[2]) } }))
+    .filter((q) => q.name && q.acceptedAnswer.text);
+  if (faq.length) out.push({ '@context': 'https://schema.org', '@type': 'FAQPage', '@id': `${url}#faq`, url, inLanguage: lang, mainEntity: faq });
+  const kind = /<body[^>]*\bdata-page="(\w+)"/.exec(source)?.[1];
+  if (kind === 'solution' || kind === 'lens') {
+    out.push({
+      '@context': 'https://schema.org', '@type': 'Service', '@id': `${url}#service`, url, name: text.heading, description: text.description,
+      inLanguage: lang, provider: { '@id': `${SITE}/#person` }, audience: { '@type': 'BusinessAudience', audienceType: 'B2B SaaS and technology companies' },
+    });
+  }
+  if (page !== 'index.html') {
+    const home = url.replace(/^(https:\/\/[^/]+\/(?:(?:pl|de|es|it|dk|no|jp|ar)\/)?).*$/, '$1');
+    const steps = [{ name: 'wojciech.io', item: home }, ...(parent ? [{ name: parent.name, item: parent.url }] : []), { name: text.heading, item: url }];
+    out.push({ '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: steps.map((c, i) => ({ '@type': 'ListItem', position: i + 1, ...c })) });
+  }
+  return out;
+}
+
 /** The site's own icons; the preview kept a copy of the same mark under its folder. Arabic has its own manifest, which starts in /ar/. */
 const icons = (ar: string) => [
   `<link rel="icon" type="image/svg+xml" href="/favicon${ar}.svg?v=12">`,
@@ -109,7 +141,7 @@ const icons = (ar: string) => [
 const HREFLANG_ORDER = ['en', 'de', 'dk', 'no', 'jp', 'it', 'es', 'pl', 'ar'];
 
 /** One built preview page as it reads on its root address. `image` is its share card. */
-export function mountPage(source: string, page: string, locale: PreviewLocale, own: readonly string[], image = '/og-default.png', errorScript = ''): string {
+export function mountPage(source: string, page: string, locale: PreviewLocale, own: readonly string[], image = '/og-default.png', errorScript = '', parent?: { name: string; url: string }): string {
   const here = rootPath(page, locale.key);
   const url = SITE + here;
   const ctx: RootLinkContext = { lang: locale.key, here, pages: TRANSLATED_PAGES, own };
@@ -117,6 +149,9 @@ export function mountPage(source: string, page: string, locale: PreviewLocale, o
   const index = !ROOT_NOINDEX.includes(page);
 
   let html = rewriteData(rewriteLinks(source, ctx), ctx);
+  // The not-found page answers on any address and keeps <base href="/revolution/">, so no fragment link can point
+  // back at itself: it goes without the skip link (one short screen, nothing to skip).
+  if (page === NOT_FOUND) html = html.replace(/<a class="skip"[^>]*>[^<]*<\/a>\n?/, '');
   if (!/<meta name="robots" content="noindex, nofollow">/.test(html)) throw new Error(`mountRoot: ${locale.key}/${page} has no robots meta to replace`);
 
   const text = pageText(source, page, locale);
@@ -139,10 +174,10 @@ export function mountPage(source: string, page: string, locale: PreviewLocale, o
     ? [`<link rel="alternate" hreflang="x-default" href="${SITE}${rootPath(page)}">`, ...HREFLANG_ORDER.flatMap((key) => locales.filter((l) => l.key === key)).map((l) => `<link rel="alternate" hreflang="${l.hreflang}" href="${SITE}${rootPath(page, l.key)}">`)]
     : [];
   const webPage = {
-    '@context': 'https://schema.org', '@type': page === 'about.html' ? 'ProfilePage' : 'WebPage', '@id': `${url}#webpage`, url,
+    '@context': 'https://schema.org', '@type': PAGE_TYPES[page] ?? 'WebPage', '@id': `${url}#webpage`, url,
     name: text.title, description: text.description, inLanguage: locale.htmlLang,
     isPartOf: { '@id': `${SITE}/#website` }, about: { '@id': `${SITE}/#person` },
-    ...(page === 'about.html' ? { mainEntity: { '@id': `${SITE}/#person` } } : {}),
+    ...(page === 'about.html' || page === 'contact.html' ? { mainEntity: { '@id': `${SITE}/#person` } } : {}),
   };
   const head = [
     `<title>${title}</title>`,
@@ -169,7 +204,7 @@ export function mountPage(source: string, page: string, locale: PreviewLocale, o
     `<meta name="twitter:image" content="${SITE}${image}">`,
     `<meta name="twitter:image:alt" content="${title}">`,
     ...(errorScript ? [`<script type="module" src="${errorScript}"></script>`] : []),
-    ...(index ? [...siteSchema(name), webPage].map((o) => `<script type="application/ld+json">${json(o)}</script>`) : []),
+    ...(index ? [...siteSchema(name), webPage, ...pageSchema(source, page, url, text, locale.htmlLang, parent)].map((o) => `<script type="application/ld+json">${json(o)}</script>`) : []),
   ].join('\n');
   html = html.replace(/<meta name="robots" content="noindex, nofollow">/, () => head);
 
@@ -300,7 +335,10 @@ export async function mountNewSite(dist: string): Promise<number> {
 
       const to = file(dist, page, l.key);
       mkdirSync(dirname(to), { recursive: true });
-      writeFileSync(to, mountPage(source, page, l, own.get(l.key) ?? [], card, errorScript));
+      const up = parentOf(page);
+      const upSource = up && join(dist, 'revolution', l.key === 'en' ? '' : l.key, up);
+      const parent = up && upSource && existsSync(upSource) ? { name: pageText(readFileSync(upSource, 'utf8'), up, l).heading, url: SITE + rootPath(up, l.key) } : undefined;
+      writeFileSync(to, mountPage(source, page, l, own.get(l.key) ?? [], card, errorScript, parent));
       count += 1;
     }
   }

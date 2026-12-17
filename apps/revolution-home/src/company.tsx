@@ -36,7 +36,7 @@ export function CompanyPage() {
   const said = (c.refs ?? []).map((n) => references.find((r) => r.name === n)).filter((r): r is (typeof references)[number] => !!r);
   const book = tag('Book a call', `company_${c.slug}`);
   return (
-    <main className="q-pg co-pg">
+    <main id="main" className="q-pg co-pg">
       <header className="wrap co-hd">
         <div className="q-lh__tx">
           <nav className="x-crumbs" aria-label="Breadcrumb"><a href="cases.html">Cases</a><i aria-hidden="true">/</i><b aria-current="page">{c.name}</b></nav>

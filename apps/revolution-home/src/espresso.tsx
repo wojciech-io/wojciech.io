@@ -68,7 +68,7 @@ function Inbox({ Mark }: { Mark: MarkT }) {
 
 export function NewsletterPage({ Mark }: { Mark: MarkT }) {
   return (
-    <main className="q-pg es">
+    <main id="main" className="q-pg es">
       <header className="wrap es-top">
         <div className="es-top__tx">
           <p className="es-brand">AI Espresso</p>

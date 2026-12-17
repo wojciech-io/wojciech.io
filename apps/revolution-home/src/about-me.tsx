@@ -6,7 +6,7 @@ import './about-me.css';
 export function AboutMe() {
   return (
     <figure className="ab-me">
-      <img src="/revolution/h/me-about.webp" alt="Wojciech Luszczynski" width="1219" height="1316" fetchPriority="high" />
+      <img src="/revolution/h/me-about.webp" srcSet="/revolution/h/me-about-720.webp 720w, /revolution/h/me-about.webp 1219w" sizes="(max-width: 899px) calc(100vw - 40px), 640px" alt="Wojciech Luszczynski" width="1219" height="1316" fetchPriority="high" />
       <i className="ab-me__blink" aria-hidden="true" />
     </figure>
   );

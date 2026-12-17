@@ -106,10 +106,12 @@ describe('React preview pages (/revolution/)', () => {
     expect(doc).toContain('<div id="root">');
   });
 
-  it.each(shells)('%s loads the bundle at an address that changes with its bytes (?v= = version of the file)', (p) => {
+  it.each(shells)('%s loads the stylesheet by its bytes (?v=) and the module entry by the address its chunks import', (p) => {
     const doc = builtShell(p);
     const root = join(DIST, 'revolution');
-    for (const url of [HOME_BUNDLE, HOME_STYLES]) {
+    // Two addresses for the entry would load React twice; home.js is served no-cache instead (public/_headers).
+    expect(doc).toContain(`<script type="module" src="${HOME_BUNDLE}">`);
+    for (const url of [HOME_STYLES]) {
       const at = doc.match(new RegExp(`"${url.replace(/[./]/g, '\\$&')}\\?v=([0-9a-f]{10})"`));
       expect(at, `${url} has no ?v=<10 hex>`).not.toBeNull();
       expect(at![1], url).toBe(versionOfFile(root, url.slice('/revolution/'.length)));

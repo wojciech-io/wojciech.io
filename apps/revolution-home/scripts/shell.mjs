@@ -49,6 +49,7 @@ export function shell({ title, description, url, body, graph }) {
 ${graph.map(ld).join('\n')}
 </head>
 <body ${body}>
+<a class="skip" href="#main">Skip to content</a>
 <div id="root"></div>
 <script type="module" src="${ENTRY}"></script>
 </body>

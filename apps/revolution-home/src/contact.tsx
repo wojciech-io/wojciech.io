@@ -63,7 +63,7 @@ export function ContactPage() {
   const can = step === 0 ? areas.length > 0 : step === 1 ? size >= 0 : step === 2 ? when >= 0 : true;
 
   return (
-    <main className="c-pg">
+    <main id="main" className="c-pg">
       <section className="wrap c-top">
         <div className="c-faces" aria-hidden="true">{FACES.map((f, i) => <img key={f} src={f} alt="" style={{ zIndex: 9 - i, animationDelay: `${i * 70}ms` }} />)}</div>
         <h1>Tell me where <mark>revenue leaks</mark></h1>

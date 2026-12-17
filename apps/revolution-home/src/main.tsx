@@ -6,30 +6,13 @@ import { useId, useEffect, useLayoutEffect, useRef, useState, type CSSProperties
 import { roles, references } from './data/about';
 import { lazy, Suspense, Component, type ReactNode as RN } from 'react';
 const Arch3D = (() => null) as unknown as React.FC; /* the 3D arch stays in the workshop */
-import { InsightsPage, InsightPage, AboutPage } from './pages';
 import { SPOTIFY } from './podcast';
 import './footer.css';
 import { markPath } from './brand-marks';
 import { feedHref } from './i18n';
-import { Pipeline } from './showcase';
-import { Apps } from './apps';
-import { Broken } from './broken';
-import { HeroB } from './hero-b';
-import { HeroC } from './hero-c';
-import { shownHero } from './hero-test';
+import { shownHero, HERO_SRCSET, HERO_SIZES } from './hero-test';
 import { onBeat, POINT, sendBeat } from './data/hero-story';
-import { motion } from 'motion/react';
-import { LibraryPage, CasesPage, StackPage, AppPage } from './pages2';
-import { ContactPage } from './contact';
 import { BookDialog } from './book-dialog';
-import { LensPage, NotePage, LegalPage, NotFound } from './pages3';
-import { NewsletterPage } from './espresso';
-import { SolutionPage, SolutionsIndex } from './solutions';
-import { CompanyPage } from './company';
-import { Paths } from './paths';
-import { Cases } from './cases';
-import { Receipts } from './receipts';
-import { People } from './people';
 class Safe extends Component<{ children: RN }, { bad: boolean }> { state = { bad: false }; static getDerivedStateFromError() { return { bad: true }; } render() { return this.state.bad ? null : this.props.children; } }
 import { ICONS } from './icons.js';
 import { Cover } from './covers';
@@ -112,7 +95,7 @@ function useClipBeat() {
 function Me() {
   const v = useTake();
   const still = v === '9' || v === '0'
-    ? <img src="/revolution/h/me-point.webp" alt="Wojciech Luszczynski holding a laptop" width="1050" height="1350" fetchPriority="high" />
+    ? <img src="/revolution/h/me-point.webp" srcSet={HERO_SRCSET} sizes={HERO_SIZES} alt="Wojciech Luszczynski holding a laptop" width="1050" height="1350" fetchPriority="high" />
     : <img src="/revolution/h/me.webp" alt="Wojciech Luszczynski holding a laptop" width="1219" height="2100" fetchPriority="high" />;
   const [ok, set] = useState(false);
   const beat = useClipBeat();
@@ -677,18 +660,18 @@ export function HomeBlocks({ theme }: { theme?: string }) {
     mo.observe(r, { attributes: true, attributeFilter: ['data-theme'] }); return () => mo.disconnect();
   }, [theme]);
   return (<>
-    <Pipeline Mark={Mark} />
+    <H.Pipeline Mark={Mark} />
     <section className="apps wrap" id="work">
       <div className="sec__top">
         <h2 className="h2">Apps I <mark>built</mark></h2>
         <a className="btn" href={R('library.html')}>Everything in the Library<i aria-hidden="true"><Ph n="arrow-right" /></i></a>
       </div>
-      <Apps />
+      <H.Apps />
     </section>
-    <Cases />
-    <Receipts />
-    <Paths />
-    <People />
+    <H.Cases />
+    <H.Receipts />
+    <H.Paths />
+    <H.People />
     <Reads />
     <End />
   </>);
@@ -718,7 +701,7 @@ function Page() {
   const pg = document.body.dataset.page;
   if (pg) return (<>
     <Nav flip={flip} />
-    {pg === 'insights' ? <InsightsPage /> : pg === 'insight' ? <InsightPage /> : pg === 'library' ? <LibraryPage theme={theme} /> : pg === 'cases' ? <CasesPage /> : pg === 'stack' ? <StackPage Mark={Mark} /> : pg === 'app' ? <AppPage theme={theme} /> : pg === 'contact' ? <ContactPage /> : pg === 'lens' ? <LensPage Mark={Mark} /> : pg === 'solution' ? <SolutionPage /> : pg === 'solutions' ? <SolutionsIndex /> : pg === 'company' ? <CompanyPage /> : pg === 'note' ? <NotePage /> : pg === 'newsletter' ? <NewsletterPage Mark={Mark} /> : pg === 'privacy' || pg === 'cookies' ? <LegalPage kind={pg} /> : pg === '404' ? <NotFound /> : <AboutPage Mark={Mark} Quote={Quote} />}
+    {body({ theme })}
     <End />
     <BookDialog />
   </>);
@@ -726,17 +709,52 @@ function Page() {
   return (<>
     <Nav flip={flip} />
       {!phone && new URLSearchParams(location.search).has("takes") && <Takes />}
-    <main>
+    <main id="main">
       {/* a is the hero; b and c stay behind ?hero= (hero-test.ts, the test is off): a the portrait in the middle, b the product window, c the person beside one lead */}
-      {variant === 'b' ? <HeroB phone={phone} theme={theme} />
-        : variant === 'c' ? <HeroC phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} person={<Me />} />
+      {variant === 'b' && V ? <V.HeroB phone={phone} theme={theme} />
+        : variant === 'c' && V ? <V.HeroC phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} person={<Me />} />
         : phone ? <PhoneHero /> : <Hero />}
       <div className="logos" aria-label="Where I worked"><div>{[0, 1].flatMap((c) => logos.map((l) => <img key={c + l.src} src={l.src} alt={c ? '' : l.alt} aria-hidden={c ? true : undefined} style={vars({ '--k': l.k ?? 1 })} />))}</div></div>
       {/* with b the prompt stands under the six problems: that hero is the window alone (Wojciech, 16.12) */}
-      <Broken ask={variant === 'b' ? <Prompt spot="problems" /> : undefined} />
+      <H.Broken ask={variant === 'b' ? <Prompt spot="problems" /> : undefined} />
       <HomeBlocks theme={theme} />
     </main>
     <BookDialog />
   </>);
 }
-if (!LIB) mount(<Page />);
+/* One page's code at a time (17.12). Each page fetches its own module before React takes the page over, so a visitor
+   downloads the Home's sections only on the Home, and the hero versions b and c (with their animation library) only
+   when the hero test shows them. The prerendered page stays on screen meanwhile. */
+type Body = (c: { theme: string }) => RN;
+const BODIES: Record<string, () => Promise<Body>> = {
+  insights: () => import('./pages').then((m) => () => <m.InsightsPage />),
+  insight: () => import('./pages').then((m) => () => <m.InsightPage />),
+  about: () => import('./pages').then((m) => () => <m.AboutPage Mark={Mark} Quote={Quote} />),
+  library: () => import('./pages2').then((m) => ({ theme }) => <m.LibraryPage theme={theme} />),
+  cases: () => import('./pages2').then((m) => () => <m.CasesPage />),
+  stack: () => import('./pages2').then((m) => () => <m.StackPage Mark={Mark} />),
+  app: () => import('./pages2').then((m) => ({ theme }) => <m.AppPage theme={theme} />),
+  contact: () => import('./contact').then((m) => () => <m.ContactPage />),
+  lens: () => import('./pages3').then((m) => () => <m.LensPage Mark={Mark} />),
+  note: () => import('./pages3').then((m) => () => <m.NotePage />),
+  privacy: () => import('./pages3').then((m) => () => <m.LegalPage kind="privacy" />),
+  cookies: () => import('./pages3').then((m) => () => <m.LegalPage kind="cookies" />),
+  '404': () => import('./pages3').then((m) => () => <m.NotFound />),
+  solution: () => import('./solutions').then((m) => () => <m.SolutionPage />),
+  solutions: () => import('./solutions').then((m) => () => <m.SolutionsIndex />),
+  company: () => import('./company').then((m) => () => <m.CompanyPage />),
+  newsletter: () => import('./espresso').then((m) => () => <m.NewsletterPage Mark={Mark} />),
+};
+let body: Body = () => null;
+let H: typeof import('./home-parts');
+let V: typeof import('./hero-variants') | null = null;
+async function load(): Promise<RN> {
+  const pg = document.body.dataset.page;
+  if (pg) body = await (BODIES[pg] ?? BODIES.about)();
+  else {
+    const v = shownHero();
+    [H, V] = await Promise.all([import('./home-parts'), v === 'b' || v === 'c' ? import('./hero-variants') : null]);
+  }
+  return <Page />;
+}
+if (!LIB) mount(load);
