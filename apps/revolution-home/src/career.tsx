@@ -9,10 +9,12 @@ import { tag } from './track';
 import { Ph } from './ph';
 
 /* names set as text where the company has no logo of its own on file */
-const NAME: Record<string, string> = { tekhuset: 'Tekhuset', marquard: 'Marquard Media', lilla: 'Lilla House', moliera2: 'Moliera2', lcdnikp: 'LCDNiKP' };
+const NAME: Record<string, string> = {};
 const JOBS = COMPANIES.map((co) => {
   const role = roles.find((r) => r.key === co.key)!;
-  return { co, role, name: NAME[co.key], ref: references.find((r) => r.name === co.refs?.[0]) };
+  const name = NAME[co.key];
+  /* the brands under the job: every logo when the board sets the name as text, otherwise the ones after the company's own */
+  return { co, role, name, brands: name ? role.logos : role.logos.slice(1), ref: references.find((r) => r.name === co.refs?.[0]) };
 });
 const OF = { results: 'My results', scope: 'My scope', promoted: 'What I promoted', company: 'The company in numbers' };
 const Src = ({ s }: { s: [string, string] }) => <a href={s[1]} target="_blank" rel="noopener" translate="no">{s[0]}</a>;
@@ -50,13 +52,13 @@ export function Career() {
         </div>
       </div>
       <div className="cr-jobs">
-        {JOBS.map(({ co, role, name, ref }, i) => (
+        {JOBS.map(({ co, role, brands, ref }, i) => (
           <article key={co.key} id={`cr-p-${co.key}`} role="tabpanel" aria-labelledby={`cr-t-${co.key}`} className={i === at ? 'on' : ''} inert={i !== at}>
             <div className="cr-l">
               <p className="cr-who"><b>{role.company}</b><span>{co.sector}</span></p>
               <h3>{role.title}</h3>
               <p className="cr-lede">{co.lede}</p>
-              {name && role.logos.length > 0 && <p className="cr-brands">{role.logos.map((l) => <Mark key={l.src} l={l} />)}{role.wordmark && <b translate="no">{role.wordmark}</b>}</p>}
+              {brands.length > 0 && <p className="cr-brands">{brands.map((l) => <Mark key={l.src} l={l} />)}{role.wordmark && <b translate="no">{role.wordmark}</b>}</p>}
               {ref && <figure><blockquote dir="auto">{ref.text}</blockquote><figcaption>{ref.img && <img src={ref.img} alt="" width="44" height="44" loading="lazy" decoding="async" />}<span><b>{ref.name}</b><small>{ref.role}</small></span></figcaption></figure>}
               <a className="cr-more" href={hrefOfRole(co.key)} {...tag('Case', `about_role_${co.key}`)}>See the whole job<Ph n="arrow-right" s={16} /></a>
             </div>
