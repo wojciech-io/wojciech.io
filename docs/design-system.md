@@ -701,7 +701,7 @@ Client-side interactive components for rich article experiences. Each uses a sin
 #### Header
 **Path:** `src/components/layout/Header.astro`
 **Props:** none
-**Use:** Global header with navigation, theme toggle, and responsive menu behavior.
+**Use:** Global header: menu panels, phone menu, search, languages and theme. Content, markup and behaviour are shared with the React pages (`src/lib/menu/`, `src/styles/menu.css`).
 **Example:** `<Header />`
 
 #### Nav

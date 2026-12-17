@@ -27,7 +27,7 @@ async function holdReact(page: Page, path = '/', size = { width: 1440, height: 9
   await page.locator('#root header.nav').waitFor();
   return { release: () => go('continue'), fail: () => go('abort') };
 }
-const mounted = (page: Page) => page.waitForFunction(() => !(window as unknown as { __wioEarly?: unknown }).__wioEarly && Object.keys(document.querySelector('#root header.nav')!).some((k) => k.startsWith('__react')));
+const mounted = (page: Page) => page.waitForFunction(() => !(window as unknown as { __wioEarly?: unknown }).__wioEarly && Object.keys(document.querySelector('#root header.nav')!.parentElement!).some((k) => k.startsWith('__react')));
 const ctas = (page: Page) => page.evaluate(() => (window as unknown as { __ctas: string[] }).__ctas);
 const PHONE = { width: 390, height: 844 };
 // The three heroes of the A/B/C test (src/hero-test.ts). b and c are put in place by a script, after the early one.
@@ -38,8 +38,7 @@ test.describe('Clicks before React', () => {
   for (const [device, size] of [['desktop', { width: 1440, height: 900 }], ['phone', PHONE]] as const) {
     test(`Book a call opens the dialog once React is ready, counted once (${device})`, async ({ page }) => {
       const js = await holdReact(page, '/', size);
-      // A phone has no Book a call in its header; the footer link stands for the ones in the page.
-      const link = page.locator(device === 'phone' ? '#root a.pf__btn[data-mp-cta]' : '#root header .nav__cta');
+      const link = page.locator('#root header .nav__cta');
       await expect(link).toHaveAttribute('href', BOOKING);
       await link.click();
       await expect(link).toHaveClass(/is-early/);
@@ -49,19 +48,6 @@ test.describe('Clicks before React', () => {
       expect(page.context().pages()).toHaveLength(1);
       expect((await ctas(page)).filter((c) => c.startsWith('Book a call'))).toHaveLength(1);
       await expect(page.locator('.is-early')).toHaveCount(0);
-    });
-
-    test(`the theme toggle works at once and stays after the mount (${device})`, async ({ page }) => {
-      await page.emulateMedia({ colorScheme: 'light' });
-      const js = await holdReact(page, '/', size);
-      const html = page.locator('html');
-      await page.locator('#root header .nav__theme').click();
-      await expect(html).toHaveAttribute('data-theme', 'dark');
-      js.release();
-      await mounted(page);
-      await expect(html).toHaveAttribute('data-theme', 'dark');
-      await expect(page.locator('#root header .nav__theme')).toHaveAttribute('aria-label', 'Switch to light mode');
-      expect(await page.evaluate(() => localStorage.getItem('ws-theme'))).toBe('dark');
     });
 
     for (const hero of ['a', 'b', 'c'] as const) {
@@ -96,6 +82,21 @@ test.describe('Clicks before React', () => {
     }
   }
 
+  // A phone has the switch in its menu, which waits for the script.
+  test('the theme toggle works at once and stays after the mount', async ({ page }) => {
+    await page.emulateMedia({ colorScheme: 'light' });
+    const js = await holdReact(page);
+    const html = page.locator('html'), toggle = page.locator('#root header .nav__theme');
+    await toggle.click();
+    await expect(html).toHaveAttribute('data-theme', 'dark');
+    await expect(toggle).toHaveAccessibleName('Switch to light mode');
+    js.release();
+    await mounted(page);
+    await expect(html).toHaveAttribute('data-theme', 'dark');
+    await expect(toggle).toHaveAccessibleName('Switch to light mode');
+    expect(await page.evaluate(() => localStorage.getItem('ws-theme'))).toBe('dark');
+  });
+
   for (const hero of ['a', 'b', 'c'] as const) test(`the phone Menu button opens the menu after the mount (hero ${hero})`, async ({ page }) => {
     const js = await holdReact(page, `/?hero=${hero}`, PHONE);
     const button = page.locator('#root header .nav__menu');
@@ -115,7 +116,7 @@ test.describe('Clicks before React', () => {
       await page.mouse.move(700, 600);
       js.release();
       await expect(group).toHaveAttribute('aria-expanded', 'true');
-      await expect(page.locator('#root .mm__wrap')).toHaveClass(/is-open/);
+      await expect(page.locator('#menu-work')).toBeVisible();
     });
   }
 

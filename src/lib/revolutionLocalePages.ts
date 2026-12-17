@@ -88,19 +88,17 @@ export function previewPath(locale: PreviewLocaleKey, page: string): string {
 const CHECK = /<em>(<svg\b[\s\S]*?<\/svg>)<\/em>/;
 
 /**
- * Rewrite the two language lists of the page (the pill popover and the row in the menu) for `current`.
+ * Rewrite the language list in the header for `current`. The phone menu copies it when it opens.
  * A language with an entry in `hrefs` is a link, the others keep a "Soon" mark.
  * `entries` are read from the markup, so a language added to the page needs no change here.
  */
 export function renderLanguageLists(html: string, current: PreviewLocaleKey, hrefs: ReadonlyMap<PreviewLocaleKey, string>): string {
   const byCode = new Map(PREVIEW_LOCALES.map((l) => [l.code, l]));
-  let out = html;
-
-  // Pill popover: <ul><li>...</li>...</ul> after class="lang__p"
-  const pill = /(<div class="lang__p"[^>]*>[\s\S]*?<ul>)([\s\S]*?)(<\/ul>)/.exec(out);
-  if (!pill) throw new Error('revolutionLocalePages: the language pill popover was not found');
+  // <ul><li>...</li>...</ul> after class="lang__p" (src/lib/menu/render.ts)
+  const pill = /(<div class="lang__p"[^>]*>[\s\S]*?<ul>)([\s\S]*?)(<\/ul>)/.exec(html);
+  if (!pill) throw new Error('revolutionLocalePages: the language list of the header was not found');
   const check = CHECK.exec(pill[2])?.[1];
-  if (!check) throw new Error('revolutionLocalePages: the pill popover has no current-language check mark');
+  if (!check) throw new Error('revolutionLocalePages: the language list has no current-language check mark');
   const soonWord = /<span class="soon"[^>]*><b>[A-Z]{2}<\/b><span>[^<]*<\/span><em>([^<]*)<\/em>/.exec(pill[2])?.[1];
   const items = [...pill[2].matchAll(/<li>[\s\S]*?<\/li>/g)].map((m) => {
     const code = /<b>([A-Z]{2})<\/b>/.exec(m[0])?.[1] ?? '';
@@ -109,7 +107,7 @@ export function renderLanguageLists(html: string, current: PreviewLocaleKey, hre
     const lang = /\blang="([^"]+)"/.exec(m[0])?.[1] ?? locale.htmlLang;
     return { locale, lang };
   });
-  if (items.length !== PREVIEW_LOCALES.length) throw new Error(`revolutionLocalePages: expected ${PREVIEW_LOCALES.length} languages in the pill popover, found ${items.length}`);
+  if (items.length !== PREVIEW_LOCALES.length) throw new Error(`revolutionLocalePages: expected ${PREVIEW_LOCALES.length} languages in the list, found ${items.length}`);
   const word = soonWord ?? 'Soon';
   const li = items
     .map(({ locale, lang }) => {
@@ -121,33 +119,7 @@ export function renderLanguageLists(html: string, current: PreviewLocaleKey, hre
       return `<li><span class="soon" lang="${lang}" aria-disabled="true">${head}<em>${word}</em></span></li>`;
     })
     .join('');
-  out = out.replace(pill[0], `${pill[1]}${li}${pill[3]}`);
-  const here = PREVIEW_LOCALES.find((l) => l.key === current);
-  if (!here) throw new Error(`revolutionLocalePages: unknown language ${current}`);
-  out = out.replace(/(<button class="lang__b"[\s\S]*?<b>)[A-Z]{2}(<\/b>)/, `$1${here.code}$2`);
-  const index = PREVIEW_LOCALES.findIndex((l) => l.key === current) + 1;
-  out = out.replace(/(<p class="lang__h"><span>[^<]*<\/span><span>)\d+( \/ )\d+(<\/span>)/, `$1${index}$2${PREVIEW_LOCALES.length}$3`);
-
-  // Row in the menu (optional: the React pages have the pill only)
-  const row = /(<div class="mn__lang"[^>]*>)([\s\S]*?)(<\/div>)/.exec(out);
-  if (!row) return out;
-  const cells = [...row[2].matchAll(/<(?:a|span)\b[^>]*>[A-Z]{2}<\/(?:a|span)>/g)].map((m) => m[0]);
-  if (cells.length !== PREVIEW_LOCALES.length) throw new Error(`revolutionLocalePages: expected ${PREVIEW_LOCALES.length} languages in the menu row, found ${cells.length}`);
-  const cellsOut = cells
-    .map((cell) => {
-      const code = />([A-Z]{2})</.exec(cell)?.[1] ?? '';
-      const locale = byCode.get(code);
-      if (!locale) throw new Error(`revolutionLocalePages: unknown language code "${code}" in the menu row`);
-      const lang = /\blang="([^"]+)"/.exec(cell)?.[1] ?? locale.htmlLang;
-      const href = hrefs.get(locale.key);
-      const link = `href="${href}" hreflang="${lang}" lang="${lang}" data-lang="${locale.key}" title="${locale.name}"`;
-      if (locale.key === current) return `<a ${link} aria-current="true">${code}</a>`;
-      if (href) return `<a ${link}>${code}</a>`;
-      return `<span lang="${lang}" title="${locale.name} · ${word}" aria-disabled="true">${code}</span>`;
-    })
-    .join('');
-  out = out.replace(row[0], `${row[1]}${cellsOut}${row[3]}`);
-  return out;
+  return html.replace(pill[0], () => `${pill[1]}${li}${pill[3]}`);
 }
 
 /* ---------------------------------------------------------------- page */

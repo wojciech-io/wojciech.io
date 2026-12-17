@@ -3,7 +3,7 @@
    click in between used to be lost.
 
    - The theme toggle works here at once. The language list opens here too, so its links can be used.
-   - Menu, the desktop groups, Book a call and the forms wait for React: the last click is held, its control looks
+   - Menu, the desktop groups, the search, Book a call and the forms wait for React: the last click is held, its control looks
      pressed, and early.ts hands it over once after the mount. Any other click, Escape or leaving the page drops it.
    - If home.js fails, a held Book a call goes to Cal.com and a held question goes to the contact page in the same
      language, like the prompt's own link when live answers are off. Afterwards links and forms behave as without a script. A held Book a call also
@@ -39,11 +39,10 @@
     else if (q) location.href = /^\/(revolution\/)?((pl|de|es|it|dk|no|jp|ar)\/)?/.exec(location.pathname)[0] + (location.pathname.indexOf('/revolution/') ? 'contact/' : 'contact.html') + '?q=' + encodeURIComponent(q);
   }
   function fail() { dead = true; leave(); }
-  function theme(button) {
+  function theme() {
     var next = html.dataset.theme === 'dark' ? 'light' : 'dark';
     html.dataset.theme = next;
     try { localStorage.setItem('ws-theme', next); } catch (e) { /* storage off: this page only */ }
-    button.querySelectorAll('span').forEach(function (s) { s.classList.toggle('on'); });
   }
 
   function onClick(e) {
@@ -52,10 +51,10 @@
     drop();
     if (opened && !e.target.closest('.lang__p')) lang(false);
     if (!el || e.defaultPrevented || e.button || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    if (el.matches('.nav__theme')) theme(el);
+    if (el.matches('.nav__theme')) theme();
     else if (el.matches('.lang__b')) { if (!opened) { lang(true); if (!dead) hold(el); } }
     else if (dead) return;
-    else if (el.matches('.nav__menu, .nav__groups > button')) hold(el);
+    else if (el.matches('.nav__menu, .nav__search, .nav__groups > button')) hold(el);
     else if (el.tagName === 'A' && BOOK.test(el.href)) { e.preventDefault(); hold(el); timer = setTimeout(leave, 10000); }
   }
   function onSubmit(e) {
