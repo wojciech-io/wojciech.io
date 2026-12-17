@@ -32,10 +32,12 @@ for (const path of ['/', '/gtm/', '/pl/about/']) test(`${path} requests its bund
   await page.goto(path);
   await page.waitForFunction(() => (document.getElementById('root')?.childElementCount ?? 0) > 0);
 
-  // The module entry once, by its plain address: the chunks import it so, and a second address is a second React.
-  expect(seen.filter((u) => u.startsWith('/revolution/assets/home/home.js')), seen.join('\n')).toEqual(['/revolution/assets/home/home.js']);
+  // The module entry exactly once, by its content: a second address would be a second React.
+  const entry = seen.filter((u) => u.startsWith('/revolution/assets/home/home.js'));
+  expect(entry, seen.join('\n')).toHaveLength(1);
+  expect(entry[0], seen.join('\n')).toMatch(/^\/revolution\/assets\/home\/home\.js\?v=[0-9a-f]{10}$/);
   expect(seen.some((u) => /^\/revolution\/assets\/home\/home\.css\?v=[0-9a-f]{10}$/.test(u)), seen.join('\n')).toBe(true);
-  // home.js by its plain address (above); a string table carries its hash in its name (table.<lang>.<hash>.json).
-  const bare = seen.filter((u) => u !== '/revolution/assets/home/home.js' && !/\/assets\/i18n\/table\.\w+\.[0-9a-f]{10}\.json$/.test(u) && !VERSIONED.test(u) && !HASHED_NAME.test(u.split('?')[0]));
+  // A string table carries its hash in its name (table.<lang>.<hash>.json).
+  const bare = seen.filter((u) => !/\/assets\/i18n\/table\.\w+\.[0-9a-f]{10}\.json$/.test(u) && !VERSIONED.test(u) && !HASHED_NAME.test(u.split('?')[0]));
   expect(bare, `requested without a version:\n${bare.join('\n')}`).toEqual([]);
 });

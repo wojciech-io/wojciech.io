@@ -40,7 +40,7 @@ describe('subscription confirmation', () => {
     fetchMock.mockResolvedValueOnce(Response.json({ id: 'welcome-id' }));
     const response = await confirm();
     expect(response.status).toBe(302);
-    expect(response.headers.get('location')).toContain('confirmed=1');
+    expect(response.headers.get('location')).toBe('https://wojciech.io/newsletter/?confirmed=1');
     expect(fetchMock.mock.calls[1][0]).toBe('https://api.resend.com/contacts');
     expect(JSON.parse(fetchMock.mock.calls[1][1].body)).toEqual({ email, unsubscribed: false });
     expect(records.has(`pending:${token}`)).toBe(false);

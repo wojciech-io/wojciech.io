@@ -24,6 +24,9 @@
       if (label && !url.searchParams.has('utm_content')) url.searchParams.set('utm_content', label);
     };
 
+    // A fixed slug from data-utm-content wins over the label (the React copy, outbound.ts, does the same).
+    const utmContent = (anchor, label) => cleanLabel(anchor.getAttribute('data-utm-content')) || label;
+
     document.addEventListener('click', (event) => {
       const anchor = event.target?.closest?.('a[href]');
       if (!anchor) return;
@@ -42,7 +45,7 @@
       const originalHref = url.toString();
       const label = cleanLabel(anchor.getAttribute('aria-label') || anchor.textContent || anchor.href);
 
-      ensureUtmParams(url, label);
+      ensureUtmParams(url, utmContent(anchor, label));
       const href = url.toString();
       if (anchor.href !== href) anchor.href = href;
 

@@ -6,7 +6,9 @@
  */
 import { cvData } from './cv';
 
-export interface Logo { src: string; alt: string; k?: number }
+/** k: scale in the home strip. tall: a stacked mark (symbol over name), drawn taller on the case pictures; not where the picture has interface at its top.
+    site: the owner's own homepage, where the logo links (logo-link.tsx) */
+export interface Logo { src: string; alt: string; k?: number; tall?: boolean; site?: string }
 
 export interface Role {
   key: string;
@@ -35,19 +37,19 @@ const exp = (company: string) => {
 const r = (key: string, company: string, extra: Omit<Role, 'key' | 'company' | 'title' | 'period' | 'bullets' | 'contract'>): Role => ({ key, company, ...exp(company), ...extra });
 
 export const roles: Role[] = [
-  r('codilime', 'CodiLime', { logos: [{ src: '/revolution/h/img/codilime.svg', alt: 'CodiLime' }], big: 'Lead scoring', line: 'A lead scoring model and funnel dashboard for account priority and handoff quality.', photoBrief: 'network and cloud engineering' }),
-  r('webwave', 'WebWave', { logos: [{ src: '/revolution/h/img/webwave.svg', alt: 'WebWave' }], big: 'Trial starts', line: 'Acquisition sprints across paid, SEO, activation email and product-led onboarding.', photoBrief: 'small businesses building their website' }),
-  r('tekhuset', 'Tekhuset', { logos: [{ src: '/revolution/h/img/iviskin.svg', alt: 'IVISKIN' }], wordmark: 'NEATSVOR', big: 'Checkout first', line: 'I worked on checkout, product pages and tracking, then kept running experiments in the store.', photoBrief: 'robot vacuums and IPL devices at home' }),
-  r('sentione', 'SentiOne', { logos: [{ src: '/revolution/h/img/sentione.svg', alt: 'SentiOne' }], big: 'Five markets', line: 'The same weekly routine, the same pipeline definitions and one log of experiments in every market.', photoBrief: 'contact centres using conversational AI' }),
-  r('gigroup', 'Gi Group Holding', { logos: [{ src: '/revolution/h/img/gigroup.png', alt: 'Gi Group Holding', k: 1.15 }], big: 'Enterprise AI', line: 'AI initiatives and the innovation roadmap for HR operations across country units.', photoBrief: 'staffing, warehouses and recruiting' }),
-  r('getresponse', 'GetResponse', { logos: [{ src: '/revolution/h/img/getresponse.svg', alt: 'GetResponse' }], big: 'Trial to paid', line: 'Lifecycle CRM segmentation, A/B testing and global campaign measurement.', photoBrief: 'email marketing at volume' }),
-  r('marquard', 'Marquard Media Group', { logos: [{ src: '/revolution/h/img/mq-cosmopolitan.svg', alt: 'Cosmopolitan' }, { src: '/revolution/h/img/mq-harpersbazaar.svg', alt: "Harper's Bazaar" }, { src: '/revolution/h/img/mq-esquire.svg', alt: 'Esquire' }, { src: '/revolution/h/img/mq-playboy.svg', alt: 'Playboy' }], big: '9 portals', line: 'one strategy across SEO, UX, PPC, audience growth and monetization.', photoBrief: 'magazines and their portals' }),
-  r('lilla', 'Lilla House Digital', { logos: [], wordmark: 'Lilla House', big: 'Property leads', line: 'SEO and paid lead generation across local property funnels and sales pages.', photoBrief: 'local property, keys and buildings' }),
+  r('codilime', 'CodiLime', { logos: [{ src: '/revolution/h/img/codilime.svg', site: 'https://codilime.com', alt: 'CodiLime' }], big: 'Lead scoring', line: 'A lead scoring model and funnel dashboard for account priority and handoff quality.', photoBrief: 'network and cloud engineering' }),
+  r('webwave', 'WebWave', { logos: [{ src: '/revolution/h/img/webwave.svg', site: 'https://webwave.me', alt: 'WebWave' }], big: 'Trial starts', line: 'Acquisition sprints across paid, SEO, activation email and product-led onboarding.', photoBrief: 'small businesses building their website' }),
+  r('tekhuset', 'Tekhuset', { logos: [{ src: '/revolution/h/img/tekhuset.svg', site: 'https://www.tekhuset.no', alt: 'Tekhuset' }, { src: '/revolution/h/img/iviskin.svg', site: 'https://iviskin.no', alt: 'IVISKIN' }], wordmark: 'NEATSVOR', big: 'Checkout first', line: 'I worked on checkout, product pages and tracking, then kept running experiments in the store.', photoBrief: 'robot vacuums and IPL devices at home' }),
+  r('sentione', 'SentiOne', { logos: [{ src: '/revolution/h/img/sentione.svg', site: 'https://sentione.com', alt: 'SentiOne' }], big: 'Five markets', line: 'The same weekly routine, the same pipeline definitions and one log of experiments in every market.', photoBrief: 'contact centres using conversational AI' }),
+  r('gigroup', 'Gi Group Holding', { logos: [{ src: '/revolution/h/img/gigroup.png', site: 'https://www.gigroupholding.com', alt: 'Gi Group Holding', k: 1.15 }], big: 'Enterprise AI', line: 'AI initiatives and the innovation roadmap for HR operations across country units.', photoBrief: 'staffing, warehouses and recruiting' }),
+  r('getresponse', 'GetResponse', { logos: [{ src: '/revolution/h/img/getresponse.svg', site: 'https://www.getresponse.com', alt: 'GetResponse' }], big: 'Trial to paid', line: 'Lifecycle CRM segmentation, A/B testing and global campaign measurement.', photoBrief: 'email marketing at volume' }),
+  r('marquard', 'Marquard Media Group', { logos: [{ src: '/revolution/h/img/marquard.svg', site: 'https://www.marquardgroup.com', alt: 'Marquard Group', k: 1.5, tall: true }, { src: '/revolution/h/img/mq-cosmopolitan.svg', site: 'https://www.cosmopolitan.com', alt: 'Cosmopolitan' }, { src: '/revolution/h/img/mq-harpersbazaar.svg', site: 'https://www.harpersbazaar.com', alt: "Harper's Bazaar" }, { src: '/revolution/h/img/mq-esquire.svg', site: 'https://www.esquire.com', alt: 'Esquire' }, { src: '/revolution/h/img/mq-playboy.svg', site: 'https://www.playboy.com', alt: 'Playboy' }], big: '9 portals', line: 'one strategy across SEO, UX, PPC, audience growth and monetization.', photoBrief: 'magazines and their portals' }),
+  r('lilla', 'Lilla House Digital', { logos: [{ src: '/revolution/h/img/lhdigital.svg', site: 'https://lhdigital.pl', alt: 'Lilla House Digital', k: 1.5 }], big: 'Property leads', line: 'SEO and paid lead generation across local property funnels and sales pages.', photoBrief: 'local property, keys and buildings' }),
   /* a project, not a job, so it is not in cv.ts: his four author and speaker bios (o-m.pl, sm-manager.pl, pr-manager.pl, infoshare.pl); the year from him, 16.12.2026 */
-  { key: 'moliera2', company: 'Moliera2', title: 'E-commerce project', period: '2018', bullets: [], logos: [], wordmark: 'Moliera2', big: 'Designer fashion', line: 'E-commerce campaigns and a marketing and PR strategy for an online fashion store.', photoBrief: 'designer clothes in an online store' },
-  r('lodz', 'City of Łódź Office', { logos: [{ src: '/revolution/h/img/lodz.png', alt: 'City of Łódź' }], big: '8 years', line: 'of city brand communications, PR campaigns, media relations and crisis communication.', photoBrief: 'Łódź, Piotrkowska Street' }),
-  r('mbank', 'mBank', { logos: [{ src: '/revolution/h/img/mbank.svg', alt: 'mBank' }], big: 'Retail launches', line: 'Retail banking launches, branch campaigns and product communication.', photoBrief: 'bank branches' }),
-  r('lcdnikp', 'LCDNiKP', { logos: [], wordmark: 'LCDNiKP', big: 'IT classes', line: 'Practical IT, CMS and web design for adult learners and public courses.', photoBrief: 'adults in a computer class' }),
+  { key: 'moliera2', company: 'Moliera2', title: 'E-commerce project', period: '2018', bullets: [], logos: [{ src: '/revolution/h/img/moliera2.svg', site: 'https://www.moliera2.com', alt: 'Moliera2', k: .9 }], big: 'Designer fashion', line: 'E-commerce campaigns and a marketing and PR strategy for an online fashion store.', photoBrief: 'designer clothes in an online store' },
+  r('lodz', 'City of Łódź Office', { logos: [{ src: '/revolution/h/img/lodz.png', site: 'https://uml.lodz.pl', alt: 'City of Łódź' }], big: '8 years', line: 'of city brand communications, PR campaigns, media relations and crisis communication.', photoBrief: 'Łódź, Piotrkowska Street' }),
+  r('mbank', 'mBank', { logos: [{ src: '/revolution/h/img/mbank.svg', site: 'https://www.mbank.pl', alt: 'mBank' }], big: 'Retail launches', line: 'Retail banking launches, branch campaigns and product communication.', photoBrief: 'bank branches' }),
+  r('lcdnikp', 'LCDNiKP', { logos: [{ src: '/revolution/h/img/lcdnikp.svg', alt: 'LCDNiKP', k: 1.5 }], big: 'IT classes', line: 'Practical IT, CMS and web design for adult learners and public courses.', photoBrief: 'adults in a computer class' }),
 ];
 
 export const facts = [
@@ -59,7 +61,26 @@ export const facts = [
 export const skills = cvData.skills.en;
 export const tools = cvData.tools;
 export const certifications = cvData.certifications;
-export const education = cvData.education.map((e) => ({ degree: e.degree.en, school: e.school, year: e.year.replace(/\s*–\s*/g, '–') }));
+/* Education by level, not by school (his notes, 17.12.2026): a Phosphor line icon, the level, the field and the year.
+   No school names ("Bez nazw szkół"). Keyed by the English degree in cv.ts, which holds the year. The Mini MBA is not
+   in cv.ts: IBMI Berlin's mini MBA programme in business administration and management, 2021, from him on 17.12.2026. */
+type EduIcon = 'briefcase' | 'chart-line-up' | 'graduation-cap' | 'books' | 'student';
+const LEVEL: Record<string, { icon: EduIcon; level: string; field?: string }> = {
+  'Executive MBA': { icon: 'briefcase', level: 'Executive MBA', field: 'Business administration and management' },
+  'MSc Journalism & Social Comms': { icon: 'graduation-cap', level: 'Master’s degree', field: 'Journalism and social communication' },
+  'Post-graduate · Public Relations': { icon: 'books', level: 'Postgraduate studies', field: 'Public relations' },
+  'BSc International Relations': { icon: 'student', level: 'Bachelor’s degree', field: 'International relations' },
+};
+const fromCv = cvData.education.map((e) => {
+  const l = LEVEL[e.degree.en];
+  if (!l) throw new Error(`about.ts has no level for ${e.degree.en}`);
+  return { ...l, year: e.year.replace(/\s*–\s*/g, '–') };
+});
+export const education: Array<{ icon: EduIcon; level: string; field?: string; year?: string }> = [
+  fromCv[0],
+  { icon: 'chart-line-up', level: 'Mini MBA', field: 'Business administration and management', year: '2021' },
+  ...fromCv.slice(1),
+];
 export const languages = cvData.languages.map((l) => ({ name: l.name.en, level: l.level.en }));
 
 export interface Reference { text: string; name: string; role: string; rel: string; img?: string; li: string; translated?: boolean }
@@ -78,7 +99,6 @@ export const references: Reference[] = [
   { text: 'Wojtek is thorough. He doesn\'t leave loose ends, and you can trust that what he delivers has been checked.', name: 'Piotr Sobczyk', role: 'Runs Captains.pl', rel: 'Same team at GetResponse, now partners at Captains.pl · Dec 2026', img: '/revolution/h/img/refs/piotr-sobczyk.webp', li: 'https://www.linkedin.com/in/piotrsobczyk/' },
   { text: 'Very reliable, thorough, and full of inspiration. A highly motivated and business-oriented member of the team.', name: 'Marcin Idczak', role: 'Tax Manager · PwC', rel: 'Same team · Jan 2021', img: '/revolution/h/img/refs/marcin-idczak.webp', li: 'https://www.linkedin.com/in/marcin-i-5a6b7780/' },
   { text: 'We had the opportunity to cooperate on projects for SentiOne, including the online brand popularity ranking – Social Index. I sincerely recommend!', name: 'Rafał Miazga', role: 'Co-Owner · 4overland.eu', rel: 'Partner company · Jul 2022', img: '/revolution/h/img/refs/rafal-miazga.webp', li: 'https://www.linkedin.com/in/rafalmiazga/' },
-  { text: 'I have been working with Wojciech on the project of modernization of big websites like zeberka.pl. Willingness to hear and understand every side is a good advantage for heads of a department.', name: 'Martyna Badera', role: 'SAFe Scrum Master · Rockwell Automation', rel: 'Wojciech\'s client · Aug 2019', li: 'https://www.linkedin.com/in/martyna-badera-247636161/' },
   { text: 'Wojciech has a lot of experience in public relations. The projects he runs are buttoned up to the last detail.', name: 'Wiktoria Czarnecka', role: 'Historical marketing & PR', rel: 'Different team · Aug 2019', img: '/revolution/h/img/refs/wiktoria-czarnecka.webp', li: 'https://www.linkedin.com/in/wiktoriaczarnecka/', translated: true },
   { text: 'Wojciech\'s contribution to the SentiOne Listen product has been nothing short of extraordinary. His mastery of data-driven strategies has led to continuous growth in our key metrics and translated into many leads and sales.', name: 'Tomasz Tomaszewski', role: 'Product & AI · SentiOne', rel: 'Different team · Jul 2023', img: '/revolution/h/img/refs/tomasz-tomaszewski.webp', li: 'https://www.linkedin.com/in/tom-tomaszewski/' },
   { text: 'Working with Wojtek was a real pleasure. Projects delivered on time, always plenty of fresh ideas, and support backed by expert knowledge and experience.', name: 'Adam Góra', role: 'Master Data Governance · DOZ S.A.', rel: 'Same team · Aug 2019', img: '/revolution/h/img/refs/adam-gora.webp', li: 'https://www.linkedin.com/in/adam-g%C3%B3ra-4612b1124/', translated: true },
@@ -92,5 +112,5 @@ export const channels = [
   { k: 'GitHub', name: 'wojciechluszczynski', note: 'operator-cmo and gtm-agent-repo', href: 'https://github.com/wojciechluszczynski' },
   { k: 'YouTube', name: 'InfoShare 2023 talk', note: 'AI systems, GTM and the products I built', href: 'https://www.youtube.com/watch?v=UWJN-DwqDbE' },
   { k: 'Substack', name: '@wojciechluszczynski', note: 'Newsletter', href: 'https://substack.com/@wojciechluszczynski' },
-  { k: 'X', name: '@w_luszczynski', note: 'Short notes', href: 'https://twitter.com/w_luszczynski' },
+  { k: 'X', name: '@w_luszczynski', note: 'Short notes', href: 'https://x.com/w_luszczynski' },
 ];

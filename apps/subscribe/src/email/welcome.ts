@@ -100,7 +100,7 @@ export function welcomeEmail({ email }: WelcomeEmailProps): string {
                     <table cellpadding="0" cellspacing="0" role="presentation">
                       <tr>
                         <td style="background-color: #eaff00; border-radius: 7px;">
-                          <a href="https://wojciech.io/subscribe/" target="_blank" style="display: inline-block; padding: 14px 28px; font-size: 14px; font-weight: 600; color: #0c0c0c; text-decoration: none; letter-spacing: -0.01em;">
+                          <a href="https://wojciech.io/newsletter/" target="_blank" style="display: inline-block; padding: 14px 28px; font-size: 14px; font-weight: 600; color: #0c0c0c; text-decoration: none; letter-spacing: -0.01em;">
                             Browse recent issues →
                           </a>
                         </td>
