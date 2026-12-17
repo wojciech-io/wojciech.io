@@ -2028,3 +2028,25 @@ body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-top); poi
 
 /* ---------- the end: a plain dark wall, then the lime footer with the navigation's small line icons ---------- */
 .end--dark { background: #0E0E0F !important; }
+
+/* 17.12: the strip of logos closes the first screen under each of the three heroes, on a computer and on a phone.
+   The height of every hero is the screen less the strip, capped by the width as hero a's 1440x900 stage is
+   (main.tsx Hero, prerender.mjs HERO_FIT). --logos-h is the strip's own height. */
+:root { --logos-h: 92px; }
+@media (min-width: 900px) {
+  main > .hb, main > .hc { --hero-h: min(62.5vw, max(calc(100svh - var(--logos-h)), 548px)); box-sizing: border-box; height: var(--hero-h); min-height: 0; overflow: hidden; }
+  /* b: the window is scaled down whole when the screen is short (hero-b.tsx sets the scale), never cut off */
+  main > .hb > .hb__out { transform-origin: 50% 0; }
+  /* c: his stage is no taller than the hero less its 96px top and the 1px hairline, so he and the hairline stay whole */
+  main > .hc .hc__stage { --sh: min(clamp(560px, 50vw, 740px), var(--hero-h) - 97px); }
+}
+@media (max-width: 899px) {
+  :root { --logos-h: 69px; }
+  .mhero { box-sizing: border-box; display: flex; flex-direction: column; min-height: calc(100svh - var(--logos-h)); }
+  .mhero > .mphoto { flex: 1 0 auto; aspect-ratio: auto; height: auto; min-height: 352px; }
+  main > .hb { box-sizing: border-box; display: flex; flex-direction: column; height: calc(100svh - var(--logos-h)); min-height: 600px; }
+  .hb > .hb__out { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin-bottom: 24px; }
+  .hb__plate { flex: 1 1 auto; height: auto !important; min-height: 360px; display: flex; flex-direction: column; }
+  .hb__plate > .lw { flex: 0 1 520px; min-height: 0; }
+  main > .hc { box-sizing: border-box; min-height: calc(100svh - var(--logos-h)); }
+}

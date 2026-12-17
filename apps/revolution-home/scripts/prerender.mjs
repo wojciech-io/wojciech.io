@@ -176,7 +176,8 @@ async function heroStates() {
   }
   return snaps;
 }
-const HERO_FIT = `<script>(function(){var h=document.querySelector('#root .hero');if(!h)return;var s=Math.min(document.documentElement.clientWidth/1440,Math.max(innerHeight,640)/900);h.style.height=Math.round(900*s)+'px';h.firstElementChild.style.setProperty('--s',s)})()</script>`;
+/* The strip of logos (92 px on a computer) closes the first screen under every hero: keep in step with LOGOS_H in main.tsx and --logos-h in app.css. */
+const HERO_FIT = `<script>(function(){var h=document.querySelector('#root .hero');if(!h)return;var s=Math.min(document.documentElement.clientWidth/1440,Math.max(innerHeight-92,548)/900);h.style.height=Math.round(900*s)+'px';h.firstElementChild.style.setProperty('--s',s)})()</script>`;
 /** app.html picks its app from ?app=; another app than the prerendered one waits for React instead of flashing. */
 const APP_GUARD = (k) => `<script>(function(){if((new URLSearchParams(location.search).get('app')||'${k}')!=='${k}')document.documentElement.classList.add('pre-other')})()</script><style>.pre-other #root>*{visibility:hidden}</style>`;
 
