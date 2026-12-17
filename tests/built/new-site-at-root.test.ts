@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { PREVIEW_LOCALES } from '../../src/data/revolution-i18n/locales';
-import { MOUNTED_PAGES, NOT_FOUND, ROOT_NOINDEX, mountedLocales } from '../../src/lib/mountRoot';
+import { MOUNTED_PAGES, NOT_FOUND, RETIRED, ROOT_NOINDEX, mountedLocales } from '../../src/lib/mountRoot';
 import { rootHref, rootPath } from '../../src/lib/rootPages';
 import { DIST, html, requireDist, text } from './helpers';
 
@@ -85,6 +85,13 @@ describe('the preview addresses', () => {
     for (const { page, lang, path } of pages) {
       const base = `/revolution/${lang === 'en' ? '' : `${lang}/`}`;
       for (const from of page === 'index.html' ? [base, base + page] : [base + page, base + page.replace('.html', '')]) expect(rules.get(from), from).toEqual({ to: path, code: '301' });
+    }
+  });
+
+  it('of pages that became no page lead to the nearest one, with or without .html', () => {
+    for (const [page, to] of Object.entries(RETIRED)) {
+      for (const from of [`/revolution/${page}`, `/revolution/${page.replace('.html', '')}`]) expect(rules.get(from), from).toEqual({ to, code: '301' });
+      expect(existsSync(join(DIST, `${to}index.html`)), to).toBe(true);
     }
   });
 
