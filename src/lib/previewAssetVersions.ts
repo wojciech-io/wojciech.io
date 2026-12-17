@@ -12,6 +12,10 @@ import { join, posix } from 'node:path';
  * `<script>` URL gets `?v=<first 10 hex chars of the sha256 of the file>`. A changed file is a
  * different URL and the cache is never asked for the old one.
  *
+ * The module entries of the React bundles (assets/home/home.js) are versioned the same way. Their chunks have
+ * hashed names written into the entry, so the entry's bytes, and so its `?v=`, change whenever a chunk does. The
+ * demos that home.js mounts at run time get their `?v=` from the home build (apps/revolution-home/vite.config.mjs).
+ *
  * Files a script loads at run time from its own directory (`ui.js` loads `motion.css`, `carousel.js`
  * ...) are not in the HTML. They are part of that script's version, and the script hands its own
  * `?v=` on to them (see assets/motion/ui.js), so changing one changes the script's URL too.
@@ -60,6 +64,30 @@ export function versionOfFile(root: string, rel: string): string {
   return digest(parts);
 }
 
+/** Specifiers of static and dynamic imports in a built module: `from"./x.js"`, `import("./x.js")`, `import"./x.js"`. */
+const IMPORTED = /\b(?:from|import)\s*\(?\s*(["'`])(\.{1,2}\/[^"'`]+)\1/g;
+
+/**
+ * A module entry linked with `?v=` is a different module record from the same file imported by its plain address.
+ * The bundles (apps/revolution-home, apps/revolution-demos) keep shared code in hashed chunks that do not import
+ * their entry, so the versioned address is the only one. If a build ever made a chunk import the entry, the page
+ * would load the entry twice (two Reacts): fail the build instead, naming the chunk.
+ */
+export function assertEntryNotImported(root: string, rel: string): void {
+  const dir = posix.dirname(rel);
+  for (const name of readdirSync(join(root, dir), { recursive: true }) as string[]) {
+    const from = posix.join(dir, name.split('\\').join('/'));
+    if (!from.endsWith('.js') || from === rel) continue;
+    const code = readFileSync(join(root, from), 'utf8');
+    for (const m of code.matchAll(IMPORTED)) {
+      if (posix.normalize(posix.join(posix.dirname(from), m[2].split('?')[0])) === rel) {
+        throw new Error(`previewAssetVersions: ${from} imports the module entry ${rel} by its plain address, so the `
+          + `versioned ${rel}?v= would load it twice. Keep shared code out of the entry (a chunk of its own).`);
+      }
+    }
+  }
+}
+
 /**
  * Add `?v=` to every local stylesheet and script URL of one preview page.
  * @param html the page
@@ -71,10 +99,9 @@ export function versionPreviewHtml(html: string, pageDir: string, root: string):
     // The React pages link their bundle by site path (/revolution/assets/home/home.js). Vite names the entry and
     // its stylesheet without a hash, so they need the same ?v= as the relative links of the static pages.
     if (url.startsWith(PREVIEW_PATH)) {
-      // Not the module entry: its chunks import it by its plain address, and a second address loads a second copy
-      // (two Reacts, and every page that loads a chunk breaks). It is served with no-cache (public/_headers).
-      const version = versionOfFile(root, url.slice(PREVIEW_PATH.length)); // a missing file still fails the build
-      if (/\btype="module"/.test(open)) return `${open}${url}${close}`;
+      const rel = url.slice(PREVIEW_PATH.length);
+      const version = versionOfFile(root, rel); // a missing file still fails the build
+      if (/\btype="module"/.test(open)) assertEntryNotImported(root, rel);
       return `${open}${withVersion(url, query, version)}${close}`;
     }
     if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|\/)/i.test(url)) return whole; // absolute, external or data:

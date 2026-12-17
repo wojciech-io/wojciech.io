@@ -92,19 +92,30 @@ describe('versionPreviewHtml', () => {
     expect(versionPreviewHtml(html, '', root)).toBe(html);
   });
 
-  it('versions links by site path into /revolution/ from a page in any folder, all but the module entry', () => {
-    put('assets/home/home.js', 'react()');
+  it('versions links by site path into /revolution/ from a page in any folder, the module entry too', () => {
+    put('assets/home/home.js', 'react();import("./chunks/lib-AbCdEf12.js")');
+    put('assets/home/chunks/lib-AbCdEf12.js', 'export const lib=1');
     put('assets/home/home.css', 'r{}');
     const tags = '<link rel="stylesheet" href="/revolution/assets/home/home.css"><script type="module" src="/revolution/assets/home/home.js"></script>';
     const want =
       `<link rel="stylesheet" href="/revolution/assets/home/home.css?v=${v('assets/home/home.css')}">` +
-      // its chunks import the entry by its plain address; a second address would load a second React
-      '<script type="module" src="/revolution/assets/home/home.js"></script>';
+      `<script type="module" src="/revolution/assets/home/home.js?v=${v('assets/home/home.js')}"></script>`;
     expect(versionPreviewHtml(tags, '', root)).toBe(want);
     expect(versionPreviewHtml(tags, 'apps', root)).toBe(want);
     expect(versionPreviewHtml(want, '', root), 'idempotent').toBe(want);
-    expect(versionPreviewHtml(want.replace('home.js"', 'home.js?v=0123456789"'), '', root), 'an old ?v= on the entry goes').toBe(want);
+    expect(versionPreviewHtml(want.replace(/home\.js\?v=\w+"/, 'home.js?v=0123456789"'), '', root), 'an old ?v= on the entry is replaced').toBe(want);
     expect(() => versionPreviewHtml('<script type="module" src="/revolution/assets/home/gone.js"></script>', '', root)).toThrow(/gone\.js/);
+  });
+
+  it('fails the build when a chunk imports the module entry by its plain address (the page would load it twice)', () => {
+    put('assets/twice/main.js', 'boot()');
+    put('assets/twice/chunks/page-12345678.js', 'import{a as b}from"../main.js";b()');
+    expect(() => versionPreviewHtml('<script type="module" src="/revolution/assets/twice/main.js"></script>', '', root))
+      .toThrow(/chunks\/page-12345678\.js imports the module entry assets\/twice\/main\.js/);
+    // a chunk that imports only other chunks is fine
+    put('assets/twice/chunks/page-12345678.js', 'import("./other-12345678.js")');
+    expect(versionPreviewHtml('<script type="module" src="/revolution/assets/twice/main.js"></script>', '', root))
+      .toBe(`<script type="module" src="/revolution/assets/twice/main.js?v=${v('assets/twice/main.js')}"></script>`);
   });
 
   it('replaces a hand-kept ?v= by the content hash, keeps other parameters and is idempotent', () => {
