@@ -93,7 +93,7 @@ export function ContactPage() {
         <div className="c-progress"><span>{done ? 'Ready to send' : 'Write your brief'}</span><i><u style={{ width: `${(Math.min(step, 4) / 4) * 100}%` }} /></i><span>{String(Math.min(step + 1, 4)).padStart(2, '0')} / 04</span></div>
         <div className="c-ways">
           <a className="c-way" href={CAL} target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="contact"><small>Skip the brief</small><b>Book a 30-minute call</b></a>
-          <button className="c-way" onClick={copy}><small>{copied ? 'Copied' : 'Email'}</small><b>{MAIL}</b></button>
+          <button className="c-way" onClick={copy}><small>{copied ? 'Copied' : 'Email'}</small><b>{MAIL.split('@')[0]}<span>@</span>{MAIL.split('@')[1]}</b></button>
           <a className="c-way" href="https://www.linkedin.com/in/wojciech-luszczynski" target="_blank" rel="noopener"><small>LinkedIn</small><b>Send a message</b></a>
         </div>
       </section>

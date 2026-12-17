@@ -42,7 +42,7 @@ describe('Astro Home on `/`', () => {
 
   it.skipIf(newHomeOnRoot)('tags its booking and newsletter CTAs for the click tracker, with a location each', () => {
     const tags = [...page.matchAll(/data-mp-cta="([^"]+)" data-mp-location="([^"]+)"/g)].map((m) => `${m[1]} @ ${m[2]}`);
-    for (const tag of ['Book a call @ header', 'Book a call @ cta_band', 'Book a call @ mobile_nav', 'AI Espresso @ mobile_nav']) {
+    for (const tag of ['Book a call @ header', 'Book a call @ cta_band', 'Book a call @ mobile_nav', 'newsletter @ mobile_nav']) {
       expect(tags, tag).toContain(tag);
     }
   });

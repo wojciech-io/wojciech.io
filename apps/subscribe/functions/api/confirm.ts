@@ -15,7 +15,7 @@ interface PagesFunctionContext {
 // Where to send the browser after confirming — the real marketing page now
 // lives on the main site; this function (and the token/KV it reads) still
 // lives on subscribe.wojciech.io, only the post-confirm landing spot moved.
-const SITE_URL = 'https://wojciech.io/subscribe';
+const SITE_URL = 'https://wojciech.io/newsletter';
 const FROM = 'Wojciech from AI Espresso <hello@wojciech.io>';
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 

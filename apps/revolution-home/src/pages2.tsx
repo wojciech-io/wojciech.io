@@ -37,8 +37,8 @@ const Picture = ({ r, big }: { r: Role; big?: boolean }) => (
   <>
     <img key={r.key} src={casePicture(r.key, 1200)} srcSet={`${casePicture(r.key, 720)} 720w, ${casePicture(r.key, 1200)} 1200w`} sizes={big ? '(max-width: 900px) 100vw, 760px' : '(max-width: 900px) 100vw, 680px'} alt="" loading={big ? undefined : 'lazy'} decoding="async" />
     <span className="y-mark" aria-hidden="true" translate="no">
-      {r.logos.slice(0, 2).map((l) => <img key={l.src} className={TALL.includes(r.key) ? 'is-tall' : undefined} src={l.src} alt="" />)}
-      {r.wordmark && <span>{r.wordmark}</span>}
+      {r.logos.slice(0, 2).map((l) => <img key={l.src} className={TALL.includes(r.key) || l.tall ? 'is-tall' : undefined} src={l.src} alt="" />)}
+      {r.logos.length < 2 && r.wordmark && <span>{r.wordmark}</span>}
     </span>
   </>
 );

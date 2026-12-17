@@ -15,7 +15,7 @@ ${[
     row('Name', SITE.nameDisplay),
     row('Does', 'builds revenue systems for B2B teams, then runs them'),
     row('Speaks', 'Polish, English'),
-    row('Since', '20 years in marketing, 10 of them in B2B SaaS'),
+    row('Since', '20 years in marketing: 10 in B2B SaaS, 10 in GTM'),
     row('Say hi', SITE.email),
   ].join('\n')}
 
@@ -24,7 +24,7 @@ ${[
 ${[
     row('LinkedIn', SITE.linkedin),
     row('GitHub', SITE.github),
-    row('X', SITE.twitter.replace('twitter.com', 'x.com')),
+    row('X', SITE.twitter),
     row('Substack', SITE.substack),
     row('Spotify', `${SITE.spotify} (in Polish)`),
   ].join('\n')}
@@ -34,7 +34,7 @@ ${[
 ${[
     row('Articles', `${origin}/insights/ (${articles} and counting)`),
     row('RSS', `${origin}/rss.xml`),
-    row('Newsletter', `${SITE.subscribeUrl}/`),
+    row('Newsletter', `${origin}/newsletter/`),
     row('Now', `${origin}/now/`),
   ].join('\n')}
 

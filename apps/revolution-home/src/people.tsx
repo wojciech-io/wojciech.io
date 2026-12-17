@@ -44,7 +44,11 @@ const initials = (n: string) => n.split(/\s+/).filter(Boolean).map((w) => w[0]).
    word. Every quote is in the page, stacked in one cell, so the stage keeps its height whoever speaks. Someone without a
    photo gets initials. The last tile leads to LinkedIn, where the recommendations were written. */
 const RECS = 'https://www.linkedin.com/in/wojciech-luszczynski/details/recommendations/';
-const Face = ({ p, size }: { p: (typeof references)[number]; size: number }) => (p.img ? <img src={p.img} alt="" width={size} height={size} loading="lazy" decoding="async" /> : <span className="rf-ini" aria-hidden="true">{initials(p.name)}</span>);
+/* refs/sq/ holds each person's own photo at its real resolution (mostly 640 px, square): no upscaling, no painted-in edges.
+   refs/wall/ is the same photo cropped so every face has the same size and eye line, for the wall (17.12, Wojciech:
+   one standard). The 800 x 704 files next to them stay for the small faces elsewhere on the site. */
+const pic = (src: string, kind: 'sq' | 'wall') => src.replace('/refs/', `/refs/${kind}/`);
+const Face = ({ p, size, kind }: { p: (typeof references)[number]; size: number; kind: 'sq' | 'wall' }) => (p.img ? <img src={pic(p.img, kind)} alt="" width={size} height={size} loading="lazy" decoding="async" /> : <span className="rf-ini" aria-hidden="true">{initials(p.name)}</span>);
 const long = (t: string) => (t.length > 230 ? 'is-long' : t.length > 150 ? 'is-mid' : undefined);
 export function References() {
   const [at, on] = useLit();
@@ -55,7 +59,7 @@ export function References() {
         <div className="rf-stage">
           {references.map((p, i) => { const [rel, when] = p.rel.split(' · '); return (
             <figure key={p.name} id={`rf-say-${i}`} className={`rf-say${i === at ? ' is-on' : ''}`}>
-              <Face p={p} size={800} />
+              <Face p={p} size={360} kind="sq" />
               <div className="rf-words">
                 <p className="rf-rel"><b>{rel}</b>{when && <span>{when}</span>}</p>
                 <blockquote className={long(p.text)} dir="auto">“{p.text}”</blockquote>
@@ -68,7 +72,7 @@ export function References() {
         </div>
         <ul className="rf-wall">
           {references.map((p, i) => (
-            <li key={p.name}><button type="button" className={i === at ? 'is-on' : undefined} aria-pressed={i === at} aria-controls={`rf-say-${i}`} {...on(i)}><Face p={p} size={160} /><span>{p.name}</span></button></li>
+            <li key={p.name}><button type="button" className={i === at ? 'is-on' : undefined} aria-pressed={i === at} aria-controls={`rf-say-${i}`} {...on(i)}><Face p={p} size={160} kind="wall" /><span>{p.name}</span></button></li>
           ))}
           <li><a className="rf-more" href={RECS} target="_blank" rel="noopener"><span>All on LinkedIn</span></a></li>
         </ul>
