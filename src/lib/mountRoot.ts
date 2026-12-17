@@ -15,7 +15,8 @@ import sharp from 'sharp';
 import { NOTE_PUBLISHED, ROOT_DESCRIPTIONS, ROOT_TITLES } from '../data/rootSeo';
 import { PREVIEW_LOCALES, TRANSLATED_PAGES, type PreviewLocale } from '../data/revolution-i18n/locales';
 import { hreflangToOgLocale } from '../data/locales';
-import { PINTEREST_DOMAIN_VERIFY, personName, titleWithSite } from '../data/site';
+import { PINTEREST_DOMAIN_VERIFY, SITE as SITE_DATA, personName, titleWithSite } from '../data/site';
+import { espressoSchema } from '../data/espressoSchema';
 import { siteSchema } from '../data/siteSchema';
 import { ogArt, ogScene, renderOgImage, type OgArt } from './ogImage';
 import { astroScenes, PAGE_SCENES } from '../data/ogScenes';
@@ -194,6 +195,16 @@ export function mountPage(source: string, page: string, locale: PreviewLocale, o
     datePublished: published, author: { '@type': 'Person', '@id': `${SITE}/#person`, name, url: `${SITE}/` },
     publisher: { '@id': `${SITE}/#person` }, mainEntityOfPage: { '@id': `${url}#webpage` }, isPartOf: { '@id': `${SITE}/#website` },
   } : null;
+  // The newsletter page shows both forms of AI Espresso: the newsletter, which the Astro footer describes on its pages,
+  // and the podcast in Polish on Spotify, which had no entity at all (audit of 17.12.2026).
+  const espresso = page === 'newsletter.html' ? [
+    espressoSchema(locale.key),
+    {
+      '@context': 'https://schema.org', '@type': 'PodcastSeries', '@id': `${SITE}/newsletter/#podcast`, name: 'AI Espresso',
+      description: 'AI Espresso as a podcast, in Polish.', url: SITE_DATA.spotify, inLanguage: 'pl',
+      author: { '@id': `${SITE}/#person` }, sameAs: [SITE_DATA.spotify],
+    },
+  ] : [];
   const webPage = {
     '@context': 'https://schema.org', '@type': PAGE_TYPES[page] ?? 'WebPage', '@id': `${url}#webpage`, url,
     name: text.title, description: text.description, inLanguage: locale.htmlLang,
@@ -227,7 +238,7 @@ export function mountPage(source: string, page: string, locale: PreviewLocale, o
     `<meta name="twitter:image" content="${SITE}${image}">`,
     `<meta name="twitter:image:alt" content="${title}">`,
     ...(errorScript ? [`<script type="module" src="${errorScript}"></script>`] : []),
-    ...(index ? [...siteSchema(name), webPage, ...(article ? [article] : []), ...pageSchema(source, page, url, text, locale.htmlLang, parent)].map((o) => `<script type="application/ld+json">${json(o)}</script>`) : []),
+    ...(index ? [...siteSchema(name), webPage, ...(article ? [article] : []), ...espresso, ...pageSchema(source, page, url, text, locale.htmlLang, parent)].map((o) => `<script type="application/ld+json">${json(o)}</script>`) : []),
   ].join('\n');
   html = html.replace(/<meta name="robots" content="noindex, nofollow">/, () => head);
 

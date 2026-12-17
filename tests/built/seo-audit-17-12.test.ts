@@ -82,6 +82,15 @@ describe('the short notes under /insights/', () => {
   });
 });
 
+describe('AI Espresso', () => {
+  it('the newsletter page describes the newsletter and the podcast in every language', () => {
+    for (const l of PREVIEW_LOCALES) {
+      const types = blocks(page.get(rootPath('newsletter.html', l.key))!).map((b) => b['@type']);
+      expect(types, l.key).toEqual(expect.arrayContaining(['Periodical', 'PodcastSeries']));
+    }
+  });
+});
+
 describe('titles', () => {
   it('carry the site name only where title and name fit in the limit', () => {
     const long = sitemap.filter((path) => {
