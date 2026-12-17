@@ -21,7 +21,6 @@ const PAGES = [
   '/insights/',
   '/insights/claude-code-vs-clay/',
   '/contact/',
-  '/subscribe/',
   '/apps/notch/',
 ] as const;
 

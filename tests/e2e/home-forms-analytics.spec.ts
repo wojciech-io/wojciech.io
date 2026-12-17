@@ -73,9 +73,9 @@ const calls = (page: Page): Promise<Call[]> => page.evaluate(() => (window as an
 const PAGES = [
   // Booking in the footer button and the footer link list; newsletter in the footer card and the footer link list.
   // The header menu renders its links only while open.
-  { path: '/', least: { 'Book a call': 2, 'AI Espresso': 2 } },
+  { path: '/', least: { 'Book a call': 2, newsletter: 2 } },
   // Booking in the header and the phone menu, newsletter in the phone menu.
-  { path: '/insights/', least: { 'Book a call': 2, 'AI Espresso': 1 } },
+  { path: '/insights/', least: { 'Book a call': 2, newsletter: 1 } },
 ] as const;
 
 for (const { path, least } of PAGES) test.describe(`${path}: click tracking and consent`, () => {

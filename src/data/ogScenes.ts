@@ -25,7 +25,7 @@ export const PAGE_SCENES: Record<string, string> = {
 /** Pages Astro builds, by path without the language. */
 const ASTRO_SCENES: Record<string, string> = {
   insights: 'insights', compare: 'compare', now: 'now', resources: 'library', terms: 'terms', 'ai-systems': 'autonomous-ai-agents-compared',
-  subscribe: 'espresso', cv: 'cv', 'apps/academy': 'academy', search: 'search',
+  cv: 'cv', 'apps/academy': 'academy', search: 'search',
 };
 
 const MAKERS: [RegExp, string][] = [[/gemini/, 'gemini'], [/grok/, 'grok'], [/claude|fable|opus|sonnet|haiku|mythos/, 'claude'], [/gpt|chatgpt|openai/, 'openai']];

@@ -66,7 +66,24 @@ function Inbox({ Mark }: { Mark: MarkT }) {
     </div>);
 }
 
+/**
+ * The double opt-in link (apps/subscribe/functions/api/confirm.ts) lands here as ?confirmed=1; older emails go to
+ * /subscribe/?confirmed=1, which _redirects forwards with the query. Read after the first render, so the
+ * prerendered markup and hydration stay the same, then dropped from the address so a reload or a shared link
+ * shows the form again.
+ */
+function useConfirmed() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    if (new URLSearchParams(location.search).get('confirmed') !== '1') return;
+    setOn(true);
+    history.replaceState(history.state, '', location.pathname + location.hash);
+  }, []);
+  return on;
+}
+
 export function NewsletterPage({ Mark }: { Mark: MarkT }) {
+  const confirmed = useConfirmed();
   return (
     <main id="main" className="q-pg es">
       <header className="wrap es-top">
@@ -74,7 +91,9 @@ export function NewsletterPage({ Mark }: { Mark: MarkT }) {
           <p className="es-brand">AI Espresso</p>
           <h1 className="q-h1">AI moved <mark>overnight</mark></h1>
           <p className="q-lede">Three changes that touch GTM work, in your inbox on weekday mornings. Under three minutes.</p>
-          <SignUp id="nl-top" />
+          {confirmed
+            ? <div className="q-nlok" role="status"><b>You’re in. Thanks for confirming.</b><span>A short welcome note is on its way. The next issue lands on a weekday morning.</span></div>
+            : <SignUp id="nl-top" />}
           <p className="q-small">Prefer Substack? <a href="https://substack.com/@wojciechluszczynski" target="_blank" rel="noopener">Read it there</a>.</p>
         </div>
         <a className="es-cup" href="#issues" aria-label="Read the June issues">

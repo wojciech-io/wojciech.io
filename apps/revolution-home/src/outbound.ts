@@ -35,6 +35,11 @@ const ensureUtmParams = (url: URL, label: string | undefined): void => {
   if (label && !url.searchParams.has('utm_content')) url.searchParams.set('utm_content', label);
 };
 
+/** The utm_content of a link: its `data-utm-content` when it has one (a fixed slug, the same in every language,
+    such as the company logos of logo-link.tsx), otherwise its label. */
+export const utmContent = (anchor: Pick<Element, 'getAttribute'>, label: string | undefined): string | undefined =>
+  cleanLabel(anchor.getAttribute('data-utm-content')) || label;
+
 export function initOutboundTelemetry(): void {
   const w = window as typeof window & { __wioOutboundTelemetryReady?: boolean };
   if (w.__wioOutboundTelemetryReady) return;
@@ -60,7 +65,7 @@ export function initOutboundTelemetry(): void {
     const originalHref = url.toString();
     const label = cleanLabel(anchor.getAttribute('aria-label') || anchor.textContent || anchor.href);
 
-    ensureUtmParams(url, label);
+    ensureUtmParams(url, utmContent(anchor, label));
     const href = url.toString();
     if (anchor.href !== href) anchor.href = href;
 

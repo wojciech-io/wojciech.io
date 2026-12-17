@@ -15,7 +15,7 @@ import sharp from 'sharp';
 import { ROOT_DESCRIPTIONS, ROOT_TITLES } from '../data/rootSeo';
 import { PREVIEW_LOCALES, TRANSLATED_PAGES, type PreviewLocale } from '../data/revolution-i18n/locales';
 import { hreflangToOgLocale } from '../data/locales';
-import { personName } from '../data/site';
+import { PINTEREST_DOMAIN_VERIFY, personName } from '../data/site';
 import { siteSchema } from '../data/siteSchema';
 import { ogArt, ogScene, renderOgImage, type OgArt } from './ogImage';
 import { astroScenes, PAGE_SCENES } from '../data/ogScenes';
@@ -195,6 +195,7 @@ export function mountPage(source: string, page: string, locale: PreviewLocale, o
     `<title>${title}</title>`,
     `<meta name="description" content="${description}">`,
     `<meta name="author" content="${name}">`,
+    `<meta name="p:domain_verify" content="${PINTEREST_DOMAIN_VERIFY}">`,
     ...(index ? [`<link rel="canonical" href="${url}">`] : ['<meta name="robots" content="noindex, follow">']),
     ...alternates,
     '<meta property="og:type" content="website">',
