@@ -4,7 +4,7 @@
 // public wojciech.io traffic always passes through with security headers.
 
 import { verifyToken } from './_utils/crypto';
-import { PUBLIC_SECURITY_HEADERS } from '../src/lib/securityHeaders';
+import { PUBLIC_SECURITY_HEADERS, resourcePolicyFor } from '../src/lib/securityHeaders';
 import { isGateAsset, loginPageFor } from '../src/lib/appGate';
 
 interface Env {
@@ -45,11 +45,12 @@ const ALLOWED = [
 
 export { PUBLIC_SECURITY_HEADERS };
 
-function applySecurityHeaders(response: Response): Response {
+function applySecurityHeaders(response: Response, pathname: string): Response {
   const headers = new Headers(response.headers);
   for (const [key, value] of Object.entries(PUBLIC_SECURITY_HEADERS)) {
     headers.set(key, value);
   }
+  headers.set('cross-origin-resource-policy', resourcePolicyFor(pathname));
   return new Response(response.body, { status: response.status, headers });
 }
 
@@ -79,7 +80,7 @@ export const onRequest: PagesFunction<Env> = async (ctx) => {
   // EN page and switch language via the nav. Locale homepages stay at /<locale>/.
   if (!isGatedHost(url.hostname)) {
     const response = await next();
-    return applySecurityHeaders(response);
+    return applySecurityHeaders(response, url.pathname);
   }
 
   // The files of the Woody sign-in screen (picture, fonts, icon) are public too.

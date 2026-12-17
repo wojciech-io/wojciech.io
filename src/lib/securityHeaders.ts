@@ -50,3 +50,17 @@ export const PUBLIC_SECURITY_HEADERS: Record<string, string> = {
     "upgrade-insecure-requests",
   ].join('; '),
 };
+
+/* Files other sites embed by URL: the images in the hello@wojciech.io email
+ * signatures. Gmail, Apple Mail and Thunderbird load them from their own
+ * origin, and `cross-origin-resource-policy: same-origin` makes the browser
+ * refuse them, so the signature shows broken images. These paths answer with
+ * `cross-origin` instead; everything else keeps `same-origin`.
+ */
+export const CROSS_ORIGIN_EMBED_PREFIXES = ['/images/email/'] as const;
+
+export function resourcePolicyFor(pathname: string): string {
+  return CROSS_ORIGIN_EMBED_PREFIXES.some((prefix) => pathname.startsWith(prefix))
+    ? 'cross-origin'
+    : PUBLIC_SECURITY_HEADERS['cross-origin-resource-policy'];
+}
