@@ -118,7 +118,8 @@ test.describe('Cookie banner', () => {
     await page.goto(pageUrl('/'));
     await lookAround(page);
     await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'shown');
-    await page.locator('footer a[href="/privacy/"]').click();
+    // The legal line, not the Privacy link in the AI Espresso consent above it.
+    await page.locator('footer .pf__base a[href="/privacy/"]').click();
     await expect(page).toHaveURL(/\/privacy\//);
     await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'shown');
     await page.locator('#cookie-decline').click();

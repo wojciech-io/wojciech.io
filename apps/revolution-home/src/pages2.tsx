@@ -19,7 +19,6 @@ import { Cover } from './covers';
 type Item = { slug: string; type: string; kind: string; title: string; summary: string; status?: string; preview?: { kind: string; src?: string; srcDark?: string }; open?: { kind: string; href?: string; label: string; size?: string; command?: string }; app?: { mark?: string } };
 const items = () => library().items as Item[];
 const ext = (h?: string) => (h && /^https?:/.test(h) ? { target: '_blank', rel: 'noopener' } : {});
-const Arrow = () => <Ph n="caret-right" s={14} />;
 
 export { LibraryPage } from './library';
 
@@ -38,8 +37,8 @@ const Picture = ({ r, big }: { r: Role; big?: boolean }) => (
   <>
     <img key={r.key} src={casePicture(r.key, 1200)} srcSet={`${casePicture(r.key, 720)} 720w, ${casePicture(r.key, 1200)} 1200w`} sizes={big ? '(max-width: 900px) 100vw, 760px' : '(max-width: 900px) 100vw, 680px'} alt="" loading={big ? undefined : 'lazy'} decoding="async" />
     <span className="y-mark" aria-hidden="true" translate="no">
-      {r.logos.slice(0, 2).map((l) => <img key={l.src} className={TALL.includes(r.key) ? 'is-tall' : undefined} src={l.src} alt="" />)}
-      {r.wordmark && <span>{r.wordmark}</span>}
+      {r.logos.slice(0, 2).map((l) => <img key={l.src} className={TALL.includes(r.key) || l.tall ? 'is-tall' : undefined} src={l.src} alt="" />)}
+      {r.logos.length < 2 && r.wordmark && <span>{r.wordmark}</span>}
     </span>
   </>
 );
@@ -61,7 +60,7 @@ export function CasesPage() {
               <p className="y-tags y-tags--dark"><span>{r.company}</span><span className="y-years">{r.period}</span></p>
               <h2>{r.line}</h2>
               <p className="y-who"><b>Wojciech Luszczynski</b><span>{r.title}</span></p>
-              <a className="y-pill y-pill--wide y-pill--dark" href={hrefOfRole(r.key)} {...tag('Case', 'cases_feature')}>Read more<Arrow /></a>
+              <a className="y-pill y-pill--wide y-pill--dark" href={hrefOfRole(r.key)} {...tag('Case', 'cases_feature')}>Read more</a>
               <div className="y-dots">{top.map((x, k) => <button key={x.key} aria-label={x.company} className={k === f ? 'on' : ''} onClick={() => setF(k)} />)}</div>
             </div>
           </div>
@@ -77,7 +76,7 @@ export function CasesPage() {
               <p className="y-tags"><span>{x.company}</span><span className="y-years">{x.period}</span></p>
               <h3>{x.line}</h3>
               <p className="y-who"><span>{x.title}</span></p>
-              <span className="y-pill y-pill--wide">Read more<Arrow /></span>
+              <span className="y-pill y-pill--wide">Read more</span>
             </a>
           ))}
         </div>
@@ -89,7 +88,7 @@ export function CasesPage() {
             <Cover id={p.slug} />
             <p className="y-tags"><span>{p.cat}</span><span>{p.min} min</span></p>
             <h3>{p.title}</h3>
-            <span className="y-pill y-pill--wide">Read the note<Arrow /></span>
+            <span className="y-pill y-pill--wide">Read the note</span>
           </a>))}</div>
       </section>}
     </main>
@@ -148,7 +147,7 @@ export function StackPage({ Mark }: { Mark: ComponentType<{ n: string }> }) {
             <Plate n={t.n} Mark={Mark} />
             <h3>{t.n}</h3>
             <div className="tk-says"><p>{USES[t.n].d}</p><div><small>What you can do with it</small><p>{USES[t.n].x}</p></div></div>
-            <span className="y-pill">{t.cat}<Arrow /></span>
+            <span className="y-pill">{t.cat}</span>
           </a>))}
           {!list.length && <p className="y-none">Nothing in the stack matches “{q}”.</p>}
         </div>
@@ -176,8 +175,8 @@ export function AppPage({ theme }: { theme: string }) {
         <h1>{a.tag}</h1>
         <p>{sum[0]}</p>
         <div className="v-cta">
-          {a.state === 'Live demo' ? <a className="v-btn" href={a.url} target="_blank" rel="noopener">Open the demo<Arrow /></a> : <span className="v-btn is-off">Preview soon</span>}
-          {repo && <a className="y-pill" href={repo} target="_blank" rel="noopener">Code on GitHub<Arrow /></a>}
+          {a.state === 'Live demo' ? <a className="v-btn" href={a.url} target="_blank" rel="noopener">Open the demo</a> : <span className="v-btn is-off">Preview soon</span>}
+          {repo && <a className="y-pill" href={repo} target="_blank" rel="noopener">Code on GitHub</a>}
         </div>
       </header>
       <section className="wrap">

@@ -35,7 +35,7 @@ const Bar = ({ who, title, sub, k, v, cta, outline, extra }: { who: ReactNode; t
     <span className="u-bar__t"><b>{title}</b><small>{sub}</small></span>
     <span className="u-bar__k"><small>{k}</small><b>{v}</b></span>
     {extra && <span className="u-btn u-btn--ghost">{extra}</span>}
-    <span className={`u-btn${outline ? ' u-btn--ghost' : ''}`}>{cta}<i aria-hidden="true"><Ph n="arrow-right" /></i></span>
+    <span className={`u-btn${outline ? ' u-btn--ghost' : ''}`}>{cta}</span>
   </div>
 );
 function Seg({ items, wide }: { items: string[]; wide?: boolean }) {

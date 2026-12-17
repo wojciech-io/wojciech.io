@@ -148,7 +148,7 @@ export const cvData: CvData = {
   },
   presentLabel: { en: 'present', pl: 'obecnie', de: 'heute', dk: 'nu', no: 'nå', jp: '現在', it: 'oggi', es: 'actualidad' },
   contractLabel: { en: 'Contract', pl: 'Kontrakt', de: 'Vertrag', dk: 'Kontrakt', no: 'Kontrakt', jp: '契約', it: 'Contratto', es: 'Contrato' },
-  printButton: { en: 'Save as PDF →', pl: 'Zapisz jako PDF →', de: 'Als PDF speichern →', dk: 'Gem som PDF →', no: 'Lagre som PDF →', jp: 'PDFとして保存 →', it: 'Salva come PDF →', es: 'Guardar como PDF →' },
+  printButton: { en: 'Save as PDF', pl: 'Zapisz jako PDF', de: 'Als PDF speichern', dk: 'Gem som PDF', no: 'Lagre som PDF', jp: 'PDFとして保存', it: 'Salva come PDF', es: 'Guardar como PDF' },
 
   experience: [
     {
@@ -936,7 +936,7 @@ export const cvData: CvData = {
         it: 'Executive MBA',
         es: 'Executive MBA',
       },
-      school: 'Collegium Humanum',
+      school: 'Uczelnia Biznesu i Nauk Stosowanych „Varsovia”',
       year: '2021',
     },
     {

@@ -1,12 +1,13 @@
 /* References on About (people.tsx): the stage with one voice, the wall of faces beside it. Tokens only. */
 .rf { padding-block: var(--section); }
-.rf-room { display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr); gap: var(--s-7); align-items: stretch; margin-top: var(--s-7); }
+.rf-room { display: grid; grid-template-columns: minmax(0, 1.06fr) minmax(0, 1fr); gap: var(--s-7); align-items: start; margin-top: var(--s-7); }
 
-/* the stage: every person in one cell, one of them visible; the face is as big as the words */
+/* the stage: every person in one cell, one of them visible. The face is no bigger than its photo can stay sharp: the
+   sources are 400 to 704 px, so 360 px on a 2x screen and 200 px on a 3x phone (17.12: bigger faces were pixelated). */
 .rf-stage { display: grid; border-radius: var(--r-md); background: var(--paper-2); overflow: hidden; }
 .rf-say { grid-area: 1 / 1; display: flex; flex-direction: column; margin: 0; opacity: 0; visibility: hidden; transition: opacity var(--d-2) var(--ease-ui), visibility 0s var(--d-2); }
 .rf-say.is-on { z-index: 1; opacity: 1; visibility: visible; transition: opacity var(--d-2) var(--ease-ui), visibility 0s; }
-.rf-say > :is(img, .rf-ini) { flex: 1 1 0; width: 100%; min-height: min(360px, 34vw); scale: 1.04; transition: scale 1.1s var(--ease-out); }
+.rf-say > :is(img, .rf-ini) { flex: none; width: min(360px, calc(100% - 2 * var(--s-6))); height: auto; aspect-ratio: 1; margin: var(--s-6) var(--s-6) 0; border-radius: var(--r-md); scale: 1.04; transition: scale 1.1s var(--ease-out); }
 .rf-say.is-on > :is(img, .rf-ini) { scale: 1; }
 .rf-say > .rf-ini { font-size: 120px; }
 .rf-words { position: relative; z-index: 1; padding: var(--s-5) var(--s-6) var(--s-6); background: var(--paper-2); }
@@ -34,12 +35,12 @@
 .rf-wall button > span:last-child { min-height: 2.8em; color: var(--ink-2); text-wrap: balance; transition: color var(--d-2) var(--ease-ui), opacity var(--d-2) var(--ease-ui); }
 .rf-wall button.is-on > :first-child { box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--ink); }
 .rf-wall button.is-on > span:last-child { color: var(--ink); font-weight: var(--w-ui); }
-.rf-more > span { display: grid; place-items: center; box-shadow: inset var(--edge); font-size: var(--fs-h4); }
-.rf-more b { font-weight: 500; }
+.rf-more > span { display: grid; place-items: center; padding: var(--s-2); box-shadow: inset var(--edge); font-weight: var(--w-ui); text-align: center; text-wrap: balance; transition: background var(--d-2) var(--ease-ui); }
+.rf-more:focus-visible > span { background: color-mix(in srgb, var(--ink) 6%, transparent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 @media (hover: hover) {
   .rf-wall:hover button:not(:hover, .is-on) > * { opacity: .42; }
   .rf-wall button:hover > :first-child { scale: 1.03; }
-  .rf-more:hover > span { box-shadow: inset 0 0 0 1px var(--ink); }
+  .rf-more:hover > span { background: color-mix(in srgb, var(--ink) 6%, transparent); text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 }
 :root[data-theme="dark"] .rf-wall button.is-on > :first-child { box-shadow: 0 0 0 3px var(--paper), 0 0 0 5px var(--lime); }
 
@@ -47,14 +48,14 @@
 /* narrower: the voice first, all the faces under it on the same screen; their names are on the stage */
 @media (max-width: 899px) {
   .rf-room { grid-template-columns: minmax(0, 1fr); gap: var(--s-4); margin-top: var(--s-6); }
-  .rf-say > :is(img, .rf-ini) { min-height: 220px; object-position: 50% 12%; }
+  .rf-say > :is(img, .rf-ini) { width: 200px; margin: var(--s-4) var(--s-4) 0; }
   .rf-words { padding: var(--s-4); }
   .rf-say blockquote { margin-bottom: var(--s-4); font-size: 22px; }
   .rf-say blockquote.is-mid { font-size: 18px; }
   .rf-say blockquote.is-long { font-size: 16px; line-height: 1.4; letter-spacing: 0; }
   .rf-wall { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-2); }
   .rf-wall > li { position: relative; }
-  .rf-wall button > span:last-child, .rf-more b { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .rf-wall button > span:last-child { position: absolute; width: 1px; height: 1px; min-height: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .rf-wall .rf-ini { font-size: var(--fs-h5); }
   .rf-wall button.is-on > :first-child { box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--ink); }
 }

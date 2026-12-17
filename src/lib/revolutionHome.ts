@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import { versionOfFile, withVersion } from './previewAssetVersions';
+import { assertEntryNotImported, versionOfFile, withVersion } from './previewAssetVersions';
 
 /**
  * Asset versioning for HTML that links the /revolution/ preview by site path (the translated preview
@@ -45,9 +45,10 @@ function versionOf(urlPath: string): string {
 
 /** `/revolution/assets/x.css` -> `/revolution/assets/x.css?v=<hash>` in <link> and <script> tags. */
 export function versionAssets(html: string): string {
-  // The module entry keeps its plain address: see versionPreviewHtml in previewAssetVersions.ts.
   return html.replace(VERSIONED_ASSET, (_whole, open: string, url: string, query: string | undefined, close: string) => {
     const version = versionOf(url); // a missing file still fails the build
-    return /\btype="module"/.test(open) ? `${open}${url}${close}` : `${open}${withVersion(url, query, version)}${close}`;
+    // A module entry too: see assertEntryNotImported in previewAssetVersions.ts.
+    if (/\btype="module"/.test(open)) assertEntryNotImported(join(process.cwd(), 'public', BASE), url.slice(BASE.length + 1));
+    return `${open}${withVersion(url, query, version)}${close}`;
   });
 }

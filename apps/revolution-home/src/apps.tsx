@@ -227,7 +227,7 @@ export function Apps() {
               <div className="aw-dm"><Logo k={x.k} /><span className={`aw-st ${x.state === 'Live demo' ? 'aw-live' : 'aw-proto'}`}>{x.state}</span></div>
               <h3>{COPY[x.k].h}</h3>
               <p>{COPY[x.k].p}</p>
-              <a className="aw-go" href={x.url}>{x.state === 'Live demo' ? 'Open the live demo' : 'Open the prototype'} <Chev /></a>
+              <a className="aw-go" href={x.url}>{x.state === 'Live demo' ? 'Open the live demo' : 'Open the prototype'}</a>
             </div>))}
           </div>
         </div>
@@ -246,7 +246,7 @@ export function Apps() {
                 <span className="aw-step"><b>{s.t}</b><small>{s.d}</small></span>
               </li>))}
             </ol>
-            <a className="aw-more" href={`app.html?app=${x.k}`}><span>How it works</span><i aria-hidden="true"><Chev /></i></a>
+            <a className="aw-more" href={`app.html?app=${x.k}`}><span>How it works</span></a>
           </div>);
       })}
       </div>

@@ -26,6 +26,7 @@ const LOOKS: Look[] = [
   { name: 'Advanced Growth Series', short: 'Reforge', shape: 'shield', c: '#6C7BE0', c2: '#3B4AA8' },
   { name: 'GA4 Advanced Academy', short: 'Google', shape: 'shield', c: '#EF8A0C', c2: '#B85200', mark: 'GA4' },
   { name: 'Artificial Intelligence Micro-Certification (AIC)', art: 'Artificial Intelligence', short: 'Product School', shape: 'shield', c: '#4B7BF0', c2: '#1C46B8' },
+  { name: 'Product-Led Growth Micro-Certification (PLGC)', art: 'Product‑Led Growth', short: 'Product School', shape: 'shield', c: '#1E9E6A', c2: '#0C6B46' },
   { name: 'Bing Ads Accredited Professional', art: 'Bing Ads Accredited', short: 'Microsoft', shape: 'round', c: '#1B8DE0', c2: '#005094', mark: 'Microsoft' },
 ];
 const SHAPE: Record<Shape, string> = {
@@ -77,7 +78,7 @@ export function Badges({ Mark }: { Mark?: ComponentType<{ n: string }> }) {
       <div className="bdgs__top"><h2 className="bdgs__h" id="certs-h">Certified in growth, analytics and AI</h2><a href={CERTS_URL} target="_blank" rel="noopener">Verify on LinkedIn <Ph n="arrow-up-right" /></a></div>
       <ul className="bdgs__row">
         {LIST.map(({ l, c }) => {
-          const body = <><Art l={l} Mark={Mark} /><span className="bdg__cap"><b>{c.name.replace(/ Certificate$/, '')}</b><small>{issuer(c.issuer)}</small>{c.href && <em>View certificate<Ph n="arrow-up-right" /></em>}</span></>;
+          const body = <><Art l={l} Mark={Mark} /><span className="bdg__cap"><b>{c.name.replace(/ Certificate$/, '')}</b><small>{issuer(c.issuer)}</small>{c.href && <em>View certificate</em>}</span></>;
           return <li key={c.name}>{c.href ? <a className="bdg" href={c.href} target="_blank" rel="noopener" {...tag('Certificate', 'about_certificates')}>{body}</a> : <div className="bdg">{body}</div>}</li>;
         })}
       </ul>

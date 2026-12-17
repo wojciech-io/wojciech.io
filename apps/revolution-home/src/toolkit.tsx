@@ -44,7 +44,7 @@ export function Toolkit({ Mark }: { Mark: MarkT }) {
               <div><dt>What I use it for</dt><dd>{u.d}</dd></div>
               <div><dt>What you can do with it</dt><dd>{u.x}</dd></div>
             </dl>
-            {u.go && <a href={u.go[1]} {...(out(u.go[1]) ? { target: '_blank', rel: 'noopener' } : {})}>{u.go[0]}<Ph n={out(u.go[1]) ? 'arrow-up-right' : 'arrow-right'} /></a>}
+            {u.go && <a href={u.go[1]} {...(out(u.go[1]) ? { target: '_blank', rel: 'noopener' } : {})}>{u.go[0]}{out(u.go[1]) && <Ph n="arrow-up-right" />}</a>}
           </article>); })}
       </div>
     </div>

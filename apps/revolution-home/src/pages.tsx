@@ -23,7 +23,6 @@ const md = (t: string): ReactNode[] => t.split(/(\*\*[^*]+\*\*|\[[^\]]+\]\([^)]+
   const m = s.match(/^\[([^\]]+)\]\(([^)]+)\)$/); if (m) return <a key={i} href={m[2]} target="_blank" rel="noopener">{m[1]}</a>;
   return s;
 });
-const Arrow = () => <i className="x-arr" aria-hidden="true"><Ph n="arrow-right" /></i>;
 function Crumbs({ items }: { items: [string, string?][] }) {
   return <nav className="x-crumbs" aria-label="Breadcrumb">{items.map(([t, h], i) => <span key={t}>{h ? <a href={h}>{t}</a> : <b aria-current="page">{t}</b>}{i < items.length - 1 && <i aria-hidden="true">/</i>}</span>)}</nav>;
 }
@@ -90,7 +89,7 @@ export function InsightsPage() {
           </div>
         </section>
         <section className="wrap z-promos">
-          <a className="z-promo z-promo--dark" href="https://substack.com/@wojciechluszczynski" target="_blank" rel="noopener" data-mp-cta="AI Espresso" data-mp-location="insights_promo">
+          <a className="z-promo z-promo--dark" href="https://substack.com/@wojciechluszczynski" target="_blank" rel="noopener" data-mp-cta="newsletter" data-mp-location="insights_promo">
             <b>Three AI stories with your first coffee</b><span>AI Espresso, on weekday mornings. Free, leave any time.</span>
             <i className="z-promo__btn">Subscribe on Substack</i>
           </a>
@@ -226,7 +225,7 @@ export function AboutPage({ Mark }: { Mark: ComponentType<{ n: string }>; Quote?
           <Crumbs items={[['Home', './index.html'], ['About']]} />
           <h1 className="x-h1">Twenty years<br />in B2B growth.<br /><mark>One job.</mark></h1>
           <p className="x-ab__lede">Find where revenue leaks, build the system that stops it, then run it. From city hall press rooms to growth at SaaS companies across five markets. In English or Polish.</p>
-          <div className="x-ab__cta"><a className="btn btn--lime x-btn" href="https://cal.com/wojciech-luszczynski/30-minutes" target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="about_hero">Book a 30-minute call<i aria-hidden="true"><Ph n="arrow-right" /></i></a><a className="btn" href="https://www.linkedin.com/in/wojciech-luszczynski" target="_blank" rel="noopener">LinkedIn<i aria-hidden="true"><Ph n="arrow-up-right" /></i></a></div>
+          <div className="x-ab__cta"><a className="q-btn q-btn--lime" href="https://cal.com/wojciech-luszczynski/30-minutes" target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="about_hero">Book a 30-minute call</a><a className="q-btn q-btn--ghost" href="https://www.linkedin.com/in/wojciech-luszczynski" target="_blank" rel="noopener">LinkedIn</a></div>
         </div>
         <AboutMe />
       </header></div>
@@ -249,7 +248,7 @@ export function AboutPage({ Mark }: { Mark: ComponentType<{ n: string }>; Quote?
       <Badges Mark={Mark} />
 
       <section className="wrap x-sec x-cred">
-        <div><h3>Education</h3><ul>{education.map((e) => <li key={e.degree}><b>{e.degree}</b><span>{e.school}</span><em>{e.year}</em></li>)}</ul></div>
+        <div><h3>Education</h3><ul className="x-edu">{education.map((e) => <li key={e.level}><i aria-hidden="true"><Ph n={e.icon} /></i><b>{e.level}</b>{e.field && <span>{e.field}</span>}{e.year && <em>{e.year}</em>}</li>)}</ul></div>
         <div><h3>Languages</h3><ul>{languages.map((l) => <li key={l.name}><b>{l.name}</b><span>{l.level}</span></li>)}</ul></div>
       </section>
     </main>
