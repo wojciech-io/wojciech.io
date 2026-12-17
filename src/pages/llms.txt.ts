@@ -200,6 +200,7 @@ ${articleList}
 - [GitHub](https://github.com/wojciechluszczynski)
 - [X](${SITE.twitter})
 - [Substack](${SITE.substack})
+- [Pinterest](${SITE.pinterest})
 - [Contact](${origin}/contact/)
 
 ## Availability and engagement

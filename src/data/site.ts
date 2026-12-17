@@ -19,6 +19,8 @@ export const SITE = {
   medium:      'https://medium.com/@wluszczynski',
   /** The AI Espresso podcast, in Polish. */
   spotify:     'https://open.spotify.com/show/3zbzzBw7i1Q0dlDHgPeaKZ',
+  /** Pins drawn from the articles, profile wojciechio. */
+  pinterest:   'https://www.pinterest.com/wojciechio/',
 
   ogImage:     '/og-default.png',
   locale:      'en_US',
