@@ -61,7 +61,7 @@ export const tools = cvData.tools;
 export const certifications = cvData.certifications;
 /* Education by level, not by school (his notes, 17.12.2026): a Phosphor line icon, the level, the field and the year.
    No school names ("Bez nazw szkół"). Keyed by the English degree in cv.ts, which holds the year. The Mini MBA is not
-   in cv.ts: IBMI's mini MBA programme in business administration and management, from him on 17.12.2026, year unknown. */
+   in cv.ts: IBMI Berlin's mini MBA programme in business administration and management, 2021, from him on 17.12.2026. */
 type EduIcon = 'briefcase' | 'chart-line-up' | 'graduation-cap' | 'books' | 'student';
 const LEVEL: Record<string, { icon: EduIcon; level: string; field?: string }> = {
   'Executive MBA': { icon: 'briefcase', level: 'Executive MBA' },
@@ -76,7 +76,7 @@ const fromCv = cvData.education.map((e) => {
 });
 export const education: Array<{ icon: EduIcon; level: string; field?: string; year?: string }> = [
   fromCv[0],
-  { icon: 'chart-line-up', level: 'Mini MBA', field: 'Business administration and management' },
+  { icon: 'chart-line-up', level: 'Mini MBA', field: 'Business administration and management', year: '2021' },
   ...fromCv.slice(1),
 ];
 export const languages = cvData.languages.map((l) => ({ name: l.name.en, level: l.level.en }));
