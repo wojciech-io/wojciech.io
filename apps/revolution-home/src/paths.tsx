@@ -7,7 +7,6 @@ import './home-sections.css';
 import { site } from './data/site';
 import type { ObjName } from './data/objects';
 import { Obj } from './obj';
-import { Ph } from './ph';
 
 type Path = {
   id: 'audit' | 'build' | 'fractional';
@@ -57,7 +56,7 @@ export function Paths() {
               <ul className="hs-path__pts">{p.pts.filter((x): x is string => !!x).map((x) => <li key={x}>{x}</li>)}</ul>
               <dl className="hs-path__dl">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>
               <a className="hs-btn" href={site.booking} target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location={`paths_${p.id}`} data-book-path={p.id}>
-                {p.cta}<Ph n="arrow-right" />
+                {p.cta}
               </a>
             </li>
           );

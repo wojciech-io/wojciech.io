@@ -6,7 +6,6 @@ import { useRef, useState, type KeyboardEvent } from 'react';
 import { references, roles, type Logo } from './data/about';
 import { COMPANIES, hrefOfRole } from './data/companies';
 import { tag } from './track';
-import { Ph } from './ph';
 
 /* names set as text where the company has no logo of its own on file */
 const NAME: Record<string, string> = { tekhuset: 'Tekhuset', marquard: 'Marquard Media', lilla: 'Lilla House', moliera2: 'Moliera2', lcdnikp: 'LCDNiKP' };
@@ -58,7 +57,7 @@ export function Career() {
               <p className="cr-lede">{co.lede}</p>
               {name && role.logos.length > 0 && <p className="cr-brands">{role.logos.map((l) => <Mark key={l.src} l={l} />)}{role.wordmark && <b translate="no">{role.wordmark}</b>}</p>}
               {ref && <figure><blockquote dir="auto">{ref.text}</blockquote><figcaption>{ref.img && <img src={ref.img} alt="" width="44" height="44" loading="lazy" decoding="async" />}<span><b>{ref.name}</b><small>{ref.role}</small></span></figcaption></figure>}
-              <a className="cr-more" href={hrefOfRole(co.key)} {...tag('Case', `about_role_${co.key}`)}>See the whole job<Ph n="arrow-right" s={16} /></a>
+              <a className="cr-more" href={hrefOfRole(co.key)} {...tag('Case', `about_role_${co.key}`)}>See the whole job</a>
             </div>
             <div className="cr-r">
               {co.stats && <Numbers of={co.stats} />}

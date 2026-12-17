@@ -232,7 +232,7 @@ function Tools() {
         <p className="q-p">Every screen is the running tool on made-up sample data.</p>
         <div className="q-tabs q-tabs--lg" role="group" aria-label="Tools">{list.map((x, i) => <button key={x.k} type="button" aria-pressed={i === k} className={i === k ? 'on' : ''} onClick={() => setK(i)}><img src={`/revolution/h/screen/${x.icon}-mark.svg`} alt="" width="22" height="22" />{x.name}</button>)}</div>
         <p className="q-p q-tools__d" key={a.k}>{a.sum}</p>
-        <a className="y-pill" href={`app.html?app=${a.k}`}>How {a.name} works<Arrow /></a>
+        <a className="y-pill" href={`app.html?app=${a.k}`}>How {a.name} works</a>
       </div>
       <div className="q-tools__ui" key={'u' + a.k}><AppUI app={a.k} id={a.shots[0].id} /></div>
     </In>
@@ -295,7 +295,7 @@ function Book({ h }: { h: string }) {
     <In className="wrap q-sec">
       <div className="q-book">
         <div><h2>{h}</h2><p>Thirty minutes on your pipeline. You get a written next step the same day.</p></div>
-        <span className="q-book__acts"><a className="q-btn q-btn--ink" href={CAL} target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="lens_book">Book a call<Arrow /></a><a className="q-btn q-btn--ghost" href="contact.html">Write a brief</a></span>
+        <span className="q-book__acts"><a className="q-btn q-btn--ink" href={CAL} target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="lens_book">Book a call</a><a className="q-btn q-btn--ghost" href="contact.html">Write a brief</a></span>
       </div>
     </In>
   );
@@ -321,7 +321,7 @@ export function LensPage({ Mark }: { Mark: MarkT }) {
           <p className="q-kick">{L.kick}</p>
           <h1 className="q-h1">{L.h1[0]} <mark>{L.h1[1]}</mark></h1>
           <p className="q-lede">{L.lede}</p>
-          <div className="q-acts"><a className="q-btn q-btn--lime" href={CAL} target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="lens_hero">Book a call<Arrow /></a><Go className="q-btn q-btn--ghost" href="#case">See the case</Go></div>
+          <div className="q-acts"><a className="q-btn q-btn--lime" href={CAL} target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="lens_hero">Book a call</a><Go className="q-btn q-btn--ghost" href="#case">See the case</Go></div>
         </div>
         <Rail {...L.rail} who={L.title} />
       </header>
@@ -336,7 +336,7 @@ export function LensPage({ Mark }: { Mark: MarkT }) {
             <ul className="q-ticks">{b.pts.map((x) => <li key={x}><Tick />{x}</li>)}</ul>
             <div className="q-build__ft">
               <span className="q-build__tools" aria-label={`Built with ${b.tools.join(', ')}`}>{b.tools.map((t) => <span key={t} className="ky" title={t}><Mark n={t} /></span>)}</span>
-              {b.link && <a className="q-link" href={b.link[1]} {...mp(b.link[1], 'lens_link')}>{b.link[0]}<Arrow /></a>}
+              {b.link && <a className="q-link" href={b.link[1]} {...mp(b.link[1], 'lens_link')}>{b.link[0]}</a>}
             </div>
           </article>))}</div>
       </In>
@@ -379,7 +379,7 @@ function Check({ b }: { b: Blk }) {
           <p>{b.x}</p>
           <span className="q-acts">
             {b.copy && <button type="button" className="q-btn q-btn--ink" onClick={() => { navigator.clipboard?.writeText(items.map((x) => `[ ] ${x}`).join('\n')); setCopied(true); setTimeout(() => setCopied(false), 1800); }}>{copied ? 'Copied' : `Copy the ${items.length === 5 ? 'five' : items.length} checks`}</button>}
-            {b.cta && <a className={`q-btn ${b.copy ? 'q-btn--ghost' : 'q-btn--ink'}`} href={b.cta[1]} {...ext(b.cta[1])}>{b.cta[0]}<Arrow /></a>}
+            {b.cta && <a className={`q-btn ${b.copy ? 'q-btn--ghost' : 'q-btn--ink'}`} href={b.cta[1]} {...ext(b.cta[1])}>{b.cta[0]}</a>}
           </span>
         </div>
       </div>
@@ -417,7 +417,7 @@ export function NotePage() {
           <p className="q-lede q-lede--two"><span>{N.lede[0]}</span> {N.lede[1]}</p>
           {N.read && <p className="q-by"><img src="/revolution/h/me-face.webp" alt="" width="40" height="40" /><span><b>Wojciech Luszczynski</b><small>{N.read}</small></span></p>}
           {meta.filter(([k]) => k !== 'Status').length > 0 && <dl className="q-meta">{meta.filter(([k]) => k !== 'Status').map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
-          {N.acts && <div className="q-acts">{N.acts.map(([t, h], i) => <Go key={t} className={Scene && i > 1 ? 'q-more' : `q-btn ${i ? 'q-btn--ghost' : 'q-btn--lime'}`} href={h}>{t}{!i && <Arrow />}</Go>)}</div>}
+          {N.acts && <div className="q-acts">{N.acts.map(([t, h], i) => <Go key={t} className={Scene && i > 1 ? 'q-more' : `q-btn ${i ? 'q-btn--ghost' : 'q-btn--lime'}`} href={h}>{t}</Go>)}</div>}
         </div>
         {visual && <div className="q-nh__viz">{visual}</div>}
       </header>
@@ -482,7 +482,7 @@ export function SignUp({ id }: { id: string }) {
     <form className="q-nlf" noValidate onSubmit={submit} aria-busy={st === 'busy'}>
       <div className="q-nlf__row">
         <input type="email" name="email" required placeholder="you@company.com" aria-label="Email address" autoComplete="email" inputMode="email" autoCapitalize="off" spellCheck={false} aria-invalid={bad === 'email' || undefined} aria-describedby={id + '-s'} />
-        <button className="q-btn q-btn--lime" type="submit" disabled={st === 'busy'}>Subscribe free<Arrow /></button>
+        <button className="q-btn q-btn--lime" type="submit" disabled={st === 'busy'}>Subscribe free</button>
       </div>
       <input className="q-hp" type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
       <label className="q-nlf__c"><input type="checkbox" name="consent" required aria-invalid={bad === 'consent' || undefined} aria-describedby={id + '-s'} /><span>I agree to get AI Espresso by email. <a href="https://wojciech.io/terms/" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html">Privacy</a>. Unsubscribe anytime.</span></label>
@@ -541,7 +541,7 @@ export function LegalPage({ kind }: { kind: 'privacy' | 'cookies' }) {
       </header>
       <div className="wrap q-legal__grid">
         <aside className="q-legal__toc"><p className="q-kick">On this page</p><ol>{S.map(([id, h]) => <li key={id}><a href={`#${id}`} className={on === id ? 'on' : ''} onClick={(e) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: calm() ? 'auto' : 'smooth' }); }}>{h}</a></li>)}</ol>
-          <a className="q-link" href={kind === 'privacy' ? 'cookies.html' : 'privacy.html'}>{kind === 'privacy' ? 'Cookies' : 'Privacy'}<Arrow /></a></aside>
+          <a className="q-link" href={kind === 'privacy' ? 'cookies.html' : 'privacy.html'}>{kind === 'privacy' ? 'Cookies' : 'Privacy'}</a></aside>
         <article className="q-prose q-legal__body">{S.map(([id, h, body]) => <Fragment key={id}><h2 id={id}>{h}</h2>{body}</Fragment>)}</article>
       </div>
     </main>
@@ -565,7 +565,7 @@ export function NotFound() {
         <p className="q-nf__code num" aria-hidden="true">404</p>
         <h1 className="q-h1">This page <mark>leads nowhere</mark></h1>
         <p className="q-lede">The link is old or mistyped. Everything else still runs: pick one of the pages below or book a call.</p>
-        <div className="q-acts"><a className="q-btn q-btn--lime" href="./index.html">Homepage<Arrow /></a><a className="q-btn q-btn--ghost" href={CAL} target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="not_found">Book a call</a></div>
+        <div className="q-acts"><a className="q-btn q-btn--lime" href="./index.html">Homepage</a><a className="q-btn q-btn--ghost" href={CAL} target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="not_found">Book a call</a></div>
       </header>
       <In className="wrap q-sec">
         <h2 className="q-h3">Where to next</h2>

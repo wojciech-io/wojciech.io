@@ -299,7 +299,7 @@ export function BookCall(props: BookProps) {
           </p>
           {fail && <p className="bk-fail" role="alert">{fail} <a href={site.booking} target="_blank" rel="noopener">Open the calendar <Ph n="arrow-up-right" /></a></p>}
           <div className="bk-acts">
-            <button type="submit" className="bk-btn" disabled={busy}>Pick a time <Ph n="arrow-right" /></button>
+            <button type="submit" className="bk-btn" disabled={busy}>Pick a time</button>
           </div>
         </form>
       )}
@@ -311,7 +311,7 @@ export function BookCall(props: BookProps) {
           <h2 className="bk-h">Pick a time</h2>
           <p className="bk-sub">30 minutes · Google Meet · English or Polish</p>
           {calState === 'failed' && (
-            <p className="bk-fail" role="alert">The calendar did not load. <a href={fallback} target="_blank" rel="noopener">Open it in a new tab <Ph n="arrow-right" /></a></p>
+            <p className="bk-fail" role="alert">The calendar did not load. <a href={fallback} target="_blank" rel="noopener">Open it in a new tab <Ph n="arrow-up-right" /></a></p>
           )}
           <div className="bk-cal" ref={calRef} aria-busy={calState === 'loading'} hidden={calState === 'failed'} />
         </div>

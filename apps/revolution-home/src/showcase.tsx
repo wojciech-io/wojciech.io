@@ -53,7 +53,7 @@ export function Showcase({ theme }: { theme: string }) {
             <p>{app.sum}</p>
             <ol className="pk__steps">{app.shots.map((x, i) => (
               <li key={x.id}><button type="button" className={i === s ? 'on' : ''} onClick={() => setS(i)}><span>{String(i + 1).padStart(2, '0')}</span>{x.title}</button></li>))}</ol>
-            <span className="pk__acts"><a className="pk__go" href={app.url} target="_blank" rel="noopener">Open {app.name} <i aria-hidden="true"><Ph n="arrow-right" /></i></a><a className="pk__more" href={`app.html?app=${app.k}`}>How it works</a></span>
+            <span className="pk__acts"><a className="pk__go" href={app.url} target="_blank" rel="noopener">Open {app.name}</a><a className="pk__more" href={`app.html?app=${app.k}`}>How it works</a></span>
           </div>
         </div>
         <div className="pk__stage" aria-live="polite">
@@ -67,7 +67,7 @@ export function Showcase({ theme }: { theme: string }) {
           <div><dt>Data</dt><dd>{app.data || 'Sample data'}</dd></div>
           {app.stack.length ? <div><dt>Built with</dt><dd>{app.stack.join(', ')}</dd></div> : app.more && <div><dt>{app.more[0]}</dt><dd>{app.more[1]}</dd></div>}
         </dl>
-        <a href="library.html">All apps in the Library <i aria-hidden="true"><Ph n="arrow-right" /></i></a>
+        <a href="library.html">All apps in the Library</a>
       </div>
     </div>
   );

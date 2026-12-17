@@ -45,7 +45,7 @@ const long = (g: MenuGroup): boolean => g.side.items.some((i) => i.t.length > 20
 function link(i: MenuItem, o: MenuOptions, at: string): string {
   return `<li><a href="${esc(o.href(i.href))}"${i.cover ? ` data-show="${i.cover}"` : ''}${track(i.href, at)}><b>${esc(o.t(i.t))}</b>${i.d ? `<small>${esc(o.t(i.d))}</small>` : ''}</a></li>`;
 }
-const allLink = (i: MenuItem, o: MenuOptions): string => `<a class="nav__all" href="${esc(o.href(i.href))}"><span>${esc(o.t(i.t))}</span>${icon('arrow-right', 14, 'flip')}</a>`;
+const allLink = (i: MenuItem, o: MenuOptions): string => `<a class="nav__all" href="${esc(o.href(i.href))}"><span>${esc(o.t(i.t))}</span></a>`;
 const bookLink = (o: MenuOptions, at: string): string => `<a class="nav__cta" href="${esc(o.book.href)}" ${o.book.attrs} data-mp-cta="Book a call" data-mp-location="${at}">${esc(o.t('Book a call'))}</a>`;
 
 /** `.lang__b`, `.lang__p` and its list are also read by src/lib/revolutionLocalePages.ts, which links the languages at build. */

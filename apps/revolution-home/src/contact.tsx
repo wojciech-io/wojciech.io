@@ -87,7 +87,7 @@ export function ContactPage() {
           </div>
           <div className="c-card__acts">
             {step > 0 && <button type="button" className="c-back" onClick={() => setStep(step - 1)}><Ph n="arrow-left" /> Back</button>}
-            <button type="submit" className="c-next-btn" disabled={!can}>{done ? 'Send by email' : step === 3 ? 'Review the brief' : 'Next'} <Arrow /></button>
+            <button type="submit" className="c-next-btn" disabled={!can}>{done ? 'Send by email' : step === 3 ? 'Review the brief' : 'Next'}</button>
             {done && <a className="c-alt" href={CAL} target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="contact_brief">Or book a call with it</a>}
           </div>
         </form>
