@@ -90,7 +90,7 @@ export function InsightsPage() {
           </div>
         </section>
         <section className="wrap z-promos">
-          <a className="z-promo z-promo--dark" href="https://substack.com/@wojciechluszczynski" target="_blank" rel="noopener" data-mp-cta="AI Espresso" data-mp-location="insights_promo">
+          <a className="z-promo z-promo--dark" href="https://substack.com/@wojciechluszczynski" target="_blank" rel="noopener" data-mp-cta="newsletter" data-mp-location="insights_promo">
             <b>Three AI stories with your first coffee</b><span>AI Espresso, on weekday mornings. Free, leave any time.</span>
             <i className="z-promo__btn">Subscribe on Substack</i>
           </a>

@@ -2,7 +2,7 @@ import { test, expect } from '@playwright/test';
 
 // Polish diacritics in the name belong to the Polish pages only. Everywhere
 // else (title, nav, captions, schema, footer) it is the Latin spelling.
-const NON_PL = ['/', '/about/', '/insights/', '/subscribe/', '/de/', '/it/', '/ar/', '/privacy/', '/de/privacy/', '/insights/claude-code-vs-clay/'];
+const NON_PL = ['/', '/about/', '/insights/', '/newsletter/', '/de/', '/it/', '/ar/', '/privacy/', '/de/privacy/', '/insights/claude-code-vs-clay/'];
 const PL = ['/pl/', '/pl/privacy/'];
 
 for (const path of NON_PL) {

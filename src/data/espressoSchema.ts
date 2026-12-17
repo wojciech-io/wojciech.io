@@ -13,7 +13,7 @@ export function espressoSchema(locale?: string | null) {
     name: 'AI Espresso',
     description:
       `A free daily newsletter by ${personName(locale)}. Three stories on AI models, agents, and GTM systems every weekday morning, each with a why it matters, readable in three minutes.`,
-    url: SITE.url + '/subscribe/',
+    url: SITE.url + '/newsletter/',
     inLanguage: 'en',
     publisher: { '@type': 'Person', '@id': SITE.url + '/#person', name: personName(locale), url: SITE.url + '/' },
   };

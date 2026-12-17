@@ -55,7 +55,7 @@ export const COMPANIES: Company[] = [
     sector: 'AI website builder',
     h1: 'From first visit to paid plan',
     lede: 'Six months of strategic growth and GTM advice for an AI website builder: positioning, the trial and everything people hear after signing up.',
-    stats: { of: 'company', items: [['550k+', 'users'], ['94', 'countries with customers'], ['2023', 'joined the WeNet group', '', ['antyweb.pl', 'https://antyweb.pl/webwave-dolacza-do-grupy-wenet']]], src: ['webwave.me', 'https://webwave.me/about'] },
+    stats: { of: 'company', items: [['550k+', 'users'], ['94', 'countries with customers'], ['2023', 'joined the WeNet group', '', ['antyweb.pl', 'https://antyweb.pl/webwave-dolacza-do-grupy-wenet']]], src: ['webwave.me', 'https://webwave.me/about-us'] },
     did: [
       ['Positioning', 'I rewrote the AI message around three things: using the builder, starting a trial and bringing in partners.'],
       ['Acquisition sprints', 'Paid, SEO, activation emails and onboarding inside the product.'],
@@ -174,7 +174,7 @@ export const COMPANIES: Company[] = [
     h1: 'Eight years of speaking for a city',
     lede: 'I led marketing communication and PR at the City of Łódź Office.',
     stats: { of: 'promoted', items: [
-      ['104', 'city buildings in the Mia100 Kamienic renewal', 'I promoted the programme that renovated the city’s old tenement houses.', ['dzieje.pl, 2014', 'https://dzieje.pl/node/25843']],
+      ['104', 'city buildings in the Mia100 Kamienic renewal', 'I promoted the programme that renovated the city’s old tenement houses.', ['dzieje.pl, 2014', 'https://dzieje.pl/dziedzictwo-kulturowe/ruszyla-rewitalizacja-zabytkowej-xix-wiecznej-famuly-w-lodzi']],
       ['345', 'couples applied for city IVF support', 'In its first year. I helped tell residents that the programme existed.', ['mp.pl, 2017', 'https://www.mp.pl/pacjent/ciaza/aktualnosci/170750,lodz-po-roku-dzialania-miejskiego-programu-in-vitro-88-ciaz-i-22-dzieci']],
     ] },
     did: [

@@ -13,7 +13,7 @@ export const SITE = {
   linkedinHandle: 'wojciech-luszczynski',
   github:      'https://github.com/wojciechluszczynski',
   githubHandle:'wojciechluszczynski',
-  twitter:     'https://twitter.com/w_luszczynski',
+  twitter:     'https://x.com/w_luszczynski',
   twitterHandle:'w_luszczynski',
   substack:    'https://substack.com/@wojciechluszczynski',
   medium:      'https://medium.com/@wluszczynski',
