@@ -108,6 +108,7 @@ export const GET: APIRoute = async ({ site }) => {
 - [Work](${origin}/work/): case studies and systems built and still running in production.
 - [About](${origin}/about/): background, 20 years of experience, and the operating model.
 - [Insights](${origin}/insights/): original articles on AI-native GTM and growth systems.
+- [Which AI model for which job](${origin}/models/): pick a job (slides, ads, video, finance, front end, back end and more) and get the best model, the best value and the lowest price, each with its source, plus a page per model with its place for every job.
 - [Model comparisons](${origin}/compare/): every AI model comparison on this site, indexed by model. Published price, the independent Artificial Analysis score, and measured cost per finished task rather than price per million tokens.
 - [Contact](${origin}/contact/): a short brief form (four questions, it writes the email for you), a 30-minute call on the live calendar, email or LinkedIn.
 - [AI Espresso newsletter](${origin}/newsletter/): three AI changes that touch GTM work, every weekday morning, under three minutes. Free.

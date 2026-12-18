@@ -1,0 +1,31 @@
+---
+// The ranking of one job as columns, zero at the bottom. The switch shows the same models by price.
+import { CHECKED, type Job } from '../../data/models';
+import { columns, modelOf } from '../../lib/models';
+import Mark from './Mark.astro';
+interface Props { job: Job; lead: string }
+const { job, lead } = Astro.props;
+const list = columns(job);
+const price = [...list].sort((a, b) => a.cost - b.cost); const near = list.filter((e) => !e.far); const most = Math.max(...near.map((e) => e.cost));
+const day = new Date(CHECKED).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+---
+
+<figure class="m-sky" data-sky>
+  <div class="m-sky__h"><h3><span class="by-r">How good each one is</span><span class="by-p">What each one costs {job.unit}</span></h3>
+    <div class="m-sort" role="group" aria-label="Show"><button type="button" data-by="r" aria-pressed="true">Result</button><button type="button" data-by="p" aria-pressed="false">Price</button></div></div>
+  <ol style={`--n:${near.length}`}>
+    {list.map((e, i) => {
+      const m = modelOf(e.name); const T = m ? 'a' : 'span';
+      return (
+        <li class:list={[e.role && 'is-pick', e.role === lead && 'is-on', e.far && 'is-far']} style={`--r:${e.pts / 100};--p:${(e.cost / most).toFixed(3)};--i:${i}`} data-name={e.name} data-set={e.setting} data-c={e.cost} data-r={i} data-p={price.indexOf(e)}>
+          <T {...(m ? { href: `/models/${m.slug}/` } : {})}>
+            <span class="m-sky__b"><span class="m-sky__v"><small>{e.label}</small><b class="by-r">{e.pts}</b><b class="by-p">{e.price}</b></span><i class="m-sky__s" aria-hidden="true"></i></span>
+            <Mark maker={e.maker} s={44} on={e.role === lead} />
+            <span class="m-sky__n"><b>{e.title}</b><small><span class="by-r">{e.price}</span><span class="by-p">{e.pts} of 100</span></small></span>
+          </T>
+        </li>
+      );
+    })}
+  </ol>
+  <figcaption><b>100 is as good as the best one.</b> {job.test} <a href={job.url} rel="noopener">{job.source}</a>, {day}.</figcaption>
+</figure>
