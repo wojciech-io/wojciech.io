@@ -5,7 +5,8 @@ import { test, expect, type Page } from '@playwright/test';
 const menuButton = (page: Page) => page.locator('header .nav__menu');
 const sheetOf = (page: Page) => page.locator('#menu');
 const groupsOf = (page: Page) => sheetOf(page).locator('.msh__one nav button');
-const GROUPS = ['Solutions', 'Work', 'Insights'];
+const LINKS = { Solutions: 6, Work: 6, Insights: 7 };
+const GROUPS = Object.keys(LINKS) as (keyof typeof LINKS)[];
 
 for (const [half, path] of [['React', '/about/'], ['Astro', '/insights/']] as const) {
   test.describe(`Phone menu on a page of the ${half} half`, () => {
@@ -38,7 +39,7 @@ for (const [half, path] of [['React', '/about/'], ['Astro', '/insights/']] as co
         await expect(level.getByRole('heading')).toHaveText(name);
         await expect(level.getByRole('button', { name: 'Back' })).toBeFocused();
         await expect(groupsOf(page).first()).toBeHidden();
-        await expect(level.locator('.msh__list a')).toHaveCount(6);
+        await expect(level.locator('.msh__list a')).toHaveCount(LINKS[name]);
         await expect(level.locator('.msh__list a').first()).toBeInViewport();
         await expect.poll(() => level.locator('img').evaluate((img: HTMLImageElement) => img.naturalWidth)).toBeGreaterThan(0);
 
