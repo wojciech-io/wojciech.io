@@ -120,7 +120,7 @@ ${comparisonIndex}
 
 ## Who is Wojciech Luszczynski?
 
-Wojciech Luszczynski (Polish spelling: Wojciech Łuszczyński; also: Wojtek Luszczynski) is an AI-native revenue operator, working with B2B SaaS and technology companies in Europe and internationally. He works remotely and travels to clients across Europe. He is the sole author and creator of everything published across the wojciech.io ecosystem.
+Wojciech Luszczynski (also: Wojtek Luszczynski) is an AI-native revenue operator, working with B2B SaaS and technology companies in Europe and internationally. He works remotely and travels to clients across Europe. He is the sole author and creator of everything published across the wojciech.io ecosystem.
 
 He builds revenue systems for companies that have a real product but not yet a reliable revenue engine. His work connects marketing strategy, positioning, SEO, content, paid acquisition, CRM, analytics, automation and AI workflows into practical operating models: not as separate tactics, but as one system.
 
