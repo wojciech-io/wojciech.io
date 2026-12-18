@@ -32,7 +32,6 @@ const GROUPS: [string, (i: Item) => boolean][] = [
   ['Workflows', (i) => ['Workflow', 'Schema'].includes(i.kind)],
   ['Prompts and skills', (i) => i.kind === 'Prompt'],
   ['Repos', (i) => i.kind === 'Repo'],
-  ['Design system', (i) => i.kind === 'Design system'],
   ['Downloads', (i) => ['ZIP', 'Plugin'].includes(i.kind)],
 ];
 
@@ -101,7 +100,7 @@ function File({ i }: { i: Item }) {
   const [root, setRoot] = useState<ShadowRoot | null>(null);
   const ref = useCallback((el: HTMLDivElement | null) => { if (el) setRoot(el.shadowRoot ?? el.attachShadow({ mode: 'open' })); }, []);
   const name = i.preview?.fileName ?? i.title, t = i.body ?? cut(i.preview?.text);
-  const body = name.endsWith('.csv') ? <Sheet t={t} /> : name === 'components/' ? <Names l={i.inside ?? []} /> : i.slug === 'page-optimizer' ? <Names l={(i.inside ?? []).map((x) => x.replace(/^page-optimizer\//, ''))} /> : /\.(json|css)$/.test(name) ? <Code t={t} /> : <Markdown t={t} />;
+  const body = name.endsWith('.csv') ? <Sheet t={t} /> : i.slug === 'page-optimizer' ? <Names l={(i.inside ?? []).map((x) => x.replace(/^page-optimizer\//, ''))} /> : /\.(json|css)$/.test(name) ? <Code t={t} /> : <Markdown t={t} />;
   return <div className="lb-doc" ref={ref} lang="en" dir="ltr">{root && createPortal(<><style>{docCss}</style><div className="bar"><b>{i.slug === 'page-optimizer' ? 'page-optimizer.zip' : name}</b>{i.open?.size && <span>{i.open.size}</span>}</div><div className="doc" tabIndex={0}>{body}</div></>, root)}</div>;
 }
 
@@ -134,14 +133,12 @@ const ICON: Record<string, PhName> = {
   'gtm-skill-executive-dossier': 'identification-card', 'gtm-skill-anti-sales-filter': 'funnel',
   'repo-operator-cmo': 'megaphone', 'repo-wojciech-app': 'squares-four', 'repo-akademia-ai': 'graduation-cap', 'repo-relora': 'address-book',
   'repo-brain24': 'broadcast', 'repo-dzialka-plus': 'map-trifold', 'repo-camper-rental': 'van', 'repo-gtm-agent-repo': 'package',
-  'design-md': 'book-open', 'wojciech-tokens': 'palette', 'wojciech-ui': 'puzzle-piece',
   'security-headers-checker': 'lock-key', 'claude-md-starter': 'file-text', 'page-optimizer': 'gauge',
 };
 const RowIcon = ({ i }: { i: Item }) => <i className="ky lb-ic" aria-hidden="true"><Ph n={ICON[i.slug] ?? 'file'} s={20} /></i>;
 /* what the group's name does not say: the language of a repo, the weight of a file */
 const meta = (i: Item) => {
   if (i.kind === 'Repo') return i.facts?.find((f) => f.label === 'Code')?.value ?? 'Plugin';
-  if (i.kind === 'Design system') return i.preview?.fileName?.endsWith('.md') ? 'Markdown' : i.preview?.fileName?.endsWith('.css') ? 'CSS' : 'Astro';
   return i.kind === 'Workflow' ? i.kind : i.open?.size ?? i.kind;
 };
 const narrow = () => matchMedia('(max-width: 899px)').matches;
