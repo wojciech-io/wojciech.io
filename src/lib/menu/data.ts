@@ -98,6 +98,7 @@ export const MENU: readonly MenuGroup[] = [
     main: {
       h: 'Read',
       items: [
+        { t: 'Which AI model for which job', d: 'Best result, best value, lowest price', href: '/models/', cover: 'score' },
         { t: 'Model comparisons', d: 'Head to head, scored on the work', href: '/compare/', cover: 'versus' },
         { t: 'Operator playbooks', d: 'What I run, step by step', href: '/insights/?cat=Operator%20Playbooks', cover: 'terminal' },
         { t: 'AI Espresso', d: 'One short note on what changed in AI', href: '/newsletter/', cover: 'cost' },
@@ -125,3 +126,8 @@ export const MENU_WORDS: readonly string[] = [
   ...MENU.flatMap((g) => [g.label, g.main.h, g.side.h, g.main.all.t, ...[...g.main.items, ...g.side.items].flatMap((i) => (i.d ? [i.t, i.d] : [i.t]))]),
   ABOUT.t, 'Main', 'Menu', 'Close', 'Back', 'Search', 'Language', 'Book a call', 'Switch to dark mode', 'Switch to light mode', 'Wojciech Luszczynski, home',
 ];
+
+/** What is new on the site: a small link in the header bar of every page, both halves. Set to null to take it down. */
+export const NEWS: { tag: string; t: string; short: string; href: string } | null = {
+  tag: 'New', t: 'Which AI model for which job', short: 'AI models', href: '/models/',
+};

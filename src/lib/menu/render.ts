@@ -1,7 +1,7 @@
 // The header and the phone menu as markup, for both halves of the site. Styled by src/styles/menu.css, moved by wire.ts.
 // The page without a script still has every link of the menu in its source and the bar itself works as links and buttons.
 import { PHOSPHOR, type PhosphorName } from '../../data/phosphor';
-import { ABOUT, COVERS, MENU, type Cover, type MenuGroup, type MenuItem } from './data';
+import { ABOUT, COVERS, MENU, NEWS, type Cover, type MenuGroup, type MenuItem } from './data';
 
 export interface MenuLanguage {
   /** PL */
@@ -48,6 +48,11 @@ function link(i: MenuItem, o: MenuOptions, at: string): string {
 const allLink = (i: MenuItem, o: MenuOptions): string => `<a class="nav__all" href="${esc(o.href(i.href))}"><span>${esc(o.t(i.t))}</span></a>`;
 const bookLink = (o: MenuOptions, at: string): string => `<a class="nav__cta" href="${esc(o.book.href)}" ${o.book.attrs} data-mp-cta="Book a call" data-mp-location="${at}">${esc(o.t('Book a call'))}</a>`;
 
+/** The news of the moment in the bar: a lime tag and one line, shortened below 1100 px. */
+const newsPill = (o: MenuOptions): string => (NEWS
+  ? `<a class="nav__news" href="${esc(o.href(NEWS.href))}" data-mp-cta="${esc(NEWS.short)}" data-mp-location="header_news"><b>${esc(o.t(NEWS.tag))}</b><span class="nav__news-l">${esc(o.t(NEWS.t))}</span><span class="nav__news-s">${esc(o.t(NEWS.short))}</span></a>`
+  : '');
+
 /** `.lang__b`, `.lang__p` and its list are also read by src/lib/revolutionLocalePages.ts, which links the languages at build. */
 function languageList(o: MenuOptions): string {
   const items = o.languages.map((l) => {
@@ -67,6 +72,7 @@ export function renderHeader(o: MenuOptions): string {
   return `<header class="nav" id="site-nav" data-pagefind-ignore="all"><div class="nav__bar">`
     + `<a class="nav__logo" href="${esc(o.href('/'))}" translate="no" aria-label="${esc(o.t('Wojciech Luszczynski, home'))}"><img alt="" width="32" height="32" src="/revolution/h/brand/favicon.svg"></a>`
     + `<nav class="nav__groups" aria-label="${esc(o.t('Main'))}">${buttons}<a href="${esc(o.href(ABOUT.href))}">${esc(o.t(ABOUT.t))}</a></nav>`
+    + newsPill(o)
     + `<button class="nav__search nav__ic" type="button" aria-label="${esc(o.t('Search'))}" aria-keyshortcuts="Meta+K Control+K">${icon('magnifying-glass', 18)}</button>`
     + languageList(o)
     // both names are in the page so that both are translated; the one for the other theme is hidden (menu.css)
