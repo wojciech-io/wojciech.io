@@ -1,11 +1,12 @@
 // Two or three models next to each other: one sheet for the page, the PDF and the email, so all three say the same.
 // Every number comes from models.json and every sentence from the numbers.
 import { CHECKED, JOBS, MODELS, type Job, type Model } from '../data/models';
+import { TEXT_JOBS, grid } from './grid';
 import { makerName, money, pts, ranking, tokens } from './models';
 
 export const MOST = 3;
 /** The jobs language models do. Images, ads, video and voice have models of their own. */
-export const TEXT_JOBS: Job[] = JOBS.filter((j) => !['images', 'ads', 'video', 'voice'].includes(j.id));
+export { TEXT_JOBS };
 
 /** `big` is empty when there is no number. `win`: the best of the models on the sheet, when they are not all the same. `bar`: how far the bar goes, 0 to 1, and 0 where there is nothing to draw. `at`: the place among every model on that list, 0 the weakest and 1 the best, or -1 where there is no number. */
 export interface Cell { big: string; small: string; win: boolean; bar: number; at: number }
@@ -118,15 +119,6 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 /** The place of the one model that is best in the most jobs, or -1 when two share that or nobody is ahead. The page, the PDF and the email mark only this one. */
 export function takeOf(s: Sheet): number { const most = Math.max(...s.sides.map((x) => x.won)); const tops = s.sides.filter((x) => most > 0 && x.won === most); return tops.length === 1 ? s.sides.indexOf(tops[0]) : -1; }
 
-/* The matrix of jobs: one line per model, one column per job, one dot per score. A bigger dot stands higher among all models on that list, and the lime one is the best of the ones compared.
-   The rows of the table are the jobs, so a phone shows it as it is; a wide screen turns it by placing every cell on a grid. */
-const matrix = (s: Sheet, key: (i: number) => string, icon: (id: string) => string, take: number) => {
-  const head = `<thead role="rowgroup"><tr role="row"><th role="columnheader" class="cx-x__0"><span class="sr-only">Job</span></th>${s.sides.map((x, i) => `<th role="columnheader" scope="col" class="cx-x__m${i === take ? ' is-take' : ''}" style="--m:${i + 1}">${key(i)}<b>${esc(x.name)}</b></th>`).join('')}</tr></thead>`;
-  const body = s.jobs.map((l, n) => `<tr role="row" data-line="${l.id}" style="--n:${n + 1}"><th role="rowheader" scope="row" class="cx-x__l">${icon(l.id)}<b>${esc(l.label)}</b></th>${l.cells.map((c, i) => `<td role="cell" data-c style="--m:${i + 1}" class="${[c.win ? 'is-w' : c.big ? '' : 'is-no', i === take ? 'is-take' : ''].filter(Boolean).join(' ')}" data-say="${esc(`${l.label}: ${s.sides[i].name}${c.big ? ` has ${c.big} points, ${c.small}` : `, ${c.small.toLowerCase()}`}. Source: ${l.note}.`)}">${c.big ? `<i class="cx-x__d" style="--h:${c.at.toFixed(2)}" aria-hidden="true"></i><b>${esc(c.big)}</b>` : '<i class="cx-x__d is-0" aria-hidden="true"></i><b aria-hidden="true">–</b>'}<small class="sr-only">${esc(c.small)}${c.win ? ', the best here' : ''}</small></td>`).join('')}</tr>`).join('');
-  const sum = `<tr role="row" class="is-sum" style="--n:${s.jobs.length + 1}"><th role="rowheader" scope="row" class="cx-x__l"><b>Jobs won</b></th>${s.sides.map((x, i) => `<td role="cell" style="--m:${i + 1}"${i === take ? ' class="is-take"' : ''}><b>${x.won}</b><small>of ${s.jobs.length}</small></td>`).join('')}</tr>`;
-  return `${head}<tbody role="rowgroup">${body}${sum}</tbody>`;
-};
-
 /* The numbers: one small chart per number, one bar per model. The bar is the number itself against the largest of them, and the best one is lime. */
 const WAY: Record<string, string> = { task: 'Less is better', minutes: 'Less is better', index: 'More is better', speed: 'More is better', price: 'Less is better', context: 'More is better' };
 const bars = (s: Sheet, key: (i: number) => string) => s.facts.map((l) => `<div class="cx-f" data-line="${l.id}"><h3>${esc(l.label)}</h3><p>${esc(l.note)}${WAY[l.id] ? `. ${WAY[l.id]}.` : '.'}</p><ul>${l.cells.map((c, i) => `<li data-c${c.win ? ' class="is-w"' : c.big ? '' : ' class="is-no"'}>${key(i)}<span class="sr-only">${esc(s.sides[i].name)}: </span>${WAY[l.id] ? `<i class="cx-f__b" style="--v:${c.bar.toFixed(3)}" aria-hidden="true"></i>` : ''}<b>${c.big ? esc(c.big) : '–'}</b><small>${esc(c.small)}${c.win ? '<span class="sr-only">, the best here</span>' : ''}</small></li>`).join('')}</ul></div>`).join('');
@@ -174,6 +166,6 @@ export function html(s: Sheet, icon: (id: string) => string): { take: string; on
     cards: s.sides.map((x, i) => { const first = s.facts.filter((l) => l.cells[i].win && TITLES[l.id]).map((l) => TITLES[l.id]);
       return `<article class="cx-c${i === take ? ' is-take' : ''}"><header>${key(i)}<p><b>${esc(x.name)}</b><small>by ${esc(x.by)}</small></p>${i === take ? '<em>Take this one</em>' : ''}</header><p class="cx-c__n"><b>${x.won}</b><span>of ${jobsWord(s.jobs.length)} won</span></p><i class="cx-c__m" aria-hidden="true">${s.jobs.map((l) => `<i${l.cells[i].win ? ' class="on"' : ''}></i>`).join('')}</i><ul>${(first.length ? first : ['First in none of the numbers']).map((t) => `<li>${t}</li>`).join('')}</ul><a href="/models/${x.slug}/">More about it<span class="sr-only">: ${esc(x.name)}</span></a></article>`; }).join('')
       + (empty ? '<div class="cx-c is-free"><i aria-hidden="true"></i><p><b>Add a third</b><small>Pick it in the line above.</small></p></div>' : ''),
-    facts: bars(s, key), jobs: matrix(s, key, icon, take), ...map(s, take, mark),
+    facts: bars(s, key), jobs: grid(s.sides.map((x) => MODELS.find((m) => m.slug === x.slug)!), { icon, key: (_, i) => key(i), wins: (job, i) => !!s.jobs.find((l) => l.id === job.id)?.cells[i].win, won: s.sides.map((x) => x.won), of: s.jobs.length, take }), ...map(s, take, mark),
   };
 }

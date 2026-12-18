@@ -1,0 +1,53 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { CHECKED, MAKERS, MEDIA_MAKER, MODELS } from '../../data/models';
+import { SITE } from '../../data/site';
+import { jobsOf, makerName } from '../../lib/models';
+import Marks from '../../components/models/Marks.astro';
+import Mark from '../../components/models/Mark.astro';
+import Sub from '../../components/models/Sub.astro';
+import '../../../apps/revolution-home/src/keys.css';
+import '../../styles/insights.css';
+import '../../styles/models.css';
+
+const shelves = Object.keys(MAKERS).map((id) => ({ id, models: MODELS.filter((m) => m.maker === id) })).filter((s) => s.models.length);
+const media = Object.keys(MEDIA_MAKER).length;
+const title = `All ${MODELS.length} AI models, by maker`;
+const description = `Every language model in the encyclopedia, grouped by who makes it: ${shelves.slice(0, 6).map((s) => makerName(s.id)).join(', ')} and ${shelves.length - 6} more. Each one with the job it is best at.`;
+const url = `${SITE.url}/models/all/`;
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'AI models', item: `${SITE.url}/models/` },
+    { '@type': 'ListItem', position: 3, name: 'All models', item: url },
+  ] },
+  { '@context': 'https://schema.org', '@type': 'CollectionPage', '@id': `${url}#page`, name: title, description, url, inLanguage: 'en', dateModified: CHECKED, isPartOf: { '@id': `${SITE.url}/#website` }, author: { '@id': `${SITE.url}/#person` },
+    mainEntity: { '@type': 'ItemList', name: 'AI models by maker', numberOfItems: MODELS.length, itemListElement: shelves.flatMap((s) => s.models).map((m, i) => { const best = jobsOf(m.name)[0];
+      return { '@type': 'ListItem', position: i + 1, name: `${m.name} by ${makerName(m.maker)}`, url: `${SITE.url}/models/${m.slug}/`, ...(best ? { description: `Number ${best.rank} of ${best.of} for ${best.job.name.toLowerCase()}.` } : {}) }; }) } },
+];
+---
+
+<Layout title={title} description={description} canonical="/models/all/" ogImage="/og/pages/insights.png" schema={schema}>
+  <Marks />
+  <div class="pg wrap m-pg">
+    <header class="m-head">
+      <h1 class="t-h1">All models, <mark>by maker</mark></h1>
+      <p class="pg-lede">{MODELS.length} language models from {shelves.length} makers. Each one has a page with its places, its price and its speed.</p>
+      <Sub at="all" />
+    </header>
+
+    <section class="pg-sec" aria-labelledby="shelf">
+      <h2 class="t-h2 sr-only" id="shelf">The models</h2>
+      <div class="m-shelf">
+        {shelves.map((s) => (
+          <div class="m-shelf__m"><h3><Mark maker={s.id} s={44} />{makerName(s.id)}</h3>
+            <ul>{s.models.map((m) => { const best = jobsOf(m.name)[0]; return <li><a href={`/models/${m.slug}/`}><b>{m.name}</b><span>{best ? `${best.job.name}, number ${best.rank}` : 'Not on these lists'}{m.open ? ', open weights' : ''}</span></a></li>; })}</ul></div>
+        ))}
+      </div>
+      <p class="m-miss">Images, video and voice have {media} models of their own. They are in the picks for those jobs on <a href="/models/jobs/#sheet">Models by job</a>.</p>
+      <p class="m-miss">A model is missing, or a number looks wrong? <a href={`mailto:${SITE.email}?subject=${encodeURIComponent('AI models: something is missing')}`}>Tell me</a> and it goes on the list.</p>
+    </section>
+
+    <section class="page-ask pg-sec"><div class="panel cmp-ask"><div><h2 class="t-h3">Not sure which one?</h2><p class="pg-lede">Say what you need and get the model to take.</p></div><a class="btnx btnx--ink" href="/models/">Pick a model</a></div></section>
+  </div>
+</Layout>
