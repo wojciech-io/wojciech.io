@@ -128,11 +128,11 @@ export function confirmationEmail({ email, confirmUrl }: ConfirmationEmailProps)
                     <table cellpadding="0" cellspacing="0" role="presentation">
                       <tr>
                         <td style="vertical-align: middle;">
-                          <img src="https://wojciech.io/images/wojciech-avatar-email.png" width="40" height="40" alt="Wojciech Łuszczyński" style="display: block; border-radius: 50%; border: 1px solid #dcdbd3;" />
+                          <img src="https://wojciech.io/images/wojciech-avatar-email.png" width="40" height="40" alt="Wojciech Luszczynski" style="display: block; border-radius: 50%; border: 1px solid #dcdbd3;" />
                         </td>
                         <td style="width: 12px;"></td>
                         <td style="vertical-align: middle;">
-                          <p class="email-text" style="font-size: 14px; font-weight: 600; color: #080808; line-height: 1.3;">Wojciech Łuszczyński</p>
+                          <p class="email-text" style="font-size: 14px; font-weight: 600; color: #080808; line-height: 1.3;">Wojciech Luszczynski</p>
                           <p class="email-muted" style="font-size: 12px; color: #74746e; line-height: 1.4;">AI Espresso · a day of AI, in one sip</p>
                         </td>
                       </tr>
@@ -148,7 +148,7 @@ export function confirmationEmail({ email, confirmUrl }: ConfirmationEmailProps)
           <tr>
             <td style="padding-top: 24px; text-align: center;">
               <p style="font-size: 12px; color: #74746e; line-height: 1.6;">
-                Sent by <a href="https://wojciech.io" style="color: #343430; font-weight: 500; text-decoration: none;">Wojciech Łuszczyński</a>
+                Sent by <a href="https://wojciech.io" style="color: #343430; font-weight: 500; text-decoration: none;">Wojciech Luszczynski</a>
                 &nbsp;·&nbsp;
                 <a href="mailto:hello@wojciech.io" style="color: #343430; text-decoration: none;">hello@wojciech.io</a>
               </p>

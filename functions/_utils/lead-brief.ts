@@ -284,7 +284,7 @@ const PROBLEM_LIST = PROBLEM_SLUGS.map((s) => `- ${s}: "${PROBLEMS[s].name}". Bu
 
 export function briefSystemPrompt(lang: 'en' | 'pl'): string {
   const language = lang === 'pl' ? 'Polish (informal "ty" form, idiomatic, not translated)' : 'English';
-  return `You write the content of a one-page brief that Wojciech Łuszczyński, a GTM architect for B2B companies, sends before a 30-minute call. He reads and edits it before anyone else sees it.
+  return `You write the content of a one-page brief that ${lang === 'pl' ? 'Wojciech Łuszczyński' : 'Wojciech Luszczynski'}, an AI-native revenue operator for B2B companies, sends before a 30-minute call. He reads and edits it before anyone else sees it.
 
 Your only sources are the two blocks in the user message:
 1. <form>: what the visitor typed into the booking form.

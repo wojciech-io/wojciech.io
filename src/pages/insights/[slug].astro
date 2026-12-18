@@ -122,33 +122,13 @@ const canonicalURL = new URL(canonicalPath, Astro.site).href;
 const readMinutes = Math.max(4, Math.ceil((post.body?.split(/\s+/).length ?? 0) / 220));
 const publishedAt = post.data.publishedAt.toISOString();
 const updatedAt = (post.data.updatedAt ?? post.data.publishedAt).toISOString();
+// The author is the Person every page already carries (siteSchema, '#person'). Pointing at it by @id
+// keeps one role and one description for the whole site instead of a second, older copy per article.
 const authorSchema = {
   '@type': 'Person',
+  '@id': SITE.url + '/#person',
   name: 'Wojciech Luszczynski',
-  alternateName: 'Wojtek Luszczynski',
   url: SITE.url + '/',
-  image: SITE.url + '/images/wojciech-avatar-2026-384.webp',
-  jobTitle: 'GTM Architect & Growth Operator',
-  description: 'Growth, GTM and AI-native marketing operator building revenue systems for B2B SaaS and technology companies.',
-  sameAs: [
-    SITE.linkedin,
-    SITE.github,
-    SITE.twitter,
-    SITE.substack,
-    SITE.medium,
-    SITE.pinterest,
-    SITE.subscribeUrl,
-  ],
-  knowsAbout: [
-    'GTM architecture',
-    'Growth marketing',
-    'AI-native revenue systems',
-    'Performance marketing',
-    'Marketing automation',
-    'CRM and RevOps',
-    'SEO and content systems',
-    'B2B SaaS growth',
-  ],
 };
 const ogImageURL = new URL(ogImage, Astro.site).href;
 const articleSchema = {

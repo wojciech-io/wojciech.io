@@ -12,9 +12,9 @@ export interface OGPageMeta {
  */
 export const OG_PAGES: Record<string, OGPageMeta> = {
   about: {
-    title: 'Fractional GTM Architect & AI Systems Builder',
+    title: 'AI-native revenue operator for B2B SaaS',
     eyebrow: 'About',
-    description: 'Growth operator building AI-native revenue systems for B2B SaaS.',
+    description: 'Builds revenue systems for B2B SaaS, then runs them.',
   },
   work: {
     title: 'GTM Systems & Case Studies',
@@ -52,7 +52,7 @@ export const OG_PAGES: Record<string, OGPageMeta> = {
     description: 'Free Claude Code plugins that each do one job well. Take them and run.',
   },
   home: {
-    title: 'GTM Architect · AI-native Revenue Systems',
+    title: 'AI-native revenue operator · Revenue systems for B2B SaaS',
     eyebrow: 'wojciech.io',
     description: 'Build AI-native revenue systems for B2B SaaS.',
   },
@@ -64,44 +64,44 @@ export const OG_PAGES: Record<string, OGPageMeta> = {
   // Locale homes: tytuł wspólny, descriptions skrócone z data/locales.ts
   // do limitu OG (120 ch) z zachowaniem sensu. Eyebrow = lokalna nazwa.
   pl: {
-    title: 'Wojciech Łuszczyński · AI-native GTM Operator (PL)',
+    title: 'Wojciech Łuszczyński · AI-native revenue operator (PL)',
     eyebrow: 'wojciech.io · PL',
     description: 'AI-native systemy przychodowe dla B2B SaaS: GTM, CRM, automatyzacja i workflowy AI jako jeden model operacyjny.',
   },
   it: {
-    title: 'Wojciech Luszczynski · AI-native GTM Operator (IT)',
+    title: 'Wojciech Luszczynski · AI-native revenue operator (IT)',
     eyebrow: 'wojciech.io · IT',
     description: 'Sistemi di ricavo AI-native per SaaS B2B: GTM, CRM, automazione e flussi AI come un unico modello operativo.',
   },
   de: {
-    title: 'Wojciech Luszczynski · AI-native GTM Operator (DE)',
+    title: 'Wojciech Luszczynski · AI-native revenue operator (DE)',
     eyebrow: 'wojciech.io · DE',
     description: 'AI-native Revenue-Systeme für B2B SaaS: GTM, CRM, Automatisierung und AI-Workflows als ein Operating Model.',
   },
   dk: {
-    title: 'Wojciech Luszczynski · AI-native GTM Operator (DK)',
+    title: 'Wojciech Luszczynski · AI-native revenue operator (DK)',
     eyebrow: 'wojciech.io · DK',
     description: 'AI-native revenue-systemer til B2B SaaS: GTM, CRM, automatisering og AI-arbejdsgange som én operating model.',
   },
   no: {
-    title: 'Wojciech Luszczynski · AI-native GTM Operator (NO)',
+    title: 'Wojciech Luszczynski · AI-native revenue operator (NO)',
     eyebrow: 'wojciech.io · NO',
     description: 'AI-native revenue-systemer for B2B SaaS: GTM, CRM, automatisering og AI-arbeidsflyter som én operating model.',
   },
   jp: {
-    title: 'Wojciech Luszczynski · AI-native GTM Operator (JP)',
+    title: 'Wojciech Luszczynski · AI-native revenue operator (JP)',
     eyebrow: 'wojciech.io · JP',
     description: 'B2B SaaS向けAIネイティブRevenue system：GTM、CRM、自動化、AIワークフローを1つのオペレーティングモデルとして提供。',
   },
   es: {
-    title: 'Wojciech Luszczynski · AI-native GTM Operator (ES)',
+    title: 'Wojciech Luszczynski · AI-native revenue operator (ES)',
     eyebrow: 'wojciech.io · ES',
     description: 'Sistemas de ingresos AI-native para SaaS B2B: GTM, CRM, automatización y flujos AI como un único modelo operativo.',
   },
   // ── Arabic (RTL, gold) OG cards. lang:'ar' switches font + accent + dir. ──
   'ar-home': {
     lang: 'ar',
-    title: 'مهندس GTM · أنظمة إيراد قائمة على الذكاء الاصطناعي',
+    title: 'AI-native revenue operator · أنظمة إيراد لشركات B2B SaaS',
     eyebrow: 'wojciech.io',
     description: 'بناء أنظمة إيراد قائمة على الذكاء الاصطناعي لشركات B2B SaaS.',
   },
@@ -113,9 +113,9 @@ export const OG_PAGES: Record<string, OGPageMeta> = {
   },
   'ar-about': {
     lang: 'ar',
-    title: 'مهندس GTM وباني أنظمة الذكاء الاصطناعي',
+    title: 'AI-native revenue operator',
     eyebrow: 'عنّي',
-    description: 'مشغّل نمو يبني أنظمة إيراد قائمة على الذكاء الاصطناعي لشركات B2B SaaS.',
+    description: 'يبني أنظمة الإيراد لشركات B2B SaaS ثم يشغّلها بنفسه.',
   },
   'ar-contact': {
     lang: 'ar',
@@ -175,7 +175,7 @@ export const OG_PAGES: Record<string, OGPageMeta> = {
     lang: 'ar',
     title: 'فويتشيك لوشتشينسكي · السيرة الذاتية',
     eyebrow: 'السيرة الذاتية',
-    description: 'مهندس GTM ومشغّل نمو. أنظمة إيراد قائمة على الذكاء الاصطناعي لشركات B2B SaaS.',
+    description: 'AI-native revenue operator. أنظمة إيراد لشركات B2B SaaS.',
   },
 };
 

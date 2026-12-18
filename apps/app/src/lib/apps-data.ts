@@ -232,7 +232,7 @@ export const apps: AppEntry[] = [
   },
   {
     id: 'ads-assistant',
-    name: 'Ads Assistant',
+    name: 'AdsAI',
     initials: 'AA',
     category: 'Marketing AI · B2B SaaS',
     badge: 'SaaS',
@@ -242,7 +242,7 @@ export const apps: AppEntry[] = [
       it: 'Dashboard Google Ads con AI ICP lead scoring (0-100). Sposta l\'ottimizzazione da CPL a CPL-ICP-fit.',
     },
     tags: 'b2b saas ai google-ads marketing automation analytics icp',
-    searchName: 'ads assistant google ads dashboard marketing ai performance',
+    searchName: 'adsai google ads dashboard marketing ai performance',
     tech: [{ label: 'React' }, { label: 'TypeScript' }, { label: 'Vite' }, { label: 'Tailwind' }, { label: 'Vercel' }],
     url: 'https://ads-assistant-three.vercel.app',
     urlLabel: { en: 'Open', pl: 'Otwórz', it: 'Apri' },

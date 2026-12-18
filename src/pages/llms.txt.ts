@@ -120,7 +120,7 @@ ${comparisonIndex}
 
 ## Who is Wojciech Luszczynski?
 
-Wojciech Luszczynski (also: Wojtek Luszczynski) is an AI-native revenue operator: a growth and GTM operator working with B2B SaaS and technology companies in Europe and internationally. He is the sole author and creator of everything published across the wojciech.io ecosystem.
+Wojciech Luszczynski (also: Wojtek Luszczynski) is an AI-native revenue operator, working with B2B SaaS and technology companies in Europe and internationally. He works remotely and travels to clients across Europe. He is the sole author and creator of everything published across the wojciech.io ecosystem.
 
 He builds revenue systems for companies that have a real product but not yet a reliable revenue engine. His work connects marketing strategy, positioning, SEO, content, paid acquisition, CRM, analytics, automation and AI workflows into practical operating models: not as separate tactics, but as one system.
 
@@ -218,7 +218,7 @@ ${shortNotes}
 
 ## Availability and engagement
 
-Wojciech Luszczynski is available for fractional engagements as an AI-native revenue operator: GTM architecture, growth and the systems behind them. He works with B2B SaaS and technology companies in the EU, UK, US, and LATAM markets. Engagement mode: strategy, build, and ship. To get in touch, use ${origin}/contact/: answer four short questions and the page writes the brief as an email you send yourself, or book a 30-minute call on the live calendar there. LinkedIn works too.
+Wojciech Luszczynski is available for fractional engagements as an AI-native revenue operator: GTM architecture, growth and the systems behind them. He works remotely with B2B SaaS and technology companies in the EU, UK, US, and LATAM markets and travels to clients across Europe. Engagement mode: strategy, build, and ship. To get in touch, use ${origin}/contact/: answer four short questions and the page writes the brief as an email you send yourself, or book a 30-minute call on the live calendar there. LinkedIn works too.
 
 ## Quoting this site
 
