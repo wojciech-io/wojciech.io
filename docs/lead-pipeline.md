@@ -87,6 +87,13 @@ column says what happens when it is missing.
 | `SUBSCRIBE_API_URL` | Optional | Plain text | Pages | Address of the newsletter sign-up app. Already used by `/api/subscribe` | `https://subscribe.wojciech.io/api/subscribe` is used |
 | `RATE_LIMIT` | Optional | KV binding | Pages > Settings > Bindings | Shared rate limit, already used by other endpoints | A per-isolate limit applies |
 
+`/api/compare` (the "Send it by email" button on `/models/compare/`) uses two of
+them: `RESEND_API_KEY`, and `LEAD_FROM` as the sender, or
+`Wojciech Luszczynski <hello@wojciech.io>` when it is not set. Without the key
+the button tells the visitor to save the PDF. When a new model maker comes into
+`src/data/models.json`, run `node scripts/gen-model-email-keys.mjs` for its
+picture in the email.
+
 Deploy the cron Worker once from the repo root:
 
 ```bash

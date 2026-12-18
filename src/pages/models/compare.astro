@@ -1,0 +1,146 @@
+---
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import { CHECKED, MAKERS, MODELS } from '../../data/models';
+import { JOB_ICON } from '../../data/model-marks';
+import { SITE } from '../../data/site';
+import { isLocalePost } from '../../lib/insights';
+import { comparisonPosts } from '../../lib/compare';
+import { makerName, pairsOf } from '../../lib/models';
+import { MOST, SCALE, SETS, SOURCE, TEXT_JOBS, html, sheet } from '../../lib/versus';
+import Marks from '../../components/models/Marks.astro';
+import '../../../apps/revolution-home/src/keys.css';
+import '../../styles/models.css';
+import '../../styles/insights.css';
+
+const start = SETS[0].models; const s = sheet(start);
+const icon = (id: string) => `<svg viewBox="0 0 256 256" aria-hidden="true"><use href="#ji-${id}"></use></svg>`;
+const rows = html(s, icon);
+const shelves = Object.keys(MAKERS).map((id) => ({ id, models: MODELS.filter((m) => m.maker === id) })).filter((x) => x.models.length);
+const pairs = pairsOf(comparisonPosts(await getCollection('insights', isLocalePost('en'))));
+const order = ['First model', 'Second model', 'Third model'];
+const title = 'Compare AI models side by side'; const description = `Put two or three of ${MODELS.length} AI models next to each other: price, speed and points for each job. Save the result as a PDF or send it to yourself.`;
+const url = `${SITE.url}/models/compare/`;
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'AI models', item: `${SITE.url}/models/` },
+    { '@type': 'ListItem', position: 3, name: 'Compare', item: url },
+  ] },
+  { '@context': 'https://schema.org', '@type': 'WebApplication', '@id': `${url}#app`, name: title, description, url, inLanguage: 'en', dateModified: CHECKED, applicationCategory: 'BusinessApplication', operatingSystem: 'Any', isAccessibleForFree: true, offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' }, isPartOf: { '@id': `${SITE.url}/#website` }, author: { '@id': `${SITE.url}/#person` } },
+];
+---
+
+<Layout title={title} description={description} canonical="/models/compare/" ogImage="/og/pages/insights.png" schema={schema}>
+  <Marks />
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">{TEXT_JOBS.map((j) => <symbol id={`ji-${j.id}`} viewBox="0 0 256 256"><path d={JOB_ICON[j.id]} fill="currentColor" /></symbol>)}</svg>
+  <div class="pg wrap m-pg cx" data-cx>
+    <header class="m-head">
+      <h1 class="t-h1">Compare <mark>AI models</mark></h1>
+      <p class="pg-lede">Pick two or three. You get the one to take, and a copy to keep.</p>
+      <div class="cx-sets" role="group" aria-label="Ready comparisons">{SETS.map((x, i) => <button type="button" data-set={x.models.map((m) => m.slug).join(',')} aria-pressed={i === 0 ? 'true' : 'false'}>{x.name}</button>)}</div>
+    </header>
+
+    <div class="cx-out">
+      <div class="cx-say"><h2 data-take aria-live="polite" set:html={rows.take} /><p data-why>{s.why}</p></div>
+      <div class="cx-acts">
+        <button type="button" class="btnx btnx--lime" data-pdf>Save as PDF</button>
+        <button type="button" class="btnx btnx--ink" data-mail aria-expanded="false" aria-controls="cx-mail">Send it by email</button>
+        <button type="button" class="btnx btnx--ghost" data-copy>Copy the link</button>
+      </div>
+      <form id="cx-mail" class="cx-mail ph-no-capture" novalidate hidden>
+        <label for="cx-email">Where should it go?</label>
+        <div><input id="cx-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@company.com" maxlength="254" required aria-describedby="cx-note" /><button class="btnx btnx--lime">Send</button></div>
+        <label class="cx-pot" aria-hidden="true">Website<input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
+        <small id="cx-note">One email with this comparison. No newsletter. <a href="/privacy/">Privacy</a></small>
+      </form>
+      <p class="cx-st ph-no-capture" data-state role="status"></p>
+    </div>
+
+    <div class="cx-bar cx-g">
+      <span aria-hidden="true"></span>
+      {order.slice(0, MOST).map((label, i) => (
+        <label><span class="sr-only">{label}</span>
+          <select data-pick={i} autocomplete="off">{i === 2 && <option value="">Add a third</option>}{shelves.map((sh) => <optgroup label={makerName(sh.id)}>{sh.models.map((m) => <option value={m.slug} selected={m.slug === start[i]?.slug}>{m.name}</option>)}</optgroup>)}</select></label>
+      ))}
+    </div>
+
+    <div class="cx-top cx-g"><span aria-hidden="true"></span><Fragment set:html={`<div class="cx-hs" data-heads>${rows.heads}</div>`} /></div>
+    <table class="cx-t" role="table">
+      <caption class="sr-only">Price, time, speed and size of each model</caption>
+      <tbody role="rowgroup" data-facts set:html={rows.facts} />
+    </table>
+
+    <section class="cx-jobs" aria-labelledby="cx-jobs">
+      <div class="cx-sub"><h2 class="t-h3" id="cx-jobs">Points for each job</h2><p>{SCALE}</p></div>
+      <table class="cx-t cx-t--j" role="table">
+        <caption class="sr-only">Points and place of each model for each job</caption>
+        <tbody role="rowgroup" data-jobs set:html={rows.jobs} />
+      </table>
+      <p class="cx-src"><span data-none>{s.none}</span> {SOURCE} <a href="/models/#how">How the points are counted</a></p>
+    </section>
+
+    <section class="cx-reads" data-reads hidden aria-labelledby="cx-reads"><h2 class="t-h3" id="cx-reads">I have written about these</h2><ul></ul></section>
+
+    <section class="page-ask pg-sec"><div class="panel cmp-ask"><div><h2 class="t-h3">Not sure which ones to compare?</h2><p class="pg-lede">Say what you need to make and see who does it best.</p></div><a class="btnx btnx--ink" href="/models/">Pick a job</a></div></section>
+  </div>
+  <noscript><style is:inline>.cx-sets, .cx-acts { display: none !important; } .cx-bar select { pointer-events: none; }</style></noscript>
+  <script type="application/json" id="cx-pairs" set:html={JSON.stringify(pairs)} />
+</Layout>
+
+<script>
+  import { SETS, chosen, html, sheet } from '../../lib/versus';
+  import type { Pair } from '../../lib/models';
+
+  const icon = (id: string) => `<svg viewBox="0 0 256 256" aria-hidden="true"><use href="#ji-${id}"></use></svg>`;
+
+  function init() {
+    const root = document.querySelector<HTMLElement>('[data-cx]'); if (!root || root.dataset.ready) return;
+    const selects = [...root.querySelectorAll<HTMLSelectElement>('[data-pick]')]; const at = (k: string) => root.querySelector<HTMLElement>(`[data-${k}]`);
+    const take = at('take'); const why = at('why'); const heads = at('heads'); const facts = at('facts'); const jobs = at('jobs'); const none = at('none'); const reads = at('reads'); const state = at('state');
+    const save = root.querySelector<HTMLButtonElement>('[data-pdf]'); const mail = root.querySelector<HTMLButtonElement>('[data-mail]'); const copy = root.querySelector<HTMLButtonElement>('[data-copy]'); const form = root.querySelector('form'); const email = root.querySelector<HTMLInputElement>('#cx-email');
+    if (selects.length !== 3 || !take || !why || !heads || !facts || !jobs || !none || !reads || !state || !save || !mail || !copy || !form || !email) return;
+    root.dataset.ready = '1';
+    const pairs: Record<string, Pair> = JSON.parse(document.getElementById('cx-pairs')?.textContent ?? '{}');
+    const sets = [...root.querySelectorAll<HTMLButtonElement>('[data-set]')]; let now = sheet(SETS[0].models);
+    const say = (t: string, bad = false) => { state.textContent = t; state.classList.toggle('is-bad', bad); };
+
+    const draw = (slugs: string[], put = true) => {
+      const models = chosen(slugs); if (models.length < 2) return; now = sheet(models); const r = html(now, icon);
+      selects.forEach((s, i) => { s.value = models[i]?.slug ?? ''; for (const o of s.options) o.disabled = !!o.value && models.some((m, k) => k !== i && m.slug === o.value); });
+      root.classList.toggle('is-two', models.length === 2);
+      take.innerHTML = r.take; why.textContent = now.why; none.textContent = now.none; heads.innerHTML = r.heads; facts.innerHTML = r.facts; jobs.innerHTML = r.jobs; say('');
+      const key = models.map((m) => m.slug).join(','); sets.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.set === key)));
+      const found = models.flatMap((a, i) => models.slice(i + 1).flatMap((b) => pairs[[a.slug, b.slug].sort().join('|')] ?? [])); reads.hidden = !found.length;
+      reads.querySelector('ul')?.replaceChildren(...found.map((p) => { const li = document.createElement('li'); const a = document.createElement('a'); a.href = p.href; a.textContent = p.names; li.append(a); if (p.about) { const s = document.createElement('small'); s.textContent = `Written for ${p.about}, the version before`; li.append(s); } return li; }));
+      if (put) history.replaceState(history.state, '', now.path);
+    };
+    selects.forEach((s) => s.addEventListener('change', () => draw(selects.map((x) => x.value))));
+    sets.forEach((b) => b.addEventListener('click', () => draw(b.dataset.set!.split(','))));
+    const asked = chosen(new URLSearchParams(location.search).get('m')); const small = matchMedia('(max-width: 599px)').matches;
+    draw((asked.length ? asked : SETS[0].models.slice(0, small ? 2 : 3)).map((m) => m.slug), false);
+
+    save.addEventListener('click', async () => {
+      save.disabled = true; say('Making the PDF.');
+      try {
+        const { FONT_FILES, faces, pdf } = await import('../../lib/versus-pdf');
+        const files = await Promise.all(FONT_FILES.map(async (f) => { const r = await fetch(f); if (!r.ok) throw new Error(f); return r.arrayBuffer(); }));
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([await pdf(now, faces(files), 'https://wojciech.io')], { type: 'application/pdf' })); a.download = now.file; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 60_000); say('The PDF is in your downloads.');
+      } catch { say('The PDF did not come out. Try once more, or print this page.', true); }
+      save.disabled = false;
+    });
+    mail.addEventListener('click', () => { form.hidden = !form.hidden; mail.setAttribute('aria-expanded', String(!form.hidden)); say(''); if (!form.hidden) email.focus(); });
+    copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(new URL(now.path, location.origin).href); say('The link is copied.'); } catch { say(new URL(now.path, location.origin).href); } });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault(); const to = email.value.trim(); const button = form.querySelector('button'); if (!button) return;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to)) { email.setAttribute('aria-invalid', 'true'); say('Check the address. Something is missing in it.', true); email.focus(); return; }
+      email.removeAttribute('aria-invalid'); button.disabled = true; say('Sending.');
+      let status = 0; try { status = (await fetch('/api/compare', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: to, models: now.sides.map((x) => x.slug), website: new FormData(form).get('website') ?? '' }) })).status; } catch { /* offline: status stays 0 */ }
+      button.disabled = false;
+      if (status === 200) { form.hidden = true; mail.setAttribute('aria-expanded', 'false'); say(`Sent to ${to}. It should be there in a minute.`); }
+      else say(status === 429 ? 'That is a lot of emails for one day. Save the PDF instead.' : status === 400 ? 'Check the address. Something is missing in it.' : 'The email did not go out. Save the PDF instead.', true);
+    });
+  }
+  document.addEventListener('astro:page-load', init);
+</script>
