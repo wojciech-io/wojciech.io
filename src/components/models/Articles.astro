@@ -1,0 +1,20 @@
+---
+// Articles on this site about the models in question, with their covers.
+import type { CollectionEntry } from 'astro:content';
+import { coverSlug, comparisonOf } from '../../lib/insightIndex';
+import { insightSlug } from '../../lib/insights';
+import Cover from '../ui/Cover.astro';
+interface Props { items: { post: CollectionEntry<'insights'>; about?: string }[] }
+const { items } = Astro.props;
+const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+---
+
+<ul class="m-arts">
+  {items.map(({ post, about }) => (
+    <li><a href={`/insights/${insightSlug(post)}/`}>
+      <Cover slug={coverSlug(post)} image={post.data.coverImage} names={comparisonOf(post)?.names} sizes="(max-width: 899px) 60vw, 400px" />
+      <b>{comparisonOf(post)?.names.join(' vs ') ?? post.data.title}</b>
+      <small>{about ? `Written for ${about}, the version before` : cap(comparisonOf(post)?.angle ?? post.data.description)}</small>
+    </a></li>
+  ))}
+</ul>

@@ -1,0 +1,30 @@
+---
+// The prompt of the home page, here with the jobs inside. Say what you need or press a job: the answer stands under it.
+// Everything runs on the page, from the word lists in model-takes.ts.
+import { JOBS } from '../../data/models';
+import { phraseOf } from '../../data/model-takes';
+import JobIcon from './JobIcon.astro';
+interface Props { first: string }
+const { first } = Astro.props;
+// Six jobs before anyone asks; the rest open on "More" or as soon as one of them is picked.
+const FIRST = ['slides', 'images', 'video', 'copy', 'finance', 'frontend'];
+const more = JOBS.length - FIRST.length;
+---
+
+<div class="m-ask" data-ask>
+  <form class="m-ask__box" autocomplete="off">
+    <span class="m-ask__f"><label for="m-ask">I need</label>
+      <span class="m-ask__i"><input id="m-ask" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" enterkeyhint="go" maxlength="160" role="combobox" aria-expanded="false" aria-controls="m-say" aria-autocomplete="list" />
+        <span class="m-ask__ph" aria-hidden="true"><span data-ph>{phraseOf(first)}</span><i></i></span><span class="m-ask__g" aria-hidden="true" data-ghost></span></span></span>
+    <div class="m-ask__tips">
+      <div class="m-ask__tabs" role="tablist" aria-label="Jobs">
+        {JOBS.map((j) => <button type="button" role="tab" id={`tab-${j.id}`} aria-controls={`job-${j.id}`} aria-selected={j.id === first ? 'true' : 'false'} tabindex={j.id === first ? 0 : -1} data-job={j.id} data-more={FIRST.includes(j.id) ? undefined : ''}><JobIcon id={j.id} s={16} />{j.name}</button>)}
+      </div>
+      <button type="button" class="m-ask__more" aria-expanded="false" data-more-jobs>{more} more</button>
+    </div>
+    <button class="m-ask__send" type="submit" aria-label="Find the model"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg></button>
+  </form>
+  <ul class="m-say" id="m-say" role="listbox" aria-label="Suggestions" hidden></ul>
+  <div class="m-re" data-re hidden></div>
+  <p class="sr-only" aria-live="polite" data-live></p>
+</div>
