@@ -69,7 +69,7 @@ async function main() {
             'Wojciech Luszczynski',
           ),
           div({ display: 'flex', color: ACCENT, fontSize: '27px', fontWeight: 700, letterSpacing: '-0.01em' },
-            'GTM Architect · Growth Operator'),
+            'AI-native revenue operator'),
           div(
             { display: 'flex', color: MUTED, fontSize: '26px', fontWeight: 400, lineHeight: 1.45, maxWidth: '880px' },
             'Growth systems for B2B SaaS: GTM, CRM, automation and AI in one operating model.',

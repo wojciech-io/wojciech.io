@@ -353,8 +353,8 @@ const ar: UiStrings = {
   footer: {
     getInTouch: 'تواصل معي ←',
     allWriting: 'كل المقالات ←',
-    brandTagline: 'مهندس GTM · باني أنظمة قائمة على الذكاء الاصطناعي. أنظمة إيراد لشركات B2B SaaS.',
-    bottomTagline: 'مهندس GTM · باني قائم على الذكاء الاصطناعي',
+    brandTagline: 'AI-native revenue operator. أنظمة إيراد لشركات B2B SaaS.',
+    bottomTagline: 'AI-native revenue operator',
   },
 };
 

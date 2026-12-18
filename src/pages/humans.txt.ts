@@ -12,7 +12,7 @@ export const GET: APIRoute = async ({ site }) => {
   const body = `/* HUMAN */
 
 ${[
-    row('Name', SITE.nameDisplay),
+    row('Name', SITE.name),
     row('Does', 'builds revenue systems for B2B teams, then runs them'),
     row('Speaks', 'Polish, English'),
     row('Since', '20 years in marketing: 10 in B2B SaaS, 10 in GTM'),

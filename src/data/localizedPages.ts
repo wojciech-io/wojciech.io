@@ -355,8 +355,8 @@ const pageCopy: Record<LocaleKey, Record<CorePageSlug, Omit<LocalizedPageCopy, '
   },
   jp: {
     "about": {
-      title: 'ヴォイチェフについて - AIネイティブGTMオペレーター',
-      description: 'Wojciech Luszczynskiのプロフィール：GTMアーキテクト、グロースオペレーター、B2B SaaS向けAIネイティブRevenue system構築者。',
+      title: 'ヴォイチェフについて - AI-native revenue operator',
+      description: 'Wojciech Luszczynskiのプロフィール。AI-native revenue operatorとして、B2B SaaS向けの売れる仕組みを作り、自ら運用しています。',
       eyebrow: 'プロフィール',
       h1: 'GTM設計、グロース実行、AIシステムを、ひとりのオペレーターに。',
       lead: '戦略、データ、ツール、実行が交わる場所で動いています。フォーカスは、製品はあるのに安定したRevenue systemがないB2B SaaSチームです。',

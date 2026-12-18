@@ -101,7 +101,7 @@ export const OG_PAGES: Record<string, OGPageMeta> = {
   // ── Arabic (RTL, gold) OG cards. lang:'ar' switches font + accent + dir. ──
   'ar-home': {
     lang: 'ar',
-    title: 'مهندس GTM · أنظمة إيراد قائمة على الذكاء الاصطناعي',
+    title: 'AI-native revenue operator · أنظمة إيراد لشركات B2B SaaS',
     eyebrow: 'wojciech.io',
     description: 'بناء أنظمة إيراد قائمة على الذكاء الاصطناعي لشركات B2B SaaS.',
   },
@@ -113,9 +113,9 @@ export const OG_PAGES: Record<string, OGPageMeta> = {
   },
   'ar-about': {
     lang: 'ar',
-    title: 'مهندس GTM وباني أنظمة الذكاء الاصطناعي',
+    title: 'AI-native revenue operator',
     eyebrow: 'عنّي',
-    description: 'مشغّل نمو يبني أنظمة إيراد قائمة على الذكاء الاصطناعي لشركات B2B SaaS.',
+    description: 'يبني أنظمة الإيراد لشركات B2B SaaS ثم يشغّلها بنفسه.',
   },
   'ar-contact': {
     lang: 'ar',
@@ -175,7 +175,7 @@ export const OG_PAGES: Record<string, OGPageMeta> = {
     lang: 'ar',
     title: 'فويتشيك لوشتشينسكي · السيرة الذاتية',
     eyebrow: 'السيرة الذاتية',
-    description: 'مهندس GTM ومشغّل نمو. أنظمة إيراد قائمة على الذكاء الاصطناعي لشركات B2B SaaS.',
+    description: 'AI-native revenue operator. أنظمة إيراد لشركات B2B SaaS.',
   },
 };
 

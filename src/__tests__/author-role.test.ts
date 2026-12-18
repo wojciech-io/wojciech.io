@@ -20,8 +20,14 @@ const SOURCES = [
   'functions',
   'public/revolution',
   'public/site.webmanifest',
+  'packages/ui',
+  'apps/subscribe/src',
+  'apps/subscribe/public',
+  'apps/app/src',
+  'apps/app/public',
+  'apps/growthhub/public',
 ];
-const EXTENSIONS = ['.ts', '.tsx', '.astro', '.json', '.html', '.webmanifest', '.mjs', '.js'];
+const EXTENSIONS = ['.ts', '.tsx', '.astro', '.json', '.html', '.webmanifest', '.mjs', '.js', '.txt'];
 const RETIRED: RegExp[] = [
   /GTM Architect(?!ure)/i,
   /growth operator/i,
@@ -32,6 +38,12 @@ const RETIRED: RegExp[] = [
   /GTM-arkitekt(?!ur)/i,
   /architetto GTM/i,
   /arquitecto GTM/i,
+  /مهندس GTM/,
+  /مشغّل نمو/,
+  /GTMアーキテクト/,
+  /グロースオペレーター/,
+  /GTMオペレーター/,
+  /AI-native marketing operator/i,
   /Ads Assistant/,
 ];
 
