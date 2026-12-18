@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import { SITE } from '../../data/site';
 import { CHECKED, GROUPS, JOBS, MAKERS, MEDIA_MAKER, MODELS } from '../../data/models';
+import { MODEL_LINKS } from '../../data/model-links';
 import { isLocalePost } from '../../lib/insights';
 import { comparisonPosts } from '../../lib/compare';
 import { articleOfPair, articlesFor, jobsOf, leadOf, makerName, makerOf, modelOf, picks, rankOf, ranking } from '../../lib/models';
@@ -81,8 +82,21 @@ const schema = [
           <div class="m-ctx">
             <div><h3>How this is measured</h3><p>{job.test}</p></div>
             <div><h3>Where it comes from</h3><p><a href={job.url} rel="noopener">{job.source} ↗</a>, {ranking(job.id).length} models, checked {checked}. The scores move when a new model comes out.</p></div>
-            <div><h3>Next</h3><p class="m-ctx__l">{m && <a href={`/models/${m.slug}/`}>Everything about {lead.name}</a>}<a href="#versus">Put two side by side</a><a href="/compare/">Read the comparisons</a></p></div>
+            <div><h3>From the makers</h3><p class="m-ctx__l">{[...new Map(p.map((x) => [x.name, x])).values()].filter((x) => MODEL_LINKS[x.name]).map((x) => <span><b>{x.name}</b><a href={MODEL_LINKS[x.name].page} rel="noopener">Model page ↗</a><a href={MODEL_LINKS[x.name].pricing} rel="noopener">API prices ↗</a></span>)}</p></div>
           </div>
+          {(() => { const vids = [...new Map(p.map((x) => [x.name, x])).values()].filter((x) => MODEL_LINKS[x.name]?.video).slice(0, 2); return vids.length > 0 && (
+            <div class="m-vids">
+              <h3 class="t-h3">Watch the makers show it</h3>
+              <div class:list={['m-vids__g', vids.length === 1 && 'is-one']}>
+                {vids.map((x) => { const v = MODEL_LINKS[x.name].video!; return (
+                  <figure class="m-yt">
+                    <button type="button" data-yt={v.id} aria-label={`Play: ${v.title}`}><img src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} width="480" height="360" alt="" loading="lazy" decoding="async" /><i aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></i></button>
+                    <figcaption><b>{v.title}</b><span>{x.label} · {v.by} on YouTube</span></figcaption>
+                  </figure>
+                ); })}
+              </div>
+            </div>
+          ); })()}
           {o && (
             <div class="m-two m-two--x">
               <div><h3 class="t-h3">What it looks like</h3><p><b>{o.by}</b> made this{r ? `, number ${r} of ${ranking(job.id).length} for this job` : ''}. {o.note}.</p></div>
@@ -189,6 +203,15 @@ const schema = [
   <noscript><style is:inline>.m-stage.is-off { display: block !important; } .m-ask, .m-sort { display: none; }</style></noscript>
   <script type="application/json" id="m-pairs" set:html={JSON.stringify(pairs)} />
 </Layout>
+
+<script>
+  /* The makers' videos: a still until pressed, then the player from youtube-nocookie.com. */
+  document.addEventListener('click', (e) => {
+    const b = (e.target as Element | null)?.closest<HTMLButtonElement>('[data-yt]'); if (!b) return;
+    const f = document.createElement('iframe'); f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0`; f.title = b.getAttribute('aria-label')?.replace(/^Play: /, '') ?? 'Video';
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.loading = 'lazy'; b.replaceWith(f);
+  });
+</script>
 
 <script>
   import { JOBS, MODELS, type Job } from '../../data/models';
