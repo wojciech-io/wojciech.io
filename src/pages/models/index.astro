@@ -4,22 +4,25 @@ import Layout from '../../layouts/Layout.astro';
 import { SITE } from '../../data/site';
 import { CHECKED, GROUPS, JOBS, MAKERS, MEDIA_MAKER, MODELS } from '../../data/models';
 import { MODEL_LINKS } from '../../data/model-links';
-import { isLocalePost } from '../../lib/insights';
+import { insightSlug, isLocalePost } from '../../lib/insights';
 import { comparisonPosts } from '../../lib/compare';
-import { articleOfPair, articlesFor, jobsOf, leadOf, makerName, makerOf, modelOf, picks, rankOf, ranking } from '../../lib/models';
+import { articlesFor, closeCall, jobsOf, leadOf, makerName, makerOf, modelOf, money, pairsOf, picks, rankOf, ranking, speedOf } from '../../lib/models';
 import Marks from '../../components/models/Marks.astro';
 import Mark from '../../components/models/Mark.astro';
 import JobIcon from '../../components/models/JobIcon.astro';
 import Ask from '../../components/models/Ask.astro';
 import Sky from '../../components/models/Sky.astro';
-import { TAKES, phraseOf } from '../../data/model-takes';
+import { GUIDES, TAKES, phraseOf } from '../../data/model-takes';
+import { why } from '../../lib/guide';
 import PickCell from '../../components/models/PickCell.astro';
 import Articles from '../../components/models/Articles.astro';
+import Reads from '../../components/models/Reads.astro';
 import '../../../apps/revolution-home/src/keys.css';
 import '../../styles/insights.css';
 import '../../styles/models.css';
 
-const posts = comparisonPosts(await getCollection('insights', isLocalePost('en')));
+const written = await getCollection('insights', isLocalePost('en'));
+const posts = comparisonPosts(written);
 const title = 'Which AI model for which job';
 const description = 'Pick a job: slides, ads, video, finance, code. See the best AI model for it, the best value and the lowest price, each with its source.';
 const text = JOBS.filter((j) => !['images', 'ads', 'video', 'voice'].includes(j.id));
@@ -27,8 +30,14 @@ const first = 'slides';
 const shelves = Object.keys(MAKERS).map((id) => ({ id, models: MODELS.filter((m) => m.maker === id) })).filter((s) => s.models.length);
 const media = Object.keys(MEDIA_MAKER).length;
 const checked = new Date(`${CHECKED}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
-const pairs: Record<string, { href: string; names: string; about?: string }> = {};
-MODELS.forEach((a, i) => MODELS.slice(i + 1).forEach((b) => { const x = articleOfPair(posts, a.name, b.name); if (x) pairs[[a.slug, b.slug].sort().join('|')] = { href: `/insights/${x.post.id.replace(/\.mdx?$/, '')}/`, names: (x.post.data.models ?? []).join(' vs '), about: x.about }; }));
+const pairs = pairsOf(posts);
+/* What to read next to an answer: the comparison with that model in it, and how I do the job itself. */
+const aboutModel = MODELS.flatMap((m) => articlesFor(posts, [m.name], 1).map((x) => ({ key: m.name, ...x })));
+const aboutJob = Object.entries(GUIDES).flatMap(([key, [what, slug]]) => { const post = written.find((x) => insightSlug(x) === slug); return post ? [{ key, post, what }] : []; });
+/* The rule is shown on a real job: the first one with three different picks and a measured speed. */
+const shown = JOBS.find((j) => j.id === first && picks(j).length === 3 && picks(j).every((x) => x.speed)) ?? JOBS.find((j) => picks(j).length === 3 && picks(j).every((x) => x.speed)) ?? JOBS[0];
+const RULES: Record<string, string> = { best: 'The highest result on the list.', value: "The highest result at half the leader's price or less.", cheap: 'The cheapest one that still holds up: at least 40 of 100, and 50 where tasks are solved.' };
+const close = closeCall(shown) ?? JOBS.map((j) => closeCall(j)).find(Boolean);
 const url = `${SITE.url}/models/`;
 const lower = (x: string) => x.charAt(0).toLowerCase() + x.slice(1);
 const answer = (job: (typeof JOBS)[number]) => {
@@ -47,7 +56,7 @@ const schema = [
       return { '@type': 'ListItem', position: i + 1, name: `${job.name}: ${lead.name}`, ...(m ? { url: `${url}${m.slug}/` } : { url: `${url}#job-${job.id}` }) }; }) } },
   { '@context': 'https://schema.org', '@type': 'FAQPage', '@id': `${url}#faq`, inLanguage: 'en', mainEntity: JOBS.map((job) => ({ '@type': 'Question', name: `Which AI model is best for ${lower(job.name)}?`, acceptedAnswer: { '@type': 'Answer', text: answer(job) } })) },
   { '@context': 'https://schema.org', '@type': 'Dataset', '@id': `${url}#data`, name: 'AI models ranked by job, price and score', description: `${MODELS.length} AI models ranked for ${JOBS.length} jobs, with price per job and the best value pick. Scores come from ${[...new Set(JOBS.map((j) => j.source))].join(", ")}.`, url, inLanguage: 'en', dateModified: CHECKED, creator: { '@id': `${SITE.url}/#person` },
-    isBasedOn: [...new Set(JOBS.map((j) => j.url))], variableMeasured: ['score', 'price per job', 'rank'] },
+    isBasedOn: [...new Set(JOBS.map((j) => j.url))], variableMeasured: ['score', 'price per job', 'output speed', 'rank'] },
 ];
 ---
 
@@ -56,34 +65,32 @@ const schema = [
   <div class="pg wrap m-pg">
     <header class="m-head">
       <h1 class="t-h1">Which AI model for <mark>which job?</mark></h1>
-      <p class="pg-lede">Say what you need. You get the model to take, what it costs and what I would watch out for.</p>
+      <p class="pg-lede">Say what you need. You get the model to take, why, and what it costs.</p>
     </header>
 
     <Ask first={first} />
+    <Reads models={aboutModel} jobs={aboutJob} />
 
     {JOBS.map((job) => {
-      const p = picks(job); const lead = leadOf(job)!; const m = modelOf(lead.name); const o = job.output; const r = o?.model ? rankOf(job.id, o.model) : undefined;
+      const p = picks(job); const lead = leadOf(job)!; const m = modelOf(lead.name); const timed = p.some((x) => x.speed);
       const arts = text.includes(job) ? articlesFor(posts, [...new Set([...p.map((x) => x.name), ...ranking(job.id).slice(0, 4).map((x) => x.name)])]) : [];
       return (
         <section class:list={['m-stage', job.id !== first && 'is-off']} role="tabpanel" id={`job-${job.id}`} aria-labelledby={`tab-${job.id}`}>
-          <Sky job={job} lead={lead.role} />
-          <div class="m-ans">
+          <div class="m-top" data-top>
             <div class="m-say1">
               <p class="m-q" data-q={phraseOf(job.id)}>I need {phraseOf(job.id)}</p>
               <h2>Take <span data-take>{m ? <a href={`/models/${m.slug}/`}>{lead.name}</a> : lead.name}</span></h2>
-              <blockquote class="m-tip"><p>{TAKES[job.id]}</p><footer>Wojciech Luszczynski</footer></blockquote>
+              <p class="m-why" data-why>{why(job, lead)}</p>
+              <ul class:list={['m-opts', timed && 'is-3']} data-opts>
+                <li class="m-opts__h" aria-hidden="true"><span></span><span></span><span>Result</span><span>Price</span>{timed && <span>Speed</span>}</li>
+                {p.map((x) => (
+                  <li><Mark maker={x.maker} s={40} on={x.role === lead.role} /><span><b>{x.title}</b><small>{x.label}</small></span><span><b>{x.pts}</b><small>of 100</small></span><span><b>{x.amount}</b><small>{x.saves || job.unit}</small></span>{timed && <span><b>{x.speed ?? 'n/a'}</b><small>{x.faster || 'tokens/s'}</small></span>}</li>
+                ))}
+              </ul>
             </div>
-            <ul class="m-opts" data-opts>
-              {p.map((x) => (
-                <li><Mark maker={x.maker} s={48} on={x.role === lead.role} /><span><b>{x.title}</b><small>{x.label}. {x.about}</small></span><span><b>{x.amount}</b><small>{x.saves || job.unit}</small></span></li>
-              ))}
-            </ul>
+            <Sky job={job} lead={lead.role} />
           </div>
-          <div class="m-ctx">
-            <div><h3>How this is measured</h3><p>{job.test}</p></div>
-            <div><h3>Where it comes from</h3><p><a href={job.url} rel="noopener">{job.source} ↗</a>, {ranking(job.id).length} models, checked {checked}. The scores move when a new model comes out.</p></div>
-            <div><h3>From the makers</h3><p class="m-ctx__l">{[...new Map(p.map((x) => [x.name, x])).values()].filter((x) => MODEL_LINKS[x.name]).map((x) => <span><b>{x.name}</b><a href={MODEL_LINKS[x.name].page} rel="noopener">Model page ↗</a><a href={MODEL_LINKS[x.name].pricing} rel="noopener">API prices ↗</a></span>)}</p></div>
-          </div>
+          <blockquote class="m-tip"><p>{TAKES[job.id]}</p><footer>Wojciech Luszczynski</footer></blockquote>
           {(() => { const vids = [...new Map(p.map((x) => [x.name, x])).values()].filter((x) => MODEL_LINKS[x.name]?.video).slice(0, 2); return vids.length > 0 && (
             <div class="m-vids">
               <h3 class="t-h3">Watch the makers show it</h3>
@@ -97,14 +104,6 @@ const schema = [
               </div>
             </div>
           ); })()}
-          {o && (
-            <div class="m-two m-two--x">
-              <div><h3 class="t-h3">What it looks like</h3><p><b>{o.by}</b> made this{r ? `, number ${r} of ${ranking(job.id).length} for this job` : ''}. {o.note}.</p></div>
-              {o.video
-                ? <video src={o.video} poster={`/models/${o.src}.webp`} muted loop playsinline preload="none" width="1280" height="800" aria-label={o.alt}></video>
-                : <img src={`/models/${o.src}.webp`} width="1600" height="1000" alt={o.alt} loading="lazy" decoding="async" />}
-            </div>
-          )}
           {arts.length > 0 && <div class="m-read"><h3 class="t-h3">Compare them in detail</h3><Articles items={arts} /></div>}
         </section>
       );
@@ -146,6 +145,7 @@ const schema = [
         </tbody></table>
         <p class="m-vs__a" data-article></p>
       </div>
+      <div class="m-vs__x"><p><b>Want three, with prices and speed?</b> Put up to three models next to each other. Keep the result as a PDF or send it to yourself.</p><a class="btnx btnx--lime" href="/models/compare/" data-more>Compare models</a></div>
     </section>
 
     <section class="pg-sec" aria-labelledby="shelf">
@@ -161,40 +161,37 @@ const schema = [
     <section class="pg-sec m-how" aria-labelledby="how">
       <div class="m-how__h">
         <h2 class="t-h2" id="how">How the picks are made</h2>
-        <p>No hand-picking. Public scores and API prices go in, three picks come out. Checked {checked}.</p>
+        <p>No hand-picking. Three numbers go in for every model, three picks come out. Checked {checked}.</p>
       </div>
       <div class="m-how__list">
-        <details name="how" open>
-          <summary><span>01</span><b>The score</b><em>100 is as good as the leader</em><i aria-hidden="true"></i></summary>
-          <div class="m-how__b">
-            <p>Where people vote, a model picked as often as the leader gets 100. Picked half as often, it gets 50. Where a test is scored, it is the share of the leader's result. Back end counts only the points above 1,000.</p>
-            <ul class="m-how__bars" aria-label="Two examples">
-              <li style="--w:100%"><span>The leader</span><b>100</b></li>
-              <li style="--w:50%"><span>Picked half as often</span><b>50</b></li>
-            </ul>
-          </div>
-        </details>
-        <details name="how">
-          <summary><span>02</span><b>Best value</b><em>The top score at half the price</em><i aria-hidden="true"></i></summary>
-          <div class="m-how__b">
-            <p>Out of the models that cost half of what the leader costs, or less, the one with the highest score.</p>
-            <p class="m-how__rule"><code>price ≤ ½ of the leader's</code><code>highest score</code></p>
-          </div>
-        </details>
-        <details name="how">
-          <summary><span>03</span><b>Lowest price</b><em>The cheapest one that still holds up</em><i aria-hidden="true"></i></summary>
-          <div class="m-how__b">
-            <p>The cheapest model with at least 40 points. On the lists with tasks to solve, at least 50: below that, too many tasks stay unsolved.</p>
-            <p class="m-how__rule"><code>score ≥ 40, or ≥ 50 on tasks</code><code>lowest price</code></p>
-          </div>
-        </details>
-        <details name="how">
-          <summary><span>04</span><b>Where the numbers come from</b><em>Arena and Artificial Analysis</em><i aria-hidden="true"></i></summary>
-          <div class="m-how__b">
-            <p>{MODELS.length} language models and {media} for images, video and voice, scored by <a href="https://arena.ai/leaderboard" rel="noopener">Arena ↗</a> and <a href="https://artificialanalysis.ai/" rel="noopener">Artificial Analysis ↗</a>, at API prices. When a new model comes out, its numbers go in and the picks move.</p>
-            <p>The examples come from one short brief for Slow Monday, a cold brew brand that does not exist.</p>
-          </div>
-        </details>
+        <div class="m-how__s">
+          <h3><span>01</span>Three numbers for every model</h3>
+          <dl class="m-how__in">
+            <div><dt>Result</dt><dd>How good the work is, from 0 to 100. The best model on the list gets 100. One that people pick half as often gets 50.</dd></div>
+            <div><dt>Price</dt><dd>What one finished job costs at API prices: one deck, one image, one answer.</dd></div>
+            <div><dt>Speed</dt><dd>How fast it writes, in tokens a second. A token is about three quarters of a word. Measured for language models only.</dd></div>
+          </dl>
+        </div>
+        <div class="m-how__s">
+          <h3><span>02</span>Three picks for every job</h3>
+          <p>Here on {lower(shown.name)}, with the numbers from {checked}.</p>
+          <ul class="m-opts is-3 m-how__ex">
+            <li class="m-opts__h" aria-hidden="true"><span></span><span></span><span>Result</span><span>Price</span><span>Speed</span></li>
+            {picks(shown).map((x) => (
+              <li><Mark maker={x.maker} s={40} on={x.role === 'best'} /><span><b>{x.label}: {x.title}</b><small>{RULES[x.role]}</small></span><span><b>{x.pts}</b><small>of 100</small></span><span><b>{x.amount}</b><small>{x.saves || shown.unit}</small></span><span><b>{x.speed ?? 'n/a'}</b><small>{x.faster || 'tokens/s'}</small></span></li>
+            ))}
+          </ul>
+        </div>
+        <div class="m-how__s">
+          <h3><span>03</span>Too close to call</h3>
+          <p>A gap of 2 points is not a win, and neither is a price within a tenth. Then the cheaper model is named, and at the same price the faster one.</p>
+          {close && <p class="m-how__case"><b>{close.over.name}</b> has {close.pts[1]} of 100 at {money(close.over.cost)}. <b>{close.take.name}</b> has {close.pts[0]} at {money(close.take.cost)}{speedOf(close.take.name) && speedOf(close.over.name) ? ` and writes ${speedOf(close.take.name)} tokens a second against ${speedOf(close.over.name)}` : ''}. The second one is the pick.</p>}
+        </div>
+        <div class="m-how__s">
+          <h3><span>04</span>Where the numbers come from</h3>
+          <p>{MODELS.length} language models and {media} for images, video and voice. Blind votes come from <a href="https://arena.ai/leaderboard" rel="noopener">Arena ↗</a>, scored tests and speed from <a href="https://artificialanalysis.ai/" rel="noopener">Artificial Analysis ↗</a>. Each price comes from the same list as the result. When a new model comes out, its numbers go in and the picks move.</p>
+          <p>What these lists do not tell you: how a model does on your own prompts, and what a subscription changes.</p>
+        </div>
       </div>
     </section>
 
@@ -214,10 +211,12 @@ const schema = [
 </script>
 
 <script>
-  import { JOBS, MODELS, type Job } from '../../data/models';
-  import { inChart, jobsOf, leadOf, makerName, modelOf, picks, rankOf, ranking, type Pick } from '../../lib/models';
+  import { JOBS, MODELS, type Job, type Model } from '../../data/models';
+  import { FEW, inChart, jobsOf, leadOf, makerName, modelOf, picks, rankOf, ranking, type Pick } from '../../lib/models';
   import { TAKES, phraseOf } from '../../data/model-takes';
   import { plain, suggest, understand } from '../../lib/ask';
+  import { PLANS, STOP, planName, stops, tradeoff, why } from '../../lib/guide';
+  import { compareUrl } from '../../lib/versus';
 
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', txt = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
   const mark = (maker: string, size: number, on = false) => { const i = el('i', `ky${on ? ' on' : ''}`); i.style.setProperty('--kz', `${size}px`); i.setAttribute('aria-hidden', 'true'); i.innerHTML = `<svg viewBox="0 0 24 24"><use href="#mk-${maker}"></use></svg>`; return i; };
@@ -250,10 +249,14 @@ const schema = [
       line.textContent = `I need ${q ?? line.dataset.q}`; if (s.dataset.key === key || (!s.dataset.key && !makers && !role)) return; s.dataset.key = key;
       const label = (p: Pick) => (makers && p.role === 'best' ? `Best from ${makers.map(makerName).join(' and ')}` : p.label);
       s.querySelector('[data-take]')?.replaceChildren(named(lead.name));
-      s.querySelector('[data-opts]')?.replaceChildren(...all.map((p) => { const li = el('li'); const a = el('span'); const b = el('span'); a.append(el('b', '', p.title), el('small', '', `${label(p)}. ${p.about}`)); b.append(el('b', '', p.amount), el('small', '', p.saves || job.unit)); li.append(mark(p.maker, 48, p.role === lead.role), a, b); return li; }));
-      const cols = [...s.querySelectorAll<HTMLElement>('.m-sky li')].map((li) => ({ li, name: li.dataset.name!, setting: li.dataset.set, cost: Number(li.dataset.c) })); const near = inChart(cols, all); const most = Math.max(...[...near].map((c) => c.cost));
+      const timed = all.some((p) => p.speed); const opts = s.querySelector('[data-opts]'); const stat = (big: string, small: string) => { const x = el('span'); x.append(el('b', '', big), el('small', '', small)); return x; };
+      const head = el('li', 'm-opts__h'); head.setAttribute('aria-hidden', 'true'); head.append(el('span'), el('span'), el('span', '', 'Result'), el('span', '', 'Price'), ...(timed ? [el('span', '', 'Speed')] : []));
+      opts?.classList.toggle('is-3', timed);
+      opts?.replaceChildren(head, ...all.map((p) => { const li = el('li'); li.append(mark(p.maker, 40, p.role === lead.role), stat(p.title, label(p)), stat(String(p.pts), 'of 100'), stat(p.amount, p.saves || job.unit), ...(timed ? [stat(p.speed ? String(p.speed) : 'n/a', p.faster || 'tokens/s')] : [])); return li; }));
+      s.querySelector('[data-why]')?.replaceChildren(why(job, lead, makers));
+      const cols = [...s.querySelectorAll<HTMLElement>('.m-sky li')].map((li) => ({ li, name: li.dataset.name!, setting: li.dataset.set, cost: Number(li.dataset.c), speed: Number(li.dataset.s) })); const near = inChart(cols, all); const few = inChart(cols, all, FEW); const most = Math.max(...[...near].map((c) => c.cost)); const fastest = Math.max(1, ...[...near].map((c) => c.speed));
       s.querySelector<HTMLElement>('.m-sky ol')?.style.setProperty('--n', String(near.size));
-      cols.forEach((c) => { const p = all.find((x) => x.name === c.name && x.setting === c.setting); const on = p?.role === lead.role; c.li.className = `${p ? 'is-pick' : ''}${on ? ' is-on' : ''}${near.has(c) ? '' : ' is-far'}`; c.li.querySelector('.ky')?.classList.toggle('on', on); const v = c.li.querySelector('.m-sky__v small'); if (v) v.textContent = p ? label(p) : ''; c.li.style.setProperty('--p', (c.cost / most).toFixed(3)); });
+      cols.forEach((c) => { const p = all.find((x) => x.name === c.name && x.setting === c.setting); const on = p?.role === lead.role; c.li.className = `${p ? 'is-pick' : ''}${on ? ' is-on' : ''}${near.has(c) ? '' : ' is-far'}${few.has(c) ? '' : ' is-more'}`; c.li.querySelector('.ky')?.classList.toggle('on', on); const v = c.li.querySelector('.m-sky__v small'); if (v) v.textContent = p ? label(p) : ''; c.li.style.setProperty('--p', (c.cost / most).toFixed(3)); c.li.style.setProperty('--q', (c.speed / fastest).toFixed(3)); });
     };
     const show = (id: string, q?: string, role?: Pick['role'], makers?: string[]) => {
       const job = JOBS.find((j) => j.id === id); if (!job) return false;
@@ -261,12 +264,12 @@ const schema = [
       for (const t of tabs) {
         const on = t.dataset.job === id; t.setAttribute('aria-selected', String(on)); t.tabIndex = on ? 0 : -1;
         const p = document.getElementById(`job-${t.dataset.job}`); if (!p) continue; p.classList.toggle('is-off', !on);
-        const v = p.querySelector('video'); if (v) { if (on) { if (still) v.controls = true; else v.play().catch(() => { v.controls = true; }); } else v.pause(); }
+        const here = p.querySelector('[data-top]'); if (on && here && re.parentElement !== here) here.prepend(re);
       }
       return true;
     };
     const top = () => scrollTo({ top: ask.getBoundingClientRect().top + scrollY - 96, behavior: still ? 'auto' : 'smooth' });
-    const pick = (id: string) => { if (!show(id)) return; input.value = ''; fill(); ghost.replaceChildren(); type(phraseOf(id)); const job = JOBS.find((j) => j.id === id); if (job) card(job, phraseOf(id)); history.replaceState(history.state, '', `#${id}`); };
+    const pick = (id: string) => { if (!show(id)) return; input.value = ''; fill(); ghost.replaceChildren(); type(phraseOf(id)); const job = JOBS.find((j) => j.id === id); if (job) guide({ job, q: phraseOf(id) }); history.replaceState(history.state, '', `#${id}`); };
     tabs.forEach((t, i) => {
       t.addEventListener('click', () => pick(t.dataset.job!));
       t.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const n = tabs[(i + d + tabs.length) % tabs.length]; pick(n.dataset.job!); n.focus(); });
@@ -298,24 +301,27 @@ const schema = [
         [...tr.querySelectorAll('td')].forEach((td, i) => { td.textContent = r[i] ? String(r[i]) : 'not listed'; td.className = w === i ? 'is-w' : r[i] ? '' : 'is-no'; });
       });
       parts.forEach(({ s, use, won: w }, i) => { use.setAttribute('href', `#mk-${[a, b][i].maker}`); w.textContent = `Ahead in ${won[i]} ${won[i] === 1 ? 'job' : 'jobs'}`; s.classList.toggle('is-lime', won[i] > won[1 - i]); });
-      const art = vs.querySelector<HTMLElement>('[data-article]')!; const hit = pairs[[a.slug, b.slug].sort().join('|')]; art.replaceChildren();
+      const art = vs.querySelector<HTMLElement>('[data-article]')!; const hit = pairs[[a.slug, b.slug].sort().join('|')]; art.replaceChildren(); const x = document.querySelector<HTMLAnchorElement>('.m-vs__x [data-more]'); if (x) x.href = a === b ? '/models/compare/' : compareUrl([a, b]);
       if (a === b) art.textContent = 'Pick two different models.';
       else if (hit) { const l = el('a', 'btnx btnx--ink', `Read ${hit.names}`); l.href = hit.href; art.append(l); if (hit.about) art.append(el('small', '', `Written for ${hit.about}, the version before.`)); }
       else art.textContent = 'I have not written this comparison yet.';
     };
     parts.forEach((x) => x.select.addEventListener('change', draw)); draw();
 
-    // Result or price: the same columns change height and walk to their new places.
+    // Result, price or speed: the same columns change height and walk to their new places. A list with no speed stays on the result.
     const skies = [...document.querySelectorAll<HTMLElement>('[data-sky]')];
-    const sort = (by: string) => {
-      document.querySelectorAll<HTMLButtonElement>('[data-by]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.by === by)));
+    const sort = (want: string) => {
       for (const sky of skies) {
+        const by = want === 'q' && !sky.querySelector('[data-by=q]') ? 'r' : want;
+        sky.querySelectorAll<HTMLButtonElement>('[data-by]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.by === by)));
         const items = [...sky.querySelectorAll<HTMLElement>('li')]; const seen = sky.offsetParent !== null && !still; const from = seen ? items.map((x) => x.getBoundingClientRect()) : [];
-        sky.classList.toggle('is-price', by === 'p'); items.forEach((x) => { x.style.order = x.dataset[by]!; });
+        sky.classList.toggle('is-price', by === 'p'); sky.classList.toggle('is-speed', by === 'q'); items.forEach((x) => { x.style.order = x.dataset[by]!; });
         if (seen) items.forEach((x, i) => { const to = x.getBoundingClientRect(); const dx = from[i].left - to.left; const dy = from[i].top - to.top; if (dx || dy) x.animate([{ transform: `translate(${dx}px, ${dy}px)` }, { transform: 'none' }], { duration: 600, easing: 'cubic-bezier(.16, 1, .3, 1)' }); });
       }
     };
     document.querySelectorAll<HTMLButtonElement>('[data-by]').forEach((b) => b.addEventListener('click', () => sort(b.dataset.by!)));
+
+    document.querySelectorAll<HTMLButtonElement>('[data-all]').forEach((b) => b.addEventListener('click', () => { const on = !!b.closest('[data-sky]')?.classList.toggle('is-all'); b.setAttribute('aria-expanded', String(on)); b.textContent = on ? 'Show fewer' : b.dataset.all!; }));
 
     // The prompt: suggestions name the model while somebody types, Enter gives the answer.
     let at = -1; let lines: string[] = [];
@@ -336,17 +342,72 @@ const schema = [
     const row = (what: string, p: { name: string; maker: string }, sub: string, note = '', job?: Job, on = true) => {
       const li = el('li'); const a = el('span', 'm-re__w'); if (job) a.append(icon(job.id)); a.append(el('b', '', what)); const b = el('span', 'm-re__m'); const t = el('span'); const n = el('b'); n.append(named(p.name)); t.append(n, el('small', '', sub)); b.append(mark(p.maker, 48, on), t); li.append(a, b, el('p', '', note)); return li;
     };
-    /** One job asked or pressed: the answer stands in the prompt, the chart and the examples under it. */
-    const card = (job: Job, q: string, role?: Pick['role'], makers?: string[], pre = '') => {
-      const all = picks(job, makers); const lead = leadOf(job, role, makers); if (!lead) return;
-      const head = el('p', 'm-re__a'); if (pre) head.append(pre); head.append('Take ', named(lead.name), '.');
-      const ul = el('ul'); ul.append(...all.map((p) => row(p.label, p, `${p.amount} ${p.saves || job.unit}`, p.about, undefined, p.role === lead.role)));
-      const m = modelOf(lead.name); const foot = el('p', 'm-re__l'); foot.append(link(`#job-${job.id}`, `All ${ranking(job.id).length} models on the chart`));
-      if (m) foot.append(link(`/models/${m.slug}/`, `Everything about ${m.name}`)); foot.append(link('#versus', 'Put two side by side'));
-      const x = el('button', 'm-re__x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close the answer'); x.addEventListener('click', () => { re.hidden = true; input.focus(); });
-      re.replaceChildren(x, el('p', 'm-re__q', `I need ${q}`), head, el('p', 'm-re__t', TAKES[job.id] ?? ''), ul, foot); re.hidden = false;
-      const live = ask.querySelector('[data-live]'); if (live) live.textContent = `Take ${lead.name}. ${TAKES[job.id] ?? ''}`;
-      if (matchMedia('(max-width: 899px)').matches) input.blur(); top();
+    /* One job: two more short steps, each showing what it would give, and then the answer. What was already said is not asked again. */
+    interface Way { job: Job; q: string; role?: Pick['role']; makers?: string[]; any?: boolean; pre?: string }
+    const button = (cls: string, on: () => void, ...inside: (Node | string)[]) => { const b = el('button', cls); b.type = 'button'; b.append(...inside); b.addEventListener('click', on); return b; };
+    const shut = () => { const x = button('m-re__x', () => { re.hidden = true; input.focus(); }, '×'); x.setAttribute('aria-label', 'Close the answer'); return x; };
+    const tell = (t: string) => { const live = ask.querySelector('[data-live]'); if (live) live.textContent = t; };
+    const small = matchMedia('(max-width: 899px)');
+    const inView = () => { const r = re.getBoundingClientRect(); if (r.top >= 76 && r.bottom <= innerHeight) return; if (small.matches) scrollTo({ top: r.top + scrollY - 84, behavior: still ? 'auto' : 'smooth' }); else top(); };
+    /* the answers given so far stand as messages; press one to change it */
+    const said = (w: Way) => {
+      const ul = el('ul', 'm-re__s'); ul.setAttribute('aria-label', 'Your answers so far');
+      const add = (t: string, on: () => void) => { const li = el('li'); const b = button('m-re__q', on, t); b.insertAdjacentHTML('beforeend', '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"></path></svg>'); b.setAttribute('aria-label', `Change: ${t}`); li.append(b); ul.append(li); };
+      add(`I need ${w.q}`, () => { input.value = w.q; fill(); input.focus(); input.select(); if (small.matches) top(); });
+      if (w.role) add(STOP[w.role], () => guide({ ...w, role: undefined, was: w.role }, true));
+      if (w.makers || w.any) add(w.makers ? `I have ${w.makers.map(planName).join(' and ')}` : 'Any model', () => guide({ ...w, makers: undefined, any: false, pre: '' }, true));
+      return ul;
+    };
+    const guide = (w: Way & { was?: Pick['role'] }, go = false) => {
+      const at = stops(w.job, w.makers); if (!at.length) return;
+      const step = !w.role && at.length > 1 ? 2 : w.makers || w.any ? 4 : 3; const role = w.role ?? (at.length > 1 ? undefined : at[0].role);
+      const title = el('p', 'm-re__a'); title.id = 'm-step'; title.tabIndex = -1; const box = [shut(), said(w)]; if (w.pre?.trim()) box.push(el('p', 'm-re__t', w.pre.trim()));
+      const skip = button('m-re__k', () => guide({ ...w, role: role ?? at[now].role, any: !w.makers }, true), 'Skip to the answer'); let now = 0; let focus: HTMLElement = title;
+      re.setAttribute('role', 'group'); re.setAttribute('aria-labelledby', 'm-step');
+      const count = el('p', 'm-re__n', `${step} of 3`);
+      if (step === 2) {
+        const start = leadOf(w.job, w.was, w.makers)!.role; now = Math.max(0, at.findIndex((p) => p.role === start)); title.textContent = 'How good does it have to be?';
+        const dial = el('div', 'm-dial'); const range = el('input'); range.type = 'range'; range.min = '0'; range.max = String(at.length - 1); range.step = '1'; range.setAttribute('aria-labelledby', 'm-step');
+        const track = el('span', 'm-dial__t'); at.forEach(() => track.append(el('i'))); const key = mark(at[now].maker, 56, true); const names = el('span', 'm-dial__n'); names.setAttribute('aria-hidden', 'true'); names.append(...at.map((p) => el('b', '', at.length < 3 ? p.label : STOP[p.role])));
+        dial.append(range, track, key, names); const see = el('div', 'm-pv');
+        const set = (n: number, first = false) => {
+          if (!first && n === now) return; now = n; const p = at[n]; range.value = String(n); dial.style.setProperty('--x', String(n / (at.length - 1))); key.querySelector('use')?.setAttribute('href', `#mk-${p.maker}`);
+          [...names.children].forEach((x, i) => x.classList.toggle('is-on', i === n)); range.setAttribute('aria-valuetext', `${STOP[p.role]}: ${p.title}, ${p.pts} of 100, ${p.amount} ${w.job.unit}`);
+          const who = el('div'); who.append(el('b', '', p.title), el('p', '', tradeoff(p, at, w.makers))); see.replaceChildren(who, figure(p.amount, w.job.unit), figure(String(p.pts), 'points of 100')); show(w.job.id, w.q, p.role, w.makers);
+        };
+        const next = () => guide({ ...w, role: at[now].role }, true);
+        const from = (e: PointerEvent) => { const r = track.getBoundingClientRect(); set(Math.round(Math.min(1, Math.max(0, (e.clientX - r.left) / r.width)) * (at.length - 1))); };
+        dial.addEventListener('pointerdown', (e) => { e.preventDefault(); dial.setPointerCapture(e.pointerId); from(e); range.focus({ preventScroll: true }); }); dial.addEventListener('pointermove', (e) => { if (dial.hasPointerCapture(e.pointerId)) from(e); });
+        range.addEventListener('input', () => set(Number(range.value))); range.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); next(); } });
+        set(now, true); const foot = el('div', 'm-re__f'); foot.append(button('btnx btnx--ink', next, w.makers || w.any ? 'Show the answer' : 'Next')); if (!w.makers && !w.any) foot.append(skip);
+        box.push(count, title, dial, see, foot); focus = range; if (!go) tell(`${title.textContent} ${STOP[at[now].role]}: ${at[now].title}. ${tradeoff(at[now], at, w.makers)}`);
+      } else if (step === 3) {
+        title.textContent = 'Do you already pay for one of these?'; const ul = el('ul', 'm-plan'); show(w.job.id, w.q, role);
+        [undefined, ...PLANS].forEach((id) => {
+          const p = leadOf(w.job, role, id ? [id] : undefined); const li = el('li'); const t = el('span'); t.append(el('b', '', id ? planName(id) : 'Any model'), el('small', '', p ? p.title : 'Nothing for this job'));
+          const b = button('', () => guide({ ...w, role, makers: id ? [id] : undefined, any: !id }, true), mark(id ?? 'any', 40), t, el('small', '', p ? `${p.pts} of 100, ${p.amount}` : '')); b.disabled = !p; li.append(b); ul.append(li); if (!id) focus = b;
+        });
+        box.push(count, title, ul); if (!go) tell(title.textContent);
+      } else {
+        const p = leadOf(w.job, role, w.makers)!; const m = modelOf(p.name); const board = ranking(w.job.id); show(w.job.id, w.q, role, w.makers);
+        title.append('Take ', named(p.name), '.'); const head = el('div', 'm-fin'); const t = el('div'); t.append(title, el('p', 'm-re__t', why(w.job, p, w.makers))); head.append(mark(p.maker, 64, true), t);
+        const nums = el('div', 'm-fin__n'); nums.append(figure(p.amount, w.job.unit), figure(String(p.pts), 'points of 100'), figure(String(rankOf(w.job.id, p.name)), `place among ${board.length}`));
+        const tip = el('p', 'm-fin__t'); tip.append(el('small', '', 'My tip'), TAKES[w.job.id] ?? ''); const reads = read(p.name, w.job.id);
+        const foot = el('p', 'm-re__l'); if (m) foot.append(link(`/models/${m.slug}/`, `Everything about ${m.name}`), link(against(m, board), 'Compare it with two others'));
+        box.push(head, nums, tip, ...reads, foot); tell(`Take ${p.name}. ${why(w.job, p, w.makers)} ${TAKES[w.job.id] ?? ''}`);
+      }
+      re.replaceChildren(...box); re.hidden = false; if (small.matches) input.blur();
+      if (go) { focus.focus({ preventScroll: true }); inView(); } else if (small.matches) inView(); else top();
+    };
+    /* the model next to the two others that stand highest on the same list */
+    const against = (m: Model, board: { name: string }[]) => compareUrl([m, ...board.flatMap((e) => (e.name !== m.name && modelOf(e.name)) || []).slice(0, 2)]);
+    const figure = (n: string, unit: string) => { const f = el('span', 'm-fig'); f.append(el('b', '', n), el('small', '', unit)); return f; };
+    /* what to read next, from the articles on this site: the model compared, then the job itself */
+    const shelf = document.querySelector<HTMLTemplateElement>('template[data-reads]'); const map: { models: Record<string, [string, string?]>; jobs: Record<string, [string, string]> } = JSON.parse(shelf?.dataset.map ?? '{"models":{},"jobs":{}}');
+    const read = (model: string, job: string): HTMLElement[] => {
+      const [a, old] = map.models[model] ?? []; const [b, about = ''] = map.jobs[job] ?? []; const out = [[a, `${model} compared`, old ? `Written for ${old}, the version before` : ''], [b === a ? undefined : b, about, '']] as const;
+      const cards = out.flatMap(([slug, what, note]) => { const c = slug && shelf?.content.querySelector(`[data-read="${slug}"]`)?.cloneNode(true); if (!(c instanceof HTMLElement)) return []; const put = (at: string, t: string) => c.querySelector(at)?.replaceChildren(t); put('[data-what]', what); put('[data-note]', note); return [c]; });
+      if (!cards.length) return []; const d = el('div', 'm-reads'); d.append(...cards); return [d];
     };
     const go = () => {
       const q = (input.value.trim() || phraseOf(open)).replace(/^i need\s+/i, ''); input.value = q; fill(); ghost.replaceChildren(); close(); light();
@@ -357,7 +418,7 @@ const schema = [
         parts.forEach((x, i) => { x.select.value = two[i].slug; }); draw(); const won = parts.map((x) => parseInt((x.won.textContent ?? '').replace(/\D+/, ''), 10) || 0);
         say = won[0] === won[1] ? 'It is a draw.' : `Take ${two[won[0] > won[1] ? 0 : 1].name} if you want only one.`;
         two.forEach((m, i) => rows.push(row(`Ahead in ${won[i]} ${won[i] === 1 ? 'job' : 'jobs'}`, m, `Best at ${jobsOf(m.name)[0]?.job.name.toLowerCase() ?? 'other things'}`, '', undefined, won[i] >= won[1 - i])));
-        more = [link('#versus', 'See them job by job')]; const hit = pairs[two.map((m) => m.slug).sort().join('|')]; if (hit) more.push(link(hit.href, `Read ${hit.names}`));
+        more = [link(compareUrl(two), 'See them job by job')]; const hit = pairs[two.map((m) => m.slug).sort().join('|')]; if (hit) more.push(link(hit.href, `Read ${hit.names}`));
       } else if (!a.jobs.length && a.models.length) {
         const m = a.models[0]; const best = jobsOf(m.name).slice(0, 3); say = `${m.name} is best at ${best[0].job.name.toLowerCase()}.`;
         best.forEach((x) => rows.push(row(x.job.name, m, `Number ${x.rank} of ${x.of}`, TAKES[x.job.id], x.job))); show(best[0].job.id);
@@ -370,14 +431,13 @@ const schema = [
           say += n === 1 ? `${best[0].name} does all of it.` : `That is ${['', '', 'two', 'three', 'four'][a.jobs.length]} jobs. I would use ${num}.`;
           a.jobs.forEach((j, i) => { const r = row(j.name, best[i], `${best[i].amount} ${j.unit}`, TAKES[j.id], j); rows.push(r); });
         }
-        show(a.jobs[0].id, one ? q : undefined, a.lead, one && of(one));
-        if (one) { card(one, q, a.lead, of(one), say); return; }
+        if (one) { const mine = of(one); show(one.id, q, a.lead, mine); guide({ job: one, q, role: a.lead, makers: mine, any: none.length > 0, pre: say }, !small.matches); return; }
+        show(a.jobs[0].id, undefined, a.lead);
       }
-      const x = el('button', 'm-re__x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close the answer'); x.addEventListener('click', () => { re.hidden = true; input.focus(); });
-      const ul = el('ul'); ul.append(...rows); const foot = el('p', 'm-re__l'); foot.append(...more);
-      re.replaceChildren(x, el('p', 'm-re__q', `I need ${q}`), el('p', 'm-re__a', say.trim()), ...(rows.length ? [ul] : []), ...(more.length ? [foot] : [])); re.hidden = !say;
-      const live = ask.querySelector('[data-live]'); if (live) live.textContent = say || `${document.getElementById(`job-${open}`)?.querySelector('h2')?.textContent ?? ''}. ${TAKES[open]}`;
-      if (matchMedia('(max-width: 899px)').matches) input.blur(); top();
+      const ul = el('ul', 'm-re__r'); ul.append(...rows); const foot = el('p', 'm-re__l'); foot.append(...more);
+      re.removeAttribute('role'); re.removeAttribute('aria-labelledby');
+      re.replaceChildren(shut(), el('p', 'm-re__q', `I need ${q}`), el('p', 'm-re__a', say.trim()), ...(rows.length ? [ul] : []), ...(more.length ? [foot] : [])); re.hidden = !say;
+      tell(say); if (small.matches) input.blur(); top();
     };
     input.addEventListener('focus', () => { if (input.value) offer(); }); input.addEventListener('input', offer); input.addEventListener('blur', close);
     input.addEventListener('keydown', (e) => {
