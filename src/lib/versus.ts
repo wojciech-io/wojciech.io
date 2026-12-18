@@ -1,6 +1,6 @@
 // Two or three models next to each other: one sheet for the page, the PDF and the email, so all three say the same.
 // Every number comes from models.json and every sentence from the numbers.
-import { CHECKED, JOBS, MODELS, type Job, type Model } from '../data/models';
+import { CHECKED, MODELS, type Model } from '../data/models';
 import { TEXT_JOBS, grid } from './grid';
 import { makerName, money, pts, ranking, tokens } from './models';
 
