@@ -3,6 +3,7 @@ import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import { SITE } from '../../data/site';
 import { CHECKED, GROUPS, JOBS, MAKERS, MEDIA_MAKER, MODELS } from '../../data/models';
+import { MODEL_LINKS } from '../../data/model-links';
 import { isLocalePost } from '../../lib/insights';
 import { comparisonPosts } from '../../lib/compare';
 import { articleOfPair, articlesFor, jobsOf, leadOf, makerName, makerOf, modelOf, picks, rankOf, ranking } from '../../lib/models';
@@ -25,6 +26,7 @@ const text = JOBS.filter((j) => !['images', 'ads', 'video', 'voice'].includes(j.
 const first = 'slides';
 const shelves = Object.keys(MAKERS).map((id) => ({ id, models: MODELS.filter((m) => m.maker === id) })).filter((s) => s.models.length);
 const media = Object.keys(MEDIA_MAKER).length;
+const checked = new Date(`${CHECKED}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 const pairs: Record<string, { href: string; names: string; about?: string }> = {};
 MODELS.forEach((a, i) => MODELS.slice(i + 1).forEach((b) => { const x = articleOfPair(posts, a.name, b.name); if (x) pairs[[a.slug, b.slug].sort().join('|')] = { href: `/insights/${x.post.id.replace(/\.mdx?$/, '')}/`, names: (x.post.data.models ?? []).join(' vs '), about: x.about }; }));
 const url = `${SITE.url}/models/`;
@@ -64,19 +66,37 @@ const schema = [
       const arts = text.includes(job) ? articlesFor(posts, [...new Set([...p.map((x) => x.name), ...ranking(job.id).slice(0, 4).map((x) => x.name)])]) : [];
       return (
         <section class:list={['m-stage', job.id !== first && 'is-off']} role="tabpanel" id={`job-${job.id}`} aria-labelledby={`tab-${job.id}`}>
-          <div class="m-two">
+          <Sky job={job} lead={lead.role} />
+          <div class="m-ans">
             <div class="m-say1">
               <p class="m-q" data-q={phraseOf(job.id)}>I need {phraseOf(job.id)}</p>
               <h2>Take <span data-take>{m ? <a href={`/models/${m.slug}/`}>{lead.name}</a> : lead.name}</span></h2>
               <blockquote class="m-tip"><p>{TAKES[job.id]}</p><footer>Wojciech Luszczynski</footer></blockquote>
-              <ul class="m-opts" data-opts>
-                {p.map((x) => (
-                  <li><Mark maker={x.maker} s={48} on={x.role === lead.role} /><span><b>{x.title}</b><small>{x.label}. {x.about}</small></span><span><b>{x.amount}</b><small>{x.saves || job.unit}</small></span></li>
-                ))}
-              </ul>
             </div>
-            <Sky job={job} lead={lead.role} />
+            <ul class="m-opts" data-opts>
+              {p.map((x) => (
+                <li><Mark maker={x.maker} s={48} on={x.role === lead.role} /><span><b>{x.title}</b><small>{x.label}. {x.about}</small></span><span><b>{x.amount}</b><small>{x.saves || job.unit}</small></span></li>
+              ))}
+            </ul>
           </div>
+          <div class="m-ctx">
+            <div><h3>How this is measured</h3><p>{job.test}</p></div>
+            <div><h3>Where it comes from</h3><p><a href={job.url} rel="noopener">{job.source} ↗</a>, {ranking(job.id).length} models, checked {checked}. The scores move when a new model comes out.</p></div>
+            <div><h3>From the makers</h3><p class="m-ctx__l">{[...new Map(p.map((x) => [x.name, x])).values()].filter((x) => MODEL_LINKS[x.name]).map((x) => <span><b>{x.name}</b><a href={MODEL_LINKS[x.name].page} rel="noopener">Model page ↗</a><a href={MODEL_LINKS[x.name].pricing} rel="noopener">API prices ↗</a></span>)}</p></div>
+          </div>
+          {(() => { const vids = [...new Map(p.map((x) => [x.name, x])).values()].filter((x) => MODEL_LINKS[x.name]?.video).slice(0, 2); return vids.length > 0 && (
+            <div class="m-vids">
+              <h3 class="t-h3">Watch the makers show it</h3>
+              <div class:list={['m-vids__g', vids.length === 1 && 'is-one']}>
+                {vids.map((x) => { const v = MODEL_LINKS[x.name].video!; return (
+                  <figure class="m-yt">
+                    <button type="button" data-yt={v.id} aria-label={`Play: ${v.title}`}><img src={`https://i.ytimg.com/vi/${v.id}/hqdefault.jpg`} width="480" height="360" alt="" loading="lazy" decoding="async" /><i aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></i></button>
+                    <figcaption><b>{v.title}</b><span>{x.label} · {v.by} on YouTube</span></figcaption>
+                  </figure>
+                ); })}
+              </div>
+            </div>
+          ); })()}
           {o && (
             <div class="m-two m-two--x">
               <div><h3 class="t-h3">What it looks like</h3><p><b>{o.by}</b> made this{r ? `, number ${r} of ${ranking(job.id).length} for this job` : ''}. {o.note}.</p></div>
@@ -139,13 +159,43 @@ const schema = [
     </section>
 
     <section class="pg-sec m-how" aria-labelledby="how">
-      <h2 class="t-h2" id="how">How the picks are made</h2>
-      <dl>
-        <div><dt>The score</dt><dd>100 is as good as the best one. Where people vote, picked as often as the best one makes 100 and half as often makes 50. Elsewhere it is the share of the best score, for back end the share of its points above 1,000.</dd></div>
-        <div><dt>Best value</dt><dd>The highest score at half the price of the best one, or less.</dd></div>
-        <div><dt>Lowest price</dt><dd>The cheapest one that still holds up: at least 40 points, or 50 on the lists with tasks to solve.</dd></div>
-      </dl>
-      <p>I do not pick by hand. {MODELS.length} language models and {media} for images, video and voice are scored by <a href="https://arena.ai/leaderboard" rel="noopener">Arena</a> and <a href="https://artificialanalysis.ai/" rel="noopener">Artificial Analysis</a>, at API prices. When a new model comes out, its numbers go in and the picks move. The examples come from one short brief for Slow Monday, a cold brew brand that does not exist.</p>
+      <div class="m-how__h">
+        <h2 class="t-h2" id="how">How the picks are made</h2>
+        <p>No hand-picking. Public scores and API prices go in, three picks come out. Checked {checked}.</p>
+      </div>
+      <div class="m-how__list">
+        <details name="how" open>
+          <summary><span>01</span><b>The score</b><em>100 is as good as the leader</em><i aria-hidden="true"></i></summary>
+          <div class="m-how__b">
+            <p>Where people vote, a model picked as often as the leader gets 100. Picked half as often, it gets 50. Where a test is scored, it is the share of the leader's result. Back end counts only the points above 1,000.</p>
+            <ul class="m-how__bars" aria-label="Two examples">
+              <li style="--w:100%"><span>The leader</span><b>100</b></li>
+              <li style="--w:50%"><span>Picked half as often</span><b>50</b></li>
+            </ul>
+          </div>
+        </details>
+        <details name="how">
+          <summary><span>02</span><b>Best value</b><em>The top score at half the price</em><i aria-hidden="true"></i></summary>
+          <div class="m-how__b">
+            <p>Out of the models that cost half of what the leader costs, or less, the one with the highest score.</p>
+            <p class="m-how__rule"><code>price ≤ ½ of the leader's</code><code>highest score</code></p>
+          </div>
+        </details>
+        <details name="how">
+          <summary><span>03</span><b>Lowest price</b><em>The cheapest one that still holds up</em><i aria-hidden="true"></i></summary>
+          <div class="m-how__b">
+            <p>The cheapest model with at least 40 points. On the lists with tasks to solve, at least 50: below that, too many tasks stay unsolved.</p>
+            <p class="m-how__rule"><code>score ≥ 40, or ≥ 50 on tasks</code><code>lowest price</code></p>
+          </div>
+        </details>
+        <details name="how">
+          <summary><span>04</span><b>Where the numbers come from</b><em>Arena and Artificial Analysis</em><i aria-hidden="true"></i></summary>
+          <div class="m-how__b">
+            <p>{MODELS.length} language models and {media} for images, video and voice, scored by <a href="https://arena.ai/leaderboard" rel="noopener">Arena ↗</a> and <a href="https://artificialanalysis.ai/" rel="noopener">Artificial Analysis ↗</a>, at API prices. When a new model comes out, its numbers go in and the picks move.</p>
+            <p>The examples come from one short brief for Slow Monday, a cold brew brand that does not exist.</p>
+          </div>
+        </details>
+      </div>
     </section>
 
     <section class="page-ask pg-sec"><div class="panel cmp-ask"><div><h2 class="t-h3">Still torn between two?</h2><p class="pg-lede">Each comparison shows what one finished task really cost.</p></div><a class="btnx btnx--ink" href="/compare/">Read the comparisons</a></div></section>
@@ -155,8 +205,17 @@ const schema = [
 </Layout>
 
 <script>
+  /* The makers' videos: a still until pressed, then the player from youtube-nocookie.com. */
+  document.addEventListener('click', (e) => {
+    const b = (e.target as Element | null)?.closest<HTMLButtonElement>('[data-yt]'); if (!b) return;
+    const f = document.createElement('iframe'); f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0`; f.title = b.getAttribute('aria-label')?.replace(/^Play: /, '') ?? 'Video';
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.loading = 'lazy'; b.replaceWith(f);
+  });
+</script>
+
+<script>
   import { JOBS, MODELS, type Job } from '../../data/models';
-  import { inChart, jobsOf, leadOf, makerName, modelOf, picks, rankOf, type Pick } from '../../lib/models';
+  import { inChart, jobsOf, leadOf, makerName, modelOf, picks, rankOf, ranking, type Pick } from '../../lib/models';
   import { TAKES, phraseOf } from '../../data/model-takes';
   import { plain, suggest, understand } from '../../lib/ask';
 
@@ -207,7 +266,7 @@ const schema = [
       return true;
     };
     const top = () => scrollTo({ top: ask.getBoundingClientRect().top + scrollY - 96, behavior: still ? 'auto' : 'smooth' });
-    const pick = (id: string) => { if (!show(id)) return; input.value = ''; fill(); ghost.replaceChildren(); re.hidden = true; type(phraseOf(id)); history.replaceState(history.state, '', `#${id}`); };
+    const pick = (id: string) => { if (!show(id)) return; input.value = ''; fill(); ghost.replaceChildren(); type(phraseOf(id)); const job = JOBS.find((j) => j.id === id); if (job) card(job, phraseOf(id)); history.replaceState(history.state, '', `#${id}`); };
     tabs.forEach((t, i) => {
       t.addEventListener('click', () => pick(t.dataset.job!));
       t.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const n = tabs[(i + d + tabs.length) % tabs.length]; pick(n.dataset.job!); n.focus(); });
@@ -277,6 +336,18 @@ const schema = [
     const row = (what: string, p: { name: string; maker: string }, sub: string, note = '', job?: Job, on = true) => {
       const li = el('li'); const a = el('span', 'm-re__w'); if (job) a.append(icon(job.id)); a.append(el('b', '', what)); const b = el('span', 'm-re__m'); const t = el('span'); const n = el('b'); n.append(named(p.name)); t.append(n, el('small', '', sub)); b.append(mark(p.maker, 48, on), t); li.append(a, b, el('p', '', note)); return li;
     };
+    /** One job asked or pressed: the answer stands in the prompt, the chart and the examples under it. */
+    const card = (job: Job, q: string, role?: Pick['role'], makers?: string[], pre = '') => {
+      const all = picks(job, makers); const lead = leadOf(job, role, makers); if (!lead) return;
+      const head = el('p', 'm-re__a'); if (pre) head.append(pre); head.append('Take ', named(lead.name), '.');
+      const ul = el('ul'); ul.append(...all.map((p) => row(p.label, p, `${p.amount} ${p.saves || job.unit}`, p.about, undefined, p.role === lead.role)));
+      const m = modelOf(lead.name); const foot = el('p', 'm-re__l'); foot.append(link(`#job-${job.id}`, `All ${ranking(job.id).length} models on the chart`));
+      if (m) foot.append(link(`/models/${m.slug}/`, `Everything about ${m.name}`)); foot.append(link('#versus', 'Put two side by side'));
+      const x = el('button', 'm-re__x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close the answer'); x.addEventListener('click', () => { re.hidden = true; input.focus(); });
+      re.replaceChildren(x, el('p', 'm-re__q', `I need ${q}`), head, el('p', 'm-re__t', TAKES[job.id] ?? ''), ul, foot); re.hidden = false;
+      const live = ask.querySelector('[data-live]'); if (live) live.textContent = `Take ${lead.name}. ${TAKES[job.id] ?? ''}`;
+      if (matchMedia('(max-width: 899px)').matches) input.blur(); top();
+    };
     const go = () => {
       const q = (input.value.trim() || phraseOf(open)).replace(/^i need\s+/i, ''); input.value = q; fill(); ghost.replaceChildren(); close(); light();
       const a = understand(q); const who = a.makers.map((m) => makerName(m)).join(' and '); const one = a.jobs.length === 1 ? a.jobs[0] : undefined;
@@ -300,6 +371,7 @@ const schema = [
           a.jobs.forEach((j, i) => { const r = row(j.name, best[i], `${best[i].amount} ${j.unit}`, TAKES[j.id], j); rows.push(r); });
         }
         show(a.jobs[0].id, one ? q : undefined, a.lead, one && of(one));
+        if (one) { card(one, q, a.lead, of(one), say); return; }
       }
       const x = el('button', 'm-re__x', '×'); x.type = 'button'; x.setAttribute('aria-label', 'Close the answer'); x.addEventListener('click', () => { re.hidden = true; input.focus(); });
       const ul = el('ul'); ul.append(...rows); const foot = el('p', 'm-re__l'); foot.append(...more);
