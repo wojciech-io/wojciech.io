@@ -43,7 +43,7 @@ describe('the sheet', () => {
     for (const p of every) { const s = sheet(p); expect(s.take).toMatch(/^(Take .+|It is a draw|No winner here)$/); expect(s.why).toMatch(/\.$/); expect(s.why).not.toMatch(/undefined|NaN|for \.|—/); }
   });
   it('writes the rows as safe HTML with the winner in words too', () => {
-    const r = html(sheet(pair), () => ''); expect(r.facts).toContain(', the best here'); expect(r.facts.match(/<td/g)).toHaveLength(sheet(pair).facts.length * 3); expect(r.take).toContain('<span class="cx-nb">GPT-6.3</span>');
+    const r = html(sheet(pair), () => ''); expect(r.facts).toContain(', the best here'); expect(r.facts.match(/<li data-c/g)).toHaveLength(sheet(pair).facts.length * pair.length); expect(r.take).toContain('<span class="cx-nb">GPT-6.3</span>');
   });
 });
 

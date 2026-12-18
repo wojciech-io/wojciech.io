@@ -6,7 +6,7 @@ test.describe('comparing models', () => {
   const open = async (page: import('@playwright/test').Page, q = '?m=gpt-6-3-astra,claude-opus-5-5') => { await page.goto(`/models/compare/${q}`); await expect(page.locator('[data-cx][data-ready]')).toBeAttached(); };
 
   test('the address opens the same comparison and follows the choice', async ({ page }) => {
-    await open(page); const price = page.locator('[data-line="task"] td:not(.is-free)');
+    await open(page); const price = page.locator('[data-facts] [data-line="task"] [data-c]');
     await expect(page.locator('[data-take]')).toHaveText('Take GPT-6.3 Astra'); await expect(price).toHaveCount(2);
     await page.getByLabel('Third model').selectOption({ label: 'Gemini 4 Neon' });
     await expect(price).toHaveCount(3); await expect(page).toHaveURL(/\?m=gpt-6-3-astra,claude-opus-5-5,gemini-4-neon$/);

@@ -7,7 +7,7 @@ import { SITE } from '../../data/site';
 import { isLocalePost } from '../../lib/insights';
 import { comparisonPosts } from '../../lib/compare';
 import { makerName, pairsOf } from '../../lib/models';
-import { MOST, SCALE, SETS, SOURCE, TEXT_JOBS, html, sheet } from '../../lib/versus';
+import { MAP, MAP_NOTE, MOST, SCALE, SETS, SOURCE, TEXT_JOBS, VIEWS, html, readout, sheet } from '../../lib/versus';
 import Marks from '../../components/models/Marks.astro';
 import '../../../apps/revolution-home/src/keys.css';
 import '../../styles/models.css';
@@ -34,62 +34,94 @@ const schema = [
 <Layout title={title} description={description} canonical="/models/compare/" ogImage="/og/pages/insights.png" schema={schema}>
   <Marks />
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">{TEXT_JOBS.map((j) => <symbol id={`ji-${j.id}`} viewBox="0 0 256 256"><path d={JOB_ICON[j.id]} fill="currentColor" /></symbol>)}</svg>
-  <div class="pg wrap m-pg cx" data-cx>
+  <div class="pg wrap m-pg cx" data-cx data-on={rows.on}>
     <header class="m-head">
       <h1 class="t-h1">Compare <mark>AI models</mark></h1>
       <p class="pg-lede">Pick two or three. You get the one to take, and a copy to keep.</p>
-      <div class="cx-sets" role="group" aria-label="Ready comparisons">{SETS.map((x, i) => <button type="button" data-set={x.models.map((m) => m.slug).join(',')} aria-pressed={i === 0 ? 'true' : 'false'}>{x.name}</button>)}</div>
     </header>
 
-    <div class="cx-out">
-      <div class="cx-say"><h2 data-take aria-live="polite" set:html={rows.take} /><p data-why>{s.why}</p></div>
-      <div class="cx-acts">
-        <button type="button" class="btnx btnx--lime" data-pdf>Save as PDF</button>
-        <button type="button" class="btnx btnx--ink" data-mail aria-expanded="false" aria-controls="cx-mail">Send it by email</button>
-        <button type="button" class="btnx btnx--ghost" data-copy>Copy the link</button>
+    <div class="m-ask cx-ask">
+      <div class="m-ask__box cx-ask__box">
+        <div class="cx-ask__f">
+          <span>Compare</span>
+          {order.slice(0, MOST).map((label, i) => (
+            <Fragment>
+              {i > 0 && <span>{i === 1 ? 'with' : 'and'}</span>}
+              <label class="cx-pick"><span class="sr-only">{label}</span><svg viewBox="0 0 24 24" aria-hidden="true"><use data-mark href={`#mk-${start[i]?.maker ?? 'any'}`}></use></svg>
+                <select data-pick={i} autocomplete="off">{i === 2 && <option value="">a third one</option>}{shelves.map((sh) => <optgroup label={makerName(sh.id)}>{sh.models.map((m) => <option value={m.slug} selected={m.slug === start[i]?.slug}>{m.name}</option>)}</optgroup>)}</select></label>
+            </Fragment>
+          ))}
+        </div>
+        <div class="m-ask__tips cx-sets" role="group" aria-label="Ready comparisons">{SETS.map((x, i) => <button type="button" data-set={x.models.map((m) => m.slug).join(',')} aria-pressed={i === 0 ? 'true' : 'false'}>{x.name}</button>)}</div>
       </div>
-      <form id="cx-mail" class="cx-mail ph-no-capture" novalidate hidden>
-        <label for="cx-email">Where should it go?</label>
-        <div><input id="cx-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@company.com" maxlength="254" required aria-describedby="cx-note" /><button class="btnx btnx--lime">Send</button></div>
-        <label class="cx-pot" aria-hidden="true">Website<input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
-        <small id="cx-note">One email with this comparison. No newsletter. <a href="/privacy/">Privacy</a></small>
-      </form>
-      <p class="cx-st ph-no-capture" data-state role="status"></p>
     </div>
 
-    <div class="cx-bar cx-g">
-      <span aria-hidden="true"></span>
-      {order.slice(0, MOST).map((label, i) => (
-        <label><span class="sr-only">{label}</span>
-          <select data-pick={i} autocomplete="off">{i === 2 && <option value="">Add a third</option>}{shelves.map((sh) => <optgroup label={makerName(sh.id)}>{sh.models.map((m) => <option value={m.slug} selected={m.slug === start[i]?.slug}>{m.name}</option>)}</optgroup>)}</select></label>
-      ))}
-    </div>
-
-    <div class="cx-top cx-g"><span aria-hidden="true"></span><Fragment set:html={`<div class="cx-hs" data-heads>${rows.heads}</div>`} /></div>
-    <table class="cx-t" role="table">
-      <caption class="sr-only">Price, time, speed and size of each model</caption>
-      <tbody role="rowgroup" data-facts set:html={rows.facts} />
-    </table>
-
-    <section class="cx-jobs" aria-labelledby="cx-jobs">
-      <div class="cx-sub"><h2 class="t-h3" id="cx-jobs">Points for each job</h2><p>{SCALE}</p></div>
-      <table class="cx-t cx-t--j" role="table">
-        <caption class="sr-only">Points and place of each model for each job</caption>
-        <tbody role="rowgroup" data-jobs set:html={rows.jobs} />
-      </table>
-      <p class="cx-src"><span data-none>{s.none}</span> {SOURCE} <a href="/models/#how">How the points are counted</a></p>
+    <section class="cx-stage cx-ans" aria-label="The answer">
+      <div class="cx-out">
+        <i class="ky on" data-key hidden={!rows.maker} aria-hidden="true"><svg viewBox="0 0 24 24"><use data-keymark href={`#mk-${rows.maker || s.sides[0].maker}`}></use></svg></i>
+        <div class="cx-say"><h2 data-take aria-live="polite" set:html={rows.take} /><p data-why>{s.why}</p></div>
+        <div class="cx-acts">
+          <button type="button" class="btnx btnx--lime" data-pdf>Save as PDF</button>
+          <button type="button" class="btnx btnx--ink" data-mail aria-expanded="false" aria-controls="cx-mail">Send it by email</button>
+          <button type="button" class="btnx btnx--ghost" data-copy>Copy the link</button>
+        </div>
+        <form id="cx-mail" class="cx-mail ph-no-capture" novalidate hidden>
+          <label for="cx-email">Where should it go?</label>
+          <div><input id="cx-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@company.com" maxlength="254" required aria-describedby="cx-note" /><button class="btnx btnx--lime">Send</button></div>
+          <label class="cx-pot" aria-hidden="true">Website<input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
+          <small id="cx-note">One email with this comparison. No newsletter. <a href="/privacy/">Privacy</a></small>
+        </form>
+        <p class="cx-st ph-no-capture" data-state role="status"></p>
+      </div>
+      <div class="cx-cards" data-cards set:html={rows.cards} />
     </section>
+
+    <section class="cx-sec" aria-labelledby="cx-jobs">
+      <div class="cx-sub"><h2 class="t-h3" id="cx-jobs">Job by job</h2><p class="cx-key"><span><i></i><i></i><i></i>A bigger dot is a better score</span><span><i class="is-w"></i>The best of these</span></p></div>
+      <div class="cx-stage"><div class="cx-win">
+        <table class="cx-x" role="table" aria-labelledby="cx-jobs" data-jobs style={`--cols:${s.jobs.length + 1};--models:${s.sides.length}`} set:html={rows.jobs} />
+        <p class="cx-src"><span data-said>Point at a dot to read its number. {SCALE}</span> <span data-none>{s.none}</span></p>
+      </div></div>
+    </section>
+
+    <section class="cx-sec" aria-labelledby="cx-facts">
+      <div class="cx-sub"><h2 class="t-h3" id="cx-facts">Price, time and size</h2><p>The same task for each model, at API prices. The lime bar is the best of these.</p></div>
+      <div class="cx-stage"><div class="cx-fs" data-facts set:html={rows.facts} /><p class="cx-foot">{SOURCE} <a href="/models/#how">How the points are counted</a></p></div>
+    </section>
+
+    <figure class="cx-sec cx-map" aria-labelledby="cx-map">
+      <div class="cx-sub"><h2 class="t-h3" id="cx-map">Where they stand among all models</h2><p>{MAP_NOTE} Press a mark to put that model in.</p></div>
+      <div class="cx-stage">
+        <div class="cx-win">
+          <div class="cx-win__h"><b>All models</b><span>{MAP.dots.length} with a score</span>
+            <div class="cx-seg" role="group" aria-label="What the score is set against">{VIEWS.map((v, k) => <button type="button" data-view={k} aria-pressed={k === 0 ? 'true' : 'false'}>{v.name}</button>)}</div>
+          </div>
+          <div class="cx-win__b">
+            <div class="cx-plot">
+              <p class="cx-plot__r" data-lead aria-hidden="true" set:html={readout(rows.lead, 0)} />
+              <div class="cx-plot__f"><span class="cx-map__ax is-y">Overall score</span><div class="cx-map__f" data-map data-v="0" set:html={rows.map} /><span class="cx-map__ax is-x" data-axis>{VIEWS[0].axis}</span></div>
+            </div>
+            <div class="cx-card">
+              <b>Against the middle model</b>
+              <ul class="cx-map__l" data-legend set:html={rows.legend} />
+              <p data-off>{rows.off}</p>
+            </div>
+          </div>
+          <figcaption>{SOURCE} <a href="/models/#how">How the points are counted</a></figcaption>
+        </div>
+      </div>
+    </figure>
 
     <section class="cx-reads" data-reads hidden aria-labelledby="cx-reads"><h2 class="t-h3" id="cx-reads">I have written about these</h2><ul></ul></section>
 
     <section class="page-ask pg-sec"><div class="panel cmp-ask"><div><h2 class="t-h3">Not sure which ones to compare?</h2><p class="pg-lede">Say what you need to make and see who does it best.</p></div><a class="btnx btnx--ink" href="/models/">Pick a job</a></div></section>
   </div>
-  <noscript><style is:inline>.cx-sets, .cx-acts { display: none !important; } .cx-bar select { pointer-events: none; }</style></noscript>
+  <noscript><style is:inline>.cx-sets, .cx-acts, .cx-seg { display: none !important; } .cx-pick select { pointer-events: none; }</style></noscript>
   <script type="application/json" id="cx-pairs" set:html={JSON.stringify(pairs)} />
 </Layout>
 
 <script>
-  import { SETS, chosen, html, sheet } from '../../lib/versus';
+  import { SETS, VIEWS, chosen, html, readout, sheet } from '../../lib/versus';
   import type { Pair } from '../../lib/models';
 
   const icon = (id: string) => `<svg viewBox="0 0 256 256" aria-hidden="true"><use href="#ji-${id}"></use></svg>`;
@@ -97,26 +129,43 @@ const schema = [
   function init() {
     const root = document.querySelector<HTMLElement>('[data-cx]'); if (!root || root.dataset.ready) return;
     const selects = [...root.querySelectorAll<HTMLSelectElement>('[data-pick]')]; const at = (k: string) => root.querySelector<HTMLElement>(`[data-${k}]`);
-    const take = at('take'); const why = at('why'); const heads = at('heads'); const facts = at('facts'); const jobs = at('jobs'); const none = at('none'); const reads = at('reads'); const state = at('state');
+    const take = at('take'); const why = at('why'); const cards = at('cards'); const said = at('said'); const key = at('key'); const keymark = root.querySelector('[data-keymark]'); const axis = at('axis'); const facts = at('facts'); const jobs = at('jobs'); const none = at('none'); const reads = at('reads'); const state = at('state'); const map = at('map'); const off = at('off'); const legend = at('legend'); const lead = at('lead');
+    const marks = [...root.querySelectorAll<SVGUseElement>('[data-mark]')];
     const save = root.querySelector<HTMLButtonElement>('[data-pdf]'); const mail = root.querySelector<HTMLButtonElement>('[data-mail]'); const copy = root.querySelector<HTMLButtonElement>('[data-copy]'); const form = root.querySelector('form'); const email = root.querySelector<HTMLInputElement>('#cx-email');
-    if (selects.length !== 3 || !take || !why || !heads || !facts || !jobs || !none || !reads || !state || !save || !mail || !copy || !form || !email) return;
+    if (selects.length !== 3 || !take || !why || !cards || !said || !key || !keymark || !axis || !facts || !jobs || !none || !reads || !state || !map || !off || !legend || !lead || !save || !mail || !copy || !form || !email) return;
     root.dataset.ready = '1';
     const pairs: Record<string, Pair> = JSON.parse(document.getElementById('cx-pairs')?.textContent ?? '{}');
-    const sets = [...root.querySelectorAll<HTMLButtonElement>('[data-set]')]; let now = sheet(SETS[0].models);
+    const sets = [...root.querySelectorAll<HTMLButtonElement>('[data-set]')]; let now = sheet(SETS[0].models); let home = ''; let view = 0;
+    const views = [...root.querySelectorAll<HTMLButtonElement>('[data-view]')];
+    /* the corner of the map: the numbers of the mark under the pointer, or of the model to take */
+    const show = (slug = home) => { lead.innerHTML = readout(slug, view); };
     const say = (t: string, bad = false) => { state.textContent = t; state.classList.toggle('is-bad', bad); };
 
     const draw = (slugs: string[], put = true) => {
       const models = chosen(slugs); if (models.length < 2) return; now = sheet(models); const r = html(now, icon);
-      selects.forEach((s, i) => { s.value = models[i]?.slug ?? ''; for (const o of s.options) o.disabled = !!o.value && models.some((m, k) => k !== i && m.slug === o.value); });
+      selects.forEach((s, i) => { s.value = models[i]?.slug ?? ''; marks[i]?.setAttribute('href', `#mk-${models[i]?.maker ?? 'any'}`); for (const o of s.options) o.disabled = !!o.value && models.some((m, k) => k !== i && m.slug === o.value); });
       root.classList.toggle('is-two', models.length === 2);
-      take.innerHTML = r.take; why.textContent = now.why; none.textContent = now.none; heads.innerHTML = r.heads; facts.innerHTML = r.facts; jobs.innerHTML = r.jobs; say('');
-      const key = models.map((m) => m.slug).join(','); sets.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.set === key)));
+      take.innerHTML = r.take; why.textContent = now.why; none.textContent = now.none; cards.innerHTML = r.cards; key.hidden = !r.maker; if (r.maker) keymark.setAttribute('href', `#mk-${r.maker}`); facts.innerHTML = r.facts; jobs.innerHTML = r.jobs; jobs.style.setProperty('--cols', String(now.jobs.length + 1)); jobs.style.setProperty('--models', String(models.length)); map.innerHTML = r.map; legend.innerHTML = r.legend; home = r.lead; show(); off.textContent = r.off; root.dataset.on = String(r.on); say('');
+      const set = models.map((m) => m.slug).join(','); sets.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.set === set)));
       const found = models.flatMap((a, i) => models.slice(i + 1).flatMap((b) => pairs[[a.slug, b.slug].sort().join('|')] ?? [])); reads.hidden = !found.length;
       reads.querySelector('ul')?.replaceChildren(...found.map((p) => { const li = document.createElement('li'); const a = document.createElement('a'); a.href = p.href; a.textContent = p.names; li.append(a); if (p.about) { const s = document.createElement('small'); s.textContent = `Written for ${p.about}, the version before`; li.append(s); } return li; }));
       if (put) history.replaceState(history.state, '', now.path);
     };
     selects.forEach((s) => s.addEventListener('change', () => draw(selects.map((x) => x.value))));
     sets.forEach((b) => b.addEventListener('click', () => draw(b.dataset.set!.split(','))));
+    /* a cell under the pointer lights its model and its job, and the line under the table reads it in full */
+    const rest = said.textContent ?? '';
+    for (const t of [jobs]) {
+      t.addEventListener('pointerover', (e) => { const c = (e.target as Element).closest<HTMLElement>('td[data-c]'); t.querySelectorAll('.is-x').forEach((x) => x.classList.remove('is-x')); if (!c) { delete t.dataset.on; return; }
+        const m = c.style.getPropertyValue('--m'); const row = c.parentElement!; t.dataset.on = '1'; row.querySelectorAll('th, td').forEach((x) => x.classList.add('is-x')); t.querySelectorAll<HTMLElement>(`[style*="--m:${m}"]`).forEach((x) => x.classList.add('is-x')); c.classList.add('is-x'); said.textContent = c.dataset.say ?? rest; });
+      t.addEventListener('pointerleave', () => { delete t.dataset.on; t.querySelectorAll('.is-x').forEach((x) => x.classList.remove('is-x')); said.textContent = rest; });
+    }
+    for (const k of ['pointerover', 'focusin']) map.addEventListener(k, (e) => show((e.target as Element).closest<HTMLElement>('.cx-dot')?.dataset.add));
+    for (const k of ['pointerout', 'focusout']) map.addEventListener(k, () => show());
+    /* the score against the price of a task, the time it takes, or how fast the model writes */
+    views.forEach((b, k) => b.addEventListener('click', () => { view = k; map.dataset.v = String(k); axis.textContent = VIEWS[k].axis; views.forEach((x, i) => x.setAttribute('aria-pressed', String(i === k))); show(); }));
+    /* a dot on the map joins the comparison: as the third model, or in place of the third */
+    map.addEventListener('click', (e) => { const slug = (e.target as Element).closest<HTMLElement>('[data-add]')?.dataset.add; if (slug) draw([...now.sides.slice(0, 2).map((x) => x.slug), slug]); });
     const asked = chosen(new URLSearchParams(location.search).get('m')); const small = matchMedia('(max-width: 599px)').matches;
     draw((asked.length ? asked : SETS[0].models.slice(0, small ? 2 : 3)).map((m) => m.slug), false);
 

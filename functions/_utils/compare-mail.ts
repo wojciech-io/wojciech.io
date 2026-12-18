@@ -1,6 +1,6 @@
 // The comparison of models as an email. Plain tables and inline styles, because mail programs ignore the rest; the makers'
 // marks are PNG pictures under /images/email/, because they show neither SVG nor web fonts.
-import { SCALE, SOURCE, type Line, type Sheet } from '../../src/lib/versus';
+import { SCALE, SOURCE, takeOf, type Line, type Sheet } from '../../src/lib/versus';
 import type { Mail } from './lead-mail';
 
 const SITE = 'https://wojciech.io';
@@ -9,17 +9,19 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 const table = (inner: string, style = '') => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;table-layout:fixed;${style}">${inner}</table>`;
 
 /** The name of the row stands over its numbers, so three models fit on a phone without any rules for small screens. */
+/* The best in a row is black and the ones behind it are grey. Lime marks one thing in the whole email: the key of the model to take. */
+const told = (l: Line) => l.cells.some((c) => c.win);
 const row = (l: Line, n: number, size: number, note: boolean) => `
 <tr><td colspan="${n}" class="soft line" style="padding:14px 0 0;border-top:1px solid #E2E2E2;color:#626262;font:400 13px/18px ${FONT};"><b class="ink" style="color:#0A0A0A;font-weight:600;">${esc(l.label)}</b>${note ? ` ${esc(l.note)}` : ''}</td></tr>
-<tr>${l.cells.map((c) => `<td valign="top" style="padding:6px 8px 14px 0;"><span class="${c.win ? 'win' : 'ink'}" style="display:inline-block;${c.win ? 'padding:0 6px;margin-left:-6px;border-radius:4px;background:#D2FF00;' : ''}color:${c.big ? '#0A0A0A' : '#767676'};font:500 ${size}px/${size + 8}px ${FONT};letter-spacing:-.02em;">${esc(c.big || '–')}</span><br><span class="soft" style="color:#626262;font:400 12px/16px ${FONT};">${esc(c.small) || '&nbsp;'}</span></td>`).join('')}</tr>`;
+<tr>${l.cells.map((c) => `<td valign="top" style="padding:6px 8px 14px 0;"><span class="${c.big && (c.win || !told(l)) ? 'ink' : 'dim'}" style="display:inline-block;color:${c.big && (c.win || !told(l)) ? '#0A0A0A' : '#767676'};font:500 ${size}px/${size + 8}px ${FONT};letter-spacing:-.02em;">${esc(c.big || '–')}</span><br><span class="soft" style="color:#626262;font:400 12px/16px ${FONT};">${esc(c.small) || '&nbsp;'}</span></td>`).join('')}</tr>`;
 
 export function compareMail(s: Sheet, to: string): Mail {
-  const n = s.sides.length; const most = Math.max(...s.sides.map((x) => x.won)); const url = `${SITE}${s.path}`; const href = esc(url);
-  const heads = `<tr>${s.sides.map((x) => `<td valign="top" style="padding:0 8px 20px 0;"><img src="${SITE}/images/email/key-${x.maker}${most && x.won === most ? '-on' : ''}.png?v=1" width="52" height="56" alt="" style="display:block;border:0;"><b class="ink" style="display:block;margin-top:12px;color:#0A0A0A;font:600 15px/19px ${FONT};">${esc(x.name)}</b><span class="soft" style="color:#626262;font:400 13px/18px ${FONT};">${esc(x.line)}</span></td>`).join('')}</tr>`;
+  const n = s.sides.length; const take = takeOf(s); const url = `${SITE}${s.path}`; const href = esc(url);
+  const heads = `<tr>${s.sides.map((x, i) => `<td valign="top" style="padding:0 8px 20px 0;"><img src="${SITE}/images/email/key-${x.maker}${i === take ? '-on' : ''}.png?v=1" width="52" height="56" alt="" style="display:block;border:0;"><b class="ink" style="display:block;margin-top:12px;color:#0A0A0A;font:600 15px/19px ${FONT};">${esc(x.name)}</b><span class="soft" style="color:#626262;font:400 13px/18px ${FONT};">${esc(x.line)}</span></td>`).join('')}</tr>`;
   const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>${esc(s.title)}</title>
 <style>a{color:inherit}@media (max-width:520px){.pad{padding:28px 20px!important}.take{font-size:32px!important;line-height:36px!important}}
-@media (prefers-color-scheme:dark){body,.bg{background:#0A0A0A!important}.card{background:#161616!important}.ink{color:#FFFFFF!important}.soft{color:#ADADAD!important}.line{border-color:#333333!important}.win{color:#0A0A0A!important}}</style></head>
+@media (prefers-color-scheme:dark){body,.bg{background:#0A0A0A!important}.card{background:#161616!important}.ink{color:#FFFFFF!important}.soft{color:#ADADAD!important}.line{border-color:#333333!important}.dim{color:#8E8E8E!important}}</style></head>
 <body style="margin:0;padding:0;background:#F3F3F3;">
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(s.why)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="bg" style="background:#F3F3F3;"><tr><td align="center" style="padding:28px 12px;">
