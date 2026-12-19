@@ -1,0 +1,160 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { SITE } from '../data/site';
+import { PROMPT } from '../lib/wrapped/answer';
+import '../styles/wrapped.css';
+
+const title = 'AI Wrapped 2026: your year with AI in one picture';
+const description = 'Ask your AI assistant about your 2026, paste the answer and get one picture of the year for LinkedIn or a message. It all runs in your browser.';
+const url = `${SITE.url}/wrapped/`;
+
+const VARIANTS = [
+  { id: 'map', name: 'Map', img: 'map-feed-dark', alt: 'Map picture: six topics drawn as countries of dots, the biggest one, Pricing at 26%, lit in lime.',
+    q: 'Where did your year go?', a: 'Every topic is a country, sized by its share of the year. The biggest one is lit.' },
+  { id: 'layers', name: 'Layers', img: 'layers-feed-light', alt: 'Layers picture: six topics stacked like sheets, quick questions on top and things built at the bottom.',
+    q: 'How hard did you make it work?', a: 'Quick questions sit on top, the things you built at the bottom.' },
+  { id: 'tools', name: 'Tools', img: 'tools-feed-dark', alt: 'Tools picture: Claude 44%, ChatGPT 36% and Gemini 20%, each with its mark.',
+    q: 'Which assistant did most of it?', a: 'Your assistants side by side, each with its part of the year.' },
+];
+const FAQ = [
+  ['Is my answer sent anywhere?', 'No. The picture is drawn in your browser. Your answer is not uploaded, stored or put in a link, and it is gone when you close the page.'],
+  ['Which assistants work?', 'Any assistant that can see your past chats: ChatGPT with memory on, Claude, Gemini or Copilot. Without memory it can only describe the chat you are in.'],
+  ['Can I change what is on the picture?', 'Yes. The answer is plain text. Edit or delete any line before you paste it.'],
+  ['What if I use more than one assistant?', 'Ask each one and paste every answer. The picture adds them up, and you set how much of the year each one had.'],
+];
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'AI Wrapped 2026', item: url },
+  ] },
+  { '@context': 'https://schema.org', '@type': 'WebApplication', '@id': `${url}#app`, name: 'AI Wrapped 2026', url, description, inLanguage: 'en',
+    applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', isAccessibleForFree: true, offers: { '@type': 'Offer', price: 0, priceCurrency: 'EUR' },
+    author: { '@id': `${SITE.url}/#person` }, isPartOf: { '@id': `${SITE.url}/#website` } },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', '@id': `${url}#faq`, inLanguage: 'en',
+    mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+const pick = (name: string, list: [string, string][], first: string) => list.map(([value, label]) => ({ name, value, label, checked: value === first }));
+const controls = [
+  { legend: 'Picture', items: pick('w-variant', VARIANTS.map((v) => [v.id, v.name] as [string, string]), 'map') },
+  { legend: 'Size', items: pick('w-format', [['feed', 'Post'], ['story', 'Story']], 'feed') },
+  { legend: 'Theme', items: pick('w-theme', [['light', 'Light'], ['dark', 'Dark']], 'light') },
+];
+---
+
+<Layout title={title} description={description} canonical="/wrapped/" ogImage="/wrapped/og.png" schema={schema}>
+  <div class="wr">
+    <section class="wr-hero" aria-labelledby="wr-title">
+      <img class="wr-hero__land" src="/wrapped/hero-land.webp" width="1200" height="1200" alt="" aria-hidden="true" fetchpriority="high" decoding="async" />
+      <div class="wrap wr-hero__t">
+        <p class="wr-hero__k">AI Wrapped 2026</p>
+        <h1 id="wr-title" class="t-display wr-hero__h">Your 2026 with AI</h1>
+        <p class="wr-hero__p">Paste one answer from ChatGPT, Claude or Gemini and get a picture of what you worked on together this year.</p>
+        <div class="wr-hero__go">
+          <a class="btnx btnx--lime" href="#make">Make your picture</a>
+          <p>Free. It runs in your browser, and your answer stays there.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap wr-sec wr-sec--c" aria-labelledby="wr-three">
+      <h2 id="wr-three" class="t-h3 wr-h2 wr-h2--quiet">Pick the picture that fits your year</h2>
+      <ol class="wr-rows">
+        {VARIANTS.map((v) => (
+          <li class="wr-v">
+            <p class="kick">{v.name}</p>
+            <h3>{v.q}</h3>
+            <p class="wr-v__a">{v.a}</p>
+            <img src={`/wrapped/${v.img}.webp`} width="960" height="1200" alt={v.alt} loading="lazy" decoding="async" />
+          </li>
+        ))}
+      </ol>
+      <p class="wr-also">Every picture ends with four small facts: your best question, what you typed most, your longest chat and one new skill.</p>
+    </section>
+
+    <div class="wr-band">
+    <section class="wrap wr-sec wr-sec--c" id="make" aria-labelledby="wr-make">
+      <h2 id="wr-make" class="t-h2 wr-h2">Make your picture</h2>
+      <div class="wr-tool ph-no-capture" data-wrapped data-state="example" data-format="feed">
+        <div class="wr-step">
+          <h3 class="wr-step__h"><span aria-hidden="true">1</span>Copy the prompt</h3>
+          <p class="wr-step__p">Paste it into ChatGPT, Claude, Gemini or any assistant that remembers your chats.</p>
+          <button type="button" class="btnx btnx--ink" data-w="copy">Copy the prompt</button>
+          <details class="wr-prompt" data-w="prompt">
+            <summary>See the prompt</summary>
+            <pre tabindex="0">{PROMPT}</pre>
+          </details>
+        </div>
+
+        <div class="wr-step">
+          <h3 class="wr-step__h"><span aria-hidden="true">2</span><label for="wr-field">Paste the answer</label></h3>
+          <p class="wr-step__p" id="wr-note">The answer stays in this browser. Nothing is sent or saved.</p>
+          <textarea id="wr-field" class="wr-field" data-w="field" rows="6" spellcheck="false" autocomplete="off" placeholder="Paste the whole reply here" aria-describedby="wr-note wr-error"></textarea>
+          <p class="wr-error" id="wr-error" data-w="error" aria-live="assertive"></p>
+          <button type="button" class="btnx btnx--lime wr-make" data-w="make">Make my picture</button>
+          <p class="wr-more">Use more than one assistant? Ask each one and paste every answer here. They add up.</p>
+          <div class="wr-tools" data-w="tools" hidden>
+            <h4 class="wr-tools__h">Your answers</h4>
+            <ul class="wr-list" data-w="list"></ul>
+            <button type="button" class="wr-link" data-w="reset">Start again</button>
+          </div>
+        </div>
+
+        <div class="wr-out" data-w="result" role="group" aria-label="Your picture">
+          <div class="wr-ctl">
+            {controls.map((c) => (
+              <fieldset class="wr-seg">
+                <legend class="sr-only">{c.legend}</legend>
+                {c.items.map((i) => (
+                  <label><input type="radio" name={i.name} value={i.value} checked={i.checked} /><span>{i.label}</span></label>
+                ))}
+              </fieldset>
+            ))}
+          </div>
+          <figure class="wr-pic">
+            <canvas data-w="canvas" role="img" width="1080" height="1350" aria-label="Example picture of a year with AI"></canvas>
+            <figcaption class="wr-example">Example year. Paste your answer to see yours.</figcaption>
+          </figure>
+        </div>
+
+        <div class="wr-step">
+          <h3 class="wr-step__h"><span aria-hidden="true">3</span>Save and share</h3>
+          <p class="wr-step__p wr-wait">Saving and sharing open up once the picture is yours.</p>
+          <div class="wr-acts" data-w="acts" hidden>
+            <div class="wr-row">
+              <button type="button" class="btnx btnx--ink" data-w="download">Save the picture</button>
+              <button type="button" class="btnx" data-w="share" hidden>Share</button>
+              <button type="button" class="btnx" data-w="copy-image" hidden>Copy the picture</button>
+            </div>
+            <p class="wr-send">
+              <a class="wr-link" data-w="linkedin" href="https://www.linkedin.com/feed/?shareActive=true" target="_blank" rel="noopener">Open a LinkedIn post</a>
+              <a class="wr-link" data-w="whatsapp" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a>
+              <a class="wr-link" data-w="mail" href="mailto:">Email</a>
+            </p>
+            <p class="wr-step__p">LinkedIn, WhatsApp and email take the text and the link. Add the picture you saved or copied.</p>
+          </div>
+        </div>
+        <p class="sr-only" aria-live="polite" data-w="status"></p>
+      </div>
+    </section>
+    </div>
+
+    <section class="wrap wr-sec wr-faq" aria-labelledby="wr-faq">
+      <h2 id="wr-faq" class="t-h2 wr-h2">Before you paste</h2>
+      <div class="wr-faq__list">
+        {FAQ.map(([q, a]) => (
+          <details>
+            <summary>{q}</summary>
+            <p>{a}</p>
+          </details>
+        ))}
+      </div>
+    </section>
+  </div>
+</Layout>
+
+<script>
+  import { mount } from '../lib/wrapped/page';
+  const start = () => { const root = document.querySelector<HTMLElement>('[data-wrapped]'); if (root && !root.dataset.mounted) { root.dataset.mounted = '1'; mount(root); } };
+  start();
+  document.addEventListener('astro:page-load', start);
+</script>

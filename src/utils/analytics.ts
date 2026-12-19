@@ -121,3 +121,8 @@ export function trackOutboundClicked(props: {
 }) {
   posthog.capture('outbound_clicked', props);
 }
+
+/** AI Wrapped (/wrapped/): a picture was made from pasted answers. Only how many answers went in: never a word of them. */
+export function trackWrappedMade(props: { answers: number }) {
+  posthog.capture('wrapped_made', props);
+}

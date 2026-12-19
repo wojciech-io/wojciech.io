@@ -15,6 +15,7 @@
 //   # test: One sentence on what is measured, for the method page.
 //   # read: 2026-12-19        the day the numbers were read
 //   # dated: 2026-12-16       the day the list itself shows (optional)
+//   # via: Epoch AI|https://...  who republishes the list we read it from (optional, extra lists only)
 //   # fetch: how to read it again
 //   # terms: what the publisher asks for
 //   Model name (setting)|score|price      the price only on a main list
@@ -73,6 +74,8 @@ for (const file of readdirSync(DIR).filter((f) => f.endsWith('.txt') && !f.start
   if (!KINDS.includes(head.kind)) fail(`${file}: kind must be one of ${KINDS.join(', ')}`);
   if (!DAY.test(head.read) || (head.dated && !DAY.test(head.dated))) fail(`${file}: dates are written as 2026-12-19`);
   if (!/^https:\/\//.test(head.url)) fail(`${file}: the url must start with https://`);
+  const [viaBy, viaUrl] = (head.via ?? '').split('|').map((x) => x.trim());
+  if (head.via && (!viaBy || !/^https:\/\//.test(viaUrl ?? ''))) fail(`${file}: via is written as Epoch AI|https://...`);
   if (!lines.length) fail(`${file}: no lines`);
   const low = head.low === 'yes'; days.push(head.read);
   if (head.main === 'yes') {
@@ -85,7 +88,7 @@ for (const file of readdirSync(DIR).filter((f) => f.endsWith('.txt') && !f.start
     const weight = num(head.weight, file); if (weight <= 0 || weight > 5) fail(`${file}: weight is between 0 and 5`);
     const mine = lines.map(([raw, score]) => { const [name, setting] = named(raw, file, job); const n = num(String(score).replace(/%$/, ''), file); if (low && n <= 0) fail(`${file}: a list where less is better cannot hold ${n}`); return [name, n, ...(setting ? [setting] : [])]; })
       .sort((a, b) => (low ? a[1] - b[1] : b[1] - a[1]));
-    boards.push({ id: file.replace(/\.txt$/, ''), job, by: head.by, url: head.url, kind: head.kind, weight, ...(low ? { low: true } : {}), test: head.test, read: head.read, ...(head.dated ? { dated: head.dated } : {}), rows: mine });
+    boards.push({ id: file.replace(/\.txt$/, ''), job, by: head.by, url: head.url, kind: head.kind, weight, ...(low ? { low: true } : {}), test: head.test, read: head.read, ...(head.dated ? { dated: head.dated } : {}), ...(head.via ? { via: { by: viaBy, url: viaUrl } } : {}), rows: mine });
   }
 }
 for (const b of boards) if (!rows[b.job]) fail(`${b.id}: ${b.job} has no main list`);
