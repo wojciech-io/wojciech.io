@@ -100,8 +100,10 @@ function fromClaude(data: unknown[]): Chat[] {
 /* Takeout puts a word in front of every prompt, in the language of the account: "Prompted " in English,
    "Eingegebener Prompt: " in German. The word is whatever most titles start with. */
 const KNOWN = [/^Prompted\s+/, /^Eingegebener Prompt:\s*/];
-export function promptPrefix(titles: string[]): RegExp | null {
-  for (const k of KNOWN) if (titles.filter((t) => k.test(t)).length >= titles.length / 2) return k;
+/** Cuts the prompt word off a title, or gives null when the title is not a prompt ("Used an Assistant feature"). */
+export type Cut = (title: string) => string | null;
+export function promptPrefix(titles: string[]): Cut | null {
+  for (const k of KNOWN) if (titles.filter((t) => k.test(t)).length >= titles.length / 2) return (t) => (k.test(t) ? t.replace(k, '') : null);
   const count = new Map<string, number>();
   for (const t of titles) {
     const words = t.split(' '), colon = t.indexOf(': '), seen = new Set<string>();
@@ -112,18 +114,18 @@ export function promptPrefix(titles: string[]): RegExp | null {
   }
   let best = '', n = 0;
   for (const [s, k] of count) if (k > n || (k === n && s.length > best.length)) { best = s; n = k; }
-  return best && n >= Math.max(2, titles.length / 2) ? new RegExp(`^${best.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`) : null;
+  return best && n >= Math.max(2, titles.length / 2) ? (t) => (t.startsWith(best) ? t.slice(best.length) : null) : null;
 }
 
 /* Gemini keeps no chats, only prompts. Prompts less than half an hour apart are read as one sitting. */
 const SITTING = 30 * 60 * 1000;
 function fromGemini(data: unknown[]): Chat[] {
   const items = data.filter(obj).filter((e) => !list(e.products).length || list(e.products).some((p) => /gemini/i.test(str(p))));
-  const prefix = promptPrefix(items.map((e) => str(e.title)));
-  if (!prefix) return [];
+  const cut = promptPrefix(items.map((e) => str(e.title)));
+  if (!cut) return [];
   const prompts = items
-    .filter((e) => prefix.test(str(e.title)) && Number.isFinite(iso(e.time)))
-    .map((e) => ({ at: iso(e.time), text: str(e.title).replace(prefix, '').trim(), code: list(e.safeHtmlItem).some((h) => FENCE.test(str((h as O)?.html))), files: list(e.attachedFiles).length > 0 }))
+    .filter((e) => cut(str(e.title)) !== null && Number.isFinite(iso(e.time)))
+    .map((e) => ({ at: iso(e.time), text: cut(str(e.title))!.trim(), code: list(e.safeHtmlItem).some((h) => FENCE.test(str((h as O)?.html))), files: list(e.attachedFiles).length > 0 }))
     .sort((a, b) => a.at - b.at);
   const out: Chat[] = [];
   for (const p of prompts) {

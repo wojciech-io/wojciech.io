@@ -50,9 +50,10 @@ describe('reading the exports', () => {
   });
 
   it('finds the prompt word in any language', () => {
-    expect(promptPrefix(['Eingegebener Prompt: Warum ist der Himmel blau?', 'Eingegebener Prompt: Was ist SQL?'])!.test('Eingegebener Prompt: x')).toBe(true);
-    const polish = promptPrefix(['Zapytano: jak upiec chleb', 'Zapytano: co to jest SQL', 'Utworzono Gem']);
-    expect('Zapytano: jak upiec chleb'.replace(polish!, '')).toBe('jak upiec chleb');
+    expect(promptPrefix(['Eingegebener Prompt: Warum ist der Himmel blau?', 'Eingegebener Prompt: Was ist SQL?'])!('Eingegebener Prompt: x')).toBe('x');
+    const polish = promptPrefix(['Zapytano: jak upiec chleb', 'Zapytano: co to jest SQL', 'Utworzono Gem'])!;
+    expect(polish('Zapytano: jak upiec chleb')).toBe('jak upiec chleb');
+    expect(polish('Utworzono Gem')).toBeNull();
     expect(promptPrefix(['Created Gem'])).toBeNull();
   });
 });
@@ -184,6 +185,10 @@ describe('nothing leaves the computer', () => {
 
   it('the counting code imports nothing but its own files and the page renderer', () => {
     for (const src of lib) for (const [, from] of src.matchAll(/from '([^']+)'/g)) expect(from).toMatch(/^\.\.?\//);
+  });
+
+  it('builds no pattern from text it reads', () => {
+    for (const src of lib) expect(src).not.toMatch(/new RegExp\(/);
   });
 
   it('no part of it can call out', () => {

@@ -71,15 +71,17 @@ export function longestThread(chats: Chat[], inYear: (a: Ask) => boolean) {
 }
 
 /* Skills a person can start from zero, with the words that name them. Names fit the picture: twelve characters at most. */
-const SKILLS: [string, RegExp][] = ([
-  ['SQL', 'sql'], ['Python', 'python'], ['JavaScript', 'javascript'], ['TypeScript', 'typescript'], ['Excel', 'excel'], ['Figma', 'figma'], ['Regex', 'regex|regular expressions?'],
-  ['Git', 'git'], ['Docker', 'docker'], ['React', 'react'], ['Swift', 'swift|swiftui'], ['Rust', 'rust'], ['Italian', 'italian'], ['Spanish', 'spanish'], ['French', 'french'],
-  ['German', 'german'], ['Japanese', 'japanese'], ['Portuguese', 'portuguese'], ['Korean', 'korean'], ['Dutch', 'dutch'], ['Mandarin', 'mandarin|chinese'], ['Guitar', 'guitar'],
-  ['Piano', 'piano'], ['Ukulele', 'ukulele'], ['Chess', 'chess'], ['Sourdough', 'sourdough'], ['Baking', 'bak(?:e|ing)'], ['Knitting', 'knit(?:ting)?'], ['Crochet', 'crochet'],
-  ['Sewing', 'sewing'], ['Pottery', 'pottery'], ['Photography', 'photography'], ['Drawing', 'drawing'], ['Watercolour', 'watercolou?r'], ['Gardening', 'garden(?:ing)?'],
-  ['Running', 'running'], ['Climbing', 'climbing'], ['Woodworking', 'woodworking'], ['Blender', 'blender 3d|in blender'], ['Photoshop', 'photoshop'], ['Statistics', 'statistics'],
-  ['Calculus', 'calculus'], ['Prompting', 'prompting|prompt engineering'], ['n8n', 'n8n'], ['Copywriting', 'copywriting'],
-] as const).map(([name, re]) => [name, new RegExp(`\\b(?:${re})\\b`, 'i')]);
+const SKILLS: [string, RegExp][] = [
+  ['SQL', /\b(?:sql)\b/i], ['Python', /\b(?:python)\b/i], ['JavaScript', /\b(?:javascript)\b/i], ['TypeScript', /\b(?:typescript)\b/i], ['Excel', /\b(?:excel)\b/i],
+  ['Figma', /\b(?:figma)\b/i], ['Regex', /\b(?:regex|regular expressions?)\b/i], ['Git', /\b(?:git)\b/i], ['Docker', /\b(?:docker)\b/i], ['React', /\b(?:react)\b/i],
+  ['Swift', /\b(?:swift|swiftui)\b/i], ['Rust', /\b(?:rust)\b/i], ['Italian', /\b(?:italian)\b/i], ['Spanish', /\b(?:spanish)\b/i], ['French', /\b(?:french)\b/i],
+  ['German', /\b(?:german)\b/i], ['Japanese', /\b(?:japanese)\b/i], ['Portuguese', /\b(?:portuguese)\b/i], ['Korean', /\b(?:korean)\b/i], ['Dutch', /\b(?:dutch)\b/i],
+  ['Mandarin', /\b(?:mandarin|chinese)\b/i], ['Guitar', /\b(?:guitar)\b/i], ['Piano', /\b(?:piano)\b/i], ['Ukulele', /\b(?:ukulele)\b/i], ['Chess', /\b(?:chess)\b/i],
+  ['Sourdough', /\b(?:sourdough)\b/i], ['Baking', /\b(?:bak(?:e|ing))\b/i], ['Knitting', /\b(?:knit(?:ting)?)\b/i], ['Crochet', /\b(?:crochet)\b/i], ['Sewing', /\b(?:sewing)\b/i],
+  ['Pottery', /\b(?:pottery)\b/i], ['Photography', /\b(?:photography)\b/i], ['Drawing', /\b(?:drawing)\b/i], ['Watercolour', /\b(?:watercolou?r)\b/i], ['Gardening', /\b(?:garden(?:ing)?)\b/i],
+  ['Running', /\b(?:running)\b/i], ['Climbing', /\b(?:climbing)\b/i], ['Woodworking', /\b(?:woodworking)\b/i], ['Blender', /\b(?:blender 3d|in blender)\b/i], ['Photoshop', /\b(?:photoshop)\b/i],
+  ['Statistics', /\b(?:statistics)\b/i], ['Calculus', /\b(?:calculus)\b/i], ['Prompting', /\b(?:prompting|prompt engineering)\b/i], ['n8n', /\b(?:n8n)\b/i], ['Copywriting', /\b(?:copywriting)\b/i],
+];
 const LEARNING = /\b(learn|learning|beginner|teach me|new to|from scratch|for dummies|basics|tutorial|lesson|practi[cs]e|getting started|how do i start|first time)\b/i;
 
 /* One skill started from zero: first named this year, never before, in three chats or more, and asked about like a beginner at least once. */
