@@ -1,0 +1,56 @@
+name: AI Espresso test send
+
+# Manual only. Builds sample issues with this repo's template and sends them to
+# hello@wojciech.io, the owner's own inbox. The recipient is fixed in
+# scripts/espresso-test-send.mjs, so this workflow cannot mail a reader.
+on:
+  workflow_dispatch:
+    inputs:
+      issues:
+        description: 'Records in apps/subscribe/src/email/samples/, space separated'
+        required: true
+        default: '2026-12-04.pl.json 2026-12-04.en.json'
+
+permissions:
+  contents: read
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: 24
+
+      - name: Build the issues
+        env:
+          ISSUES: ${{ inputs.issues }}
+        run: |
+          mkdir -p out
+          for f in $ISSUES; do
+            case "$f" in *[!A-Za-z0-9._-]*|*..*) echo "Not a sample name: $f"; exit 1;; esac
+            node scripts/espresso-email.mjs issue "apps/subscribe/src/email/samples/$f" --out out
+          done
+
+      # Right after a merge the site may not be deployed yet, and the mail's pictures live
+      # there: wait up to 15 minutes for the newest of them before sending. The site answers
+      # the default curl agent with 403, so the check names itself, as the headers check does.
+      - name: Wait for the pictures on wojciech.io
+        run: |
+          for i in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 -A "wojciech-io-espresso-check/1.0" https://wojciech.io/images/email/espresso/cut-openai.jpg)
+            [ "$code" = "200" ] && { echo "pictures are live"; exit 0; }
+            echo "not yet ($code), waiting"; sleep 30
+          done
+          echo "the pictures are not on wojciech.io: deploy first"; exit 1
+
+      # The key stays scoped to this step, so no other step or action can read it.
+      - name: Send to hello@wojciech.io (Resend)
+        env:
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          ISSUES: ${{ inputs.issues }}
+        run: |
+          set -- 
+          for f in $ISSUES; do set -- "$@" "out/${f%.json}"; done
+          node scripts/espresso-test-send.mjs "$@"
