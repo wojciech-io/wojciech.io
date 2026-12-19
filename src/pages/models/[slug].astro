@@ -7,6 +7,7 @@ import { SITE } from '../../data/site';
 import { isLocalePost } from '../../lib/insights';
 import { comparisonPosts } from '../../lib/compare';
 import { articlesFor, jobsOf, makerName, money, ranking, tokens } from '../../lib/models';
+import { about } from '../../lib/model-about';
 import { compareUrl } from '../../lib/versus';
 import Marks from '../../components/models/Marks.astro';
 import Sub from '../../components/models/Sub.astro';
@@ -20,9 +21,9 @@ export const getStaticPaths = () => MODELS.map((m) => ({ params: { slug: m.slug 
 const { m } = Astro.props as { m: Model };
 const posts = comparisonPosts(await getCollection('insights', isLocalePost('en')));
 const jobs = jobsOf(m.name); const arts = articlesFor(posts, [m.name], 6);
-const top = jobs.filter((j) => j.rank <= 3).slice(0, 3); const list = (a: string[]) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a.at(-1)}` : a[0] ?? '');
-const low = (s: string) => s.toLowerCase();
-const lead = top.length ? `Take it for ${list(top.map((j) => low(j.job.name)))}.` : jobs.length ? `Its best place is number ${jobs[0].rank} of ${jobs[0].of}, for ${low(jobs[0].job.name)}.` : 'No test on this page covers it yet.';
+/* a model its maker has retired is never recommended, so its page says that first and has no advice on when to use it */
+const gone = m.retired && `${makerName(m.maker)} retired it from its API on ${new Date(`${m.retired}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}.`;
+const text = about(m); if (gone) { text.good = ''; text.bad = ''; }
 const made = JOBS.filter((j) => j.output?.model === m.name);
 const links = MODEL_LINKS[m.name];
 const family = MODELS.filter((x) => x.maker === m.maker && x.slug !== m.slug);
@@ -32,10 +33,10 @@ const facts: [string, string][] = [];
 if (m.priceIn !== undefined && m.priceOut !== undefined) facts.push(['A million tokens in', money(m.priceIn)], ['A million tokens out', money(m.priceOut)]);
 if (m.context) facts.push(['It can read at once', `${tokens(m.context)} tokens`]);
 if (m.speed) facts.push(['It writes', `${m.speed} tokens a second`]);
-if (m.index) facts.push(['Intelligence Index', `${m.index}`]);
-if (m.task) facts.push(['One index task costs', money(m.task)]);
-if (m.minutes) facts.push(['One index task takes', `${Math.round(m.minutes)} min`]);
-const title = `${m.name}: what it is good at`; const description = `${m.name} by ${makerName(m.maker)}: its place for each job, the price, examples and every comparison on this site.`;
+if (m.index) facts.push(['Overall score', `${m.index}`]);
+if (m.task) facts.push(['An average task costs', money(m.task)]);
+if (m.minutes) facts.push(['An average task takes', `${Math.round(m.minutes)} min`]);
+const title = `${m.name}: what it is good at`; const description = `What ${m.name} by ${makerName(m.maker)} is, what it is good at and where it is weak, with its price and its place for each job.`;
 const url = `${SITE.url}/models/${m.slug}/`;
 const schema = [
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
@@ -56,10 +57,12 @@ const schema = [
     <div class="m-sub--top"><Sub at="all" /></div>
     <header class="m-one">
       <div class="m-one__m"><svg viewBox="0 0 24 24" aria-hidden="true"><use href={`#mk-${m.maker}`}></use></svg></div>
-      <div class="m-one__t"><p class="m-one__k">{makerName(m.maker)}{m.open ? ', open weights' : ''}</p><h1 class="t-h1">{m.name}</h1><p>{lead}</p>
+      <div class="m-one__t"><p class="m-one__k">{makerName(m.maker)}{m.open ? ', open weights' : ''}</p><h1 class="t-h1">{m.name}</h1><p>{gone ? `${gone} ${text.what}` : text.what}</p>
         {facts.length > 0 && <dl class="m-facts">{facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
         <p class="m-one__c"><a class="btnx btnx--ink" href={compareUrl([m, ...rivals])}>Compare it with two others</a>{links && <a class="btnx" href={links.page} rel="noopener">At {makerName(m.maker)} ↗</a>}{links && <a class="btnx" href={links.pricing} rel="noopener">API prices ↗</a>}</p></div>
     </header>
+    {(text.good || text.bad) && <section class="pg-sec"><h2 class="t-h2">When to use it</h2>
+      <dl class="m-about">{text.good && <div><dt>Good for</dt><dd>{text.good}</dd></div>}{text.bad && <div><dt>Think twice</dt><dd>{text.bad}</dd></div>}</dl></section>}
     {jobs.length > 0 && <section class="pg-sec"><h2 class="t-h2">Its place for each job</h2>
       <ul class="m-ranks">{jobs.map((j) => <li><a href={`/models/#${j.job.id}`} class:list={[j.rank === 1 && 'is-1']}><b>{j.rank}</b><small>of {j.of}</small><span><JobIcon id={j.job.id} s={22} />{j.job.name}</span></a></li>)}</ul></section>}
     {made.length > 0 && <section class="pg-sec"><h2 class="t-h2">What it made from one brief</h2>

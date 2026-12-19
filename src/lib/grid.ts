@@ -53,7 +53,7 @@ export function grid(models: Model[], o: GridOpts): string {
       const s = spotOf(j, m.name); const at = `data-g="${j.group}" data-j="${j.id}"`;
       if (!s) return `<td ${at} class="is-none" data-p="-1" data-say="${esc(`${j.name}: ${m.name} is not on this list.`)}"><span class="sr-only">Not on this list</span></td>`;
       const on = o.wins ? o.wins(j, i) : s.grade === 'best';
-      return `<td ${at} data-p="${s.pts}" data-say="${esc(`${j.name}: ${m.name} has ${s.pts} of 100, number ${s.rank} of ${s.of}. Source: ${j.source}.`)}">${markOf(s.grade, on)}<b aria-hidden="true">${s.pts}</b><span class="sr-only">${NAME[s.grade]}, ${s.pts} of 100${on && o.wins ? ', the best of these' : ''}</span></td>`;
+      return `<td ${at} data-p="${s.pts}" data-say="${esc(`${j.name}: ${m.name} has ${s.pts} of 100, number ${s.rank} of ${s.of}.`)}">${markOf(s.grade, on)}<b aria-hidden="true">${s.pts}</b><span class="sr-only">${NAME[s.grade]}, ${s.pts} of 100${on && o.wins ? ', the best of these' : ''}</span></td>`;
     }).join('');
     const { strong, listed } = strongIn(m.name);
     const end = o.won ? `<td class="gx__n"><b>${o.won[i]}</b><small>of ${o.of ?? TEXT_JOBS.length}</small></td>`

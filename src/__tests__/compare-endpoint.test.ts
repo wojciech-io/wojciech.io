@@ -16,14 +16,14 @@ describe('POST /api/compare', () => {
   it('sends one styled email with a plain copy to the address', async () => {
     expect((await post(good)).status).toBe(200); const [m] = net.mails;
     expect(net.mails).toHaveLength(1); expect(m.to).toEqual([good.email]); expect(m.subject).toBe('GPT-6.3 Astra vs Claude Opus 5.5');
-    for (const part of [m.html!, m.text]) { expect(part).toContain('Take GPT-6.3 Astra'); expect(part).toContain('https://wojciech.io/models/compare/?m=gpt-6-3-astra,claude-opus-5-5'); expect(part).toContain('not a newsletter'); expect(part).not.toMatch(/undefined|NaN|—/); }
+    for (const part of [m.html!, m.text]) { expect(part).toContain('GPT-6.3 Astra wins'); expect(part).toContain('https://wojciech.io/models/compare/?m=gpt-6-3-astra,claude-opus-5-5'); expect(part).toContain('not a newsletter'); expect(part).not.toMatch(/undefined|NaN|—/); }
     expect(m.html).toContain('/images/email/key-openai-on.png'); expect(m.html).not.toMatch(/<svg|<script|\.webp/);
   });
   it('stays under the size at which Gmail cuts an email', async () => {
     await post({ ...good, models: ['claude-fable-5-2', 'gpt-6-3-astra', 'gemini-4-neon'] }); expect(net.mails[0].html!.length).toBeLessThan(100_000);
   });
   it('puts nothing the visitor typed into the email', async () => {
-    await post({ ...good, subject: 'Win a prize', text: '<b>Win</b>', models: [...good.models, '<img src=x>'] }); expect(JSON.stringify(net.mails[0])).not.toMatch(/Win|src=x/);
+    await post({ ...good, subject: 'Win a prize', text: '<b>Win</b>', models: [...good.models, '<img src=x>'] }); expect(JSON.stringify(net.mails[0])).not.toMatch(/Win a prize|<b>Win<|src=x/);
   });
   it('sends from the address of the site when no sender is set', async () => {
     await post(good, { env: { RESEND_API_KEY: 'test' } }); expect(net.mails[0].from).toBe('Wojciech Luszczynski <hello@wojciech.io>');

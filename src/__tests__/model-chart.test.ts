@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { JOBS } from '../data/models';
-import { LEVEL, NEAR, closeCall, columns, entries, inChart, leadOf, picks, pts, speedOf } from '../lib/models';
+import { LEVEL, NEAR, closeCall, columns, entries, inChart, leadOf, offered, picks, pts, speedOf } from '../lib/models';
 
 describe('the chart and the score', () => {
   it.each(JOBS)('$id: the best one has 100, nobody has more, and every pick stands in the chart', (job) => {
@@ -17,7 +17,7 @@ describe('the chart and the score', () => {
 
   it.each(JOBS)('$id: the value pick is not beaten by more than a gap too small to call, and nobody level with it is clearly cheaper', (job) => {
     const all = picks(job); const best = all[0]; const value = all.find((p) => p.role === 'value'); if (!value) return;
-    const cap = value.cost <= best.cost / 2 ? best.cost / 2 : best.cost; const rivals = entries(job.id).filter((e) => e.cost < best.cost && e.cost <= cap && e.name !== best.name);
+    const cap = value.cost <= best.cost / 2 ? best.cost / 2 : best.cost; const rivals = entries(job.id).filter(offered).filter((e) => e.cost < best.cost && e.cost <= cap && e.name !== best.name);
     for (const e of rivals) {
       expect(pts(job, e), `${e.name} scores too far above ${value.name}`).toBeLessThanOrEqual(value.pts + LEVEL);
       if (pts(job, e) >= value.pts) expect(e.cost * NEAR, `${e.name} is clearly cheaper than ${value.name}`).toBeGreaterThanOrEqual(value.cost);

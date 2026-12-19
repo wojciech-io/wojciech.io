@@ -1,6 +1,6 @@
 ---
 import Layout from '../../layouts/Layout.astro';
-import { CHECKED, JOBS, MAKERS, MODELS } from '../../data/models';
+import { BOARDS, CHECKED, JOBS, MAKERS, MODELS } from '../../data/models';
 import { JOB_ICON } from '../../data/model-marks';
 import { SITE } from '../../data/site';
 import { GRADES, JOB_GROUPS, TEXT_JOBS, grid, markOf, strongIn } from '../../lib/grid';
@@ -35,7 +35,7 @@ const schema = [
     mainEntity: { '@type': 'ItemList', name: 'AI models and the jobs each one is strong at', numberOfItems: order.length, itemListElement: order.map((m, i) => { const { strong, listed } = strongIn(m.name);
       return { '@type': 'ListItem', position: i + 1, name: m.name, url: `${SITE.url}/models/${m.slug}/`, description: strong.length ? `Best or strong at ${names(strong)}. Listed for ${listed.length} of ${TEXT_JOBS.length} jobs.` : `Listed for ${listed.length} of ${TEXT_JOBS.length} jobs, strong at none of them.` }; }) } },
   { '@context': 'https://schema.org', '@type': 'Dataset', '@id': `${url}#data`, name: 'AI models by job, in points of 100', description: `${MODELS.length} AI models scored for ${TEXT_JOBS.length} jobs on one scale, where 100 is as good as the best model on that list. Marks: ${GRADES.map((g) => `${g.name}, ${g.range}`).join('; ')}.`, url, inLanguage: 'en', dateModified: CHECKED, isAccessibleForFree: true, creator: { '@id': `${SITE.url}/#person` },
-    isBasedOn: [...new Set(TEXT_JOBS.map((j) => j.url))], variableMeasured: [...TEXT_JOBS.map((j) => `${j.name}, points of 100`), 'Price of one task, US dollars'] },
+    isBasedOn: [...new Set([...TEXT_JOBS, ...BOARDS.filter((b) => TEXT_JOBS.some((j) => j.id === b.job))].map((j) => j.url))], variableMeasured: [...TEXT_JOBS.map((j) => `${j.name}, points of 100`), 'Price of one task, US dollars'] },
 ];
 ---
 
