@@ -14,8 +14,9 @@ const entry = (r: Row): Entry => ({ name: r[0], maker: makerOf(r[0]), score: r[1
 /** How often people would pick `a` over `b`, in 100. The standard reading of an Elo gap. */
 export const winsOf100 = (a: number, b: number) => Math.round(100 / (1 + 10 ** ((b - a) / 400)));
 
-/** Points on one list by that list's own rule, where 100 is as good as the best one on it. In a vote that is an even match, so winning 25 of 100 is 50 points. `low`: a smaller number is the better one. */
-export const onList = (kind: Job['kind'], score: number, top: number, low = false) => Math.max(0, 100 * (low ? top / score : kind === 'vote' ? winsOf100(score, top) / 50 : kind === 'index' ? (score - 1000) / (top - 1000) : score / top));
+/** Points on one list by that list's own rule, where 100 is as good as the best one on it. In a vote that is an even match, so winning 25 of 100 is 50 points.
+ *  An index is measured from the average model, which stands at 0: the points are the share of the best one's lead, and an average or weaker model has none. `low`: a smaller number is the better one. */
+export const onList = (kind: Job['kind'], score: number, top: number, low = false) => Math.max(0, 100 * (low ? top / score : kind === 'vote' ? winsOf100(score, top) / 50 : score / top));
 
 /* A job can have more than one list. The main one gives the price and the order of settings; the others move a model up or down by their weight. */
 const JOB = new Map(JOBS.map((j) => [j.id, j]));
@@ -78,7 +79,7 @@ const real = (job: Job, e: Entry) => (job.kind === 'share' ? `${job.id === 'auto
 /** Still good enough to recommend, by all lists together: at least 40 of 100 points of the best one where people vote, and at least half on every other kind. */
 export const HOLDS = { vote: 0.4, scored: 0.5 };
 /* and by the main list alone: the other lists spread the models less, so they can move one up but never carry it over this line */
-const onMain = (job: Job, e: Entry, best: Entry) => (job.kind === 'vote' || job.kind === 'index' ? best.score - e.score <= 240 : e.score >= best.score / 2);
+const onMain = (job: Job, e: Entry, best: Entry) => (job.kind === 'vote' ? best.score - e.score <= 240 : e.score >= best.score / 2);
 const holds = (job: Job, e: Entry, best: Entry) => pts(job, e) >= pts(job, best) * (job.kind === 'vote' ? HOLDS.vote : HOLDS.scored) && onMain(job, e, best);
 
 /** The name, with the setting when it is not the one the model is ranked by. */
