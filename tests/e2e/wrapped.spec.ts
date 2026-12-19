@@ -35,6 +35,35 @@ test.describe('AI Wrapped', () => {
     expect(analytics, 'analytics loaded without consent').toEqual([]);
   });
 
+  test('the gallery step sends the picture data only, after the tick, and shows the delete code', async ({ page }) => {
+    const bodies: string[] = [];
+    await page.route('**/api/wrapped/send', async (route) => {
+      bodies.push(route.request().postData() ?? '');
+      await route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ ok: true, id: 'ABCDEFGH23', deleteCode: 'a'.repeat(43) }) });
+    });
+    const step = page.locator('[data-w="gallery"]');
+    await expect(step).toBeHidden();
+
+    await page.getByLabel('Paste the answer').fill(ANSWER);
+    await page.getByRole('button', { name: 'Make my picture' }).click();
+    await expect(step).toBeVisible();
+    await expect(step.locator('dl')).toContainText('Board decks 34%');
+    const sendButton = page.getByRole('button', { name: 'Send to the gallery' });
+    await expect(sendButton).toBeDisabled();
+
+    await page.getByRole('checkbox', { name: /I am 16 or older/ }).check();
+    await sendButton.click();
+    await expect(page.getByLabel('Your delete code')).toHaveValue('a'.repeat(43));
+
+    expect(bodies).toHaveLength(1);
+    const sent = JSON.parse(bodies[0]);
+    expect(Object.keys(sent).sort()).toEqual(['consent', 'consentVersion', 'entry']);
+    for (const secret of ['cats', 'Make it warmer', 'Opus', 'Python"', 'learned', 'question']) expect(bodies[0]).not.toContain(secret);
+    expect(sent.entry.themes.map((t: { name: string }) => t.name)).toContain('Board decks');
+    expect(await page.evaluate(() => localStorage.getItem('wrapped-gallery'))).toContain('ABCDEFGH23');
+    expect(analytics, 'analytics loaded without consent').toEqual([]);
+  });
+
   test('says what is wrong with a paste it cannot read, and the page never scrolls sideways', async ({ page }) => {
     await page.getByLabel('Paste the answer').fill('I could not find any chats.');
     await page.getByRole('button', { name: 'Make my picture' }).click();

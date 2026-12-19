@@ -1,6 +1,7 @@
 // Lead queue cron Worker: every three minutes it asks the wojciech.io Pages
 // Function POST /api/leads/run to send due confirmations and write due
-// briefs. All the logic lives in functions/api/leads/run.ts; this only knocks.
+// briefs, then POST /api/wrapped/run to clean up the AI Wrapped gallery.
+// All the logic lives in those two functions; this only knocks.
 //
 // Variables (Workers > lead-cron > Settings > Variables and Secrets):
 //   LEAD_CRON_SECRET  shared secret, must match the Pages project's value
@@ -17,8 +18,17 @@ export default {
   },
 } satisfies ExportedHandler<Env>;
 
+/* The lead queue, then the AI Wrapped gallery clean-up (functions/api/wrapped/run.ts). One failing never stops the other. */
+const RUNS = ['/api/leads/run', '/api/wrapped/run'] as const;
+
 async function run(env: Env): Promise<void> {
-  const res = await fetch(`${env.SITE_URL.replace(/\/$/, '')}/api/leads/run`, {
+  const results = await Promise.allSettled(RUNS.map((path) => knock(env, path)));
+  const failed = results.filter((r) => r.status === 'rejected');
+  if (failed.length) throw new Error(failed.map((r) => (r as PromiseRejectedResult).reason?.message ?? 'run failed').join('; '));
+}
+
+async function knock(env: Env, path: string): Promise<void> {
+  const res = await fetch(`${env.SITE_URL.replace(/\/$/, '')}${path}`, {
     method: 'POST',
     headers: {
       authorization: `Bearer ${env.LEAD_CRON_SECRET}`,
@@ -27,6 +37,6 @@ async function run(env: Env): Promise<void> {
       'user-agent': 'wojciech-lead-cron',
     },
   });
-  if (!res.ok) throw new Error(`lead run failed: HTTP ${res.status}`);
-  console.log('lead run', await res.text());
+  if (!res.ok) throw new Error(`${path} failed: HTTP ${res.status}`);
+  console.log(path, await res.text());
 }

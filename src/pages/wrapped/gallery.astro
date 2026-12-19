@@ -1,0 +1,66 @@
+---
+/* The AI Wrapped gallery. Built as a static page; functions/wrapped/gallery/index.ts puts the approved pictures into
+   the list, the source line and the JSON block on every request. Built alone (no database) it reads "No pictures yet".
+   noindex and out of the sitemap: a deleted picture should not live on in a search engine's cache. */
+import Layout from '../../layouts/Layout.astro';
+import { SITE } from '../../data/site';
+import { GALLERY } from '../../lib/wrapped/gallery';
+import '../../styles/wrapped.css';
+import '../../styles/wrapped-gallery.css';
+
+const title = 'AI Wrapped 2026 gallery: other people’s year with AI';
+const description = 'Pictures of a year with AI, sent by the people they describe and checked before they went up. No names.';
+const choices = [['sent', 'As sent'], ['map', 'Map'], ['layers', 'Layers'], ['tools', 'Tools']] as const;
+---
+
+<Layout title={title} description={description} canonical="/wrapped/gallery/" noindex={true}>
+  <div class="wr wg" data-gallery>
+    <section class="wrap wg-head" aria-labelledby="wg-title">
+      <p class="wg-k"><a href="/wrapped/">AI Wrapped 2026</a></p>
+      <h1 id="wg-title" class="t-h1 wg-h1">Other people’s 2026 with AI</h1>
+      <p class="wg-lead">Sent by the people they describe. I checked each one before it went up.</p>
+      <p class="wg-source" data-gallery-source>No pictures yet.</p>
+      <fieldset class="wr-seg wg-seg">
+        <legend class="sr-only">Show the pictures as</legend>
+        {choices.map(([value, label]) => (
+          <label><input type="radio" name="wg-variant" value={value} checked={value === 'sent'} /><span>{label}</span></label>
+        ))}
+      </fieldset>
+    </section>
+
+    <section class="wrap wg-body" aria-label="Pictures">
+      <ol class="wg-grid" data-gallery-list>
+        <li class="wg-empty">The gallery opens once {GALLERY.opensAt} pictures have been checked. Yours could be one of them: <a href="/wrapped/#make">make your picture</a>.</li>
+      </ol>
+      <script type="application/json" data-gallery-data is:inline>[]</script>
+      <p class="sr-only" aria-live="polite" data-gallery-status></p>
+    </section>
+
+    <section class="wrap wg-del" aria-labelledby="wg-del">
+      <h2 id="wg-del" class="t-h3 wg-h2">Delete your picture</h2>
+      <p class="wg-p">Paste the delete code you got when you sent it. The picture goes at once. Lost the code? Email <a href={`mailto:${SITE.email}`}>{SITE.email}</a> with the code under your picture and I take it down.</p>
+      <form class="wg-form" method="post" action="/api/wrapped/delete" data-gallery-delete>
+        <label for="wg-code">Delete code</label>
+        <div class="wg-form__row">
+          <input id="wg-code" name="code" type="text" autocomplete="off" spellcheck="false" autocapitalize="off" inputmode="text" maxlength="60" />
+          <button type="submit" class="btnx btnx--ink">Delete</button>
+        </div>
+        <p class="wg-out" aria-live="polite" data-gallery-delete-out></p>
+      </form>
+      <p class="wg-p wg-quiet">Every picture in the gallery is deleted on 31 March 2027. <a href="/privacy/">How the gallery uses your data</a>.</p>
+    </section>
+
+    <section class="wrap wg-make" aria-labelledby="wg-make">
+      <h2 id="wg-make" class="t-h2 wg-make__h">Make your own picture</h2>
+      <p class="wg-p">Paste one answer from your assistant. The picture is drawn in your browser, and sending it here is up to you.</p>
+      <a class="btnx btnx--lime" href="/wrapped/#make">Make your picture</a>
+    </section>
+  </div>
+</Layout>
+
+<script>
+  import { mountGallery } from '../../lib/wrapped/gallery-page';
+  const start = () => { const root = document.querySelector<HTMLElement>('[data-gallery]'); if (root && !root.dataset.mounted) { root.dataset.mounted = '1'; mountGallery(root); } };
+  start();
+  document.addEventListener('astro:page-load', start);
+</script>

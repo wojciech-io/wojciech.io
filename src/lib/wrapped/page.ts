@@ -1,7 +1,9 @@
 /* The /wrapped/ page in the browser: read the pasted answers, draw the picture, hand it over.
-   Nothing typed or pasted leaves the page. The only event sent says how many answers went in. */
+   Nothing typed or pasted leaves the page. The only event sent says how many answers went in. Step 4, the gallery,
+   sends the picture's own data only when the visitor ticks the box and presses Send (gallery-send.ts). */
 import { PROMPT, add, read, share, yearOf, type Answer } from './answer';
 import { drawWrapped, type Format, type Variant } from './index';
+import { mountSend } from './gallery-send';
 import { SAMPLE } from './sample';
 import type { Year } from './types';
 
@@ -29,6 +31,7 @@ export function mount(root: HTMLElement) {
       canvas.setAttribute('aria-label', describe(y));
       root.dataset.state = answers.length ? 'mine' : 'example';
       acts.hidden = !answers.length;
+      gallery.update();
       root.dataset.ready = '1';
     });
   };
@@ -138,5 +141,6 @@ export function mount(root: HTMLElement) {
   $<HTMLAnchorElement>('[data-w="whatsapp"]').href = `https://wa.me/?text=${encodeURIComponent(LINE)}`;
   $<HTMLAnchorElement>('[data-w="mail"]').href = `mailto:?subject=${encodeURIComponent('My 2026 with AI')}&body=${encodeURIComponent(LINE)}`;
 
+  const gallery = mountSend(root, () => ({ mine: answers.length > 0, year: year(), variant, format, dark }));
   draw();
 }
