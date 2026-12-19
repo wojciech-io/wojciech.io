@@ -9,6 +9,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { inflateRawSync } from 'node:zlib';
+import { check } from './models-list-file.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const lists = join(root, 'src/data/model-lists');
@@ -115,6 +116,7 @@ for (const [id, read] of Object.entries(WHERE)) {
     }
     if (!best.size || best.size < had / 2) throw new Error(`only ${best.size} of our models, the file had ${had}`);
     const lines = [...best].sort((a, b) => b[1][0] - a[1][0]).map(([name, [score, setting]]) => `${name}${setting ? ` (${setting})` : ''}|${score}`);
+    check(lines, dated);
     const stamped = head.map((l) => (l.startsWith('# read:') ? `# read: ${today}` : l.startsWith('# dated:') && dated ? `# dated: ${dated}` : l));
     writeFileSync(join(out, `${id}.txt`), `${[...stamped, ...lines].join('\n')}\n`);
     console.log(`${id}: ${best.size} models, list dated ${dated ?? 'not said'}`);
