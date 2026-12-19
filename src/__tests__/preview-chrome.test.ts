@@ -32,8 +32,7 @@ describe('preview chrome', () => {
   });
 
   it('covers every static page, and only those', () => {
-    // system.html is a design-system sheet with no site chrome; it was never synced.
-    const expected = staticPages().map((p) => p.page).filter((p) => p !== 'system.html');
+    const expected = staticPages().map((p) => p.page);
     expect([...all].sort()).toEqual(expected);
     // React pages (index.html among them) are left to their own chrome.
     expect(all).not.toContain('index.html');
