@@ -3,12 +3,21 @@ import { drawMakers } from './makers';
 import { drawMap } from './map';
 import type { Year } from './types';
 
-export const FORMATS = { linkedin: [1080, 1350], phone: [1080, 1920] } as const;
-export const DIRECTIONS = { a: drawMap, b: drawLayers, c: drawMakers } as const;
-export interface Options { direction: keyof typeof DIRECTIONS; format: keyof typeof FORMATS; dark?: boolean; scale?: number }
+/* feed: a LinkedIn post. story: a phone screen, WhatsApp or a story. */
+export const FORMATS = { feed: [1080, 1350], story: [1080, 1920] } as const;
+/* Three pictures of the same year: the themes as countries, the themes as layers of work, the year by tool. */
+export const VARIANTS = { map: drawMap, layers: drawLayers, tools: drawMakers } as const;
+export type Format = keyof typeof FORMATS;
+export type Variant = keyof typeof VARIANTS;
+export interface Options { variant?: Variant; format: Format; dark?: boolean; scale?: number }
 
-/* Draws one picture on the canvas. The wojciech-io font has to be loaded before the call. */
-export function drawWrapped(canvas: HTMLCanvasElement, year: Year, { direction, format, dark = false, scale = 2 }: Options) {
+/* Draws the picture on the canvas. The wojciech-io font has to be loaded before the call. */
+export function drawWrapped(canvas: HTMLCanvasElement, year: Year, { variant = 'map', format, dark = false, scale = 2 }: Options) {
   const [W, H] = FORMATS[format];
-  DIRECTIONS[direction](canvas, year, dark, W, H, scale);
+  VARIANTS[variant](canvas, year, dark, W, H, scale);
+}
+
+/* The land of the map alone, square, for the hero of the landing. */
+export function drawHeroLand(canvas: HTMLCanvasElement, year: Year, { dark = true, size = 1400 } = {}) {
+  drawMap(canvas, year, dark, size, size, 1, true);
 }

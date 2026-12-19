@@ -77,17 +77,19 @@ function drawTag(p: Pen, d: boolean, t: Tag, mark: string | undefined, s: Return
 /* The last maps, so a change of colours or of a fact does not look for the coast again. Kept in memory only. */
 const drawn = new Map<string, unknown>();
 
-export function drawMap(canvas: HTMLCanvasElement, year: Year, d: boolean, W: number, H: number, k: number) {
+/* bare: the land and its tags alone, no title and no facts, for the landing's hero. */
+export function drawMap(canvas: HTMLCanvasElement, year: Year, d: boolean, W: number, H: number, k: number, bare = false) {
   const p: Pen = pen(canvas, W, H, k), { c } = p, t = tone(d), m = 64, tall = H / W > 1.5;
   c.fillStyle = d ? '#09090a' : p.lin(0, 0, W, H, 170, ['#ffffff', '#e1e4e4']); c.fillRect(0, 0, W, H);
-  p.glow(W * 0.62, tall ? 120 : 0, 900, 720, d ? '120,127,131' : '255,255,255', d ? 0.5 : 1);
+  if (!bare) p.glow(W * 0.62, tall ? 120 : 0, 900, 720, d ? '120,127,131' : '255,255,255', d ? 0.5 : 1);
 
   const top = tall ? 170 : 76, big = tall ? 164 : 146, lead = big * 0.97;
   const t1 = `My ${year.year}`, t2 = 'with AI', tw = Math.max(p.width(t1, big, 500, -0.055), p.width(t2, big, 500, -0.055));
-  const foot = H - (tall ? 130 : 54), plan = planFacts(year.facts, tall), factsY = foot - (tall ? 96 : 76) - factsHeight(p, plan, W - m * 2);
+  const foot = H - (tall ? 130 : 54), plan = planFacts(year.facts, tall), factsY = bare ? H - 20 : foot - (tall ? 96 : 76) - factsHeight(p, plan, W - m * 2);
   /* on a phone the land starts under the title: a thin strip of land beside it reads as a mistake */
   const title: Box = { x: -400, y: -400, w: tall ? W + 800 : 400 + m + tw + 20, h: 400 + top + big * 0.74 + lead + (tall ? 0 : 24) };
-  const keep: Box[] = [title, { x: -400, y: factsY - 30, w: W + 800, h: H }];
+  if (bare) Object.assign(title, { x: -9, y: -9, w: 0, h: 0 });
+  const keep: Box[] = bare ? [] : [title, { x: -400, y: factsY - 30, w: W + 800, h: H }];
   const first = topTheme(year), marks = new Map(year.tools.map((x) => [x.name, x.mark]));
   const sizes = year.themes.map((th) => tagSize(p, th, th === first, !!marks.get(th.tool), W - m * 2));
 
@@ -144,6 +146,7 @@ export function drawMap(canvas: HTMLCanvasElement, year: Year, d: boolean, W: nu
 
   for (const tag of [...tags.filter((x) => !x.hot), ...tags.filter((x) => x.hot)]) drawTag(p, d, tag, marks.get(tag.th.tool), sizes[year.themes.indexOf(tag.th)]);
 
+  if (bare) return;
   p.text(t1, m - 6, top + big * 0.74, { size: big, track: -0.055, color: t.ink });
   p.text(t2, m - 6, top + big * 0.74 + lead, { size: big, track: -0.055, color: t.ink });
 
