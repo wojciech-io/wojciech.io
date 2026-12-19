@@ -1,159 +1,57 @@
+/* The note sent right after the confirming click (functions/api/confirm.ts): the reader is in, what comes next, the way out. */
+import { SITE, bleed, button, card, esc, footer, frame, marked, pair, plain, plainFooter, row, rule, table, text, tracked, unmarked, type Mail } from './frame.ts';
+import { meetingCard, meetingPlain, podcastCard, podcastPlain } from './promo.ts';
+
 interface WelcomeEmailProps {
   email: string;
+  /** The reader's own one-click link; without it the foot offers the contact page only. */
+  unsubscribeUrl?: string;
+  preferencesUrl?: string;
 }
 
-// The thank-you note sent right after the confirmation click. Shares the
-// visual frame of confirmation.ts and the newsletter itself: warm background,
-// carded body, accent top bar, pill wordmark.
-export function welcomeEmail({ email }: WelcomeEmailProps): string {
-  return `<!DOCTYPE html>
-<html lang="en" xmlns="http://www.w3.org/1999/xhtml">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <title>You're in. Thanks for confirming.</title>
-  <style>
-    @import url('https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap');
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body { background-color: #f4f3ef; font-family: 'Geist', -apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif; -webkit-font-smoothing: antialiased; }
-    a { color: inherit; }
-    @media (prefers-color-scheme: dark) {
-      body, .email-bg { background-color: #141009 !important; }
-      .email-card { background-color: #1c1710 !important; border-color: #2c2418 !important; }
-      .email-text { color: #f4f0e7 !important; }
-      .email-muted { color: #999180 !important; }
-      .email-divider { border-color: #2c2418 !important; }
-      .pill { border-color: #3c3322 !important; background-color: #221c12 !important; color: #999180 !important; }
-    }
-  </style>
-</head>
-<body>
-  <table width="100%" cellpadding="0" cellspacing="0" role="presentation" class="email-bg" style="background-color: #f4f3ef; padding: 40px 16px;">
-    <tr>
-      <td align="center">
-        <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="max-width: 520px;">
+const CAMPAIGN = 'ai_espresso_welcome';
+const TITLE = 'You’re *in*';
+const REASON = 'You get this because you confirmed your subscription to AI Espresso at wojciech.io.';
+const NEXT = [
+  ['Three changes in AI', 'Models, agents and tools, picked for people who run GTM.'],
+  ['Under three minutes', 'Each story says what changed and what I would do about it.'],
+  ['Weekday mornings', 'With the first coffee. Nothing at the weekend.'],
+] as const;
 
-          <!-- Header: wordmark -->
-          <tr>
-            <td style="padding-bottom: 24px;">
-              <table cellpadding="0" cellspacing="0" role="presentation">
-                <tr>
-                  <td style="background-color: #fffefb; border: 1px solid #dcdbd3; border-radius: 999px; padding: 6px 12px;">
-                    <table cellpadding="0" cellspacing="0" role="presentation">
-                      <tr>
-                        <td style="vertical-align: middle;"><img src="https://wojciech.io/images/ai-espresso-cup.png" width="18" height="18" alt="" style="display: block; border-radius: 6px;" /></td>
-                        <td style="width: 8px;"></td>
-                        <td style="font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.12em; color: #080808; vertical-align: middle;">AI Espresso</td>
-                      </tr>
-                    </table>
-                  </td>
-                </tr>
-              </table>
-            </td>
-          </tr>
-
-          <!-- Card -->
-          <tr>
-            <td class="email-card" style="background-color: #fffefb; border: 1px solid #dcdbd3; border-radius: 8px; overflow: hidden;">
-
-              <!-- Card top accent bar -->
-              <table width="100%" cellpadding="0" cellspacing="0" role="presentation">
-                <tr>
-                  <td style="height: 3px; background-color: #eaff00;"></td>
-                </tr>
-              </table>
-
-              <!-- Card body -->
-              <table width="100%" cellpadding="0" cellspacing="0" role="presentation" style="padding: 40px 40px 32px;">
-
-                <!-- Headline -->
-                <tr>
-                  <td style="padding-bottom: 16px;">
-                    <p style="font-size: 10px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.16em; color: #74746e; margin-bottom: 12px;">Subscription confirmed</p>
-                    <h1 class="email-text" style="font-size: 28px; font-weight: 600; line-height: 1.15; letter-spacing: -0.02em; color: #080808;">
-                      You're in. Thank you.
-                    </h1>
-                  </td>
-                </tr>
-
-                <!-- Divider -->
-                <tr>
-                  <td class="email-divider" style="border-top: 1px solid #dcdbd3; padding-bottom: 24px;"></td>
-                </tr>
-
-                <!-- Body copy -->
-                <tr>
-                  <td style="padding-bottom: 32px;">
-                    <p class="email-muted" style="font-size: 15px; line-height: 1.65; color: #343430; margin-bottom: 12px;">
-                      <strong class="email-text" style="color: #080808; font-weight: 600;">${email}</strong> is now on the AI Espresso list. The next issue lands in this inbox: three stories on AI models, agents, and GTM systems, each with a why it matters, readable in the time it takes to make an espresso.
-                    </p>
-                    <p class="email-muted" style="font-size: 15px; line-height: 1.65; color: #343430;">
-                      If an issue is ever useful, reply to it. I read every answer.
-                    </p>
-                  </td>
-                </tr>
-
-                <!-- CTA button -->
-                <tr>
-                  <td style="padding-bottom: 32px;">
-                    <table cellpadding="0" cellspacing="0" role="presentation">
-                      <tr>
-                        <td style="background-color: #eaff00; border-radius: 7px;">
-                          <a href="https://wojciech.io/newsletter/" target="_blank" style="display: inline-block; padding: 14px 28px; font-size: 14px; font-weight: 600; color: #0c0c0c; text-decoration: none; letter-spacing: -0.01em;">
-                            Browse recent issues →
-                          </a>
-                        </td>
-                      </tr>
-                    </table>
-                  </td>
-                </tr>
-
-                <!-- Divider -->
-                <tr>
-                  <td class="email-divider" style="border-top: 1px solid #dcdbd3; padding-bottom: 20px;"></td>
-                </tr>
-
-                <!-- Signature: the person behind the espresso -->
-                <tr>
-                  <td style="padding-bottom: 8px;">
-                    <table cellpadding="0" cellspacing="0" role="presentation">
-                      <tr>
-                        <td style="vertical-align: middle;">
-                          <img src="https://wojciech.io/images/wojciech-avatar-email.png" width="40" height="40" alt="Wojciech Luszczynski" style="display: block; border-radius: 50%; border: 1px solid #dcdbd3;" />
-                        </td>
-                        <td style="width: 12px;"></td>
-                        <td style="vertical-align: middle;">
-                          <p class="email-text" style="font-size: 14px; font-weight: 600; color: #080808; line-height: 1.3;">Wojciech Luszczynski</p>
-                          <p class="email-muted" style="font-size: 12px; color: #74746e; line-height: 1.4;">AI Espresso · a day of AI, in one sip</p>
-                        </td>
-                      </tr>
-                    </table>
-                  </td>
-                </tr>
-
-              </table>
-            </td>
-          </tr>
-
-          <!-- Footer -->
-          <tr>
-            <td style="padding-top: 24px; text-align: center;">
-              <p style="font-size: 12px; color: #74746e; line-height: 1.6;">
-                Sent by <a href="https://wojciech.io" style="color: #343430; font-weight: 500; text-decoration: none;">Wojciech Luszczynski</a>
-                &nbsp;·&nbsp;
-                <a href="mailto:hello@wojciech.io" style="color: #343430; text-decoration: none;">hello@wojciech.io</a>
-              </p>
-              <p style="font-size: 11px; color: #74746e; margin-top: 6px;">
-                You are getting this because you confirmed your subscription. Every issue has an unsubscribe link.
-              </p>
-            </td>
-          </tr>
-
-        </table>
-      </td>
-    </tr>
-  </table>
-</body>
-</html>`;
+export function welcomeEmail({ email, unsubscribeUrl, preferencesUrl }: WelcomeEmailProps): Mail {
+  const subject = 'You’re in. Thanks for confirming.';
+  const preheader = 'The next issue lands on a weekday morning. Here is what to expect.';
+  const lead = `${email} is on the AI Espresso list. The next issue lands on a weekday morning.`;
+  const reply = 'If an issue is useful, reply to it. I read every answer.';
+  const foot = { lang: 'en', campaign: CAMPAIGN, reason: REASON, unsubscribeUrl, preferencesUrl, year: new Date().getUTCFullYear(), photo: false } as const;
+  // a ruled list, numbered: no icon per item (DESIGN.md, "icons as bullets")
+  const item = ([head, body]: readonly [string, string], i: number) => (i ? rule(18) : '')
+    + row(table(`<tr>
+<td width="40" valign="top" style="width:40px;">${text(`0${i + 1}`, { size: 17, lh: 22, weight: 500, tone: 'ink3', top: 1 })}</td>
+<td valign="top">${text(esc(head), { tag: 'h3', size: 17, lh: 22, weight: 500, track: '-0.015em', top: 1 })}${text(esc(body), { size: 15, lh: 22, tone: 'ink2', top: 3 })}</td>
+</tr>`), 18);
+  const html = frame({
+    lang: 'en',
+    title: subject,
+    preheader,
+    campaign: CAMPAIGN,
+    cards: card(
+      bleed(pair({ src: 'hero-espresso.jpg', alt: '' }, { src: 'lime-check.jpg', alt: 'AI Espresso' }))
+      + row(text(marked(TITLE), { tag: 'h1', size: 36, lh: 40, weight: 500, track: '-0.035em', cls: 'h1' }), 28)
+      + row(text(esc(lead), { size: 18, lh: 27, tone: 'ink2', cls: 'ld' }), 12)
+      + rule(28)
+      + NEXT.map(item).join('')
+      + rule(18)
+      + row(text(esc(reply)), 22)
+      + row(button('Read recent issues', tracked(`${SITE}/newsletter/`, CAMPAIGN, 'recent_issues'), 'line'), 20),
+    ) + podcastCard('en') + meetingCard('en', CAMPAIGN),
+    footer: footer(foot),
+  });
+  const body = plain([
+    'AI Espresso', '', unmarked(TITLE), '', lead, '',
+    ...NEXT.map(([head, line]) => `${head}. ${line}`), '',
+    reply, '', `Recent issues: ${SITE}/newsletter/`, '',
+    ...podcastPlain('en'), ...meetingPlain('en'),
+  ]);
+  return { subject, preheader, html, text: `${body}\n${plainFooter(foot)}` };
 }
