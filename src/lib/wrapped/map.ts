@@ -73,13 +73,13 @@ export function drawMap(canvas: HTMLCanvasElement, year: Year, d: boolean, W: nu
       const mx = own.reduce((a, q) => a + q.x, 0) / (own.length || 1), my = own.reduce((a, q) => a + q.y, 0) / (own.length || 1);
       for (const q of own) {
         if ((q.i + q.j) % 2) continue;
-        if (q.x - w / 2 < m * 0.7 || q.x + w / 2 > W - m * 0.7) continue;
+        if (q.x - w / 2 < m || q.x + w / 2 > W - m) continue;
         let inside = 0, all = 0;
         for (let a = -w / 2 - 14; a <= w / 2 + 14; a += pitch * 1.5) for (let b = -h / 2 - 14; b <= h / 2 + 14; b += pitch * 1.5) { all++; if (at(q.x + a, q.y + b) === z) inside++; }
         const s = inside / all - Math.hypot(q.x - mx, q.y - my) / 2600;
         if (s > score) { score = s; best = q; }
       }
-      return { score: score + 0.35 * Math.min(1, (own.length * pitch * pitch) / (w * h * 2.6)), th, main, size, ns, lines, icon, x: Math.max(m * 0.7, Math.min(W - m * 0.7 - w, best.x - w / 2)), y: Math.min(factsY - 40 - h, Math.max(24, best.y - h / 2)), w, h };
+      return { score: score + 0.35 * Math.min(1, (own.length * pitch * pitch) / (w * h * 2.6)), th, main, size, ns, lines, icon, x: Math.max(m, Math.min(W - m - w, best.x - w / 2)), y: Math.min(factsY - 40 - h, Math.max(24, best.y - h / 2)), w, h };
     });
     const clash = labels.reduce((a, l, i) => a + labels.slice(i + 1).filter((o) => l.x < o.x + o.w + 16 && o.x < l.x + l.w + 16 && l.y < o.y + o.h && o.y < l.y + l.h).length + (l.x < keep[0].x + keep[0].w && l.y < keep[0].y + keep[0].h ? 1 : 0), 0);
     return { cells, labels, score: -clash * 2 + Math.min(...labels.map((l) => (l.main ? l.score - 0.25 : l.score))) * 2 + labels.reduce((a, l) => a + l.score, 0) / labels.length };

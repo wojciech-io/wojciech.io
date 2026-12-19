@@ -31,8 +31,9 @@ export function drawMakers(canvas: HTMLCanvasElement, year: Year, d: boolean, W:
     } else {
       const base = q.y + q.h - 46; const ts = p.fit(q.tool.name, q.x + q.w - px - 20, 46, 500, -0.035, 26); p.text(q.tool.name, px, base, { size: ts, track: -0.035, color: l.ink });
       p.text(pct(q.tool.share), px - ns * 0.04, base - 58, { size: ns, track: -0.04, color: l.ink });
-      const tw = Math.max(p.width(pct(q.tool.share), ns, 500, -0.04), p.width(q.tool.name, 46, 500, -0.035)), side = q.w - (px - q.x) - tw - 60 - 46, above = base - 58 - ns * 0.74 - 40 - q.y - 46;
-      if (side > above) place(q.x + q.w - 46 - side, q.y + 46, q.x + q.w - 46, q.y + q.h - 46, true); else place(px, q.y + 46, q.x + q.w - 46, q.y + 46 + above, q.w > above * 1.8);
+      const tw = Math.max(p.width(pct(q.tool.share), ns, 500, -0.04), p.width(q.tool.name, 46, 500, -0.035)), side = q.w - (px - q.x) - tw - 60 - (q.x + q.w >= W - 1 ? m : 46), above = base - 58 - ns * 0.74 - 40 - q.y - 46;
+      const edge = q.x + q.w >= W - 1 ? m : 46; /* at the frame edge a mark keeps the same margin as the type */
+      if (side > above) place(q.x + q.w - edge - side, q.y + 46, q.x + q.w - edge, q.y + q.h - 46, true); else place(px, q.y + 46, q.x + q.w - edge, q.y + 46 + above, q.w > above * 1.8);
     }
   });
   p.text(`My ${year.year} with AI`, m - 2, ty, { size: ts, track: -0.045, color: INK });
