@@ -28,8 +28,10 @@ await mkdir(`${OUT}fonts`, { recursive: true });
 
 const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
 const ph = await readFile(at('../apps/revolution-home/src/ph.tsx'), 'utf8');
+// every Phosphor path in ph.tsx, read once with a fixed pattern
+const PH = new Map([...ph.matchAll(/'([a-z0-9-]+)': '([^']+)'/g)].map((m) => [m[1], m[2]]));
 const icon = (name) => {
-  const d = ph.match(new RegExp(`'${name}': '([^']+)'`))?.[1];
+  const d = PH.get(name);
   if (!d) throw new Error(`no icon "${name}" in ph.tsx`);
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path d="${d}"/></svg>`;
 };
