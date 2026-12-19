@@ -22,7 +22,9 @@ const posts = comparisonPosts(await getCollection('insights', isLocalePost('en')
 const jobs = jobsOf(m.name); const arts = articlesFor(posts, [m.name], 6);
 const top = jobs.filter((j) => j.rank <= 3).slice(0, 3); const list = (a: string[]) => (a.length > 1 ? `${a.slice(0, -1).join(', ')} and ${a.at(-1)}` : a[0] ?? '');
 const low = (s: string) => s.toLowerCase();
-const lead = top.length ? `Take it for ${list(top.map((j) => low(j.job.name)))}.` : jobs.length ? `Its best place is number ${jobs[0].rank} of ${jobs[0].of}, for ${low(jobs[0].job.name)}.` : 'No test on this page covers it yet.';
+/* a model its maker has retired is never recommended, so its page says that first */
+const gone = m.retired && `${makerName(m.maker)} retired it from its API on ${new Date(`${m.retired}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}.`;
+const lead = gone ? gone : top.length ? `Take it for ${list(top.map((j) => low(j.job.name)))}.` : jobs.length ? `Its best place is number ${jobs[0].rank} of ${jobs[0].of}, for ${low(jobs[0].job.name)}.` : 'No test on this page covers it yet.';
 const made = JOBS.filter((j) => j.output?.model === m.name);
 const links = MODEL_LINKS[m.name];
 const family = MODELS.filter((x) => x.maker === m.maker && x.slug !== m.slug);

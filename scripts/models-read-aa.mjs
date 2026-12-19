@@ -1,5 +1,5 @@
-// Reads the lists that come from Artificial Analysis and prints them as lines for src/data/model-lists.
-// It prints only: copy the lines into the files, set "# read:" to today, then run node scripts/models-build.mjs.
+// Reads the lists that come from Artificial Analysis and writes their rows into src/data/model-lists.
+// Then run: node scripts/models-build.mjs. A page that does not answer, or answers in another shape, changes nothing.
 //
 //   node scripts/models-read-aa.mjs            fetch the pages
 //   node scripts/models-read-aa.mjs <folder>   read pages saved there as models.html, aa-briefcase.html,
@@ -7,6 +7,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { key, rewrite } from './models-list-file.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SITE = 'https://artificialanalysis.ai';
@@ -40,7 +41,6 @@ function objects(html) {
   return out;
 }
 
-const key = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
 const ours = readFileSync(join(root, 'src/data/model-lists/_models.txt'), 'utf8').split('\n').filter((l) => l.trim() && !l.startsWith('#')).map((l) => { const [name, , maker, , aka] = l.split('|'); return { name, maker, names: [name, ...(aka || '').split(';')].map((x) => x.trim()).filter(Boolean).map(key) }; });
 const r = (x, n = 2) => (x === null || x === undefined ? '' : Number(x.toFixed(n)));
 
@@ -49,14 +49,13 @@ const all = objects(await page('models')).filter((o) => o.release && o.intellige
 const best = new Map(); const gone = [];
 for (const m of ours) { const mine = all.filter((o) => m.names.includes(key(o.release.name))); if (!mine.length) { gone.push(m.name); continue; } best.set(m.name, mine.reduce((a, b) => (b.intelligenceIndex > a.intelligenceIndex ? b : a))); }
 
-console.log('## _specs.txt');
-for (const [name, b] of best) console.log([name, Math.round(b.intelligenceIndex), r(b.intelligenceIndexCostPerTask), b.intelligenceIndexTimePerTask ? r(b.intelligenceIndexTimePerTask / 60, 1) : '', b.contextWindowTokens ?? '', b.isOpenWeights === undefined ? '' : b.isOpenWeights ? 'yes' : 'no', b.price1mInputTokens ?? '', b.price1mOutputTokens ?? '', b.outputSpeed ? Math.round(b.outputSpeed) : ''].join('|'));
+const specs = [];
+for (const [name, b] of best) specs.push([name, Math.round(b.intelligenceIndex), r(b.intelligenceIndexCostPerTask), b.intelligenceIndexTimePerTask ? r(b.intelligenceIndexTimePerTask / 60, 1) : '', b.contextWindowTokens ?? '', b.isOpenWeights === undefined ? '' : b.isOpenWeights ? 'yes' : 'no', b.price1mInputTokens ?? '', b.price1mOutputTokens ?? '', b.outputSpeed ? Math.round(b.outputSpeed) : ''].join('|'));
 
 const office = new Map(objects(await page('aa-briefcase')).filter((o) => 'presentationElo' in o).map((o) => [o.name, o]));
-const down = (rows) => rows.sort((a, b) => b[1] - a[1]).map((x) => x.join('|')).join('\n');
+const down = (rows) => rows.sort((a, b) => b[1] - a[1]).map((x) => x.join('|'));
 const slides = []; const reports = [];
 for (const [name, b] of best) { const o = office.get(b.name); const t = b.intelligenceIndexCostPerTask; if (!o || !t) continue; if (o.presentationElo) slides.push([name, Math.round(o.presentationElo), r(t)]); if (o.elo) reports.push([name, Math.round(o.elo), r(t)]); }
-console.log(`\n## slides.txt\n${down(slides)}\n\n## reports.txt\n${down(reports)}`);
 
 /* a scored test: the score, and what the whole run cost divided by the tasks in it */
 async function scored(id, times, tasks) {
@@ -67,10 +66,16 @@ async function scored(id, times, tasks) {
   const out = []; for (const [name, b] of best) { const x = rows.get(b.name) ?? mine(ours.find((m) => m.name === name)); if (x) out.push([name, r(x[0] * times, 1), r(x[1], x[1] < 0.1 ? 4 : 2)]); }
   return down(out);
 }
-console.log(`\n## finance.txt\n${await scored('atlas-finance-aa', 100, (o) => o.telemetry?.observedAttempts)}`);
-console.log(`\n## automation.txt\n${await scored('automationbench-aa', 100, (o) => o.observedTaskCount)}`);
+const finance = await scored('atlas-finance-aa', 100, (o) => o.telemetry?.observedAttempts);
+const automation = await scored('automationbench-aa', 100, (o) => o.observedTaskCount);
 /* every published rate of this test is a whole number of 3,000 questions */
-console.log(`\n## research.txt\n${await scored('omniscience', 1, () => 3000)}`);
+const research = await scored('omniscience', 1, () => 3000);
+
+/* every page is read before the first file is written */
+for (const [id, lines] of Object.entries({ _specs: specs, slides: down(slides), reports: down(reports), finance, automation, research })) {
+  try { const lost = rewrite(join(root, `src/data/model-lists/${id}.txt`), lines); console.log(`${id}: ${lines.length} rows${lost.length ? `, old line kept for ${lost.join(', ')}` : ''}`); }
+  catch (e) { console.error(`${id}: not refreshed, ${e.message}`); process.exitCode = 1; }
+}
 
 /* what a person has to look at */
 const makers = new Set(ours.map((m) => m.maker)); const known = new Set(ours.flatMap((m) => m.names));

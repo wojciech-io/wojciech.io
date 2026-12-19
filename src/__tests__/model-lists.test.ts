@@ -1,0 +1,64 @@
+import { execFileSync } from 'node:child_process';
+import { readFileSync, readdirSync } from 'node:fs';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { BOARDS, JOBS, MODELS, ROWS } from '../data/models';
+import { entries, onList, picks, sourcesOf } from '../lib/models';
+
+const DIR = 'src/data/model-lists';
+const extra = readdirSync(DIR)
+  .filter((f) => f.endsWith('.txt') && !f.startsWith('_'))
+  .map((f) => ({ f, text: readFileSync(`${DIR}/${f}`, 'utf8') }))
+  .filter((x) => !/^# main: yes$/m.test(x.text));
+
+describe('the list files', () => {
+  it('give exactly what is in the JSON', () => {
+    expect(execFileSync('node', ['scripts/models-build.mjs', '--check'], { encoding: 'utf8' })).toContain('in step');
+  });
+
+  it('say for every extra list where it was read and on what terms', () => {
+    expect(extra.length).toBe(BOARDS.length);
+    for (const { f, text } of extra) {
+      expect(text, f).toMatch(/^# url: https:\/\/\S+$/m);
+      expect(text, f).toMatch(/^# terms: \S.{20,}$/m);
+    }
+  });
+});
+
+describe('the weights', () => {
+  it('add up to the whole for every job', () => {
+    for (const job of JOBS.filter((j) => ROWS[j.id])) {
+      const lists = sourcesOf(job);
+      expect(lists.reduce((n, s) => n + s.share, 0), job.id).toBeCloseTo(1, 10);
+      expect(lists.filter((s) => s.main).length, job.id).toBe(1);
+    }
+  });
+});
+
+describe('a job with one list', () => {
+  afterEach(() => { vi.doUnmock('../data/models'); vi.resetModules(); });
+
+  it('keeps the points and the order of that list alone', async () => {
+    vi.resetModules();
+    vi.doMock('../data/models', async (original) => ({ ...(await original<typeof import('../data/models')>()), BOARDS: [] }));
+    const alone = await import('../lib/models');
+    for (const job of JOBS.filter((j) => ROWS[j.id])) {
+      const top = Math.max(...ROWS[job.id].map((r) => r[1]));
+      const listed = alone.entries(job.id);
+      expect(listed.map((e) => e.score), job.id).toEqual([...ROWS[job.id].map((r) => r[1])].sort((a, b) => b - a));
+      for (const e of listed) expect(alone.pts(job, e), `${job.id} ${e.name}`).toBe(Math.round(onList(job.kind, e.score, top)));
+    }
+  });
+});
+
+describe('a retired model', () => {
+  const retired = MODELS.filter((m) => m.retired).map((m) => m.name);
+
+  it('stays on the lists and is never a pick', () => {
+    expect(retired.length).toBeGreaterThan(0);
+    expect(JOBS.some((j) => entries(j.id).some((e) => retired.includes(e.name)))).toBe(true);
+    for (const job of JOBS) {
+      for (const p of picks(job)) expect(retired, `${job.id} ${p.role}`).not.toContain(p.name);
+      for (const p of picks(job, ['google'])) expect(retired, `${job.id} google ${p.role}`).not.toContain(p.name);
+    }
+  });
+});

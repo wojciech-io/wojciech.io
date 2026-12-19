@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { JOBS } from '../data/models';
 import { SAY, TAKES } from '../data/model-takes';
 import { suggest, understand } from '../lib/ask';
-import { picks, ranking, winsOf100 } from '../lib/models';
+import { offered, picks, ranking, winsOf100 } from '../lib/models';
 
 const jobs = (t: string) => understand(t).jobs.map((j) => j.id);
 
@@ -28,7 +28,7 @@ describe('what somebody needs', () => {
 
 describe('the picks', () => {
   it.each(JOBS)('$id: the best one leads, the others cost less and hold up', (job) => {
-    const [best, ...rest] = picks(job); const list = ranking(job.id);
+    const [best, ...rest] = picks(job); const list = ranking(job.id).filter(offered);
     expect(best.name).toBe(list[0].name); expect(TAKES[job.id]).toBeTruthy();
     for (const p of rest) { expect(p.cost).toBeLessThan(best.cost); if (job.kind === 'vote') expect(winsOf100(p.score, best.score)).toBeGreaterThanOrEqual(20); else if (job.kind !== 'index') expect(p.score).toBeGreaterThanOrEqual(best.score / 2); }
   });

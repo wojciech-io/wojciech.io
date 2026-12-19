@@ -6,6 +6,8 @@ export interface Entry { name: string; maker: string; score: number; cost: numbe
 export interface Pick extends Entry { role: 'best' | 'value' | 'cheap'; label: string; title: string; pts: number; about: string; amount: string; saves: string; short: string; speed?: number; faster: string }
 
 export const modelOf = (name: string) => MODELS.find((m) => m.name === name);
+/** Can still be called: a pick never names a model its maker has retired. */
+export const offered = (e: { name: string }) => !modelOf(e.name)?.retired;
 export const makerOf = (name: string): string => modelOf(name)?.maker ?? MEDIA_MAKER[name] ?? 'other';
 const entry = (r: Row): Entry => ({ name: r[0], maker: makerOf(r[0]), score: r[1], cost: r[2], setting: r[3] });
 
@@ -73,9 +75,11 @@ export function pts(job: Job, e: Entry): number {
 /** What the best score means on lists where even the best one is far from perfect. */
 const real = (job: Job, e: Entry) => (job.kind === 'share' ? `${job.id === 'automation' ? 'Meets' : 'Solves'} ${Math.round(e.score)} of 100 ${job.id === 'automation' ? 'goals' : 'tasks'}` : job.kind === 'points' ? `${Math.round(e.score)} points on the test` : '');
 
-/** Still good enough to recommend: at least 40 of 100 points of the best one where people vote, and at least half on every other list. */
+/** Still good enough to recommend, by all lists together: at least 40 of 100 points of the best one where people vote, and at least half on every other kind. */
 export const HOLDS = { vote: 0.4, scored: 0.5 };
-const holds = (job: Job, e: Entry, best: Entry) => pts(job, e) >= pts(job, best) * (job.kind === 'vote' ? HOLDS.vote : HOLDS.scored);
+/* and by the main list alone: the other lists spread the models less, so they can move one up but never carry it over this line */
+const onMain = (job: Job, e: Entry, best: Entry) => (job.kind === 'vote' || job.kind === 'index' ? best.score - e.score <= 240 : e.score >= best.score / 2);
+const holds = (job: Job, e: Entry, best: Entry) => pts(job, e) >= pts(job, best) * (job.kind === 'vote' ? HOLDS.vote : HOLDS.scored) && onMain(job, e, best);
 
 /** The name, with the setting when it is not the one the model is ranked by. */
 const titleOf = (board: Entry[], e: Entry) => (e.setting && board.find((x) => x.name === e.name)?.setting !== e.setting ? `${e.name}, ${e.setting}` : e.name);
@@ -96,7 +100,7 @@ function valueOf(job: Job, all: Entry[], best: Entry): { take?: Entry; over?: En
 }
 /** A real case of a gap too small to call, for the page that explains the rule. */
 export function closeCall(job: Job): { take: Entry; over: Entry; pts: [number, number] } | undefined {
-  const listed = entries(job.id); const [best] = listed; if (!best) return undefined;
+  const listed = entries(job.id).filter(offered); const [best] = listed; if (!best) return undefined;
   const v = valueOf(job, listed.filter((e) => holds(job, e, best)), best);
   return v.take && v.over ? { take: v.take, over: v.over, pts: [pts(job, v.take), pts(job, v.over)] } : undefined;
 }
@@ -104,10 +108,10 @@ export function closeCall(job: Job): { take: Entry; over: Entry; pts: [number, n
 /** Best: the top score. Value: the top score at half the price or less. Lowest price: the cheapest that still holds up.
  *  A gap too small to call does not decide: then the cheaper one is named, and at the same price the faster one. */
 export function picks(job: Job, makers?: string[]): Pick[] {
-  const listed = entries(job.id).filter((e) => !makers || makers.includes(e.maker));
+  const listed = entries(job.id).filter((e) => offered(e) && (!makers || makers.includes(e.maker)));
   if (!listed.length) return [];
   const [best] = listed; const all = listed.filter((e) => holds(job, e, best));
-  const first = entries(job.id)[0]; const board = ranking(job.id); const of = board.length;
+  const first = entries(job.id).find(offered)!; const board = ranking(job.id); const of = board.length;
   const make = (e: Entry, role: Pick['role'], label: string): Pick => {
     const t = e === best ? '' : times(best.cost, e.cost); const n = pts(job, e); const amount = money(e.cost); const saves = t && `${t}× cheaper`; const top = e.name === first.name && n === 100;
     const speed = speedOf(e.name); const lead = speedOf(best.name); const f = e !== best && speed && lead ? times(speed, lead) : '';

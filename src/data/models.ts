@@ -5,6 +5,8 @@ import more from './model-boards.json';
 
 export interface Model {
   name: string; slug: string; maker: string; prev?: string | null;
+  /** The day its maker stopped offering it in the API. It stays on the lists; no pick names it. */
+  retired?: string;
   index?: number; task?: number; minutes?: number; context?: number; open?: boolean; priceIn?: number; priceOut?: number; speed?: number;
 }
 export type Row = [name: string, score: number, cost: number, setting?: string];

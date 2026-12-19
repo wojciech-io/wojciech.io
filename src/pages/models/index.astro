@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import { SITE } from '../../data/site';
-import { CHECKED, JOBS, MAKERS, MODELS } from '../../data/models';
+import { BOARDS, CHECKED, JOBS, MAKERS, MODELS } from '../../data/models';
 import { MODEL_LINKS } from '../../data/model-links';
 import { insightSlug, isLocalePost } from '../../lib/insights';
 import { comparisonPosts } from '../../lib/compare';
@@ -51,7 +51,7 @@ const schema = [
       return { '@type': 'ListItem', position: i + 1, name: `${job.name}: ${lead.name}`, ...(m ? { url: `${url}${m.slug}/` } : { url: `${url}#job-${job.id}` }) }; }) } },
   { '@context': 'https://schema.org', '@type': 'FAQPage', '@id': `${url}#faq`, inLanguage: 'en', mainEntity: JOBS.map((job) => ({ '@type': 'Question', name: `Which AI model is best for ${lower(job.name)}?`, acceptedAnswer: { '@type': 'Answer', text: answer(job) } })) },
   { '@context': 'https://schema.org', '@type': 'Dataset', '@id': `${url}#data`, name: 'AI models ranked by job, price and score', description: `${MODELS.length} AI models ranked for ${JOBS.length} jobs, with price per job and the best value pick. Scores come from ${[...new Set(JOBS.map((j) => j.source))].join(", ")}.`, url, inLanguage: 'en', dateModified: CHECKED, creator: { '@id': `${SITE.url}/#person` },
-    isBasedOn: [...new Set(JOBS.map((j) => j.url))], variableMeasured: ['score', 'price per job', 'output speed', 'rank'] },
+    isBasedOn: [...new Set([...JOBS, ...BOARDS].map((j) => j.url))], variableMeasured: ['score', 'price per job', 'output speed', 'rank'] },
 ];
 ---
 

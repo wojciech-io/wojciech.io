@@ -43,10 +43,10 @@ const num = (s, file) => { const n = Number(s); if (s === '' || !Number.isFinite
 const opt = (s, file) => (s === undefined || s === '' ? undefined : num(s, file));
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 
-/* The models: name|slug|maker|the version it replaced in the articles|other names the lists use, split by ; */
+/* The models: name|slug|maker|the version it replaced in the articles|other names the lists use, split by ;|retired on */
 const key = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
 const m0 = read('_models.txt');
-const models = m0.lines.map(([name, slug, maker, prev, aka]) => ({ name, slug, maker, prev: prev || null, aka: (aka || '').split(';').map((x) => x.trim()).filter(Boolean) }));
+const models = m0.lines.map(([name, slug, maker, prev, aka, retired]) => ({ name, slug, maker, prev: prev || null, retired: retired || undefined, aka: (aka || '').split(';').map((x) => x.trim()).filter(Boolean) }));
 const byKey = new Map(); for (const m of models) for (const n of [m.name, ...m.aka]) { if (byKey.has(key(n)) && byKey.get(key(n)) !== m.name) fail(`_models.txt: "${n}" names two models`); byKey.set(key(n), m.name); }
 /** Media models have no line in _models.txt: their names stand as written. */
 const TEXT = new Set(['copy', 'articles', 'stories', 'research', 'slides', 'finance', 'reports', 'automation', 'quick', 'frontend', 'backend']);
@@ -81,7 +81,7 @@ for (const file of readdirSync(DIR).filter((f) => f.endsWith('.txt') && !f.start
       .map((r, i) => ({ r, i })).sort((a, b) => b.r[1] - a.r[1] || a.i - b.i).map((x) => x.r);
     const seen = new Set(); for (const r of rows[job]) { const k = `${r[0]}|${r[3] ?? ''}`; if (seen.has(k)) fail(`${file}: "${k}" is there twice`); seen.add(k); }
   } else {
-    for (const k of ['weight', 'test']) if (!head[k]) fail(`${file}: an extra list needs "${k}" in its header`);
+    for (const k of ['weight', 'test', 'terms']) if (!head[k]) fail(`${file}: an extra list needs "${k}" in its header`);
     const weight = num(head.weight, file); if (weight <= 0 || weight > 5) fail(`${file}: weight is between 0 and 5`);
     const mine = lines.map(([raw, score]) => { const [name, setting] = named(raw, file, job); const n = num(String(score).replace(/%$/, ''), file); if (low && n <= 0) fail(`${file}: a list where less is better cannot hold ${n}`); return [name, n, ...(setting ? [setting] : [])]; })
       .sort((a, b) => (low ? a[1] - b[1] : b[1] - a[1]));
@@ -94,7 +94,7 @@ for (const m of models) if (!specs.has(m.name)) fail(`_specs.txt: no line for ${
 const checked = m0.head.checked; if (!checked || !DAY.test(checked)) fail('_models.txt: the header needs "# checked: 2026-12-19", the day every list was last gone through');
 if (days.some((d) => d > checked)) fail(`_models.txt: a list was read after the day in "checked" (${checked})`);
 const clean = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => v !== undefined));
-const out = { checked, models: models.map((m) => clean({ name: m.name, slug: m.slug, maker: m.maker, prev: m.prev, ...specs.get(m.name) })), rows: Object.fromEntries(ORDER.filter((j) => rows[j]).map((j) => [j, rows[j]])) };
+const out = { checked, models: models.map((m) => clean({ name: m.name, slug: m.slug, maker: m.maker, prev: m.prev, retired: m.retired, ...specs.get(m.name) })), rows: Object.fromEntries(ORDER.filter((j) => rows[j]).map((j) => [j, rows[j]])) };
 /* one line per model and per row keeps a review readable */
 const lines = (list) => (list.length ? `[\n${list.map((x) => JSON.stringify(x)).join(',\n')}\n]` : '[]');
 const text = `{\n"checked": ${JSON.stringify(out.checked)},\n"models": ${lines(out.models)},\n"rows": {\n${Object.entries(out.rows).map(([j, r]) => `${JSON.stringify(j)}: ${lines(r)}`).join(',\n')}\n}\n}\n`;

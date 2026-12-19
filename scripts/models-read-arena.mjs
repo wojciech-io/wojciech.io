@@ -2,13 +2,14 @@
 // The numbers come from the open dataset Arena publishes (lmarena-ai/leaderboard-dataset, CC BY 4.0),
 // not from its website, which its terms close to scripts. The dataset has no prices, so a line keeps
 // the price it already has in the list file and a line that is new is printed apart, without one.
-// It prints only: copy the lines into the files, set "# read:" and "# dated:", then run node scripts/models-build.mjs.
+// It writes the lists, then run: node scripts/models-build.mjs. A list that does not answer stays as it was.
 //
 //   NODE_USE_ENV_PROXY=1 node scripts/models-read-arena.mjs          every list
 //   NODE_USE_ENV_PROXY=1 node scripts/models-read-arena.mjs stories  one list
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
+import { key, rewrite } from './models-list-file.mjs';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const lists = join(root, 'src/data/model-lists');
@@ -41,7 +42,8 @@ async function rows(config, category) {
   }
 }
 
-const key = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');
+/** Where the dataset names a media model in its own way. */
+const ALIAS = { gemininanobanana3: 'Nano Banana 3', grokimagineimage20: 'Grok Imagine 2.0', kling4020261103: 'Kling 4.0', dreaminaseedance25: 'Seedance 2.5' };
 /** "GPT-6.3 Astra (Max)" is the model "GPT-6.3 Astra" at the setting "max". A date in brackets is part of the name. */
 export function split(name) {
   const m = name.match(/^(.*?)\s*\(([^()]*)\)$/);
@@ -50,23 +52,33 @@ export function split(name) {
 const ours = readFileSync(join(lists, '_models.txt'), 'utf8').split('\n').filter((l) => l.trim() && !l.startsWith('#')).map((l) => { const [name, , , , aka] = l.split('|'); return { name, names: [name, ...(aka ? aka.split(';') : [])].map(key) }; });
 const known = (board) => ours.find((m) => m.names.includes(key(board)) || m.names.includes(key(split(board)[0])))?.name;
 
+const missed = [];
 for (const job of process.argv[2] ? [process.argv[2]] : Object.keys(WHERE)) {
   if (!WHERE[job]) throw new Error(`no list "${job}" here: ${Object.keys(WHERE).join(', ')}`);
-  const [config, category, text] = WHERE[job];
-  const now = (await rows(config, category)).sort((a, b) => b.rating - a.rating);
-  const file = readFileSync(join(lists, `${job}.txt`), 'utf8').split('\n').filter((l) => l.trim() && !l.startsWith('#')).map((l) => l.split('|'));
-  const price = new Map(file.map(([name, , cost]) => [key(name), cost]));
-  const label = (r) => { const [base, setting] = split(r.model_name); const name = text ? known(r.model_name) : file.map((f) => split(f[0])[0]).find((n) => key(n) === key(base)); return name ? (setting && !key(name).endsWith(key(setting)) ? `${name} (${setting})` : name) : undefined; };
-  const kept = []; const fresh = []; const seen = new Set();
-  for (const r of now) {
-    const name = label(r); if (!name || seen.has(key(name))) continue; seen.add(key(name));
-    const cost = price.get(key(name)); const line = [name, Math.round(r.rating), cost ?? ''];
-    (cost === undefined ? fresh : kept).push(line.join('|'));
-  }
-  const lost = file.filter(([name]) => !seen.has(key(name))).map(([name]) => name);
-  console.log(`## ${job}.txt\n# dated: ${[...new Set(now.map((r) => r.leaderboard_publish_date))].sort().at(-1)}\n${kept.join('\n')}`);
-  if (fresh.length) console.log(`# On the list now, but with no price in our file. A line needs a price before it goes in:\n${fresh.map((l) => `# ${l}`).join('\n')}`);
-  if (lost.length) console.log(`# In our file, not found on the list today. Keep the old line and say so: ${lost.join(', ')}`);
-  if (!text) console.log(`# The top of the list as it names things, to spot a model that is new or renamed:\n${now.slice(0, 12).map((r) => `# ${r.model_name}|${Math.round(r.rating)}`).join('\n')}`);
-  console.log('');
+  try {
+    const [config, category, text] = WHERE[job];
+    const now = (await rows(config, category)).sort((a, b) => b.rating - a.rating);
+    const path = join(lists, `${job}.txt`);
+    const file = readFileSync(path, 'utf8').split('\n').filter((l) => l.trim() && !l.startsWith('#')).map((l) => l.split('|'));
+    const price = new Map(file.map(([name, , cost]) => [key(name), cost]));
+    const label = (r) => {
+      const [base, setting] = split(r.model_name);
+      if (text) { const name = known(r.model_name); return name && (setting && !key(name).endsWith(key(setting)) ? `${name} (${setting})` : name); }
+      const name = ALIAS[key(base)] ?? base; const full = setting && !/^\d+p$/.test(setting) ? `${name} (${setting})` : name;
+      return file.map((f) => f[0]).find((n) => key(n) === key(full));
+    };
+    const kept = []; const fresh = []; const seen = new Set();
+    for (const r of now) {
+      const name = label(r); if (!name || seen.has(key(name))) continue; seen.add(key(name));
+      const cost = price.get(key(name));
+      if (cost === undefined) fresh.push(`${name}|${Math.round(r.rating)}`); else kept.push(`${name}|${Math.round(r.rating)}|${cost}`);
+    }
+    const dated = [...new Set(now.map((r) => r.leaderboard_publish_date))].sort().at(-1);
+    const lost = rewrite(path, kept, dated);
+    console.log(`${job}: ${kept.length} rows, list dated ${dated}`);
+    if (fresh.length) console.log(`  on the list with no price in our file, left out: ${fresh.join(', ')}`);
+    if (lost.length) console.log(`  not found on the list today, old line kept: ${lost.join(', ')}`);
+    if (!text) console.log(`  top of the list as it names things: ${now.slice(0, 8).map((r) => r.model_name).join(', ')}`);
+  } catch (e) { missed.push(`${job}: ${e.message}`); }
 }
+if (missed.length) { console.error(`\nNot refreshed, the old rows stay:\n${missed.join('\n')}`); process.exitCode = 1; }
