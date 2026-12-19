@@ -82,7 +82,7 @@ function App() {
   ]
 
   return (
-    <Frame name="Performance hub" mark={<Mark n="chart" />} title={["One feed is late.", "The report says so."]} steps={["Gap", "Rule", "Publish"]} step={s.step} onStep={(n) => { send({ type: "step", n }); setView("Report") }} why={WHY[s.step - 1]} tabs={["Report", "Channels"] as const} view={view} onView={setView} onReset={reset}>
+    <Frame name="Unisono" mark={<Mark n="chart" />} title={["One feed is late.", "The report says so."]} steps={["Gap", "Rule", "Publish"]} step={s.step} onStep={(n) => { send({ type: "step", n }); setView("Report") }} why={WHY[s.step - 1]} tabs={["Report", "Channels"] as const} view={view} onView={setView} onReset={reset}>
       <div className="body">
         <section className="scene">
           <header>

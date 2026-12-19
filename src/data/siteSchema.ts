@@ -15,7 +15,7 @@ export const siteSchema = (authorName: string): Record<string, unknown>[] => [
     image: SITE.url + '/images/wojciech-avatar-2026-384.webp',
     // The role the Home states ("an AI-native revenue operator"), in every language and in llms.txt.
     jobTitle: 'AI-native revenue operator',
-    description: 'AI-native revenue operator for B2B SaaS and technology companies: builds revenue systems, then runs them. Connects GTM architecture, growth, marketing, SEO, content, paid acquisition, CRM, automation and AI workflows into one operating model. Creator of Relora, AdsAI, Akademia AI and the GTM Agent Starter Pack.',
+    description: 'AI-native revenue operator for B2B SaaS and technology companies: builds revenue systems, then runs them. Connects GTM architecture, growth, marketing, SEO, content, paid acquisition, CRM, automation and AI workflows into one operating model. Creator of Relora, Spendra, Lekto and the GTM Agent Starter Pack.',
     knowsAbout: [
       'Growth marketing',
       'GTM architecture',
@@ -52,7 +52,7 @@ export const siteSchema = (authorName: string): Record<string, unknown>[] => [
     workExample: [
       { '@type': 'SoftwareApplication', name: 'NotchCue', url: SITE.notchUrl, applicationCategory: 'Productivity', operatingSystem: 'macOS' },
       { '@type': 'SoftwareApplication', name: 'Relora', applicationCategory: 'BusinessApplication' },
-      { '@type': 'SoftwareApplication', name: 'AdsAI', applicationCategory: 'BusinessApplication' },
+      { '@type': 'SoftwareApplication', name: 'Spendra', applicationCategory: 'BusinessApplication' },
     ],
   },
   {

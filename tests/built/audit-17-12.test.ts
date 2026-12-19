@@ -56,7 +56,7 @@ describe('llms.txt and humans.txt', () => {
     expect(llms).not.toContain('There is no contact form');
     expect(llms).toMatch(/brief/);
     for (const gone of ['Wojciech Coach', 'Booking Engine', 'subscribe.wojciech.io', 'twitter.com']) expect(llms, gone).not.toContain(gone);
-    for (const product of ['**Relora**', '**AdsAI**', '**Growth B2C**', '**Woody**']) expect(llms, product).toContain(product);
+    for (const product of ['**Relora**', '**Spendra**', '**Dacapo**', '**Woody**']) expect(llms, product).toContain(product);
     for (const path of ['/solutions/', '/ai-systems/', '/newsletter/', '/ar/', '/now/', '/insights/']) expect(llms, path).toContain(`https://wojciech.io${path}`);
   });
 

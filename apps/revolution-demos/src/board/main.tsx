@@ -70,7 +70,7 @@ function App() {
   ].slice(0, 5)
 
   return (
-    <Frame name="Task board" mark={<Mark n="kanban" />} title={["Every action item", "has a name on it."]} steps={["Due", "Move", "Export"]} step={s.step} onStep={step} why={WHY[s.step - 1]} tabs={["Board", "Export"] as const} view={view} onView={setView} onReset={() => { send({ type: "reset" }); setSel("call"); setView("Board") }}>
+    <Frame name="Tack" mark={<Mark n="kanban" />} title={["Every action item", "has a name on it."]} steps={["Due", "Move", "Export"]} step={s.step} onStep={step} why={WHY[s.step - 1]} tabs={["Board", "Export"] as const} view={view} onView={setView} onReset={() => { send({ type: "reset" }); setSel("call"); setView("Board") }}>
       <div className="body">
         <section className="scene">
           <header>

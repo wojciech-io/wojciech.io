@@ -40,7 +40,7 @@ export const arProjects: ArProject[] = [
   },
   {
     cover: 'ads-ai', screenshot: '/images/work/ad-assistant.webp', external: true, href: 'https://ads-assistant-three.vercel.app/',
-    title: 'AdsAI · مساعد الإعلانات',
+    title: 'Spendra · مساعد الإعلانات',
     description: 'غرفة تحكّم لإعلانات Google قائمة على الذكاء الاصطناعي: الإنفاق، ROAS، توافق ICP، أولويات الحملات، والإجراء التالي الأفضل في مساحة واحدة.',
     tags: ['ذكاء اصطناعي', 'إعلانات', 'GTM', 'أدوات المُشغِّل'],
     problem: 'تحسين الإعلانات كان موزّعًا بين التقارير والحدس والفحوصات المتكررة.',
@@ -59,7 +59,7 @@ export const arProjects: ArProject[] = [
     outcome: 'حركة استفسار يدوية تتحوّل إلى تجربة حجز مُنتَجة.',
   },
   {
-    cover: 'notch', screenshot: '/images/work/notch.webp', external: false, href: '/ar/apps/notch/',
+    cover: 'notch', screenshot: '/images/work/notch.webp', external: false, href: '/ar/apps/notchcue/',
     title: 'NotchCue',
     description: 'مفهوم تيليبرومبتر لنظام macOS للمكالمات والعروض والتسجيلات. يبقي الملاحظات قرب الكاميرا ليبقى الإلقاء طبيعيًا.',
     tags: ['macOS', 'Swift', 'مبني بالذكاء الاصطناعي'],
