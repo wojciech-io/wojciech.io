@@ -144,7 +144,9 @@ export function drawMap(canvas: HTMLCanvasElement, year: Year, d: boolean, W: nu
   c.beginPath(); for (const q of hotCells) { c.moveTo(q.x + 5, q.y); c.arc(q.x, q.y, 5, 0, Math.PI * 2); }
   c.fillStyle = d ? LIME : INK; c.fill();
 
-  for (const tag of [...tags.filter((x) => !x.hot), ...tags.filter((x) => x.hot)]) drawTag(p, d, tag, marks.get(tag.th.tool), sizes[year.themes.indexOf(tag.th)]);
+  /* a layout from the cache holds the themes of an earlier, equal year: find each one again by name */
+  const at = (th: Theme) => year.themes.findIndex((o) => o.name === th.name);
+  for (const tag of [...tags.filter((x) => !x.hot), ...tags.filter((x) => x.hot)]) drawTag(p, d, tag, marks.get(tag.th.tool), sizes[at(tag.th)]);
 
   if (bare) return;
   p.text(t1, m - 6, top + big * 0.74, { size: big, track: -0.055, color: t.ink });
