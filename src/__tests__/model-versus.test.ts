@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { MAKER_MARK, JOB_ICON } from '../data/model-marks';
 import { MODELS } from '../data/models';
 import { curves } from '../lib/pdf';
-import { SETS, TEXT_JOBS, chosen, html, sheet } from '../lib/versus';
+import { SETS, TEXT_JOBS, chosen, html, sheet, takeOf } from '../lib/versus';
 import { FONT_FILES, faces, pdf } from '../lib/versus-pdf';
 
 // One sheet of two or three models feeds the page, the PDF and the email, so the numbers are checked here once.
@@ -40,10 +40,42 @@ describe('the sheet', () => {
     for (const p of every) { const x = sheet(p); expect(x.jobs.length === TEXT_JOBS.length).toBe(x.none === ''); }
   });
   it('gives a sentence that ends for every pair', () => {
-    for (const p of every) { const s = sheet(p); expect(s.take).toMatch(/^(Take .+|It is a draw|No winner here)$/); expect(s.why).toMatch(/\.$/); expect(s.why).not.toMatch(/undefined|NaN|for \.|—/); }
+    for (const p of every) { const s = sheet(p); expect(s.take).toMatch(/^(.+ wins|It is a draw|No winner here)$/); expect(s.why).toMatch(/\.$/); expect(s.why).not.toMatch(/undefined|NaN|for \.|—/); }
+  });
+  it('gives the page the same reasons as the sentence in the PDF and the email', () => {
+    for (const p of [...every, ...SETS.map((x) => x.models)]) {
+      const s = sheet(p); const name = s.title; const [first, ...rest] = s.points; const price = (i: number) => s.facts.find((l) => l.id === 'task')!.cells[i].big;
+      if (s.take === 'No winner here') { expect(s.points.map((x) => `${x.text}.`), name).toEqual([s.why]); continue; }
+      /* the first line is the count of jobs, and it is a reason for the answer */
+      expect(first.yes, name).toBe(true); expect(s.why.toLowerCase(), name).toContain(first.text.toLowerCase());
+      const cheap = rest.map((x) => { if (x.who < 0) { expect(x, name).toMatchObject({ text: 'Cheapest task', value: price(takeOf(s)) }); return 'costs the least per task'; }
+        const other = s.sides[x.who].name; expect(x.yes, name).toBe(false); expect(x.value, name).toBe(`${price(x.who)} a task`);
+        const saves = /^(.+) is ([\d.]+×) cheaper$/.exec(x.text); if (saves) { expect(saves[1], name).toBe(other); return `${other} does the average task ${saves[2]} cheaper`; }
+        expect(x.text, name).toBe(`${other} is the cheapest`); return `${other} costs the least per task`; });
+      for (const c of cheap) expect(s.why, name).toContain(c);
+      expect(cheap.length, name).toBe(/costs the least|cheaper/.test(s.why) ? 1 : 0);
+    }
+  });
+  it('names on each card exactly the jobs that model wins', () => {
+    for (const p of [...every, ...SETS.map((x) => x.models)]) {
+      const s = sheet(p); const cards = html(s, (id) => `[${id}]`).cards.split('<article').slice(1); expect(cards).toHaveLength(p.length);
+      cards.forEach((card, i) => {
+        const won = s.jobs.filter((l) => l.cells[i].win); const list = /<ul>(.*?)<\/ul>/.exec(card)?.[1] ?? '';
+        expect([...list.matchAll(/<li>\[(.+?)\]<span>(.+?)<\/span><\/li>/g)].map((m) => [m[1], m[2]]), `${s.title}: ${s.sides[i].name}`).toEqual(won.map((l) => [l.id, l.label]));
+        expect(card.replace(/<\/?b>/g, '')).toContain(`<p>${won.length ? `Wins ${won.length} job${won.length > 1 ? 's' : ''}` : 'Wins no job'}</p>`); expect(card.startsWith(' class="cx-c is-take"')).toBe(i === takeOf(s));
+      });
+    }
+  });
+  it('marks one model in lime, and none in a draw', () => {
+    for (const p of every) { const s = sheet(p); expect(html(s, () => '').cards.match(/class="ky on"/g)?.length ?? 0, s.title).toBe(s.take.endsWith(' wins') ? 1 : 0); }
+  });
+  it('shows a row only where the models differ, and says the rest in a sentence', () => {
+    for (const p of [...every, ...SETS.map((x) => x.models)]) { const s = sheet(p); const { facts } = html(s, () => '');
+      for (const id of ['context', 'open']) { const l = s.facts.find((x) => x.id === id)!; const known = l.cells.some((c) => c.big); const same = new Set(l.cells.map((c) => c.big)).size === 1; expect(facts.includes(`data-line="${id}"`), `${s.title}: ${id}`).toBe(known && !same); }
+      expect(facts).not.toMatch(/data-line="(task|minutes)"|undefined/); }
   });
   it('writes the rows as safe HTML with the winner in words too', () => {
-    const r = html(sheet(pair), () => ''); expect(r.facts).toContain(', the best here'); expect(r.facts.match(/<li data-c/g)).toHaveLength(sheet(pair).facts.length * pair.length); expect(r.take).toContain('<span class="cx-nb">GPT-6.3</span>');
+    const r = html(sheet(pair), () => ''); expect(r.facts).toContain(', the best here'); expect(r.facts.match(/<td data-c/g)!.length % pair.length).toBe(0); expect(r.take).toContain('<span class="cx-nb">GPT-6.3</span>');
   });
 });
 
