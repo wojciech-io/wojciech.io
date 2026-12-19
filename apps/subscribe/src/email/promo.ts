@@ -18,6 +18,8 @@ export interface Episode {
 export interface Meeting { title: string; text: string; label: string; url: string }
 
 export const SHOW = 'https://open.spotify.com/show/3zbzzBw7i1Q0dlDHgPeaKZ';
+/** A hairline on lime: the ink at 15 per cent over #D2FF00, as a plain colour because Outlook reads no transparency. */
+const LIME_LINE = '#B4DA00';
 /** The show's cover, 640 pixels, as Spotify serves it. A cover changed on Spotify gets a new address; this one stays. */
 export const SHOW_COVER = 'https://image-cdn-ak.spotifycdn.com/image/ab6765630000ba8a2f2acaaae8fb37c3e08f860e';
 /** Spotify's image addresses: a 300 pixel cover (5f1f) is asked for at 640 (ba8a), sharp on a phone's screen. */
@@ -30,7 +32,7 @@ const T = {
     showTitle: 'Short episodes in Polish about what changed in AI',
     role: 'AI-native revenue operator',
     meeting: { title: 'Bring one task your team repeats', text: 'CRM updates, research, weekly reports. In 30 minutes we map where an agent reads, writes and asks for approval, and pick the next step.', label: 'Book 30 minutes', url: BOOKING },
-    facts: ['30 minutes on a video call', 'English or Polish', 'European hours and the US morning'],
+    facts: [['Length', '30 minutes on a video call'], ['Language', 'English or Polish'], ['Hours', 'European hours and the US morning']],
     reply: 'Or reply to this mail with the task.',
     locale: 'en-GB',
   },
@@ -39,7 +41,7 @@ const T = {
     showTitle: 'Krótkie odcinki po polsku o tym, co zmieniło się w AI',
     role: 'AI-native revenue operator',
     meeting: { title: 'Przynieś jedno powtarzalne zadanie', text: 'Aktualizacje CRM, research, raporty tygodniowe. W 30 minut rozpiszemy, gdzie agent czyta, zapisuje i prosi o akceptację, i wybierzemy następny krok.', label: 'Umów 30 minut', url: BOOKING },
-    facts: ['30 minut, rozmowa wideo', 'Po polsku lub po angielsku', 'Godziny europejskie i poranek w USA'],
+    facts: [['Czas', '30 minut, rozmowa wideo'], ['Język', 'Po polsku lub po angielsku'], ['Godziny', 'Europejskie i poranek w USA']],
     reply: 'Albo odpisz na tego maila i opisz to zadanie.',
     locale: 'pl-PL',
   },
@@ -69,7 +71,12 @@ export function podcastCard(lang: Lang, episode?: Episode): string {
 export function meetingCard(lang: Lang, campaign: string, own: Partial<Meeting> = {}): string {
   const t = T[lang];
   const m: Meeting = { ...t.meeting, ...own };
-  const fact = (s: string, i: number) => `<tr><td width="20" valign="top" style="width:20px;padding-top:${i ? 10 : 0}px;">${pic({ src: 'tick.png', w: 20, h: 20, alt: '' })}</td><td valign="top" style="padding:${i ? 10 : 0}px 0 0 10px;">${text(esc(s), { size: 15, lh: 20 })}</td></tr>`;
+  // the facts as a ruled table, as the site sets figures: a hairline in a darker lime above each row and under the last
+  const line = (last: boolean) => `border-top:1px solid ${LIME_LINE};${last ? `border-bottom:1px solid ${LIME_LINE};` : ''}`;
+  const fact = ([k, v]: readonly [string, string], i: number, all: readonly unknown[]) => `<tr>
+<td width="104" valign="top" style="width:104px;padding:10px 12px 10px 0;${line(i === all.length - 1)}">${text(esc(k), { size: 14, lh: 20, weight: 600 })}</td>
+<td valign="top" style="padding:10px 0;${line(i === all.length - 1)}">${text(esc(v), { size: 15, lh: 20 })}</td>
+</tr>`;
   return card(
     row(table(`<tr>
 <td width="56" valign="middle" style="width:56px;">${photo(56)}</td>
@@ -77,7 +84,7 @@ export function meetingCard(lang: Lang, campaign: string, own: Partial<Meeting> 
 </tr>`), 28)
     + row(text(esc(m.title), { tag: 'h2', size: 26, lh: 31, weight: 500, track: '-0.025em', cls: 'h2' }), 22)
     + row(text(esc(m.text)), 8)
-    + row(table(t.facts.map(fact).join('')), 18)
+    + row(table(t.facts.map(fact).join('')), 20)
     + row(button(m.label, tracked(m.url, campaign, 'book_call'), 'ink'), 24)
     + row(text(esc(t.reply), { size: 14, lh: 20 }), 12),
     'lime',
@@ -91,5 +98,5 @@ export function podcastPlain(lang: Lang, episode?: Episode): string[] {
 export function meetingPlain(lang: Lang, own: Partial<Meeting> = {}): string[] {
   const t = T[lang];
   const m: Meeting = { ...t.meeting, ...own };
-  return [`== ${m.title} ==`, '', m.text, ...t.facts.map((f) => `- ${f}`), `${m.label}: ${m.url}`, t.reply, ''];
+  return [`== ${m.title} ==`, '', m.text, ...t.facts.map(([k, v]) => `${k}: ${v}`), `${m.label}: ${m.url}`, t.reply, ''];
 }

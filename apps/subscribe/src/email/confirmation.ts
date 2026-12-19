@@ -23,7 +23,7 @@ export function confirmationEmail({ email, confirmUrl }: ConfirmationEmailProps)
     preheader,
     campaign: CAMPAIGN,
     cards: card(
-      bleed(pair({ src: 'hero-letter.jpg', alt: '' }, { src: 'lime-coffee.jpg', alt: 'AI Espresso' }), 12)
+      bleed(pair({ src: 'hero-letter.jpg', alt: '' }, { src: 'lime-coffee.jpg', alt: 'AI Espresso' }))
       + row(text(marked(TITLE), { tag: 'h1', size: 36, lh: 40, weight: 500, track: '-0.035em', cls: 'h1' }), 28)
       + row(text(esc(LEAD), { size: 18, lh: 27, tone: 'ink2', cls: 'ld' }), 12)
       + row(text(`The button confirms <b style="font-weight:600;">${esc(email)}</b>.`), 16)

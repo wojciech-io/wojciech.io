@@ -53,13 +53,14 @@ const font = async (w) => (await readFile(at(`../public/revolution/h/wojciech-io
 const clean = (svg) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${svg.match(/viewBox="([^"]+)"/)?.[1] ?? '0 0 24 24'}">${svg.replace(/^[\s\S]*?<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '')}</svg>`;
 const mask = (svg) => `url('data:image/svg+xml;base64,${Buffer.from(clean(svg)).toString('base64')}')`;
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 600, height: 600 } });
+// drawn at 520 CSS pixels and shot at 600, the width of a whole card: the head pictures stay sharp on a phone's screen
+const page = await browser.newPage({ viewport: { width: 600, height: 600 }, deviceScaleFactor: 600 / 520 });
 await page.setContent(`<!doctype html><style>
 @font-face{font-family:w;font-weight:500;src:url(data:font/woff2;base64,${await font(500)}) format('woff2')}
 @font-face{font-family:w;font-weight:600;src:url(data:font/woff2;base64,${await font(600)}) format('woff2')}
 *{margin:0;box-sizing:border-box}
 #t{position:relative;overflow:hidden;font-family:w,sans-serif}
-.big{width:520px;height:520px}.small{width:240px;height:240px}
+.big{width:520px;height:520px}.small{width:240px;height:240px}.mid{width:280px;height:280px}
 .black{background:radial-gradient(130% 100% at 0% 0%,#4a4f52 0%,#1d1f20 45%,#0a0a0a 80%)}
 .lime{background:radial-gradient(130% 100% at 0% 0%,#f6ffc9 0%,#e2ff4d 36%,#D2FF00 70%)}
 .label{position:absolute;left:30px;top:26px;font-size:36px;line-height:42px;font-weight:600;letter-spacing:-.01em}
@@ -67,6 +68,7 @@ await page.setContent(`<!doctype html><style>
 .m{position:absolute;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
 .big .m{right:-70px;bottom:-78px;width:380px;height:380px}
 .small .m{left:62px;top:62px;width:116px;height:116px}
+.mid .m{right:-22px;bottom:-26px;width:228px;height:228px}
 .black .m{background:linear-gradient(155deg,#ffffff 30%,#b3babd 100%)}
 .lime .m{background:#0a0a0a}
 .n{position:absolute;left:24px;bottom:-112px;color:#0a0a0a;font-size:560px;line-height:1;font-weight:500;letter-spacing:-.07em;white-space:nowrap}
@@ -82,23 +84,20 @@ const label = (s) => (s ? `<div class="label">${esc(s)}</div>` : '');
 for (const [id, { name, svg }] of marks) {
   await shot('big black', `${label(name)}<div class="m" style="--m:${mask(svg)}"></div>`, `hero-${id}.jpg`);
   await shot('small black', `<div class="m" style="--m:${mask(svg)}"></div>`, `icon-${id}.jpg`);
+  await shot('mid black', `<div class="m" style="--m:${mask(svg)}"></div>`, `cut-${id}.jpg`); // a signal's tile: the mark cut by the edge, as on the covers
 }
 for (let d = 1; d <= 31; d++) await shot('big lime', `${label('AI Espresso')}<div class="n${d > 9 ? ' two' : ''}">${d}</div>`, `day-${d}.jpg`);
 for (const [file, ic] of [['lime-check', 'check'], ['lime-coffee', 'coffee']]) await shot('big lime', `${label('AI Espresso')}<div class="m" style="--m:${mask(icon(ic))}"></div>`, `${file}.jpg`);
 await browser.close();
 
 await writeFile(at('../apps/subscribe/src/email/marks.ts'), `// Written by scripts/gen-espresso-email-assets.mjs: every mark with a picture in public/images/email/espresso/
-// (hero-<id>.jpg and icon-<id>.jpg) and the name the big picture prints on it. A topic prints no name.
+// (hero-<id>.jpg, cut-<id>.jpg and icon-<id>.jpg) and the name the big picture prints on it. A topic prints no name.
 export const MARKS: Record<string, string> = ${JSON.stringify(Object.fromEntries([...marks].map(([id, { name }]) => [id, name]).sort(([a], [b]) => a.localeCompare(b))), null, 2)};
 `);
 
 // --- the lime key with the cup, the geometry of scripts/gen-model-email-keys.mjs
 const cup = icon('coffee').match(/d="([^"]+)"/)[1];
 await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 56" width="156" height="168"><defs><linearGradient id="g" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#f1ffab"/><stop offset=".5" stop-color="#D2FF00"/><stop offset="1" stop-color="#D2FF00"/></linearGradient></defs><rect x=".5" y="4.5" width="51" height="51" rx="14" fill="#8dad00"/><rect x=".5" y=".5" width="51" height="51" rx="14" fill="url(#g)" stroke="#0a0a0a" stroke-opacity=".08"/><path transform="translate(14 14) scale(.09375)" d="${cup}" fill="#0a0a0a"/></svg>`)).png({ palette: true, colours: 64 }).toFile(`${OUT}key-espresso.png`);
-
-// --- the tick of the meeting card's facts: a black disc with a lime check, shown at 20 pixels
-const check = icon('check').match(/d="([^"]+)"/)[1];
-await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" width="60" height="60"><circle cx="20" cy="20" r="20" fill="#0a0a0a"/><path transform="translate(10 10) scale(.078125)" d="${check}" fill="#D2FF00"/></svg>`)).png({ palette: true, colours: 32 }).toFile(`${OUT}tick.png`);
 
 // --- the typeface
 for (const w of [400, 500, 600]) await copyFile(at(`../public/revolution/h/wojciech-io-${w}.woff2`), `${OUT}fonts/wojciech-io-${w}.woff2`);

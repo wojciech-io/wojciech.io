@@ -64,10 +64,10 @@ export function pic(o: { src: string; w: number; h: number; alt: string; fluid?:
   return `<img src="${url}" width="${w}" height="${h}" alt="${esc(alt)}"${cls ? ` class="${cls}"` : ''} style="display:block;border:0;outline:none;text-decoration:none;${size}${radius ? `border-radius:${radius};` : ''}">`;
 }
 
-/** Two square pictures side by side with no gap, read as one frame: the head of a card. */
+/** Two square pictures side by side with no gap, read as one frame: the head of a card, to its edges. */
 export function pair(left: { src: string; alt: string }, right: { src: string; alt: string }): string {
-  const half = (p: { src: string; alt: string }, radius: string) => `<td width="50%" valign="top" style="width:50%;">${pic({ ...p, w: 288, h: 288, fluid: true, radius })}</td>`;
-  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>${half(left, '8px 0 0 8px')}${half(right, '0 8px 8px 0')}</tr></table>`;
+  const half = (p: { src: string; alt: string }, radius: string) => `<td width="50%" valign="top" style="width:50%;">${pic({ ...p, w: 300, h: 300, fluid: true, radius })}</td>`;
+  return `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr>${half(left, '8px 0 0 0')}${half(right, '0 8px 0 0')}</tr></table>`;
 }
 
 /** A button that survives Outlook: the colour sits on the cell, the padding on the link. No arrow, as on the site.
@@ -87,8 +87,8 @@ export const table = (inner: string, attrs = ''): string => `<table role="presen
 
 /** A row of a card. `top` is the space above it; the side padding shrinks on a phone. */
 export const row = (html: string, top = 0, bottom = 0): string => `<tr><td class="px" style="padding:${top}px 32px ${bottom}px;">${html}</td></tr>`;
-/** A full-bleed row for the head picture: the picture runs to the card's edge, the card's corners round it. */
-export const bleed = (html: string, top = 0): string => `<tr><td class="pb" style="padding:${top}px 12px 0;">${html}</td></tr>`;
+/** A full-bleed row for the head picture: the picture runs to the card's edges and takes its top corners. */
+export const bleed = (html: string): string => `<tr><td style="padding:0;font-size:0;line-height:0;">${html}</td></tr>`;
 export const rule = (top = 0): string => row(`<div class="ln" style="border-top:1px solid ${C.line};font-size:0;line-height:0;height:0;">&nbsp;</div>`, top);
 
 /** A white card, the black one of the podcast, or the lime one that closes a mail. Cards stand 12 pixels apart. */
@@ -100,11 +100,17 @@ export function card(rows: string, tone: 'sheet' | 'ink' | 'lime' = 'sheet'): st
 /** A small label above a heading: the topic of a story, the name of a section. Sentence case, as on the site. */
 export const label = (s: string, top = 0): string => text(esc(s), { size: 13, lh: 18, weight: 600, tone: 'ink2', top });
 
-/** A story beside its picture: the words on the left, the small black tile on the right (64 pixels on a phone). */
-export function beside(words: string, picture: string): string {
-  return table(`<tr><td valign="top">${words}</td><td class="tc" width="132" valign="top" align="right" style="width:132px;padding-left:20px;">${picture}</td></tr>`);
+/** Words beside a picture, the picture on the right or, with `left`, on the left (80 pixels wide on a phone). */
+export function beside(words: string, picture: string, o: { size?: number; left?: boolean } = {}): string {
+  const { size = 112, left = false } = o;
+  const cell = `<td class="${left ? 'tcl' : 'tc'}" width="${size}" valign="top" align="${left ? 'left' : 'right'}" style="width:${size}px;${left ? 'padding-right:24px;' : 'padding-left:24px;'}">${picture}</td>`;
+  const body = `<td valign="top">${words}</td>`;
+  return table(`<tr>${left ? cell + body : body + cell}</tr>`);
 }
-export const tile = (file: string, alt = ''): string => pic({ src: file, w: 112, h: 112, alt, radius: '8px', cls: 'tl' });
+export const tile = (file: string, alt = '', size = 112): string => pic({ src: file, w: size, h: size, alt, radius: '8px', cls: 'tl' });
+
+/** A hairline with a short lime segment on its left end: how the site marks a quote or a take, never a bar down a box. */
+export const segment = (): string => `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td width="40" bgcolor="${C.lime}" style="width:40px;height:3px;background-color:${C.lime};font-size:0;line-height:0;">&nbsp;</td><td class="ln" style="height:3px;border-top:1px solid ${C.line};font-size:0;line-height:0;">&nbsp;</td></tr></table>`;
 
 /** The head of every mail, on the page above the cards: the lime key, the name, and the date of an issue. */
 export function masthead(o: { campaign: string; right?: string }): string {
@@ -143,9 +149,13 @@ export function footer(o: FooterInput): string {
     a(f.contact, tracked(`${SITE}/contact/`, o.campaign, 'footer_contact')),
   ].filter(Boolean).join(dot);
   const places = [a(f.site, tracked(`${SITE}/`, o.campaign, 'footer_site')), ...SOCIAL.map(([l, url]) => a(l, url))].join(dot);
+  // the foot opens with the photo, or, under the meeting card that already shows it, with the lime key of the letter
+  const head = o.photo === false
+    ? `<a href="${esc(tracked(`${SITE}/newsletter/`, o.campaign, 'footer_key'))}" style="display:inline-block;text-decoration:none;">${pic({ src: 'key-espresso.png', w: 30, h: 32, alt: 'AI Espresso' })}</a>`
+    : photo(48, true);
   return `<tr><td class="px" align="center" style="padding:36px 32px 0;">
-${o.photo === false ? '' : photo(48, true)}
-${text(SENDER, { size: 15, lh: 20, weight: 600, top: o.photo === false ? 0 : 12, align: 'center' })}${small(esc(f.role), 2)}${small(places, 16)}${small(esc(o.reason), 20)}${small(out, 4)}${small(`&copy; ${o.year} ${SENDER}`, 16)}</td></tr>`;
+${head}
+${text(SENDER, { size: 15, lh: 20, weight: 600, top: 12, align: 'center' })}${small(esc(f.role), 2)}${small(places, 16)}${small(esc(o.reason), 20)}${small(out, 4)}${small(`&copy; ${o.year} ${SENDER}`, 16)}</td></tr>`;
 }
 
 /** The line a mail program shows after the subject. The filler keeps the body's first words out of that line. */
@@ -158,7 +168,7 @@ body{margin:0;padding:0;width:100%;-webkit-text-size-adjust:100%;-ms-text-size-a
 table{border-collapse:collapse;mso-table-lspace:0;mso-table-rspace:0}
 img{-ms-interpolation-mode:bicubic}
 a{text-decoration-thickness:1px}
-@media (max-width:620px){.out{padding:12px 10px 0!important}.px{padding-left:20px!important;padding-right:20px!important}.pb{padding-left:8px!important;padding-right:8px!important}.h1{font-size:30px!important;line-height:34px!important}.h2{font-size:22px!important;line-height:27px!important}.ld{font-size:17px!important;line-height:26px!important}.tc{width:64px!important;padding-left:14px!important}.tl{width:64px!important;height:64px!important;border-radius:6px!important}.tcl{width:84px!important;padding-right:16px!important}.tll{width:84px!important;height:84px!important;border-radius:6px!important}.st{display:block!important;width:100%!important;padding:10px 0 0!important}}
+@media (max-width:620px){.out{padding:12px 10px 0!important}.px{padding-left:20px!important;padding-right:20px!important}.h1{font-size:30px!important;line-height:34px!important}.h2{font-size:22px!important;line-height:27px!important}.ld{font-size:17px!important;line-height:26px!important}.tc{width:80px!important;padding-left:16px!important}.tcl{width:80px!important;padding-right:16px!important}.tl,.tll{width:80px!important;height:80px!important;border-radius:6px!important}.sw{display:block!important;width:100%!important}.st{display:block!important;width:100%!important;padding:14px 0 0!important}}
 @media (prefers-color-scheme:dark){.pg{background-color:${D.page}!important}.sh{background-color:${D.sheet}!important}.ik{background-color:#202020!important}.i1{color:${D.ink}!important}.i2{color:${D.ink2}!important}.i3{color:${D.ink3}!important}.ln{border-color:${D.line}!important}.ins{background-color:${D.inset}!important}.mk,.bl{background-color:${C.lime}!important;color:${C.ink}!important}.bk{background-color:${D.ink}!important;border-color:${D.ink}!important;color:${C.ink}!important}.bo{border-color:${D.ink}!important;color:${D.ink}!important}.on .i1,.on .i2{color:${C.ink}!important}.on .bk{background-color:${C.ink}!important;border-color:${C.ink}!important;color:#FFFFFF!important}}
 [data-ogsc] .i1{color:${D.ink}!important}[data-ogsc] .i2{color:${D.ink2}!important}[data-ogsc] .i3{color:${D.ink3}!important}[data-ogsb] .pg{background-color:${D.page}!important}[data-ogsb] .ik{background-color:#202020!important}[data-ogsb] .sh{background-color:${D.sheet}!important}[data-ogsb] .ins{background-color:${D.inset}!important}[data-ogsc] .mk,[data-ogsc] .bl,[data-ogsc] .on .i1,[data-ogsc] .on .i2{color:${C.ink}!important}`;
 

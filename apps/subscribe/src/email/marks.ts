@@ -1,5 +1,5 @@
 // Written by scripts/gen-espresso-email-assets.mjs: every mark with a picture in public/images/email/espresso/
-// (hero-<id>.jpg and icon-<id>.jpg) and the name the big picture prints on it. A topic prints no name.
+// (hero-<id>.jpg, cut-<id>.jpg and icon-<id>.jpg) and the name the big picture prints on it. A topic prints no name.
 export const MARKS: Record<string, string> = {
   "access": "",
   "agents": "",

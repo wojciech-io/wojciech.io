@@ -120,6 +120,14 @@ describe('the issue', () => {
     expect(issues.en.html).not.toMatch(/openai\.com[^"]*utm_/);
   });
 
+  it('keeps the do-not list of DESIGN.md: no accent bar down a box, no icons as bullets', () => {
+    for (const mail of Object.values(all)) {
+      expect(mail.html).not.toMatch(/border-left:\s*\d+px solid/);
+      expect(mail.html).not.toContain('tick.png');
+    }
+    expect(issues.en.html.match(/cut-[a-z0-9]+\.jpg/g)).toHaveLength(4);
+  });
+
   it('heads the issue with the lead company and the day of the month', () => {
     expect(issues.en.html).toContain('hero-openai.jpg');
     expect(issues.en.html).toContain('day-4.jpg');
@@ -136,6 +144,7 @@ describe('the issue', () => {
     for (const id of Object.keys(MARKS)) {
       expect(existsSync(join(ASSET_ROOT, `images/email/espresso/hero-${id}.jpg`)), id).toBe(true);
       expect(existsSync(join(ASSET_ROOT, `images/email/espresso/icon-${id}.jpg`)), id).toBe(true);
+      expect(existsSync(join(ASSET_ROOT, `images/email/espresso/cut-${id}.jpg`)), id).toBe(true);
     }
     for (let d = 1; d <= 31; d++) expect(existsSync(join(ASSET_ROOT, `images/email/espresso/day-${d}.jpg`))).toBe(true);
   });

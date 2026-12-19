@@ -58,6 +58,16 @@ node scripts/espresso-email.mjs samples --local
 builds the confirmation, the welcome note and every sample issue into `output/email` (ignored by git). `--local` points
 the pictures at `public/` so the files open offline; never send a file built with it.
 
+## Test send
+
+The manual workflow **AI Espresso test send** (`.github/workflows/espresso-test-send.yml`) builds sample issues and
+sends them to hello@wojciech.io with the repository's `RESEND_API_KEY`. The recipient is fixed in
+`scripts/espresso-test-send.mjs`, so the workflow cannot mail a reader.
+
+```bash
+gh workflow run espresso-test-send.yml -f issues="2026-12-04.pl.json 2026-12-04.en.json"
+```
+
 ## Pictures
 
 ```bash

@@ -8,7 +8,7 @@
    on black; on the right the day of the month in lime. Every other story carries the small black tile of its company,
    or of its topic where the site has no mark for the company. */
 import { MARKS } from './marks.ts';
-import { beside, bleed, button, card, esc, footer, frame, keep, label, link, marked, pair, pic, plain, plainFooter, row, rule, text, tile, tracked, unmarked, C, type Mail } from './frame.ts';
+import { beside, bleed, button, card, esc, footer, frame, keep, label, link, marked, pair, pic, plain, plainFooter, row, rule, segment, table, text, tile, tracked, unmarked, C, type Mail } from './frame.ts';
 import { isSpotifyCover, meetingCard, meetingPlain, podcastCard, podcastPlain, type Episode, type Meeting } from './promo.ts';
 import { TOPICS, topicOf, type Lang } from './topics.ts';
 
@@ -48,7 +48,8 @@ export interface Issue {
   /** One word may be marked in lime: "The CRM agent needs an *approval* path". */
   title: string;
   preheader: string;
-  intro: string;
+  /** Kept in the record for the archive; the mail does not print it, because it restated the title (DESIGN.md). */
+  intro?: string;
   lead: Story;
   signals: Story[];
   watch?: Watch;
@@ -139,7 +140,7 @@ export function parseIssue(raw: unknown): Issue {
     lang, date,
     title: str(r.title, 'title', 80),
     preheader: str(r.preheader, 'preheader', 140),
-    intro: str(r.intro, 'intro', 260),
+    ...(r.intro === undefined ? {} : { intro: str(r.intro, 'intro', 260) }),
     lead: story(r.lead, 'lead'),
     signals,
   };
@@ -179,18 +180,30 @@ export const campaignOf = (date: string): string => `ai_espresso_${date.replace(
 export const dateLine = (date: string, lang: Lang): string => new Intl.DateTimeFormat(T[lang].locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
 
 /** A story in a list: its topic, title, summary and source on the left, its company's tile on the right. */
-function listed(s: Story, o: { lang: Lang; campaign: string; slot: string; top: number }): string {
+const sectionHead = (title: string) => row(text(esc(title), { tag: 'h2', size: 22, lh: 28, weight: 500, track: '-0.02em', cls: 'h2' }), 28);
+
+/** A signal: its words, and its company's mark cut by the edge of a black square, on alternate sides down the card. */
+function signal(s: Story, o: { lang: Lang; campaign: string; slot: string; top: number; left: boolean }): string {
   const words = label(topicLabel(s.topic, o.lang))
     + text(esc(keep(s.title)), { tag: 'h3', size: 19, lh: 25, weight: 500, track: '-0.015em', top: 6 })
     + text(esc(s.summary), { size: 15, lh: 23, tone: 'ink2', top: 6 })
     + (s.take ? text(esc(s.take), { size: 15, lh: 23, top: 8 }) : '')
     + text(link(s.source.label, tracked(s.source.url, o.campaign, o.slot)), { size: 15, lh: 20, top: 12 });
-  return row(beside(words, tile(`icon-${markOf(s)}.jpg`)), o.top);
+  return row(beside(words, tile(`cut-${markOf(s)}.jpg`, MARKS[markOf(s)] ?? '', 136), { size: 136, left: o.left }), o.top);
 }
 
-const list = (title: string, stories: Story[], o: { lang: Lang; campaign: string; slot: string }): string => card(
-  row(text(esc(title), { tag: 'h2', size: 22, lh: 28, weight: 500, track: '-0.02em', cls: 'h2' }), 28)
-  + stories.map((s, i) => (i ? rule(22) : '') + listed(s, { ...o, slot: `${o.slot}_${i + 1}`, top: i ? 22 : 20 })).join(''),
+const signals = (title: string, stories: Story[], o: { lang: Lang; campaign: string }): string => card(
+  sectionHead(title)
+  + stories.map((s, i) => (i ? rule(24) : '') + signal(s, { ...o, slot: `signal_${i + 1}`, top: i ? 24 : 20, left: i % 2 === 1 })).join(''),
+);
+
+/** Resources are things to take away, not news: a ruled list with no pictures, each with its own button. */
+const resources = (title: string, items: Story[], o: { lang: Lang; campaign: string }): string => card(
+  sectionHead(title)
+  + items.map((s, i) => (i ? rule(20) : '') + row(table(`<tr>
+<td class="sw" valign="middle">${label(topicLabel(s.topic, o.lang))}${text(esc(keep(s.title)), { tag: 'h3', size: 18, lh: 24, weight: 500, track: '-0.015em', top: 4 })}${text(esc(s.summary), { size: 15, lh: 22, tone: 'ink2', top: 4 })}</td>
+<td class="st" valign="middle" align="left" style="padding-left:24px;white-space:nowrap;">${button(s.source.label, tracked(s.source.url, o.campaign, `resource_${i + 1}`), 'line')}</td>
+</tr>`), i ? 20 : 18)).join(''),
 );
 
 export function issueEmail(issue: Issue): Mail {
@@ -201,24 +214,22 @@ export function issueEmail(issue: Issue): Mail {
   const foot = { lang, campaign, reason: t.reason, unsubscribeUrl: UNSUBSCRIBE_URL, preferencesUrl: PREFERENCES_URL, year: Number(issue.date.slice(0, 4)), photo: false };
   const leadMark = markOf(lead);
 
-  // the head and the lead story share a card: the title of the issue is the thesis of its lead
+  // the head and the lead story share a card, said once: the title is the thesis, one paragraph is the news (its own
+  // headline in bold at the start), the take follows in plain text under a lime segment, then the way to the source
   const head = card(
-    bleed(pair({ src: `hero-${leadMark}.jpg`, alt: MARKS[leadMark] || topicLabel(lead.topic, lang) }, { src: `day-${day}.jpg`, alt: `AI Espresso, ${dateLine(issue.date, lang)}` }), 12)
-    + row(text(marked(keep(issue.title)), { tag: 'h1', size: 36, lh: 40, weight: 500, track: '-0.035em', cls: 'h1' }), 28)
-    + row(text(esc(issue.intro), { size: 18, lh: 27, tone: 'ink2', cls: 'ld' }), 12)
-    + rule(28)
-    + row(label(topicLabel(lead.topic, lang))
-      + text(esc(keep(lead.title)), { tag: 'h2', size: 24, lh: 30, weight: 500, track: '-0.02em', top: 6, cls: 'h2' })
-      + text(esc(lead.summary), { tone: 'ink2', top: 10 }), 24)
-    + (lead.take ? row(`<table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0"><tr><td class="ins" bgcolor="${C.inset}" style="padding:16px 18px 16px 16px;border-left:3px solid ${C.lime};border-radius:2px 6px 6px 2px;background-color:${C.inset};">${label(t.take)}${text(esc(lead.take), { top: 4 })}</td></tr></table>`, 16) : '')
-    + row(button(t.readOn(lead.source.label), tracked(lead.source.url, campaign, 'lead')), 22),
+    bleed(pair({ src: `hero-${leadMark}.jpg`, alt: MARKS[leadMark] || topicLabel(lead.topic, lang) }, { src: `day-${day}.jpg`, alt: `AI Espresso, ${dateLine(issue.date, lang)}` }))
+    + row(label(topicLabel(lead.topic, lang)), 28)
+    + row(text(marked(keep(issue.title)), { tag: 'h1', size: 34, lh: 39, weight: 500, track: '-0.035em', top: 6, cls: 'h1' }), 0)
+    + row(text(`<b class="i1" style="font-weight:600;color:${C.ink};">${esc(lead.title)}.</b> ${esc(lead.summary)}`, { size: 17, lh: 26, tone: 'ink2', top: 14, cls: 'ld' }), 0)
+    + (lead.take ? row(segment(), 22) + row(label(t.take) + text(esc(lead.take), { size: 17, lh: 26, top: 4 }), 12) : '')
+    + row(button(t.readOn(lead.source.label), tracked(lead.source.url, campaign, 'lead')), 24),
   );
 
   // the video shows itself: its thumbnail runs to the card's edges like the head picture, and opens the video
   const poster = issue.watch ? posterOf(issue.watch) : undefined;
   const watch = issue.watch ? card(
     (poster
-      ? bleed(`<a href="${esc(issue.watch.url)}" style="text-decoration:none;">${pic({ src: poster, w: 576, h: 324, alt: issue.watch.title, fluid: true, radius: '8px' })}</a>`, 12)
+      ? bleed(`<a href="${esc(issue.watch.url)}" style="display:block;text-decoration:none;">${pic({ src: poster, w: 600, h: 338, alt: issue.watch.title, fluid: true, radius: '8px 8px 0 0' })}</a>`)
         + row(label(t.watch), 24)
         + row(text(esc(keep(issue.watch.title)), { tag: 'h2', size: 24, lh: 30, weight: 500, track: '-0.02em', top: 6, cls: 'h2' }), 0)
         + row(text(esc(issue.watch.summary), { tone: 'ink2', top: 10 }), 0)
@@ -229,7 +240,7 @@ export function issueEmail(issue: Issue): Mail {
   ) : '';
 
   // reading time at about 220 words a minute, over everything a reader reads
-  const words = [issue.title, issue.intro, ...[lead, ...issue.signals, ...(issue.resources ?? [])].flatMap((s) => [s.title, s.summary, s.take ?? '']), issue.watch?.summary ?? '']
+  const words = [issue.title, ...[lead, ...issue.signals, ...(issue.resources ?? [])].flatMap((s) => [s.title, s.summary, s.take ?? '']), issue.watch?.summary ?? '']
     .join(' ').split(/\s+/).filter(Boolean).length;
   const minutes = Math.max(1, Math.ceil(words / 220));
 
@@ -240,17 +251,17 @@ export function issueEmail(issue: Issue): Mail {
     campaign,
     date: `${dateLine(issue.date, lang)} \u00B7 ${t.minutes(minutes)}`,
     cards: head
-      + list(t.signals, issue.signals, { lang, campaign, slot: 'signal' })
+      + signals(t.signals, issue.signals, { lang, campaign })
       + watch
       + podcastCard(lang, issue.podcast)
-      + (issue.resources?.length ? list(t.resources, issue.resources, { lang, campaign, slot: 'resource' }) : '')
+      + (issue.resources?.length ? resources(t.resources, issue.resources, { lang, campaign }) : '')
       + meetingCard(lang, campaign, issue.consult),
     footer: footer(foot),
   });
 
   const plainStory = (s: Story) => [`${topicLabel(s.topic, lang)}: ${s.title}`, s.summary, s.take, `${s.source.label}: ${s.source.url}`, ''];
   const body = plain([
-    `AI Espresso, ${dateLine(issue.date, lang)}`, '', unmarked(issue.title), issue.intro, '',
+    `AI Espresso, ${dateLine(issue.date, lang)}`, '', unmarked(issue.title), '',
     ...plainStory(lead),
     `== ${t.signals} ==`, '', ...issue.signals.flatMap(plainStory),
     ...(issue.watch ? [`== ${t.watch} ==`, '', issue.watch.title, issue.watch.summary, `${t.watchCta}: ${issue.watch.url}`, ''] : []),
