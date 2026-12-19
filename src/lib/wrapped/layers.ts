@@ -1,6 +1,6 @@
 /* Direction B. The year as layers: thickness is the true share, and the lower the layer, the harder the work. */
 import { INK, LIME, pct, pen, tone } from './pen';
-import { bubble, caption, key, prompt, thread } from './objects';
+import { drawFacts, factsHeight, planFacts } from './objects';
 import { topTheme, type Year } from './types';
 
 export function drawLayers(canvas: HTMLCanvasElement, year: Year, d: boolean, W: number, H: number, k: number) {
@@ -13,7 +13,7 @@ export function drawLayers(canvas: HTMLCanvasElement, year: Year, d: boolean, W:
   const sub = top + big * 0.74 + 60;
   p.text('The deeper the layer, the harder the work', m, sub, { size: 34, weight: 400, track: -0.02, color: t.mute });
 
-  const foot = H - (tall ? 130 : 54), factsY = tall ? 1214 : 1028;
+  const foot = H - (tall ? 130 : 54), plan = planFacts(year.facts, tall, ['request', 'question']), factsY = foot - (tall ? 90 : 84) - factsHeight(plan);
   const rows = year.themes.slice().sort((a, b) => a.level - b.level || a.share - b.share), first = topTheme(year), sum = rows.reduce((a, r) => a + r.share, 0);
   const half = tall ? 440 : 430, rise = half * (tall ? 0.42 : 0.36), gap = tall ? 40 : 30, cx = tall ? 236 : 226, side = half / 0.5, a = 0.5, b = rise / side, r = side * 0.13;
   const y0 = sub + (tall ? 60 : 24) + rise, room = factsY - (tall ? 70 : 52) - rise - y0, solid = room - gap * (rows.length - 1), xl = cx - a * (side - 0.586 * r), xr = cx + a * (side - 0.586 * r);
@@ -52,14 +52,6 @@ export function drawLayers(canvas: HTMLCanvasElement, year: Year, d: boolean, W:
     const size = p.fit(row.name, W - 44 - lx, 36, 400, -0.025, 28); p.text(p.clip(row.name, W - 44 - lx, size, 400, -0.025), lx, ly + 52, { size, weight: 400, track: -0.025, color: row === first ? t.ink : t.mute });
   });
 
-  const f = year.facts, ph = tall ? 146 : 140, cap = factsY + ph + 60, pw = tall ? 620 : 560;
-  if (f.request) { prompt(p, d, m, factsY, pw, ph, f.request); caption(p, d, 'favourite request', m, cap); }
-  if (f.learned) key(p, d, W - m - (tall ? 26 : 0), factsY, ph - 2, f.learned, cap, tall ? 230 : 160);
-  if (!tall && f.threadDays) thread(p, d, m + pw + 38, factsY - 6, 156, f.threadDays, cap);
-  if (tall) {
-    const y2 = cap + 50, cap2 = y2 + 240;
-    if (f.question) { bubble(p, d, m, y2, pw, 192, f.question); caption(p, d, 'loveliest question', m, cap2); }
-    if (f.threadDays) thread(p, d, W - m - 218, y2, 192, f.threadDays, cap2);
-  }
+  drawFacts(p, d, year.facts, plan, m, factsY, W - m * 2);
   p.sign(m, foot, t.mute);
 }

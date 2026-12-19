@@ -1,5 +1,6 @@
 /* The fun facts as objects, in the language of the covers: light from above, a thin bright edge, one lime detail at most. */
 import { INK, LIME, pct, tone, type Pen } from './pen';
+import type { Facts } from './types';
 
 const solid = (d: boolean) => (d ? { fill: ['#ffffff', '#e9ecec'], ink: INK } : { fill: ['#2a2d2f', '#0b0c0c'], ink: '#ffffff' });
 const caption = (p: Pen, d: boolean, s: string, x: number, y: number, align: 'left' | 'center' = 'left') => p.text(s, x, y, { size: 30, weight: 400, track: -0.018, color: tone(d).mute, align });
@@ -28,9 +29,9 @@ export function thread(p: Pen, d: boolean, x: number, y: number, s: number, days
   caption(p, d, 'day thread', cx, cap, 'center');
 }
 
-/* One key: the thing learned this year. It hangs on its right edge and grows to the left, up to `most`. */
-export function key(p: Pen, d: boolean, right: number, y: number, s: number, label: string, cap: number, most: number) {
-  const { c } = p, r = s * 0.2, deep = s * 0.1, w = Math.max(s, Math.min(most, p.width(label, s * 0.36, 500, -0.04) + s * 0.44)), x = right - w;
+/* One key: the thing learned this year. It grows with the word, up to `most`. */
+export function key(p: Pen, d: boolean, mid: number, y: number, s: number, label: string, cap: number, most: number) {
+  const { c } = p, r = s * 0.2, deep = s * 0.1, w = Math.max(s, Math.min(most, p.width(label, s * 0.36, 500, -0.04) + s * 0.44)), x = mid - w / 2;
   const side = d ? '#08090a' : '#a4abad';
   c.beginPath(); c.roundRect(x, y + deep, w, s, r); p.shadow(d ? 'rgba(0,0,0,.8)' : 'rgba(40,46,48,.4)', 40, 0, 22); c.fillStyle = side; c.fill(); p.noShadow();
   c.beginPath(); c.roundRect(x, y + deep / 2, w, s, r); c.fill();
@@ -64,4 +65,41 @@ export function gauge(p: Pen, d: boolean, x: number, y: number, s: number, share
   c.lineCap = 'butt';
   p.text(pct(share), cx, cy + s * 0.085, { size: s * 0.25, track: -0.05, color: tone(d).ink, align: 'center' });
 }
-export { caption };
+
+/* ---- The rows of facts under a picture. Any fact may be missing; the others then take its room. ---- */
+type Wide = 'question' | 'request';
+type Small = 'gauge' | 'thread' | 'learned';
+export interface FactRow { wide?: Wide; small: Small[]; h: number }
+const WORD: Record<Wide, string> = { question: 'loveliest question', request: 'favourite request' };
+const CAP = 48, GAP = 50;
+
+export function planFacts(f: Facts, tall: boolean, order: Wide[], hard?: number): FactRow[] {
+  const wide = order.filter((k) => f[k]), small: Small[] = [...(hard === undefined ? [] : ['gauge' as const]), ...(f.threadDays ? ['thread' as const] : []), ...(f.learned ? ['learned' as const] : [])];
+  if (hard !== undefined && !tall && f.learned) small.splice(1, small.length, 'learned');
+  const row = (w: Wide | undefined, s: Small[]): FactRow => ({ wide: w, small: s, h: w === 'request' ? (tall ? 150 : 156) : tall ? 208 : 194 });
+  const rows = !tall || (!wide[1] && small.length < 3) ? [row(wide[0], small.slice(0, wide[0] ? 2 : 3))] : [row(wide[0], small.slice(0, 1)), row(wide[1], small.slice(1))];
+  return rows.filter((r) => r.wide || r.small.length);
+}
+export const factsHeight = (rows: FactRow[]) => rows.reduce((a, r) => a + r.h + CAP, 0) + GAP * Math.max(0, rows.length - 1);
+
+export function drawFacts(p: Pen, d: boolean, f: Facts, rows: FactRow[], x: number, y: number, w: number, hard = 0) {
+  const tall = p.H / p.W > 1.5;
+  for (const r of rows) {
+    const cap = y + r.h + CAP, gap = 48, slot = (k: Small) => (k === 'learned' ? (tall && r.small.length < 2 ? 226 : 166) : tall && r.small.length < 2 && k === 'thread' ? 226 : r.h);
+    const put = (k: Small, at: number, sw: number) => {
+      const mid = at + sw / 2;
+      if (k === 'gauge') { gauge(p, d, mid - r.h / 2, y, r.h, hard); caption(p, d, 'hard work', mid, cap, 'center'); }
+      if (k === 'thread') thread(p, d, mid - r.h / 2, y, r.h, f.threadDays!, cap);
+      if (k === 'learned') key(p, d, mid, y + (r.h - 160) / 2 + 2, 144, f.learned!, cap, Math.max(166, sw - 10));
+    };
+    if (!r.wide) { const each = w / r.small.length; r.small.forEach((k, i) => put(k, x + each * i, each)); }
+    else {
+      const left = r.small.filter((k) => k === 'gauge'), right = r.small.filter((k) => k !== 'gauge');
+      let a = x, b = x + w; left.forEach((k) => { put(k, a, slot(k)); a += slot(k) + gap + 8; });
+      [...right].reverse().forEach((k) => { b -= slot(k); put(k, b, slot(k)); b -= gap; });
+      if (r.wide === 'question') bubble(p, d, a, y, b - a, r.h, f.question!); else prompt(p, d, a, y + (r.h - 146) / 2, b - a, 146, f.request!);
+      caption(p, d, WORD[r.wide], a, cap);
+    }
+    y = cap + GAP;
+  }
+}
