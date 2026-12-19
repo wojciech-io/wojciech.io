@@ -1,6 +1,5 @@
 /* The /wrapped/ page in the browser: read the pasted answers, draw the picture, hand it over.
    Nothing typed or pasted leaves the page. The only event sent says how many answers went in. */
-import { trackWrappedMade } from '../../utils/analytics';
 import { PROMPT, add, read, share, yearOf, type Answer } from './answer';
 import { drawWrapped, type Format, type Variant } from './index';
 import { SAMPLE } from './sample';
@@ -78,7 +77,8 @@ export function mount(root: HTMLElement) {
     for (const a of found) answers = add(answers, { ...a, weight: answers.length ? 0 : 100 });
     if (answers.length === 1) answers = [{ ...answers[0], weight: 100 }];
     field.value = ''; showTools(); draw();
-    trackWrappedMade({ answers: answers.length });
+    /* the analytics module loads only after consent, in ConsentAnalytics: the page hands it the count and nothing else */
+    window.dispatchEvent(new CustomEvent('wio:wrapped-made', { detail: { answers: answers.length } }));
     say(answers.length > before ? `Added ${found.map((a) => a.tool).join(' and ')}. Your picture is ready.` : `${found[0].tool} updated.`);
     if (result.getBoundingClientRect().top > innerHeight * 0.5) result.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   };

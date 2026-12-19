@@ -7,7 +7,11 @@ const ANSWER = `Here is your year:
 \`\`\``;
 
 test.describe('AI Wrapped', () => {
+  /* the analytics module is fetched only after consent; these tests decline it */
+  let analytics: string[] = [];
   test.beforeEach(async ({ page }) => {
+    analytics = [];
+    page.on('request', (r) => { if (/\/_astro\/analytics\.[\w-]+\.js/.test(r.url())) analytics.push(r.url()); });
     await page.addInitScript(() => localStorage.setItem('cookie-consent', 'declined'));
     await page.goto('/wrapped/');
     await expect(page.locator('[data-wrapped][data-ready]')).toBeAttached();
@@ -28,6 +32,7 @@ test.describe('AI Wrapped', () => {
 
     const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save the picture' }).click()]);
     expect(download.suggestedFilename()).toBe('my-2026-with-ai.png');
+    expect(analytics, 'analytics loaded without consent').toEqual([]);
   });
 
   test('says what is wrong with a paste it cannot read, and the page never scrolls sideways', async ({ page }) => {

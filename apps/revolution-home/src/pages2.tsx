@@ -11,6 +11,7 @@ import { APPS } from './showcase';
 import { AppUI } from './ui';
 import { Cases } from './cases';
 import { Plate } from './toolkit';
+import { StackMap } from './stack-map';
 import { USES } from './data/toolkit';
 import { Ph } from './ph';
 import { tag } from './track';
@@ -137,6 +138,7 @@ export function StackPage({ Mark }: { Mark: ComponentType<{ n: string }> }) {
           <p className="y-lede">{STACK.length} tools I actually run, from the model to the CRM. Each one earns its place in a pipeline, an app or this site.</p>
         </div>
       </header>
+      <StackMap tools={STACK} Mark={Mark} />
       <section className="wrap y-stack">
         <div className="y-filter">
           <div className="y-chips">{CATS.map((k) => <button key={k} className={k === c ? 'on' : ''} onClick={() => setC(k)}>{k}</button>)}</div>

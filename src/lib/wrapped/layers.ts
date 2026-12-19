@@ -52,7 +52,8 @@ export function drawLayers(canvas: HTMLCanvasElement, year: Year, d: boolean, W:
     c.strokeStyle = d ? 'rgba(255,255,255,.3)' : 'rgba(10,10,10,.26)'; c.lineWidth = 2; c.beginPath(); c.moveTo(xr + 10, from);
     if (Math.abs(from - to) > 2) { c.lineTo(xr + 26, from); c.lineTo(lx - 42, to); } c.lineTo(lx - 18, to); c.stroke();
     /* number, then the maker's mark, then the name: each with its own air, so nothing touches */
-    const base = to + ns * 0.36, num = p.text(pct(row.share), lx - 3, base, { size: ns, track: -0.05, color: t.ink }), mk = marks.get(row.tool), ms = Math.round(ns * 0.6);
+    const base = to + ns * 0.36, mk = marks.get(row.tool), ms = Math.round(ns * 0.6);
+    p.text(pct(row.share), lx - 3, base, { size: ns, track: -0.05, color: t.ink });
     let nx = lx - 3 + numW + 26;
     if (mk) { p.mark(mk, nx, base - ns * 0.36 - ms / 2, ms, on ? t.ink : t.mute); nx += ms + 22; }
     p.text(p.clip(row.name, W - 40 - nx, nameSize, 400, -0.02), nx, base, { size: nameSize, weight: 400, track: -0.02, color: on ? t.ink : t.mute });

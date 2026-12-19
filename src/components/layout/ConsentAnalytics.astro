@@ -82,6 +82,14 @@
     }));
   });
 
+  // A page that makes something (the AI Wrapped picture) reports it here, so the analytics module stays behind
+  // consent and out of that page's own bundle. Only the number of answers goes along.
+  window.addEventListener('wio:wrapped-made', (event) => {
+    const answers = Number((event as CustomEvent<{ answers?: number }>).detail?.answers);
+    if (!Number.isInteger(answers) || answers < 1) return;
+    loadAnalytics().then((analytics) => analytics?.trackWrappedMade({ answers }));
+  });
+
   // Track internal CTAs tagged with data-mp-cta globally via event delegation.
   // Capture phase on purpose, like OutboundTelemetry: the home page's own script
   // handles every "Book a call" click in the capture phase and calls
