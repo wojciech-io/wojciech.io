@@ -19,7 +19,7 @@ const textOf = (html: string) => decode(html.split('<').map((part) => part.slice
 const each = COMPANIES.map((c) => [c.slug, c] as const);
 
 /** The anonymous practice cases that share the folder. */
-const PRACTICE = ['form-to-crm-handoff', 'ecommerce-funnel-diagnosis', 'industry-landing-pages', 'lifecycle-intervention-design', 'multichannel-data-engine', 'website-migration'];
+const PRACTICE = ['form-to-crm-handoff', 'ecommerce-funnel-diagnosis', 'industry-landing-pages', 'lifecycle-intervention-design', 'multichannel-data-engine', 'website-migration', 'saas-website-rebuild', 'tool-cost-ledger'];
 
 describe('company pages of the /revolution/ preview', () => {
   it('has one page for every role on About, each in the translation build', () => {

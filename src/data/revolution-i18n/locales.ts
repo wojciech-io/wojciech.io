@@ -78,8 +78,10 @@ export const TRANSLATED_PAGES: readonly string[] = [
   'work/mbank.html',
   'work/moliera2.html',
   'work/multichannel-data-engine.html',
+  'work/saas-website-rebuild.html',
   'work/sentione.html',
   'work/tekhuset.html',
+  'work/tool-cost-ledger.html',
   'work/website-migration.html',
   'work/webwave.html',
 ];

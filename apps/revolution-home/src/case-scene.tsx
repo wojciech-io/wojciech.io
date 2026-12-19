@@ -229,6 +229,63 @@ function Migration() {
   );
 }
 
+/* ---------- site rebuild: edits made on the page go out as one approved release, and one step takes it back ---------- */
+const EDITS = [['Hero headline', true], ['Pricing questions', true], ['Customer story photo', false], ['Footer links', true]] as const;
+const RELEASES = [11, 12, 13, 14];
+function Release() {
+  const [s, setS] = useState(0);
+  const [n] = useTween([s === 1 ? 14 : 13], 700);
+  const at = (r: number) => `${((r - 11) / 3) * 100}%`;
+  const card = [
+    <Card k="Release 14" t="Three approved edits. The photo waits for review" go="Release to production" main act={() => setS(1)} />,
+    <Card k="Release 14 is live" t="Release 13 is kept one step back" go="Roll back" act={() => setS(2)} />,
+    <Card k="Release 13 is back" t="It comes back as a new commit, and history stays" go="Start over" act={() => setS(0)} />,
+  ][s];
+  return (
+    <Frame icon="pencil-simple" name="Release" note="Fictional edits" aria="Edits made on the page, released to production as one approved state and rolled back. Fictional values." n={n} unit="is the release on production" card={card}>
+      <ul className="cs-r">{EDITS.map(([w, ok]) => (
+        <li key={w} className={ok ? (s === 1 ? 'is-live' : '') : 'is-wait'}>
+          <b>{w}</b>
+          <small>{ok ? (s === 1 ? 'Live' : 'Approved') : 'Waiting for review'}</small>
+          <span aria-hidden="true">{ok ? <Ph n="check" s={14} /> : <u />}</span>
+        </li>))}</ul>
+      <div className="cs-r__rail" aria-hidden="true">
+        <i className="cs-r__line" />
+        {RELEASES.map((r) => <span key={r} className={r <= Math.round(n) ? 'is-past' : ''} style={{ insetInlineStart: at(r) }}><em>{r}</em></span>)}
+        {s === 1 && <span className="cs-r__was" style={{ insetInlineStart: at(13) }} />}
+        <b className="cs-r__on" style={{ insetInlineStart: at(n) }}>Production</b>
+      </div>
+    </Frame>
+  );
+}
+
+/* ---------- cost ledger: every tool one monthly line; the month's books change it only after a person applies them ---------- */
+const LEDGER = [
+  { t: 'CRM', who: 'Sales', was: 1240, now: 1240 },
+  { t: 'Email platform', who: 'Marketing', was: 860, now: 860 },
+  { t: 'Design suite', who: 'Product', was: 720, now: 760, moves: true },
+  { t: 'Analytics', who: 'Growth', was: 400, now: 540, guess: true },
+  { t: 'Video calls', who: 'Everyone', was: 380, now: 380 },
+];
+const MAX = 1240;
+function Ledger() {
+  const [on, setOn] = useState(false);
+  const v = useTween([...LEDGER.map((l) => (on ? l.now : l.was)), LEDGER.reduce((s, l) => s + (on ? l.now : l.was), 0)], 800);
+  return (
+    <Frame icon="scales" name="Tool costs" note="Fictional ledger" aria="Monthly software cost per tool, compared with the month's books. Fictional values." n={v[LEDGER.length]} unit="euros a month on 5 tools"
+      card={on
+        ? <Card k="Books applied" t="Two lines moved to what was booked" go="Start over" act={() => setOn(false)} />
+        : <Card k="New month in the books" t="Nothing changes until a person applies it" go="Apply the books" main act={() => setOn(true)} />}>
+      <ul className="cs-g">{LEDGER.map((l, i) => (
+        <li key={l.t} className={`${l.guess && !on ? 'is-guess' : ''}${l.moves || l.guess ? (on ? ' is-done' : ' is-off') : ''}`}>
+          <div><b>{l.t}</b><small>{l.guess && !on ? 'Estimate' : (l.moves || l.guess) ? (on ? 'Matches the books' : 'Differs from the books') : l.who}</small></div>
+          <span className="cs-g__bar" aria-hidden="true"><i style={{ width: `${(v[i] / MAX) * 100}%` }} />{on && l.was !== l.now && <u style={{ width: `${(l.was / MAX) * 100}%` }} />}</span>
+          <em dir="ltr">€{int(v[i])}</em>
+        </li>))}</ul>
+    </Frame>
+  );
+}
+
 export const CASE_SCENES: Record<string, () => ReactNode> = {
   'work/ecommerce-funnel-diagnosis': Funnel,
   'work/form-to-crm-handoff': Handoff,
@@ -236,4 +293,6 @@ export const CASE_SCENES: Record<string, () => ReactNode> = {
   'work/lifecycle-intervention-design': Lifecycle,
   'work/multichannel-data-engine': Feeds,
   'work/website-migration': Migration,
+  'work/saas-website-rebuild': Release,
+  'work/tool-cost-ledger': Ledger,
 };
