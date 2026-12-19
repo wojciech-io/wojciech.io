@@ -28,18 +28,21 @@ const bestOn = (b: Board) => (b.low ? Math.min : Math.max)(...b.rows.map((r) => 
 const there = (b: Board, name: string) => { const mine = b.rows.filter((r) => r[0] === name).map((r) => r[1]); return mine.length ? onList(b.kind, (b.low ? Math.min : Math.max)(...mine), bestOn(b), b.low) : undefined; };
 interface Blend { lift: Map<string, number>; raw: (r: Row) => number; max: number }
 const BLENDS = new Map<string, Blend>();
-/** Every list of a job put together. A model's points are the weighted mean over the lists that have it; a list without it does not count for it. A lower setting keeps the gap it shows on the main list. */
+/** Every list of a job put together. A model's points are the weighted mean over the lists that have it; a list without it does not count for it. A lower setting keeps the gap it shows on the main list.
+ *  A model with no points on the main list still gets the mean: its zero counts at the main list's weight, and the other lists count as they do for everyone. */
 function blendOf(id: string): Blend {
   const made = BLENDS.get(id); if (made) return made;
   const job = JOB.get(id)!; const rows = ROWS[id] ?? []; const top = rows.length ? Math.max(...rows.map((r) => r[1])) : 1; const own = (r: Row) => onList(job.kind, r[1], top);
-  const lift = new Map<string, number>(); const w0 = mainWeight(job); const lists = others(id);
+  const lift = new Map<string, number>(); const mean = new Map<string, number>(); const base = new Map<string, number>(); const w0 = mainWeight(job); const lists = others(id);
   for (const r of rows) {
-    if (lift.has(r[0])) continue; /* the first line of a model is its best setting */
+    if (mean.has(r[0])) continue; /* the first line of a model is its best setting */
     let sum = own(r) * w0; let w = w0;
     for (const b of lists) { const p = there(b, r[0]); if (p !== undefined) { sum += p * b.weight; w += b.weight; } }
-    lift.set(r[0], own(r) > 0 ? sum / w / own(r) : 1);
+    mean.set(r[0], sum / w); base.set(r[0], own(r)); lift.set(r[0], own(r) > 0 ? sum / w / own(r) : 1);
   }
-  const raw = (r: Row) => own(r) * (lift.get(r[0]) ?? 1); const out = { lift, raw, max: Math.max(...rows.map(raw), 1e-9) };
+  /* a setting below the best keeps its gap on the main list; when the best has no points there, no setting has any, so each gets the mean */
+  const raw = (r: Row) => { const b = base.get(r[0]); return b === undefined ? own(r) : b > 0 ? own(r) * lift.get(r[0])! : mean.get(r[0])!; };
+  const out = { lift, raw, max: Math.max(...rows.map(raw), 1e-9) };
   BLENDS.set(id, out); return out;
 }
 /** The lists behind one job, the main one first, each with its share of the weight. */
