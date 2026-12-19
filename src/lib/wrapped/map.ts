@@ -1,4 +1,4 @@
-/* Direction A. The year as a map: every theme is a country, its area is its true share, and bigger dots mean harder work. */
+/* Direction A. The year as a map: every theme is a country and its area is its true share. The biggest one is lit. */
 import { INK, LIME, pct, pen, seeded, tone, type Pen } from './pen';
 import { drawFacts, factsHeight, planFacts } from './objects';
 import { topTheme, type Year } from './types';
@@ -54,9 +54,9 @@ export function drawMap(canvas: HTMLCanvasElement, year: Year, d: boolean, W: nu
 
   const top = tall ? 170 : 76, big = tall ? 178 : 146, lead = big * 0.97;
   const t1 = `My ${year.year}`, t2 = 'with AI', tw = Math.max(p.width(t1, big, 500, -0.055), p.width(t2, big, 500, -0.055));
-  const foot = H - (tall ? 130 : 54), plan = planFacts(year.facts, tall, ['question', 'request']), factsY = foot - (tall ? 90 : 84) - factsHeight(plan);
+  const foot = H - (tall ? 130 : 54), plan = planFacts(year.facts, tall), factsY = foot - (tall ? 96 : 76) - factsHeight(p, plan, W - m * 2);
   const pitch = 12;
-  const keep: Box[] = [{ x: -400, y: -400, w: 400 + m + tw + 8, h: 400 + top + 46 + lead * 2 - 6 }, { x: 0, y: factsY - 34, w: W, h: H }, { x: m + tw, y: -400, w: W, h: 400 + top + 10 }];
+  const keep: Box[] = [{ x: -400, y: -400, w: 400 + m + tw + 36, h: 400 + top + 46 + lead * 2 - 6 }, { x: 0, y: factsY - 34, w: W, h: H }, { x: m + tw, y: -400, w: W, h: 400 + top + 10 }];
   const first = topTheme(year);
   /* Several coastlines are tried, the one where every name sits well inside its own country wins. Same data, same map. */
   const attempt = (salt: number) => {
@@ -68,7 +68,7 @@ export function drawMap(canvas: HTMLCanvasElement, year: Year, d: boolean, W: nu
     const labels = year.themes.map((th, z) => {
       const main = th === first, size = main ? 76 : 44, ns = main ? 150 : 44;
       const words = th.name.split(' '), lines = main || th.name.length < 13 ? [th.name] : [words.slice(0, Math.ceil(words.length / 2)).join(' '), words.slice(Math.ceil(words.length / 2)).join(' ')].filter(Boolean);
-      const icon = main ? 92 : 42, w = Math.max(...lines.map((l) => p.width(l, size, 500, -0.035)), p.width(pct(th.share), ns, 400, -0.04) + icon + (main ? 30 : 20)), h = lines.length * size * 1.02 + ns * 1.0;
+      const icon = main ? 88 : 40, w = Math.max(...lines.map((l) => p.width(l, size, 500, -0.035)), p.width(pct(th.share), ns, 400, -0.04) + icon + (main ? 44 : 28)), h = lines.length * size * 1.02 + ns * 1.0;
       const own = cells.filter((q) => q.z === z); let best = own[0] ?? cells[0], score = -1;
       const mx = own.reduce((a, q) => a + q.x, 0) / (own.length || 1), my = own.reduce((a, q) => a + q.y, 0) / (own.length || 1);
       for (const q of own) {
@@ -93,38 +93,37 @@ export function drawMap(canvas: HTMLCanvasElement, year: Year, d: boolean, W: nu
   }
   const { cells, labels } = pick;
 
-  const radius = [0, 0.2, 0.28, 0.37, 0.46], grey = d ? ['', '#7d8487', '#8b9295', '#b3b9bc', '#f2f4f4'] : ['', '#7d8588', '#6c7376', '#4a5053', '#0f1011'];
+  /* one dot size for every country: the colour says how big a part of the year it was, nothing else needs a legend */
+  const rank = year.themes.map((th) => year.themes.filter((o) => o.share > th.share).length), grey = d ? ['#f2f4f4', '#c9ced0', '#a2a9ac', '#868d90', '#6c7376', '#5a6164'] : ['#0f1011', '#3d4346', '#5c6366', '#7b8285', '#969ca0', '#aab0b3'];
   /* the clearing follows the lines of the label, with round corners, so it reads as a lake and not as a box */
   const marks = new Map(year.tools.map((x) => [x.name, x.mark]));
   const runs = labels.flatMap((l) => {
-    const top0 = l.y + l.ns * 0.4, n0 = p.width(pct(l.th.share), l.ns, l.main ? 500 : 400, -0.05) + (marks.get(l.th.tool) ? l.icon + (l.main ? 30 : 20) : 0);
+    const top0 = l.y + l.ns * 0.4, n0 = p.width(pct(l.th.share), l.ns, l.main ? 500 : 400, -0.05) + (marks.get(l.th.tool) ? l.icon + (l.main ? 44 : 28) : 0);
     return [{ x: l.x, y: top0, w: n0, r: l.ns * 0.36, main: l.main }, ...l.lines.map((line, i) => ({ x: l.x, y: l.y + l.ns * 0.76 + l.size * (0.7 + i * 1.02), w: p.width(line, l.size, 500, -0.035), r: l.size * 0.42, main: l.main }))];
   });
   const apart = (r: { x: number; y: number; w: number; r: number }, x: number, y: number) => Math.hypot(Math.max(r.x - x, 0, x - r.x - r.w), Math.max(Math.abs(y - r.y) - r.r * 0.5, 0));
-  const free = (x: number, y: number) => runs.every((r) => apart(r, x, y) > r.r * 0.5 + 12);
+  const CLEAR = 30, free = (x: number, y: number) => runs.every((r) => apart(r, x, y) > r.r * 0.5 + CLEAR);
   const main = year.themes.indexOf(first);
   /* the first country always reaches a little past its own name, so the name never hangs over the border */
   const lake = runs.filter((r) => r.main), near = (x: number, y: number) => Math.min(...lake.map((r) => apart(r, x, y) - r.r * 0.5));
-  for (const q of cells) if (q.z !== main && near(q.x, q.y) < 30) q.z = near(q.x, q.y) < 17 ? main : -1;
+  for (const q of cells) if (q.z !== main && near(q.x, q.y) < CLEAR + 30) q.z = near(q.x, q.y) < CLEAR + 14 ? main : -1;
   if (!d) { /* on paper lime needs a body: the country is filled, the dots are ink */
-    c.fillStyle = LIME; c.beginPath(); for (const q of cells) if (q.z === main && runs.every((r) => r.main || apart(r, q.x, q.y) > r.r * 0.5 + 12)) c.roundRect(q.x - pitch * 0.72, q.y - pitch * 0.72, pitch * 1.44, pitch * 1.44, pitch * 0.5); p.shadow('rgba(60,70,20,.28)', 46, 0, 22); c.fill(); p.noShadow();
+    c.fillStyle = LIME; c.beginPath(); for (const q of cells) if (q.z === main && runs.every((r) => r.main || apart(r, q.x, q.y) > r.r * 0.5 + CLEAR)) c.roundRect(q.x - pitch * 0.72, q.y - pitch * 0.72, pitch * 1.44, pitch * 1.44, pitch * 0.5); p.shadow('rgba(60,70,20,.28)', 46, 0, 22); c.fill(); p.noShadow();
   }
   year.themes.forEach((th, z) => {
-    c.fillStyle = z === main ? (d ? LIME : INK) : grey[th.level]; const r = radius[th.level] * pitch;
+    c.fillStyle = z === main ? (d ? LIME : INK) : grey[Math.min(5, rank[z])]; const r = 0.38 * pitch;
     c.beginPath(); for (const q of cells) if (q.z === z && free(q.x, q.y)) { c.moveTo(q.x + r, q.y); c.arc(q.x, q.y, r, 0, Math.PI * 2); } c.fill();
   });
   for (const l of labels) {
     const ink = l.main && d ? LIME : l.main ? INK : t.ink; let y = l.y + l.ns * 0.76;
     p.text(pct(l.th.share), l.x, y, { size: l.ns, weight: l.main ? 500 : 400, track: -0.05, color: ink });
-    const mk = marks.get(l.th.tool); if (mk) p.mark(mk, l.x + p.width(pct(l.th.share), l.ns, l.main ? 500 : 400, -0.05) + (l.main ? 30 : 20), y - l.ns * 0.36 - l.icon / 2, l.icon, ink);
+    const mk = marks.get(l.th.tool); if (mk) p.mark(mk, l.x + p.width(pct(l.th.share), l.ns, l.main ? 500 : 400, -0.05) + (l.main ? 44 : 28), y - l.ns * 0.36 - l.icon / 2, l.icon, ink);
     y += l.size * 1.04; for (const line of l.lines) { p.text(line, l.x, y, { size: l.size, track: -0.035, color: ink }); y += l.size * 1.02; }
   }
 
   p.text(t1, m - 6, top + big * 0.74, { size: big, track: -0.055, color: t.ink });
   p.text(t2, m - 6, top + big * 0.74 + lead, { size: big, track: -0.055, color: t.ink });
 
-  drawFacts(p, d, year.facts, plan, m, factsY, W - m * 2);
+  drawFacts(p, d, plan, m, factsY, W - m * 2);
   p.sign(m, foot, t.mute);
-  let x = W - m; const legend = (s: string) => { x -= p.text(s, x, foot, { size: 30, weight: 400, track: -0.015, color: t.mute, align: 'right' }) + 16; };
-  legend('Bigger dots, harder work'); for (const l of [4, 3, 2, 1]) { const r = radius[l] * 17; x -= r; c.fillStyle = t.mute; c.beginPath(); c.arc(x, foot - 10, r, 0, 7); c.fill(); x -= r + 9; }
 }

@@ -14,9 +14,11 @@ export function pen(canvas: HTMLCanvasElement, W: number, H: number, k: number) 
   c.setTransform(k, 0, 0, k, 0, 0); c.textBaseline = 'alphabetic'; c.textAlign = 'left';
   const spaced: boolean = 'letterSpacing' in c;
   const font = (size: number, weight: number, track: number) => { c.font = `${weight} ${size}px ${FACE}`; if (spaced) c.letterSpacing = `${track * size}px`; };
-  const width = (s: string, size: number, weight = 500, track = -0.03) => { font(size, weight, track); const w = c.measureText(s).width; return spaced ? w - track * size : w + track * size * (s.length - 1); };
+  /* Tight tracking is for display sizes only; the smaller the type, the more air it gets, whatever the caller asked for. */
+  const air = (size: number, track: number) => Math.max(track, size >= 120 ? -0.05 : size >= 80 ? -0.035 : size >= 50 ? -0.022 : size >= 34 ? -0.012 : -0.005);
+  const width = (s: string, size: number, weight = 500, track = -0.03) => { track = air(size, track); font(size, weight, track); const w = c.measureText(s).width; return spaced ? w - track * size : w + track * size * (s.length - 1); };
   const text = (s: string, x: number, y: number, o: TextStyle = {}) => {
-    const { size = 40, weight = 500, track = -0.03, color = INK, align = 'left' } = o;
+    const { size = 40, weight = 500, color = INK, align = 'left' } = o, track = air(size, o.track ?? -0.03);
     const w = width(s, size, weight, track); const x0 = align === 'right' ? x - w : align === 'center' ? x - w / 2 : x;
     c.fillStyle = color;
     if (spaced) c.fillText(s, x0, y); else { let cx = x0; for (const ch of s) { c.fillText(ch, cx, y); cx += c.measureText(ch).width + track * size; } }
@@ -56,7 +58,7 @@ export function pen(canvas: HTMLCanvasElement, W: number, H: number, k: number) 
   const noShadow = () => { c.shadowColor = 'transparent'; c.shadowBlur = 0; c.shadowOffsetX = 0; c.shadowOffsetY = 0; };
   const mark = (d: string, x: number, y: number, size: number, color: string | CanvasGradient, grid = 24) => { c.save(); c.translate(x, y); c.scale(size / grid, size / grid); c.fillStyle = color; c.fill(new Path2D(d)); c.restore(); };
   /* The signature: the small mark and the address, nothing more. */
-  const sign = (x: number, y: number, color: string) => { mark(WL, x - 7, y - 33, 44, color, 64); text('wojciech.io/wrapped', x + 42, y, { size: 30, weight: 400, track: -0.015, color }); };
+  const sign = (x: number, y: number, color: string) => { mark(WL, x - 7, y - 33, 44, color, 64); text('wojciech.io/wrapped', x + 46, y, { size: 30, weight: 400, track: -0.015, color }); };
   return { c, W, H, k, width, text, fit, clip, wrap, even, lin, glow, shadow, noShadow, mark, sign };
 }
 
