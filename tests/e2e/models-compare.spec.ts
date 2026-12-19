@@ -57,6 +57,8 @@ test.describe('comparing models', () => {
     await open(page); const acts = page.locator('.cx-acts'); const names = ['Save as PDF', 'Send it by email', 'Copy the link'];
     await expect(acts.getByRole('button')).toHaveText(names); await expect(acts.locator('.btnx--lime')).toHaveText('Save as PDF');
     for (const name of names) { const b = acts.getByRole('button', { name }); await expect(b).toBeVisible(); expect((await b.boundingBox())!.height, name).toBeGreaterThanOrEqual(44); }
+    /* the copy to keep comes after the comparison, under the podium */
+    const podium = (await page.locator('[data-cards]').boundingBox())!; expect((await acts.boundingBox())!.y).toBeGreaterThan(podium.y + podium.height);
     /* a browser that keeps the clipboard shut gets the address itself */
     await acts.getByRole('button', { name: 'Copy the link' }).click();
     await expect(page.locator('[data-cx] [data-state]')).toHaveText(/^The link is copied\.$|\/models\/compare\/\?m=gpt-6-3-astra,claude-opus-5-5$/);
