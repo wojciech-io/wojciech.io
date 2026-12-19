@@ -92,11 +92,25 @@ export function mount(root: HTMLElement) {
     catch { $<HTMLDetailsElement>('[data-w="prompt"]').open = true; say('Copying was blocked. The prompt is open below: select it and copy.'); }
   });
 
+  /* Until the visitor picks a theme for the picture, it follows the site's: a light card on a dark page glares. */
+  let chosen = false;
+  const follow = () => {
+    dark = document.documentElement.dataset.theme === 'dark';
+    const radio = root.querySelector<HTMLInputElement>(`input[name="w-theme"][value="${dark ? 'dark' : 'light'}"]`);
+    if (radio) radio.checked = true;
+  };
+  follow();
+  const watch = new MutationObserver(() => {
+    if (!root.isConnected) return watch.disconnect();
+    if (!chosen) { follow(); draw(); }
+  });
+  watch.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+
   for (const input of root.querySelectorAll<HTMLInputElement>('input[name="w-variant"], input[name="w-format"], input[name="w-theme"]')) {
     input.addEventListener('change', () => {
       if (input.name === 'w-variant') variant = input.value as Variant;
       if (input.name === 'w-format') { format = input.value as Format; root.dataset.format = format; }
-      if (input.name === 'w-theme') dark = input.value === 'dark';
+      if (input.name === 'w-theme') { dark = input.value === 'dark'; chosen = true; }
       draw();
     });
   }
