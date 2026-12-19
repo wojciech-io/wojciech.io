@@ -1,5 +1,5 @@
 // The rule behind every pick on the model pages. No pick is typed by hand: new scores in models.json move them.
-import { JOBS, MAKERS, MEDIA_MAKER, MODELS, ROWS, type Job, type Row } from '../data/models';
+import { BOARDS, JOBS, MAKERS, MEDIA_MAKER, MODELS, ROWS, type Board, type Job, type Row } from '../data/models';
 
 export interface Entry { name: string; maker: string; score: number; cost: number; setting?: string }
 /** `pts`: out of 100, where 100 is as good as the best one on the list. `saves`: how many times cheaper than the best one. */
@@ -9,7 +9,52 @@ export const modelOf = (name: string) => MODELS.find((m) => m.name === name);
 export const makerOf = (name: string): string => modelOf(name)?.maker ?? MEDIA_MAKER[name] ?? 'other';
 const entry = (r: Row): Entry => ({ name: r[0], maker: makerOf(r[0]), score: r[1], cost: r[2], setting: r[3] });
 
-export const entries = (job: string): Entry[] => (ROWS[job] ?? []).map(entry);
+/** How often people would pick `a` over `b`, in 100. The standard reading of an Elo gap. */
+export const winsOf100 = (a: number, b: number) => Math.round(100 / (1 + 10 ** ((b - a) / 400)));
+
+/** Points on one list by that list's own rule, where 100 is as good as the best one on it. In a vote that is an even match, so winning 25 of 100 is 50 points. `low`: a smaller number is the better one. */
+export const onList = (kind: Job['kind'], score: number, top: number, low = false) => Math.max(0, 100 * (low ? top / score : kind === 'vote' ? winsOf100(score, top) / 50 : kind === 'index' ? (score - 1000) / (top - 1000) : score / top));
+
+/* A job can have more than one list. The main one gives the price and the order of settings; the others move a model up or down by their weight. */
+const JOB = new Map(JOBS.map((j) => [j.id, j]));
+export const MAIN_WEIGHT = 2;
+const mainWeight = (job: Job) => job.weight ?? MAIN_WEIGHT;
+const others = (job: string) => BOARDS.filter((b) => b.job === job && b.rows.length);
+const bestOn = (b: Board) => (b.low ? Math.min : Math.max)(...b.rows.map((r) => r[1]));
+/** A model's points on one of the other lists: its best line there. Nothing when the list does not have it. */
+const there = (b: Board, name: string) => { const mine = b.rows.filter((r) => r[0] === name).map((r) => r[1]); return mine.length ? onList(b.kind, (b.low ? Math.min : Math.max)(...mine), bestOn(b), b.low) : undefined; };
+interface Blend { lift: Map<string, number>; raw: (r: Row) => number; max: number }
+const BLENDS = new Map<string, Blend>();
+/** Every list of a job put together. A model's points are the weighted mean over the lists that have it; a list without it does not count for it. A lower setting keeps the gap it shows on the main list. */
+function blendOf(id: string): Blend {
+  const made = BLENDS.get(id); if (made) return made;
+  const job = JOB.get(id)!; const rows = ROWS[id] ?? []; const top = rows.length ? Math.max(...rows.map((r) => r[1])) : 1; const own = (r: Row) => onList(job.kind, r[1], top);
+  const lift = new Map<string, number>(); const w0 = mainWeight(job); const lists = others(id);
+  for (const r of rows) {
+    if (lift.has(r[0])) continue; /* the first line of a model is its best setting */
+    let sum = own(r) * w0; let w = w0;
+    for (const b of lists) { const p = there(b, r[0]); if (p !== undefined) { sum += p * b.weight; w += b.weight; } }
+    lift.set(r[0], own(r) > 0 ? sum / w / own(r) : 1);
+  }
+  const raw = (r: Row) => own(r) * (lift.get(r[0]) ?? 1); const out = { lift, raw, max: Math.max(...rows.map(raw), 1e-9) };
+  BLENDS.set(id, out); return out;
+}
+/** The lists behind one job, the main one first, each with its share of the weight. */
+export interface Source { by: string; url: string; kind: Job['kind']; test: string; weight: number; share: number; main: boolean; listed: number; read?: string }
+export function sourcesOf(job: Job): Source[] {
+  const lists = others(job.id); const all = mainWeight(job) + lists.reduce((n, b) => n + b.weight, 0);
+  const names = (rows: { 0: string }[]) => new Set(rows.map((r) => r[0])).size;
+  return [{ by: job.source, url: job.url, kind: job.kind, test: job.test, weight: mainWeight(job), share: mainWeight(job) / all, main: true, listed: names(ROWS[job.id] ?? []) },
+    ...lists.map((b) => ({ by: b.by, url: b.url, kind: b.kind, test: b.test, weight: b.weight, share: b.weight / all, main: false, listed: names(b.rows), read: b.read }))];
+}
+/** What each list says about one model, for showing the sum: its points there, or nothing when the list does not have it. */
+export function partsOf(job: Job, name: string): { source: Source; pts?: number }[] {
+  const rows = ROWS[job.id] ?? []; const mine = rows.find((r) => r[0] === name); const top = rows.length ? Math.max(...rows.map((r) => r[1])) : 1; const lists = others(job.id);
+  return sourcesOf(job).map((source, i) => { const p = i === 0 ? mine && onList(job.kind, mine[1], top) : there(lists[i - 1], name); return { source, pts: p === undefined ? undefined : Math.round(p) }; });
+}
+
+/** Every line of a job, the best first. */
+export const entries = (job: string): Entry[] => { const rows = ROWS[job] ?? []; if (!rows.length) return []; const b = blendOf(job); return rows.map((r, i) => ({ r, i, n: b.raw(r) })).sort((x, y) => y.n - x.n || x.i - y.i).map((x) => entry(x.r)); };
 /** One line per model: its best setting. */
 export function ranking(job: string): (Entry & { rank: number })[] {
   const seen = new Set<string>();
@@ -17,21 +62,20 @@ export function ranking(job: string): (Entry & { rank: number })[] {
 }
 export const rankOf = (job: string, name: string) => ranking(job).find((e) => e.name === name)?.rank;
 
-/** How often people would pick `a` over `b`, in 100. The standard reading of an Elo gap. */
-export const winsOf100 = (a: number, b: number) => Math.round(100 / (1 + 10 ** ((b - a) / 400)));
 export const money = (n: number) => (n >= 100 ? `$${Math.round(n).toLocaleString('en-US')}` : Number.isInteger(n) && n >= 1 ? `$${n}` : `$${n.toFixed(n < 0.01 ? 3 : 2)}`);
 const times = (a: number, b: number) => { const t = a / b; return t >= 10 ? String(Math.round(t)) : t >= 1.95 ? t.toFixed(1).replace('.0', '') : ''; };
 
-/** Every list on one scale: 100 is as good as the best one. In a vote that is an even match, so winning 25 of 100 is 50 points. */
+/** Every job on one scale: 100 is as good as the best one, counted over all the lists of that job. */
 export function pts(job: Job, e: Entry): number {
-  const top = ROWS[job.id][0][1];
-  return Math.max(0, Math.round(100 * (job.kind === 'vote' ? winsOf100(e.score, top) / 50 : job.kind === 'index' ? (e.score - 1000) / (top - 1000) : e.score / top)));
+  const b = blendOf(job.id);
+  return Math.max(0, Math.round((100 * b.raw([e.name, e.score, e.cost])) / b.max));
 }
 /** What the best score means on lists where even the best one is far from perfect. */
 const real = (job: Job, e: Entry) => (job.kind === 'share' ? `${job.id === 'automation' ? 'Meets' : 'Solves'} ${Math.round(e.score)} of 100 ${job.id === 'automation' ? 'goals' : 'tasks'}` : job.kind === 'points' ? `${Math.round(e.score)} points on the test` : '');
 
-/** Still good enough to recommend: wins at least 20 of 100 against the best one (240 points on these lists), or at least half its score. */
-const holds = (job: Job, e: Entry, best: Entry) => (job.kind === 'vote' || job.kind === 'index' ? best.score - e.score <= 240 : e.score >= best.score / 2);
+/** Still good enough to recommend: at least 40 of 100 points of the best one where people vote, and at least half on every other list. */
+export const HOLDS = { vote: 0.4, scored: 0.5 };
+const holds = (job: Job, e: Entry, best: Entry) => pts(job, e) >= pts(job, best) * (job.kind === 'vote' ? HOLDS.vote : HOLDS.scored);
 
 /** The name, with the setting when it is not the one the model is ranked by. */
 const titleOf = (board: Entry[], e: Entry) => (e.setting && board.find((x) => x.name === e.name)?.setting !== e.setting ? `${e.name}, ${e.setting}` : e.name);
@@ -96,7 +140,7 @@ export function inChart<T extends { name: string; setting?: string }>(all: T[], 
 /** The whole list for the chart, best first, with every pick even when it runs at another setting. `far`: not shown at first. */
 export function columns(job: Job): Column[] {
   const chosen = picks(job); const same = (a: Entry, b: Entry) => a.name === b.name && a.setting === b.setting; const board: Entry[] = ranking(job.id);
-  const all = [...board, ...chosen.filter((c) => !board.some((e) => same(e, c)))].sort((a, b) => b.score - a.score); const near = inChart(all, chosen); const few = inChart(all, chosen, FEW);
+  const all = [...board, ...chosen.filter((c) => !board.some((e) => same(e, c)))].sort((a, b) => pts(job, b) - pts(job, a) || b.score - a.score); const near = inChart(all, chosen); const few = inChart(all, chosen, FEW);
   return all.map((e) => { const p = chosen.find((c) => same(c, e)); return { name: e.name, maker: e.maker, score: e.score, cost: e.cost, setting: e.setting, title: titleOf(board, e), role: p?.role, label: p?.label, pts: pts(job, e), price: money(e.cost), speed: speedOf(e.name), far: !near.has(e), more: !few.has(e) }; });
 }
 

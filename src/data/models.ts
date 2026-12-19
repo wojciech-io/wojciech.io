@@ -1,6 +1,7 @@
-// Everything the model pages say. The scores and prices live in models.json, which a script writes from the two public
-// leaderboards; this file holds the jobs, the makers and the examples. A new model is one line in the script.
+// Everything the model pages say. The scores and prices of the main list of every job live in models.json and the other
+// public lists of a job in model-boards.json; this file holds the jobs, the makers and the examples.
 import raw from './models.json';
+import more from './model-boards.json';
 
 export interface Model {
   name: string; slug: string; maker: string; prev?: string | null;
@@ -35,7 +36,12 @@ export interface Job {
   /** vote: two results are compared and one wins. share: tasks solved of 100. points: right answers minus wrong ones. index: a blend of signals. */
   kind: 'vote' | 'share' | 'points' | 'index';
   unit: string; source: string; url: string; test: string; lead?: 'cheap'; output?: Output;
+  /** How much the main list counts next to the other lists of this job. 2 when not set. */
+  weight?: number;
 }
+/** One more public list for a job, next to the main one in JOBS. `weight`: how much it counts. `low`: a smaller number is better. `rows`: a model's name as we write it, and its score there. */
+export interface Board { id: string; job: string; by: string; url: string; kind: Job['kind']; weight: number; low?: boolean; test: string; read: string; dated?: string; rows: [name: string, score: number, setting?: string][] }
+export const BOARDS = more.boards as unknown as Board[];
 const arena = (path: string) => `https://arena.ai/leaderboard/${path}`;
 const aa = (path: string) => `https://artificialanalysis.ai/${path}`;
 export const JOBS: Job[] = [
@@ -53,11 +59,11 @@ export const JOBS: Job[] = [
   { id: 'stories', group: 'Write', name: 'Books and stories', ask: 'I am writing a book', kind: 'vote', unit: 'an answer', source: 'Arena', url: arena('chat/text/creative-writing'), test: 'A blind vote on creative writing: scenes, characters, dialogue.',
     output: { ...OPUS, src: 'stories', alt: 'First page of a novel called Slow Monday', note: 'Page one of a novel about the same can' } },
   { id: 'research', group: 'Write', name: 'Facts', ask: 'I need answers I can trust', kind: 'points', unit: 'a question', source: 'Artificial Analysis', url: aa('evaluations/omniscience'), test: 'Hard questions from many fields. A right answer adds a point, a made-up one takes a point away.' },
-  { id: 'slides', group: 'Work', name: 'Slides', ask: 'I need a deck', kind: 'vote', unit: 'a task', source: 'Artificial Analysis', url: aa('evaluations/aa-briefcase'), test: 'Finished office files are compared in pairs, here only for how they are presented. Prices are for an average task of the Intelligence Index.',
+  { id: 'slides', group: 'Work', name: 'Slides', ask: 'I need a deck', kind: 'vote', unit: 'a task', source: 'Artificial Analysis', url: aa('evaluations/aa-briefcase'), test: 'Finished office files are compared in pairs, here only for how they are presented. Prices are for an average task of a broad test.',
     output: { ...OPUS, src: 'slides', alt: 'Slide: Cafés pay from month one. Shops only break even.', note: 'The slide that decides where to sell' } },
   { id: 'finance', group: 'Work', name: 'Finance', ask: 'I need a model, a forecast, an analysis', kind: 'share', unit: 'a task', source: 'Artificial Analysis', url: aa('evaluations/atlas-finance-aa'), test: 'The modeling work of an investment banker in a simulated firm. A task counts only when all of it is right, so even the best score looks low.',
     output: { ...OPUS, src: 'finance', alt: 'Break-even chart: we stop losing money at 20,000 cans a month', note: 'Break-even and what moves it' } },
-  { id: 'reports', group: 'Work', name: 'Reports', ask: 'I need a document my boss will read', kind: 'vote', unit: 'a task', source: 'Artificial Analysis', url: aa('evaluations/aa-briefcase'), test: 'The same office files, scored for everything: the analysis, the form and a checklist of facts. Prices are for an average task of the Intelligence Index.',
+  { id: 'reports', group: 'Work', name: 'Reports', ask: 'I need a document my boss will read', kind: 'vote', unit: 'a task', source: 'Artificial Analysis', url: aa('evaluations/aa-briefcase'), test: 'The same office files, scored for everything: the analysis, the form and a checklist of facts. Prices are for an average task of a broad test.',
     output: { ...OPUS, src: 'reports', alt: 'One-page memo to the board: Launch in 40 cafés. Leave the shops for summer.', note: 'One page, with a way to prove it wrong' } },
   { id: 'automation', group: 'Work', name: 'Automations', ask: 'I want it to run a process on its own', kind: 'share', unit: 'a task', source: 'Artificial Analysis', url: aa('evaluations/automationbench-aa'), test: 'Work across simulated business apps such as mail, sheets and a CRM. The score is the share of goals met without breaking a rule.',
     output: { ...OPUS, src: 'automation', alt: 'A café order read from an email in five steps, with one question left for a person', note: 'It stops where a person should decide' } },

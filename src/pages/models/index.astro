@@ -24,7 +24,7 @@ import '../../styles/models.css';
 const written = await getCollection('insights', isLocalePost('en'));
 const posts = comparisonPosts(written);
 const title = 'Which AI model for which job';
-const description = 'Pick a job: slides, ads, video, finance, code. See the best AI model for it, the best value and the lowest price, each with its source.';
+const description = 'Pick a job: slides, ads, video, finance, code. See the best AI model for it, the best value and the lowest price, checked every week.';
 const text = JOBS.filter((j) => !['images', 'ads', 'video', 'voice'].includes(j.id));
 const first = 'slides';
 const shelves = Object.keys(MAKERS).map((id) => ({ id, models: MODELS.filter((m) => m.maker === id) })).filter((s) => s.models.length);
@@ -38,7 +38,7 @@ const answer = (job: (typeof JOBS)[number]) => {
   const p = picks(job); const lead = leadOf(job)!;
   const named = (x: { name: string; setting?: string }) => (x.setting ? `${x.name}, ${x.setting}` : x.name);
   const rest = p.filter((x) => x !== lead && named(x) !== named(lead)).map((x) => `${x.label}: ${named(x)} (${x.short}).`);
-  return [`${named(lead)} by ${makerName(makerOf(lead.name))}, ${lead.short}.`, ...rest, `Source: ${job.source}, checked ${CHECKED}.`].join(' ');
+  return [`${named(lead)} by ${makerName(makerOf(lead.name))}, ${lead.short}.`, ...rest, `Checked ${CHECKED}.`].join(' ');
 };
 const schema = [
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
