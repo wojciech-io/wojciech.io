@@ -1,0 +1,42 @@
+/* The stack tree on /stack/. Hairlines only: a line down from the root, a bar across to four branches, a line down into
+   each branch and a spine with a short tick to every tool. The root is the one ink panel, the branches sit on the flat grey
+   fill. A narrow column turns it into an indented tree: the root on top, one spine down the left to every branch. */
+.st { --ln: 1.5px solid var(--line-strong); --drop: 28px; display: block; container-type: inline-size; padding-block: 56px 8px; }
+.st h2 { margin: 0; font: var(--w-head) var(--fs-h2s)/1.08 var(--font); letter-spacing: -.02em; }
+.st-tree { margin-top: 32px; }
+
+.st-root { position: relative; display: grid; gap: 6px; max-width: 460px; padding: 20px 22px; border-radius: var(--r-md); background: var(--inverse); color: var(--on-inverse); }
+.st-root p { margin: 0; font-size: var(--fs-ui); line-height: 1.5; color: var(--on-inverse-2); }
+.st-root .st-root__n { font: var(--w-head) var(--fs-h4)/1.15 var(--font); color: var(--on-inverse); }
+
+.st-branches { list-style: none; margin: 0; padding: 0; display: grid; }
+.st-node { display: grid; gap: 6px; padding: 18px 20px; border-radius: var(--r-md); background: var(--paper-2); }
+.st-role { margin: 0; font: var(--w-ui) var(--fs-small) var(--font); color: var(--ink-3); }
+.st-node h3 { margin: 0; font: var(--w-head) var(--fs-lead)/1.25 var(--font); }
+.st-why { margin: 0; font-size: var(--fs-ui); line-height: 1.5; color: var(--ink-2); }
+
+.st-leaves { list-style: none; margin: 0 0 0 28px; padding: 10px 0 0; }
+.st-leaves li { position: relative; display: flex; align-items: center; gap: 12px; padding: 6px 0 6px 26px; font: var(--w-ui) var(--fs-ui) var(--font); }
+.st-leaves li::before { content: ""; position: absolute; left: 0; top: -10px; bottom: 0; border-left: var(--ln); }
+.st-leaves li:not(:first-child)::before { top: 0; }
+.st-leaves li:last-child::before { bottom: 50%; }
+.st-leaves li::after { content: ""; position: absolute; left: 0; top: 50%; width: 18px; border-top: var(--ln); }
+.st-leaves .ky { --kz: 36px; }
+
+/* narrow: an indented tree, one spine from the root down the left */
+.st-branches { margin-left: 22px; padding-top: var(--drop); gap: 28px; border-left: var(--ln); }
+.st-branch { position: relative; padding-left: 26px; }
+.st-branch::before { content: ""; position: absolute; left: 0; top: 30px; width: 18px; border-top: var(--ln); }
+.st-branch:last-child::after { content: ""; position: absolute; left: -1.5px; top: 31px; bottom: 0; width: 4px; background: var(--paper); }
+
+/* wide: root centred, a bar across, the four branches side by side */
+@container (min-width: 1000px) {
+  .st-root { margin-inline: auto; text-align: center; }
+  .st-root::after { content: ""; position: absolute; left: 50%; top: 100%; height: var(--drop); border-left: var(--ln); }
+  .st-branches { --g: 24px; position: relative; margin: 0; padding-top: calc(var(--drop) * 2); border-left: 0; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--g); }
+  .st-branches::before { content: ""; position: absolute; top: var(--drop); left: calc((100% - 3 * var(--g)) / 8); right: calc((100% - 3 * var(--g)) / 8); border-top: var(--ln); }
+  .st-branch { padding-left: 0; }
+  .st-branch::before { left: 50%; top: calc(var(--drop) * -1); width: 0; height: var(--drop); border-top: 0; border-left: var(--ln); }
+  .st-branch:last-child::after { display: none; }
+  .st-node { min-height: 168px; align-content: start; }
+}

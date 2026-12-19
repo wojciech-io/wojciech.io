@@ -107,7 +107,6 @@ const isIndexableSitemapUrl = (/** @type {string} */ page) => {
 
   if (url.hostname !== 'wojciech.io') return false;
   if (path.startsWith('/en/') || path === '/en/') return false;
-  if (path.startsWith('/decks/')) return false;
   if (path.startsWith('/og/')) return false;
   if (path.endsWith('/cv/')) return false;
   if (noindexSitemapPaths.has(path)) return false;
