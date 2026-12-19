@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test';
 test.describe('how the picks are made', () => {
   test('links every list and cites every one in the structured data', async ({ page }) => {
     await page.goto('/models/method/');
-    const linked = new Set(await page.locator('.mm-src__l a').evaluateAll((l) => l.map((a) => (a as HTMLAnchorElement).href)));
+    const linked = new Set(await page.locator('.mm-src__l a, .mm-src__via').evaluateAll((l) => l.map((a) => (a as HTMLAnchorElement).href)));
     const cited = await page.locator('script[type="application/ld+json"]').evaluateAll((l) => l.flatMap((s) => [JSON.parse(s.textContent || '[]')].flat()).find((x) => x['@type'] === 'TechArticle')?.citation ?? []);
     expect(linked.size).toBeGreaterThanOrEqual(2); expect(new Set(cited)).toEqual(linked);
     await expect(page.locator('.mm-win h2')).toHaveCount(6);

@@ -33,7 +33,7 @@ const lines = readings(shown, sum?.name);
 const RULE: Record<Rule, string> = { vote: 'Blind vote', scored: 'Scored test', index: 'Index', low: 'Lower is better' };
 const sayOf = (r: (typeof lines)[number]) =>
   r.rule === 'vote' ? `${r.name} has ${r.score} against ${r.top} for ${r.best}. In a vote between the two, people would pick it ${r.wins} times in 100. An even match is 100 points, so this is ${r.points}.`
-  : r.rule === 'index' ? `The index starts at ${r.base}. ${r.name} has ${r.score}, ${r.best} has ${r.top}. That is ${r.points} points.`
+  : r.rule === 'index' ? `${r.base === '0' ? '' : `The index starts at ${r.base}. `}${r.name} has ${r.score}, ${r.best} has ${r.top}. That is ${r.points} points.`
   : r.rule === 'low' ? `A smaller number is better here. ${r.best} has ${r.top}, ${r.name} has ${r.score}. That is ${r.points} points.`
   : `${r.name} scores ${r.score} where ${r.best} scores ${r.top}. That is ${r.points} points.`;
 
@@ -105,7 +105,7 @@ const schema = [
             <div class="mm-fig mm-src">
               {pubs.map((p) => (
                 <div class:list={['mm-src__p', p.lists.length > 3 && 'is-wide']}>
-                  <p class="mm-src__by"><a href={p.href} rel="noopener">{`${p.by}\u00a0↗`}</a><small>{kinds(p.rules)}</small></p>
+                  <p class="mm-src__by"><a href={p.href} rel="noopener">{`${p.by}\u00a0↗`}</a><small>{kinds(p.rules)}</small>{p.via.map((v) => <span class="mm-src__from">Data from <a class="mm-src__via" href={v.url} rel="noopener">{`${v.by}\u00a0↗`}</a></span>)}</p>
                   <ul class="mm-src__l" aria-label={`Lists from ${p.by}`}>
                     {p.links.map((l) => <li><a href={l.url} rel="noopener"><JobIcon id={l.job.id} s={18} />{l.n > 1 ? `${l.job.name}, ${l.n} lists\u00a0↗` : `${l.job.name}\u00a0↗`}</a></li>)}
                   </ul>

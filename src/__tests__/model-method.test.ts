@@ -14,6 +14,10 @@ describe('the lists behind a job', () => {
       });
     }
   });
+  it('credit the data a list is read from, next to its publisher and in the citations', () => {
+    const urls = sourceUrls(); const pubs = publishers();
+    for (const l of allLists().filter((x) => x.via)) { expect(urls).toContain(l.via!.url); expect(pubs.find((p) => p.by === l.source.by)!.via.map((v) => v.url)).toContain(l.via!.url); }
+  });
   it('tell two lists of one publisher on a job apart', () => {
     for (const job of JOBS) { const names = listsOf(job).map((l) => l.label); expect(new Set(names).size, job.id).toBe(names.length); }
   });
