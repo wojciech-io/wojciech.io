@@ -1,0 +1,105 @@
+---
+title: "Claude Duet: the consent boundary is the real product"
+seoTitle: "Claude Duet consent rules for CRM and email"
+description: "Claude Duet works in the background across Gmail, HubSpot, and Stripe. Its product is the line between what it does alone and what it asks you first."
+publishedAt: "2026-12-19"
+category: "AI Systems"
+locale: "en"
+coverType: "system"
+featured: false
+draft: false
+models:
+  - "Claude Opus 5.5"
+  - "Claude Fable 5.2"
+tags:
+  - "AI"
+  - "Anthropic"
+  - "Claude Duet"
+  - "CRM"
+  - "Revenue Operations"
+tldr:
+  - "Claude Duet left research preview on 10 December 2026 on Pro, Max, Ultra, and Team plans in 153 countries, excluding the EEA, the UK, and Switzerland."
+  - "Its real lesson for GTM operators is the consent split: reversible prep runs alone, while payments and most outbound messages wait on an approval card outside the model. Trading and moving money between bank accounts stay blocked even with your approval."
+  - "Before letting a background agent read Gmail and HubSpot, check Team auto-enable settings from 17 December 2026 and add commercial rules that consumer privacy filters do not know."
+sources:
+  - url: "https://claude.com/blog/claude-duet"
+    quote: "Update, December 10, 2026: Claude Duet is now out of research preview. It’s included in Pro, Max, Ultra, and Team plans in supported countries, with no waitlist."
+    claim: "Research preview opened 21 October 2026 and ended 10 December 2026 on Pro, Max, Ultra, and Team plans"
+    checkedAt: "2026-12-19"
+  - url: "https://claude.com/resources/articles/claude-duet-waitlist-lifted"
+    claim: "Since 10 December 2026 Duet signs in with logins saved in 1Password and messages Claude Code sessions without a permission card each time, with auto mode checking each message"
+    checkedAt: "2026-12-19"
+  - url: "https://claude.com/product/claude-duet"
+    quote: "Claude Duet uses its own computer in the cloud to get work done."
+    claim: "Cloud virtual machine execution, surfaces, and default model framing"
+    checkedAt: "2026-12-19"
+  - url: "https://claude.com/resources/articles/claude-duet-safety-privacy-and-security"
+    quote: "Some actions stay off-limits even with your approval, like trading securities, banking actions such as moving money between accounts, and accessing someone else's account."
+    claim: "Three-tier consent rules, out-of-model approval check built on Claude Code auto mode classifier, outbound data tiers, red-team and external source-code pentest, HackerOne bug bounty"
+    checkedAt: "2026-12-19"
+  - url: "https://support.claude.com/en/articles/17631495-get-started-with-claude-duet"
+    quote: "Claude Duet is available in 153 countries. Whether you can use Claude Duet depends on the country your paid plan is billed in."
+    claim: "153 supported countries excluding EEA, UK, and Switzerland; Team default activation on 17 December 2026; Opus 5.5 and Fable 5.2 availability; weekly vs five-hour usage limits; Claude Code session controls"
+    checkedAt: "2026-12-19"
+faq:
+  - q: "Why is Claude Duet unavailable on European paid plans?"
+    a: "Anthropic gates access by the billing country on your paid plan. Duet is live in 153 countries, excluding the EEA, the UK, and Switzerland, where paid users can only join a waitlist."
+  - q: "Does Claude Duet burn the five-hour Claude session limit in the background?"
+    a: "No. Morning briefs and periodic check-ins count toward your weekly limit, not your five-hour session limit. When the weekly limit runs out, briefs and check-ins pause until reset."
+---
+
+Anthropic took [Claude Duet](https://claude.com/blog/claude-duet) out of research preview on 10 December 2026, with no waitlist, after opening the preview on 21 October 2026. Unlike standard chat, Duet speaks first. Each morning it sends a brief. Every few hours it checks your connected apps from its own cloud virtual machine, even when the app is closed, and messages you only when something needs a decision.
+
+Duet is live in 153 countries. The billing country of your paid plan decides, and a plan billed in the EEA, the UK, or Switzerland cannot turn it on yet. Reading Anthropic's product, safety, and admin pages side by side still shows why revenue operators should study it. The morning brief is the pitch. The consent boundary is the product.
+
+## What runs alone, what asks, and what never runs
+
+Duet is included at no extra fee in Pro, Max, Ultra, and Team plans on iOS, Android, Mac, and the web at `claude.ai/duet`. There is no Windows app and no Free tier. Enterprise plans must request a private beta through sales. By default it runs on Claude Opus 5.5, while Max, Ultra, and most Team Premium seats can switch to Claude Fable 5.2 in settings.
+
+Once an agent keeps working after you shut your laptop, a chat prompt stops being a safety gate. Anthropic split actions into explicit permission tiers:
+
+<div role="region" aria-label="Claude Duet permission tiers" tabIndex={0} class="max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2">
+
+| Tier | Examples from Anthropic's docs | How the gate works |
+| --- | --- | --- |
+| Acts without asking | Morning brief and periodic app checks. Saving an email draft or adding a calendar event with no guests. Messages to your Claude Code sessions, each one checked by auto mode. | Runs automatically during check-ins, routines, or standing rules you add in settings. |
+| Asks first | Sending an email or a sensitive message. Deleting anything or creating an account. US purchases via Link by Stripe or Shop Pay. | Pauses on an approval card showing the action, destination, content, and every recipient. A routine you scheduled may send without asking. Payments ask even inside a routine, ignore "don't ask me again" rules, and use a one-time card up to the approved amount. |
+| Off-limits | Securities trading or moving money between bank accounts. Accessing someone else's account. | Blocked in product policy even if you ask for it or try to approve it. |
+
+</div>
+
+[Claude Duet safety architecture](https://claude.com/resources/articles/claude-duet-safety-privacy-and-security) · [Help Center setup and rules](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet)
+
+That split resists hostile input because enforcement lives outside the model. Sign-in tokens never enter the machine where the agent works. Passwords pass through separate machines the model cannot reach, whether you type them in its sign-in form or approve them in 1Password. The approval card and a second check, built on the auto mode classifier from Claude Code, sit outside the model too. Nothing the agent reads can answer the card. Hidden text in a page can still try to sway the automated check, and Anthropic calls it one safeguard among several. Anthropic tested that boundary with internal red teams, an external source-code pentest, and its HackerOne bug bounty.
+
+## Where a pre-meeting brief from HubSpot and Gmail can still leak
+
+Take a routine revenue job: pulling a brief before a deal call from HubSpot and Gmail.
+
+On read and prep, Duet stays on the safe side. It reads recent Gmail threads alongside the HubSpot deal record and writes the brief. It saves draft follow-ups in Gmail without sending a word to the buyer. Duet can also start a Claude Code session. Since 10 December, auto mode checks each message it sends to your sessions in place of a permission card every time. On Team plans, the organization owner controls whether Claude Code access is allowed.
+
+The gap sits between consumer privacy rules and B2B deal context. Before any message leaves, an outbound classifier blocks credentials, full card or bank account numbers, and government IDs even if you ask to send them. Health and personal finance data require explicit consent. That filter guards consumer secrets, not your B2B discount floor or an internal margin note in HubSpot.
+
+Anthropic is candid about where the agent misses. Duet checks accounts every few hours, so urgent items can wait. It can misread a thread or misjudge urgency, and personal tasks like buying tickets go worse. Pair a misread thread with a routine that sends without asking, or with approvals tapped on a phone between calls, and clean CRM prep becomes an external leak.
+
+Team workspaces have an immediate admin check here. On 17 December 2026, Duet turned on automatically for Team plans in supported countries unless an owner set `Keep disabled`. Existing Claude connectors carry straight into Duet, so an old HubSpot link with write access becomes active background reach right away.
+
+## Blocked in Europe and metered by the week
+
+Eligibility follows the billing country on your paid plan across 153 countries. A US-billed Team workspace got Duet enabled by default on 17 December 2026, while accounts billed in the EEA, the UK, or Switzerland can only join a waitlist.
+
+Watch the usage pool too. Duet shares quota with the rest of Claude. Morning briefs and background check-ins count toward your weekly limit rather than your five-hour session limit, and Claude Fable 5.2 drains that weekly cap faster. Hit the weekly ceiling and briefs and check-ins pause until reset.
+
+## Copy the boundary before you get the app
+
+You do not need a US billing address to apply Anthropic's best decision. In Claude Code or your own CRM agents, keep credentials and approval gates outside the model. Limit unattended runs to internal briefs and unsent drafts. Add pricing floors and internal CRM notes to your outbound blocklist before an agent touches a live inbox.
+
+## Questions operators ask
+
+### Why is Claude Duet unavailable on European paid plans?
+
+Anthropic gates access by the billing country on your paid plan. Duet is live in 153 countries, excluding the EEA, the UK, and Switzerland, where paid users can only join a waitlist.
+
+### Does Claude Duet burn the five-hour Claude session limit in the background?
+
+No. Morning briefs and periodic check-ins count toward your weekly limit, not your five-hour session limit. When the weekly limit runs out, briefs and check-ins pause until reset.
