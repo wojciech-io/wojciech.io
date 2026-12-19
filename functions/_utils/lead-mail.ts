@@ -25,6 +25,8 @@ export interface Mail {
   to: string;
   subject: string;
   text: string;
+  /** The same mail with its looks on. `text` always goes along for the programs that show no HTML. */
+  html?: string;
   replyTo?: string;
 }
 
@@ -43,6 +45,7 @@ export async function sendMail(env: MailEnv, mail: Mail): Promise<SendResult> {
         to: [mail.to],
         subject: mail.subject.replace(/[\r\n]+/g, ' '),
         text: mail.text,
+        ...(mail.html ? { html: mail.html } : {}),
         ...(mail.replyTo ? { reply_to: mail.replyTo } : {}),
       }),
     });

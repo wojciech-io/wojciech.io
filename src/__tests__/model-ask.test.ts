@@ -19,6 +19,7 @@ describe('what somebody needs', () => {
     expect(understand('google ads').makers).toEqual([]);
   });
   it('knows the models by name', () => {
+    expect(understand('claude opus 5.5 vs gpt 6.2 sol').models.map((m) => m.name)).toEqual(['Claude Opus 5.5', 'GPT-6.2 Sol']);
     expect(understand('opus 5.5 or gpt-6.3 astra').models.map((m) => m.name)).toEqual(['Claude Opus 5.5', 'GPT-6.3 Astra']);
     expect(understand('Claude Opus 5.5').makers).toEqual([]);
   });

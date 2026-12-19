@@ -1,0 +1,86 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { CHECKED, JOBS, MEDIA_MAKER, MODELS } from '../../data/models';
+import { SITE } from '../../data/site';
+import { GRADES, markOf } from '../../lib/grid';
+import { closeCall, money, picks, speedOf } from '../../lib/models';
+import Marks from '../../components/models/Marks.astro';
+import Mark from '../../components/models/Mark.astro';
+import Sub from '../../components/models/Sub.astro';
+import '../../../apps/revolution-home/src/keys.css';
+import '../../styles/insights.css';
+import '../../styles/models.css';
+
+const media = Object.keys(MEDIA_MAKER).length;
+const checked = new Date(`${CHECKED}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+/* The rule is shown on a real job: the first one with three different picks and a measured speed. */
+const shown = JOBS.find((j) => j.id === 'slides' && picks(j).length === 3 && picks(j).every((x) => x.speed)) ?? JOBS.find((j) => picks(j).length === 3 && picks(j).every((x) => x.speed)) ?? JOBS[0];
+const RULES: Record<string, string> = { best: 'The highest result on the list.', value: "The highest result at half the leader's price or less.", cheap: 'The cheapest one that still holds up: at least 40 of 100, and 50 where tasks are solved.' };
+const close = closeCall(shown) ?? JOBS.map((j) => closeCall(j)).find(Boolean);
+const lower = (x: string) => x.charAt(0).toLowerCase() + x.slice(1);
+const title = 'How the AI model picks are made';
+const description = `No hand-picking: three numbers go in for every model and three picks come out. The rule, a worked example on real numbers and the sources, checked ${checked}.`;
+const url = `${SITE.url}/models/method/`;
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'AI models', item: `${SITE.url}/models/` },
+    { '@type': 'ListItem', position: 3, name: 'Method', item: url },
+  ] },
+  { '@context': 'https://schema.org', '@type': 'TechArticle', '@id': `${url}#page`, headline: title, name: title, description, url, inLanguage: 'en', dateModified: CHECKED, datePublished: CHECKED, isPartOf: { '@id': `${SITE.url}/#website` }, author: { '@id': `${SITE.url}/#person` }, publisher: { '@id': `${SITE.url}/#person` },
+    about: { '@id': `${SITE.url}/models/#data` }, citation: [...new Set(JOBS.map((j) => j.url))] },
+  { '@context': 'https://schema.org', '@type': 'DefinedTermSet', '@id': `${url}#marks`, name: 'Marks in the table of AI models by job', url, hasDefinedTerm: GRADES.map((g) => ({ '@type': 'DefinedTerm', name: g.name, description: `${g.rule}, where 100 is as good as the best model on that list.`, inDefinedTermSet: `${url}#marks` })) },
+];
+---
+
+<Layout title={title} description={description} canonical="/models/method/" ogImage="/og/pages/insights.png" schema={schema}>
+  <Marks />
+  <div class="pg wrap m-pg">
+    <header class="m-head">
+      <h1 class="t-h1">How the picks <mark>are made</mark></h1>
+      <p class="pg-lede">No hand-picking. Three numbers go in for every model, three picks come out. Checked {checked}.</p>
+      <Sub at="method" />
+    </header>
+
+    <section class="pg-sec m-how m-how--page" aria-label="The method">
+      <div class="m-how__list">
+        <div class="m-how__s">
+          <h2><span>01</span>Three numbers for every model</h2>
+          <dl class="m-how__in">
+            <div><dt>Result</dt><dd>How good the work is, from 0 to 100. The best model on the list gets 100. One that people pick half as often gets 50.</dd></div>
+            <div><dt>Price</dt><dd>What one finished job costs at API prices: one deck, one image, one answer.</dd></div>
+            <div><dt>Speed</dt><dd>How fast it writes, in tokens a second. A token is about three quarters of a word. Measured for language models only.</dd></div>
+          </dl>
+        </div>
+        <div class="m-how__s">
+          <h2><span>02</span>Three picks for every job</h2>
+          <p>Here on {lower(shown.name)}, with the numbers from {checked}.</p>
+          <ul class="m-opts is-3 m-how__ex">
+            <li class="m-opts__h" aria-hidden="true"><span></span><span></span><span>Result</span><span>Price</span><span>Speed</span></li>
+            {picks(shown).map((x) => (
+              <li><Mark maker={x.maker} s={40} on={x.role === 'best'} /><span><b>{x.label}: {x.title}</b><small>{RULES[x.role]}</small></span><span><b>{x.pts}</b><small>of 100</small></span><span><b>{x.amount}</b><small>{x.saves || shown.unit}</small></span><span><b>{x.speed ?? 'n/a'}</b><small>{x.faster || 'tokens/s'}</small></span></li>
+            ))}
+          </ul>
+        </div>
+        <div class="m-how__s">
+          <h2><span>03</span>Too close to call</h2>
+          <p>A gap of 2 points is not a win, and neither is a price within a tenth. Then the cheaper model is named, and at the same price the faster one.</p>
+          {close && <p class="m-how__case"><b>{close.over.name}</b> has {close.pts[1]} of 100 at {money(close.over.cost)}. <b>{close.take.name}</b> has {close.pts[0]} at {money(close.take.cost)}{speedOf(close.take.name) && speedOf(close.over.name) ? ` and writes ${speedOf(close.take.name)} tokens a second against ${speedOf(close.over.name)}` : ''}. The second one is the pick.</p>}
+        </div>
+        <div class="m-how__s">
+          <h2><span>04</span>Marks in the big table</h2>
+          <p>The table on <a href="/models/jobs/">Models by job</a> turns the result into four marks, so a line can be read without a single number.</p>
+          <ul class="m-how__marks">{GRADES.map((g) => <li><Fragment set:html={markOf(g.id, g.id === 'best')} /><b>{g.name}</b><span>{g.rule}</span></li>)}</ul>
+          <p>No mark means the model is not on that list. Next to each other on <a href="/models/compare/">Compare</a>, lime goes to the best of the models you picked.</p>
+        </div>
+        <div class="m-how__s">
+          <h2><span>05</span>Where the numbers come from</h2>
+          <p>{MODELS.length} language models and {media} for images, video and voice. Blind votes come from <a href="https://arena.ai/leaderboard" rel="noopener">Arena ↗</a>, scored tests and speed from <a href="https://artificialanalysis.ai/" rel="noopener">Artificial Analysis ↗</a>. Each price comes from the same list as the result. When a new model comes out, its numbers go in and the picks move.</p>
+          <p>What these lists do not tell you: how a model does on your own prompts, and what a subscription changes.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="page-ask pg-sec"><div class="panel cmp-ask"><div><h2 class="t-h3">See it on every model</h2><p class="pg-lede">One table, every job, a mark for each.</p></div><a class="btnx btnx--ink" href="/models/jobs/">Models by job</a></div></section>
+  </div>
+</Layout>

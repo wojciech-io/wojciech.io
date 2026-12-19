@@ -1,0 +1,152 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import { CHECKED, JOBS, MAKERS, MODELS } from '../../data/models';
+import { JOB_ICON } from '../../data/model-marks';
+import { SITE } from '../../data/site';
+import { GRADES, JOB_GROUPS, TEXT_JOBS, grid, markOf, strongIn } from '../../lib/grid';
+import { PLANS, planName } from '../../lib/guide';
+import { picks } from '../../lib/models';
+import { SCALE, SOURCE } from '../../lib/versus';
+import Marks from '../../components/models/Marks.astro';
+import JobIcon from '../../components/models/JobIcon.astro';
+import PickCell from '../../components/models/PickCell.astro';
+import Sub from '../../components/models/Sub.astro';
+import '../../../apps/revolution-home/src/keys.css';
+import '../../styles/insights.css';
+import '../../styles/models.css';
+
+/* the strongest overall first; a column can be pressed to sort by one job */
+const order = [...MODELS].sort((a, b) => (b.index ?? -1) - (a.index ?? -1));
+const icon = (id: string) => `<svg viewBox="0 0 256 256" aria-hidden="true"><use href="#ji-${id}"></use></svg>`;
+const table = grid(order, { icon, key: (m) => `<i class="ky" aria-hidden="true"><svg viewBox="0 0 24 24"><use href="#mk-${m.maker}"></use></svg></i>`, tick: true, sort: true });
+const makers = Object.keys(MAKERS).filter((id) => MODELS.some((m) => m.maker === id)).sort((a, b) => Number(PLANS.includes(b)) - Number(PLANS.includes(a)));
+const open = MODELS.filter((m) => m.open).length;
+const title = 'AI models by job: which one is good for what';
+const description = `One table of ${MODELS.length} AI models against ${TEXT_JOBS.length} jobs. A check mark where a model is among the best, with the price of one task. Sort it, filter it, tick three to compare.`;
+const url = `${SITE.url}/models/jobs/`;
+const names = (l: { name: string }[]) => l.map((j) => j.name.toLowerCase()).join(', ');
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
+    { '@type': 'ListItem', position: 2, name: 'AI models', item: `${SITE.url}/models/` },
+    { '@type': 'ListItem', position: 3, name: 'Models by job', item: url },
+  ] },
+  { '@context': 'https://schema.org', '@type': 'CollectionPage', '@id': `${url}#page`, name: title, description, url, inLanguage: 'en', dateModified: CHECKED, isPartOf: { '@id': `${SITE.url}/#website` }, author: { '@id': `${SITE.url}/#person` },
+    mainEntity: { '@type': 'ItemList', name: 'AI models and the jobs each one is strong at', numberOfItems: order.length, itemListElement: order.map((m, i) => { const { strong, listed } = strongIn(m.name);
+      return { '@type': 'ListItem', position: i + 1, name: m.name, url: `${SITE.url}/models/${m.slug}/`, description: strong.length ? `Best or strong at ${names(strong)}. Listed for ${listed.length} of ${TEXT_JOBS.length} jobs.` : `Listed for ${listed.length} of ${TEXT_JOBS.length} jobs, strong at none of them.` }; }) } },
+  { '@context': 'https://schema.org', '@type': 'Dataset', '@id': `${url}#data`, name: 'AI models by job, in points of 100', description: `${MODELS.length} AI models scored for ${TEXT_JOBS.length} jobs on one scale, where 100 is as good as the best model on that list. Marks: ${GRADES.map((g) => `${g.name}, ${g.range}`).join('; ')}.`, url, inLanguage: 'en', dateModified: CHECKED, isAccessibleForFree: true, creator: { '@id': `${SITE.url}/#person` },
+    isBasedOn: [...new Set(TEXT_JOBS.map((j) => j.url))], variableMeasured: [...TEXT_JOBS.map((j) => `${j.name}, points of 100`), 'Price of one task, US dollars'] },
+];
+---
+
+<Layout title={title} description={description} canonical="/models/jobs/" ogImage="/og/pages/insights.png" schema={schema}>
+  <Marks />
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">{TEXT_JOBS.map((j) => <symbol id={`ji-${j.id}`} viewBox="0 0 256 256"><path d={JOB_ICON[j.id]} fill="currentColor" /></symbol>)}</svg>
+  <div class="pg wrap m-pg" data-jobs>
+    <header class="m-head">
+      <h1 class="t-h1">Every model, <mark>every job</mark></h1>
+      <p class="pg-lede">One table. A check mark means the model is among the best for that job.</p>
+      <Sub at="jobs" />
+    </header>
+
+    <section class="pg-sec" aria-labelledby="table">
+      <h2 class="t-h2 sr-only" id="table">The table</h2>
+      <div class="gx-tools">
+        <div class="m-own" role="group" aria-label="Show only these makers"><span>Show</span>
+          <button type="button" data-own="" aria-pressed="true">Everything</button>
+          {makers.map((id) => <button type="button" data-own={id} aria-pressed="false" class:list={[!PLANS.includes(id) && 'is-more']}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><use href={`#mk-${id}`}></use></svg>{planName(id)}</button>)}
+          <button type="button" data-open aria-pressed="false">Open weights<small>{open}</small></button>
+          <button type="button" class="m-own__more" data-own-more aria-expanded="false">More makers</button>
+        </div>
+      </div>
+      <div class="gx-stage">
+        <div class="gx-win" data-gx data-g={JOB_GROUPS[0]}>
+          <div class="gx-bar">
+            <div class="gx-seg gx-tabs" role="group" aria-label="Jobs shown">{JOB_GROUPS.map((g, i) => <button type="button" data-gx-g={g} aria-pressed={i === 0 ? 'true' : 'false'}>{g}</button>)}</div>
+            <ul class="gx-key" aria-label="What the marks mean">{GRADES.map((g) => <li><Fragment set:html={markOf(g.id, g.id === 'best')} /><span><b>{g.name}</b> {g.range}</span></li>)}</ul>
+            <div class="gx-seg gx-sw"><button type="button" data-gx-pts aria-pressed="false">Points</button></div>
+            <ul class="gx-names" aria-hidden="true">{TEXT_JOBS.map((j) => <li data-g={j.group}><svg viewBox="0 0 256 256"><use href={`#ji-${j.id}`}></use></svg>{j.name}</li>)}</ul>
+          </div>
+          <table class="gx" data-grid set:html={`<caption class="sr-only">Which AI model is good for which job. A model in every line, a job in every column.</caption>${table}`} />
+          <p class="gx-none" data-none hidden>No model here from what you picked. Press Everything to see them all.</p>
+          <div class="gx-foot"><p data-gx-say>Point at a mark to read its number. Tick two or three models to compare them.</p>
+            <div class="gx-go" data-go hidden><span data-go-n></span><a class="btnx btnx--lime" data-go-a href="/models/compare/">Compare them</a></div></div>
+        </div>
+        <p class="gx-note">{SCALE} {SOURCE} <a href="/models/method/">How the marks are given</a></p>
+      </div>
+      <p class="m-miss">A model is missing, or a number looks wrong? <a href={`mailto:${SITE.email}?subject=${encodeURIComponent('AI models: something is missing')}`}>Tell me</a> and it goes on the list.</p>
+    </section>
+
+    <section class="pg-sec" aria-labelledby="sheet">
+      <div class="m-sec"><h2 class="t-h2" id="sheet">Every job at a glance</h2><p class="pg-lede">Three picks for each job, from the makers picked above. Images, video and voice are here too.</p></div>
+      <div class="m-sheet">
+        <div class="m-row m-row--h" aria-hidden="true"><span>Job</span><span>Best result</span><span>Best value</span><span>Lowest price</span></div>
+        {JOBS.map((job) => {
+          const p = picks(job); const by = (role: string) => p.find((x) => x.role === role); const cheap = by('cheap') ?? by('value') ?? p[0];
+          return (
+            <a class="m-row m-line" href={`/models/#job-${job.id}`} data-line={job.id}><span class="m-job"><JobIcon id={job.id} s={26} /><b>{job.name}</b></span>
+              <span data-role="best"><PickCell pick={p[0]} on /></span><span data-role="value"><PickCell pick={by('value') ?? p[0]} /></span><span data-role="cheap"><PickCell pick={cheap} /></span></a>
+          );
+        })}
+      </div>
+    </section>
+
+    <section class="page-ask pg-sec"><div class="panel cmp-ask"><div><h2 class="t-h3">Down to two or three?</h2><p class="pg-lede">Put them next to each other and keep the result as a PDF.</p></div><a class="btnx btnx--ink" href="/models/compare/">Compare models</a></div></section>
+  </div>
+</Layout>
+
+<script>
+  import { JOBS } from '../../data/models';
+  import { picks, type Pick } from '../../lib/models';
+  import { wire } from '../../lib/grid-ui';
+
+  const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', txt = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
+  const mark = (maker: string, size: number, on = false) => { const i = el('i', `ky${on ? ' on' : ''}`); i.style.setProperty('--kz', `${size}px`); i.setAttribute('aria-hidden', 'true'); i.innerHTML = `<svg viewBox="0 0 24 24"><use href="#mk-${maker}"></use></svg>`; return i; };
+
+  function init() {
+    const page = document.querySelector<HTMLElement>('[data-jobs]'); const win = page?.querySelector<HTMLElement>('[data-gx]'); const table = win?.querySelector<HTMLTableElement>('[data-grid]');
+    if (!page || !win || !table || page.dataset.ready) return; page.dataset.ready = '1'; wire(win);
+    const body = table.tBodies[0]; const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // A pressed column sorts the lines by it: the highest first, and the cheapest first for the price. A model with no number goes last.
+    const num = (r: HTMLTableRowElement, k: string) => { if (k === 'index') return Number(r.dataset.i); const c = k === 'strong' ? r.cells[r.cells.length - 2] : k === 'task' ? r.cells[r.cells.length - 1] : r.querySelector<HTMLElement>(`td[data-j="${k}"]`); const v = c?.dataset.p; return v ? Number(v) : -1; };
+    const head = (k: string) => table.querySelectorAll('thead th').forEach((th) => { if (th.querySelector(`[data-sort="${k}"]`)) th.setAttribute('aria-sort', k === 'task' ? 'ascending' : 'descending'); else th.removeAttribute('aria-sort'); });
+    const sort = (k: string) => {
+      const rows = [...body.rows]; const from = new Map(rows.map((r) => [r, r.getBoundingClientRect().top])); const low = k === 'task';
+      rows.sort((a, b) => { const x = num(a, k); const y = num(b, k); if ((x < 0) !== (y < 0)) return x < 0 ? 1 : -1; return (low ? x - y : y - x) || Number(b.dataset.i) - Number(a.dataset.i); });
+      body.append(...rows); head(k);
+      if (!still) rows.forEach((r) => { const d = from.get(r)! - r.getBoundingClientRect().top; if (d) r.animate([{ transform: `translateY(${d}px)` }, { transform: 'none' }], { duration: 450, easing: 'cubic-bezier(.16, 1, .3, 1)' }); });
+    };
+    head('index');
+    table.addEventListener('click', (e) => { const b = (e.target as Element).closest<HTMLButtonElement>('[data-sort]'); if (b) sort(b.dataset.sort!); });
+
+    // Two or three ticked models go to the comparison.
+    const go = win.querySelector<HTMLElement>('[data-go]'); const said = win.querySelector<HTMLElement>('[data-go-n]'); const link = win.querySelector<HTMLAnchorElement>('[data-go-a]');
+    const ticked = () => {
+      const all = [...table.querySelectorAll<HTMLInputElement>('[data-tick]')]; const on = all.filter((x) => x.checked); all.forEach((x) => { x.disabled = !x.checked && on.length >= 3; });
+      if (!go || !said || !link) return; go.hidden = !on.length; link.hidden = on.length < 2; link.href = `/models/compare/?m=${on.map((x) => x.value).join(',')}`;
+      said.textContent = on.length === 1 ? 'One ticked. Tick one or two more.' : on.length === 2 ? 'Two ticked.' : 'Three ticked, that is the most.'; link.textContent = on.length === 3 ? 'Compare these three' : 'Compare these two';
+    };
+    table.addEventListener('change', (e) => { if ((e.target as Element).matches('[data-tick]')) ticked(); }); ticked();
+
+    // Show only some makers, or only models with open weights. The picks under the table follow the makers.
+    const chips = [...page.querySelectorAll<HTMLButtonElement>('[data-own]')]; const openB = page.querySelector<HTMLButtonElement>('[data-open]'); const none = win.querySelector<HTMLElement>('[data-none]');
+    const on = new Set<string>(); let open = false;
+    const cell = (p: Pick | undefined, lit: boolean, empty: string) => { const c = el('span', 'm-cell'); if (!p) { c.append(el('small', '', empty)); return c; } const s = el('span'); s.append(el('b', '', p.title), el('small', '', p.short)); c.append(mark(p.maker, 38, lit), s); return c; };
+    const apply = () => {
+      chips.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.own ? on.has(b.dataset.own) : !on.size && !open))); openB?.setAttribute('aria-pressed', String(open));
+      let shown = 0; for (const r of body.rows) { r.hidden = !((!on.size || on.has(r.dataset.maker!)) && (!open || r.hasAttribute('data-open'))); if (!r.hidden) shown++; }
+      if (none) none.hidden = shown > 0; table.hidden = shown === 0;
+      const makers = on.size ? [...on] : undefined; const who = chips.filter((b) => b.dataset.own && on.has(b.dataset.own)).map((b) => b.textContent!.trim()).join(' or ');
+      for (const job of JOBS) {
+        const line = page.querySelector<HTMLElement>(`[data-line="${job.id}"]`); if (!line) continue; const p = picks(job, makers);
+        const value = p.find((x) => x.role === 'value') ?? p[0]; const cheap = p.find((x) => x.role === 'cheap') ?? value; line.classList.toggle('is-none', !p.length);
+        ([['best', p[0]], ['value', value], ['cheap', cheap]] as const).forEach(([role, x]) => line.querySelector(`[data-role=${role}]`)?.replaceChildren(cell(x, role === 'best', role === 'best' ? `Nothing from ${who} on this list` : '')));
+      }
+    };
+    chips.forEach((b) => b.addEventListener('click', () => { const id = b.dataset.own; if (!id) { on.clear(); open = false; } else if (on.has(id)) on.delete(id); else on.add(id); apply(); }));
+    openB?.addEventListener('click', () => { open = !open; apply(); });
+    const more = page.querySelector<HTMLButtonElement>('[data-own-more]'); more?.addEventListener('click', () => { more.closest('.m-own')?.classList.add('is-all'); more.setAttribute('aria-expanded', 'true'); more.hidden = true; });
+  }
+  document.addEventListener('astro:page-load', init);
+</script>

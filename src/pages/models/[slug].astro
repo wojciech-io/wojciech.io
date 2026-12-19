@@ -2,11 +2,14 @@
 import { getCollection } from 'astro:content';
 import Layout from '../../layouts/Layout.astro';
 import { CHECKED, JOBS, MODELS, type Model } from '../../data/models';
+import { MODEL_LINKS } from '../../data/model-links';
 import { SITE } from '../../data/site';
 import { isLocalePost } from '../../lib/insights';
 import { comparisonPosts } from '../../lib/compare';
-import { articlesFor, jobsOf, makerName, money, tokens } from '../../lib/models';
+import { articlesFor, jobsOf, makerName, money, ranking, tokens } from '../../lib/models';
+import { compareUrl } from '../../lib/versus';
 import Marks from '../../components/models/Marks.astro';
+import Sub from '../../components/models/Sub.astro';
 import JobIcon from '../../components/models/JobIcon.astro';
 import Articles from '../../components/models/Articles.astro';
 import '../../../apps/revolution-home/src/keys.css';
@@ -21,10 +24,14 @@ const top = jobs.filter((j) => j.rank <= 3).slice(0, 3); const list = (a: string
 const low = (s: string) => s.toLowerCase();
 const lead = top.length ? `Take it for ${list(top.map((j) => low(j.job.name)))}.` : jobs.length ? `Its best place is number ${jobs[0].rank} of ${jobs[0].of}, for ${low(jobs[0].job.name)}.` : 'No test on this page covers it yet.';
 const made = JOBS.filter((j) => j.output?.model === m.name);
+const links = MODEL_LINKS[m.name];
 const family = MODELS.filter((x) => x.maker === m.maker && x.slug !== m.slug);
+/* next to the two that stand highest for its best job */
+const rivals = [...(jobs.length ? ranking(jobs[0].job.id).flatMap((e) => MODELS.find((x) => x.name === e.name) ?? []) : []), ...MODELS].filter((x, i, all) => x.slug !== m.slug && x.index && all.indexOf(x) === i).slice(0, 2);
 const facts: [string, string][] = [];
 if (m.priceIn !== undefined && m.priceOut !== undefined) facts.push(['A million tokens in', money(m.priceIn)], ['A million tokens out', money(m.priceOut)]);
 if (m.context) facts.push(['It can read at once', `${tokens(m.context)} tokens`]);
+if (m.speed) facts.push(['It writes', `${m.speed} tokens a second`]);
 if (m.index) facts.push(['Intelligence Index', `${m.index}`]);
 if (m.task) facts.push(['One index task costs', money(m.task)]);
 if (m.minutes) facts.push(['One index task takes', `${Math.round(m.minutes)} min`]);
@@ -46,10 +53,12 @@ const schema = [
 <Layout title={title} description={description} canonical={`/models/${m.slug}/`} ogImage="/og/pages/insights.png" schema={schema}>
   <Marks />
   <div class="pg wrap m-pg">
+    <div class="m-sub--top"><Sub at="all" /></div>
     <header class="m-one">
       <div class="m-one__m"><svg viewBox="0 0 24 24" aria-hidden="true"><use href={`#mk-${m.maker}`}></use></svg></div>
       <div class="m-one__t"><p class="m-one__k">{makerName(m.maker)}{m.open ? ', open weights' : ''}</p><h1 class="t-h1">{m.name}</h1><p>{lead}</p>
-        {facts.length > 0 && <dl class="m-facts">{facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}</div>
+        {facts.length > 0 && <dl class="m-facts">{facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+        <p class="m-one__c"><a class="btnx btnx--ink" href={compareUrl([m, ...rivals])}>Compare it with two others</a>{links && <a class="btnx" href={links.page} rel="noopener">At {makerName(m.maker)} ↗</a>}{links && <a class="btnx" href={links.pricing} rel="noopener">API prices ↗</a>}</p></div>
     </header>
     {jobs.length > 0 && <section class="pg-sec"><h2 class="t-h2">Its place for each job</h2>
       <ul class="m-ranks">{jobs.map((j) => <li><a href={`/models/#${j.job.id}`} class:list={[j.rank === 1 && 'is-1']}><b>{j.rank}</b><small>of {j.of}</small><span><JobIcon id={j.job.id} s={22} />{j.job.name}</span></a></li>)}</ul></section>}

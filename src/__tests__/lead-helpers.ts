@@ -76,6 +76,7 @@ export interface SentMail {
   to: string[];
   subject: string;
   text: string;
+  html?: string;
   reply_to?: string;
 }
 
