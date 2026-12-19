@@ -41,8 +41,8 @@ export interface Job {
   /** How much the main list counts next to the other lists of this job. 2 when not set. */
   weight?: number;
 }
-/** One more public list for a job, next to the main one in JOBS. `weight`: how much it counts. `low`: a smaller number is better. `rows`: a model's name as we write it, and its score there. */
-export interface Board { id: string; job: string; by: string; url: string; kind: Job['kind']; weight: number; low?: boolean; test: string; read: string; dated?: string; rows: [name: string, score: number, setting?: string][] }
+/** One more public list for a job, next to the main one in JOBS. `weight`: how much it counts. `low`: a smaller number is better. `via`: who republishes the list we read. `rows`: a model's name as we write it, and its score there. */
+export interface Board { id: string; job: string; by: string; url: string; kind: Job['kind']; weight: number; low?: boolean; test: string; read: string; dated?: string; via?: { by: string; url: string }; rows: [name: string, score: number, setting?: string][] }
 export const BOARDS = more.boards as unknown as Board[];
 const arena = (path: string) => `https://arena.ai/leaderboard/${path}`;
 const aa = (path: string) => `https://artificialanalysis.ai/${path}`;
@@ -73,7 +73,7 @@ export const JOBS: Job[] = [
     output: { ...OPUS, src: 'quick', alt: 'Messy handwritten orders turned into a clean table of 23 trays', note: 'Notes in, table out' } },
   { id: 'frontend', group: 'Build', name: 'Front end', ask: 'I need a page or an app screen', kind: 'vote', unit: 'a page', source: 'Arena', url: arena('code/webdev'), test: 'People see two working pages built from the same prompt and pick one.',
     output: { ...OPUS, src: 'frontend', alt: 'Landing page: Brewed for 18 hours. Gone by nine.', note: 'A working page, photo by P-Image' } },
-  { id: 'backend', group: 'Build', name: 'Back end', ask: 'I need code that does not break', kind: 'index', unit: 'a task', source: 'Arena', url: arena('agent/code'), test: 'Models work as coding agents on tasks people bring. The index blends several signals, one of them being whether the person says the task is done.',
+  { id: 'backend', group: 'Build', name: 'Back end', ask: 'I need code that does not break', kind: 'index', unit: 'a task', source: 'Arena', url: arena('agent/code'), weight: 1, test: 'Models work as coding agents on tasks people bring. The index blends several signals, one of them being whether the person says the task is done.',
     output: { ...OPUS, src: 'backend', alt: 'Order endpoint in twelve lines with five passing tests', note: 'An order endpoint, 5 tests, 5 pass' } },
 ];
 export const GROUPS = ['Make', 'Write', 'Work', 'Build'] as const;
