@@ -74,3 +74,10 @@ export const WEAK: Record<string, string> = {
   copy: '=post =posts linkedin =text write napis =tekstu marketing', frontend: '=page =pages', research: 'question answer pytan analiz analys',
 };
 export const BUNDLES: Record<string, string[]> = { launch: ['copy', 'ads', 'video', 'frontend'], campaign: ['copy', 'ads', 'video'], kampani: ['copy', 'ads', 'video'], premier: ['copy', 'ads', 'video', 'frontend'] };
+
+/** Articles on how I do the job itself: what it is about and its slug. Jobs without one only get the comparison of the model. */
+export const GUIDES: Record<string, [about: string, slug: string]> = {
+  ads: ['The dashboard I run ads from', 'google-ads-ai-management-dashboard-guide'], copy: ['My marketing setup', 'ai-cmo-claude-skills-marketing-system'],
+  articles: ['My content studio', 'ai-content-studio-approval-workflow'], reports: ['What a long document costs', 'openai-272k-long-context-pricing-vs-claude'],
+  automation: ['Agents compared', 'autonomous-ai-agents-compared'], frontend: ['How I built this site', 'astro-cloudflare-pages-portfolio-ai-workflow'], backend: ['Coding agents compared', 'claude-code-vs-codex'],
+};
