@@ -1,5 +1,5 @@
 import { beforeAll, describe, expect, it } from 'vitest';
-import { alternates, html, linkHref, requireDist } from './helpers';
+import { alternates, html, htmlLang, linkHref, requireDist } from './helpers';
 
 /** Ported from tests/e2e/hreflang.spec.ts: same expectations, no browser. */
 
@@ -78,5 +78,18 @@ describe('hreflang alternates', () => {
       const path = pathOf(href);
       expect(alternates(html(path)), `alternates on ${path}`).toEqual(EXPECTED_CV_ALTERNATES);
     }
+  });
+
+  it('the AI model pages are in every language, each pointing at the same page in the others', () => {
+    for (const page of ['models/', 'models/compare/', 'models/jobs/', 'models/method/', 'models/claude-opus-5-5/']) {
+      const want = EXPECTED_ABOUT_ALTERNATES.map(([lang, href]): [string, string] => [lang, href.replace('about/', page)]);
+      for (const [, href] of want) {
+        const doc = html(pathOf(href));
+        expect(alternates(doc), `alternates on ${href}`).toEqual(want);
+        expect(linkHref(doc, 'canonical'), `canonical on ${href}`).toBe(href);
+      }
+    }
+    expect(htmlLang(html('/ar/models/'))).toBe('ar');
+    expect(html('/ar/models/')).toMatch(/<html[^>]*\sdir="rtl"/);
   });
 });

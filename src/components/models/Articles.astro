@@ -3,18 +3,22 @@
 import type { CollectionEntry } from 'astro:content';
 import { coverSlug, comparisonOf } from '../../lib/insightIndex';
 import { insightSlug } from '../../lib/insights';
+import { EN, type T } from '../../lib/models-i18n';
 import Cover from '../ui/Cover.astro';
-interface Props { items: { post: CollectionEntry<'insights'>; about?: string }[] }
-const { items } = Astro.props;
+type Post = CollectionEntry<'insights'>;
+interface Props { items: { post: Post; about?: string }[]; t?: T; shown?: (post: Post) => Post; href?: (post: Post) => string }
+const { items, t = EN, shown = (p: Post) => p, href = (p: Post) => `/insights/${insightSlug(p)}/` } = Astro.props;
 const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
+/* the line under the title: the angle of an English comparison, or the description of the version the reader gets */
+const line = (post: Post) => { const p = shown(post); return p === post ? cap(comparisonOf(post)?.angle ?? post.data.description) : p.data.description; };
 ---
 
 <ul class="m-arts">
-  {items.map(({ post, about }) => (
-    <li><a href={`/insights/${insightSlug(post)}/`}>
-      <Cover slug={coverSlug(post)} image={post.data.coverImage} names={comparisonOf(post)?.names} sizes="(max-width: 899px) 60vw, 400px" />
-      <b>{comparisonOf(post)?.names.join(' vs ') ?? post.data.title}</b>
-      <small>{about ? `Written for ${about}, the version before` : cap(comparisonOf(post)?.angle ?? post.data.description)}</small>
+  {items.map(({ post, about }) => { const p = shown(post); return (
+    <li><a href={href(post)}>
+      <Cover slug={coverSlug(p)} image={p.data.coverImage} names={comparisonOf(post)?.names} sizes="(max-width: 899px) 60vw, 400px" />
+      <b>{comparisonOf(post)?.names.join(' vs ') ?? p.data.title}</b>
+      <small>{about ? t('Written for {about}, the version before', { about }) : line(post)}</small>
     </a></li>
-  ))}
+  ); })}
 </ul>

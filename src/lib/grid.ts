@@ -1,6 +1,7 @@
 // The big table: which model is good for which job, shown as marks. One rule gives every mark and none is typed by hand.
 import { JOBS, type Job, type Model } from '../data/models';
 import { LEVEL, makerName, money, pts, ranking } from './models';
+import { EN, _, type T } from './models-i18n';
 
 /** The jobs done in words and code. Images, video and voice have models of their own. */
 export const TEXT_JOBS: Job[] = JOBS.filter((j) => !['images', 'ads', 'video', 'voice'].includes(j.id));
@@ -10,13 +11,14 @@ export type Grade = 'best' | 'strong' | 'fair' | 'weak';
 /** Points of 100, where 100 is as good as the best model on that list. A gap of 2 points is not a win, so 98 is level with the top. */
 export const STRONG = 90; export const FAIR = 75;
 export const gradeOf = (p: number): Grade => (p >= 100 - LEVEL ? 'best' : p >= STRONG ? 'strong' : p >= FAIR ? 'fair' : 'weak');
-export const GRADES: { id: Grade; name: string; range: string; rule: string }[] = [
-  { id: 'best', name: 'Best', range: `${100 - LEVEL} to 100`, rule: `${100 - LEVEL} points or more, level with the top of the list` },
-  { id: 'strong', name: 'Strong', range: `${STRONG} to ${99 - LEVEL}`, rule: `${STRONG} points or more` },
-  { id: 'fair', name: 'Fair', range: `${FAIR} to ${STRONG - 1}`, rule: `${FAIR} points or more` },
-  { id: 'weak', name: 'Weak', range: `under ${FAIR}`, rule: `Under ${FAIR} points` },
+/** The four marks and what earns each, in a language. */
+export const gradesOf = (t: T = EN): { id: Grade; name: string; range: string; rule: string }[] => [
+  { id: 'best', name: t('Best'), range: t('{a} to {b}', { a: 100 - LEVEL, b: 100 }), rule: t('{n} points or more, level with the top of the list', { n: 100 - LEVEL }) },
+  { id: 'strong', name: t('Strong'), range: t('{a} to {b}', { a: STRONG, b: 99 - LEVEL }), rule: t('{n} points or more', { n: STRONG }) },
+  { id: 'fair', name: t('Fair'), range: t('{a} to {b}', { a: FAIR, b: STRONG - 1 }), rule: t('{n} points or more', { n: FAIR }) },
+  { id: 'weak', name: t('Weak'), range: t('under {n}', { n: FAIR }), rule: t('Under {n} points', { n: FAIR }) },
 ];
-const NAME = Object.fromEntries(GRADES.map((g) => [g.id, g.name])) as Record<Grade, string>;
+export const GRADES = gradesOf();
 
 const BOARDS = new Map(TEXT_JOBS.map((j) => [j.id, ranking(j.id)]));
 export interface Spot { pts: number; rank: number; of: number; grade: Grade }
@@ -44,21 +46,22 @@ export interface GridOpts {
   tick?: boolean; sort?: boolean;
 }
 /** The table as markup: a model in every line, a job in every column. */
-export function grid(models: Model[], o: GridOpts): string {
+export function grid(models: Model[], o: GridOpts, t: T = EN): string {
+  const NAME = Object.fromEntries(gradesOf(t).map((g) => [g.id, g.name])) as Record<Grade, string>;
   const head = (id: string, inner: string) => (o.sort ? `<button type="button" data-sort="${id}">${inner}</button>` : `<span class="gx__h">${inner}</span>`);
-  const groups = JOB_GROUPS.map((g) => `<th scope="colgroup" colspan="${TEXT_JOBS.filter((j) => j.group === g).length}" data-g="${g}"><span>${g}</span></th>`).join('');
-    const top = `<tr class="gx__g"><td></td>${groups}${o.won ? '' : '<td class="gx__n gx__s"></td>'}<td class="gx__n"></td></tr><tr><th scope="col" class="gx__0">${head('index', '<span>Model</span>')}</th>${TEXT_JOBS.map((j) => `<th scope="col" data-g="${j.group}" data-j="${j.id}">${head(j.id, `${o.icon(j.id)}<span>${esc(j.name)}</span>`)}</th>`).join('')}${o.won ? `<th scope="col" class="gx__n">${head('won', '<span>Jobs won</span>')}</th>` : `<th scope="col" class="gx__n gx__s">${head('strong', '<span>Strong in</span>')}</th><th scope="col" class="gx__n">${head('task', '<span>One task</span>')}</th>`}</tr>`;
+  const groups = JOB_GROUPS.map((g) => `<th scope="colgroup" colspan="${TEXT_JOBS.filter((j) => j.group === g).length}" data-g="${g}"><span>${esc(t(g))}</span></th>`).join('');
+    const top = `<tr class="gx__g"><td></td>${groups}${o.won ? '' : '<td class="gx__n gx__s"></td>'}<td class="gx__n"></td></tr><tr><th scope="col" class="gx__0">${head('index', `<span>${esc(t('Model'))}</span>`)}</th>${TEXT_JOBS.map((j) => `<th scope="col" data-g="${j.group}" data-j="${j.id}">${head(j.id, `${o.icon(j.id)}<span>${esc(t(j.name))}</span>`)}</th>`).join('')}${o.won ? `<th scope="col" class="gx__n">${head('won', `<span>${esc(t('Jobs won'))}</span>`)}</th>` : `<th scope="col" class="gx__n gx__s">${head('strong', `<span>${esc(t('Strong in'))}</span>`)}</th><th scope="col" class="gx__n">${head('task', `<span>${esc(t('One task'))}</span>`)}</th>`}</tr>`;
   const rows = models.map((m, i) => {
     const cells = TEXT_JOBS.map((j) => {
       const s = spotOf(j, m.name); const at = `data-g="${j.group}" data-j="${j.id}"`;
-      if (!s) return `<td ${at} class="is-none" data-p="-1" data-say="${esc(`${j.name}: ${m.name} is not on this list.`)}"><span class="sr-only">Not on this list</span></td>`;
+      if (!s) return `<td ${at} class="is-none" data-p="-1" data-say="${esc(t('{job}: {name} is not on this list.', { job: t(j.name), name: m.name }))}"><span class="sr-only">${esc(t('Not on this list'))}</span></td>`;
       const on = o.wins ? o.wins(j, i) : s.grade === 'best';
-      return `<td ${at} data-p="${s.pts}" data-say="${esc(`${j.name}: ${m.name} has ${s.pts} of 100, number ${s.rank} of ${s.of}.`)}">${markOf(s.grade, on)}<b aria-hidden="true">${s.pts}</b><span class="sr-only">${NAME[s.grade]}, ${s.pts} of 100${on && o.wins ? ', the best of these' : ''}</span></td>`;
+      return `<td ${at} data-p="${s.pts}" data-say="${esc(t('{job}: {name} has {n} of 100, number {rank} of {of}.', { job: t(j.name), name: m.name, n: s.pts, rank: s.rank, of: s.of }))}">${markOf(s.grade, on)}<b aria-hidden="true">${s.pts}</b><span class="sr-only">${esc(on && o.wins ? t('{grade}, {n} of 100, the best of these', { grade: NAME[s.grade], n: s.pts }) : t('{grade}, {n} of 100', { grade: NAME[s.grade], n: s.pts }))}</span></td>`;
     }).join('');
     const { strong, listed } = strongIn(m.name);
-    const end = o.won ? `<td class="gx__n"><b>${o.won[i]}</b><small>of ${o.of ?? TEXT_JOBS.length}</small></td>`
-      : `<td class="gx__n gx__s" data-p="${strong.length}"><b>${strong.length}</b><small>of ${listed.length}</small></td><td class="gx__n" data-p="${m.task ?? ''}">${m.task ? `<b>${money(m.task)}</b>` : '<span class="sr-only">No price</span>'}</td>`;
-    return `<tr data-m="${m.slug}" data-maker="${m.maker}" data-i="${m.index ?? -1}"${m.open ? ' data-open' : ''}${i === o.take ? ' class="is-take"' : ''}><th scope="row"><div class="gx__m">${o.tick ? `<label class="gx__t"><input type="checkbox" value="${m.slug}" data-tick><span class="sr-only">Compare ${esc(m.name)}</span></label>` : ''}${o.key(m, i)}<a href="/models/${m.slug}/"><b>${esc(m.name)}</b><small>${esc(makerName(m.maker))}${m.open ? ', open weights' : ''}</small></a></div></th>${cells}${end}</tr>`;
+    const end = o.won ? `<td class="gx__n"><b>${o.won[i]}</b><small>${esc(t('of {n}', { n: o.of ?? TEXT_JOBS.length }))}</small></td>`
+      : `<td class="gx__n gx__s" data-p="${strong.length}"><b>${strong.length}</b><small>${esc(t('of {n}', { n: listed.length }))}</small></td><td class="gx__n" data-p="${m.task ?? ''}">${m.task ? `<b>${money(m.task)}</b>` : `<span class="sr-only">${esc(t('No price'))}</span>`}</td>`;
+    return `<tr data-m="${m.slug}" data-maker="${m.maker}" data-i="${m.index ?? -1}"${m.open ? ' data-open' : ''}${i === o.take ? ' class="is-take"' : ''}><th scope="row"><div class="gx__m">${o.tick ? `<label class="gx__t"><input type="checkbox" value="${m.slug}" data-tick><span class="sr-only">${esc(t('Compare {name}', { name: m.name }))}</span></label>` : ''}${o.key(m, i)}<a href="${t.path(`/models/${m.slug}/`)}"><b>${esc(m.name)}</b><small>${esc(m.open ? t('{maker}, open weights', { maker: makerName(m.maker) }) : makerName(m.maker))}</small></a></div></th>${cells}${end}</tr>`;
   }).join('');
   return `<thead>${top}</thead><tbody>${rows}</tbody>`;
 }

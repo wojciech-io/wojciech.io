@@ -35,9 +35,9 @@ export function chromeText(locale: UiLocale) {
 const INSIGHTS_IN = new Set<UiLocale>(['en', 'pl', 'de', 'es', 'it', 'ar']);
 const COMPARE_IN = new Set<UiLocale>(['en', 'pl', 'de', 'es', 'it']);
 
-/** Address of a page in a language. The problem pages (/solutions/), the app pages (/apps/) and the model guide (/models/) are in English only. */
+/** Address of a page in a language. The problem pages (/solutions/) and the app pages (/apps/) are in English only. */
 export function chromeHref(path: string, locale: UiLocale): string {
-  if (!path.startsWith('/') || locale === 'en' || path.startsWith('/solutions/') || path.startsWith('/apps/') || path.startsWith('/models/')) return path;
+  if (!path.startsWith('/') || locale === 'en' || path.startsWith('/solutions/') || path.startsWith('/apps/')) return path;
   if (path.startsWith('/insights/') && !INSIGHTS_IN.has(locale)) return path;
   if (path.startsWith('/compare/') && !COMPARE_IN.has(locale)) return path;
   return `/${locale}${path}`;

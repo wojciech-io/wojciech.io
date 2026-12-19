@@ -1,74 +1,10 @@
 ---
-import { getCollection } from 'astro:content';
-import Layout from '../../layouts/Layout.astro';
-import { CHECKED, JOBS, MODELS, type Model } from '../../data/models';
-import { MODEL_LINKS } from '../../data/model-links';
-import { SITE } from '../../data/site';
-import { isLocalePost } from '../../lib/insights';
-import { comparisonPosts } from '../../lib/compare';
-import { articlesFor, jobsOf, makerName, money, ranking, tokens } from '../../lib/models';
-import { about } from '../../lib/model-about';
-import { compareUrl } from '../../lib/versus';
-import Marks from '../../components/models/Marks.astro';
-import Sub from '../../components/models/Sub.astro';
-import JobIcon from '../../components/models/JobIcon.astro';
-import Articles from '../../components/models/Articles.astro';
-import '../../../apps/revolution-home/src/keys.css';
-import '../../styles/insights.css';
-import '../../styles/models.css';
+// The page itself is shared by every language: src/components/models/pages/ModelPage.astro.
+import { MODELS, type Model } from '../../data/models';
+import ModelPage from '../../components/models/pages/ModelPage.astro';
 
 export const getStaticPaths = () => MODELS.map((m) => ({ params: { slug: m.slug }, props: { m } }));
 const { m } = Astro.props as { m: Model };
-const posts = comparisonPosts(await getCollection('insights', isLocalePost('en')));
-const jobs = jobsOf(m.name); const arts = articlesFor(posts, [m.name], 6);
-/* a model its maker has retired is never recommended, so its page says that first and has no advice on when to use it */
-const gone = m.retired && `${makerName(m.maker)} retired it from its API on ${new Date(`${m.retired}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}.`;
-const text = about(m); if (gone) { text.good = ''; text.bad = ''; }
-const made = JOBS.filter((j) => j.output?.model === m.name);
-const links = MODEL_LINKS[m.name];
-const family = MODELS.filter((x) => x.maker === m.maker && x.slug !== m.slug);
-/* next to the two that stand highest for its best job */
-const rivals = [...(jobs.length ? ranking(jobs[0].job.id).flatMap((e) => MODELS.find((x) => x.name === e.name) ?? []) : []), ...MODELS].filter((x, i, all) => x.slug !== m.slug && x.index && all.indexOf(x) === i).slice(0, 2);
-const facts: [string, string][] = [];
-if (m.priceIn !== undefined && m.priceOut !== undefined) facts.push(['A million tokens in', money(m.priceIn)], ['A million tokens out', money(m.priceOut)]);
-if (m.context) facts.push(['It can read at once', `${tokens(m.context)} tokens`]);
-if (m.speed) facts.push(['It writes', `${m.speed} tokens a second`]);
-if (m.index) facts.push(['Overall score', `${m.index}`]);
-if (m.task) facts.push(['An average task costs', money(m.task)]);
-if (m.minutes) facts.push(['An average task takes', `${Math.round(m.minutes)} min`]);
-const title = `${m.name}: what it is good at`; const description = `What ${m.name} by ${makerName(m.maker)} is, what it is good at and where it is weak, with its price and its place for each job.`;
-const url = `${SITE.url}/models/${m.slug}/`;
-const schema = [
-  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
-    { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE.url}/` },
-    { '@type': 'ListItem', position: 2, name: 'AI models', item: `${SITE.url}/models/` },
-    { '@type': 'ListItem', position: 3, name: m.name, item: url },
-  ] },
-  { '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${url}#page`, name: title, description, url, inLanguage: 'en', dateModified: CHECKED, isPartOf: { '@id': `${SITE.url}/#website` }, author: { '@id': `${SITE.url}/#person` },
-    about: { '@type': 'SoftwareApplication', name: m.name, applicationCategory: 'AI model', creator: { '@type': 'Organization', name: makerName(m.maker) },
-      ...(m.priceIn !== undefined ? { offers: { '@type': 'Offer', price: m.priceIn, priceCurrency: 'USD', description: 'Price per million input tokens' } } : {}) },
-    ...(jobs.length ? { mainEntity: { '@type': 'ItemList', name: `${m.name}: place for each job`, itemListElement: jobs.map((j, i) => ({ '@type': 'ListItem', position: i + 1, name: `${j.job.name}: number ${j.rank} of ${j.of}` })) } } : {}) },
-];
 ---
 
-<Layout title={title} description={description} canonical={`/models/${m.slug}/`} ogImage="/og/pages/insights.png" schema={schema}>
-  <Marks />
-  <div class="pg wrap m-pg">
-    <div class="m-sub--top"><Sub at="all" /></div>
-    <header class="m-one">
-      <div class="m-one__m"><svg viewBox="0 0 24 24" aria-hidden="true"><use href={`#mk-${m.maker}`}></use></svg></div>
-      <div class="m-one__t"><p class="m-one__k">{makerName(m.maker)}{m.open ? ', open weights' : ''}</p><h1 class="t-h1">{m.name}</h1><p>{gone ? `${gone} ${text.what}` : text.what}</p>
-        {facts.length > 0 && <dl class="m-facts">{facts.map(([k, v]) => <div><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
-        <p class="m-one__c"><a class="btnx btnx--ink" href={compareUrl([m, ...rivals])}>Compare it with two others</a>{links && <a class="btnx" href={links.page} rel="noopener">At {makerName(m.maker)} ↗</a>}{links && <a class="btnx" href={links.pricing} rel="noopener">API prices ↗</a>}</p></div>
-    </header>
-    {(text.good || text.bad) && <section class="pg-sec"><h2 class="t-h2">When to use it</h2>
-      <dl class="m-about">{text.good && <div><dt>Good for</dt><dd>{text.good}</dd></div>}{text.bad && <div><dt>Think twice</dt><dd>{text.bad}</dd></div>}</dl></section>}
-    {jobs.length > 0 && <section class="pg-sec"><h2 class="t-h2">Its place for each job</h2>
-      <ul class="m-ranks">{jobs.map((j) => <li><a href={`/models/#${j.job.id}`} class:list={[j.rank === 1 && 'is-1']}><b>{j.rank}</b><small>of {j.of}</small><span><JobIcon id={j.job.id} s={22} />{j.job.name}</span></a></li>)}</ul></section>}
-    {made.length > 0 && <section class="pg-sec"><h2 class="t-h2">What it made from one brief</h2>
-      <div class="m-wall">{made.map((j) => <figure><img src={`/models/${j.output!.src}.webp`} width="1600" height="1000" alt={j.output!.alt} loading="lazy" decoding="async" /><figcaption><b>{j.name}.</b> {j.output!.note}.</figcaption></figure>)}</div></section>}
-    {arts.length > 0 && <section class="pg-sec"><h2 class="t-h2" style="margin-bottom:32px">Compared with others</h2><Articles items={arts} /></section>}
-    {family.length > 0 && <section class="pg-sec"><h2 class="t-h3">Also from {makerName(m.maker)}</h2><div class="m-fam">{family.map((x) => <a class="btnx" href={`/models/${x.slug}/`}>{x.name}</a>)}</div></section>}
-    <section class="page-ask pg-sec"><div class="panel cmp-ask"><div><h2 class="t-h3">Start with the job</h2><p class="pg-lede">Say what you need to make and see who does it best.</p></div><a class="btnx btnx--ink" href="/models/">Pick a job</a></div></section>
-  </div>
-</Layout>
+<ModelPage lang="en" m={m} />

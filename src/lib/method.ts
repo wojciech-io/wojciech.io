@@ -2,6 +2,7 @@
 // functions in models.ts and grid.ts, so the page moves with them.
 import { BOARDS, JOBS, ROWS, type Board, type Job } from '../data/models';
 import { gradeOf } from './grid';
+import { EN, type T } from './models-i18n';
 import { HOLDS, columns, entries, makerOf, money, onList, partsOf, picks, pts, ranking, sourcesOf, winsOf100, type Column, type Source } from './models';
 
 /** One list of a job with the score of every model on it. `top`: the best score there. `low`: a smaller number is the better one.
@@ -105,8 +106,8 @@ export const floorOf = (job: Job) => { const [best] = entries(job.id); return be
  *  `ticks`: prices along the bottom. `steps`: points up the side. `floor`, `half`: where the two lines of the rule cross the map. */
 export interface Spot extends Column { x: number; y: number; holds: boolean }
 export interface PickMap { spots: Spot[]; half: number; floor: number; points: number; ticks: { at: number; label: string }[]; steps: { at: number; label: string }[] }
-export function mapOf(job: Job): PickMap {
-  const list = columns(job); const costs = list.map((e) => e.cost).filter((c) => c > 0); const floor = floorOf(job);
+export function mapOf(job: Job, t: T = EN): PickMap {
+  const list = columns(job, t); const costs = list.map((e) => e.cost).filter((c) => c > 0); const floor = floorOf(job);
   /* a little air on both sides, so a key at the edge stays inside the frame */
   const lo = Math.log10(Math.min(...costs)) - 0.18; const hi = Math.log10(Math.max(...costs)) + 0.18; const at = (c: number) => (Math.log10(Math.max(c, Math.min(...costs))) - lo) / (hi - lo);
   const base = Math.max(0, Math.floor((Math.min(floor, ...list.map((e) => e.pts)) - 6) / 10) * 10); const up = (p: number) => Math.min(1, Math.max(0, (p - base) / (100 - base)));
