@@ -72,7 +72,8 @@ const terminal = async () => {
   return { dated: rows.map((r) => r.metadata.date).sort().at(-1), rows: rows.map((r) => [r.metadata.model_display.label, r.metrics.accuracy, r.metadata.reasoning_effort]) };
 };
 
-/* Epoch AI: one zip with a CSV file per test. The setting is what follows the underscore in a model's name. */
+/* Epoch AI: one zip with a CSV file per test. The setting is what follows the underscore in a model's name.
+   Files that end in _external carry other publishers' lists and give no date for them. */
 const epochZip = once(() => get('https://epoch.ai/data/benchmark_data.zip'));
 const epoch = (file, value) => async () => {
   const all = csv(unzip(await epochZip(), file));
@@ -91,6 +92,8 @@ export const WHERE = {
   'slides-livebench-presentations': part('Design', 'Presentations (PPT)'),
   'finance-livebench-tax': part('Research', 'Tax & Finance'),
   'research-epoch-simpleqa': epoch('simpleqa_verified.csv', 'mean_score'),
+  'backend-frontierswe': epoch('frontierswe_external.csv', 'Score'),
+  'backend-cursorbench': epoch('cursorbench_external.csv', 'Score'),
 };
 
 const key = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '');

@@ -73,7 +73,7 @@ export const JOBS: Job[] = [
     output: { ...OPUS, src: 'quick', alt: 'Messy handwritten orders turned into a clean table of 23 trays', note: 'Notes in, table out' } },
   { id: 'frontend', group: 'Build', name: 'Front end', ask: 'I need a page or an app screen', kind: 'vote', unit: 'a page', source: 'Arena', url: arena('code/webdev'), test: 'People see two working pages built from the same prompt and pick one.',
     output: { ...OPUS, src: 'frontend', alt: 'Landing page: Brewed for 18 hours. Gone by nine.', note: 'A working page, photo by P-Image' } },
-  { id: 'backend', group: 'Build', name: 'Back end', ask: 'I need code that does not break', kind: 'index', unit: 'a task', source: 'Arena', url: arena('agent/code'), test: 'Models work as coding agents on tasks people bring. The index blends several signals, one of them being whether the person says the task is done.',
+  { id: 'backend', group: 'Build', name: 'Back end', ask: 'I need code that does not break', kind: 'index', unit: 'a task', source: 'Arena', url: arena('agent/code'), weight: 1, test: 'Models work as coding agents on tasks people bring. The index blends several signals, one of them being whether the person says the task is done.',
     output: { ...OPUS, src: 'backend', alt: 'Order endpoint in twelve lines with five passing tests', note: 'An order endpoint, 5 tests, 5 pass' } },
 ];
 export const GROUPS = ['Make', 'Write', 'Work', 'Build'] as const;
