@@ -4,15 +4,18 @@ import { BOARDS, JOBS, ROWS, type Job } from '../data/models';
 import { gradeOf } from './grid';
 import { HOLDS, columns, entries, makerOf, money, onList, partsOf, picks, pts, ranking, sourcesOf, winsOf100, type Column, type Source } from './models';
 
-/** One list of a job with the score of every model on it. `top`: the best score there. `low`: a smaller number is the better one. */
-export interface Listed { job: Job; source: Source; low: boolean; top: number; score: Map<string, number> }
+/** One list of a job with the score of every model on it. `top`: the best score there. `low`: a smaller number is the better one.
+ *  `label`: the publisher, and where it has two lists on one job, the part of the list's id that tells them apart. */
+export interface Listed { job: Job; source: Source; low: boolean; top: number; score: Map<string, number>; label: string }
+const slug = (t: string) => t.toLowerCase().replace(/[^a-z0-9]+/g, '-');
 /** The lists of a job in the order sourcesOf gives them: the main one first. A model's score is the one partsOf counts: its first line on the main list, its best line on the others. */
 export function listsOf(job: Job): Listed[] {
-  const boards = BOARDS.filter((b) => b.job === job.id && b.rows.length);
-  return sourcesOf(job).map((source, i) => {
+  const boards = BOARDS.filter((b) => b.job === job.id && b.rows.length); const all = sourcesOf(job);
+  const labelOf = (source: Source, i: number) => (i > 0 && all.filter((x) => x.by === source.by).length > 1 ? `${source.by}, ${boards[i - 1].id.replace(`${job.id}-`, '').replace(`${slug(source.by)}-`, '').replace(/-/g, ' ')}` : source.by);
+  return all.map((source, i) => {
     const low = i > 0 && !!boards[i - 1].low; const rows: { 0: string; 1: number }[] = i === 0 ? ROWS[job.id] ?? [] : boards[i - 1].rows; const score = new Map<string, number>();
     for (const r of rows) { const had = score.get(r[0]); if (had === undefined || (i > 0 && (low ? r[1] < had : r[1] > had))) score.set(r[0], r[1]); }
-    return { job, source, low, top: rows.length ? (low ? Math.min : Math.max)(...rows.map((r) => r[1])) : 1, score };
+    return { job, source, low, top: rows.length ? (low ? Math.min : Math.max)(...rows.map((r) => r[1])) : 1, score, label: labelOf(source, i) };
   });
 }
 export const allLists = (): Listed[] => JOBS.flatMap(listsOf);
@@ -24,13 +27,15 @@ export type Rule = 'vote' | 'scored' | 'index' | 'low';
 export const ruleOf = (l: Listed): Rule => (l.low ? 'low' : l.source.kind === 'vote' ? 'vote' : l.source.kind === 'index' ? 'index' : 'scored');
 const pointsOn = (l: Listed, score: number) => onList(l.source.kind, score, l.top, l.low);
 
-/** Who publishes the lists, the one with the most lists first. `href`: the front page of the publisher, read from the address of a list. */
-export interface Publisher { by: string; href: string; rules: Rule[]; lists: Listed[] }
+/** Who publishes the lists, the one with the most lists first. `href`: the front page of the publisher, read from the address of a list.
+ *  `links`: one link a job, with the number of lists behind it when a publisher has more than one for that job. */
+export interface Publisher { by: string; href: string; rules: Rule[]; lists: Listed[]; links: { job: Job; url: string; n: number }[] }
 export function publishers(): Publisher[] {
   const out = new Map<string, Publisher>();
   for (const l of allLists()) {
-    const p = out.get(l.source.by) ?? { by: l.source.by, href: `${new URL(l.source.url).origin}/`, rules: [], lists: [] };
+    const p = out.get(l.source.by) ?? { by: l.source.by, href: `${new URL(l.source.url).origin}/`, rules: [], lists: [], links: [] };
     if (!p.rules.includes(ruleOf(l))) p.rules.push(ruleOf(l));
+    const had = p.links.find((x) => x.job.id === l.job.id && x.url === l.source.url); if (had) had.n++; else p.links.push({ job: l.job, url: l.source.url, n: 1 });
     p.lists.push(l); out.set(l.source.by, p);
   }
   return [...out.values()].sort((a, b) => b.lists.length - a.lists.length);
@@ -63,9 +68,9 @@ export function readings(shown: Job, prefer?: string): Reading[] {
 const tenth = (n: number) => Math.round(n * 10) / 10;
 /** The sum behind one model on one job, as the page writes it out: its points on every list, the weighted mean over the lists that have it, and the result once the best model is set to 100.
  *  `exact`: the numbers shown give the result when somebody counts them again. The parts come rounded from partsOf, so one model in a few is a point off. */
-export interface Sum { job: Job; name: string; maker: string; parts: { source: Source; pts?: number }[]; weight: number; mean: number; best: { name: string; maker: string; mean: number }; final: number; exact: boolean }
+export interface Sum { job: Job; name: string; maker: string; parts: { source: Source; pts?: number; label: string }[]; weight: number; mean: number; best: { name: string; maker: string; mean: number }; final: number; exact: boolean }
 function meanOf(job: Job, name: string) {
-  const parts = partsOf(job, name); const on = parts.filter((p) => p.pts !== undefined); const weight = on.reduce((n, p) => n + p.source.weight, 0);
+  const names = listsOf(job); const parts = partsOf(job, name).map((p, i) => ({ ...p, label: names[i].label })); const on = parts.filter((p) => p.pts !== undefined); const weight = on.reduce((n, p) => n + p.source.weight, 0);
   return { parts, weight, mean: weight ? tenth(on.reduce((n, p) => n + p.pts! * p.source.weight, 0) / weight) : 0 };
 }
 export function sumOf(job: Job, name: string): Sum | undefined {
@@ -75,7 +80,8 @@ export function sumOf(job: Job, name: string): Sum | undefined {
 }
 /** The model the page follows through a job: not the best one, on as many lists as possible, with a sum that counts exactly, and in the middle of the marks where there is one. */
 export function followed(job: Job): Sum | undefined {
-  const board = ranking(job.id); const sums = board.slice(1).flatMap((e) => sumOf(job, e.name) ?? []);
+  /* a model with nothing on the main list is not lifted by the others, so its sum would not add up */
+  const board = ranking(job.id); const sums = board.slice(1).flatMap((e) => sumOf(job, e.name) ?? []).filter((x) => x.parts[0].pts !== 0);
   const on = (s: Sum) => s.parts.filter((p) => p.pts !== undefined).length; const mid = (s: Sum) => ['strong', 'fair'].includes(gradeOf(s.final));
   return sums.sort((a, b) => on(b) - on(a) || Number(b.exact) - Number(a.exact) || Number(mid(b)) - Number(mid(a)))[0] ?? (board[0] && sumOf(job, board[0].name));
 }

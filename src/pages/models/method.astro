@@ -2,9 +2,10 @@
 import Layout from '../../layouts/Layout.astro';
 import { CHECKED, JOBS, MEDIA_MAKER, MODELS } from '../../data/models';
 import { SITE } from '../../data/site';
-import { FAIR, GRADES, STRONG, gradeOf, markOf } from '../../lib/grid';
-import { HOLDS, LEVEL, NEAR, closeCall, money, picks, sourcesOf, speedOf } from '../../lib/models';
-import { HALF, allLists, followed, mapOf, publishers, readings, shownJob, sourceUrls, type Rule } from '../../lib/method';
+import { FAIR, GRADES, STRONG, TEXT_JOBS, gradeOf, markOf, spotOf, strongIn } from '../../lib/grid';
+import { PLANS } from '../../lib/guide';
+import { HOLDS, LEVEL, NEAR, closeCall, money, picks, speedOf } from '../../lib/models';
+import { HALF, allLists, followed, listsOf, mapOf, publishers, readings, shownJob, sourceUrls, type Rule } from '../../lib/method';
 import Marks from '../../components/models/Marks.astro';
 import Mark from '../../components/models/Mark.astro';
 import Sub from '../../components/models/Sub.astro';
@@ -37,7 +38,7 @@ const sayOf = (r: (typeof lines)[number]) =>
   : `${r.name} scores ${r.score} where ${r.best} scores ${r.top}. That is ${r.points} points.`;
 
 /* 3. the weights */
-const weights = JOBS.map((job) => ({ job, parts: sourcesOf(job) }));
+const weights = JOBS.map((job) => ({ job, parts: listsOf(job) }));
 const multi = weights.filter((w) => w.parts.length > 1).length;
 const on = sum ? sum.parts.filter((p) => p.pts !== undefined) : [];
 const formula = on.length > 1 ? `(${on.map((p) => `${p.pts} × ${num(p.source.weight)}`).join(' + ')}) ÷ ${num(sum!.weight)} = ${sum!.mean}` : '';
@@ -55,12 +56,17 @@ const half = HALF === 2 ? 'half' : `a ${HALF}th`;
 const RULES: Record<string, string> = {
   best: 'The highest result on the list.',
   value: `The highest result at ${half} the price of the best or less.`,
-  cheap: `The cheapest one that still holds up: ${Math.round(HOLDS.vote * 100)} points or more where people vote, ${Math.round(HOLDS.scored * 100)} where a test is scored.`,
+  cheap: `The cheapest one that still holds up: ${Math.round(HOLDS.vote * 100)} points or more where people vote, ${Math.round(HOLDS.scored * 100)} where a test is scored, over all the lists and on the main one alone.`,
 };
 const unit = shown.unit.startsWith('per ') ? shown.unit : `for ${shown.unit}`;
 const closeJob = [shown, ...JOBS].find((j) => closeCall(j)); const close = closeJob && closeCall(closeJob);
 const fast = close && speedOf(close.take.name) && speedOf(close.over.name) ? ` and writes ${speedOf(close.take.name)} tokens a second against ${speedOf(close.over.name)}` : '';
 const side = (x: number) => (x > 0.8 ? 'is-r' : x < 0.2 ? 'is-l' : '');
+
+/* the close: a corner of the table on Models by job, with the strongest model of each of the four makers most people pay */
+const peekJobs = [...new Set(TEXT_JOBS.map((j) => j.group))].flatMap((g) => TEXT_JOBS.filter((j) => j.group === g).slice(0, 2));
+const onPeek = (name: string) => peekJobs.filter((j) => spotOf(j, name)).length;
+const peek = PLANS.flatMap((mk) => MODELS.filter((m) => m.maker === mk && !m.retired).sort((a, b) => onPeek(b.name) - onPeek(a.name) || strongIn(b.name).strong.length - strongIn(a.name).strong.length).slice(0, 1));
 
 const title = 'How the AI model picks are made';
 const description = `Every number comes from public lists of blind votes and scored tests. How they go on one scale, get their weights and become a mark and three picks, on real numbers checked ${checked}.`;
@@ -101,7 +107,7 @@ const schema = [
                 <div class:list={['mm-src__p', p.lists.length > 3 && 'is-wide']}>
                   <p class="mm-src__by"><a href={p.href} rel="noopener">{`${p.by}\u00a0↗`}</a><small>{kinds(p.rules)}</small></p>
                   <ul class="mm-src__l" aria-label={`Lists from ${p.by}`}>
-                    {p.lists.map((l) => <li><a href={l.source.url} rel="noopener"><JobIcon id={l.job.id} s={18} />{`${l.job.name}\u00a0↗`}</a></li>)}
+                    {p.links.map((l) => <li><a href={l.url} rel="noopener"><JobIcon id={l.job.id} s={18} />{l.n > 1 ? `${l.job.name}, ${l.n} lists\u00a0↗` : `${l.job.name}\u00a0↗`}</a></li>)}
                   </ul>
                 </div>
               ))}
@@ -139,12 +145,12 @@ const schema = [
             <div class="mm-fig">
               <ul class="mm-w">
                 {weights.map((w) => (
-                  <li class="mm-w__row">
+                  <li class:list={['mm-w__row', w.parts.some((l) => l.source.share < 0.22) && 'has-key']}>
                     <span class="mm-w__job"><JobIcon id={w.job.id} s={18} />{w.job.name}</span>
                     <span class="mm-w__bar">
-                      {w.parts.map((s, i) => <span class={`mm-w__seg is-${Math.min(i, 3)}`} style={`--w:${s.share * 100}%`} title={`${s.by}, ${pct(s.share)}`}><b>{s.by}</b><em>{pct(s.share)}</em></span>)}
+                      {w.parts.map((l, i) => <span class={`mm-w__seg is-${Math.min(i, 3)}`} style={`--w:${l.source.share * 100}%`} title={`${l.label}, ${pct(l.source.share)}`}><b>{l.source.by}</b><em>{pct(l.source.share)}</em></span>)}
                     </span>
-                    <span class="mm-w__key">{w.parts.map((s) => `${s.by} ${pct(s.share)}`).join(', ')}</span>
+                    <span class="mm-w__key">{w.parts.map((l) => `${l.label} ${pct(l.source.share)}`).join(' · ')}</span>
                   </li>
                 ))}
               </ul>
@@ -154,7 +160,7 @@ const schema = [
                   <ul class="mm-sum__l">
                     {sum.parts.map((p) => (
                       <li class:list={[p.pts === undefined && 'is-off']}>
-                        <span>{p.source.by}</span>
+                        <span>{p.label}</span>
                         <span class="mm-sum__bar" style={`--p:${p.pts ?? 0}%`}><i></i></span>
                         <b>{p.pts ?? 'Not listed'}</b>
                         <small>{p.pts === undefined ? 'does not count' : sum.parts.length > 1 ? `× ${num(p.source.weight)}` : ''}</small>
@@ -162,7 +168,7 @@ const schema = [
                     ))}
                   </ul>
                   {formula
-                    ? <p class="mm-sum__eq"><span>{formula}</span><span>{sum.best.name} gets {sum.best.mean} the same way and is set to 100, so {sum.name} has <b>{sum.final} points</b>.</span></p>
+                    ? <p class="mm-sum__eq"><span>{formula}</span><span>{sum.best.mean === 100 ? <>{sum.best.name} gets 100 the same way, so {sum.name} has <b>{sum.final} points</b>.</> : <>{sum.best.name} gets {sum.best.mean} the same way and is set to 100. {sum.mean} of {sum.best.mean} gives {sum.name} <b>{sum.final} points</b>.</>}</span></p>
                     : <p class="mm-sum__eq"><span>With one list, its points are the result: <b>{sum.final} points</b>.</span></p>}
                 </div>
               )}
@@ -232,6 +238,22 @@ const schema = [
       </div>
     </section>
 
-    <section class="page-ask pg-sec"><div class="panel cmp-ask"><div><h2 class="t-h3">See it on every model</h2><p class="pg-lede">One table, every job, a mark for each.</p></div><a class="btnx btnx--ink" href="/models/jobs/">Models by job</a></div></section>
+    <section class="pg-sec mm-end" aria-labelledby="every">
+      <div class="mm-stage">
+        <div class="mm-end__win">
+          <div class="mm-end__say">
+            <h2 class="t-h2" id="every">See it on every model</h2>
+            <p class="pg-lede">One table, every job, a mark for each. Narrow it to the makers you pay for and tick two to compare them.</p>
+            <a class="btnx btnx--ink" href="/models/jobs/">Models by job</a>
+          </div>
+          <div class="mm-end__peek" aria-hidden="true">
+            <div class="mm-end__row mm-end__head"><span></span>{peekJobs.map((j) => <span><JobIcon id={j.id} s={20} /><small>{j.name}</small></span>)}</div>
+            {peek.map((m) => (
+              <div class="mm-end__row"><span class="mm-end__m"><Mark maker={m.maker} s={30} /><b>{m.name}</b></span>{peekJobs.map((j) => { const s = spotOf(j, m.name); return <span>{s && <Fragment set:html={markOf(s.grade, s.grade === 'best')} />}</span>; })}</div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
   </div>
 </Layout>

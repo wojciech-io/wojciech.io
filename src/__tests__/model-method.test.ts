@@ -14,6 +14,9 @@ describe('the lists behind a job', () => {
       });
     }
   });
+  it('tell two lists of one publisher on a job apart', () => {
+    for (const job of JOBS) { const names = listsOf(job).map((l) => l.label); expect(new Set(names).size, job.id).toBe(names.length); }
+  });
   it('are all credited: every address once, every list under its publisher', () => {
     const all = allLists(); expect(all.length).toBeGreaterThanOrEqual(JOBS.length);
     expect(new Set(sourceUrls())).toEqual(new Set(all.map((l) => l.source.url)));
@@ -43,7 +46,9 @@ describe('the sum of one model', () => {
   it('gives the points of the rule for nearly every model, and exactly for the one the page follows', () => {
     let off = 0; let all = 0;
     for (const job of JOBS) for (const e of ranking(job.id)) {
-      const s = sumOf(job, e.name)!; all++; expect(s.final).toBe(pts(job, e));
+      const s = sumOf(job, e.name)!; expect(s.final).toBe(pts(job, e));
+      /* the rule does not lift a model with nothing on the main list, so the page never shows such a sum */
+      if (s.parts[0].pts === 0) continue; all++;
       const again = Math.round((100 * s.mean) / s.best.mean); expect(Math.abs(again - s.final), `${job.id}, ${e.name}`).toBeLessThanOrEqual(1); if (again !== s.final) off++; else expect(s.exact).toBe(true);
     }
     expect(off / all).toBeLessThan(0.2);
