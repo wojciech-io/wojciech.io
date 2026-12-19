@@ -33,6 +33,17 @@ jobs:
             node scripts/espresso-email.mjs issue "apps/subscribe/src/email/samples/$f" --out out
           done
 
+      # Right after a merge the site may not be deployed yet, and the mail's pictures live
+      # there: wait up to 15 minutes for the newest of them before sending.
+      - name: Wait for the pictures on wojciech.io
+        run: |
+          for i in $(seq 1 30); do
+            code=$(curl -s -o /dev/null -w "%{http_code}" https://wojciech.io/images/email/espresso/cut-openai.jpg)
+            [ "$code" = "200" ] && { echo "pictures are live"; exit 0; }
+            echo "not yet ($code), waiting"; sleep 30
+          done
+          echo "the pictures are not on wojciech.io: deploy first"; exit 1
+
       # The key stays scoped to this step, so no other step or action can read it.
       - name: Send to hello@wojciech.io (Resend)
         env:
