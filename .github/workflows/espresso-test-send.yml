@@ -34,11 +34,12 @@ jobs:
           done
 
       # Right after a merge the site may not be deployed yet, and the mail's pictures live
-      # there: wait up to 15 minutes for the newest of them before sending.
+      # there: wait up to 15 minutes for the newest of them before sending. The site answers
+      # the default curl agent with 403, so the check names itself, as the headers check does.
       - name: Wait for the pictures on wojciech.io
         run: |
           for i in $(seq 1 30); do
-            code=$(curl -s -o /dev/null -w "%{http_code}" https://wojciech.io/images/email/espresso/cut-openai.jpg)
+            code=$(curl -s -o /dev/null -w "%{http_code}" --max-time 15 -A "wojciech-io-espresso-check/1.0" https://wojciech.io/images/email/espresso/cut-openai.jpg)
             [ "$code" = "200" ] && { echo "pictures are live"; exit 0; }
             echo "not yet ($code), waiting"; sleep 30
           done
