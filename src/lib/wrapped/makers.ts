@@ -4,6 +4,14 @@ import { drawFacts, factsHeight, planFacts } from './objects';
 import { INK, LIME, pct, pen } from './pen';
 import { toolsByShare, type Year } from './types';
 
+/* Under the name "Claude", the model "Claude Opus 5.5" becomes "Opus 5.5", so the line reads "Claude Opus 5.5" and not
+   "Claude Claude Opus 5.5". Both come from the pasted answer, so this compares text and never builds a pattern from it. */
+function withoutName(model: string | undefined, name: string) {
+  if (!model || model.length <= name.length || model.slice(0, name.length).toLowerCase() !== name.toLowerCase()) return model;
+  const rest = model.slice(name.length);
+  return /^\s/.test(rest) ? rest.trimStart() : model;
+}
+
 export function drawMakers(canvas: HTMLCanvasElement, year: Year, d: boolean, W: number, H: number, k: number) {
   const p = pen(canvas, W, H, k), { c } = p, m = 64, tall = H / W > 1.5, mute = d ? '#a7adb0' : '#555b5d';
   const tools = toolsByShare(year).slice(0, 4), sum = tools.reduce((a, x) => a + x.share, 0), foot = H - (tall ? 130 : 54);
@@ -25,7 +33,7 @@ export function drawMakers(canvas: HTMLCanvasElement, year: Year, d: boolean, W:
     if (!i) {
       const base = q.y + q.h - 52, nw = p.width(pct(q.tool.share), big, 500, -0.04);
       p.text(pct(q.tool.share), px - big * 0.04, base - 66, { size: big, track: -0.04, color: l.ink });
-      const full = [q.tool.name, q.tool.model?.replace(new RegExp(`^${q.tool.name}\\s+`, 'i'), '')].filter(Boolean).join(' '), fs = p.fit(full, nw + 90, 50, 500, -0.035, 34);
+      const full = [q.tool.name, withoutName(q.tool.model, q.tool.name)].filter(Boolean).join(' '), fs = p.fit(full, nw + 90, 50, 500, -0.035, 34);
       p.text(p.clip(full, nw + 90, fs, 500, -0.035), px, base, { size: fs, track: -0.035, color: l.ink });
       place(Math.max(px + nw + 110, m + p.width(`My ${year.year} with AI`, ts, 500, -0.045) + 80), q.y + (tall ? 120 : 46), W - m, q.y + Math.min(q.h, 620) - 46, true);
     } else {
