@@ -41,8 +41,8 @@ export interface Job {
   /** How much the main list counts next to the other lists of this job. 2 when not set. */
   weight?: number;
 }
-/** One more public list for a job, next to the main one in JOBS. `weight`: how much it counts. `low`: a smaller number is better. `rows`: a model's name as we write it, and its score there. */
-export interface Board { id: string; job: string; by: string; url: string; kind: Job['kind']; weight: number; low?: boolean; test: string; read: string; dated?: string; rows: [name: string, score: number, setting?: string][] }
+/** One more public list for a job, next to the main one in JOBS. `weight`: how much it counts. `low`: a smaller number is better. `via`: who republishes the list we read. `rows`: a model's name as we write it, and its score there. */
+export interface Board { id: string; job: string; by: string; url: string; kind: Job['kind']; weight: number; low?: boolean; test: string; read: string; dated?: string; via?: { by: string; url: string }; rows: [name: string, score: number, setting?: string][] }
 export const BOARDS = more.boards as unknown as Board[];
 const arena = (path: string) => `https://arena.ai/leaderboard/${path}`;
 const aa = (path: string) => `https://artificialanalysis.ai/${path}`;
