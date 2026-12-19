@@ -1,7 +1,9 @@
 // Reads the lists that come from Arena and prints them as lines for src/data/model-lists.
 // The numbers come from the open dataset Arena publishes (lmarena-ai/leaderboard-dataset, CC BY 4.0),
-// not from its website, which its terms close to scripts. The dataset has no prices, so a line keeps
+// not from its website, which its terms close to scripts. The vote lists have no prices, so a line keeps
 // the price it already has in the list file and a line that is new is printed apart, without one.
+// The agent list (back end) has its own price, the median dollars of one task, and a score measured from
+// the average model, which stands at 0.
 // It writes the lists, then run: node scripts/models-build.mjs. A list that does not answer stays as it was.
 //
 //   NODE_USE_ENV_PROXY=1 node scripts/models-read-arena.mjs          every list
@@ -14,9 +16,9 @@ import { key, rewrite } from './models-list-file.mjs';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const lists = join(root, 'src/data/model-lists');
 const API = 'https://datasets-server.huggingface.co/filter?dataset=lmarena-ai%2Fleaderboard-dataset&split=latest';
-/** job: [part of the dataset, category, lists of language models are matched to _models.txt].
- *  Back end is not here: the dataset gives that list as a raw score and a median price, not the index the page shows. */
+/** job: [part of the dataset, category, lists of language models are matched to _models.txt]. */
 export const WHERE = {
+  backend: ['agent', 'overall', true],
   frontend: ['webdev', 'overall', true],
   quick: ['text', 'instruction_following', true],
   stories: ['text', 'creative_writing', true],
@@ -57,7 +59,10 @@ for (const job of process.argv[2] ? [process.argv[2]] : Object.keys(WHERE)) {
   if (!WHERE[job]) throw new Error(`no list "${job}" here: ${Object.keys(WHERE).join(', ')}`);
   try {
     const [config, category, text] = WHERE[job];
-    const now = (await rows(config, category)).sort((a, b) => b.rating - a.rating);
+    /* a vote list gives a rating; the agent list a score from the average model, and the price of one task */
+    const value = (r) => (typeof r.rating === 'number' ? Math.round(r.rating) : Number(r.score.toFixed(4)));
+    const paid = (r) => (typeof r.cost_per_task_p50 === 'number' && r.cost_per_task_p50 > 0 ? String(Number(r.cost_per_task_p50.toFixed(r.cost_per_task_p50 < 0.1 ? 4 : 2))) : undefined);
+    const now = (await rows(config, category)).filter((r) => Number.isFinite(r.rating ?? r.score)).sort((a, b) => (b.rating ?? b.score) - (a.rating ?? a.score));
     const path = join(lists, `${job}.txt`);
     const file = readFileSync(path, 'utf8').split('\n').filter((l) => l.trim() && !l.startsWith('#')).map((l) => l.split('|'));
     const price = new Map(file.map(([name, , cost]) => [key(name), cost]));
@@ -70,8 +75,8 @@ for (const job of process.argv[2] ? [process.argv[2]] : Object.keys(WHERE)) {
     const kept = []; const fresh = []; const seen = new Set();
     for (const r of now) {
       const name = label(r); if (!name || seen.has(key(name))) continue; seen.add(key(name));
-      const cost = price.get(key(name));
-      if (cost === undefined) fresh.push(`${name}|${Math.round(r.rating)}`); else kept.push(`${name}|${Math.round(r.rating)}|${cost}`);
+      const cost = paid(r) ?? price.get(key(name));
+      if (cost === undefined) fresh.push(`${name}|${value(r)}`); else kept.push(`${name}|${value(r)}|${cost}`);
     }
     const dated = [...new Set(now.map((r) => r.leaderboard_publish_date))].sort().at(-1);
     const lost = rewrite(path, kept, dated);

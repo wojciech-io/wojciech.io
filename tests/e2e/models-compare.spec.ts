@@ -48,8 +48,8 @@ test.describe('comparing models', () => {
     /* the one that wins the most stands the highest, on the same ground */
     const boxes = await Promise.all((await cards.all()).map(async (c) => ({ n: await c.locator('.cx-c__j li').count(), box: (await c.locator('.cx-c__j').boundingBox())! }))); const [low, high] = boxes.sort((a, b) => a.n - b.n);
     expect(high.box.y).toBeLessThan(low.box.y); expect(Math.abs(high.box.y + high.box.height - low.box.y - low.box.height)).toBeLessThan(1);
-    /* nothing to choose between: one line, nobody marked */
-    await page.getByLabel('First model').selectOption('claude-haiku-5-5'); await page.getByLabel('Second model').selectOption('gemini-3-8-flash');
+    /* nothing to choose between: one line, nobody marked. MAI-Code-2.1 is on one list only, so this pair has no winner while the lists are refreshed */
+    await page.getByLabel('First model').selectOption('claude-haiku-5-5'); await page.getByLabel('Second model').selectOption('mai-code-2-1');
     await expect(page.locator('[data-take]')).toHaveText('No winner here'); await expect(why).toHaveCount(1); await expect(cards.locator('.ky.on')).toHaveCount(0);
   });
 
