@@ -1,0 +1,138 @@
+---
+title: "Know what your SaaS tools cost, and trust the growth numbers"
+seoTitle: "SaaS tool cost ledger and a growth dashboard to trust"
+description: "A ledger that checks a SaaS company's software costs against the monthly books, and a growth dashboard where every number has a source. How I built both."
+publishedAt: "2026-12-19"
+tags:
+  - Internal tools
+  - SaaS costs
+  - Growth dashboard
+  - Data quality
+  - Cloudflare Workers
+category: "Operator Playbooks"
+coverType: "chart"
+coverImage: "/images/insights/saas-tool-costs-ledger-growth-dashboard.webp"
+featured: false
+draft: false
+tldr:
+  - "Every tool is one monthly line: yearly plans divided by twelve, per-seat plans times seats, other currencies at the central bank rate"
+  - "The month's books arrive as a file and wait. Amounts change only after a person compares them and applies them"
+  - "In the dashboard every metric has a source, a definition and a formula, and a tile says so when two sources disagree"
+faq:
+  - q: "What is a SaaS tool cost ledger?"
+    a: "A list of every software tool a company pays for, with each price turned into one monthly figure in one currency, and checked against the books once a month. It tells you the monthly total, how much of it is a guess and which lines nobody can explain."
+  - q: "Why not let the books update the ledger by themselves?"
+    a: "Because a difference is information. More seats, a price change, a late invoice or a tool nobody cancelled all show up as a difference. If the books overwrite the ledger, nobody asks why."
+  - q: "How do you make a growth dashboard people trust?"
+    a: "Give every number a written definition with its source and formula, show when each source last refreshed, compare sources that should agree, and do not show a change in percent when one of the periods is incomplete."
+  - q: "Does the dashboard store personal data?"
+    a: "No. It keeps daily totals by date, channel and campaign. Emails are hashed in memory to match records and are never stored."
+  - q: "Can I use the ledger without building an app?"
+    a: "Yes. The template on this site is a spreadsheet with the same rules: one monthly line per tool, a column for what the books say, and a match column that flags the lines to explain."
+---
+
+At a SaaS company I work with, two questions had no single answer. What does our software cost a month? And which of our growth numbers do we use when two tools disagree? Both answers lived in several places at once: invoices, card statements, old spreadsheets, ad accounts, analytics, billing.
+
+I built one internal tool for each. A ledger of software costs, checked against the monthly books. And a growth dashboard where every number carries its source and its definition. This article is about the rules inside them, because the rules travel and the code does not need to.
+
+<StatRow cols={4}>
+  <Stat value="2 days" label="first commit to a live dashboard" sub="from the repository history" />
+  <Stat value="~30" label="metrics with a written definition" sub="source, formula and a check" />
+  <Stat value="35 days" label="read again on every run" sub="so late corrections land" />
+  <Stat value="0" label="personal data stored" sub="emails hashed in memory only" />
+</StatRow>
+
+## The ledger: one monthly line per tool
+
+Every tool gets one row, the free ones too, because a free plan with a limit is a cost waiting to happen. The price goes in the way it is paid: amount, currency, period, flat or per seat. The ledger turns it into one monthly figure. Yearly plans are divided by twelve, per-seat plans are multiplied by seats, a one-off counts as zero a month, and other currencies use the central bank rate, refreshed every few hours and marked when it is stale.
+
+Each row also says how sure it is. Fixed means there is an invoice. Estimate means usage based or remembered. Unknown means nobody has found the invoice yet, and it stays unknown: never a zero that makes the total look finished. Every tool has an owner by role and a status: keep, review, drop, build or cancelled.
+
+<ThemePair
+  light="/images/insights/tool-costs-ledger-light.webp"
+  dark="/images/insights/tool-costs-ledger-dark.webp"
+  width={1600}
+  height={1000}
+  alt="The cost ledger: a notice that the November books arrived and are not applied, with Compare and Apply buttons; a group of four lines to explain with ledger, books and difference columns; a group of seven lines that match; and a side panel with the monthly cost, the share on an invoice, exchange rates and two duplicates"
+  url="ledger.fernwood.example"
+  caption="The ledger, rebuilt on fictional tools and amounts. Four lines differ from the books, and nothing changes until someone applies them."
+/>
+
+## The books never overwrite the ledger
+
+<ProcessFlow
+  steps={[
+    { label: "Arrive", body: "The month's books arrive as one file: uploaded, sent by a script with a key, or from the command line." },
+    { label: "Wait", body: "They sit next to the ledger, marked as not applied." },
+    { label: "Apply", body: "A person compares them and applies them. Only then do amounts change." },
+    { label: "Decide", body: "Lines that still differ go into their own group until someone explains them." },
+  ]}
+/>
+
+This is the rule I would keep if I kept only one. A difference between the ledger and the books is information: more seats than last month, a price change, an invoice that came late, a tool nobody cancelled. If the books silently overwrite the ledger, nobody asks why. So the ledger groups its lines into three: to explain, matches and ended.
+
+The same data answers other questions in other views. A map shows every tool by area, dashed where the amount is unknown. The duplicates view lists tools that do the same job, and the who-uses-what view shows what each team depends on. Only company accounts on an allowlist can sign in. The server checks every write, and when a check cannot run, the app refuses the request.
+
+## The dashboard: every number has a definition
+
+The growth dashboard reads ads, web analytics, billing and the product database into daily tables by date, channel and campaign. It does not store people. Emails are hashed in memory to match records and are never written down.
+
+What makes people trust it is not the charts. It is the page of definitions behind them. About 30 metrics each have a source, a definition, a formula and a note on what they should agree with. Open any number and you see where it came from.
+
+<ThemePair
+  light="/images/insights/tool-costs-growth-dashboard-light.webp"
+  dark="/images/insights/tool-costs-growth-dashboard-dark.webp"
+  width={1600}
+  height={1000}
+  alt="The growth dashboard: tiles for trial sign-ups, ad spend and cost per trial; a weekly bar chart where weeks before a source started are hatched; an open definition of cost per trial with its formula and sources; a table by channel; a panel comparing sources that should agree; and a list of sources with their last refresh, one marked late"
+  url="growth.fernwood.example"
+  caption="The dashboard, rebuilt on fictional data. The definition of cost per trial is one click away, and the late billing source is marked, not hidden."
+/>
+
+The rules in it are small and each one prevents a specific wrong number.
+
+<DataTable
+  columns={[
+    { key: "rule", label: "Rule" },
+    { key: "why", label: "The wrong number it prevents" },
+  ]}
+  rows={[
+    { rule: "Every run reads the last 35 days again", why: "A source that sends corrections a week later, and a dashboard that never notices" },
+    { rule: "A change in percent shows only when both periods are complete", why: "A half week compared with a full one and called a drop" },
+    { rule: "Days before a source started are hatched, not drawn as zero", why: "A channel that looks like it grew from nothing" },
+    { rule: "Two sources that should agree are compared, with a 15% margin", why: "Two numbers for one thing, and each team quoting its own" },
+    { rule: "A source turns yellow after two and a half missed refreshes", why: "A chart that looks current while one input stopped a day ago" },
+    { rule: "A failed run is a retry first and an error only when it stays failed", why: "Alarms that everyone learns to ignore" },
+  ]}
+/>
+
+It runs on a free plan, so it was built around the limits. Each run reads one source. Only changed rows are written. Filling in history happens in small portions over several runs. The first version went live two days after the first commit, and the work after that was definitions and checks, not charts.
+
+## Who did what
+
+I designed both tools, set the rules above and reviewed what was built. Parallel Claude Code sessions wrote most of the code under my direction.
+
+<Callout type="tip" title="Take the template">
+  The ledger works as a spreadsheet too. The [SaaS tool cost ledger](/resources/saas-tool-cost-ledger/) has the monthly line per tool, a column for the books, a match column and a summary that counts the guesses, with twelve fictional tools as examples. The case page is [Tool cost ledger and growth dashboard](/work/tool-cost-ledger/).
+</Callout>
+
+## What is not in this article
+
+No costs, revenue, sign-ups or conversion rates of the company. Those belong to it. Every number in the screenshots is made up, and the totals in them add up only to each other.
+
+## Questions people ask
+
+<FAQ
+  schema={false}
+  items={[
+    { question: "What is a SaaS tool cost ledger?", answer: "A list of every software tool a company pays for, with each price turned into one monthly figure in one currency, and checked against the books once a month. It tells you the monthly total, how much of it is a guess and which lines nobody can explain." },
+    { question: "Why not let the books update the ledger by themselves?", answer: "Because a difference is information. More seats, a price change, a late invoice or a tool nobody cancelled all show up as a difference. If the books overwrite the ledger, nobody asks why." },
+    { question: "How do you make a growth dashboard people trust?", answer: "Give every number a written definition with its source and formula, show when each source last refreshed, compare sources that should agree, and do not show a change in percent when one of the periods is incomplete." },
+    { question: "Does the dashboard store personal data?", answer: "No. It keeps daily totals by date, channel and campaign. Emails are hashed in memory to match records and are never stored." },
+    { question: "Can I use the ledger without building an app?", answer: "Yes. The template on this site is a spreadsheet with the same rules: one monthly line per tool, a column for what the books say, and a match column that flags the lines to explain." },
+  ]}
+/>
+
+*The company name, the tools, the people and the data in the screenshots are fictional. I rebuilt the screens for this article. The rules and the way the tools work are real.*
+
+**Related:** [Design dashboards for the day an input is late](/insights/dashboard-with-late-data/) · [From WordPress to Astro with an editor the team can use](/insights/wordpress-to-astro-workers-visual-editor/) · [When to build your GTM tool and when to just buy one](/insights/gtm-tools-build-vs-buy-decision-framework/)

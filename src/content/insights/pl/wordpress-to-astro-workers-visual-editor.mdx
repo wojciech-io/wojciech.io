@@ -1,0 +1,164 @@
+---
+title: "Z WordPressa do Astro, z edytorem, z którego zespół korzysta"
+seoTitle: "WordPress do Astro na Workers, z edytorem wizualnym"
+description: "Jak w sześć tygodni przeniosłem stronę firmy SaaS z WordPressa do Astro na Workers: edytor na stronie, zatwierdzane wydania, 168 testowanych przekierowań."
+publishedAt: "2026-12-19"
+tags:
+  - "Migracja strony"
+  - "Astro"
+  - "Cloudflare Workers"
+  - "Przekierowania"
+  - "Zgody"
+featured: false
+draft: false
+coverImage: "/images/insights/wordpress-to-astro-workers-visual-editor.webp"
+coverType: "product"
+category: "Operator Playbooks"
+locale: "pl"
+translationOf: "wordpress-to-astro-workers-visual-editor"
+tldr:
+  - "Zespół zmienia teksty, zdjęcia i filmy na prywatnej kopii strony. Jedna osoba wydaje zatwierdzony stan na produkcję, a jeden krok go cofa"
+  - "340 starych adresów, każdy z rokiem danych z analityki i wyszukiwarki, dało 168 reguł przekierowań. Testy sprawdzają każdą regułę i padają na łańcuchu albo pętli"
+  - "Na lokalnym buildzie produkcyjnym Lighthouse daje stronie głównej 99 za wydajność na telefonie. Stara strona miała 57 do 58"
+faq:
+  - q: "Po co przenosić stronę marketingową z WordPressa?"
+    a: "Tutaj z trzech powodów: każda zmiana tekstu czekała na programistę, strony wolno ładowały się na telefonach, a po latach wtyczek zostały przekierowania, których nikt nie umiał wyjaśnić. Statyczna strona załatwia szybkość. Edytor i proces wydań załatwiają czekanie."
+  - q: "Czy osoby, które nie programują, mogą edytować stronę w Astro?"
+    a: "Tak, jeśli dostaną do tego edytor. Tutaj zmieniają teksty, zdjęcia i filmy na prywatnej kopii strony, a administrator wydaje zatwierdzony stan. Układ, ceny, formularze i linki zostają poza edytorem."
+  - q: "Jak nie stracić ruchu z wyszukiwarki przy migracji?"
+    a: "Spisać każdy stary adres z rokiem danych z analityki i wyszukiwarki, podjąć decyzję dla każdego i przetestować każde przekierowanie przed przełączeniem. Test, który pada na łańcuchu, pętli albo brakującym celu, łapie to, czego nie złapie klikanie."
+  - q: "Ile to trwało?"
+    a: "Około sześciu tygodni od pierwszego commita do przełączenia domeny. Większość kodu pisały równoległe sesje Claude Code, którymi kierowałem."
+  - q: "Czy edytor jest na stronie produkcyjnej?"
+    a: "Nie. Build produkcyjny go nie zawiera, a test przerywa build, jeśli edytor się w nim pojawi."
+---
+
+Firma programistyczna z wąskiego rynku B2B miała stronę na WordPressie. Każda zmiana tekstu czekała na programistę. Strony wolno ładowały się na telefonach. Po latach wtyczek zostały przekierowania, których nikt nie umiał wyjaśnić. A przeprowadzka nie mogła kosztować firmy ruchu z wyszukiwarki.
+
+Prowadziłem przebudowę. Około sześciu tygodni po pierwszym commicie nowa strona przejęła domenę. To statyczne Astro na Cloudflare Workers, zespół edytuje ją bezpośrednio na stronie, a na produkcję trafia tylko stan, który ktoś zatwierdził.
+
+<StatRow cols={4}>
+  <Stat value="~6 tygodni" label="od pierwszego commita do przełączenia domeny" sub="z historii repozytorium" />
+  <Stat value="168" label="reguł przekierowań" sub="z 340 starych adresów" />
+  <Stat value="99" label="wydajność w Lighthouse" sub="strona główna, telefon, lokalny build produkcyjny" />
+  <Stat value="0" label="opcjonalnych zapytań przed zgodą" sub="sprawdza test na produkcji" />
+</StatRow>
+
+## Dlaczego zespół dostał edytor wizualny
+
+Pierwszym pomysłem był headless CMS z formularzami. Drugim zwykły panel z tekstami. Oba odpadły z tego samego powodu: ludzie myślą stronami, a nie polami. Nikt nie chce szukać w formularzu pola „podtytuł hero, wariant B”. Chcą kliknąć zdanie, o które im chodzi, i je zmienić.
+
+Dlatego edytor działa na prywatnej kopii strony. Otwierasz stronę i piszesz po zdaniu, które chcesz zmienić. Nowe zdjęcie upuszczasz na stare, a komentarz przypinasz w miejscu, którego dotyczy. Każdy zapis to commit, więc każda zmiana ma autora, godzinę i drogę powrotu.
+
+<ThemePair
+  light="/images/insights/wordpress-astro-release-editor-light.webp"
+  dark="/images/insights/wordpress-astro-release-editor-dark.webp"
+  width={1600}
+  height={1000}
+  alt="Edytor na prywatnej kopii strony: nagłówek edytowany w miejscu, przypięty komentarz z przyciskami Accept i Reply oraz panel wydania z trzema zatwierdzonymi zmianami, jedną czekającą, zaliczonymi testami i przyciskiem Release to production"
+  url="fernwood.example"
+  caption="Edytor odtworzony na fikcyjnych danych. Trzy zmiany są zatwierdzone, jedna czeka, a wychodzą tylko zatwierdzone."
+/>
+
+Edytor ma twarde granice. Pilnuje ich serwer, więc żadna sztuczka w przeglądarce ich nie obejdzie.
+
+<DataTable
+  columns={[
+    { key: "can", label: "Edytor może" },
+    { key: "cannot", label: "Edytor nie może" },
+  ]}
+  rows={[
+    { can: "Zmieniać tekst w miejscu", cannot: "Zmieniać układu ani kolejności sekcji" },
+    { can: "Podmieniać zdjęcia, filmy i ikony", cannot: "Zmieniać kolorów, przycisków ani linków" },
+    { can: "Przypinać komentarze i je akceptować", cannot: "Zmieniać cen ani formularzy" },
+    { can: "Pokazywać historię, podgląd i przywracanie", cannot: "Zmieniać menu ani stopki" },
+    { can: "Wyłączyć stronę, z przekierowaniem na zastępczą", cannot: "Publikować na produkcji bez wydania" },
+    { can: "Tworzyć nowy artykuł", cannot: "Istnieć w buildzie produkcyjnym" },
+  ]}
+/>
+
+## Na produkcję idzie jeden zatwierdzony stan
+
+<ProcessFlow
+  steps={[
+    { label: "Zmiana", body: "Ktoś zmienia tekst albo zdjęcie na prywatnej kopii. Zapis to commit na prywatną gałąź." },
+    { label: "Akceptacja", body: "Komentarze są przypięte w miejscu i zaakceptowane przed wydaniem." },
+    { label: "Wydanie", body: "Administrator wydaje jeden stan. Prywatna kopia najpierw go buduje i przepuszcza przez testy." },
+    { label: "Cofnięcie", body: "Jeden krok przywraca poprzednie wydanie, zapisane jako nowy commit." },
+  ]}
+/>
+
+Co dwie minuty zadanie sprawdza, czy prywatna kopia serwuje już commit, który ma wyjść, i dopiero wtedy przesuwa produkcję. Wydawać może jedna osoba. To ja.
+
+Cofnięcie nigdy nie przepisuje historii. Zapisuje nowy commit z poprzednią treścią, a test pada, jeśli cokolwiek w ścieżce wydania próbuje wymuszonego pusha. W buildzie produkcyjnym nie ma edytora i to też sprawdza osobny test.
+
+## Każdy stary adres dostał decyzję
+
+Spisałem 340 starych adresów z mapy strony, crawla, roku danych o stronach wejścia z analityki i roku kliknięć z wyszukiwarki. Każdy wiersz dostał te dane i decyzję: zostaje, przenosi się, łączy z innym albo znika. Wyszło z tego 168 reguł przekierowań. Dwadzieścia z nich odpowiada, że strony już nie ma, zamiast wysyłać ludzi w przypadkowe miejsce.
+
+Przekierowania, które przez lata nazbierały wtyczki starej strony, trafiły do tej samej mapy, żeby stare przekierowanie nie przetrwało jako drugi skok. Testy sprawdzają każdą regułę w lokalnym Workerze i jeszcze raz na prywatnej kopii. Padają na łańcuchu, pętli albo celu, który nie odpowiada.
+
+<ThemePair
+  light="/images/insights/wordpress-astro-redirect-tests-light.webp"
+  dark="/images/insights/wordpress-astro-redirect-tests-dark.webp"
+  width={1600}
+  height={1000}
+  alt="Przebieg testu przekierowań: kafle z liczbą starych adresów z decyzją, przetestowanych reguł, zerem łańcuchów, zerem pętli i jednym błędem oraz tabela starych adresów ze statusem, celem, skokami i wynikiem, w której połączona strona wskazuje cel zwracający 404"
+  url="fernwood.example"
+  caption="Przebieg testu odtworzony na fikcyjnych danych. Najcenniejszy jest jeden błąd: połączona strona wskazywała cel, którego jeszcze nie było."
+/>
+
+Treści przeniósł skrypt, nie ręce. Artykuły weszły słowo w słowo, a import zatrzymuje się na każdym zmienionym słowie. Zdjęcia zostały raz przekonwertowane do dwóch szerokości, co zmniejszyło je z 253 MB do 31 MB. Stare pliki mediów nadal odpowiadają pod starymi adresami, bo linkują do nich inne strony i stare newslettery. Stary WordPress zostaje tylko jako kopia zapasowa.
+
+## Zgody bez płatnego narzędzia
+
+Własny baner zastąpił płatne narzędzie do zgód. Zasady są krótkie. Nic opcjonalnego nie ładuje się przed zgodą. Brak odpowiedzi to odmowa. Przyciski zgody i odmowy wyglądają tak samo. Odpowiedź jest zapisana razem z wersją polityki, a po zmianie polityki baner pyta ponownie.
+
+Test na produkcji ładuje stronę, zapisuje każde zapytanie sprzed odpowiedzi i pada, jeśli któreś idzie do domeny analityki albo reklam. Znalazł zero.
+
+## Szybkość i dostępność, zmierzone raz i zapisane
+
+<DataTable
+  columns={[
+    { key: "page", label: "Strona i urządzenie" },
+    { key: "perf", label: "Wydajność" },
+    { key: "rest", label: "Dostępność, SEO, dobre praktyki" },
+  ]}
+  rows={[
+    { page: "Strona główna, telefon", perf: "99", rest: "100, 100, 100" },
+    { page: "Strona główna, komputer", perf: "100", rest: "100, 100, 100" },
+    { page: "Trzy inne strony, oba urządzenia", perf: "100", rest: "100, 100, 100" },
+    { page: "Stara strona główna na WordPressie, telefon", perf: "57 do 58", rest: "nie porównywałem" },
+  ]}
+/>
+
+To liczby laboratoryjne: Lighthouse 13.5, lokalny build produkcyjny, jeden przebieg każdej strony, 8 grudnia. Strona główna na telefonie miała largest contentful paint 2,0 s i zero przesunięć układu. Na starej stronie było to około 9,3 s. Skan axe z 4 grudnia nie znalazł żadnych naruszeń na czterech stronach w pięciu szerokościach. Dane z prawdziwych wizyt to inna miara i jej tu nie podaję.
+
+## Kto co zrobił
+
+Praca podzieliła się na trzy części. Ja wybrałem stack i kierunek edytora, zdecydowałem o każdym przekierowaniu, ustawiłem hosting i DNS i trzymam przycisk wydania. Większość kodu pisały równoległe sesje Claude Code, którymi kierowałem, a ja przeglądałem to, co zbudowały. Osoba odpowiedzialna za treści prowadziła teksty i redakcję. CEO zatwierdził ceny, polityki i teksty zgód.
+
+<Callout type="tip" title="Weź checklistę">
+  Testy z tej przeprowadzki są w [checkliście migracji z WordPressa](/resources/wordpress-migration-checklist/) (po angielsku): 20 punktów z warunkiem zaliczenia każdego, pięć punktów stopu i szablon mapy przekierowań z przykładowymi wierszami. Cały projekt w skrócie jest na [stronie projektu](/pl/work/saas-website-rebuild/).
+</Callout>
+
+## Czego nie ma w tym artykule
+
+Liczb ruchu, rejestracji ani przychodu. Należą do firmy. Od startu większość zmian na produkcji przeszła przez pull requesty, a nie przez przycisk wydania w edytorze. O taki podział mi chodziło: edytor służy do tekstów, zdjęć i artykułów, a wszystko, co zmienia strukturę, przechodzi przez code review.
+
+## Pytania, które ludzie zadają
+
+<FAQ
+  schema={false}
+  items={[
+    { question: "Po co przenosić stronę marketingową z WordPressa?", answer: "Tutaj z trzech powodów: każda zmiana tekstu czekała na programistę, strony wolno ładowały się na telefonach, a po latach wtyczek zostały przekierowania, których nikt nie umiał wyjaśnić. Statyczna strona załatwia szybkość. Edytor i proces wydań załatwiają czekanie." },
+    { question: "Czy osoby, które nie programują, mogą edytować stronę w Astro?", answer: "Tak, jeśli dostaną do tego edytor. Tutaj zmieniają teksty, zdjęcia i filmy na prywatnej kopii strony, a administrator wydaje zatwierdzony stan. Układ, ceny, formularze i linki zostają poza edytorem." },
+    { question: "Jak nie stracić ruchu z wyszukiwarki przy migracji?", answer: "Spisać każdy stary adres z rokiem danych z analityki i wyszukiwarki, podjąć decyzję dla każdego i przetestować każde przekierowanie przed przełączeniem. Test, który pada na łańcuchu, pętli albo brakującym celu, łapie to, czego nie złapie klikanie." },
+    { question: "Ile to trwało?", answer: "Około sześciu tygodni od pierwszego commita do przełączenia domeny. Większość kodu pisały równoległe sesje Claude Code, którymi kierowałem." },
+    { question: "Czy edytor jest na stronie produkcyjnej?", answer: "Nie. Build produkcyjny go nie zawiera, a test przerywa build, jeśli edytor się w nim pojawi." },
+  ]}
+/>
+
+*Nazwa firmy, ludzie i dane na zrzutach ekranu są fikcyjne. Ekrany odtworzyłem na potrzeby tego artykułu. Proces, testy i wyniki techniczne są prawdziwe.*
+
+**Powiązane:** [Migracja dużej strony B2B na nową platformę bez utraty pipeline'u](/pl/insights/enterprise-website-replatform-without-losing-pipeline/) · [Z Framera do Astro: decyzja build vs buy za tą stroną](/pl/insights/framer-to-astro-build-vs-buy-website-rebuild/) · [Ile kosztują narzędzia SaaS i którym liczbom wzrostu ufać](/pl/insights/saas-tool-costs-ledger-growth-dashboard/)

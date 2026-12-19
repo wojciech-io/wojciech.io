@@ -1,0 +1,140 @@
+---
+title: "Ile kosztują narzędzia SaaS i którym liczbom wzrostu ufać"
+seoTitle: "Rejestr kosztów narzędzi SaaS i dashboard wzrostu"
+description: "Rejestr, który porównuje koszty oprogramowania firmy SaaS z miesięcznymi księgami, i dashboard wzrostu, w którym każda liczba ma źródło. Jak zbudowałem oba."
+publishedAt: "2026-12-19"
+tags:
+  - "Narzędzia wewnętrzne"
+  - "Koszty SaaS"
+  - "Dashboard wzrostu"
+  - "Jakość danych"
+  - "Cloudflare Workers"
+featured: false
+draft: false
+coverImage: "/images/insights/saas-tool-costs-ledger-growth-dashboard.webp"
+coverType: "chart"
+category: "Operator Playbooks"
+locale: "pl"
+translationOf: "saas-tool-costs-ledger-growth-dashboard"
+tldr:
+  - "Każde narzędzie to jedna miesięczna pozycja: plany roczne dzielone przez dwanaście, plany za stanowisko mnożone przez liczbę stanowisk, inne waluty po kursie banku centralnego"
+  - "Księgi z danego miesiąca przychodzą jako plik i czekają. Kwoty zmieniają się dopiero wtedy, gdy ktoś je porówna i zastosuje"
+  - "W dashboardzie każda metryka ma źródło, definicję i wzór, a kafel mówi wprost, kiedy dwa źródła się nie zgadzają"
+faq:
+  - q: "Czym jest rejestr kosztów narzędzi SaaS?"
+    a: "Listą wszystkich narzędzi, za które firma płaci, w której każda cena jest zamieniona na jedną miesięczną kwotę w jednej walucie i raz w miesiącu porównana z księgami. Pokazuje miesięczną sumę, jaka jej część jest szacunkiem i których pozycji nikt nie umie wyjaśnić."
+  - q: "Dlaczego księgi nie aktualizują rejestru same?"
+    a: "Bo różnica to informacja. Więcej stanowisk, zmiana ceny, spóźniona faktura albo narzędzie, którego nikt nie wypowiedział, wychodzą właśnie jako różnica. Jeśli księgi nadpisują rejestr, nikt nie pyta dlaczego."
+  - q: "Jak zrobić dashboard wzrostu, któremu ludzie ufają?"
+    a: "Dać każdej liczbie spisaną definicję ze źródłem i wzorem, pokazywać, kiedy każde źródło ostatnio się odświeżyło, porównywać źródła, które powinny się zgadzać, i nie pokazywać zmiany procentowej, gdy jeden z okresów jest niepełny."
+  - q: "Czy dashboard przechowuje dane osobowe?"
+    a: "Nie. Trzyma dzienne sumy według daty, kanału i kampanii. Adresy e-mail są hashowane w pamięci, żeby dopasować rekordy, i nigdy nie są zapisywane."
+  - q: "Czy da się prowadzić taki rejestr bez budowania aplikacji?"
+    a: "Tak. Szablon na tej stronie to arkusz z tymi samymi zasadami: jedna miesięczna pozycja na narzędzie, kolumna na to, co mówią księgi, i kolumna zgodności, która zaznacza pozycje do wyjaśnienia."
+---
+
+W firmie SaaS, z którą pracuję, dwa pytania nie miały jednej odpowiedzi. Ile miesięcznie kosztuje nas oprogramowanie? I której liczby wzrostu używamy, kiedy dwa narzędzia mówią co innego? Odpowiedzi leżały w kilku miejscach naraz: w fakturach, wyciągach z kart, starych arkuszach, kontach reklamowych, analityce i billingu.
+
+Na każde pytanie zbudowałem jedno narzędzie wewnętrzne. Rejestr kosztów oprogramowania, porównywany z miesięcznymi księgami. I dashboard wzrostu, w którym każda liczba ma swoje źródło i definicję. Ten artykuł jest o zasadach w środku, bo zasady da się przenieść, a kod nie musi wychodzić z firmy.
+
+<StatRow cols={4}>
+  <Stat value="2 dni" label="od pierwszego commita do działającego dashboardu" sub="z historii repozytorium" />
+  <Stat value="~30" label="metryk ze spisaną definicją" sub="źródło, wzór i sprawdzenie" />
+  <Stat value="35 dni" label="czytanych ponownie przy każdym przebiegu" sub="żeby późne korekty trafiły na miejsce" />
+  <Stat value="0" label="zapisanych danych osobowych" sub="e-maile hashowane tylko w pamięci" />
+</StatRow>
+
+## Rejestr: jedna miesięczna pozycja na narzędzie
+
+Każde narzędzie dostaje jeden wiersz, darmowe też, bo darmowy plan z limitem to koszt, który tylko czeka. Cenę wpisuje się tak, jak się ją płaci: kwota, waluta, okres, płatność ryczałtem albo za stanowisko. Rejestr zamienia ją na jedną kwotę miesięczną. Plan roczny dzieli przez dwanaście, plan za stanowisko mnoży przez liczbę stanowisk, opłata jednorazowa liczy się jako zero miesięcznie, a inne waluty idą po kursie banku centralnego, odświeżanym co kilka godzin i oznaczanym, kiedy jest nieaktualny.
+
+Każdy wiersz mówi też, na ile jest pewny. Stała kwota oznacza, że jest faktura. Szacunek to rozliczenie za zużycie albo kwota z pamięci. Nieznana oznacza, że nikt jeszcze nie znalazł faktury, i taka zostaje: nigdy jako zero, które udaje, że suma jest kompletna. Każde narzędzie ma właściciela wskazanego rolą i status: zostaje, do przeglądu, do wyłączenia, do zastąpienia własnym albo wypowiedziane.
+
+<ThemePair
+  light="/images/insights/tool-costs-ledger-light.webp"
+  dark="/images/insights/tool-costs-ledger-dark.webp"
+  width={1600}
+  height={1000}
+  alt="Rejestr kosztów: komunikat, że księgi za listopad przyszły i nie są zastosowane, z przyciskami Compare i Apply; grupa czterech pozycji do wyjaśnienia z kolumnami rejestru, ksiąg i różnicy; grupa siedmiu pozycji zgodnych; panel boczny z kosztem miesięcznym, częścią potwierdzoną fakturą, kursami walut i dwoma duplikatami"
+  url="ledger.fernwood.example"
+  caption="Rejestr odtworzony na fikcyjnych narzędziach i kwotach. Cztery pozycje różnią się od ksiąg i nic się nie zmienia, dopóki ktoś ich nie zastosuje."
+/>
+
+## Księgi nigdy nie nadpisują rejestru
+
+<ProcessFlow
+  steps={[
+    { label: "Przychodzą", body: "Księgi z danego miesiąca przychodzą jako jeden plik: wgrany ręcznie, wysłany skryptem z kluczem albo z wiersza poleceń." },
+    { label: "Czekają", body: "Leżą obok rejestru, oznaczone jako niezastosowane." },
+    { label: "Zastosowanie", body: "Ktoś je porównuje i stosuje. Dopiero wtedy zmieniają się kwoty." },
+    { label: "Decyzja", body: "Pozycje, które nadal się różnią, trafiają do osobnej grupy, dopóki ktoś ich nie wyjaśni." },
+  ]}
+/>
+
+Gdybym miał zostawić tylko jedną zasadę, zostawiłbym tę. Różnica między rejestrem a księgami to informacja: więcej stanowisk niż miesiąc wcześniej, zmiana ceny, faktura, która przyszła później, narzędzie, którego nikt nie wypowiedział. Jeśli księgi po cichu nadpisują rejestr, nikt nie pyta dlaczego. Dlatego rejestr dzieli pozycje na trzy grupy: do wyjaśnienia, zgodne i zakończone.
+
+Te same dane odpowiadają na inne pytania w innych widokach. Mapa pokazuje wszystkie narzędzia według obszarów, z przerywaną ramką tam, gdzie kwota jest nieznana. Widok duplikatów zbiera narzędzia, które robią to samo, a widok „kto czego używa” pokazuje, od czego zależy każdy zespół. Zalogować się mogą tylko konta firmowe z listy. Serwer sprawdza każdy zapis, a kiedy sprawdzenie nie może się wykonać, aplikacja odrzuca żądanie.
+
+## Dashboard: każda liczba ma definicję
+
+Dashboard wzrostu czyta reklamy, analitykę, billing i bazę produktu do dziennych tabel według daty, kanału i kampanii. Nie przechowuje ludzi. Adresy e-mail są hashowane w pamięci, żeby dopasować rekordy, i nigdy nie są zapisywane.
+
+Zaufanie nie bierze się z wykresów. Bierze się ze strony z definicjami, która za nimi stoi. Około 30 metryk ma każda swoje źródło, definicję, wzór i notkę, z czym powinna się zgadzać. Otwierasz dowolną liczbę i widzisz, skąd się wzięła.
+
+<ThemePair
+  light="/images/insights/tool-costs-growth-dashboard-light.webp"
+  dark="/images/insights/tool-costs-growth-dashboard-dark.webp"
+  width={1600}
+  height={1000}
+  alt="Dashboard wzrostu: kafle z rejestracjami na trial, wydatkami na reklamy i kosztem triala; tygodniowy wykres słupkowy, w którym tygodnie sprzed startu źródła są zakreskowane; otwarta definicja kosztu triala ze wzorem i źródłami; tabela według kanałów; panel porównujący źródła, które powinny się zgadzać; lista źródeł z ostatnim odświeżeniem, jedno oznaczone jako spóźnione"
+  url="growth.fernwood.example"
+  caption="Dashboard odtworzony na fikcyjnych danych. Definicja kosztu triala jest jedno kliknięcie dalej, a spóźnione źródło billingu jest oznaczone, a nie ukryte."
+/>
+
+Zasady w środku są drobne i każda zapobiega konkretnej złej liczbie.
+
+<DataTable
+  columns={[
+    { key: "rule", label: "Zasada" },
+    { key: "why", label: "Zła liczba, której zapobiega" },
+  ]}
+  rows={[
+    { rule: "Każdy przebieg czyta ponownie ostatnie 35 dni", why: "Źródło przysyła korekty tydzień później, a dashboard nigdy tego nie zauważa" },
+    { rule: "Zmiana procentowa pojawia się tylko, gdy oba okresy są pełne", why: "Pół tygodnia porównane z pełnym i nazwane spadkiem" },
+    { rule: "Dni sprzed startu źródła są zakreskowane, a nie rysowane jako zero", why: "Kanał, który wygląda, jakby urósł z niczego" },
+    { rule: "Dwa źródła, które powinny się zgadzać, są porównywane z marginesem 15%", why: "Dwie liczby na jedną rzecz i każdy zespół cytujący swoją" },
+    { rule: "Źródło żółknie po dwóch i pół opuszczonych odświeżeniach", why: "Wykres, który wygląda na aktualny, choć jedno wejście stanęło dzień temu" },
+    { rule: "Nieudany przebieg to najpierw ponowienie, a błąd dopiero wtedy, gdy nie przechodzi", why: "Alarmy, które wszyscy uczą się ignorować" },
+  ]}
+/>
+
+Działa na darmowym planie, więc zbudowałem go wokół limitów. Każdy przebieg czyta jedno źródło. Zapisywane są tylko zmienione wiersze. Historia uzupełnia się małymi porcjami przez kilka przebiegów. Pierwsza wersja działała dwa dni po pierwszym commicie, a dalsza praca to były definicje i sprawdzenia, nie wykresy.
+
+## Kto co zrobił
+
+Zaprojektowałem oba narzędzia, ustaliłem zasady opisane wyżej i przeglądałem to, co powstało. Większość kodu pisały równoległe sesje Claude Code, którymi kierowałem.
+
+<Callout type="tip" title="Weź szablon">
+  Rejestr działa też jako arkusz. [Szablon rejestru kosztów narzędzi SaaS](/resources/saas-tool-cost-ledger/) (po angielsku) ma miesięczną pozycję na narzędzie, kolumnę na księgi, kolumnę zgodności i podsumowanie, które liczy szacunki, a jako przykład dwanaście fikcyjnych narzędzi. Cały projekt w skrócie jest na [stronie projektu](/pl/work/tool-cost-ledger/).
+</Callout>
+
+## Czego nie ma w tym artykule
+
+Kosztów, przychodu, rejestracji ani konwersji firmy. Należą do niej. Każda liczba na zrzutach jest zmyślona, a sumy zgadzają się tylko między sobą.
+
+## Pytania, które ludzie zadają
+
+<FAQ
+  schema={false}
+  items={[
+    { question: "Czym jest rejestr kosztów narzędzi SaaS?", answer: "Listą wszystkich narzędzi, za które firma płaci, w której każda cena jest zamieniona na jedną miesięczną kwotę w jednej walucie i raz w miesiącu porównana z księgami. Pokazuje miesięczną sumę, jaka jej część jest szacunkiem i których pozycji nikt nie umie wyjaśnić." },
+    { question: "Dlaczego księgi nie aktualizują rejestru same?", answer: "Bo różnica to informacja. Więcej stanowisk, zmiana ceny, spóźniona faktura albo narzędzie, którego nikt nie wypowiedział, wychodzą właśnie jako różnica. Jeśli księgi nadpisują rejestr, nikt nie pyta dlaczego." },
+    { question: "Jak zrobić dashboard wzrostu, któremu ludzie ufają?", answer: "Dać każdej liczbie spisaną definicję ze źródłem i wzorem, pokazywać, kiedy każde źródło ostatnio się odświeżyło, porównywać źródła, które powinny się zgadzać, i nie pokazywać zmiany procentowej, gdy jeden z okresów jest niepełny." },
+    { question: "Czy dashboard przechowuje dane osobowe?", answer: "Nie. Trzyma dzienne sumy według daty, kanału i kampanii. Adresy e-mail są hashowane w pamięci, żeby dopasować rekordy, i nigdy nie są zapisywane." },
+    { question: "Czy da się prowadzić taki rejestr bez budowania aplikacji?", answer: "Tak. Szablon na tej stronie to arkusz z tymi samymi zasadami: jedna miesięczna pozycja na narzędzie, kolumna na to, co mówią księgi, i kolumna zgodności, która zaznacza pozycje do wyjaśnienia." },
+  ]}
+/>
+
+*Nazwa firmy, narzędzia, ludzie i dane na zrzutach ekranu są fikcyjne. Ekrany odtworzyłem na potrzeby tego artykułu. Zasady i sposób działania narzędzi są prawdziwe.*
+
+**Powiązane:** [Z WordPressa do Astro, z edytorem, z którego zespół korzysta](/pl/insights/wordpress-to-astro-workers-visual-editor/) · [Kiedy budować własne narzędzie GTM, a kiedy po prostu kupić](/pl/insights/gtm-tools-build-vs-buy-decision-framework/)
