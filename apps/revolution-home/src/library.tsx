@@ -131,9 +131,9 @@ const ICON: Record<string, PhName> = {
   'ai-search-visibility-test-set': 'list-magnifying-glass', 'write-proposal-schema': 'brackets-curly',
   'gtm-skill-prospect-research': 'binoculars', 'gtm-skill-cold-email-drafting': 'envelope-simple', 'gtm-skill-followup-sequence': 'paper-plane-tilt',
   'gtm-skill-executive-dossier': 'identification-card', 'gtm-skill-anti-sales-filter': 'funnel',
-  'repo-operator-cmo': 'megaphone', 'repo-wojciech-app': 'squares-four', 'repo-akademia-ai': 'graduation-cap', 'repo-relora': 'address-book',
+  'repo-operator-cmo': 'megaphone', 'repo-akademia-ai': 'graduation-cap', 'repo-relora': 'address-book',
   'repo-brain24': 'broadcast', 'repo-dzialka-plus': 'map-trifold', 'repo-camper-rental': 'van', 'repo-gtm-agent-repo': 'package',
-  'security-headers-checker': 'lock-key', 'claude-md-starter': 'file-text', 'page-optimizer': 'gauge',
+  'claude-md-starter': 'file-text', 'page-optimizer': 'gauge',
 };
 const RowIcon = ({ i }: { i: Item }) => <i className="ky lb-ic" aria-hidden="true"><Ph n={ICON[i.slug] ?? 'file'} s={20} /></i>;
 /* what the group's name does not say: the language of a repo, the weight of a file */
