@@ -23,7 +23,7 @@ describe('the lists behind a job', () => {
   });
   it('are all credited: every address once, every list under its publisher', () => {
     const all = allLists(); expect(all.length).toBeGreaterThanOrEqual(JOBS.length);
-    expect(new Set(sourceUrls())).toEqual(new Set(all.map((l) => l.source.url)));
+    expect(new Set(sourceUrls())).toEqual(new Set(all.flatMap((l) => [l.source.url, ...(l.via ? [l.via.url] : [])])));
     expect(publishers().reduce((n, p) => n + p.lists.length, 0)).toBe(all.length);
     for (const p of publishers()) { expect(p.href).toMatch(/^https:\/\/[^/]+\/$/); expect(p.lists.every((l) => l.source.url.startsWith(p.href))).toBe(true); }
   });
