@@ -1,7 +1,8 @@
 import { welcomeEmail } from '../../src/email/welcome';
+import { wayOut, type UnsubscribeEnv } from '../_utils/unsubscribe';
 import type { KVNamespace } from '@cloudflare/workers-types';
 
-interface Env {
+interface Env extends UnsubscribeEnv {
   SUBSCRIBE_KV: KVNamespace;
   RESEND_API_KEY: string;
   RESEND_FROM?: string;
@@ -17,6 +18,7 @@ interface PagesFunctionContext {
 // lives on subscribe.wojciech.io, only the post-confirm landing spot moved.
 const SITE_URL = 'https://wojciech.io/newsletter';
 const FROM = 'Wojciech from AI Espresso <hello@wojciech.io>';
+const REPLY_TO = 'hello@wojciech.io';
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function confirmationError(message: string, status: number, token?: string) {
@@ -98,8 +100,9 @@ export async function onRequestGet({ request, env }: PagesFunctionContext) {
   email = email.trim().toLowerCase();
 
   let newlyConfirmed = false;
+  let contactId: string | undefined;
   try {
-    const contactId = await saveContact(env.RESEND_API_KEY, email);
+    contactId = await saveContact(env.RESEND_API_KEY, email);
     const previous = await env.SUBSCRIBE_KV.get(`consent:${email}`);
     const previousConsent = previous ? JSON.parse(previous) as { consentAt?: string; confirmedAt?: string } : null;
     const now = new Date().toISOString();
@@ -118,9 +121,11 @@ export async function onRequestGet({ request, env }: PagesFunctionContext) {
     return confirmationError('We could not save your subscription. Please try again in a moment.', 503, token);
   }
 
-  // Thank-you note, styled like the newsletter. Best-effort: a failed welcome
+  // Thank-you note, in the newsletter's template, with the reader's own way out. Best-effort: a failed welcome
   // email must not block the confirmation itself.
   if (newlyConfirmed) {
+    const out = await wayOut(env, contactId);
+    const mail = welcomeEmail({ email, unsubscribeUrl: out.unsubscribeUrl, preferencesUrl: out.preferencesUrl });
     const options = {
       method: 'POST',
       headers: {
@@ -131,8 +136,11 @@ export async function onRequestGet({ request, env }: PagesFunctionContext) {
       body: JSON.stringify({
         from: env.RESEND_FROM || FROM,
         to: [email],
-        subject: "You're in. Thanks for confirming.",
-        html: welcomeEmail({ email }),
+        reply_to: REPLY_TO,
+        subject: mail.subject,
+        html: mail.html,
+        text: mail.text,
+        headers: out.headers,
       }),
     };
     // Contact lookup + creation can exhaust the provider's per-second limit.
