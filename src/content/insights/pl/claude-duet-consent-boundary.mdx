@@ -1,0 +1,97 @@
+---
+title: "Claude Duet: prawdziwym produktem są tu granice zgody"
+seoTitle: "Claude Duet: reguły zgody w CRM i poczcie"
+description: "Claude Duet działa w tle na Gmailu i HubSpocie. Liczy się podział na to, co robi sam, a o co najpierw pyta. W Europie na razie się go nie włączy."
+publishedAt: "2026-12-19"
+category: "AI Systems"
+locale: "pl"
+translationOf: "claude-duet-consent-boundary"
+coverType: "system"
+featured: false
+draft: false
+models:
+  - "Claude Opus 5.5"
+  - "Claude Fable 5.2"
+tags:
+  - "AI"
+  - "Anthropic"
+  - "Claude Duet"
+  - "CRM"
+  - "Revenue Operations"
+tldr:
+  - "Claude Duet wyszedł z research preview 10.12.2026 w planach Pro, Max, Ultra i Team w 153 krajach, bez EOG, Wielkiej Brytanii i Szwajcarii."
+  - "Najważniejszy w nim jest trójstopniowy podział uprawnień: bezpieczne przygotowanie leci w tle, płatności i większość wysyłek czekają na kartę zgody poza modelem, a handel papierami wartościowymi, przelewy między kontami i cudze konta mają twardą blokadę."
+  - "Zanim wpuścisz proaktywnego agenta do Gmaila i HubSpota, sprawdź automatyczne włączenie planu Team z 17.12.2026 i dopisz własne reguły dla danych handlowych."
+sources:
+  - url: "https://claude.com/blog/claude-duet"
+    checkedAt: "2026-12-19"
+  - url: "https://claude.com/resources/articles/claude-duet-waitlist-lifted"
+    checkedAt: "2026-12-19"
+  - url: "https://claude.com/product/claude-duet"
+    checkedAt: "2026-12-19"
+  - url: "https://claude.com/resources/articles/claude-duet-safety-privacy-and-security"
+    checkedAt: "2026-12-19"
+  - url: "https://support.claude.com/en/articles/17631495-get-started-with-claude-duet"
+    checkedAt: "2026-12-19"
+faq:
+  - q: "Dlaczego Claude Duet nie działa na europejskich płatnych planach?"
+    a: "O dostępie decyduje kraj rozliczenia płatnego planu. Duet działa w 153 krajach, ale konta rozliczane w EOG, Wielkiej Brytanii i Szwajcarii są wyłączone i mogą tylko zapisać się na listę oczekujących."
+  - q: "Czy praca Claude Duet w tle zużywa pięciogodzinny limit sesji?"
+    a: "Nie. Poranny brief i sprawdzanie aplikacji co kilka godzin wliczają się do limitu tygodniowego, a nie pięciogodzinnego. Po wyczerpaniu puli tygodniowej brief i przeglądy w tle zatrzymują się do resetu."
+---
+
+Anthropic zamknął research preview [Claude Duet](https://claude.com/blog/claude-duet) 10.12.2026 i otworzył dostęp bez listy oczekujących (sam preview ruszył 21.10.2026). W odróżnieniu od zwykłego czatu Duet odzywa się pierwszy. Rano przysyła brief, co kilka godzin przegląda podpięte aplikacje na własnej maszynie wirtualnej w chmurze, pracuje przy zamkniętej aplikacji i pisze tylko wtedy, gdy sprawa wymaga twojej decyzji.
+
+Duet działa w 153 krajach. Decyduje kraj rozliczenia płatnego planu, a plan rozliczany w EOG, Wielkiej Brytanii albo Szwajcarii na razie go nie włączy. Zestawiłem jednak dokumentację produktu, bezpieczeństwa i ustawień administracyjnych. Wniosek dla operatora revenue jest prosty: poranny brief to obietnica marketingowa, a prawdziwym produktem jest granica zgody.
+
+## Co działa samo, o co Duet pyta i czego nie tknie
+
+Duet wchodzi bez dopłaty do planów Pro, Max, Ultra i Team na iOS, Androidzie, Macu i w przeglądarce pod adresem `claude.ai/duet`. Nie ma aplikacji na Windows i nie ma go na planie Free. Firmy na planie Enterprise muszą zgłosić się do sprzedaży po prywatną betę. Domyślnym modelem jest Claude Opus 5.5, a na planach Max, Ultra i większości miejsc Team Premium można w ustawieniach przełączyć go na Claude Fable 5.2.
+
+Gdy agent pracuje po zamknięciu laptopa, okno czatu przestaje być jakąkolwiek barierą. Anthropic podzielił wszystkie operacje na trzy poziomy:
+
+<div role="region" aria-label="Poziomy zgód w Claude Duet" tabIndex={0} class="max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2">
+
+| Poziom | Przykłady z dokumentacji Anthropic | Jak działa bramka |
+| --- | --- | --- |
+| Działa bez pytania | Poranny brief i przeglądy aplikacji co kilka godzin. Zapisanie szkicu maila albo dodanie wydarzenia w kalendarzu bez gości. Wiadomości do twoich sesji Claude Code, każda sprawdzana przez tryb auto. | Wykonywane automatycznie w przeglądach w tle, zadaniach cyklicznych i stałych regułach użytkownika. |
+| Pyta najpierw | Wysyłka maila lub wrażliwej wiadomości, usunięcie danych, założenie konta oraz zakupy w USA przez Link (Stripe) i Shop Pay. | Zatrzymuje zadanie na karcie zgody z treścią, celem i pełną listą odbiorców. Zaplanowane zadanie cykliczne może wysłać maila bez pytania. O płatność pyta zawsze, także w zadaniu cyklicznym, reguła "nie pytaj ponownie" jej nie obejmuje, a zakup idzie z jednorazowej karty do zatwierdzonej kwoty. |
+| Nigdy nie wykona | Handel papierami wartościowymi i przelewy między kontami bankowymi. Logowanie na cudze konto. | Zablokowane na sztywno, nawet gdy sam o to poprosisz albo spróbujesz to zatwierdzić. |
+
+</div>
+
+[Architektura bezpieczeństwa Claude Duet](https://claude.com/resources/articles/claude-duet-safety-privacy-and-security) · [Konfiguracja i reguły w Centrum Pomocy](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet)
+
+Ten podział broni się przed złośliwą treścią z zewnątrz, bo egzekwowanie reguł siedzi poza modelem. Tokeny logowania nigdy nie trafiają na maszynę, na której pracuje agent. Hasła wpisane w jego formularzu logowania albo zatwierdzone w 1Password przechodzą przez osobne maszyny, do których model nie ma dostępu. Karta zgody i drugi test, zbudowany na klasyfikatorze trybu auto z Claude Code, też stoją poza modelem. Nic, co agent przeczyta, nie odpowie za ciebie na kartę zgody. Ukryty tekst na stronie może za to próbować wpłynąć na automatyczny test, dlatego Anthropic nazywa go jednym z kilku zabezpieczeń. Anthropic przetestował ten układ wewnętrznym red teamem, zewnętrznym pentestem z dostępem do kodu źródłowego i otwartym programem bug bounty na HackerOne.
+
+## Gdzie brief ze spotkania z HubSpota i Gmaila potrafi przeciec
+
+Weźmy typowe zadanie w revenue operations: przygotowanie briefu przed rozmową handlową na podstawie danych z HubSpota i Gmaila.
+
+Na etapie odczytu i przygotowania Duet trzyma się bezpiecznej strony. Czyta ostatnie wątki z Gmaila, zestawia je z kartą szansy w HubSpocie i składa brief. Może zapisać szkice odpowiedzi w Gmailu bez wysyłania jednego słowa do klienta. Potrafi też uruchomić sesję Claude Code. Od 10 grudnia pisze do twoich sesji bez karty zgody za każdym razem, a każdą wiadomość sprawdza tryb auto (w planie Team to właściciel organizacji decyduje, czy dostęp do Claude Code jest w ogóle otwarty).
+
+Luka otwiera się między ochroną danych konsumenckich a kontekstem handlowym B2B. Przed wysyłką wiadomości osobny klasyfikator blokuje dane logowania, pełne numery kart i kont bankowych oraz numery dokumentów państwowych, nawet na wyraźne polecenie użytkownika. Dane o zdrowiu i finansach osobistych przepuszcza tylko po jawnej zgodzie. Taki filtr chroni tajemnice konsumenta. Nie wie nic o twoim minimalnym progu rabatu ani o szczerej wewnętrznej notatce o marży zostawionej na dealu w HubSpocie.
+
+Sam Anthropic pisze otwarcie, gdzie agent się myli. Duet sprawdza konta co kilka godzin, więc pilne sprawy potrafią poczekać. Może źle odczytać wątek mailowy albo źle ocenić pilność, a prywatne zlecenia, takie jak zakup biletów, idą mu słabiej. Połącz źle odczytany wątek z zadaniami cyklicznymi (które nie zawsze pytają przed wykonaniem) albo z klikaniem zgód na telefonie między spotkaniami, a porządne przygotowanie z CRM kończy się wyciekiem na zewnątrz.
+
+Zespoły na planie Team mają tu pilną rzecz do sprawdzenia. 17.12.2026 Duet włączył się automatycznie na planach Team w obsługiwanych krajach, o ile właściciel wcześniej go nie wyłączył. Wszystkie konektory podpięte wcześniej do Claude przechodzą prosto do Duet. Jeśli handlowiec podpiął wcześniej HubSpota z szerokim prawem zapisu, proces w tle dziedziczy ten dostęp od razu.
+
+## Blokada w Europie i limit liczony tygodniowo
+
+Ponieważ o dostępie w 153 obsługiwanych krajach decyduje kraj rozliczenia planu, międzynarodowe zespoły GTM wpadają w nierówny podział. Przestrzeń Team rozliczana w USA dostała Duet domyślnie 17.12.2026, podczas gdy konta fakturowane w EOG, Wielkiej Brytanii i Szwajcarii mogą tylko zapisać się na listę oczekujących.
+
+Trzeba też pilnować licznika zużycia. Duet współdzieli limity z resztą Claude. Poranny brief i przeglądy w tle wliczają się do limitu tygodniowego, a nie pięciogodzinnego, przy czym przełączenie modelu na Claude Fable 5.2 zużywa pulę szybciej. Po dobiciu do sufitu tygodniowego brief i przeglądy w tle stają do kolejnego resetu.
+
+## Skopiuj granice zgody, zanim dostaniesz aplikację
+
+Nie potrzebujesz amerykańskiej faktury, żeby wdrożyć najlepszą decyzję z Claude Duet. W Claude Code i własnych agentach CRM trzymaj tokeny oraz bramkę akceptacji poza modelem. Samodzielną pracę w tle ogranicz do wewnętrznych briefów i niewysłanych szkiców, a do blokady danych wyjściowych dopisz progi rabatowe i wewnętrzne notatki z CRM.
+
+## Częste pytania
+
+### Dlaczego Claude Duet nie działa na europejskich płatnych planach?
+
+O dostępie decyduje kraj rozliczenia płatnego planu. Duet działa w 153 krajach, ale konta rozliczane w EOG, Wielkiej Brytanii i Szwajcarii są wyłączone i mogą tylko zapisać się na listę oczekujących.
+
+### Czy praca Claude Duet w tle zużywa pięciogodzinny limit sesji?
+
+Nie. Poranny brief i sprawdzanie aplikacji co kilka godzin wliczają się do limitu tygodniowego, a nie pięciogodzinnego. Po wyczerpaniu puli tygodniowej brief i przeglądy w tle zatrzymują się do resetu.
