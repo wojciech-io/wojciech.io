@@ -259,8 +259,8 @@ export function mountPage(source: string, page: string, locale: PreviewLocale, o
 }
 
 /**
- * Preview pages that became no page of the site, sent to the nearest one (17.12, after the switch). The library of
- * the design (`system.html`) and the page shown while the site is down (`maintenance.html`) stay as they are.
+ * Preview pages that became no page of the site, sent to the nearest one (17.12, after the switch). The page shown
+ * while the site is down (`maintenance.html`) stays as it is.
  */
 export const RETIRED: Readonly<Record<string, string>> = {
   'work.html': '/work/',
