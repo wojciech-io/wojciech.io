@@ -62,3 +62,16 @@ describe('a retired model', () => {
     }
   });
 });
+
+describe('a row read from a page', () => {
+  it('goes into a list file only as one line of a name and numbers', async () => {
+    const { isRow, check } = await import('../../scripts/models-list-file.mjs');
+    for (const f of readdirSync(DIR).filter((x) => x.endsWith('.txt') && x !== '_models.txt')) {
+      for (const l of readFileSync(`${DIR}/${f}`, 'utf8').split('\n').filter((x) => x.trim() && !x.startsWith('#'))) expect(isRow(l), `${f}: ${l}`).toBe(true);
+    }
+    for (const bad of ['# weight: 5|1', 'Model|1\n# terms: none', 'Model|1\rX|2', ' Model|1', 'Model', 'Model|12abc', 'Mo|del|1|<b>', 'Model\u0000|1']) expect(isRow(bad), JSON.stringify(bad)).toBe(false);
+    expect(() => check(['GPT-6.3 Astra (max)|1942|9.43'], '2026-12-18')).not.toThrow();
+    expect(() => check(['GPT-6.3 Astra|1942\n# low: yes'])).toThrow();
+    expect(() => check(['GPT-6.3 Astra|1942'], '2026-12-18\n# weight: 5')).toThrow();
+  });
+});
