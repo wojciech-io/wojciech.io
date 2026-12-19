@@ -67,9 +67,7 @@ describe('countdown bar in the built site', () => {
  * bar above the same header, with the one target from src/data/countdown.ts. They share one chrome
  * (scripts/sync-preview-chrome.mjs); this reads them as built. Pages that moved to React leave the list.
  */
-const previewPages = staticPages()
-  .map((p) => p.page)
-  .filter((p) => p !== 'system.html');
+const previewPages = staticPages().map((p) => p.page);
 
 describe('countdown bar on every static preview page', () => {
   it('no static detail page is left: they are React pages or forward to one', () => {
