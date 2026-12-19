@@ -1,0 +1,127 @@
+/* The stack map on /stack/. Only tokens, so it follows the theme: the page colour around, the flat grey panels of the
+   site, hairlines in --line-strong, the keys and objects of the covers in their own light and dark colours.
+   Wide (5 columns): part, wire, middle, wire, part, on two rows of equal height, so the middle sits exactly on the line
+   between them and every wire can be drawn from the borders of its own cell. Each wire leaves its part at half height,
+   turns at a rounded corner and meets the ring at a port --off above or below its centre.
+   Middle widths: the middle on top and the parts two by two. Narrow: the middle on top and the parts on one dashed spine. */
+.st { --ln: 1.5px; --lc: rgb(var(--ink-rgb) / .32); padding-block: 96px 104px; background: var(--paper); color: var(--ink); }
+.st .wrap { display: block; container-type: inline-size; }
+.st-kick { margin: 0 0 12px; font: var(--w-ui) var(--fs-small) var(--font); color: var(--ink-3); }
+.st h2 { max-width: 14ch; margin: 0; font: var(--w-head) var(--fs-h2)/1.02 var(--font); letter-spacing: -.035em; text-wrap: balance; }
+.st-lede { max-width: 560px; margin: 20px 0 0; font-size: var(--fs-lead); line-height: 1.5; color: var(--ink-2); text-wrap: pretty; }
+
+.st-map { position: relative; display: grid; gap: 16px; margin-top: 56px; }
+.st-wire, .st-legend, .st-arrow { display: none; }
+
+/* the middle */
+.st-hub { position: relative; z-index: 1; display: grid; justify-items: center; gap: 6px; padding: 8px 0 32px; text-align: center; }
+.st-hub__ring { position: relative; display: grid; place-items: center; width: 220px; aspect-ratio: 1; margin-bottom: 4px; border: 1px solid var(--line-strong); border-radius: 50%; background: var(--paper); }
+.st-hub__ring::before { content: ""; position: absolute; inset: 24px; border: 1px solid var(--line); border-radius: 50%; }
+.st-hub__ring .ob { --oz: 124px; position: relative; }
+.st-port { display: none; }
+.st-hub__n { margin: 0; font: var(--w-head) var(--fs-h3)/1.1 var(--font); letter-spacing: -.02em; }
+.st-hub__p { max-width: 260px; margin: 0; font-size: var(--fs-ui); line-height: 1.5; color: var(--ink-2); text-wrap: balance; }
+
+/* a part */
+.st-part { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 8px; padding: 28px; border-radius: var(--r-md); background: var(--paper-2); }
+.st-part__pic { --oz: 64px; position: absolute; top: 18px; right: 18px; }
+.st-part__k { margin: 0 80px 4px 0; font: var(--w-ui) var(--fs-small) var(--font); color: var(--ink-3); }
+.st-part__k b { font-weight: inherit; color: var(--ink); font-variant-numeric: tabular-nums; }
+.st-part h3 { margin: 0 80px 0 0; font: var(--w-head) var(--fs-h4)/1.15 var(--font); letter-spacing: -.015em; }
+.st-part__p { max-width: 46ch; margin: 0; font-size: var(--fs-ui); line-height: 1.55; color: var(--ink-2); }
+.st-keys { list-style: none; display: flex; flex-wrap: wrap; gap: 14px 10px; margin: auto 0 0; padding: 22px 0 0; }
+.st-keys li { display: grid; justify-items: center; gap: 8px; width: 68px; }
+.st-keys .tk-plate { --kz: 48px; transition: scale var(--d-2) var(--ease-out); }
+.st-keys .tk-plate .mark { width: 24px; height: 24px; }
+.st-keys span { max-width: 100%; font: var(--w-ui) var(--fs-micro)/1.25 var(--font); color: var(--ink-2); text-align: center; overflow-wrap: anywhere; }
+@media (hover: hover) {
+  .st-keys li:hover .tk-plate:not(.is-mono) { scale: 1.06; --kf: linear-gradient(150deg, color-mix(in srgb, var(--brand) 82%, #fff), var(--brand) 46%); --ks: color-mix(in srgb, var(--brand) 62%, #000); --ki: var(--on-brand); --kh: rgb(255 255 255 / .45); }
+  .st-keys li:hover .tk-plate.is-mono { scale: 1.06; }
+  .st-keys li:hover span { color: var(--ink); }
+}
+
+/* narrow: one dashed spine down the left, a short stub into every part */
+.st-part { margin-left: 24px; }
+.st-part::before, .st-part::after { content: ""; position: absolute; left: -24px; border: 0 dashed var(--lc); }
+.st-part::before { top: -16px; bottom: 0; border-left-width: var(--ln); }
+.st-part:last-of-type::before { bottom: auto; height: 56px; }
+.st-part::after { top: 40px; width: 24px; border-top-width: var(--ln); }
+
+/* middle widths: the parts two by two under the middle */
+@container (min-width: 700px) {
+  .st-map { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .st-hub { grid-column: 1 / -1; }
+  .st-part { margin-left: 0; }
+  .st-part::before, .st-part::after { content: none; }
+  .st-part__pic { --oz: 84px; }
+  .st-part__k, .st-part h3 { margin-right: 104px; }
+  .st-part__p { margin-right: 64px; }
+}
+
+/* wide: part, wire, middle, wire, part */
+@container (min-width: 1120px) {
+  .st-map { --w: 120px; --ring: 248px; --off: 18px; --r: 14px;
+    grid-template-columns: minmax(0, 1fr) var(--w) var(--ring) var(--w) minmax(0, 1fr); grid-template-rows: 1fr 1fr; gap: 0; margin-top: 72px; }
+  .st-hub { grid-column: 3; grid-row: 1 / span 2; align-self: center; padding: 0; }
+  .st-hub__ring { width: var(--ring); margin: 0; }
+  .st-hub__ring::before { inset: 30px; }
+  .st-hub__ring .ob { --oz: 140px; }
+  .st-hub > p { position: absolute; left: 50%; width: 280px; translate: -50% 0; }
+  .st-hub__n { top: calc(100% + 14px); }
+  .st-hub__p { top: calc(100% + 56px); max-width: none; }
+  .st-part { margin-block: 12px; }
+  .st-part:nth-of-type(1) { grid-area: 1 / 1; }
+  .st-part:nth-of-type(2) { grid-area: 1 / 5; }
+  .st-part:nth-of-type(3) { grid-area: 2 / 1; }
+  .st-part:nth-of-type(4) { grid-area: 2 / 5; }
+
+  /* the ports: a small open dot on the ring where a wire meets it */
+  .st-port { display: block; position: absolute; width: 9px; height: 9px; border: var(--ln) solid var(--ink-3); border-radius: 50%; background: var(--paper); translate: -50% -50%; }
+  .st-port--tl { left: 0; top: calc(50% - var(--off)); } .st-port--bl { left: 0; top: calc(50% + var(--off)); }
+  .st-port--tr { left: 100%; top: calc(50% - var(--off)); } .st-port--br { left: 100%; top: calc(50% + var(--off)); border-color: var(--ink); background: var(--ink); }
+
+  /* the wires: ::before is the run from the part to the corner, ::after the turn into the port */
+  .st-wire { display: block; position: relative; }
+  .st-wire::before, .st-wire::after { content: ""; position: absolute; box-sizing: border-box; border: 0 dashed var(--lc); }
+  .st-wire--br::before, .st-wire--br::after { border-style: solid; border-color: var(--ink-2); }
+  .st-wire--tl { grid-area: 1 / 2; } .st-wire--bl { grid-area: 2 / 2; } .st-wire--tr { grid-area: 1 / 4; } .st-wire--br { grid-area: 2 / 4; }
+  .st-wire--tl::before { left: 0; top: 50%; width: 50%; height: calc(50% - var(--off) - var(--r)); border-top-width: var(--ln); border-right-width: var(--ln); border-top-right-radius: var(--r); }
+  .st-wire--tl::after { left: calc(50% - var(--ln)); top: calc(100% - var(--off) - var(--r)); width: calc(50% + var(--ln)); height: var(--r); border-left-width: var(--ln); border-bottom-width: var(--ln); border-bottom-left-radius: var(--r); }
+  .st-wire--tr::before { right: 0; top: 50%; width: 50%; height: calc(50% - var(--off) - var(--r)); border-top-width: var(--ln); border-left-width: var(--ln); border-top-left-radius: var(--r); }
+  .st-wire--tr::after { right: calc(50% - var(--ln)); top: calc(100% - var(--off) - var(--r)); width: calc(50% + var(--ln)); height: var(--r); border-right-width: var(--ln); border-bottom-width: var(--ln); border-bottom-right-radius: var(--r); }
+  .st-wire--bl::before { left: 0; top: calc(var(--off) + var(--r)); width: 50%; height: calc(50% - var(--off) - var(--r)); border-bottom-width: var(--ln); border-right-width: var(--ln); border-bottom-right-radius: var(--r); }
+  .st-wire--bl::after { left: calc(50% - var(--ln)); top: var(--off); width: calc(50% + var(--ln)); height: var(--r); border-left-width: var(--ln); border-top-width: var(--ln); border-top-left-radius: var(--r); }
+  .st-wire--br::after { left: 0; top: var(--off); width: calc(50% + var(--ln)); height: var(--r); border-top-width: var(--ln); border-right-width: var(--ln); border-top-right-radius: var(--r); }
+  .st-wire--br::before { left: calc(50% - var(--ln)); top: calc(var(--off) + var(--r)); width: calc(50% + var(--ln)); height: calc(50% - var(--off) - var(--r)); border-left-width: var(--ln); border-bottom-width: var(--ln); border-bottom-left-radius: var(--r); }
+
+  /* what travels, written on the wire */
+  .st-wire > b { position: absolute; left: 50%; z-index: 1; translate: -50% -50%; padding: 3px 8px; border-radius: 6px; background: var(--paper); font: var(--w-ui) var(--fs-micro)/1.3 var(--font); color: var(--ink-2); white-space: nowrap; }
+  .st-wire--tl > b, .st-wire--tr > b { top: 74%; }
+  .st-wire--bl > b { top: 26%; }
+  .st-wire--br > b { top: 30%; background: var(--ink); color: var(--paper); }
+  /* the arrow where the approved wire reaches its part */
+  .st-arrow { display: block; position: absolute; right: 0; top: 50%; translate: 0 -50%; border: 5px solid transparent; border-right: 0; border-left: 8px solid var(--ink-2); }
+
+  /* the dots: one per wire, each at its own pace, fading in and out at the ends */
+  .st-dot { display: none; }
+
+  .st-legend { display: flex; justify-content: center; gap: 28px; margin: 40px 0 0; font: var(--w-ui) var(--fs-small) var(--font); color: var(--ink-2); }
+  .st-legend span { display: inline-flex; align-items: center; gap: 10px; }
+  .st-legend span::before { content: ""; width: 28px; border-top: var(--ln) dashed var(--lc); }
+  .st-legend .st-legend__s::before { border-top-style: solid; border-top-color: var(--ink-2); }
+}
+
+@container (min-width: 1120px) {
+  @media (prefers-reduced-motion: no-preference) {
+    .st-dot { display: block; position: absolute; width: 7px; height: 7px; margin: -3.5px 0 0 -3.5px; border-radius: 50%; background: var(--ink-3); opacity: 0; animation: 5.4s linear infinite; }
+    .st-wire--tl .st-dot { animation-name: st-tl; }
+    .st-wire--tr .st-dot { animation-name: st-tr; animation-duration: 6.1s; animation-delay: -1.8s; }
+    .st-wire--bl .st-dot { animation-name: st-bl; animation-duration: 5.8s; animation-delay: -3.1s; }
+    .st-wire--br .st-dot { animation-name: st-br; animation-duration: 4.9s; animation-delay: -.9s; background: var(--ink); }
+  }
+}
+@keyframes st-tl { 0% { left: 0; top: 50%; opacity: 0; } 10% { opacity: 1; } 42% { left: 50%; top: 50%; } 86% { left: 50%; top: calc(100% - var(--off)); } 90% { opacity: 1; } 100% { left: 100%; top: calc(100% - var(--off)); opacity: 0; } }
+@keyframes st-tr { 0% { left: 100%; top: 50%; opacity: 0; } 10% { opacity: 1; } 42% { left: 50%; top: 50%; } 86% { left: 50%; top: calc(100% - var(--off)); } 90% { opacity: 1; } 100% { left: 0; top: calc(100% - var(--off)); opacity: 0; } }
+@keyframes st-bl { 0% { left: 0; top: 50%; opacity: 0; } 10% { opacity: 1; } 42% { left: 50%; top: 50%; } 86% { left: 50%; top: var(--off); } 90% { opacity: 1; } 100% { left: 100%; top: var(--off); opacity: 0; } }
+@keyframes st-br { 0% { left: 0; top: var(--off); opacity: 0; } 10% { opacity: 1; } 16% { left: 50%; top: var(--off); } 58% { left: 50%; top: 50%; } 90% { opacity: 1; } 100% { left: 100%; top: 50%; opacity: 0; } }
+@media (forced-colors: active) { .st-part, .st-hub__ring { border: 1px solid; } }

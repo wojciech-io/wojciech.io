@@ -15,6 +15,7 @@ interface PagesFunctionContext {
 
 const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const FROM = 'Wojciech from AI Espresso <hello@wojciech.io>';
+const REPLY_TO = 'hello@wojciech.io';
 const SITE_URL = 'https://subscribe.wojciech.io';
 
 function json(data: unknown, init: ResponseInit = {}) {
@@ -63,7 +64,7 @@ export async function onRequestPost({ request, env }: PagesFunctionContext) {
   );
 
   const confirmUrl = `${SITE_URL}/api/confirm?token=${token}`;
-  const html = confirmationEmail({ email, confirmUrl });
+  const mail = confirmationEmail({ email, confirmUrl });
 
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -74,8 +75,10 @@ export async function onRequestPost({ request, env }: PagesFunctionContext) {
     body: JSON.stringify({
       from: env.RESEND_FROM || FROM,
       to: [email],
-      subject: 'Confirm your AI Espresso subscription',
-      html,
+      reply_to: REPLY_TO,
+      subject: mail.subject,
+      html: mail.html,
+      text: mail.text,
     }),
   });
 
