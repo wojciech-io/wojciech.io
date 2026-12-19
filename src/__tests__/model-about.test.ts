@@ -20,6 +20,6 @@ describe('what a model is', () => {
   });
   it('calls the strongest one strong and the cheapest one cheap', () => {
     const best = MODELS.filter((m) => m.index).sort((a, b) => b.index! - a.index!)[0]; const cheap = MODELS.filter((m) => m.task).sort((a, b) => a.task! - b.task!)[0];
-    expect(inShort(best)).toContain('One of the strongest'); expect(inShort(cheap)).toContain('cheap to run');
+    expect(inShort(best)).toContain('One of the strongest'); expect(inShort(cheap)).toContain('cheaper than most');
   });
 });

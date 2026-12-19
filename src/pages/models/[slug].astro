@@ -21,9 +21,9 @@ export const getStaticPaths = () => MODELS.map((m) => ({ params: { slug: m.slug 
 const { m } = Astro.props as { m: Model };
 const posts = comparisonPosts(await getCollection('insights', isLocalePost('en')));
 const jobs = jobsOf(m.name); const arts = articlesFor(posts, [m.name], 6);
-/* a model its maker has retired is never recommended, so its page says that first and lists nothing it is good for */
+/* a model its maker has retired is never recommended, so its page says that first and has no advice on when to use it */
 const gone = m.retired && `${makerName(m.maker)} retired it from its API on ${new Date(`${m.retired}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}.`;
-const text = about(m); if (gone) text.good = '';
+const text = about(m); if (gone) { text.good = ''; text.bad = ''; }
 const made = JOBS.filter((j) => j.output?.model === m.name);
 const links = MODEL_LINKS[m.name];
 const family = MODELS.filter((x) => x.maker === m.maker && x.slug !== m.slug);

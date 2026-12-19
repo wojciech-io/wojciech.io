@@ -11,7 +11,8 @@ function third(of: (m: Model) => number | undefined, m: Model): 0 | 1 | 2 | unde
 const middle = (of: (m: Model) => number | undefined) => { const a = MODELS.flatMap((x) => of(x) ?? []).sort((x, y) => x - y); return a[Math.floor(a.length / 2)]; };
 const from = (m: Model) => { const app = MAKERS[m.maker]?.app; return `${makerName(m.maker)}${app ? `, the maker of ${app}` : ''}`; };
 
-const LEVEL = ['Weaker on hard tasks', 'In the middle of the field', 'One of the strongest']; const PRICE = ['cheap to run', 'mid-priced', 'expensive to run'];
+const LEVEL = ['Weaker on hard tasks', 'In the middle of the field', 'One of the strongest']; /* the price against every model on the site, said so: the cheapest of two can still cost more than most */
+const PRICE = ['cheaper than most', 'mid-priced', 'pricier than most'];
 /** One short line: how strong it is and what it costs. */
 export function inShort(m: Model): string {
   const level = third((x) => x.index, m); const price = third((x) => x.task, m);
