@@ -2,6 +2,7 @@
 // Every number comes from models.json and every sentence from the numbers.
 import { CHECKED, MODELS, type Model } from '../data/models';
 import { TEXT_JOBS, grid } from './grid';
+import { inShort } from './model-about';
 import { makerName, money, pts, ranking, tokens } from './models';
 
 export const MOST = 3;
@@ -12,8 +13,10 @@ export { TEXT_JOBS };
 export interface Cell { big: string; small: string; win: boolean; bar: number; at: number }
 export interface Line { id: string; label: string; note: string; cells: Cell[] }
 export interface Side { name: string; slug: string; maker: string; by: string; won: number; line: string }
-/** `take` is the answer in a few words, `why` the reasons for it. */
-export interface Sheet { sides: Side[]; take: string; why: string; facts: Line[]; jobs: Line[]; none: string; path: string; title: string; file: string }
+/** One reason for the answer, short enough to scan. `yes`: it speaks for the model to take, or for every model in a draw. `who`: the place of another model the line is about, or -1. `value`: the number that goes with it. */
+export interface Point { yes: boolean; who: number; text: string; value: string }
+/** `take` is the answer in a few words, `why` the reasons for it as a sentence for the PDF and the email, `points` the same reasons as lines for the page. */
+export interface Sheet { sides: Side[]; take: string; why: string; points: Point[]; facts: Line[]; jobs: Line[]; none: string; path: string; title: string; file: string }
 
 const bySlug = (slug: string) => MODELS.find((m) => m.slug === slug);
 export const compareUrl = (models: Model[]) => `/models/compare/?m=${models.map((m) => m.slug).join(',')}`;
@@ -66,24 +69,29 @@ export function sheet(models: Model[]): Sheet {
     const all = board.map((e) => pts(job, e)); const lo = Math.min(...all); const hi = Math.max(...all); const place = (n: number) => (hi > lo ? (n - lo) / (hi - lo) : 0.5);
     return [{ id: job.id, label: job.name, note: '', cells: mine.map((e, i) => { const win = !!e && told && e.n === top; if (win) { won[i]++; at[i].push(job.name.toLowerCase()); } return e ? { big: `${e.n}`, small: `number ${e.rank} of ${board.length}`, win, bar: Math.min(e.n, 100) / 100, at: place(e.n) } : { big: '', small: 'Not on this list', win: false, bar: 0, at: -1 }; }) }];
   });
-  const sides = models.map((m, i): Side => ({ name: m.name, slug: m.slug, maker: m.maker, by: makerName(m.maker), won: won[i], line: won[i] ? `Best in ${jobsWord(won[i])}` : 'Best in no job here' }));
+  const sides = models.map((m, i): Side => ({ name: m.name, slug: m.slug, maker: m.maker, by: makerName(m.maker), won: won[i], line: won[i] ? `Wins ${jobsWord(won[i])}` : 'Wins no job' }));
   return { sides, ...verdict(models, won, at, jobs.length), facts, jobs, none: none.length ? `No public score for any of them: ${list(none)}.` : '', path: compareUrl(models), title: models.map((m) => m.name).join(' vs '), file: `${models.map((m) => m.slug).join('-vs-')}.pdf` };
 }
 
-/** Which one to take, where the others are better, and what the cheaper one saves. */
-function verdict(models: Model[], won: number[], at: string[][], of: number): { take: string; why: string } {
-  const most = Math.max(...won); if (!most) return { take: 'No winner here', why: 'They share no list where one of them is ahead.' };
+/** Which one to take, where the others are better, and what the cheaper one saves. The sentence and the lines come from the same numbers, so they cannot say different things. */
+const CHEAPEST = 'Cheapest task'; const NO_LIST = 'None of them is ahead in any job.';
+const times = (n: number) => (n >= 10 ? `${Math.round(n)}×` : `${n.toFixed(1).replace('.0', '')}×`);
+function verdict(models: Model[], won: number[], at: string[][], of: number): { take: string; why: string; points: Point[] } {
+  const most = Math.max(...won); if (!most) return { take: 'No winner here', why: NO_LIST, points: [{ yes: false, who: -1, text: NO_LIST.slice(0, -1), value: '' }] };
   const tops = models.filter((_, i) => won[i] === most); const one = tops.length === 1 ? tops[0] : undefined;
   const priced = models.filter((m) => m.task !== undefined); const low = priced.length > 1 ? priced.reduce((a, b) => (b.task! < a.task! ? b : a)) : undefined;
-  if (!one) return { take: 'It is a draw', why: [`${list(tops.map((m) => m.name))} are best in ${jobsWord(most)} each.`, ...(low ? [`${low.name} costs the least per task.`] : [])].join(' ') };
+  const cost = (who: number): Point => ({ yes: who < 0, who, text: who < 0 ? CHEAPEST : `${low!.name} is the cheapest`, value: `${money(low!.task!)}${who < 0 ? '' : ' a task'}` });
+  if (!one) return { take: 'It is a draw', why: [`${list(tops.map((m) => m.name))} are best in ${jobsWord(most)} each.`, ...(low ? [`${low.name} costs the least per task.`] : [])].join(' '),
+    points: [{ yes: true, who: -1, text: `Best in ${jobsWord(most)} each`, value: '' }, ...(low ? [cost(models.indexOf(low))] : [])] };
   const out = [`It is best in ${most} of ${jobsWord(of)}${low === one ? ' and costs the least per task' : ''}.`];
+  const points: Point[] = [{ yes: true, who: -1, text: `Best in ${most} of ${jobsWord(of)}`, value: '' }, ...(low === one ? [cost(-1)] : [])];
   models.forEach((m, i) => {
     const own = at[i].filter((j) => !at[models.indexOf(one)].includes(j)); if (m === one || !own.length) return;
     out.push(`${m.name} is better for ${list(own.length > 4 ? [...own.slice(0, 3), `${own.length - 3} more jobs`] : own)}.`);
   });
   const t = one.task && low && low !== one ? one.task / low.task! : 0;
-  if (t >= 1.5) out.push(`${low!.name} does the average task ${t >= 10 ? Math.round(t) : t.toFixed(1).replace('.0', '')}× cheaper.`);
-  return { take: `Take ${one.name}`, why: out.join(' ') };
+  if (t >= 1.5) { out.push(`${low!.name} does the average task ${times(t)} cheaper.`); points.push({ yes: false, who: models.indexOf(low!), text: `${low!.name} is ${times(t)} cheaper`, value: `${money(low!.task!)} a task` }); }
+  return { take: `${one.name} wins`, why: out.join(' '), points };
 }
 
 /** The map: every language model with a score, against what a task costs, how long it takes and how fast the model writes. */
@@ -119,16 +127,25 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
 /** The place of the one model that is best in the most jobs, or -1 when two share that or nobody is ahead. The page, the PDF and the email mark only this one. */
 export function takeOf(s: Sheet): number { const most = Math.max(...s.sides.map((x) => x.won)); const tops = s.sides.filter((x) => most > 0 && x.won === most); return tops.length === 1 ? s.sides.indexOf(tops[0]) : -1; }
 
-/* The numbers: one small chart per number, one bar per model. The bar is the number itself against the largest of them, and the best one is lime. */
-const WAY: Record<string, string> = { task: 'Less is better', minutes: 'Less is better', index: 'More is better', speed: 'More is better', price: 'Less is better', context: 'More is better' };
-const bars = (s: Sheet, key: (i: number) => string) => s.facts.map((l) => `<div class="cx-f" data-line="${l.id}"><h3>${esc(l.label)}</h3><p>${esc(l.note)}${WAY[l.id] ? `. ${WAY[l.id]}.` : '.'}</p><ul>${l.cells.map((c, i) => `<li data-c${c.win ? ' class="is-w"' : c.big ? '' : ' class="is-no"'}>${key(i)}<span class="sr-only">${esc(s.sides[i].name)}: </span>${WAY[l.id] ? `<i class="cx-f__b" style="--v:${c.bar.toFixed(3)}" aria-hidden="true"></i>` : ''}<b>${c.big ? esc(c.big) : '–'}</b><small>${esc(c.small)}${c.win ? '<span class="sr-only">, the best here</span>' : ''}</small></li>`).join('')}</ul></div>`).join('');
+/* The numbers that are not under the podium, as one plain table. A row where every model says the same is no difference, so it becomes a sentence under the table. */
+const ROWS: Record<string, { label: string; note: string; show?: (c: Cell) => string }> = {
+  index: { label: 'Overall score', note: 'One broad test, more is better' }, speed: { label: 'Writing speed', note: 'Tokens a second, pieces of words' },
+  price: { label: 'API price', note: 'A million tokens, read / written', show: (c) => `${c.big} / ${/\$[\d.,]+/.exec(c.small)?.[0] ?? ''}` },
+  context: { label: 'Reads at once', note: 'Tokens in one conversation' }, open: { label: 'Open weights', note: 'You can run it yourself' },
+};
+function numbers(s: Sheet, key: (i: number) => string): string {
+  const two = s.sides.length === 2; const same: string[] = [];
+  const rows = s.facts.filter((l) => ROWS[l.id] && l.cells.some((c) => c.big)).filter((l) => {
+    const one = l.cells[0].big; if (!['context', 'open'].includes(l.id) || l.cells.some((c) => c.big !== one)) return true;
+    same.push(l.id === 'context' ? `${two ? 'Both' : 'All three'} read up to ${one} tokens at once.` : one === 'Yes' ? `You can download ${two ? 'both' : 'all three'} and run them yourself.` : `${two ? 'Neither' : 'None of them'} can be downloaded and run on your own servers.`); return false; });
+  return `<table class="cx-t"><thead><tr><td></td>${s.sides.map((x, i) => `<th scope="col">${key(i)}<span>${esc(x.name)}</span></th>`).join('')}</tr></thead><tbody>${rows.map((l) => `<tr data-line="${l.id}"><th scope="row">${ROWS[l.id].label}<small>${ROWS[l.id].note}</small></th>${l.cells.map((c) => `<td data-c${c.win ? ' class="is-w"' : c.big ? '' : ' class="is-no"'}><b>${c.big ? esc(ROWS[l.id].show?.(c) ?? c.big) : 'No data'}</b>${c.win ? '<span class="sr-only">, the best here</span>' : ''}</td>`).join('')}</tr>`).join('')}</tbody></table>${same.length ? `<p class="cx-same">${esc(same.join(' '))}</p>` : ''}`;
+}
 
 /** The numbers of one model on the map, for the corner of the chart. */
 export function readout(slug: string, view: number): string { const d = MAP.dots.find((x) => x.slug === slug); return d ? `<small>${esc(d.name)}</small><b>${d.score}</b><span>points</span><em>${esc(d.reads[view] ?? '')}</em>` : ''; }
 
 /* The map: every model is a small mark, the ones on the sheet are keys with their names. Names that would sit on each other are moved apart, once for every view. */
 const TALL = 380; const APART = 28;
-const times = (n: number) => (n >= 10 ? `${Math.round(n)}×` : `${n.toFixed(1).replace('.0', '')}×`);
 function map(s: Sheet, take: number, mark: (maker: string) => string): { map: string; legend: string; lead: string; off: string } {
   const on = s.sides.map((x, i) => ({ i, dot: MAP.dots.find((d) => d.slug === x.slug), model: MODELS.find((m) => m.slug === x.slug)! })); const pins = on.flatMap((p) => (p.dot ? [{ i: p.i, dot: p.dot }] : []));
   const laid = VIEWS.map((_, v) => { const here = pins.filter((p) => p.dot.x[v] !== undefined).map((p) => ({ p, left: p.dot.x[v]! > 0.6, top: (1 - p.dot.y) * TALL, at: 0 })).sort((a, b) => a.top - b.top);
@@ -152,20 +169,25 @@ function map(s: Sheet, take: number, mark: (maker: string) => string): { map: st
   };
 }
 
-/* What a model is first in among the ones on the sheet, said in two or three words. */
-const TITLES: Record<string, string> = { task: 'Cheapest task', minutes: 'Done soonest', index: 'Highest score', speed: 'Writes fastest', price: 'Cheapest tokens', context: 'Reads the most' };
+/* The two numbers under each model, out of the ones in `facts`, with a label short enough for a phone. */
+const UNDER: Record<string, { label: string; unit: string }> = { task: { label: 'Price', unit: '' }, minutes: { label: 'Time', unit: ' min' } };
+const TICK = '<svg class="cx-tick" viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.8l4.1 4.1 8.9-9.8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
 
-export function html(s: Sheet, icon: (id: string) => string): { take: string; on: number; maker: string; cards: string; facts: string; jobs: string; map: string; legend: string; lead: string; off: string } {
+export function html(s: Sheet, icon: (id: string) => string): { take: string; why: string; on: number; cards: string; facts: string; jobs: string; map: string; legend: string; lead: string; off: string } {
   const empty = MOST - s.sides.length; const take = takeOf(s);
   const mark = (maker: string) => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#mk-${maker}"></use></svg>`;
   const key = (i: number) => `<i class="ky${i === take ? ' on' : ''}" aria-hidden="true">${mark(s.sides[i].maker)}</i>`;
   return {
     /* a name like GPT-6.3 stays in one piece */
-    take: s.take.split(' ').map((w) => (w.includes('-') ? `<span class="cx-nb">${esc(w)}</span>` : esc(w))).join(' '), on: take, maker: take < 0 ? '' : s.sides[take].maker,
-    /* one card per model: how many jobs it wins, shown as one mark per job, and what it is first in */
-    cards: s.sides.map((x, i) => { const first = s.facts.filter((l) => l.cells[i].win && TITLES[l.id]).map((l) => TITLES[l.id]);
-      return `<article class="cx-c${i === take ? ' is-take' : ''}"><header>${key(i)}<p><b>${esc(x.name)}</b><small>by ${esc(x.by)}</small></p>${i === take ? '<em>Take this one</em>' : ''}</header><p class="cx-c__n"><b>${x.won}</b><span>of ${jobsWord(s.jobs.length)} won</span></p><i class="cx-c__m" aria-hidden="true">${s.jobs.map((l) => `<i${l.cells[i].win ? ' class="on"' : ''}></i>`).join('')}</i><ul>${(first.length ? first : ['First in none of the numbers']).map((t) => `<li>${t}</li>`).join('')}</ul><a href="/models/${x.slug}/">More about it<span class="sr-only">: ${esc(x.name)}</span></a></article>`; }).join('')
-      + (empty ? '<div class="cx-c is-free"><i aria-hidden="true"></i><p><b>Add a third</b><small>Pick it in the line above.</small></p></div>' : ''),
-    facts: bars(s, key), jobs: grid(s.sides.map((x) => MODELS.find((m) => m.slug === x.slug)!), { icon, key: (_, i) => key(i), wins: (job, i) => !!s.jobs.find((l) => l.id === job.id)?.cells[i].win, won: s.sides.map((x) => x.won), of: s.jobs.length, take }), ...map(s, take, mark),
+    take: s.take.split(' ').map((w) => (w.includes('-') ? `<span class="cx-nb">${esc(w)}</span>` : esc(w))).join(' '), on: take,
+    /* the reasons, one short line each: a check for what speaks for the answer, the key of a model where the line is about that one */
+    why: s.points.map((p) => `<li>${p.yes ? TICK : p.who < 0 ? '' : key(p.who)}<span>${esc(p.text)}${p.value ? ` <b>${esc(p.value)}</b>` : ''}</span></li>`).join(''),
+    /* a podium: the key of each model stands on the jobs it wins, so the one that wins the most stands the highest. Under the ground what the model is, the price and the time. */
+    cards: s.sides.map((x, i) => { const wins = s.jobs.filter((l) => l.cells[i].win);
+      const rows = s.facts.filter((l) => UNDER[l.id]).map((l) => { const c = l.cells[i];
+        return `<div${c.win ? ' class="is-w"' : c.big ? '' : ' class="is-no"'}><dt>${UNDER[l.id].label}<span> per task</span></dt><dd>${c.big ? esc(c.big) + UNDER[l.id].unit : 'No data'}${c.win ? '<span class="sr-only">, the best here</span>' : ''}</dd></div>`; }).join('');
+      return `<article class="cx-c${i === take ? ' is-take' : ''}"><div class="cx-c__p">${key(i)}<div class="cx-c__j"><header><h3><a href="/models/${x.slug}/">${esc(x.name)}</a></h3><p>${esc(x.line).replace(/\d+ jobs?/, '<b>$&</b>')}</p></header>${wins.length ? `<ul>${wins.map((l) => `<li>${icon(l.id)}<span>${esc(l.label)}</span></li>`).join('')}</ul>` : ''}</div></div><p class="cx-c__w">${esc(inShort(MODELS.find((m) => m.slug === x.slug)!))}</p><dl>${rows}</dl></article>`; }).join('')
+      + (empty ? '<div class="cx-c is-free"><div class="cx-c__p"><i aria-hidden="true"></i></div><p><b>Add a third</b><small>Choose it at the top.</small></p></div>' : ''),
+    facts: numbers(s, key), jobs: grid(s.sides.map((x) => MODELS.find((m) => m.slug === x.slug)!), { icon, key: (_, i) => key(i), wins: (job, i) => !!s.jobs.find((l) => l.id === job.id)?.cells[i].win, won: s.sides.map((x) => x.won), of: s.jobs.length, take }), ...map(s, take, mark),
   };
 }
