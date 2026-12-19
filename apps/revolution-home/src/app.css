@@ -1924,8 +1924,16 @@ body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-top); poi
 /* tool names: read at a glance, still behind the headline */
 .hero .net .node small { color: rgb(10 10 10 / .74); } :root[data-theme="dark"] .hero .net .node small { color: rgb(255 255 255 / .74); }
 /* phone: the prompt covers the flat lower edge of the photo, as on desktop */
-@media (max-width: 899px) { .mhero .ask.ask--flow { margin: -138px 0 42px; } .mphoto::after { content: none; } }
+@media (max-width: 899px) { .mhero .ask.ask--flow { margin: calc(-1 * var(--ask-up)) 0 42px; } .mphoto::after { content: none; } }
 @media (max-width: 899px) { .mhero { padding-bottom: 0; } }
+/* phone: he stands on the prompt on every screen height (Wojciech, 18.12: on a tall phone the photo ended at the belt,
+   then empty page, then the prompt; he hung in the air). The photo box grows with the screen, so the photo sits at its
+   foot: its lower edge 32px behind the prompt's top. On a short screen there is no room and he stays at the top.
+   The photo is 92% of the box wide (the box is min(300px, 80vw)), 1050 by 1350, so its height is known here. */
+@media (max-width: 899px) {
+  .mhero { --ask-up: 138px; }
+  .mphoto img, .mphoto .me video { top: max(0px, 100% - var(--ask-up) + 32px - min(300px, 80vw) * .92 * 1350 / 1050); }
+}
 :root[data-theme="dark"] .hero .net .node .mark { opacity: 1; filter: none; } :root[data-theme="dark"] .hero .net .node b { opacity: .78; }
 
 /* The prompt is a composer, like the ones people know from the AI tools: a white card in a frame of glass, the problem
