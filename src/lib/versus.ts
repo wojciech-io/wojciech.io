@@ -50,9 +50,9 @@ function line(id: string, label: string, note: string, models: Model[], of: (m: 
 
 export function sheet(models: Model[]): Sheet {
   const facts = [
-    line('task', 'Price of one task', 'An average task of the Intelligence Index', models, (m) => m.task, (n) => [money(n), 'a task'], 'low'),
+    line('task', 'Price of one task', 'An average task of a broad test', models, (m) => m.task, (n) => [money(n), 'a task'], 'low'),
     line('minutes', 'Time for one task', 'The same task, start to finish', models, (m) => m.minutes, (n) => [`${Math.round(n)}`, 'minutes'], 'low'),
-    line('index', 'Overall score', 'Intelligence Index by Artificial Analysis', models, (m) => m.index, (n) => [`${n}`, 'points'], 'high', false),
+    line('index', 'Overall score', 'A broad test of general ability', models, (m) => m.index, (n) => [`${n}`, 'points'], 'high', false),
     line('speed', 'Writing speed', 'Tokens are pieces of words', models, (m) => m.speed, (n) => [`${Math.round(n)}`, 'tokens a second'], 'high'),
     line('price', 'A million tokens', 'What the API charges for reading and writing', models, (m) => (m.priceIn === undefined || m.priceOut === undefined ? undefined : m.priceIn + m.priceOut), (_, m) => [money(m.priceIn!), `in, ${money(m.priceOut!)} out`], 'low'),
     line('context', 'Reads at once', 'How much text fits in one conversation', models, (m) => m.context, (n) => [tokens(n), 'tokens'], 'high'),
@@ -64,7 +64,7 @@ export function sheet(models: Model[]): Sheet {
     const known = mine.flatMap((e) => (e ? [e.n] : [])); if (!known.length) { none.push(job.name.toLowerCase()); return []; }
     const top = Math.max(...known); const told = known.some((n) => n < top);
     const all = board.map((e) => pts(job, e)); const lo = Math.min(...all); const hi = Math.max(...all); const place = (n: number) => (hi > lo ? (n - lo) / (hi - lo) : 0.5);
-    return [{ id: job.id, label: job.name, note: job.source, cells: mine.map((e, i) => { const win = !!e && told && e.n === top; if (win) { won[i]++; at[i].push(job.name.toLowerCase()); } return e ? { big: `${e.n}`, small: `number ${e.rank} of ${board.length}`, win, bar: Math.min(e.n, 100) / 100, at: place(e.n) } : { big: '', small: 'Not on this list', win: false, bar: 0, at: -1 }; }) }];
+    return [{ id: job.id, label: job.name, note: '', cells: mine.map((e, i) => { const win = !!e && told && e.n === top; if (win) { won[i]++; at[i].push(job.name.toLowerCase()); } return e ? { big: `${e.n}`, small: `number ${e.rank} of ${board.length}`, win, bar: Math.min(e.n, 100) / 100, at: place(e.n) } : { big: '', small: 'Not on this list', win: false, bar: 0, at: -1 }; }) }];
   });
   const sides = models.map((m, i): Side => ({ name: m.name, slug: m.slug, maker: m.maker, by: makerName(m.maker), won: won[i], line: won[i] ? `Best in ${jobsWord(won[i])}` : 'Best in no job here' }));
   return { sides, ...verdict(models, won, at, jobs.length), facts, jobs, none: none.length ? `No public score for any of them: ${list(none)}.` : '', path: compareUrl(models), title: models.map((m) => m.name).join(' vs '), file: `${models.map((m) => m.slug).join('-vs-')}.pdf` };
@@ -112,7 +112,7 @@ export const MAP_NOTE = 'Up is a higher overall score. The dashed lines mark the
 
 export const day = new Date(`${CHECKED}T12:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 export const SCALE = '100 is as good as the best model on that list.';
-export const SOURCE = `Scores and prices from Arena and Artificial Analysis, checked ${day}.`;
+export const SOURCE = `Scores and prices checked ${day}.`;
 
 /** The rows of the page, as HTML: built once on the server and again in the browser after every change. */
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
