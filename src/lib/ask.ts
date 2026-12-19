@@ -13,7 +13,7 @@ const CHEAP = 'cheap =free afford inexpensive tani najtan darmo';
 const VALUE = '=value everyday =daily reasonabl oplacal';
 const BEST = '=best top-notch najleps';
 
-const alias = (m: Model) => { const n = plain(m.name); return [n, n.replace(/^(claude|gemini) /, '')]; };
+const alias = (m: Model) => { const n = plain(m.name); const x = [n, n.replace(/^(claude|gemini) /, '')]; return [...x, ...x.map((y) => y.replace(/-/g, ' '))]; };
 const byLength = [...MODELS].sort((a, b) => b.name.length - a.name.length);
 
 export function understand(text: string): Ask {

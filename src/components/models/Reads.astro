@@ -1,0 +1,21 @@
+---
+// Articles on this site that can stand next to an answer in the prompt. In a template, so no cover loads before it is needed.
+import type { CollectionEntry } from 'astro:content';
+import { coverSlug, comparisonOf } from '../../lib/insightIndex';
+import { insightSlug } from '../../lib/insights';
+import Cover from '../ui/Cover.astro';
+type Post = CollectionEntry<'insights'>;
+interface Props { models: { key: string; post: Post; about?: string }[]; jobs: { key: string; post: Post; what: string }[] }
+const { models, jobs } = Astro.props;
+const posts = [...new Map([...models, ...jobs].map(({ post }) => [insightSlug(post), post])).entries()];
+const map = JSON.stringify({ models: Object.fromEntries(models.map((x) => [x.key, x.about ? [insightSlug(x.post), x.about] : [insightSlug(x.post)]])), jobs: Object.fromEntries(jobs.map((x) => [x.key, [insightSlug(x.post), x.what]])) });
+---
+
+<template data-reads data-map={map}>
+  {posts.map(([slug, post]) => (
+    <a href={`/insights/${slug}/`} data-read={slug} data-mp-cta="Read more" data-mp-location="models_answer">
+      <Cover slug={coverSlug(post)} image={post.data.coverImage} names={comparisonOf(post)?.names} sizes="180px" />
+      <span><small data-what></small><b>{comparisonOf(post)?.names.join(' vs ') ?? post.data.title}</b><small data-note></small></span>
+    </a>
+  ))}
+</template>
