@@ -69,7 +69,7 @@ const targets = [
   { id: 'kade', from: 'public/images/kade/dashboard.png' },
 
   // NotchCue: screenshot its actual product landing page (notch.wojciech.io
-  // 301s to wojciech.io/apps/notch/), not the stock composite.
+  // 301s to wojciech.io/apps/notchcue/), not the stock composite.
   { id: 'notchcue', url: 'https://notch.wojciech.io' },
 
   // Brand composite, NOT an app screenshot: growthhub's raw dashboard reads badly

@@ -100,7 +100,7 @@ function App() {
   ]} />
 
   return (
-    <Frame name="AdsAI" mark={<Logo />} title={["Three ad decisions.", "Done by 8:34."]} steps={["Spend", "Change", "Log"]} step={step} onStep={goStep} why={WHY[step - 1]} tabs={["Today", "Month"] as const} view={view} onView={setView} onReset={reset}>
+    <Frame name="Spendra" mark={<Logo />} title={["Three ad decisions.", "Done by 8:34."]} steps={["Spend", "Change", "Log"]} step={step} onStep={goStep} why={WHY[step - 1]} tabs={["Today", "Month"] as const} view={view} onView={setView} onReset={reset}>
       {view === "Today" ? (
         <div className="body">
           <section className="scene">

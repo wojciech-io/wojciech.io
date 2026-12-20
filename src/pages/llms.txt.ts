@@ -171,17 +171,27 @@ Everything listed below is Wojciech's original work: designed, built and operate
 
 **Relora**: a personal CRM for B2B relationships. Shows who is waiting for a reply, drafts the answer from your own notes and sends nothing until you approve it.
 
-**AdsAI**: a Google Ads screen that shows where today's budget leaks and what to pause or change.
+**Spendra**: a Google Ads screen that shows where today's budget leaks and what to pause or change.
 
-**Growth B2C**: a prototype that explains why a return rate fell, year on year, by channel and mix.
+**Dacapo**: a prototype that explains why a return rate fell, year on year, by channel and mix.
+
+**Vetta**: an agent that reads an enquiry and drafts the reply. A person approves it before anything reaches the CRM. Demo: ${origin}/apps/vetta/
+
+**Unisono**: spend, leads and cost per lead on aligned snapshots, with the rule for late data shown in the report. Demo: ${origin}/apps/unisono/
+
+**Eligo**: a browser workbench that compares eligible cohorts and shows the rule behind every denominator. Demo: ${origin}/apps/eligo/
+
+**Tack**: a shared task board with owners, due dates and reminders. Demo: ${origin}/apps/tack/
+
+**Weft**: the weekly growth review for a B2B SaaS team: acquisition, pipeline and paid channels on one screen. Demo: https://gh.wojciech.io/demo/
 
 **Woody**: a content tool for a team. Drafts texts in the brand voice, checks them for SEO and GEO, and a text reaches the calendar only when the person assigned to that voice approves it. Waiting list: ${origin}/woody/
 
-**Akademia AI**: Audio-first course platform for AI tools and growth workflows. Every module is scripted for headphones. Auto-generated PDF certificates via Supabase Edge Functions. Stripe payments.
+**Lekto**: Audio-first course platform for AI tools and growth workflows. Every module is scripted for headphones. Auto-generated PDF certificates via Supabase Edge Functions. Stripe payments.
 
 **NotchCue**: macOS utility that renders scrolling text in the MacBook notch area under the camera: for maintaining eye contact during demos and sales calls. Built in Swift/AppKit.
 
-Relora, AdsAI, Growth B2C and Woody run as live demos on the home page. Full product catalogue at ${origin}/work/.
+Relora, Spendra, Dacapo and Woody run as live demos on the home page. Full product catalogue at ${origin}/work/.
 
 ## Writing and insights
 
@@ -209,8 +219,8 @@ ${shortNotes}
 - [What I'm doing now](${origin}/now/)
 - [AI Espresso newsletter](${origin}/newsletter/)
 - [AI Espresso podcast on Spotify, in Polish](${SITE.spotify})
-- [AI Academy](${origin}/apps/academy/)
-- [NotchCue app](${origin}/apps/notch/)
+- [Lekto, the AI course](${origin}/apps/lekto/)
+- [NotchCue app](${origin}/apps/notchcue/)
 - [Writing](${origin}/insights/)
 - RSS, one feed per language: ${feeds}
 - [JSON feed, all languages](${origin}/feed.json)

@@ -334,7 +334,7 @@ async function signUpStates() {
  * script run before the app, is toured for its strings, not written.
  */
 const VARIANTS = {
-  'app.html': ['adsai', 'growth', 'woody'].map((k) => [`app.html?app=${k}`]),
+  'app.html': ['spendra', 'dacapo', 'woody'].map((k) => [`app.html?app=${k}`]),
   // the landing spot of the double opt-in link: "You’re in" instead of the top form
   'newsletter.html': [['newsletter.html?confirmed=1']],
   'cookies.html': [
