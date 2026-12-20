@@ -34,6 +34,11 @@ export function strongIn(name: string): { strong: Job[]; listed: Job[] } {
 }
 
 const esc = (t: string) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+/** Where a long job name may break: eleven columns leave room for about ten letters. A dot marks the place. */
+const BREAKS = ['Markeds.førings.tekst', 'Marketing.text', 'marketin.gowe', 'Automati.sierungen', 'Automati.seringer', 'Automaty.zacje', 'Automati.zaciones', 'Präsen.tationen', 'Præsen.tationer',
+  'Presen.tasjoner', 'Presen.taciones', 'Presen.tazioni', 'fortæl.linger', 'fortel.linger', 'Schnell.aufgaben', 'マーケ.ティング.コピー', 'フロント.エンド', 'バック.エンド'].map((w) => [w.replaceAll('.', ''), w] as const);
+/** A job name for a narrow column: a hidden hyphen, in Japanese a break without one. */
+export const narrow = (name: string): string => BREAKS.reduce((t, [whole, w]) => t.replace(whole, w.replaceAll('.', /[a-z]/i.test(w) ? '\u00AD' : '\u200B')), name);
 const CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5.5 12.8l4.1 4.1 8.9-9.8" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"></path></svg>';
 /** One mark: a check for best and strong, a ring for fair, a dash for weak. `on` puts it on lime. */
 export const markOf = (grade: Grade, on = false) => `<i class="gx__k is-${grade}${on ? ' is-on' : ''}" aria-hidden="true">${grade === 'best' || grade === 'strong' ? CHECK : ''}</i>`;
@@ -50,7 +55,7 @@ export function grid(models: Model[], o: GridOpts, t: T = EN): string {
   const NAME = Object.fromEntries(gradesOf(t).map((g) => [g.id, g.name])) as Record<Grade, string>;
   const head = (id: string, inner: string) => (o.sort ? `<button type="button" data-sort="${id}">${inner}</button>` : `<span class="gx__h">${inner}</span>`);
   const groups = JOB_GROUPS.map((g) => `<th scope="colgroup" colspan="${TEXT_JOBS.filter((j) => j.group === g).length}" data-g="${g}"><span>${esc(t(g))}</span></th>`).join('');
-    const top = `<tr class="gx__g"><td></td>${groups}${o.won ? '' : '<td class="gx__n gx__s"></td>'}<td class="gx__n"></td></tr><tr><th scope="col" class="gx__0">${head('index', `<span>${esc(t('Model'))}</span>`)}</th>${TEXT_JOBS.map((j) => `<th scope="col" data-g="${j.group}" data-j="${j.id}">${head(j.id, `${o.icon(j.id)}<span>${esc(t(j.name))}</span>`)}</th>`).join('')}${o.won ? `<th scope="col" class="gx__n">${head('won', `<span>${esc(t('Jobs won'))}</span>`)}</th>` : `<th scope="col" class="gx__n gx__s">${head('strong', `<span>${esc(t('Strong in'))}</span>`)}</th><th scope="col" class="gx__n">${head('task', `<span>${esc(t('One task'))}</span>`)}</th>`}</tr>`;
+    const top = `<tr class="gx__g"><td></td>${groups}${o.won ? '' : '<td class="gx__n gx__s"></td>'}<td class="gx__n"></td></tr><tr><th scope="col" class="gx__0">${head('index', `<span>${esc(t('Model'))}</span>`)}</th>${TEXT_JOBS.map((j) => `<th scope="col" data-g="${j.group}" data-j="${j.id}">${head(j.id, `${o.icon(j.id)}<span>${esc(narrow(t(j.name)))}</span>`)}</th>`).join('')}${o.won ? `<th scope="col" class="gx__n">${head('won', `<span>${esc(t('Jobs won'))}</span>`)}</th>` : `<th scope="col" class="gx__n gx__s">${head('strong', `<span>${esc(t('Strong in'))}</span>`)}</th><th scope="col" class="gx__n">${head('task', `<span>${esc(t('One task'))}</span>`)}</th>`}</tr>`;
   const rows = models.map((m, i) => {
     const cells = TEXT_JOBS.map((j) => {
       const s = spotOf(j, m.name); const at = `data-g="${j.group}" data-j="${j.id}"`;
