@@ -3,6 +3,7 @@
    can drop any the assistant leaves as they were. */
 import { EN, type T } from '../models-i18n';
 import { MAX } from './answer';
+import { PERSONAS } from './persona';
 
 /** The example values of the template, in this language. An answer that repeats one of them said nothing there. */
 export function templateValues(t: T = EN) {
@@ -13,6 +14,8 @@ export function templateValues(t: T = EN) {
     question: t.n(MAX.question, 'the loveliest or most curious thing I asked, max {n} character', 'the loveliest or most curious thing I asked, max {n} characters'),
     request: t.n(MAX.request, 'the short request I repeated most, max {n} character', 'the short request I repeated most, max {n} characters'),
     learned: t.n(MAX.learned, 'one skill I started from zero, max {n} character', 'one skill I started from zero, max {n} characters'),
+    persona: t('one word from the list below'),
+    why: t.n(MAX.why, 'one warm sentence on why it fits me, max {n} character', 'one warm sentence on why it fits me, max {n} characters'),
   };
 }
 
@@ -28,12 +31,15 @@ ${t('Reply with one JSON block and nothing else:')}
   "question": "${v.question}",
   "request": "${v.request}",
   "threadDays": 5,
-  "learned": "${v.learned}"
+  "learned": "${v.learned}",
+  "persona": "${v.persona}",
+  "why": "${v.why}"
 }
 
 ${t('The values above are only examples. Keep the keys exactly as they are. Give 3 to 6 themes. Shares add up to 100 and are your best estimate.')}
 ${t('Level: 1 quick questions, 2 drafts, 3 analysis, 4 things we built.')}
 ${t('threadDays: how many days our longest conversation went on.')}
+${t('persona: the one that fits my year best, written exactly as in this list: {list}. Pick night-owl only if you can see the times we talked.', { list: PERSONAS.join(', ') })}
 ${t('Write in English. Keep it warm and never make fun of me.')}
 ${t('Leave out names of people, clients and companies, and anything about health, money or private life.')}`;
 }

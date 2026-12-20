@@ -1,5 +1,6 @@
 /* Direction B. The year as layers: thickness is the true share, and the lower the layer, the harder the work. */
 import { INK, LIME, pct, pen, tone } from './pen';
+import { drawBadge, planBadge } from './badge';
 import { drawFacts, factsHeight, planFacts } from './objects';
 import { topTheme, type Year } from './types';
 import { EN_WORDS, type Words } from './words';
@@ -11,7 +12,9 @@ export function drawLayers(canvas: HTMLCanvasElement, year: Year, d: boolean, W:
 
   const top = tall ? 170 : 74, title = words.myYear, big = p.fit(title, W - m * 2, tall ? 160 : 132, 500, -0.055);
   p.text(title, m - 5, top + big * 0.74, { size: big, track: -0.055, color: t.ink });
-  const sub = top + big * 0.74 + 40;
+  const badge = planBadge(p, year, words, tall, W - m * 2), badgeY = top + big * 0.74 + (tall ? 48 : 34);
+  if (badge) drawBadge(p, d, badge, m, badgeY);
+  const sub = badge ? badgeY + badge.h + 12 : top + big * 0.74 + 40;
 
   const foot = H - (tall ? 130 : 54), plan = planFacts(year.facts, tall, words), factsY = foot - (tall ? 96 : 76) - factsHeight(p, plan, W - m * 2);
   const rows = year.themes.slice().sort((a, b) => a.level - b.level || a.share - b.share), first = topTheme(year), sum = rows.reduce((a, r) => a + r.share, 0);

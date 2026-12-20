@@ -1,6 +1,7 @@
 /* Direction A. The year as a map: every theme is a country, its area is its true share, and the biggest one is lit.
    A tag floats over each country, so no word ever sits on the dots. */
 import { INK, LIME, RTL, pct, pen, seeded, tone, type Pen } from './pen';
+import { drawBadge, planBadge } from './badge';
 import { drawFacts, factsHeight, planFacts } from './objects';
 import { topTheme, type Theme, type Year } from './types';
 import { EN_WORDS, type Words } from './words';
@@ -91,7 +92,10 @@ export function drawMap(canvas: HTMLCanvasElement, year: Year, d: boolean, W: nu
   /* on a phone the land starts under the title: a thin strip of land beside it reads as a mistake */
   /* Arabic letters reach further below the line than Latin ones, so its title keeps more room under it */
   const below = RTL.test(t1 + t2) ? big * 0.24 : 0;
-  const title: Box = { x: -400, y: -400, w: tall ? W + 800 : 400 + m + tw + 20, h: 400 + top + big * 0.74 + lead + below + (tall ? 0 : 24) };
+  /* the persona badge sits under the title, and the land keeps clear of both */
+  const badge = bare ? null : planBadge(p, year, words, tall, W - m * 2), badgeY = top + big * 0.74 + lead + big * 0.2 + below + (tall ? 44 : 30);
+  const bottom = badge ? badgeY + badge.h : top + big * 0.74 + lead + below;
+  const title: Box = { x: -400, y: -400, w: tall ? W + 800 : 400 + m + Math.max(tw, badge?.w ?? 0) + 20, h: 400 + bottom + (tall ? 0 : 24) };
   if (bare) Object.assign(title, { x: -9, y: -9, w: 0, h: 0 });
   const keep: Box[] = bare ? [] : [title, { x: -400, y: factsY - 30, w: W + 800, h: H }];
   const first = topTheme(year), marks = new Map(year.tools.map((x) => [x.name, x.mark]));
@@ -126,7 +130,7 @@ export function drawMap(canvas: HTMLCanvasElement, year: Year, d: boolean, W: nu
     }
     return { cells, tags, score };
   };
-  const id = JSON.stringify([year.themes, year.tools, W, H, factsY, Math.round(tw), bare]);
+  const id = JSON.stringify([year.themes, year.tools, W, H, factsY, Math.round(tw), Math.round(title.w), Math.round(title.h), bare]);
   let pick = drawn.get(id) as ReturnType<typeof attempt> | undefined;
   if (!pick) {
     pick = attempt(0); for (let i = 1; i < 40; i++) { const next = attempt(i); if (next.score > pick.score) pick = next; }
@@ -160,6 +164,7 @@ export function drawMap(canvas: HTMLCanvasElement, year: Year, d: boolean, W: nu
   if (bare) return;
   p.text(t1, m - 6, top + big * 0.74, { size: big, track: -0.055, color: t.ink });
   p.text(t2, m - 6, top + big * 0.74 + lead, { size: big, track: -0.055, color: t.ink });
+  if (badge) drawBadge(p, d, badge, m, badgeY);
 
   drawFacts(p, d, plan, m, factsY, W - m * 2);
   p.sign(m, foot, t.mute, words.sign);
