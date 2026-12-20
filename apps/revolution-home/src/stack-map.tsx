@@ -1,6 +1,10 @@
 /* The stack as a map, on /stack/ (19.12.2026, it replaced the slide deck). The rule everything runs by sits in the middle
    as the lime ball of the covers, inside two hairline rings with a port on each side; the four parts of the stack sit
    around it in the order a buyer meets them, each with an object of the covers, what it does, and its tools as keys.
+   From the middle widths up they read down the left and then down the right (20.12.2026): the buyer's side on the left,
+   where they land and what they do, and mine on the right, who drafts and where deals move. That puts the two parts
+   with the most tools side by side on the top row and the two lighter ones on the bottom row, so no panel is left
+   half empty next to a fuller one.
    Wires join the parts to the middle at right angles, with what travels written on them, after the integration maps of
    Stripe, Segment and Hightouch: dashed from the first three (a draft waiting for my yes), solid out to the fourth
    (approved). A dot runs along each wire, each at its own pace; under reduced motion there are no dots. The wires are
@@ -23,7 +27,7 @@ const PARTS: Part[] = [
   { cat: 'GTM and CRM', pic: 'funnel', h: 'Where deals move', p: 'Outreach goes out in small batches to accounts that fit. Every deal has one owner and one next step.' },
 ];
 /** The wires, in the order of the parts: what travels on each, and where it sits around the middle. */
-const WIRES: [string, string][] = [['tl', 'New pages'], ['tr', 'Signals'], ['bl', 'Drafts'], ['br', 'Approved']];
+const WIRES: [string, string][] = [['tl', 'New pages'], ['bl', 'Signals'], ['tr', 'Drafts'], ['br', 'Approved']];
 
 export function StackMap({ tools, Mark }: { tools: { n: string; cat: string }[]; Mark: ComponentType<{ n: string }> }) {
   return (

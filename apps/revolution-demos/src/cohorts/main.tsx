@@ -51,7 +51,7 @@ function App() {
     live ? { key: "rule", icon: "check", x: <><b>Rule saved</b>{range}</> } : { key: "rule", icon: "pen", next: true, x: <><b>Your rule</b>not saved yet</> },
   ]
   return (
-    <Frame name="Growth analytics" mark={<Mark n="undo" />} title={["More patients.", "Fewer come back."]} steps={["Compare", "Rule", "Save"]} step={s.step} onStep={(n) => send({ type: "step", n })} why={WHY[s.step - 1]} onReset={() => send({ type: "reset" })}>
+    <Frame name="Eligo" mark={<Mark n="undo" />} title={["More patients.", "Fewer come back."]} steps={["Compare", "Rule", "Save"]} step={s.step} onStep={(n) => send({ type: "step", n })} why={WHY[s.step - 1]} onReset={() => send({ type: "reset" })}>
       <div className="body">
         <section className="scene">
           <header>

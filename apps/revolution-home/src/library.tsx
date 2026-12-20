@@ -45,7 +45,7 @@ function Cover({ i, dark }: { i: Item; dark: boolean }) {
   return <img className="lb-mark" src={`/revolution/h/screen/${i.app?.mark}-mark.svg`} alt="" loading="lazy" />;
 }
 function AppCard({ i, dark }: { i: Item; dark: boolean }) {
-  const page = i.open?.kind === 'none' && KIT[i.slug] ? `/revolution/app.html?app=${KIT[i.slug]}` : undefined;
+  const page = i.open?.kind === 'none' && KIT[i.slug] ? `/revolution/app.html?app=${APPS.find((a) => a.k === KIT[i.slug])?.q ?? KIT[i.slug]}` : undefined;
   const href = i.open?.kind === 'none' ? page : i.open?.href;
   return (
     <article className={`lb-card${LARGE.includes(i.slug) ? ' lb-card--l' : ''}`}>

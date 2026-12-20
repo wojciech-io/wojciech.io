@@ -41,7 +41,7 @@ export const WINDOWS: Record<string, Win> = {
   },
 };
 
-/* AdsAI: today's euros, campaign by campaign, into field teams, studios, workspaces and outside of them */
+/* Spendra: today's euros, campaign by campaign, into field teams, studios, workspaces and outside of them */
 export const SPEND: { n: string; to: [number, number, number, number] }[] = [
   { n: 'Competitor', to: [80, 90, 80, 30] },
   { n: 'Generic software', to: [20, 30, 10, 130] },

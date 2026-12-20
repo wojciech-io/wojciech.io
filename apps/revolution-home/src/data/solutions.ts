@@ -82,12 +82,12 @@ const CASE = {
 } satisfies Record<string, ProofItem>;
 const APP = {
   relora: { kind: 'App', title: 'Relora', status: 'Live demo · sample data', line: 'Shows who is waiting for your reply and drafts the answer from your notes.', href: 'app.html?app=relora' },
-  leadReview: { kind: 'App', title: 'Inbound lead review agent', status: 'Prototype · made-up enquiries', line: 'An agent drafts the reply. Nothing reaches the CRM until a person approves it.', href: 'apps/inbound-lead-review-agent.html' },
-  adsai: { kind: 'App', title: 'AdsAI', status: 'Live demo · fictional data', line: 'See where the budget leaks and what to pause.', href: 'app.html?app=adsai' },
-  growth: { kind: 'App', title: 'Growth B2C', status: 'Prototype · sample data', line: 'Why a return rate fell, by channel and mix.', href: 'app.html?app=growth' },
+  leadReview: { kind: 'App', title: 'Vetta', status: 'Prototype · made-up enquiries', line: 'An agent drafts the reply. Nothing reaches the CRM until a person approves it.', href: 'apps/vetta.html' },
+  adsai: { kind: 'App', title: 'Spendra', status: 'Live demo · fictional data', line: 'See where the budget leaks and what to pause.', href: 'app.html?app=spendra' },
+  growth: { kind: 'App', title: 'Dacapo', status: 'Prototype · sample data', line: 'Why a return rate fell, by channel and mix.', href: 'app.html?app=dacapo' },
   woody: { kind: 'App', title: 'Woody', status: 'Prototype · sample data', line: 'Drafts in the brand voice, held until a person approves.', href: 'app.html?app=woody' },
-  growthhub: { kind: 'App', title: 'GrowthHub', status: 'Live demo · synthetic data', line: 'The weekly growth review for a B2B SaaS team.', href: 'https://gh.wojciech.io/demo/' },
-  hub: { kind: 'App', title: 'Marketing performance hub', status: 'In use · made-up data in the demo', line: 'Spend, leads and cost per lead on one snapshot.', href: 'apps/marketing-performance-hub.html' },
+  growthhub: { kind: 'App', title: 'Weft', status: 'Live demo · synthetic data', line: 'The weekly growth review for a B2B SaaS team.', href: 'https://gh.wojciech.io/demo/' },
+  hub: { kind: 'App', title: 'Unisono', status: 'In use · made-up data in the demo', line: 'Spend, leads and cost per lead on one snapshot.', href: 'apps/unisono.html' },
 } satisfies Record<string, ProofItem>;
 
 export const SOLUTIONS: Solution[] = [
@@ -165,7 +165,7 @@ export const SOLUTIONS: Solution[] = [
         'A pause decision with its reason and the budget it frees',
       ],
     },
-    screen: { app: 'adsai', view: 'today', cap: 'AdsAI on Fernwood, a fictional company.' },
+    screen: { app: 'adsai', view: 'today', cap: 'Spendra on Fernwood, a fictional company.' },
     proof: [APP.adsai, CASE.engine],
     extra: { t: 'paths', audit: 'You do not know which campaigns bring pipeline.', build: 'You know the ad account and the CRM do not share an ID.' },
     faq: [

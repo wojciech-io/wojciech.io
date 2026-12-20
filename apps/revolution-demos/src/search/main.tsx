@@ -43,7 +43,7 @@ function App() {
   const options: (readonly [string, string])[] = [...s.runs.map((_, i) => [`${i + 1}`, `Run ${i + 1}`] as const), ["c", "Compare"]]
 
   return (
-    <Frame name="Visibility scan" mark={<Mark n="scan" />} title={["Same questions,", "same conditions, every run."]} label={c ? "Run 1 and run 2" : `Run ${n}`} why={WHY[s.view]} onReset={() => { send({ type: "reset" }); setPage(false) }}>
+    <Frame name="Footnote" mark={<Mark n="scan" />} title={["Same questions,", "same conditions, every run."]} label={c ? "Run 1 and run 2" : `Run ${n}`} why={WHY[s.view]} onReset={() => { send({ type: "reset" }); setPage(false) }}>
       <div className="body">
         <section className="scene">
           <header>

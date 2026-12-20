@@ -556,8 +556,8 @@ function Mk() { return (<i className="logo__mk logo__mk--rev" aria-hidden="true"
 /* ---------- apps ---------- */
 const APPS: [string, string, string, string, string][] = [
   ['relora', 'Relora', 'Who is waiting for your reply', '/revolution/demos/relora/', '#0C7A57'],
-  ['adsai', 'AdsAI', 'Where the ad budget leaks', '/revolution/demos/adsai/', '#2B3BE0'],
-  ['growth', 'Growth B2C', 'The step where people stop', '/revolution/demos/growth/', '#7C22E0'],
+  ['adsai', 'Spendra', 'Where the ad budget leaks', '/revolution/demos/spendra/', '#2B3BE0'],
+  ['growth', 'Dacapo', 'The step where people stop', '/revolution/demos/dacapo/', '#7C22E0'],
   ['woody', 'Woody', 'Drafts held until you say yes', '/revolution/demos/woody/', '#D4481A'],
 ];
 function App({ a: [k, name, line, url, c], i, theme }: { a: (typeof APPS)[number]; i: number; theme: string }) {
@@ -609,8 +609,8 @@ const SOC: [string, string, string][] = [['LinkedIn', 'https://www.linkedin.com/
 /* the same small line icons as the navigation, one per link */
 const FOOT: [string, [string, string, string, boolean?][]][] = [
   ['Work', [['flow', 'Selected work', './index.html#work'], ['case', 'Cases', 'cases.html'], ['pipe', 'GTM', 'gtm.html'], ['mega', 'Marketing', 'marketing.html'], ['up', 'Growth', 'growth.html']]],
-  ['Read', [['book', 'Insights', 'insights.html'], ['cup', 'AI Espresso', 'newsletter.html'], ['mic', 'Podcast', SPOTIFY, true], ['cap', 'AI Academy', 'https://wojciech.io/apps/academy/', true], ['shelf', 'Library', 'library.html']]],
-  ['About', [['me', 'About me', 'about.html'], ['stack', 'Stack', 'stack.html'], ['cert', 'Certificates', 'about.html#certs'], ['screen', 'NotchCue', 'https://wojciech.io/apps/notch/', true]]],
+  ['Read', [['book', 'Insights', 'insights.html'], ['cup', 'AI Espresso', 'newsletter.html'], ['mic', 'Podcast', SPOTIFY, true], ['cap', 'Lekto', 'https://wojciech.io/apps/lekto/', true], ['shelf', 'Library', 'library.html']]],
+  ['About', [['me', 'About me', 'about.html'], ['stack', 'Stack', 'stack.html'], ['cert', 'Certificates', 'about.html#certs'], ['screen', 'NotchCue', 'https://wojciech.io/apps/notchcue/', true]]],
   ['Talk', [['chat', 'How can I help', PROMPT], ['cal', 'Book a call', CAL, true], ['mail', 'Contact', 'contact.html']]],
 ];
 

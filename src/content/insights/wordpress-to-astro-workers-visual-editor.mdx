@@ -1,0 +1,163 @@
+---
+title: "From WordPress to Astro with an editor the team can use"
+seoTitle: "WordPress to Astro on Workers, with a visual editor"
+description: "How I moved a SaaS company's WordPress site to Astro on Cloudflare Workers: an on-page editor, releases someone approves and a redirect map with tests."
+publishedAt: "2026-12-19"
+tags:
+  - Website migration
+  - Astro
+  - Cloudflare Workers
+  - Redirects
+  - Consent
+category: "Operator Playbooks"
+coverType: "product"
+coverImage: "/images/insights/wordpress-to-astro-workers-visual-editor.webp"
+featured: false
+draft: false
+tldr:
+  - "The team edits text, images and films on a private copy of the site. One admin releases an approved state to production, and one step takes it back"
+  - "Every old URL got a year of analytics and search data and a decision. Tests run every redirect rule and fail on a chain or a loop"
+  - "Speed is measured the same way before and after the move. The figures in this article are illustrative, not the company's results"
+faq:
+  - q: "Why move a marketing site off WordPress?"
+    a: "In this case for three reasons: every copy change waited for a developer, pages were slow on phones, and years of plugin redirects nobody could explain. A static site fixes the speed. The editor and the release flow fix the waiting."
+  - q: "Can people who do not code edit an Astro site?"
+    a: "Yes, with an editor built for it. Here they edit text, images and films on a private copy of the site, and the admin releases an approved state. Layout, prices, forms and links stay out of the editor."
+  - q: "How do you keep search traffic in a migration?"
+    a: "List every old URL with a year of analytics and search data, decide for each one, and test every redirect before the switch. A test that fails on a chain, a loop or a missing target catches what clicking around does not."
+  - q: "Who wrote the code?"
+    a: "Parallel Claude Code sessions wrote most of it under my direction, and I reviewed what they built."
+  - q: "Is the editor in the production site?"
+    a: "No. The production build does not contain it, and a test fails the build if it appears."
+---
+
+A software company in a vertical B2B market had a WordPress site. Every copy change waited for a developer. Pages were slow on phones. Years of plugins had left redirects that nobody could explain. And the move could not cost the company its search traffic.
+
+I led the rebuild, from the first commit to the domain switch. It is static Astro on Cloudflare Workers, the team edits it on the page, and production only ever gets a state someone approved.
+
+The figures below and later in this article are illustrative. They show the shape of the work, not the company's results.
+
+<StatRow cols={4}>
+  <Stat value="212" label="old URLs with a decision" sub="illustrative figure" />
+  <Stat value="96" label="redirect rules" sub="illustrative figure" />
+  <Stat value="95" label="Lighthouse performance, mobile" sub="illustrative figure, old site 60" />
+  <Stat value="0" label="optional requests before consent" sub="the rule a test on production checks" />
+</StatRow>
+
+## Why the team got a visual editor
+
+The first idea was a headless CMS with forms. The second was a plain text panel. Both lost for the same reason: people think about pages, not fields. Nobody wants to find "hero subtitle, variant B" in a form. They want to click the sentence they mean and change it.
+
+So the editor lives on a private copy of the site. You open a page and type over the sentence you mean. A new image is dropped onto the old one, and a comment is pinned to the spot it is about. Every save is a commit, so every change has an author, a time and a way back.
+
+<ThemePair
+  light="/images/insights/wordpress-astro-release-editor-light.webp"
+  dark="/images/insights/wordpress-astro-release-editor-dark.webp"
+  width={1600}
+  height={1000}
+  alt="The editor on the private copy: a headline being edited in place, a pinned comment with Accept and Reply, and a release panel listing three approved edits, one waiting, the checks that passed and a Release to production button"
+  url="fernwood.example"
+  caption="The editor, rebuilt on fictional data. Three edits are approved, one waits, and only the approved ones go out."
+/>
+
+The editor has hard limits, and the server enforces them, so no trick in the browser gets around them.
+
+<DataTable
+  columns={[
+    { key: "can", label: "The editor can" },
+    { key: "cannot", label: "The editor cannot" },
+  ]}
+  rows={[
+    { can: "Change text in place", cannot: "Change layout or the order of sections" },
+    { can: "Replace images, films and icons", cannot: "Change colours, buttons or links" },
+    { can: "Pin comments and accept them", cannot: "Change prices or forms" },
+    { can: "Show history, preview and restore", cannot: "Change the menu or the footer" },
+    { can: "Turn a page off, with a redirect to a fallback", cannot: "Publish to production without a release" },
+    { can: "Create a new article", cannot: "Exist in the production build" },
+  ]}
+/>
+
+## One approved state goes to production
+
+<ProcessFlow
+  steps={[
+    { label: "Edit", body: "A person changes text or an image on the private copy. The save is a commit to a private branch." },
+    { label: "Approve", body: "Comments are pinned to the spot and accepted before the release." },
+    { label: "Release", body: "The admin releases one state. The private copy builds it and runs its checks first." },
+    { label: "Roll back", body: "One step brings back the previous release, written as a new commit." },
+  ]}
+/>
+
+A job checks every few minutes and moves production forward only when the private copy already serves the commit being released. Only one person can release. That is me.
+
+Rolling back never rewrites history. It writes a new commit with the previous content, and a test fails if anything in the release path tries a forced push. The production build has no editor in it, and another test checks that.
+
+## Every old URL got a decision
+
+I listed every old URL from the sitemap, a crawl, a year of analytics landing pages and a year of search clicks. Each row got that evidence and a decision: keep, move, merge or retire. In the illustrative figures above, 212 old URLs become 96 rules. A retired page with no successor answers that it is gone, instead of sending people to something unrelated.
+
+The redirects the old site's plugins had collected went into the same map, so an old redirect could not survive as a second hop. Tests run every rule in a local Worker and again on the private copy. They fail on a chain, a loop or a target that does not answer.
+
+<ThemePair
+  light="/images/insights/wordpress-astro-redirect-tests-light.webp"
+  dark="/images/insights/wordpress-astro-redirect-tests-dark.webp"
+  width={1600}
+  height={1000}
+  alt="A redirect test run: summary tiles for old URLs with a decision, rules tested, zero chains, zero loops and one failure, and a table of old URLs with status, target, hops and result, where one merged page points at a target that answers 404"
+  url="fernwood.example"
+  caption="A test run, rebuilt on fictional data. The one failure is the useful part: a merged page pointed at a target that did not exist yet."
+/>
+
+Content moved by script, not by hand. Articles were imported word for word, and the import stops on any changed word. Images were converted once, at two widths, so the library got much lighter. Old media files still answer at their old paths, because other sites and old newsletters link to them. The old WordPress stays as a backup only.
+
+## Consent, without the paid tool
+
+Our own banner replaced a paid consent tool. The rules are short. Nothing optional loads before consent. No answer counts as a no. Accept and reject look the same. The answer is stored with the policy version and asks again when the policy changes.
+
+A test on production loads the page, records every request before any answer, and fails if one goes to an analytics or ad domain.
+
+## Speed and accessibility, measured the same way twice
+
+<DataTable
+  columns={[
+    { key: "page", label: "Page and device" },
+    { key: "perf", label: "Performance" },
+    { key: "rest", label: "Accessibility, SEO, best practices" },
+  ]}
+  rows={[
+    { page: "New home, mobile", perf: "95", rest: "96, 100, 92" },
+    { page: "New home, desktop", perf: "100", rest: "96, 100, 92" },
+    { page: "Old home, mobile", perf: "60", rest: "not compared" },
+  ]}
+/>
+
+The figures in this table are illustrative. What carries over is the method: one Lighthouse version and the same pages on both devices, measured before and after the move and written down with the date and the build. Lab numbers from a local production build are not field data from real visitors, so I do not mix the two. An axe scan at several widths runs with them.
+
+## Who did what
+
+I chose the stack and the editor's direction, decided every redirect, set up hosting and DNS, and hold the release button. Parallel Claude Code sessions wrote most of the code under my direction, and I reviewed what they built. The content lead owned the copy and the editing.
+
+<Callout type="tip" title="Take the checklist">
+  The checks from this move are in a [WordPress migration checklist](/resources/wordpress-migration-checklist/): 20 points with a pass condition each, five stop points, and a redirect map template with example rows. The case page is [Website rebuild with a visual editor](/work/saas-website-rebuild/).
+</Callout>
+
+## What is not in this article
+
+No traffic, sign-up or revenue numbers, and no measured results: every figure here is illustrative. Since launch, most production changes have gone through pull requests rather than the editor's release button. That is the split I wanted: the editor is for copy, images and articles, and anything structural goes through code review.
+
+## Questions people ask
+
+<FAQ
+  schema={false}
+  items={[
+    { question: "Why move a marketing site off WordPress?", answer: "In this case for three reasons: every copy change waited for a developer, pages were slow on phones, and years of plugin redirects nobody could explain. A static site fixes the speed. The editor and the release flow fix the waiting." },
+    { question: "Can people who do not code edit an Astro site?", answer: "Yes, with an editor built for it. Here they edit text, images and films on a private copy of the site, and the admin releases an approved state. Layout, prices, forms and links stay out of the editor." },
+    { question: "How do you keep search traffic in a migration?", answer: "List every old URL with a year of analytics and search data, decide for each one, and test every redirect before the switch. A test that fails on a chain, a loop or a missing target catches what clicking around does not." },
+    { question: "Who wrote the code?", answer: "Parallel Claude Code sessions wrote most of it under my direction, and I reviewed what they built." },
+    { question: "Is the editor in the production site?", answer: "No. The production build does not contain it, and a test fails the build if it appears." },
+  ]}
+/>
+
+*The people and the data in the screenshots are fictional, and every figure is illustrative. I rebuilt the screens for this article. The process and the checks are real.*
+
+**Related:** [Replatforming a large B2B website without losing the pipeline](/insights/enterprise-website-replatform-without-losing-pipeline/) · [From Framer to Astro: the build vs buy decision behind this site](/insights/framer-to-astro-build-vs-buy-website-rebuild/) · [Know what your SaaS tools cost, and trust the growth numbers](/insights/saas-tool-costs-ledger-growth-dashboard/)
