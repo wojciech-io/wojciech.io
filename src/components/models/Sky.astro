@@ -1,7 +1,8 @@
 ---
 // The ranking of one job as columns, zero at the bottom. The switch shows the same models by price.
 import { CHECKED, type Job } from '../../data/models';
-import { columns, modelOf, ranking, sourcesOf } from '../../lib/models';
+import { columns, ranking, sourcesOf } from '../../lib/models';
+import { pageOf } from '../../lib/media';
 import { EN, type T } from '../../lib/models-i18n';
 import Mark from './Mark.astro';
 interface Props { job: Job; lead: string; t?: T }
@@ -19,10 +20,10 @@ const day = t.date(CHECKED);
     <div class="m-sort" role="group" aria-label={t('Show')}><button type="button" data-by="r" aria-pressed="true">{t('Result')}</button><button type="button" data-by="p" aria-pressed="false">{t('Price')}</button>{timed && <button type="button" data-by="q" aria-pressed="false">{t('Speed')}</button>}</div></div>
   <ol style={`--n:${near.length}`}>
     {list.map((e, i) => {
-      const m = modelOf(e.name); const T = m ? 'a' : 'span';
+      const slug = pageOf(e.name); const T = slug ? 'a' : 'span';
       return (
         <li class:list={[e.role && 'is-pick', e.role === lead && 'is-on', e.far && 'is-far', e.more && 'is-more']} style={`--r:${e.pts / 100};--p:${(e.cost / most).toFixed(3)};--q:${((e.speed ?? 0) / fastest).toFixed(3)};--i:${i}`} data-name={e.name} data-set={e.setting} data-c={e.cost} data-s={e.speed ?? 0} data-r={i} data-p={price.indexOf(e)} data-q={quick.indexOf(e)}>
-          <T {...(m ? { href: t.path(`/models/${m.slug}/`) } : {})}>
+          <T {...(slug ? { href: t.path(`/models/${slug}/`) } : {})}>
             <span class="m-sky__b"><span class="m-sky__v"><small>{e.label}</small><b class="by-r">{e.pts}</b><b class="by-p">{e.price}</b>{timed && <b class="by-q">{e.speed ?? t('n/a')}</b>}</span><i class="m-sky__s" aria-hidden="true"></i></span>
             <Mark maker={e.maker} s={44} on={e.role === lead} />
             <span class="m-sky__n"><b>{e.title}</b><small><span class="by-r">{e.price}</span><span class="by-o">{t('{n} of 100', { n: e.pts })}</span></small></span>

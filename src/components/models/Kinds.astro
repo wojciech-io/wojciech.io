@@ -1,0 +1,15 @@
+---
+// The four kinds of model with how many the site has of each: links where every kind is on the page (/models/all/),
+// buttons where one kind is shown at a time (/models/ and the comparison). `on`: the kind pressed at first.
+import { KINDS, countOf, type Kind } from '../../lib/media';
+import { EN, type T } from '../../lib/models-i18n';
+import JobIcon from './JobIcon.astro';
+interface Props { t?: T; label: string; href?: (id: Kind) => string; on?: Kind; class?: string }
+const { t = EN, label, href, on, class: cls } = Astro.props;
+---
+
+{href ? (
+  <nav class:list={['m-kinds', cls]} aria-label={label}><ul>{KINDS.map((k) => <li><a href={href(k.id)}><JobIcon id={k.icon} s={22} /><b>{t(k.name)}</b><small>{countOf(k.id)}</small></a></li>)}</ul></nav>
+) : (
+  <div class:list={['m-kinds', 'is-sw', cls]} role="group" aria-label={label}><ul>{KINDS.map((k) => <li><button type="button" data-kind={k.id} aria-pressed={k.id === on ? 'true' : 'false'}><JobIcon id={k.icon} s={22} /><b>{t(k.name)}</b><small>{countOf(k.id)}</small></button></li>)}</ul></div>
+)}
