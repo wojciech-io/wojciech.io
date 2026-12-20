@@ -14,6 +14,7 @@ import { feedHref } from './i18n';
 import { Pipeline } from './showcase';
 import { Apps } from './apps';
 import { Broken } from './broken';
+import { WrappedPromo } from './wrapped-promo';
 import { HeroB } from './hero-b';
 import { HeroC } from './hero-c';
 import { shownHero, HERO_SRCSET, HERO_SIZES } from './hero-test';
@@ -754,6 +755,8 @@ function Page() {
         : variant === 'c' ? <HeroC phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} person={<Me />} />
         : phone ? <PhoneHero /> : <Hero />}
       <div className="logos" aria-label="Where I worked"><div>{[0, 1].flatMap((c) => logos.map((l) => <LogoLink key={c + l.src} l={l} hidden={!!c}><img src={l.src} alt={c ? '' : l.alt} aria-hidden={c ? true : undefined} style={vars({ '--k': l.k ?? 1 })} /></LogoLink>))}</div></div>
+      {/* AI Wrapped, promoted from 21.12.2026 (Wojciech, 20.12): the first block after the logos */}
+      <WrappedPromo theme={theme} />
       {/* with b the prompt stands under the six problems: that hero is the window alone (Wojciech, 16.12) */}
       <Broken ask={variant === 'b' ? <Prompt spot="problems" /> : undefined} />
       <HomeBlocks theme={theme} />

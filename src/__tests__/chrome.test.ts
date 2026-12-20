@@ -44,6 +44,14 @@ describe('menu and footer of the Astro pages', () => {
     expect(chromeHref('https://open.spotify.com/', 'pl')).toBe('https://open.spotify.com/');
   });
 
+  it('links AI Wrapped in a language only once that page exists', () => {
+    const own = readdirSync(resolve('src/pages'), { withFileTypes: true }).some(
+      (d) => d.isDirectory() && readdirSync(resolve('src/pages', d.name)).includes('wrapped.astro'),
+    );
+    expect(chromeHref('/wrapped/', 'pl')).toBe(own ? '/pl/wrapped/' : '/wrapped/');
+    expect(chromeHref('/wrapped/', 'en')).toBe('/wrapped/');
+  });
+
   it('translates', () => expect(chromeText('pl')('Read')).not.toBe('Read'));
 });
 

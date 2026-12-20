@@ -32,6 +32,20 @@
 .nav__news:focus-visible { outline: 2px solid var(--focus-color, var(--ink)); outline-offset: 2px; }
 @media (hover: hover) { .nav__news:hover { border-color: var(--line-strong); color: var(--ink); } }
 @media (max-width: 1099px) { .nav__news-l { display: none; } .nav__news-s { display: inline; } }
+/* The long label also gives way to the short one when its cell is too narrow for it. 320 px holds the longest one with its
+   margin: Polish, 302 + 16 px (Italian 297, English 272, Spanish 270, Japanese 258, German 253, Arabic 245). */
+@container news (max-width: 319.98px) { .nav__news-l { display: none; } .nav__news-s { display: inline; } }
+/* A phone has no room for the tag in words. The tag becomes a small lime square and the short label stays: it is a name, so the
+   pill is as wide in every language (97 px), and the news reaches a 360 px phone too instead of hiding. */
+@container news (min-width: 102px) and (max-width: 171.98px) {
+  .nav .nav__news { display: inline-flex; gap: 6px; margin-inline-start: 4px; padding-inline: 8px 9px; font-size: 12px; }
+  .nav .nav__news b { width: 8px; height: 8px; padding: 0; border-radius: 2px; font-size: 0; }
+  .nav__news-l { display: none; } .nav__news-s { display: inline; }
+}
+@container news (min-width: 172px) and (max-width: 197.98px) {
+  :root[dir='rtl'] .nav .nav__news { display: inline-flex; gap: 6px; margin-inline-start: 4px; padding-inline: 8px 9px; font-size: 12px; }
+  :root[dir='rtl'] .nav .nav__news b { width: 8px; height: 8px; padding: 0; border-radius: 2px; font-size: 0; }
+}
 .nav__groups svg { color: var(--ink-3); transition: rotate var(--d-2) var(--ease-out); }
 .nav__groups [aria-expanded='true'] svg { rotate: 180deg; }
 .nav.has-menu .nav__groups > :not([aria-expanded='true']) { color: var(--ink-3); }

@@ -3,8 +3,9 @@
 // ones of the main domain; each side turns them into its own links.
 
 /**
- * The pictures of the menu, in public/revolution/h/menu/<name>-light.webp and -dark.webp, 1120 × 882.
- * `at` is the part that stays in view when the frame is narrower or lower than the picture (object-position).
+ * The pictures of the menu, in public/revolution/h/menu/<name>-light.webp and -dark.webp, 1120 × 882 (wrapped: 994 × 882, drawn by
+ * apps/revolution-home/scripts/wrapped-pictures.mjs). `at` is the part that stays in view when the frame is narrower or lower than
+ * the picture (object-position).
  */
 export const COVERS = {
   calendar: '10% 30%',
@@ -18,6 +19,7 @@ export const COVERS = {
   score: '9% 0%',
   terminal: '10% 34%',
   versus: '50% 50%',
+  wrapped: '100% 50%',
   year: '100% 25%',
 } as const;
 export type Cover = keyof typeof COVERS;
@@ -98,6 +100,7 @@ export const MENU: readonly MenuGroup[] = [
     main: {
       h: 'Read',
       items: [
+        { t: 'AI Wrapped', d: 'Your year with AI in one picture', href: '/wrapped/', cover: 'wrapped' },
         { t: 'Which AI model for which job', d: 'Best result, best value, lowest price', href: '/models/', cover: 'score' },
         { t: 'Model comparisons', d: 'Head to head, scored on the work', href: '/compare/', cover: 'versus' },
         { t: 'Operator playbooks', d: 'What I run, step by step', href: '/insights/?cat=Operator%20Playbooks', cover: 'terminal' },
@@ -121,13 +124,15 @@ export const MENU: readonly MenuGroup[] = [
 /** The one plain link of the bar. */
 export const ABOUT: MenuItem = { t: 'About', href: '/about/' };
 
+/** What is new on the site: a small link in the header bar of every page, both halves. Set to null to take it down.
+    `short` is the label below 1100 px and on a phone, and the label of the click tracking (data-mp-cta). */
+export const NEWS: { tag: string; t: string; short: string; href: string } | null = {
+  tag: 'New', t: 'AI Wrapped: your year in one picture', short: 'AI Wrapped', href: '/wrapped/',
+};
+
 /** Every word the menu shows, for the test that checks the translations. */
 export const MENU_WORDS: readonly string[] = [
   ...MENU.flatMap((g) => [g.label, g.main.h, g.side.h, g.main.all.t, ...[...g.main.items, ...g.side.items].flatMap((i) => (i.d ? [i.t, i.d] : [i.t]))]),
   ABOUT.t, 'Main', 'Menu', 'Close', 'Back', 'Search', 'Language', 'Book a call', 'Switch to dark mode', 'Switch to light mode', 'Wojciech Luszczynski, home',
+  ...(NEWS ? [NEWS.tag, NEWS.t, NEWS.short] : []),
 ];
-
-/** What is new on the site: a small link in the header bar of every page, both halves. Set to null to take it down. */
-export const NEWS: { tag: string; t: string; short: string; href: string } | null = {
-  tag: 'New', t: 'Which AI model for which job', short: 'AI models', href: '/models/',
-};
