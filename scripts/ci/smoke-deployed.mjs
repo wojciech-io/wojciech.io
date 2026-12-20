@@ -60,16 +60,19 @@ export function canonicalOf(html) {
  * @param {string} xml
  */
 export function rootOfWellFormedXml(xml) {
-  let text = xml.replace(/^\uFEFF/, '');
-  text = text.replace(/<\?[\s\S]*?\?>/g, '').replace(/<!--[\s\S]*?-->/g, '').replace(/<!DOCTYPE[^>]*>/gi, '');
+  const text = xml.replace(/^\uFEFF/, '');
   const stack = [];
   let root = null;
   let rootClosed = false;
-  const token = /<!\[CDATA\[[\s\S]*?\]\]>|<\/([A-Za-z_][\w:.-]*)\s*>|<([A-Za-z_][\w:.-]*)((?:\s+[\w:.-]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>|[^<]+|</g;
+  // Comments, processing instructions and the doctype are tokens of their own, not stripped beforehand: a
+  // replace() that removes them can leave a fragment of one behind, and an unterminated one is an error here.
+  const token = /<!--[\s\S]*?-->|<\?[\s\S]*?\?>|<!DOCTYPE[^>]*>|<!\[CDATA\[[\s\S]*?\]\]>|<\/([A-Za-z_][\w:.-]*)\s*>|<([A-Za-z_][\w:.-]*)((?:\s+[\w:.-]+\s*=\s*(?:"[^"]*"|'[^']*'))*)\s*(\/?)>|[^<]+|</g;
   let m;
   while ((m = token.exec(text))) {
     const [all, closing, opening, , selfClose] = m;
-    if (all.startsWith('<![CDATA[')) {
+    if (all.startsWith('<!--') || all.startsWith('<?') || all.startsWith('<!DOCTYPE')) {
+      continue;
+    } else if (all.startsWith('<![CDATA[')) {
       if (!stack.length) throw new Error('CDATA outside the root element');
     } else if (closing) {
       const open = stack.pop();

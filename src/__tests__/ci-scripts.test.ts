@@ -288,6 +288,18 @@ describe('XML check', () => {
     expect(rootOfWellFormedXml('<a><b/></a>')).toBe('a');
   });
 
+  it('skips comments, processing instructions and a doctype, whatever they contain', () => {
+    expect(rootOfWellFormedXml('<?xml version="1.0"?><!-- a < b & c <x> --><a><!-- <b> --><c/></a><!-- end -->')).toBe('a');
+    expect(rootOfWellFormedXml('<!DOCTYPE a SYSTEM "a.dtd"><a/>')).toBe('a');
+    expect(rootOfWellFormedXml('<a><?php echo "<b>"; ?></a>')).toBe('a');
+  });
+
+  it('refuses a comment that never ends, and a comment fragment left in the text', () => {
+    expect(() => rootOfWellFormedXml('<a><!-- never closed</a>')).toThrow();
+    expect(() => rootOfWellFormedXml('<a><!-<!-- x -->- y</a>')).toThrow();
+    expect(() => rootOfWellFormedXml('<a><b></a><!-- </b> -->')).toThrow();
+  });
+
   it.each([
     ['an element that is never closed', '<rss><channel></rss>'],
     ['a closing tag that does not match', '<a><b></a></b>'],

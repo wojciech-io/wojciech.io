@@ -67,7 +67,9 @@ describe('deploy.yml order', () => {
   });
 
   it('does not copy any redirect target into the workflow', () => {
-    for (const job of DEPLOY_JOBS) expect(text(job), job).not.toMatch(/https:\/\/wojciech\.io\/(apps|newsletter|now)/);
+    for (const job of DEPLOY_JOBS) {
+      for (const page of ['apps', 'newsletter', 'now']) expect(text(job), `${job} names /${page}`).not.toContain(`https://wojciech.io/${page}`);
+    }
   });
 
   it('smokes the deployed addresses after every deploy job, even when one of them failed', () => {
