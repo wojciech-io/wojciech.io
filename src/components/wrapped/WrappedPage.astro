@@ -19,15 +19,15 @@ const url = `${SITE.url}${t.path(path)}`;
 const img = (name: string) => `/wrapped/${lang === 'en' ? '' : `${lang}/`}${name}.webp`;
 
 const title = t('AI Wrapped 2026: your year with AI in one picture');
-const description = t('Ask your AI assistant about your 2026, paste the answer and get one picture of the year for LinkedIn or a message. It all runs in your browser.');
+const description = t('Ask ChatGPT, Claude or Gemini one question about your 2026, paste the answer and get one picture to share. Free, and your answer stays in your browser.');
 
 const VARIANTS = [
   { id: 'map', name: t('Map'), img: 'map-feed-dark', alt: t('Map picture: six topics drawn as countries of dots, the biggest one, {topic} at {share}%, lit in lime.', { topic: t('Pricing'), share: 26 }),
-    q: t('Where did your year go?'), a: t('Every topic is a country, sized by its share of the year. The biggest one is lit.') },
+    q: t('Where did your year go?'), a: t('Every topic is a country, as big as its share of your year. The biggest one glows lime.') },
   { id: 'layers', name: t('Layers'), img: 'layers-feed-light', alt: t('Layers picture: six topics stacked like sheets, quick questions on top and things built at the bottom.'),
-    q: t('How hard did you make it work?'), a: t('Quick questions sit on top, the things you built at the bottom.') },
+    q: t('How deep did you go?'), a: t('Quick questions sit on top, the things you built at the bottom.') },
   { id: 'tools', name: t('Tools'), img: 'tools-feed-dark', alt: t('Tools picture: Claude 44%, ChatGPT 36% and Gemini 20%, each with its mark.'),
-    q: t('Which assistant did most of it?'), a: t('Your assistants side by side, each with its part of the year.') },
+    q: t('Which assistant carried your year?'), a: t('Your assistants side by side, each with its share of the year.') },
 ];
 const FAQ = [
   [t('Is my answer sent anywhere?'), t('No. The picture is drawn in your browser. Your answer is not uploaded, stored or put in a link, and it is gone when you close the page.')],
@@ -54,6 +54,16 @@ const controls = [
 ];
 
 const prompt = promptFor(t);
+/* One button per assistant. ChatGPT and Claude take the prompt in the address and open with it in place (ChatGPT sends it
+   at once); Gemini takes none, so the page copies the prompt and opens Gemini. The links are complete without the script. */
+const q = encodeURIComponent(prompt);
+/* The heading is two short sentences, one to a line in every language (Japanese breaks after its comma). */
+const heading = t('A year of chats. One picture.').split(/(?<=[.!?。、])\s*/u).filter(Boolean);
+const ASK = [
+  { name: 'ChatGPT', href: `https://chatgpt.com/?q=${q}`, prefilled: true },
+  { name: 'Claude', href: `https://claude.ai/new?q=${q}`, prefilled: true },
+  { name: 'Gemini', href: 'https://gemini.google.com/app', prefilled: false },
+];
 /* Everything the script says, and the example year, in this language. */
 const data: PageData = {
   lang, url, file: 'my-2026-with-ai.png', prompt, sample: sampleYear(t), words: pictureWords(t),
@@ -61,27 +71,31 @@ const data: PageData = {
   ui: {
     pasteFirst: t('Paste the answer first.'),
     empty: t('Paste the answer first.'),
-    prompt: t('That is the prompt itself. Paste it into your assistant first, then paste its reply here.'),
-    broken: t('The answer looks cut off or changed. Copy the whole reply again, from the first curly bracket to the last.'),
-    long: t('That is a lot of text and there is no year in it. Paste only the reply to the prompt.'),
-    nothing: t('There is no year in that text. Ask your assistant with the prompt above and paste its whole reply. If it says it cannot see your past chats, turn on memory or chat history first.'),
-    added: t('Added {tools}. Your picture is ready.'),
+    prompt: t('You pasted the prompt. Send it to your assistant, then paste the reply here.'),
+    broken: t('Part of the answer is missing. Copy the whole reply again, from the first { to the last }.'),
+    long: t('Lots of text, but no year in it. Paste just the reply to the prompt.'),
+    nothing: t('No year in that text yet. Send your assistant the prompt from step 1 and paste its whole reply. If it says it cannot see your past chats, turn on memory or chat history and ask again.'),
+    added: t('Added {tools}. Here is your year.'),
     updated: t('{tool} updated.'),
     removed: t('{tool} removed.'),
     cleared: t('Cleared. The example is back.'),
-    copied: t('Prompt copied. Paste it into your AI chat.'),
-    copyBlocked: t('Copying was blocked. The prompt is open below: select it and copy.'),
+    copied: t('Prompt copied. Now paste it into your AI chat.'),
+    opened: t('Opening {tool} with the prompt filled in. If the box is empty, paste it: it is copied too.'),
+    copiedFor: t('Prompt copied. Now paste it in {tool} and bring the answer back here.'),
+    pasteHere: t('Your browser will not let the button paste. Paste into the box by hand: Ctrl+V, Cmd+V or a long press.'),
+    clipboardEmpty: t('The clipboard is empty. Copy the whole reply first.'),
+    copyBlocked: t('Your browser blocked the copy. The prompt is open below, already selected: copy it from there.'),
     saved: t('Picture saved.'),
     saveFailed: t('The picture could not be saved here. Try again, or take a screenshot of it.'),
-    shareFailed: t('Sharing did not work here. Save the picture instead.'),
+    shareFailed: t('Sharing did not work here. Save the picture and send it yourself.'),
     imageCopied: t('Picture copied. Paste it into a post or a message.'),
-    imageBlocked: t('Copying the picture was blocked. Save it instead.'),
+    imageBlocked: t('Your browser blocked the copy. Save the picture instead.'),
     remove: t('Remove'),
     removeLabel: t('Remove the {tool} answer'),
-    partLabel: t('{tool}, part of the year'),
+    partLabel: t('{tool}, share of the year'),
     yours: t('Your {year} with AI: {themes}.'),
     example: t('Example {year} with AI: {themes}.'),
-    line: t('My 2026 with AI, drawn from my own chats. Make yours: {url}'),
+    line: t('Here is where my 2026 with AI went. Yours takes one prompt: {url}'),
     subject: t('My {year} with AI'),
   },
 };
@@ -94,51 +108,45 @@ const cli = t('There is also a <a>command line version</a> that reads your chat 
       <img class="wr-hero__land" src={img('hero-land')} srcset={`${img('hero-land-720')} 720w, ${img('hero-land')} 1200w`} sizes="(max-width: 899px) 100vw, min(60vw, 940px)" width="1200" height="1200" alt="" aria-hidden="true" fetchpriority="high" decoding="async" />
       <div class="wrap wr-hero__t">
         <p class="wr-hero__k">AI Wrapped 2026</p>
-        <h1 id="wr-title" class="t-display wr-hero__h">{t('Your 2026 with AI')}</h1>
-        <p class="wr-hero__p">{t('Paste one answer from ChatGPT, Claude or Gemini and get a picture of what you worked on together this year.')}</p>
+        <h1 id="wr-title" class="t-display wr-hero__h">{heading.map((line) => <span>{line} </span>)}</h1>
+        <p class="wr-hero__p">{t('Ask ChatGPT, Claude or Gemini one question, paste the answer and see where your 2026 went.')}</p>
         <div class="wr-hero__go">
           <a class="btnx btnx--lime" href="#make">{t('Make your picture')}</a>
-          <p>{t('Free. It runs in your browser, and your answer stays there.')}</p>
+          <p>{t('Free. Runs in your browser. Your answer never leaves it.')}</p>
         </div>
       </div>
     </section>
 
-    <section class="wrap wr-sec wr-sec--c" aria-labelledby="wr-three">
-      <h2 id="wr-three" class="t-h3 wr-h2 wr-h2--quiet">{t('Pick the picture that fits your year')}</h2>
-      <ol class="wr-rows">
-        {VARIANTS.map((v) => (
-          <li class="wr-v">
-            <p class="kick">{v.name}</p>
-            <h3>{v.q}</h3>
-            <p class="wr-v__a">{v.a}</p>
-            <img src={img(v.img)} width="960" height="1200" alt={v.alt} loading="lazy" decoding="async" />
-          </li>
-        ))}
-      </ol>
-      <p class="wr-also">{t('Every picture ends with four small facts: your best question, what you typed most, your longest chat and one new skill.')}</p>
-    </section>
-
     <div class="wr-band">
-    <section class="wrap wr-sec wr-sec--c" id="make" aria-labelledby="wr-make">
+    <section class="wrap wr-sec" id="make" aria-labelledby="wr-make">
       <h2 id="wr-make" class="t-h2 wr-h2">{t('Make your picture')}</h2>
       <div class="wr-tool ph-no-capture" data-wrapped data-state="example" data-format="feed">
         <div class="wr-step">
-          <h3 class="wr-step__h"><span aria-hidden="true">1</span>{t('Copy the prompt')}</h3>
-          <p class="wr-step__p">{t('Paste it into ChatGPT, Claude, Gemini or any assistant that remembers your chats.')}</p>
-          <button type="button" class="btnx btnx--ink" data-w="copy">{t('Copy the prompt')}</button>
-          <details class="wr-prompt" data-w="prompt">
-            <summary>{t('See the prompt')}</summary>
-            <pre tabindex="0" dir="auto">{prompt}</pre>
-          </details>
+          <h3 class="wr-step__h"><span aria-hidden="true">1</span>{t('Ask your assistant')}</h3>
+          <p class="wr-step__p">{t('Pick yours. ChatGPT and Claude open with the prompt filled in. Gemini opens empty with the prompt copied, so paste it in.')}</p>
+          <div class="wr-row wr-ask">
+            {ASK.map((a) => (
+              <a class="btnx btnx--ink" href={a.href} target="_blank" rel="noopener" data-w="ask" data-tool={a.name} data-prefilled={a.prefilled ? '1' : undefined}><span class="wr-ask__full">{t('Open in {tool}', { tool: a.name })}</span><span class="wr-ask__name" aria-hidden="true">{a.name}</span></a>
+            ))}
+          </div>
+          <p class="wr-hint" data-w="hint" aria-live="polite"></p>
+          <div class="wr-also-ask">
+            <button type="button" class="wr-link" data-w="copy">{t('Copy the prompt')}</button>
+            <details class="wr-prompt" data-w="prompt">
+              <summary>{t('See the prompt')}</summary>
+              <pre tabindex="0" dir="auto">{prompt}</pre>
+            </details>
+          </div>
         </div>
 
         <div class="wr-step">
-          <h3 class="wr-step__h"><span aria-hidden="true">2</span><label for="wr-field">{t('Paste the answer')}</label></h3>
-          <p class="wr-step__p" id="wr-note">{t('The answer stays in this browser. Nothing is sent or saved.')}</p>
+          <h3 class="wr-step__h"><span aria-hidden="true">2</span>{t('Bring back the answer')}</h3>
+          <p class="wr-step__p" id="wr-note">{t('Copy the whole reply and paste it here. Your picture draws itself right away, and the answer stays in this browser.')}</p>
+          <button type="button" class="btnx btnx--lime wr-paste" data-w="paste" hidden>{t('Paste the answer')}</button>
+          <label class="sr-only" for="wr-field">{t('Paste the answer')}</label>
           <textarea id="wr-field" class="wr-field" data-w="field" rows="6" spellcheck="false" autocomplete="off" autocapitalize="off" autocorrect="off" dir="auto" placeholder={t('Paste the whole reply here')} aria-describedby="wr-note wr-error"></textarea>
           <p class="wr-error" id="wr-error" data-w="error" role="alert"></p>
-          <button type="button" class="btnx btnx--lime wr-make" data-w="make">{t('Make my picture')}</button>
-          <p class="wr-more">{t('Use more than one assistant? Ask each one and paste every answer here. They add up.')}</p>
+          <p class="wr-more">{t('If you use several assistants, ask each one and paste every answer here. They add up to one year.')}</p>
           <div class="wr-tools" data-w="tools" hidden>
             <h4 class="wr-tools__h">{t('Your answers')}</h4>
             <ul class="wr-list" data-w="list"></ul>
@@ -158,7 +166,10 @@ const cli = t('There is also a <a>command line version</a> that reads your chat 
             ))}
           </div>
           <figure class="wr-pic">
-            <canvas data-w="canvas" role="img" width="1080" height="1350" aria-labelledby="wr-about"></canvas>
+            <span class="wr-frame" data-w="frame">
+              <span class="wr-story" data-w="story" aria-hidden="true"><i></i><i></i><i></i></span>
+              <canvas data-w="canvas" role="img" width="1080" height="1350" aria-labelledby="wr-about"></canvas>
+            </span>
             <p class="sr-only" id="wr-about" data-w="about">{t('Example {year} with AI: {themes}.', { year: 2026, themes: listOf(data.words, data.sample.themes.map((x) => `${x.name} ${x.share}%`)) })}</p>
             <figcaption class="wr-example">{t('Example year. Paste your answer to see yours.')}</figcaption>
           </figure>
@@ -178,7 +189,7 @@ const cli = t('There is also a <a>command line version</a> that reads your chat 
               <a class="wr-link" data-w="whatsapp" href="https://wa.me/" target="_blank" rel="noopener">WhatsApp</a>
               <a class="wr-link" data-w="mail" href="mailto:">{t('Email')}</a>
             </p>
-            <p class="wr-step__p">{t('LinkedIn, WhatsApp and email take the text and the link. Add the picture you saved or copied.')}</p>
+            <p class="wr-step__p">{t('These links carry the text and the address only. Add the picture by hand: the one you saved or copied.')}</p>
           </div>
         </div>
         <p class="sr-only" aria-live="polite" data-w="status"></p>
@@ -186,6 +197,21 @@ const cli = t('There is also a <a>command line version</a> that reads your chat 
       </div>
     </section>
     </div>
+
+    <section class="wrap wr-sec" aria-labelledby="wr-three">
+      <h2 id="wr-three" class="t-h2 wr-h2">{t('One year, three pictures')}</h2>
+      <ol class="wr-rows">
+        {VARIANTS.map((v) => (
+          <li class="wr-v">
+            <p class="kick">{v.name}</p>
+            <h3>{v.q}</h3>
+            <p class="wr-v__a">{v.a}</p>
+            <img src={img(v.img)} width="960" height="1200" alt={v.alt} loading="lazy" decoding="async" />
+          </li>
+        ))}
+      </ol>
+      <p class="wr-also">{t('Every picture ends with four small facts: your best question, what you typed most, your longest chat and one new skill.')}</p>
+    </section>
 
     <section class="wrap wr-sec wr-faq" aria-labelledby="wr-faq">
       <h2 id="wr-faq" class="t-h2 wr-h2">{t('Before you paste')}</h2>

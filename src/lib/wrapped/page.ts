@@ -9,7 +9,8 @@ import { listOf, type Words } from './words';
 
 export interface PageData {
   lang: string; url: string; file: string; prompt: string; examples: string[]; sample: Year; words: Words;
-  ui: Record<'pasteFirst' | Problem | 'added' | 'updated' | 'removed' | 'cleared' | 'copied' | 'copyBlocked' | 'saved' | 'saveFailed' | 'shareFailed' | 'imageCopied' | 'imageBlocked'
+  ui: Record<'pasteFirst' | Problem | 'added' | 'updated' | 'removed' | 'cleared' | 'copied' | 'opened' | 'copiedFor' | 'pasteHere' | 'clipboardEmpty' | 'copyBlocked'
+    | 'saved' | 'saveFailed' | 'shareFailed' | 'imageCopied' | 'imageBlocked'
     | 'remove' | 'removeLabel' | 'partLabel' | 'yours' | 'example' | 'line' | 'subject', string>;
 }
 
@@ -36,8 +37,9 @@ export function mount(root: HTMLElement) {
   const { ui, words } = data;
   const canvas = $<HTMLCanvasElement>('[data-w="canvas"]'), field = $<HTMLTextAreaElement>('[data-w="field"]'), about = $('[data-w="about"]');
   const error = $('[data-w="error"]'), status = $('[data-w="status"]'), tools = $('[data-w="tools"]'), list = $('[data-w="list"]');
-  const acts = $('[data-w="acts"]'), result = $('[data-w="result"]');
-  let answers: Answer[] = [], variant: Variant = 'map', format: Format = 'feed', dark = false, queued = 0;
+  const frame = $('[data-w="frame"]'), story = $('[data-w="story"]');
+  const acts = $('[data-w="acts"]'), result = $('[data-w="result"]'), hint = $('[data-w="hint"]'), pasteButton = $<HTMLButtonElement>('[data-w="paste"]');
+  let answers: Answer[] = [], variant: Variant = 'map', format: Format = 'feed', dark = false, queued = 0, sweep = false;
 
   const year = (): Year => (answers.length ? yearOf(answers) : data.sample);
   const say = (s: string) => { status.textContent = ''; requestAnimationFrame(() => { status.textContent = s; }); };
@@ -57,6 +59,8 @@ export function mount(root: HTMLElement) {
         reportError(e);
       }
       about.textContent = describe(y);
+      frame.dataset.tone = dark ? 'dark' : 'light';
+      if (sweep) { sweep = false; reveal(); }
       prepare();
       root.dataset.state = answers.length ? 'mine' : 'example';
       acts.hidden = !answers.length;
@@ -106,16 +110,20 @@ export function mount(root: HTMLElement) {
     });
   };
 
-  const fail = (s: string) => { error.textContent = s; field.setAttribute('aria-invalid', 'true'); field.focus(); };
-  const take = () => {
+  const fail = (s: string, focus: boolean) => { error.textContent = s; field.setAttribute('aria-invalid', 'true'); if (focus) field.focus(); };
+  /* focus goes back to the box after a failure, except when the visitor is leaving it */
+  const take = (focus = true) => {
     error.textContent = ''; field.removeAttribute('aria-invalid');
     let found: Answer[] = [], problem: Problem | undefined;
     try { ({ answers: found, problem } = understand(field.value, data.examples)); } catch { problem = 'broken'; }
-    if (!found.length) return fail(problem === 'empty' ? ui.pasteFirst : ui[problem ?? 'nothing']);
+    if (!found.length) return fail(problem === 'empty' ? ui.pasteFirst : ui[problem ?? 'nothing'], focus);
     const before = answers.length;
     for (const a of found) answers = add(answers, { ...a, weight: answers.length ? 0 : 100 });
     if (answers.length === 1) answers = [{ ...answers[0], weight: 100 }];
-    field.value = ''; showTools(); draw();
+    field.value = ''; showTools(); stopStory(true);
+    /* the story may have stopped on another picture: the visitor's own year opens on the map unless they chose one */
+    if (!picked && variant !== 'map') { variant = 'map'; const r = root.querySelector<HTMLInputElement>('input[name="w-variant"][value="map"]'); if (r) r.checked = true; }
+    sweep = true; draw();
     /* the analytics module loads only after consent, in ConsentAnalytics: the page hands it the count and nothing else */
     window.dispatchEvent(new CustomEvent('wio:wrapped-made', { detail: { answers: answers.length } }));
     const names = found.map((a) => a.tool);
@@ -124,15 +132,98 @@ export function mount(root: HTMLElement) {
     if (result.getBoundingClientRect().top > innerHeight * 0.5) result.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'start' });
   };
 
-  $('[data-w="make"]').addEventListener('click', take);
-  /* a paste that holds an answer makes the picture at once; anything else waits for the button, so the message comes when asked */
-  field.addEventListener('paste', () => setTimeout(() => { try { if (understand(field.value, data.examples).answers.length) take(); } catch { /* the button still works */ } }, 0));
+  /* No button to press: an answer makes the picture the moment it is in the box. A paste or a drop that holds no answer says
+     why at once; typing waits for a pause and says nothing until the box is left, so half a line is never called wrong. */
+  let pause = 0;
+  const check = (loud: boolean, focus = true) => {
+    if (!field.value.trim()) { error.textContent = ''; field.removeAttribute('aria-invalid'); return; }
+    let ok = false;
+    try { ok = understand(field.value, data.examples).answers.length > 0; } catch { ok = false; }
+    if (ok || loud) take(focus);
+  };
+  field.addEventListener('input', (e) => {
+    const kind = (e as InputEvent).inputType ?? '', loud = kind === '' || kind.startsWith('insertFrom');
+    clearTimeout(pause); pause = window.setTimeout(() => check(loud), loud ? 0 : 700);
+  });
+  field.addEventListener('change', () => { clearTimeout(pause); check(true, false); });
+  field.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); clearTimeout(pause); check(true); } });
+
+  /* One tap reads the clipboard where the browser allows it (it may ask first); anywhere else the box takes a paste. */
+  pasteButton.hidden = !navigator.clipboard?.readText;
+  pasteButton.addEventListener('click', async () => {
+    let text = '', blocked = false;
+    try { text = await navigator.clipboard.readText(); } catch { blocked = true; }
+    if (!text.trim()) { field.focus(); error.textContent = blocked ? ui.pasteHere : ui.clipboardEmpty; return; }
+    field.value = text; clearTimeout(pause); take();
+  });
+
+  /* The assistant opens in a new tab. The prompt is copied as well: Gemini needs it, and a phone app may open with an empty box. */
+  for (const link of root.querySelectorAll<HTMLAnchorElement>('[data-w="ask"]')) {
+    link.addEventListener('click', () => {
+      const tool = link.dataset.tool ?? '', prefilled = link.dataset.prefilled === '1';
+      hint.textContent = '';
+      let copying: Promise<void>;
+      try { copying = navigator.clipboard?.writeText ? navigator.clipboard.writeText(data.prompt) : Promise.reject(new Error('no clipboard')); }
+      catch (e) { copying = Promise.reject(e); }
+      copying.then(
+        () => { hint.textContent = fill(prefilled ? ui.opened : ui.copiedFor, { tool }); },
+        () => { if (!prefilled) { hint.textContent = ui.copyBlocked; openPrompt(); } },
+      );
+    });
+  }
   $('[data-w="reset"]').addEventListener('click', () => { answers = []; showTools(); draw(); say(ui.cleared); field.focus(); });
 
+  /* the prompt opens below, selected, when the browser will not copy it */
+  function openPrompt() {
+    const box = $<HTMLDetailsElement>('[data-w="prompt"]'); box.open = true;
+    const pre = box.querySelector('pre');
+    if (pre) { pre.focus(); const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel?.removeAllRanges(); sel?.addRange(r); }
+  }
   $('[data-w="copy"]').addEventListener('click', async () => {
-    try { if (!navigator.clipboard?.writeText) throw new Error('no clipboard'); await navigator.clipboard.writeText(data.prompt); say(ui.copied); }
-    catch { const box = $<HTMLDetailsElement>('[data-w="prompt"]'); box.open = true; say(ui.copyBlocked); const pre = box.querySelector('pre'); if (pre) { pre.focus(); const r = document.createRange(); r.selectNodeContents(pre); const sel = getSelection(); sel?.removeAllRanges(); sel?.addRange(r); } }
+    try { if (!navigator.clipboard?.writeText) throw new Error('no clipboard'); await navigator.clipboard.writeText(data.prompt); hint.textContent = ui.copied; }
+    catch { hint.textContent = ui.copyBlocked; openPrompt(); }
   });
+
+  /* Motion. The first time the example comes into view it plays the three pictures once, like a story, with the bars on top,
+     and stops back on the map. A tap on the picture, any choice or the first key in the box stops it for good. The
+     visitor's own picture arrives under one lime sweep. With reduced motion nothing moves: the example stays on the map. */
+  const still = matchMedia('(prefers-reduced-motion: reduce)');
+  const STORY: Variant[] = ['map', 'layers', 'tools'], BEAT = 3200;
+  let beat = 0, inView = false, ended = false, played = 0, picked = false;
+  story.style.setProperty('--beat', `${BEAT}ms`);
+  const bars = [...story.querySelectorAll('i')];
+  const showBars = () => {
+    const at = STORY.indexOf(variant);
+    bars.forEach((b, i) => { b.className = i < at ? 'done' : ''; });
+    void story.offsetWidth; /* restart the running bar */
+    bars[at]?.classList.add('now');
+  };
+  const setVariant = (v: Variant) => {
+    variant = v;
+    const radio = root.querySelector<HTMLInputElement>(`input[name="w-variant"][value="${v}"]`); if (radio) radio.checked = true;
+    draw(); frame.classList.remove('wr-swap'); void frame.offsetWidth; frame.classList.add('wr-swap');
+  };
+  const playStory = () => {
+    clearTimeout(beat);
+    if (ended || answers.length || still.matches || !inView || document.hidden || !STORY.includes(variant)) { root.removeAttribute('data-playing'); return; }
+    root.dataset.playing = '1'; showBars();
+    beat = window.setTimeout(() => {
+      const next = STORY[(STORY.indexOf(variant) + 1) % STORY.length];
+      setVariant(next); played += 1;
+      if (next === 'map' && played >= STORY.length) stopStory(true); else playStory();
+    }, BEAT);
+  };
+  function stopStory(forGood: boolean) { if (forGood) ended = true; clearTimeout(beat); root.removeAttribute('data-playing'); }
+  new IntersectionObserver(([e]) => { inView = e.isIntersecting; if (inView) playStory(); else stopStory(false); }, { threshold: 0.45 }).observe(frame);
+  const onVisible = () => { if (!root.isConnected) return document.removeEventListener('visibilitychange', onVisible); if (document.hidden) stopStory(false); else playStory(); };
+  document.addEventListener('visibilitychange', onVisible);
+  still.addEventListener?.('change', () => (still.matches ? stopStory(false) : playStory()));
+  field.addEventListener('focus', () => stopStory(true));
+  frame.addEventListener('pointerdown', () => stopStory(true));
+  function reveal() {
+    if (still.matches) return;
+    frame.classList.remove('wr-reveal'); void frame.offsetWidth; frame.classList.add('wr-reveal');
+  }
 
   /* Until the visitor picks a theme for the picture, it follows the site's: a light card on a dark page glares. */
   let chosen = false;
@@ -155,7 +246,8 @@ export function mount(root: HTMLElement) {
       if (input.name === 'w-format') { format = input.value as Format; root.dataset.format = format; }
     }
     input.addEventListener('change', () => {
-      if (input.name === 'w-variant') variant = input.value as Variant;
+      stopStory(true);
+      if (input.name === 'w-variant') { variant = input.value as Variant; picked = true; }
       if (input.name === 'w-format') { format = input.value as Format; root.dataset.format = format; }
       if (input.name === 'w-theme') { dark = input.value === 'dark'; chosen = true; }
       draw();
