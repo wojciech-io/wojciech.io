@@ -144,7 +144,7 @@ const meta = (i: Item) => {
 };
 const narrow = () => matchMedia('(max-width: 899px)').matches;
 /* The five skills from the old public repo now live on in a free folder; their rows stay and point at its page. */
-const newer = (i: Item) => (i.slug.startsWith('gtm-skill-') ? 'gtm-agent' : null);
+const newer = (i: Item) => (i.slug.startsWith('gtm-skill-') ? ('gtm-agent' as const) : null);
 
 function Row({ i, lit, first, on }: { i: Item; lit: boolean; first: boolean; on: ReturnType<typeof usePick>[1] }) {
   const open = lit || first;
