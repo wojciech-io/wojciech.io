@@ -5,6 +5,7 @@ import { onRequestPost as consentPost } from '../../functions/api/pack-consent';
 import { onRequestGet as logGet, resetPackLogLimits } from '../../functions/api/pack-log';
 import { onRequestGet as downloadGet, onRequestPost as downloadPost } from '../../functions/download/[code]';
 import { deleteOldPackRequests } from '../../functions/_utils/pack-db';
+import { runQueue, sendPackFollowUps } from '../../functions/api/leads/run';
 
 /** The free folder flow with D1 on node:sqlite, a bucket in memory and Resend stubbed: every address is on example.test. */
 const ZIP = new Uint8Array([80, 75, 3, 4, 1, 2, 3, 4]);
@@ -198,3 +199,59 @@ describe('retention', () => {
     expect(rows().map((r) => r.email)).toEqual(['b@example.test']);
   });
 });
+
+describe('the question after 14 days', () => {
+  const DAY = 86_400_000;
+  /** A folder taken `days` ago, with or without the yes. */
+  async function taken(email: string, days: number, yes: boolean, lang = 'en') {
+    const { ref } = await (await post({ ...good, email, lang })).json() as { ref: string };
+    if (yes) await consent({ ref, yes: true });
+    db.sql.prepare('UPDATE pack_requests SET created_at = ? WHERE email = ?').run(new Date(Date.now() - days * DAY).toISOString(), email);
+  }
+  const questions = () => net.mails.filter((m) => /one question|jedno pytanie/.test(m.subject));
+
+  it('goes once, only to a yes, only after 14 days, in the language of the page', async () => {
+    await taken('yes15@example.test', 15, true); await taken('no15@example.test', 15, false);
+    await taken('yes10@example.test', 10, true); await taken('pl@example.test', 14.1, true, 'pl');
+    expect(await sendPackFollowUps(env as never, db, Date.now())).toBe(2);
+    expect(questions().map((m) => m.to).flat().sort()).toEqual(['pl@example.test', 'yes15@example.test']);
+    const pl = questions().find((m) => m.to.includes('pl@example.test'))!;
+    expect(pl.subject).toMatch(/^Znajdź firmy.+: jedno pytanie$/);
+    expect(pl.text).toContain('Pytanie brzmi');
+    expect(await sendPackFollowUps(env as never, db, Date.now())).toBe(0);
+    expect(questions()).toHaveLength(2);
+    expect(rows().filter((r) => r.follow_up_sent_at).map((r) => r.email).sort()).toEqual(['pl@example.test', 'yes15@example.test']);
+  });
+
+  it('asks one question, carries no link to the folder and lets the reply reach a person', async () => {
+    await taken('yes@example.test', 15, true);
+    await sendPackFollowUps({ ...env, LEAD_REPLY_TO: 'reply@example.test' } as never, db, Date.now());
+    const [q] = questions();
+    expect(q.text.split('?').length - 1).toBe(1); expect(q.text).not.toContain('/download/');
+    expect((q as unknown as { reply_to?: string | string[] }).reply_to?.toString()).toContain('reply@example.test');
+  });
+
+  it('skips requests older than 30 days and a later no', async () => {
+    await taken('old@example.test', 31, true);
+    const { ref } = await (await post({ ...good, email: 'changed@example.test' })).json() as { ref: string };
+    await consent({ ref, yes: true }); await consent({ ref, yes: false });
+    db.sql.prepare('UPDATE pack_requests SET created_at = ? WHERE email = ?').run(new Date(Date.now() - 15 * DAY).toISOString(), 'changed@example.test');
+    expect(await sendPackFollowUps(env as never, db, Date.now())).toBe(0);
+  });
+
+  it('gives the row back when the mail does not go out', async () => {
+    await taken('yes@example.test', 15, true);
+    const { RESEND_API_KEY: _k, ...noMail } = env;
+    expect(await sendPackFollowUps(noMail as never, db, Date.now())).toBe(0);
+    expect(rows()[0].follow_up_sent_at).toBeNull();
+    expect(await sendPackFollowUps(env as never, db, Date.now())).toBe(1);
+  });
+
+  it('runs inside the leads cron and never stops it', async () => {
+    await taken('yes@example.test', 15, true);
+    expect((await runQueue(env as never)).packQuestions).toBe(1);
+    db.sql.exec('DROP TABLE pack_requests');
+    expect((await runQueue(env as never)).packQuestions).toBe(-1);
+  });
+});
+

@@ -43,6 +43,13 @@ jobs:
           CI: "true"
         run: npx playwright test smoke --project=chromium-desktop
 
+      # Status, redirect target, chain length, content type, soft 404, canonical and XML of the audited
+      # addresses. Same script the Deploy workflow runs after a deploy. It runs even when the browser smoke
+      # failed, so one run tells both stories. Production only: it names the live hosts.
+      - name: Check the live addresses
+        if: ${{ !cancelled() && (!github.event.inputs.base_url || github.event.inputs.base_url == 'https://wojciech.io') }}
+        run: node scripts/ci/smoke-deployed.mjs --wait=60 --interval=10
+
       - name: Upload report on failure
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7

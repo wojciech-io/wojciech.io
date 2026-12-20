@@ -1,7 +1,7 @@
 // D1 access for the pack requests (migrations/0005_pack_requests.sql), in the leads database, binding LEADS_DB.
 // Codes are never stored: the link carries a code, the table its SHA-256.
 
-import { LINK_DAYS, PACK_NOTICE_VERSION, PACK_RETENTION_MONTHS } from '../../src/lib/packs';
+import { FOLLOW_UP_DAYS, LINK_DAYS, PACK_NOTICE_VERSION, PACK_RETENTION_MONTHS } from '../../src/lib/packs';
 
 export interface PackRow {
   id: string;
@@ -111,4 +111,34 @@ export async function deleteOldPackRequests(db: D1Database, now: number): Promis
 export async function listRequests(db: D1Database, limit = 1_000): Promise<PackRow[]> {
   const { results } = await db.prepare('SELECT * FROM pack_requests ORDER BY created_at DESC LIMIT ?').bind(limit).all<PackRow>();
   return results ?? [];
+}
+
+/**
+ * Requests whose one question is due: the person said yes, the mail with the link went out, FOLLOW_UP_DAYS have passed
+ * and the question has not been sent. Requests older than FOLLOW_UP_WINDOW_DAYS are left alone, so a cron that was down
+ * for weeks never writes to anybody long after the folder.
+ */
+export const FOLLOW_UP_WINDOW_DAYS = 30;
+export async function dueFollowUps(db: D1Database, now: number, limit = 10): Promise<PackRow[]> {
+  const until = new Date(now - FOLLOW_UP_DAYS * 86_400_000).toISOString();
+  const from = new Date(now - FOLLOW_UP_WINDOW_DAYS * 86_400_000).toISOString();
+  const { results } = await db
+    .prepare('SELECT * FROM pack_requests WHERE follow_up_consent = 1 AND follow_up_sent_at IS NULL AND mail_sent_at IS NOT NULL AND created_at <= ? AND created_at > ? ORDER BY created_at LIMIT ?')
+    .bind(until, from, limit)
+    .all<PackRow>();
+  return results ?? [];
+}
+
+/** Takes the row before the mail goes out, so two runs at once never send it twice. False when another run has it. */
+export async function claimFollowUp(db: D1Database, id: string, now: number): Promise<boolean> {
+  const r = await db
+    .prepare('UPDATE pack_requests SET follow_up_sent_at = ? WHERE id = ? AND follow_up_sent_at IS NULL AND follow_up_consent = 1')
+    .bind(new Date(now).toISOString(), id)
+    .run();
+  return (r.meta?.changes ?? 0) > 0;
+}
+
+/** Gives the row back when the mail did not go out, so the next run tries again. */
+export async function releaseFollowUp(db: D1Database, id: string): Promise<void> {
+  await db.prepare('UPDATE pack_requests SET follow_up_sent_at = NULL WHERE id = ?').bind(id).run();
 }

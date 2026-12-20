@@ -68,6 +68,9 @@ interface Wire {
 
 /** No third party, /api/lead answered here, the analytics chunk replaced by a recorder. */
 async function stubWire(page: Page): Promise<Wire> {
+  // Tracking is switched off on every host but production (utils/measurement.ts). These tests stub every third party,
+  // so they may measure on localhost.
+  await page.addInitScript(() => localStorage.setItem('wio-measure-anywhere', '1'));
   const wire: Wire = { gtm: [], thirdParty: [], analyticsChunk: [], leads: [] };
   await page.addInitScript(CAL_STUB);
   await page.route('**/*', (route) =>
