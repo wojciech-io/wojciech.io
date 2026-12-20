@@ -1,0 +1,38 @@
+---
+// "Look inside first": five files of the folder, each under a plain name, opened one at a time like tabs. The texts are
+// the files as they are, in English on every page; a few lines of markdown are drawn as headings, lists and code.
+import type { PackFile } from '../../data/packs/gtm-agent';
+import type { T } from '../../lib/packs-i18n';
+
+interface Props { t: T; files: PackFile[] }
+const { t, files } = Astro.props;
+
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+function md(text: string): string {
+  const out: string[] = []; let list = false;
+  for (const raw of text.split('\n')) {
+    let l = esc(raw).replace(/\*\*(.+?)\*\*/g, '<b>$1</b>').replace(/`(.+?)`/g, '<code>$1</code>');
+    const item = /^(?:- |\d+\. )/.exec(l);
+    if (item) { if (!list) { out.push('<ul>'); list = true; } out.push(`<li>${l.slice(item[0].length)}</li>`); continue; }
+    if (list) { out.push('</ul>'); list = false; }
+    if (l.startsWith('## ')) out.push(`<h4>${l.slice(3)}</h4>`);
+    else if (l.startsWith('# ')) out.push(`<h3>${l.slice(2).replace(' (invented example)', '')}</h3>`);
+    else if (l.trim()) out.push(`<p>${l}</p>`);
+  }
+  return out.join('') + (list ? '</ul>' : '');
+}
+const DOC = '<svg viewBox="0 0 20 24" aria-hidden="true"><path d="M2 1h11l5 5v17H2z" fill="#fff" stroke="currentColor" stroke-width="1.4"/><path d="M13 1v5h5M5.5 11h9M5.5 14.5h9M5.5 18h6" fill="none" stroke="currentColor" stroke-width="1.4"/></svg>';
+---
+
+<div class="pk-fd" data-pk-files>
+  <div class="pk-tabs" role="tablist" aria-label={t('Files in the folder')}>
+    {files.map((f, i) => (
+      <button type="button" role="tab" id={`pk-f${i}`} aria-controls={`pk-d${i}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>
+        <Fragment set:html={DOC} /><span><b>{t(f.label)}</b>{f.name}</span>
+      </button>
+    ))}
+  </div>
+  <div class="pk-doc" tabindex="0" aria-label={t('File')} data-pk-doc>
+    {files.map((f, i) => <article role="tabpanel" id={`pk-d${i}`} aria-labelledby={`pk-f${i}`} lang="en" dir="ltr" hidden={i !== 0} set:html={md(f.text)} />)}
+  </div>
+</div>

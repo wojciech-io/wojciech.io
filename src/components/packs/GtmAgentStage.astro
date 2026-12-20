@@ -1,0 +1,41 @@
+---
+// The lime stage of the gtm-agent page: the finished sheet of the example and the first mail drawn from it, with a
+// line from the cell to the words it became. Both windows are the real files of the folder, in English on every page.
+// The line is drawn by the script of PackPage.astro; without it the marked cell and the marked words still match.
+import { HIT, MAIL, SHEET } from '../../data/packs/gtm-agent';
+
+const [lead, ...rest] = MAIL.body;
+const marked = (p: string) => {
+  const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  return p.includes(MAIL.mark) ? esc(p).replace(esc(MAIL.mark), `<mark data-pk-to>${esc(MAIL.mark)}</mark>`) : esc(p);
+};
+---
+
+<div class="pk-stage" dir="ltr" lang="en" data-pk-stage>
+  <div class="pk-win pk-sheet">
+    <p class="pk-tb"><span>accounts.csv</span><small>CSV</small></p>
+    <table>
+      <colgroup><col class="c0" /><col class="c1" /><col class="c2" /><col class="c3" /><col class="c4" /></colgroup>
+      <thead>
+        <tr class="abc" aria-hidden="true"><th></th><td>A</td><td>B</td><td>C</td><td class="src">D</td></tr>
+        <tr class="hd"><th aria-hidden="true">1</th><td>Company</td><td class="n">Fit</td><td>Reason to write</td><td class="src">Source</td></tr>
+      </thead>
+      <tbody>
+        {SHEET.map((r, i) => (
+          <tr class:list={[r.company === HIT.company && 'hit']}>
+            <th aria-hidden="true">{i + 2}</th><td>{r.company}</td><td class="n">{r.score}</td><td class="sig" data-pk-from={r.company === HIT.company ? '' : undefined}>{r.signal}</td><td class="src">{r.source}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+  <div class="pk-win pk-mail">
+    <p class="pk-tb"><span>Draft for you to send</span><small>emails.csv</small></p>
+    <dl><dt>To</dt><dd>{MAIL.to}</dd><dt>Subject</dt><dd>{MAIL.subject}</dd></dl>
+    <div class="pk-body">
+      <p>{lead}</p>
+      {rest.map((p) => <p set:html={marked(p)} />)}
+    </div>
+  </div>
+  <svg class="pk-wire" aria-hidden="true"><path pathLength="1" /><circle r="5" /><circle r="5" /></svg>
+</div>
