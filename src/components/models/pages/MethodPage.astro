@@ -96,9 +96,6 @@ const peekJobs = [...new Set(TEXT_JOBS.map((j) => j.group))].flatMap((g) => TEXT
 const onPeek = (name: string) => peekJobs.filter((j) => spotOf(j, name)).length;
 const peek = PLANS.flatMap((mk) => MODELS.filter((m) => m.maker === mk && !m.retired).sort((a, b) => onPeek(b.name) - onPeek(a.name) || strongIn(b.name).strong.length - strongIn(a.name).strong.length).slice(0, 1));
 
-/* the data is free to use under CC BY 4.0 with a credit; the deed in the language of the page where Creative Commons has one */
-const DEED = `https://creativecommons.org/licenses/by/4.0/${lang === 'en' ? '' : `deed.${({ dk: 'da', jp: 'ja' } as Record<string, string>)[lang] ?? lang}`}`;
-
 const title = t('How the AI model picks are made');
 const description = t('Every number comes from public lists of blind votes and scored tests. How they go on one scale, get their weights and become a mark and three picks, on real numbers checked {date}.', { date: checked });
 const url = `${SITE.url}${t.path('/models/method/')}`;
@@ -267,16 +264,6 @@ const schema = [
           </li>
         </ol>
       </div>
-    </section>
-
-    <section class="pg-sec" id="use" aria-labelledby="use-h">
-      <div class="m-sec"><h2 class="t-h2" id="use-h">{t('Use the data')}</h2><p class="pg-lede">{t('You may use the rankings and prices on these pages, in your own work too. Credit wojciech.io with a link. The licence is CC BY 4.0.')}</p></div>
-      <dl class="m-about">
-        <div><dt>{t('What you may do')}</dt><dd>{t('Copy, share and build on the rankings and prices, for any purpose, commercial too.')}</dd></div>
-        <div><dt>{t('What you give back')}</dt><dd>{t('A credit with a link to the page the data comes from, for example:')} <span class="mm-credit">{t('Data: wojciech.io/models, CC BY 4.0')}</span></dd></div>
-        <div><dt>{t('What the sources keep')}</dt><dd set:html={t('The scores come from the public lists in <a href="#lists">step 1</a>. Each list keeps its own terms, so read them before you reuse one list on its own.')} /></div>
-      </dl>
-      <p class="mm-use"><a href={DEED} rel="license noopener">{`${t('CC BY 4.0 on Creative Commons')}\u00a0↗`}</a></p>
     </section>
 
     <section class="pg-sec mm-end" aria-labelledby="every">
