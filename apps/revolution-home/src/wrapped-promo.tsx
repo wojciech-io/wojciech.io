@@ -22,8 +22,8 @@ export function WrappedPromo({ theme }: { theme: string }) {
       <div className="wrp__in">
         <div className="wrp__txt">
           <p className="wrp__k" translate="no">AI Wrapped 2026</p>
-          <h2 className="h2" id="wrp-h">Your 2026 <mark>with AI</mark></h2>
-          <p className="wrp__p">Paste one answer from ChatGPT, Claude or Gemini and get your year in one picture.</p>
+          <h2 className="h2" id="wrp-h">A year of chats. <mark>One picture.</mark></h2>
+          <p className="wrp__p">Ask ChatGPT, Claude or Gemini one question, paste the answer and see where your 2026 went.</p>
           <a className="wrp__go" href={HREF} data-mp-cta="AI Wrapped" data-mp-location="home_wrapped">Make your picture</a>
         </div>
         {/* the same link for the pointer; the button above is the one a keyboard and a screen reader get */}
