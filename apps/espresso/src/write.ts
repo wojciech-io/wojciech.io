@@ -156,17 +156,19 @@ const EMPTY = [
 
 /** The figures of a text, written one way: 1,000 and 1 000 are 1000, 4,5 is 4.5. */
 export function figures(text: string): string[] {
-  const joined = text.replace(/(\d)[\s\u00A0\u202F](?=\d{3}(?!\d))/g, '$1');
-  return Array.from(joined.matchAll(/\d+(?:[.,]\d+)*/g), (m) => m[0]
-    .replace(/[.,](?=\d{3}(?:\D|$))(?=.*)/g, (sep, at: number, whole: string) => (/^0/.test(whole) || (sep === '.' && !/[.,].*[.,]/.test(whole)) ? '.' : ''))
-    .replace(/,/g, '.').replace(/^0+(?=\d)/, ''));
+  return Array.from(text.replace(/(\d)[\s\u00A0\u202F](?=\d{3}(?!\d))/g, '$1').matchAll(/\d+(?:[.,]\d+)*/g), (m) => {
+    const n = m[0];
+    // A comma before exactly three digits parts thousands; any other comma is the Polish decimal one.
+    return (/^[1-9]\d{0,2}(?:,\d{3})+(?:\.\d+)?$/.test(n) ? n.replace(/,/g, '') : n.replace(/,/g, '.')).replace(/^0+(?=\d)/, '');
+  });
 }
 
 const WORD_FIGURES: Record<string, string> = { one: '1', two: '2', three: '3', four: '4', five: '5', six: '6', seven: '7', eight: '8', nine: '9', ten: '10', twelve: '12', half: '50' };
 
 /** Figures the text has and its article does not. */
 export function strangers(words: string, source: string): string[] {
-  const known = new Set(figures(source));
+  // "per 1M tokens" stands in an article as "per million" too
+  const known = new Set(['1', ...figures(source)]);
   for (const [word, n] of Object.entries(WORD_FIGURES)) if (new RegExp(`\\b${word}\\b`, 'i').test(source)) known.add(n);
   // "4.50" in the article may be written as 4.5
   const loose = new Set(Array.from(known, (n) => String(Number(n))));

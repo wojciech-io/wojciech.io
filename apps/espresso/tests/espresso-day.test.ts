@@ -1,0 +1,127 @@
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { planFor } from '../src/clock.ts';
+import { articleText, cleanUrl, fresh, parseAnthropicNews, parseFeed, type Item } from '../src/feeds.ts';
+import { changes, readers, type Contact } from '../src/list.ts';
+import { OWNER, mailsOf, reportOf, send } from '../src/send.ts';
+import { MAX_ATTEMPTS, figures, readChoice, readIssues, strangers, writeIssues, type Material } from '../src/write.ts';
+
+const source = { label: 'Maker', url: 'https://blog.maker.com/feed/' };
+const item = (id: string, o: Partial<Item> = {}): Item => ({ id, label: 'Maker', title: `Story ${id}`, url: `https://maker.com/${id}`, at: '2026-12-18T10:00:00.000Z', summary: 'Costs $5 a month.', video: false, ...o });
+const materials: Material[] = ['a', 'b', 'c'].map((id) => ({ ...item(id), text: 'The plan costs $5 a month and runs 28x faster.' }));
+const story = (id: string, summary = 'The plan costs $5.') => ({ id, topic: 'pricing', title: `Plan ${id} has a price`, summary });
+const answer = (change: (e: Record<string, any>) => void = () => {}) => {
+  const one = () => { const e: Record<string, any> = { title: 'A plan with a *price*', preheader: 'What it costs.', lead: { ...story('a'), take: 'I would wait.' }, signals: [story('b'), story('c')], watch: null }; change(e); return e; };
+  return { en: one(), pl: one() };
+};
+const id = (n: number) => `00000000-0000-4000-8000-00000000000${n}`;
+const SECRET = 'x'.repeat(32);
+
+describe('the clock', () => {
+  it('lets one of the two schedules through, in winter and in summer', () => {
+    expect(planFor(Date.parse('2026-12-21T05:30:00Z'))).toBeNull();
+    expect(planFor(Date.parse('2026-12-21T06:30:00Z'))).toEqual({ date: '2026-12-21', sendAt: Date.parse('2026-12-21T07:00:00Z') });
+    expect(planFor(Date.parse('2027-07-01T05:30:00Z'))?.date).toBe('2027-07-01');
+    expect(planFor(Date.parse('2027-07-01T06:30:00Z'))).toBeNull();
+  });
+});
+
+describe('the sources', () => {
+  it('reads RSS and Atom', () => {
+    const rss = '<rss><item><title><![CDATA[A &amp; B]]></title><link>http://maker.com/x?utm_source=rss</link><pubDate>Fri, 18 Dec 2026 10:00:00 GMT</pubDate><description>&lt;p&gt;Words&lt;/p&gt;</description></item></rss>';
+    expect(parseFeed(rss, source)[0]).toMatchObject({ title: 'A & B', url: 'https://maker.com/x', summary: 'Words' });
+    const atom = '<feed><entry><title>T</title><link rel="alternate" href="https://maker.com/y"/><published>2026-12-18T10:00:00Z</published></entry></feed>';
+    expect(parseFeed(atom, source)[0].url).toBe('https://maker.com/y');
+  });
+  it('reads the Anthropic news page', () => {
+    const html = '<header><time>Dec 10, 2026</time></header><a class="c" href="/news/one"><h3 class="h">One</h3><p>A sentence long enough to count as words.</p></a>';
+    expect(parseAnthropicNews(html, { label: 'Anthropic', url: 'https://www.anthropic.com/news' })[0]).toMatchObject({ title: 'One', at: '2026-12-10T12:00:00.000Z' });
+  });
+  it('keeps to the domain of the source', () => {
+    expect(cleanUrl('https://evil.example/x', source)).toBeNull();
+    expect(cleanUrl('https://notmaker.com/x', source)).toBeNull();
+    expect(cleanUrl('javascript:alert(1)', source)).toBeNull();
+  });
+  it('leaves out what was sent and what is old', () => {
+    const now = new Date('2026-12-18T12:00:00Z');
+    expect(fresh([item('a'), item('b'), item('old', { at: '2026-11-01T00:00:00.000Z' })], now, new Set(['https://maker.com/a'])).map((i) => i.id)).toEqual(['b']);
+  });
+  it('takes the words of an article and leaves the page around it', () => {
+    expect(articleText('<nav>Menu</nav><main><style>a{}</style><p>Real&nbsp;words</p><script>x()</script></main><footer>Foot</footer>')).toBe('Real words');
+    expect(articleText('<p>Before</p><style>.cut{')).toBe('Before');
+  });
+});
+
+describe('the words', () => {
+  it('reads figures the same way in both languages', () => {
+    expect(figures('1,000 and 1 000 and 4,5')).toEqual(['1000', '1000', '4.5']);
+    expect(strangers('28 razy szybciej za 4,5 USD', '28x faster at $4.50')).toEqual([]);
+    expect(strangers('37% taniej', 'three of five')).toEqual(['37']);
+  });
+  it('keeps only stories from the list', () => {
+    const list = ['a', 'b', 'c', 'd'].map((i) => item(i));
+    expect(readChoice({ lead: 'zzz', signals: ['a', 'a', 'b', 'c'], spare: ['d'], watch: 'a' }, list)).toEqual({ lead: 'a', signals: ['b', 'c', 'd'], spare: [], watch: null });
+    expect(() => readChoice({ lead: 'a', signals: [] }, list)).toThrow(/needs 3/);
+  });
+  it('passes a clean answer and puts the links under it itself', () => {
+    const v = readIssues(answer(), '2026-12-21', materials, null);
+    expect(v.ok && v.issues.pl.lead.source).toEqual({ label: 'Maker', url: 'https://maker.com/a' });
+  });
+  it.each([
+    ['a figure the article lacks', (e: any) => { e.signals[0].summary = 'It costs $7.'; }, /figures/],
+    ['a story nobody gave it', (e: any) => { e.signals[0].id = 'zzz'; }, /not given/],
+    ['a dash', (e: any) => { e.lead.summary = 'Cheap \u2014 and fast.'; }, /dash/],
+    ['an empty word', (e: any) => { e.lead.summary = 'A seamless plan.'; }, /empty words/],
+    ['another lead', (e: any) => { [e.lead.id, e.signals[0].id] = ['b', 'a']; }, /lead must be a/],
+  ])('sends back %s', (_, change, why) => {
+    const v = readIssues(answer(change), '2026-12-21', materials, null);
+    expect(v.ok ? '' : v.wrong).toMatch(why);
+  });
+  it('counts an answer it cannot read as an attempt, and says what was wrong', async () => {
+    expect(MAX_ATTEMPTS).toBe(3);
+    const create = vi.fn().mockResolvedValue({ stop_reason: 'max_tokens', content: [] });
+    expect(await writeIssues({ create }, '2026-12-21', materials, null, 'a dash')).toEqual({ ok: false, wrong: 'the answer was cut off' });
+    expect(JSON.stringify(create.mock.calls[0][0])).toContain('could not be sent: a dash');
+  });
+});
+
+describe('the list and the mail', () => {
+  const all: Contact[] = [{ id: id(1), email: 'en@example.com', unsubscribed: false }, { id: id(2), email: 'pl@example.com', unsubscribed: false }, { id: id(3), email: 'gone@example.com', unsubscribed: true }];
+  const verdict = readIssues(answer(), '2026-12-21', materials, null);
+  if (!verdict.ok) throw new Error(verdict.wrong);
+  const { en, pl } = verdict.issues;
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('leaves out who unsubscribed and splits the languages', () => {
+    expect(readers(all, 'PL@example.com\n').map((r) => [r.email, r.lang])).toEqual([['en@example.com', 'en'], ['pl@example.com', 'pl']]);
+  });
+  it('tells who joined and who left', () => {
+    expect(changes(all, [id(1), id(3), id(4)])).toEqual({ active: 2, joined: ['pl@example.com'], left: ['gone@example.com'], removed: 1 });
+    expect(changes(all, null).joined).toEqual([]);
+  });
+  it('sends a trial to the owner and nobody else', async () => {
+    const mails = await mailsOf(pl, {});
+    expect(mails.map((m) => m.to)).toEqual([[OWNER]]);
+    expect(mails[0].html).not.toContain('{{');
+  });
+  it('gives every reader their own signed way out, or sends nothing', async () => {
+    const list = readers(all, 'pl@example.com');
+    const [mail, ...rest] = await mailsOf(en, { AI_ESPRESSO_UNSUBSCRIBE_SECRET: SECRET }, list);
+    expect(rest).toEqual([]);
+    expect(mail.to).toEqual(['en@example.com']);
+    expect(mail.headers?.['List-Unsubscribe-Post']).toBe('List-Unsubscribe=One-Click');
+    expect(mail.html).toContain(`token=v1.${id(1)}.`);
+    await expect(mailsOf(en, {}, list)).rejects.toThrow(/AI_ESPRESSO_UNSUBSCRIBE_SECRET/);
+  });
+  it('gives Resend one key per edition, so a repeat sends nothing twice', async () => {
+    const call = vi.fn().mockResolvedValue(new Response('{}'));
+    vi.stubGlobal('fetch', call);
+    expect(await send('key', await mailsOf(pl, {}), 'espresso/2026-12-21/pl')).toBe(1);
+    expect(call.mock.calls[0][1].headers['idempotency-key']).toBe('espresso/2026-12-21/pl/0');
+    await expect(send(undefined, [], 'k')).rejects.toThrow(/RESEND_API_KEY/);
+  });
+  it('tells the owner plainly that nothing went out', () => {
+    const note = reportOf({ date: '2026-12-21', mode: 'live', sent: {}, problem: 'RESEND_API_KEY is missing' });
+    expect(note.to).toEqual([OWNER]);
+    expect(note.subject).toContain('nie wyszło');
+  });
+});

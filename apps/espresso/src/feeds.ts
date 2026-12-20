@@ -158,7 +158,7 @@ export function articleText(html: string): string {
   const lower = html.toLowerCase();
   let out = '';
   let at = 0;
-  // one pass over the tags that hide text; a tag left open drops the rest
+  // one pass over the tags that hide text: each is cut out with what it holds
   const open = new RegExp(`<!--|<(${INVISIBLE.join('|')})[\\s>]`, 'g');
   for (;;) {
     open.lastIndex = at;
@@ -167,8 +167,9 @@ export function articleText(html: string): string {
     out += `${html.slice(at, m.index)} `;
     const close = m[1] ? `</${m[1]}` : '-->';
     const end = lower.indexOf(close, m.index + 4);
-    if (end < 0) break;
-    const after = html.indexOf('>', end);
+    // a page cut inside a style or script has no words left; any other tag that never closes hides nothing
+    if (end < 0 && /^(?:style|script)$/.test(m[1] ?? '')) break;
+    const after = html.indexOf('>', end < 0 ? m.index : end);
     if (after < 0) break;
     at = after + 1;
   }
