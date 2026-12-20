@@ -14,7 +14,8 @@ const PL_DIR = join(HERE, '..', '..', 'src/content/insights/pl');
 
 // Patterns are applied in order. Earlier = higher priority.
 // Each entry: [regex, replacement]. Avoid edits that would damage MDX/JSX.
-const PATTERNS = [
+// Exported so scripts/i18n/translate-models.mjs can list the short Polish labels these rules would change.
+export const PATTERNS = [
   // ── DeepL formality reflexes ───────────────────────────────────────────
   [/\bza pośrednictwem\b/g, 'przez'],
   [/\bz wykorzystaniem\b/g, 'przez'],
@@ -127,19 +128,22 @@ function polish(text) {
   return out.join('\n');
 }
 
-const files = readdirSync(PL_DIR).filter((f) => f.endsWith('.mdx'));
-let totalChanges = 0;
-for (const f of files) {
-  const path = join(PL_DIR, f);
-  const before = readFileSync(path, 'utf8');
-  const after = polish(before);
-  if (after !== before) {
-    writeFileSync(path, after);
-    const diff = Math.abs(before.length - after.length);
-    totalChanges += diff;
-    console.log(`[${f}] polished (${diff} chars changed)`);
-  } else {
-    console.log(`[${f}] no changes`);
+// Runs only when called as a script, not when another script imports PATTERNS.
+if (process.argv[1] === fileURLToPath(import.meta.url)) {
+  const files = readdirSync(PL_DIR).filter((f) => f.endsWith('.mdx'));
+  let totalChanges = 0;
+  for (const f of files) {
+    const path = join(PL_DIR, f);
+    const before = readFileSync(path, 'utf8');
+    const after = polish(before);
+    if (after !== before) {
+      writeFileSync(path, after);
+      const diff = Math.abs(before.length - after.length);
+      totalChanges += diff;
+      console.log(`[${f}] polished (${diff} chars changed)`);
+    } else {
+      console.log(`[${f}] no changes`);
+    }
   }
+  console.log(`Total: ~${totalChanges} chars adjusted across ${files.length} files`);
 }
-console.log(`Total: ~${totalChanges} chars adjusted across ${files.length} files`);

@@ -1,5 +1,6 @@
 // The rule behind every pick on the model pages. No pick is typed by hand: new scores in models.json move them.
 import { BOARDS, JOBS, MAKERS, MEDIA_MAKER, MODELS, ROWS, type Board, type Job, type Row } from '../data/models';
+import { EN, _, type T } from './models-i18n';
 
 export interface Entry { name: string; maker: string; score: number; cost: number; setting?: string }
 /** `pts`: out of 100, where 100 is as good as the best one on the list. `saves`: how many times cheaper than the best one. */
@@ -77,7 +78,7 @@ export function pts(job: Job, e: Entry): number {
   return Math.max(0, Math.round((100 * b.raw([e.name, e.score, e.cost])) / b.max));
 }
 /** What the best score means on lists where even the best one is far from perfect. */
-const real = (job: Job, e: Entry) => (job.kind === 'share' ? `${job.id === 'automation' ? 'Meets' : 'Solves'} ${Math.round(e.score)} of 100 ${job.id === 'automation' ? 'goals' : 'tasks'}` : job.kind === 'points' ? `${Math.round(e.score)} points on the test` : '');
+const real = (job: Job, e: Entry, t: T) => { const n = Math.round(e.score); return job.kind === 'share' ? (job.id === 'automation' ? t('Meets {n} of 100 goals', { n }) : t('Solves {n} of 100 tasks', { n })) : job.kind === 'points' ? t('{n} points on the test', { n }) : ''; };
 
 /** Still good enough to recommend, by all lists together: at least 40 of 100 points of the best one where people vote, and at least half on every other kind. */
 export const HOLDS = { vote: 0.4, scored: 0.5 };
@@ -111,28 +112,31 @@ export function closeCall(job: Job): { take: Entry; over: Entry; pts: [number, n
 
 /** Best: the top score. Value: the top score at half the price or less. Lowest price: the cheapest that still holds up.
  *  A gap too small to call does not decide: then the cheaper one is named, and at the same price the faster one. */
-export function picks(job: Job, makers?: string[]): Pick[] {
+export function picks(job: Job, makers?: string[], t: T = EN): Pick[] {
   const listed = entries(job.id).filter((e) => offered(e) && (!makers || makers.includes(e.maker)));
   if (!listed.length) return [];
   const [best] = listed; const all = listed.filter((e) => holds(job, e, best));
   const first = entries(job.id).find(offered)!; const board = ranking(job.id); const of = board.length;
   const make = (e: Entry, role: Pick['role'], label: string): Pick => {
-    const t = e === best ? '' : times(best.cost, e.cost); const n = pts(job, e); const amount = money(e.cost); const saves = t && `${t}× cheaper`; const top = e.name === first.name && n === 100;
-    const speed = speedOf(e.name); const lead = speedOf(best.name); const f = e !== best && speed && lead ? times(speed, lead) : '';
-    return { ...e, role, label, title: titleOf(board, e), pts: n, amount, saves, speed, faster: f && `${f}× faster`, about: top ? real(job, e) || `First of ${of} models` : `${n} of 100`, short: top ? `${amount} ${job.unit}` : `${n} of 100, ${saves || `${amount} ${job.unit}`}` };
+    /* "2.5" stays as it is in English and becomes "2,5" where the language writes it so */
+    const own = (v: string) => (v && t.lang !== 'en' ? t.num(Number(v), v.includes('.') ? 1 : 0) : v);
+    const x = e === best ? '' : own(times(best.cost, e.cost)); const n = pts(job, e); const amount = money(e.cost); const saves = x && t('{x}× cheaper', { x }); const top = e.name === first.name && n === 100;
+    const speed = speedOf(e.name); const lead = speedOf(best.name); const f = e !== best && speed && lead ? own(times(speed, lead)) : '';
+    const priced = t('{amount} {unit}', { amount, unit: t(job.unit) });
+    return { ...e, role, label: t(label), title: titleOf(board, e), pts: n, amount, saves, speed, faster: f && t('{x}× faster', { x: f }), about: top ? real(job, e, t) || t('First of {n} models', { n: of }) : t('{n} of 100', { n }), short: top ? priced : t('{n} of 100, {more}', { n, more: saves || priced }) };
   };
   const value = valueOf(job, all, best).take;
   const low = all.filter((e) => e.cost <= least(all) * NEAR); const most = Math.max(...low.map((e) => pts(job, e)));
   const cheap = low.filter((e) => pts(job, e) >= most - LEVEL).sort(quick)[0];
-  const out = [make(best, 'best', 'Best result')];
-  if (value) out.push(make(value, 'value', cheap === value ? 'Best value and lowest price' : 'Best value'));
-  if (cheap !== value && cheap !== best) out.push(make(cheap, 'cheap', 'Lowest price'));
+  const out = [make(best, 'best', _('Best result'))];
+  if (value) out.push(make(value, 'value', cheap === value ? _('Best value and lowest price') : _('Best value')));
+  if (cheap !== value && cheap !== best) out.push(make(cheap, 'cheap', _('Lowest price')));
   return out;
 }
 
 /** The one to name first: what was asked for, or the cheapest one on jobs where cheap is enough. */
-export function leadOf(job: Job, lead?: Pick['role'], makers?: string[]): Pick | undefined {
-  const p = picks(job, makers); const want = lead ?? job.lead ?? 'best';
+export function leadOf(job: Job, lead?: Pick['role'], makers?: string[], t: T = EN): Pick | undefined {
+  const p = picks(job, makers, t); const want = lead ?? job.lead ?? 'best';
   return p.find((x) => x.role === want) ?? (want === 'cheap' ? p.find((x) => x.role === 'value') : undefined) ?? p[0];
 }
 
@@ -146,8 +150,8 @@ export function inChart<T extends { name: string; setting?: string }>(all: T[], 
   return out;
 }
 /** The whole list for the chart, best first, with every pick even when it runs at another setting. `far`: not shown at first. */
-export function columns(job: Job): Column[] {
-  const chosen = picks(job); const same = (a: Entry, b: Entry) => a.name === b.name && a.setting === b.setting; const board: Entry[] = ranking(job.id);
+export function columns(job: Job, t: T = EN): Column[] {
+  const chosen = picks(job, undefined, t); const same = (a: Entry, b: Entry) => a.name === b.name && a.setting === b.setting; const board: Entry[] = ranking(job.id);
   const all = [...board, ...chosen.filter((c) => !board.some((e) => same(e, c)))].sort((a, b) => pts(job, b) - pts(job, a) || b.score - a.score); const near = inChart(all, chosen); const few = inChart(all, chosen, FEW);
   return all.map((e) => { const p = chosen.find((c) => same(c, e)); return { name: e.name, maker: e.maker, score: e.score, cost: e.cost, setting: e.setting, title: titleOf(board, e), role: p?.role, label: p?.label, pts: pts(job, e), price: money(e.cost), speed: speedOf(e.name), far: !near.has(e), more: !few.has(e) }; });
 }
@@ -179,8 +183,9 @@ export const tokens = (n: number) => (n >= 900000 ? '1M' : `${Math.round(n / 100
 
 /** Every pair of models I have written about: where the article is and whether it is about the version before. */
 export interface Pair { href: string; names: string; about?: string }
-export function pairsOf(posts: Written[]): Record<string, Pair> {
+/** `href`: where an article is read, by default the English address. */
+export function pairsOf<P extends Written>(posts: P[], href: (post: P) => string = (post) => `/insights/${post.id.replace(/\.mdx?$/, '')}/`): Record<string, Pair> {
   const out: Record<string, Pair> = {};
-  MODELS.forEach((a, i) => MODELS.slice(i + 1).forEach((b) => { const x = articleOfPair(posts, a.name, b.name); if (x) out[[a.slug, b.slug].sort().join('|')] = { href: `/insights/${x.post.id.replace(/\.mdx?$/, '')}/`, names: (x.post.data.models ?? []).join(' vs '), about: x.about }; }));
+  MODELS.forEach((a, i) => MODELS.slice(i + 1).forEach((b) => { const x = articleOfPair(posts, a.name, b.name); if (x) out[[a.slug, b.slug].sort().join('|')] = { href: href(x.post), names: (x.post.data.models ?? []).join(' vs '), about: x.about }; }));
   return out;
 }
