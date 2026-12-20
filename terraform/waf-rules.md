@@ -84,6 +84,13 @@ following are served regardless of user agent (audit 2026-05-28, finding P2 #6):
 - `/sitemap-index.xml`
 - `/sitemap-*.xml`
 
+Status checked 20 December 2026 with a request per user agent to `/`, `/robots.txt`, `/llms.txt`,
+`/sitemap-index.xml` and `/.well-known/security.txt`: the exemption is not live. `curl`,
+`python-requests` and `Go-http-client` still get `403` on all five. `ClaudeBot`, `Claude-User`,
+`Claude-SearchBot`, `anthropic-ai`, `Claude-Web`, `GPTBot`, Googlebot and Bingbot get `200` on all five, so
+no AI crawler is affected today. Generic HTTP-library agents are what many answer-engine tools and
+SEO checkers send, which is why the exemption is worth adding.
+
 ## Deployment guardrail
 
 WAF changes should be rolled out as:

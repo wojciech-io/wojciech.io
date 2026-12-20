@@ -5,6 +5,7 @@ import { SITE } from '../data/site';
 import { FEEDS } from '../lib/feeds';
 import notes from '../../apps/revolution-home/src/data/notes.json';
 import { NOTE_PUBLISHED } from '../data/rootSeo';
+import { CHECKED, MAKERS, MODELS } from '../data/models';
 
 // Curated overview for AI engines and answer engines. The positioning prose is
 // hand-maintained; the "Writing and insights" list is GENERATED at build time
@@ -70,6 +71,22 @@ export const GET: APIRoute = async ({ site }) => {
     })
     .join('\n');
 
+  // One line per maker with a link to every model page, so an answer engine can reach /models/<slug>/
+  // from this file alone. The crawlers that read the site most often read these pages most (Cloudflare
+  // logs, Dec 2026), and until now they were only reachable through the "All AI models" page.
+  const byMaker = new Map<string, { name: string; slug: string }[]>();
+  for (const model of MODELS) {
+    const maker = MAKERS[model.maker];
+    const label = maker ? (maker.app ? `${maker.name} (${maker.app})` : maker.name) : model.maker;
+    const list = byMaker.get(label);
+    if (list) list.push({ name: model.name, slug: model.slug });
+    else byMaker.set(label, [{ name: model.name, slug: model.slug }]);
+  }
+  const modelPages = [...byMaker.entries()]
+    .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
+    .map(([maker, list]) => `- ${maker}: ${list.map((m) => `[${m.name}](${origin}/models/${m.slug}/)`).join(', ')}`)
+    .join('\n');
+
   const latest = posts.slice(0, 8);
   const articleList = latest
     .map((post) => {
@@ -97,6 +114,8 @@ export const GET: APIRoute = async ({ site }) => {
 
 > Full article corpus (every published insight, full text): [llms-full.txt](${origin}/llms-full.txt)
 
+> Every page, in nine languages: [sitemap-index.xml](${origin}/sitemap-index.xml)
+
 ## Key pages
 
 - [Home](${origin}/): an AI-native revenue operator who builds revenue systems for B2B SaaS, then runs them.
@@ -116,6 +135,12 @@ export const GET: APIRoute = async ({ site }) => {
 - [Model comparisons](${origin}/compare/): every AI model comparison on this site, indexed by model. Published price, the independent Artificial Analysis score, and measured cost per finished task rather than price per million tokens.
 - [Contact](${origin}/contact/): a short brief form (four questions, it writes the email for you), a 30-minute call on the live calendar, email or LinkedIn.
 - [AI Espresso newsletter](${origin}/newsletter/): three AI changes that touch GTM work, every weekday morning, under three minutes. Free.
+
+## Every model page
+
+One page per model, with its price, its score and its place for each job. The address is ${origin}/models/ and the model's slug, for example ${origin}/models/${MODELS[0].slug}/. Prices and scores were last checked on ${CHECKED}.
+
+${modelPages}
 
 ## Model comparisons, by model
 
