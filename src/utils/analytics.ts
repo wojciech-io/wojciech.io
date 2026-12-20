@@ -6,10 +6,10 @@
  * Autocapture + pageviews come from the PostHog init; the named events below are
  * explicit captures so dashboards keep a stable, structured event vocabulary.
  *
- * Not the only tag on the page, despite the name. Layout.astro also boots GA4
- * (pageviews only: gtag js + config, no events, no send_to, no Ads conversion
- * linking) behind the same consent check, and Sentry ships error reporting via
- * the Astro integration.
+ * Not the only tag on the page, despite the name. The consent modules also boot
+ * GA4 (gtag js + config for the page view, the named events through utils/ga4.ts,
+ * no send_to, no Ads conversion linking) behind the same consent check, and
+ * Sentry ships error reporting via the Astro integration.
  *
  * GA4 and PostHog are consent-gated through one chokepoint shared by
  * CookieBanner, Layout, and the article page. Before consent the page ships no
@@ -27,7 +27,10 @@
 import * as posthog from './posthog';
 
 /**
- * Call once the user has given consent. Safe to call multiple times.
+ * Call once the user has given consent. Safe to call multiple times. Callers ask analyticsAllowed()
+ * (utils/consent-banner.ts) first: consent and a visit that counts (utils/measurement.ts). This module imports
+ * nothing shared on purpose, so the React bundle keeps it in a chunk of its own, apart from the entry
+ * (src/lib/previewAssetVersions.ts fails the build otherwise).
  */
 export function initAfterConsent() {
   posthog.initAfterConsent();
@@ -109,6 +112,14 @@ export function trackBookBooked(props: BookProps) {
 
 export function trackNewsletterCtaClicked(props: { location: string; hero_variant?: string }) {
   posthog.capture('newsletter_cta_clicked', props);
+}
+
+/**
+ * The AI Espresso form was accepted by /api/subscribe. The double opt-in confirmation comes later and is not seen
+ * here. `location` is the form's id on the page (nl-foot, nl-top, nl-end, esp-rail) or "resource" for a download gate.
+ */
+export function trackNewsletterSignup(props: { location: string; hero_variant?: string }) {
+  posthog.capture('newsletter_signup', props);
 }
 
 export function trackOutboundClicked(props: {

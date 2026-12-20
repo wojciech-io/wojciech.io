@@ -21,6 +21,7 @@ const consent = t('I agree to get AI Espresso by email. <a href="https://wojciec
 <div
   class="nlf-box"
   data-nlf
+  data-location={id}
   data-bad-email={t('Please enter a valid email address.')}
   data-bad-consent={t('Please tick the consent box. It is required to send you the newsletter.')}
   data-failed={t('Something went wrong. Try again.')}
@@ -81,6 +82,8 @@ const consent = t('I agree to get AI Espresso by email. <a href="https://wojciec
             body: JSON.stringify({ email: address, consent: true, website: trap.value || '', elapsed: Date.now() - loadedAt }),
           });
           if (!res.ok) throw new Error('failed');
+          // announced for ConsentAnalytics.astro: where the form sat, never the address
+          window.dispatchEvent(new CustomEvent('wio:newsletter-signup', { detail: { location: box.dataset.location || 'form' } }));
           form.hidden = true;
           done.hidden = false;
           done.focus();
