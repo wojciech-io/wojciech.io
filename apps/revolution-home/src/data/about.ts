@@ -109,7 +109,7 @@ export const references: Reference[] = [
 export const channels = [
   { k: 'Call', name: 'Book a call', note: '30 minutes · Google Meet', href: 'contact.html', main: true },
   { k: 'LinkedIn', name: 'wojciech-luszczynski', note: 'Posts and 18 recommendations', href: 'https://www.linkedin.com/in/wojciech-luszczynski/' },
-  { k: 'GitHub', name: 'wojciechluszczynski', note: 'operator-cmo and gtm-agent-repo', href: 'https://github.com/wojciechluszczynski' },
+  { k: 'GitHub', name: 'wojciechluszczynski', note: 'operator-cmo', href: 'https://github.com/wojciechluszczynski' },
   { k: 'YouTube', name: 'InfoShare 2023 talk', note: 'AI systems, GTM and the products I built', href: 'https://www.youtube.com/watch?v=UWJN-DwqDbE' },
   { k: 'Substack', name: '@wojciechluszczynski', note: 'Newsletter', href: 'https://substack.com/@wojciechluszczynski' },
   { k: 'X', name: '@w_luszczynski', note: 'Short notes', href: 'https://x.com/w_luszczynski' },
