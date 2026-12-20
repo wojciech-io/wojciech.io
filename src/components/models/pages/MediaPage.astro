@@ -1,0 +1,113 @@
+---
+// The page of one image, video or voice model in every language: what it is for, when to take another one, its price in
+// the unit of its kind and its place next to the other models of that kind. Every sentence comes from the job lists.
+import Layout from '../../../layouts/Layout.astro';
+import { CHECKED, MODELS } from '../../../data/models';
+import { MODEL_LINKS } from '../../../data/model-links';
+import { SITE } from '../../../data/site';
+import { articlesFor, makerName, money } from '../../../lib/models';
+import { CLIP_NOTE, MEDIA, faqOf, jobOf, insteadOf, kindBy, kindOf, leadOf, mainJob, mediaCompareUrl, ofKind, priceLabel, spotsOf, usesOf, type MediaModel } from '../../../lib/media';
+import { sourceIn } from '../../../lib/versus';
+import { LANG_META, _, modelAlternates, type Lang } from '../../../lib/models-i18n';
+import { tFor } from '../../../lib/models-i18n-tables';
+import { modelPosts } from '../../../lib/models-posts';
+import Marks from '../Marks.astro';
+import Mark from '../Mark.astro';
+import Sub from '../Sub.astro';
+import JobIcon from '../JobIcon.astro';
+import Articles from '../Articles.astro';
+import '../../../../apps/revolution-home/src/keys.css';
+import '../../../styles/insights.css';
+import '../../../styles/models.css';
+
+interface Props { lang: Lang; m: MediaModel }
+const { lang, m } = Astro.props;
+const t = tFor(lang); const meta = LANG_META[lang];
+const { posts, shown, href } = await modelPosts(lang);
+const kind = kindOf(m.kind); const job = mainJob(m.kind); const spots = spotsOf(m, t); const main = spots[0];
+const uses = usesOf(m, t); const instead = insteadOf(m, t); const faq = faqOf(m, t); const arts = articlesFor(posts, [m.name], 6);
+const links = MODEL_LINKS[m.name];
+/* the rest of the kind on its main list, the best first, and the two at the top to compare it with */
+const kin = ofKind(m.kind).map((x) => ({ x, spots: spotsOf(x, t) }));
+const rivals = kin.map((k) => k.x).filter((x) => x.slug !== m.slug).slice(0, 2);
+/* everything else its maker has on the site: models of this kind first */
+const family = [...MEDIA.filter((x) => x.maker === m.maker && x.slug !== m.slug).sort((a, b) => Number(b.kind === m.kind) - Number(a.kind === m.kind)), ...MODELS.filter((x) => x.maker === m.maker)];
+const EVERY: Record<string, string> = { image: _('Every image model on the list'), video: _('Every video model on the list'), voice: _('Every voice model on the list') };
+const facts: [string, string, string][] = main ? [[t(priceLabel[m.kind]), money(main.cost), ''], [t('Points of 100'), `${main.pts}`, t('for {job}', { job: t.low(t(job.name)) })], [t('Score in the vote'), `${main.score}`, job.source]] : [];
+const title = t('{name}: what it is good at', { name: m.name });
+const ABOUT = {
+  image: _('What {name} by {maker} is, what it costs {unit} and when to take another image model, from the public lists.'),
+  video: _('What {name} by {maker} is, what it costs {unit} and when to take another video model, from the public lists.'),
+  voice: _('What {name} by {maker} is, what it costs {unit} and when to take another voice model, from the public lists.'),
+};
+const description = t(ABOUT[m.kind], { name: m.name, maker: makerName(m.maker), unit: t(job.unit) });
+const path = `/models/${m.slug}/`; const url = `${SITE.url}${t.path(path)}`;
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: t('Home'), item: `${SITE.url}${t.path('/')}` },
+    { '@type': 'ListItem', position: 2, name: t('AI models'), item: `${SITE.url}${t.path('/models/')}` },
+    { '@type': 'ListItem', position: 3, name: m.name, item: url },
+  ] },
+  { '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${url}#page`, name: title, description, url, inLanguage: meta.html, dateModified: CHECKED, isPartOf: { '@id': `${SITE.url}/#website` }, author: { '@id': `${SITE.url}/#person` },
+    about: { '@type': 'SoftwareApplication', name: m.name, applicationCategory: 'AI model', applicationSubCategory: t(kind.models), creator: { '@type': 'Organization', name: makerName(m.maker) },
+      ...(main ? { offers: { '@type': 'Offer', price: main.cost, priceCurrency: 'USD', description: t('{amount} {unit}', { amount: money(main.cost), unit: t(job.unit) }) } } : {}) },
+    ...(spots.length ? { mainEntity: { '@type': 'ItemList', name: t('{name}: place for each job', { name: m.name }), itemListElement: spots.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: t('{job}: number {rank} of {of}', { job: t(s.job.name), rank: s.rank, of: s.of }) })) } } : {}) },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', '@id': `${url}#faq`, inLanguage: meta.html, mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
+];
+---
+
+<Layout title={title} description={description} canonical={t.path(path)} alternates={modelAlternates(path)} htmlLang={meta.html} dir={meta.dir} ogLocale={meta.og} ogImage="/og/pages/insights.png" schema={schema}>
+  <Marks />
+  <div class="pg wrap m-pg">
+    <div class="m-sub--top"><Sub at="all" t={t} /></div>
+    <header class="m-one">
+      <div class="m-one__m"><svg viewBox="0 0 24 24" aria-hidden="true"><use href={`#mk-${m.maker}`}></use></svg></div>
+      <div class="m-one__t"><p class="m-one__k">{kindBy(m.kind, m.maker, t)}</p><h1 class="t-h1">{m.name}</h1>
+        <p>{leadOf(m, t)}{main?.setting && ` ${t('The list rates it at its {setting} setting.', { setting: main.setting })}`}</p>
+        {facts.length > 0 && <dl class="m-facts">{facts.map(([k, v, s]) => <div><dt>{k}</dt><dd>{v}{s && <small>{s}</small>}</dd></div>)}</dl>}
+        {m.kind === 'video' && <p class="m-one__n">{t(CLIP_NOTE)}</p>}
+        <p class="m-one__c">{rivals.length > 1 && <a class="btnx btnx--ink" href={mediaCompareUrl([m, ...rivals], t)}>{t('Compare it with two others')}</a>}{links && <a class="btnx" href={links.page} rel="noopener">{t('At {maker} ↗', { maker: makerName(m.maker) })}</a>}{links && <a class="btnx" href={links.pricing} rel="noopener">{t('API prices ↗')}</a>}</p></div>
+    </header>
+
+    {uses.length > 0 && <section class="pg-sec"><h2 class="t-h2">{t('What to use it for')}</h2>
+      <dl class="m-about">{uses.map((u) => <div><dt class="m-about__j"><JobIcon id={u.job.id} s={22} />{t(u.job.name)}</dt><dd>{u.text}</dd></div>)}</dl></section>}
+
+    {instead.length > 0 && <section class="pg-sec"><h2 class="t-h2">{t('When to take another model')}</h2>
+      {instead.map((x) => <a class="m-inst" href={t.path(`/models/${x.model.slug}/`)}><Mark maker={x.model.maker} s={44} /><span><b>{x.title}</b>{t('{maker}.', { maker: makerName(x.model.maker) })} {x.text}</span></a>)}</section>}
+
+    <section class="pg-sec" aria-labelledby="kin">
+      <h2 class="t-h2" id="kin">{t(EVERY[m.kind])}</h2>
+      <div class="mk-wrap"><table class="mk">
+        <thead><tr><th scope="col" class="mk__r"><span class="sr-only">{t('Place')}</span></th><th scope="col">{t('Model')}</th>{kind.jobs.map((id) => <th scope="col" class="mk__n">{t(jobOf(id).name)}</th>)}<th scope="col" class="mk__n">{t(priceLabel[m.kind])}</th></tr></thead>
+        <tbody>{kin.map(({ x, spots: ss }, i) => { const me = x.slug === m.slug; return (
+          <tr class:list={[me && 'is-me']} aria-current={me ? 'true' : undefined}>
+            <td class="mk__r">{i + 1}</td>
+            <th scope="row"><a href={t.path(`/models/${x.slug}/`)}><Mark maker={x.maker} s={36} on={me} /><span><b>{x.name}</b><small>{makerName(x.maker)}</small></span></a></th>
+            {kind.jobs.map((id) => { const s = ss.find((y) => y.job.id === id); return <td class="mk__n">{s ? <Fragment><b>{s.pts}</b><small>{t('of 100')}</small></Fragment> : <small>{t('Not on this list')}</small>}</td>; })}
+            <td class="mk__n">{ss[0] ? <b>{money(ss[0].cost)}</b> : <small>{t('No data')}</small>}</td>
+          </tr>); })}</tbody>
+      </table></div>
+      <p class="m-miss">{t(job.test)} {sourceIn(t)} <a href={t.path('/models/method/')}>{t('Where the numbers come from')}</a></p>
+    </section>
+
+    {links?.video && <section class="pg-sec"><h2 class="t-h3">{t('Watch the makers show it')}</h2>
+      <div class="m-vids__g is-one"><figure class="m-yt">
+        <button type="button" data-yt={links.video.id} data-title={links.video.title} aria-label={t('Play: {title}', { title: links.video.title })}><img src={`https://i.ytimg.com/vi/${links.video.id}/hqdefault.jpg`} width="480" height="360" alt="" loading="lazy" decoding="async" /><i aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22"><path d="M8 5.5v13l11-6.5z" fill="currentColor"/></svg></i></button>
+        <figcaption><b>{links.video.title}</b><span>{t('{label} · {by} on YouTube', { label: m.name, by: links.video.by })}</span></figcaption>
+      </figure></div></section>}
+
+    {faq.length > 0 && <section class="pg-sec"><h2 class="t-h2">{t('Questions people ask')}</h2><dl class="m-about">{faq.map((f) => <div><dt>{f.q}</dt><dd>{f.a}</dd></div>)}</dl></section>}
+    {arts.length > 0 && <section class="pg-sec"><h2 class="t-h2" style="margin-bottom:32px">{t('Compared with others')}</h2><Articles items={arts} t={t} shown={shown} href={href} /></section>}
+    {family.length > 0 && <section class="pg-sec"><h2 class="t-h3">{t('Also from {maker}', { maker: makerName(m.maker) })}</h2><div class="m-fam">{family.map((x) => <a class="btnx" href={t.path(`/models/${x.slug}/`)}>{x.name}</a>)}</div></section>}
+    <section class="page-ask pg-sec"><div class="panel cmp-ask"><div><h2 class="t-h3">{t('Start with the job')}</h2><p class="pg-lede">{t('Say what you need to make and see who does it best.')}</p></div><a class="btnx btnx--ink" href={`${t.path('/models/')}#job-${job.id}`}>{t('Pick a job')}</a></div></section>
+  </div>
+</Layout>
+
+<script>
+  /* The maker's video: a still until pressed, then the player from youtube-nocookie.com. */
+  document.addEventListener('click', (e) => {
+    const b = (e.target as Element | null)?.closest<HTMLButtonElement>('[data-yt]'); if (!b) return;
+    const f = document.createElement('iframe'); f.src = `https://www.youtube-nocookie.com/embed/${b.dataset.yt}?autoplay=1&rel=0`; f.title = b.dataset.title ?? 'Video';
+    f.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen'; f.allowFullscreen = true; f.loading = 'lazy'; b.replaceWith(f);
+  });
+</script>

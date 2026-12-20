@@ -8,7 +8,7 @@ import { join } from 'node:path';
 
 /** Where the words of the model pages are written. */
 export const MODEL_SOURCES = [
-  'src/lib/models.ts', 'src/lib/guide.ts', 'src/lib/ask.ts', 'src/lib/grid.ts', 'src/lib/versus.ts', 'src/lib/model-about.ts', 'src/lib/method.ts',
+  'src/lib/models.ts', 'src/lib/guide.ts', 'src/lib/ask.ts', 'src/lib/grid.ts', 'src/lib/versus.ts', 'src/lib/model-about.ts', 'src/lib/method.ts', 'src/lib/media.ts',
   'src/data/models.ts', 'src/data/model-takes.ts', 'src/components/models',
 ];
 

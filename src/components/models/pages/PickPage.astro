@@ -5,7 +5,7 @@ import { SITE } from '../../../data/site';
 import { BOARDS, CHECKED, JOBS, MAKERS, MODELS } from '../../../data/models';
 import { MODEL_LINKS } from '../../../data/model-links';
 import { insightSlug } from '../../../lib/insights';
-import { articlesFor, leadOf, makerName, makerOf, modelOf, pairsOf, picks, rankOf, ranking } from '../../../lib/models';
+import { articlesFor, leadOf, makerName, makerOf, modelOf, money, pairsOf, picks, rankOf, ranking } from '../../../lib/models';
 import { LANG_META, _, modelAlternates, type Lang } from '../../../lib/models-i18n';
 import { pageTable, tFor } from '../../../lib/models-i18n-tables';
 import { modelPosts } from '../../../lib/models-posts';
@@ -18,6 +18,8 @@ import { why } from '../../../lib/guide';
 import Articles from '../Articles.astro';
 import Reads from '../Reads.astro';
 import Sub from '../Sub.astro';
+import Kinds from '../Kinds.astro';
+import { KINDS, countOf, mainJob, ofKind, pageOf, spotsOf, type Kind } from '../../../lib/media';
 import '../../../../apps/revolution-home/src/keys.css';
 import '../../../styles/insights.css';
 import '../../../styles/models.css';
@@ -52,14 +54,20 @@ const schema = [
   ] },
   { '@context': 'https://schema.org', '@type': 'CollectionPage', '@id': `${url}#page`, name: title, description, url, inLanguage: meta.html, dateModified: CHECKED, isPartOf: { '@id': `${SITE.url}/#website` }, author: { '@id': `${SITE.url}/#person` },
     hasPart: PARTS.map(([name, path]) => ({ '@type': 'WebPage', name: t(name), url: `${url}${path}/` })),
-    mainEntity: { '@type': 'ItemList', name: t('Best AI model for each job'), numberOfItems: JOBS.length, itemListElement: JOBS.map((job, i) => { const lead = leadOf(job, undefined, undefined, t)!; const m = modelOf(lead.name);
-      return { '@type': 'ListItem', position: i + 1, name: `${t(job.name)}: ${lead.name}`, ...(m ? { url: `${url}${m.slug}/` } : { url: `${url}#job-${job.id}` }) }; }) } },
+    mainEntity: { '@type': 'ItemList', name: t('Best AI model for each job'), numberOfItems: JOBS.length, itemListElement: JOBS.map((job, i) => { const lead = leadOf(job, undefined, undefined, t)!; const slug = pageOf(lead.name);
+      return { '@type': 'ListItem', position: i + 1, name: `${t(job.name)}: ${lead.name}`, ...(slug ? { url: `${url}${slug}/` } : { url: `${url}#job-${job.id}` }) }; }) } },
   { '@context': 'https://schema.org', '@type': 'FAQPage', '@id': `${url}#faq`, inLanguage: meta.html, mainEntity: JOBS.map((job) => ({ '@type': 'Question', name: t('Which AI model is best for {job}?', { job: t.low(t(job.name)) }), acceptedAnswer: { '@type': 'Answer', text: answer(job) } })) },
   { '@context': 'https://schema.org', '@type': 'Dataset', '@id': `${url}#data`, name: t('AI models ranked by job, price and score'), description: t('{n} AI models ranked for {jobs} jobs, with price per job and the best value pick. Scores come from {sources}.', { n: MODELS.length, jobs: JOBS.length, sources: [...new Set(JOBS.map((j) => j.source))].join(', ') }), url, inLanguage: meta.html, dateModified: CHECKED, creator: { '@id': `${SITE.url}/#person` }, isAccessibleForFree: true,
     isBasedOn: [...new Set([...JOBS, ...BOARDS].map((j) => j.url))], variableMeasured: ['score', 'price per job', 'output speed', 'rank'] },
 ];
 /* "Take" around the name of the model, in the order of the language */
 const [takeA, takeB] = t('Take {name}').split('{name}');
+/* every model by kind: the ten strongest language models by the overall score, and every model of the other kinds */
+const total = KINDS.reduce((n, k) => n + countOf(k.id), 0);
+const byKind = (kind: Kind) => kind === 'language'
+  ? [...MODELS].filter((m) => m.index !== undefined && !m.retired).sort((a, b) => b.index! - a.index!).slice(0, 10).map((m) => ({ name: m.name, slug: m.slug, maker: m.maker, big: `${m.index}`, small: t('points'), price: m.task === undefined ? '' : money(m.task), unit: t('a task') }))
+  : ofKind(kind).map((m) => { const s = spotsOf(m, t).find((x) => x.job.id === mainJob(kind).id); return { name: m.name, slug: m.slug, maker: m.maker, big: s ? `${s.pts}` : '', small: t('of 100'), price: s ? money(s.cost) : '', unit: t(mainJob(kind).unit) }; });
+const MORE: Record<Kind, string> = { language: _('All {n} language models, by maker'), image: _('The image models by maker'), video: _('The video models by maker'), voice: _('The voice models by maker') };
 ---
 
 <Layout title={title} description={description} canonical={t.path('/models/')} alternates={modelAlternates('/models/')} htmlLang={meta.html} dir={meta.dir} ogLocale={meta.og} ogImage="/og/pages/insights.png" schema={schema}>
@@ -75,19 +83,19 @@ const [takeA, takeB] = t('Take {name}').split('{name}');
     <Reads models={aboutModel} jobs={aboutJob} shown={shown} href={href} />
 
     {JOBS.map((job) => {
-      const p = picks(job, undefined, t); const lead = leadOf(job, undefined, undefined, t)!; const m = modelOf(lead.name); const timed = p.some((x) => x.speed);
+      const p = picks(job, undefined, t); const lead = leadOf(job, undefined, undefined, t)!; const slug = pageOf(lead.name); const timed = p.some((x) => x.speed);
       const arts = text.includes(job) ? articlesFor(posts, [...new Set([...p.map((x) => x.name), ...ranking(job.id).slice(0, 4).map((x) => x.name)])]) : [];
       return (
         <section class:list={['m-stage', job.id !== first && 'is-off']} role="tabpanel" id={`job-${job.id}`} aria-labelledby={`tab-${job.id}`}>
           <div class="m-top" data-top>
             <div class="m-say1">
               <p class="m-q" data-q={t(phraseOf(job.id))}>{t('I need {q}', { q: t(phraseOf(job.id)) })}</p>
-              <h2>{takeA}<span data-take>{m ? <a href={t.path(`/models/${m.slug}/`)}>{lead.name}</a> : lead.name}</span>{takeB}</h2>
+              <h2>{takeA}<span data-take>{slug ? <a href={t.path(`/models/${slug}/`)}>{lead.name}</a> : lead.name}</span>{takeB}</h2>
               <p class="m-why" data-why>{why(job, lead, undefined, t)}</p>
               <ul class:list={['m-opts', timed && 'is-3']} data-opts>
                 <li class="m-opts__h" aria-hidden="true"><span></span><span></span><span>{t('Result')}</span><span>{t('Price')}</span>{timed && <span>{t('Speed')}</span>}</li>
                 {p.map((x) => (
-                  <li><Mark maker={x.maker} s={40} on={x.role === lead.role} /><span><b>{x.title}</b><small>{x.label}</small></span><span><b>{x.pts}</b><small>{t('of 100')}</small></span><span><b>{x.amount}</b><small>{x.saves || t(job.unit)}</small></span>{timed && <span><b>{x.speed ?? t('n/a')}</b><small>{x.faster || t('tokens/s')}</small></span>}</li>
+                  <li><Mark maker={x.maker} s={40} on={x.role === lead.role} /><span><b>{x.title}</b><small>{makerName(x.maker)} · {x.label}</small></span><span><b>{x.pts}</b><small>{t('of 100')}</small></span><span><b>{x.amount}</b><small>{x.saves || t(job.unit)}</small></span>{timed && <span><b>{x.speed ?? t('n/a')}</b><small>{x.faster || t('tokens/s')}</small></span>}</li>
                 ))}
               </ul>
             </div>
@@ -112,12 +120,24 @@ const [takeA, takeB] = t('Take {name}').split('{name}');
       );
     })}
 
+    <section class="pg-sec" id="types" aria-labelledby="types-h" data-kinds>
+      <div class="m-sec"><h2 class="t-h2" id="types-h">{t('Every model, by type')}</h2><p class="pg-lede">{t('Language, image, video and voice. Each model has a page with its maker, its place and its price.')}</p></div>
+      <Kinds t={t} on="language" label={t('Types of model')} />
+      {KINDS.map((k) => (
+        <div class:list={['m-tl', k.id === 'language' && 'is-on']} data-kind-panel={k.id}>
+          <h3 class="t-h3">{t(k.models)}</h3>
+          <ul style={`--r:${Math.ceil(byKind(k.id).length / 2)}`}>{byKind(k.id).map((x) => <li><a href={t.path(`/models/${x.slug}/`)}><Mark maker={x.maker} s={36} /><span><b>{x.name}</b><small>{x.big ? `${makerName(x.maker)} · ${x.big} ${x.small}` : makerName(x.maker)}</small></span><span class="m-tl__v">{x.price ? <Fragment><b>{x.price}</b><small>{x.unit}</small></Fragment> : <small>{t('No price')}</small>}</span></a></li>)}</ul>
+          <p class="m-miss"><a href={`${t.path('/models/all/')}#${k.id}`}>{t(MORE[k.id], { n: countOf(k.id) })}</a></p>
+        </div>
+      ))}
+    </section>
+
     <section class="pg-sec" aria-labelledby="more">
       <h2 class="t-h2" id="more">{t('More in the encyclopedia')}</h2>
       <div class="m-go">
         <a href={t.path('/models/jobs/')}><em>{MODELS.length} × {text.length}</em><b>{t('Models by job')}</b><span>{t('One table: every model against every job, a check where it is among the best.')}</span></a>
         <a href={t.path('/models/compare/')}><em>{t('2 or 3')}</em><b>{t('Compare')}</b><span>{t('Put models next to each other. Keep the result as a PDF or an email.')}</span></a>
-        <a href={t.path('/models/all/')}><em>{MODELS.length}</em><b>{t('All models')}</b><span>{t('Every model by maker, each with a page of its own.')}</span></a>
+        <a href={t.path('/models/all/')}><em>{total}</em><b>{t('All models')}</b><span>{t('Every model by type and maker, each with a page of its own.')}</span></a>
         <a href={t.path('/models/method/')}><em>{t('3 numbers')}</em><b>{t('Method')}</b><span>{t('Result, price and speed go in. The rule gives the picks, nobody types them.')}</span></a>
       </div>
     </section>
@@ -143,10 +163,22 @@ const [takeA, takeB] = t('Take {name}').split('{name}');
 
     <section class="page-ask pg-sec"><div class="panel cmp-ask"><div><h2 class="t-h3">{t('Still torn between two?')}</h2><p class="pg-lede">{t('Each comparison shows what one finished task really cost.')}</p></div><a class="btnx btnx--ink" href={hub}>{t('Read the comparisons')}</a></div></section>
   </div>
-  <noscript><style is:inline>.m-stage.is-off { display: block !important; } .m-ask, .m-sort { display: none; }</style></noscript>
+  <noscript><style is:inline>.m-stage.is-off { display: block !important; } .m-ask, .m-sort, .m-kinds.is-sw { display: none; }</style></noscript>
   <script type="application/json" id="m-pairs" set:html={JSON.stringify(pairs)} />
   {lang !== 'en' && <script type="application/json" id="m-t" set:html={pageTable(lang)} />}
 </Layout>
+
+<script>
+  /* Every model by type: one type at a time under the switch. Without the script every type stands on the page. */
+  function kinds() {
+    const box = document.querySelector<HTMLElement>('[data-kinds]'); if (!box || box.dataset.ready) return; box.dataset.ready = '1'; box.classList.add('m-tabs-on');
+    const buttons = [...box.querySelectorAll<HTMLButtonElement>('[data-kind]')]; const panels = [...box.querySelectorAll<HTMLElement>('[data-kind-panel]')];
+    const show = (id: string) => { buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kind === id))); panels.forEach((x) => x.classList.toggle('is-on', x.dataset.kindPanel === id)); };
+    buttons.forEach((b) => b.addEventListener('click', () => show(b.dataset.kind!)));
+    const want = /^#types-(\w+)$/.exec(location.hash)?.[1]; if (want && panels.some((x) => x.dataset.kindPanel === want)) { show(want); box.scrollIntoView(); }
+  }
+  document.addEventListener('astro:page-load', kinds);
+</script>
 
 <script>
   /* The makers' videos: a still until pressed, then the player from youtube-nocookie.com. */
@@ -164,6 +196,7 @@ const [takeA, takeB] = t('Take {name}').split('{name}');
   import { plain, suggest, understand } from '../../../lib/ask';
   import { PLANS, STOP, planName, stops, tradeoff, why } from '../../../lib/guide';
   import { compareUrl } from '../../../lib/versus';
+  import { mediaCompareUrl, mediaOf, pageOf } from '../../../lib/media';
   import { _, pageT } from '../../../lib/models-i18n';
 
   const el = <K extends keyof HTMLElementTagNameMap>(tag: K, cls = '', txt = '') => { const e = document.createElement(tag); if (cls) e.className = cls; if (txt) e.textContent = txt; return e; };
@@ -180,7 +213,7 @@ const [takeA, takeB] = t('Take {name}').split('{name}');
     ask.dataset.ready = '1';
     const t = pageT(); const phrase = (id: string) => t(phraseOf(id));
     const link = (href: string, x: string) => { const a = el('a', '', x); a.href = href; return a; };
-    const named = (name: string) => { const m = modelOf(name); return m ? link(t.path(`/models/${m.slug}/`), name) : document.createTextNode(name); };
+    const named = (name: string) => { const slug = pageOf(name); return slug ? link(t.path(`/models/${slug}/`), name) : document.createTextNode(name); };
     const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
     const tabs = [...ask.querySelectorAll<HTMLButtonElement>('[role=tab]')]; const input = ask.querySelector('input'); const ph = ask.querySelector<HTMLElement>('[data-ph]');
     const ghost = ask.querySelector<HTMLElement>('[data-ghost]'); const list = ask.querySelector('ul'); const re = ask.querySelector<HTMLElement>('[data-re]');
@@ -205,7 +238,7 @@ const [takeA, takeB] = t('Take {name}').split('{name}');
       const timed = all.some((p) => p.speed); const opts = s.querySelector('[data-opts]'); const stat = (big: string, small: string) => { const x = el('span'); x.append(el('b', '', big), el('small', '', small)); return x; };
       const head = el('li', 'm-opts__h'); head.setAttribute('aria-hidden', 'true'); head.append(el('span'), el('span'), el('span', '', t('Result')), el('span', '', t('Price')), ...(timed ? [el('span', '', t('Speed'))] : []));
       opts?.classList.toggle('is-3', timed);
-      opts?.replaceChildren(head, ...all.map((p) => { const li = el('li'); li.append(mark(p.maker, 40, p.role === lead.role), stat(p.title, label(p)), stat(String(p.pts), t('of 100')), stat(p.amount, p.saves || t(job.unit)), ...(timed ? [stat(p.speed ? String(p.speed) : t('n/a'), p.faster || t('tokens/s'))] : [])); return li; }));
+      opts?.replaceChildren(head, ...all.map((p) => { const li = el('li'); li.append(mark(p.maker, 40, p.role === lead.role), stat(p.title, `${makerName(p.maker)} · ${label(p)}`), stat(String(p.pts), t('of 100')), stat(p.amount, p.saves || t(job.unit)), ...(timed ? [stat(p.speed ? String(p.speed) : t('n/a'), p.faster || t('tokens/s'))] : [])); return li; }));
       s.querySelector('[data-why]')?.replaceChildren(why(job, lead, makers, t));
       const cols = [...s.querySelectorAll<HTMLElement>('.m-sky li')].map((li) => ({ li, name: li.dataset.name!, setting: li.dataset.set, cost: Number(li.dataset.c), speed: Number(li.dataset.s) })); const near = inChart(cols, all); const few = inChart(cols, all, FEW); const most = Math.max(...[...near].map((c) => c.cost)); const fastest = Math.max(1, ...[...near].map((c) => c.speed));
       s.querySelector<HTMLElement>('.m-sky ol')?.style.setProperty('--n', String(near.size));
@@ -329,7 +362,9 @@ const [takeA, takeB] = t('Take {name}').split('{name}');
         const [a, b] = t('Take {name}.').split('{name}'); title.append(a, named(p.name), b); const head = el('div', 'm-fin'); const x = el('div'); x.append(title, el('p', 'm-re__t', why(w.job, p, w.makers, t))); head.append(mark(p.maker, 64, true), x);
         const nums = el('div', 'm-fin__n'); nums.append(figure(p.amount, t(w.job.unit)), figure(String(p.pts), t('points of 100')), figure(String(rankOf(w.job.id, p.name)), t('place among {n}', { n: board.length })));
         const tip = el('p', 'm-fin__t'); tip.append(el('small', '', t('My tip')), t(TAKES[w.job.id] ?? '')); const reads = read(p.name, w.job.id);
-        const foot = el('p', 'm-re__l'); if (m) foot.append(link(t.path(`/models/${m.slug}/`), t('Everything about {name}', { name: m.name })), link(against(m, board), t('Compare it with two others')));
+        const foot = el('p', 'm-re__l'); const media = mediaOf(p.name);
+        if (m) foot.append(link(t.path(`/models/${m.slug}/`), t('Everything about {name}', { name: m.name })), link(against(m, board), t('Compare it with two others')));
+        else if (media) foot.append(link(t.path(`/models/${media.slug}/`), t('Everything about {name}', { name: media.name })), link(mediaCompareUrl([media, ...board.flatMap((e) => (e.name !== media.name && mediaOf(e.name)) || []).slice(0, 2)], t), t('Compare it with two others')));
         box.push(head, nums, tip, ...reads, foot); tell(`${t('Take {name}.', { name: p.name })} ${why(w.job, p, w.makers, t)} ${t(TAKES[w.job.id] ?? '')}`);
       }
       re.replaceChildren(...box); re.hidden = false; if (small.matches) input.blur();

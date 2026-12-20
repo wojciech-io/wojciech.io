@@ -1,12 +1,14 @@
 ---
-// The page of one model in the other languages of the site.
+// The page of one model in the other languages of the site: a language model, or an image, video or voice model.
 import { MODELS, type Model } from '../../../data/models';
+import { MEDIA, type MediaModel } from '../../../lib/media';
 import { MODEL_LANGS, type Lang } from '../../../lib/models-i18n';
 import ModelPage from '../../../components/models/pages/ModelPage.astro';
+import MediaPage from '../../../components/models/pages/MediaPage.astro';
 
-export const getStaticPaths = () => MODEL_LANGS.flatMap((locale) => MODELS.map((m) => ({ params: { locale, slug: m.slug }, props: { m } })));
-const { m } = Astro.props as { m: Model };
+export const getStaticPaths = () => MODEL_LANGS.flatMap((locale) => [...MODELS.map((m) => ({ params: { locale, slug: m.slug }, props: { m } })), ...MEDIA.map((x) => ({ params: { locale, slug: x.slug }, props: { x } }))]);
+const { m, x } = Astro.props as { m?: Model; x?: MediaModel };
 const lang = Astro.params.locale as Lang;
 ---
 
-<ModelPage lang={lang} m={m} />
+{m ? <ModelPage lang={lang} m={m} /> : <MediaPage lang={lang} m={x!} />}
