@@ -1,0 +1,36 @@
+# AI Espresso, the daily issue: a Cloudflare Workflow on a schedule. It reads
+# the sources, writes the issue in English and Polish, checks it and sends it
+# at 8:00 Warsaw time on working days. How it works, its settings and how to
+# start it by hand: docs/ai-espresso-email.md, "The daily issue".
+#
+# Deployed by .github/workflows/espresso-deploy.yml, which also passes the
+# secrets on. By hand, from the repo root:
+#   npx wrangler deploy --config apps/espresso/wrangler.toml
+name = "ai-espresso"
+main = "src/index.ts"
+compatibility_date = "2026-12-01"
+compatibility_flags = ["nodejs_compat"]
+workers_dev = false
+preview_urls = false
+
+[vars]
+# "trial": both language editions go to the owner's inbox and nowhere else.
+# "live": the issue goes to the readers. Change it in a pull request.
+ESPRESSO_MODE = "trial"
+
+[observability]
+enabled = true
+
+# 7:30 in Warsaw is 5:30 UTC in summer and 6:30 UTC in winter. Both fire; the
+# Worker lets only the one that is 7:30 in Warsaw through.
+[triggers]
+crons = ["30 5 * * MON-FRI", "30 6 * * MON-FRI"]
+
+[[workflows]]
+name = "ai-espresso"
+binding = "ISSUE"
+class_name = "DailyIssue"
+
+# No id: Wrangler creates the namespace on the first deploy and keeps it.
+[[kv_namespaces]]
+binding = "ESPRESSO_KV"

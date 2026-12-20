@@ -1,0 +1,43 @@
+name: Deploy AI Espresso worker
+
+# The daily issue (apps/espresso) is a Cloudflare Worker with a Workflow, not a
+# Pages project, so deploy.yml does not cover it. Secrets that are not set in
+# the repository are left out and stay as they are on Cloudflare.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["main"]
+    paths: ["apps/espresso/**", "apps/subscribe/src/email/**", "apps/subscribe/functions/_utils/unsubscribe.ts", ".github/workflows/espresso-deploy.yml"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: espresso-deploy
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment:
+      name: production
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "24"
+          cache: "npm"
+      - run: npm ci
+      - run: npx vitest run apps/espresso
+      - name: Deploy
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: 39783e1749680bed4039662ab696c3b1
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
+          AI_ESPRESSO_UNSUBSCRIBE_SECRET: ${{ secrets.AI_ESPRESSO_UNSUBSCRIBE_SECRET }}
+          AI_ESPRESSO_PL_READERS: ${{ secrets.AI_ESPRESSO_PL_READERS }}
+        run: |
+          file="$RUNNER_TEMP/espresso-secrets.json"
+          trap 'rm -f "$file"' EXIT
+          (umask 077; jq -n '[$ENV | to_entries[] | select(.key | IN("ANTHROPIC_API_KEY","RESEND_API_KEY","AI_ESPRESSO_UNSUBSCRIBE_SECRET","AI_ESPRESSO_PL_READERS")) | .value |= sub("^\\s+";"") | .value |= sub("\\s+$";"") | select(.value != "")] | from_entries' > "$file")
+          npx wrangler deploy --config apps/espresso/wrangler.toml --secrets-file "$file"

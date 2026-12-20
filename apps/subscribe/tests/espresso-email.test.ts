@@ -48,7 +48,7 @@ describe('every AI Espresso mail', () => {
           const src = img.match(/src="([^"]+)"/)![1];
           if (/^https:\/\/(image-cdn-[a-z]+\.spotifycdn\.com\/image\/|i\.ytimg\.com\/vi\/)/.test(src)) continue;
           expect(src, src).toMatch(/^https:\/\/wojciech\.io\/images\/email\//);
-          expect(existsSync(join(ASSET_ROOT, src.replace('https://wojciech.io', ''))), src).toBe(true);
+          expect(existsSync(join(ASSET_ROOT, src.replace('https://wojciech.io', '').split('?')[0])), src).toBe(true);
         }
       });
 
