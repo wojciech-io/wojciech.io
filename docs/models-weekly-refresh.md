@@ -68,6 +68,17 @@ Start from a new branch off the newest `origin/main`.
    The build rewrites `src/data/shipped.json` and `src/data/stack-stats.json`.
    Do not commit them.
 
+   The pages are in eight more languages (`/pl/models/` and the others). Numbers,
+   names and picks need nothing: the sentences around them are templates in
+   `src/data/models-i18n/`. A list whose description (`test`) changed shows that
+   description in English until it is translated. To translate it, set
+   `DEEPL_API_KEY` in the environment and run the script; it sends only what is missing and drops what
+   no page says any more:
+
+   ```bash
+   NODE_USE_ENV_PROXY=1 node --experimental-strip-types --no-warnings --import ./scripts/i18n/_register.mjs scripts/i18n/translate-models.mjs
+   ```
+
 7. Open a pull request. In it: which lists were read and their dates, which were
    not, which models are new or retired, and every pick that changed (compare the
    `/models/` answers with production). Do not merge.

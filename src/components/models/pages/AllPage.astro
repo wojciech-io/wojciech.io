@@ -1,0 +1,61 @@
+---
+// /models/all/ in every language: every language model, grouped by maker.
+import Layout from '../../../layouts/Layout.astro';
+import { CHECKED, MAKERS, MEDIA_MAKER, MODELS } from '../../../data/models';
+import { SITE } from '../../../data/site';
+import { jobsOf, makerName } from '../../../lib/models';
+import { LANG_META, modelAlternates, type Lang } from '../../../lib/models-i18n';
+import { tFor } from '../../../lib/models-i18n-tables';
+import Marks from '../Marks.astro';
+import Mark from '../Mark.astro';
+import Sub from '../Sub.astro';
+import '../../../../apps/revolution-home/src/keys.css';
+import '../../../styles/insights.css';
+import '../../../styles/models.css';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = tFor(lang); const meta = LANG_META[lang];
+const shelves = Object.keys(MAKERS).map((id) => ({ id, models: MODELS.filter((m) => m.maker === id) })).filter((s) => s.models.length);
+const media = Object.keys(MEDIA_MAKER).length;
+const title = t('All {n} AI models, by maker', { n: MODELS.length });
+const description = t('Every language model in the encyclopedia, grouped by who makes it: {makers} and {n} more. Each one with the job it is best at.', { makers: shelves.slice(0, 6).map((s) => makerName(s.id)).join(', '), n: shelves.length - 6 });
+const url = `${SITE.url}${t.path('/models/all/')}`;
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: t('Home'), item: `${SITE.url}${t.path('/')}` },
+    { '@type': 'ListItem', position: 2, name: t('AI models'), item: `${SITE.url}${t.path('/models/')}` },
+    { '@type': 'ListItem', position: 3, name: t('All models'), item: url },
+  ] },
+  { '@context': 'https://schema.org', '@type': 'CollectionPage', '@id': `${url}#page`, name: title, description, url, inLanguage: meta.html, dateModified: CHECKED, isPartOf: { '@id': `${SITE.url}/#website` }, author: { '@id': `${SITE.url}/#person` },
+    mainEntity: { '@type': 'ItemList', name: t('AI models by maker'), numberOfItems: MODELS.length, itemListElement: shelves.flatMap((s) => s.models).map((m, i) => { const best = jobsOf(m.name)[0];
+      return { '@type': 'ListItem', position: i + 1, name: t('{name} by {maker}', { name: m.name, maker: makerName(m.maker) }), url: `${SITE.url}${t.path(`/models/${m.slug}/`)}`, ...(best ? { description: t('Number {rank} of {of} for {job}.', { rank: best.rank, of: best.of, job: t.low(t(best.job.name)) }) } : {}) }; }) } },
+];
+const [mediaA, mediaB] = t('Images, video and voice have {n} models of their own. They are in the picks for those jobs on {link}.', { n: media }).split('{link}');
+const line = (m: (typeof MODELS)[number]) => { const best = jobsOf(m.name)[0]; const x = best ? t('{job}, number {rank}', { job: t(best.job.name), rank: best.rank }) : t('Not on these lists'); return m.open ? t('{maker}, open weights', { maker: x }) : x; };
+---
+
+<Layout title={title} description={description} canonical={t.path('/models/all/')} alternates={modelAlternates('/models/all/')} htmlLang={meta.html} dir={meta.dir} ogLocale={meta.og} ogImage="/og/pages/insights.png" schema={schema}>
+  <Marks />
+  <div class="pg wrap m-pg">
+    <header class="m-head">
+      <h1 class="t-h1" set:html={t('All models, <mark>by maker</mark>')} />
+      <p class="pg-lede">{t('{n} language models from {makers} makers. Each one has a page with its places, its price and its speed.', { n: MODELS.length, makers: shelves.length })}</p>
+      <Sub at="all" t={t} />
+    </header>
+
+    <section class="pg-sec" aria-labelledby="shelf">
+      <h2 class="t-h2 sr-only" id="shelf">{t('The models')}</h2>
+      <div class="m-shelf">
+        {shelves.map((s) => (
+          <div class="m-shelf__m"><h3><Mark maker={s.id} s={44} />{makerName(s.id)}</h3>
+            <ul>{s.models.map((m) => <li><a href={t.path(`/models/${m.slug}/`)}><b>{m.name}</b><span>{line(m)}</span></a></li>)}</ul></div>
+        ))}
+      </div>
+      <p class="m-miss">{mediaA}<a href={`${t.path('/models/jobs/')}#sheet`}>{t('Models by job')}</a>{mediaB}</p>
+      <p class="m-miss">{t('A model is missing, or a number looks wrong?')} <a href={`mailto:${SITE.email}?subject=${encodeURIComponent('AI models: something is missing')}`}>{t('Tell me')}</a> {t('and it goes on the list.')}</p>
+    </section>
+
+    <section class="page-ask pg-sec"><div class="panel cmp-ask"><div><h2 class="t-h3">{t('Not sure which one?')}</h2><p class="pg-lede">{t('Say what you need and get the model to take.')}</p></div><a class="btnx btnx--ink" href={t.path('/models/')}>{t('Pick a model')}</a></div></section>
+  </div>
+</Layout>

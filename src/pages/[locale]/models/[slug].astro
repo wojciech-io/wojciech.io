@@ -1,0 +1,12 @@
+---
+// The page of one model in the other languages of the site.
+import { MODELS, type Model } from '../../../data/models';
+import { MODEL_LANGS, type Lang } from '../../../lib/models-i18n';
+import ModelPage from '../../../components/models/pages/ModelPage.astro';
+
+export const getStaticPaths = () => MODEL_LANGS.flatMap((locale) => MODELS.map((m) => ({ params: { locale, slug: m.slug }, props: { m } })));
+const { m } = Astro.props as { m: Model };
+const lang = Astro.params.locale as Lang;
+---
+
+<ModelPage lang={lang} m={m} />
