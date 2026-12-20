@@ -61,9 +61,18 @@ The zip never goes into this repository.
 
 `https://wojciech.io/api/pack-log` asks for a password (Basic auth, any user
 name, the password is `PACKS_ADMIN_PASSWORD`). It lists requests, downloads and
-the yes answers, and marks who is due for the question. Nothing sends that
-question automatically: write it yourself to the people marked yes. After 10
-wrong passwords in 10 minutes an IP is locked out for the rest of that window.
+the yes answers, and when each question went out. After 10 wrong passwords in 10
+minutes an IP is locked out for the rest of that window.
+
+## The question after 14 days
+
+The leads cron (`functions/api/leads/run.ts`, called every few minutes by
+`apps/lead-cron`) sends it by itself: once, `FOLLOW_UP_DAYS` after the folder,
+only to people who said yes and whose mail with the link went out, in the
+language of their page, with replies going to `LEAD_REPLY_TO`. Each row is taken
+before its mail goes out, so two runs never send it twice; a failed send gives
+the row back. Requests older than 30 days are skipped, so a cron that was down
+never writes to anybody long after the folder.
 
 ## Limits
 

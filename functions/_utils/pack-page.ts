@@ -126,7 +126,7 @@ ${rows.map((r) => `<tr><td>${e(day(r.created_at))}</td><td class="e">${e(r.email
 </tbody></table></div>`
     : '<p class="sub">Nobody has asked for a folder yet.</p>';
   return shell('en', 'Folders taken', `<h1>Folders taken</h1>
-<div class="facts"><p><b>${rows.length}</b><span>asked</span></p><p><b>${took}</b><span>downloaded</span></p><p><b>${yes}</b><span>said yes to one question</span></p><p><b>${due}</b><span>due for that question now</span></p></div>
+<div class="facts"><p><b>${rows.length}</b><span>asked</span></p><p><b>${took}</b><span>downloaded</span></p><p><b>${yes}</b><span>said yes to one question</span></p><p><b>${due}</b><span>question goes out on the next run</span></p></div>
 ${body}
-<p class="next">Private, not indexed. Requests are deleted after 12 months. The follow-up question is not sent automatically: write it yourself to the people marked yes, once their date has come.</p>`, true);
+<p class="next">Private, not indexed. Requests are deleted after 12 months. The question goes out by itself ${FOLLOW_UP_DAYS} days after the folder, once, only to people marked yes. Replies come to your inbox.</p>`, true);
 }
