@@ -59,6 +59,12 @@ export async function loadTable(cfg: I18nConfig | null): Promise<void> {
 /** The RSS feed of this page's language (src/lib/feeds.ts); languages without articles get the English one. */
 export const feedHref = (): string => feedPath(readConfig()?.lang);
 
+/** A free folder page (src/pages/[locale]/packs/) in this page's language: every preview language has one. */
+export const packHref = (id: string): string => {
+  const lang = readConfig()?.lang;
+  return `${lang && lang !== 'en' ? `/${lang}` : ''}/packs/${id}/`;
+};
+
 /* ---------------------------------------------------------------- the same rules as revolutionI18n.ts */
 
 const INLINE = new Set(['a', 'abbr', 'b', 'bdi', 'br', 'cite', 'code', 'em', 'kbd', 'mark', 'q', 's', 'small', 'span', 'strong', 'sub', 'sup', 'time', 'u', 'wbr']);
