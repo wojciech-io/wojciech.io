@@ -39,6 +39,13 @@ for (const lang of LANGUAGES) {
         expect(outside, `${path} at ${width} px: items outside the screen`).toEqual([]);
         expect(scrollWidth, `${path} at ${width} px: the page scrolls sideways`).toBeLessThanOrEqual(width);
         if (width < 900) await expect(page.locator('#site-nav .nav__menu'), `${path} at ${width} px`).toBeInViewport({ ratio: 1 });
+        // The pill, when it shows, stays inside its own cell, so it never runs under the search button next to it.
+        const spill = await page.evaluate(() => {
+          const pill = document.querySelector('#site-nav .nav__news')?.getBoundingClientRect();
+          const cell = document.querySelector('#site-nav .nav__news-box')?.getBoundingClientRect();
+          return pill && cell && pill.width > 0 ? Math.max(cell.left - pill.left, pill.right - cell.right) : null;
+        });
+        if (spill !== null) expect(spill, `${path} at ${width} px: the news pill spills out of its cell`).toBeLessThanOrEqual(0.5);
       }
     });
   }
@@ -51,5 +58,23 @@ for (const lang of LANGUAGES) {
     await page.goto(pathOf(lang, 'insights/'));
     await expect(page.locator('#site-nav .nav__news')).toBeVisible();
     await expect(page.locator('#site-nav .nav__news-l')).toBeVisible();
+  });
+}
+
+// A phone gets the pill too, as a lime square and the short label, wherever its cell has the 102 px it needs. Where the
+// button beside it is long (Spanish, Italian, Polish, Norwegian), the cell is narrower and the pill gives way.
+for (const lang of LANGUAGES) {
+  test(`${lang}: the news pill is in the header of a phone that has room for it`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 800 });
+    for (const sub of PAGES) {
+      const path = pathOf(lang, sub);
+      await page.goto(path);
+      await page.waitForFunction(() => !(window as unknown as { __wioEarly?: unknown }).__wioEarly);
+      const cell = await page.locator('#site-nav .nav__news-box').evaluate((el) => el.getBoundingClientRect().width);
+      if (lang === 'en') expect(cell, `${path}: the cell of the pill`).toBeGreaterThanOrEqual(102);
+      if (cell < 102) continue;
+      await expect(page.locator('#site-nav .nav__news'), path).toBeVisible();
+      await expect(page.locator('#site-nav .nav__news-s'), path).toBeVisible();
+    }
   });
 }

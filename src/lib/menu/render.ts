@@ -30,7 +30,7 @@ const icon = (n: PhosphorName, s: number, cls = ''): string =>
 
 /** The labels of the click tracking, read by delegation from data-mp-* (see apps/revolution-home/src/track.ts). */
 const track = (path: string, at: string): string => {
-  const label = /^\/work\/[\w-]+\/$/.test(path) ? 'Case' : path === '/newsletter/' ? 'newsletter' : '';
+  const label = /^\/work\/[\w-]+\/$/.test(path) ? 'Case' : path === '/newsletter/' ? 'newsletter' : path === '/wrapped/' ? 'AI Wrapped' : '';
   return label && ` data-mp-cta="${label}" data-mp-location="${at}"`;
 };
 

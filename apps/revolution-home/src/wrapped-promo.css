@@ -1,0 +1,59 @@
+/* AI Wrapped on the Home (wrapped-promo.tsx). One grey panel: the words on one side, three real pictures fanned out on the other and
+   cut by the panel's edge. The panel is the container, so the pictures keep their places at any width. */
+.wrp { padding-top: 96px; container: wrp / inline-size; }
+.wrp__in { position: relative; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); min-height: clamp(440px, 38cqw, 540px); overflow: hidden; border-radius: var(--r-md); background: var(--paper-2); isolation: isolate; view-timeline: --wrp block; }
+.wrp__txt { align-self: center; padding-block: 56px; padding-inline: clamp(32px, 4.2cqw, 64px) clamp(24px, 3cqw, 40px); }
+.wrp__k { margin: 0 0 20px; color: var(--ink-2); font: var(--w-ui) var(--fs-small)/1.3 var(--font); }
+.wrp .h2 { margin: 0; }
+:root[lang^='ja'] .wrp__p { word-break: auto-phrase; line-break: strict; } /* between phrases, as the headings do (app.css) */
+.wrp__p { max-width: 30ch; margin: 24px 0 36px; color: var(--ink-2); font: var(--w-text) var(--fs-lead)/1.5 var(--font); text-wrap: pretty; }
+.wrp__go { display: inline-flex; align-items: center; justify-content: center; height: 52px; padding: 0 26px; border-radius: var(--r-sm); background: var(--lime); color: #0A0A0A; font-size: var(--fs-body); font-weight: var(--w-head); letter-spacing: var(--track-tight); text-decoration: none; transition: background-color var(--d-1) var(--ease-ui), scale var(--d-1) var(--ease-ui); }
+.wrp__go:active { scale: .97; }
+.wrp__go:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+
+/* The fan. --w is a card's width; the middle one stands higher and in front. The cards hang from the panel's bottom edge, so
+   it cuts them at the same line at any width: the middle one under its last row (the address in its footer goes), the side
+   ones a little higher. Hung from the top they floated inside the panel below 1280 px, with a gap under them. */
+.wrp__art { position: relative; display: block; min-height: 100%; -webkit-tap-highlight-color: transparent; }
+.wrp__c { --w: clamp(200px, 21.8cqw, 300px); position: absolute; bottom: calc(var(--w) * -.175); left: calc(50% - var(--w) / 2); width: var(--w); aspect-ratio: 4 / 5; overflow: hidden; border-radius: var(--r-md); box-shadow: 0 0 0 1px var(--line); transform-origin: 50% 100%; }
+.wrp__c img { display: block; width: 100%; height: 100%; }
+.wrp__c--m { --w: clamp(340px, 29cqw, 400px); z-index: 2; bottom: calc(var(--w) * -.1); }
+.wrp__c--l { translate: calc(var(--w) * -.66) 0; rotate: -6deg; }
+.wrp__c--r { translate: calc(var(--w) * .66) 0; rotate: 6deg; }
+/* Below 1000 px the side cards close in a little, so the words keep their distance from the fan. */
+@container wrp (min-width: 861px) and (max-width: 999.98px) {
+  .wrp__c--l { translate: calc(var(--w) * -.58) 0; }
+  .wrp__c--r { translate: calc(var(--w) * .58) 0; }
+}
+
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .wrp__go:hover { background: #C4EE00; }
+  .wrp__c { transition: transform .5s var(--ease-out); }
+  .wrp__art:hover .wrp__c--l { transform: translateX(-10px) rotate(-2.5deg); }
+  .wrp__art:hover .wrp__c--r { transform: translateX(10px) rotate(2.5deg); }
+  .wrp__art:hover .wrp__c--m { transform: translateY(-8px); }
+}
+
+/* As the panel comes into view the fan opens from a closed stack. Without scroll timelines, or with reduced motion, it is open. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .wrp__c--l { animation: wrp-l linear both; animation-timeline: --wrp; animation-range: entry 10% cover 42%; }
+    .wrp__c--r { animation: wrp-r linear both; animation-timeline: --wrp; animation-range: entry 10% cover 42%; }
+  }
+}
+@keyframes wrp-l { from { translate: calc(var(--w) * -.12) 24px; rotate: -1deg; } }
+@keyframes wrp-r { from { translate: calc(var(--w) * .12) 24px; rotate: 1deg; } }
+
+/* Phones and tablets held upright: the words on top, the fan under them, cut by the panel on three sides. Two columns need
+   860 px, or the paragraph runs into the fan. The sizes stop growing where a tablet would make the cards too large. */
+@container wrp (max-width: 860px) {
+  .wrp__in { grid-template-columns: minmax(0, 1fr); min-height: 0; }
+  .wrp__txt { padding: 32px 24px 0; }
+  .wrp__k { margin-bottom: 14px; }
+  .wrp__p { margin: 16px 0 24px; font-size: var(--fs-body); }
+  .wrp__go { width: 100%; }
+  .wrp__art { height: min(70cqw, 500px); margin-top: 32px; }
+  .wrp__c { --w: min(50cqw, 360px); top: min(18cqw, 130px); bottom: auto; }
+  .wrp__c--m { --w: min(62cqw, 440px); top: 0; }
+}
+@media (max-width: 899px) { .wrp { padding-top: 56px; } }
