@@ -42,7 +42,7 @@ function App() {
   const first = l.who.split(" ")[0]
   let m = -1
   return (
-    <Frame name="Lead review" mark={<Mark n="inbox" />} title={["The agent drafts.", "You sign the wording."]} steps={["Facts", "Reply", "Approve"]} step={s.step} onStep={(n) => send({ type: "step", n })} why={WHY[s.step - 1]} onReset={() => send({ type: "reset" })}>
+    <Frame name="Vetta" mark={<Mark n="inbox" />} title={["The agent drafts.", "You sign the wording."]} steps={["Facts", "Reply", "Approve"]} step={s.step} onStep={(n) => send({ type: "step", n })} why={WHY[s.step - 1]} onReset={() => send({ type: "reset" })}>
       <div className="body">
         <section className="scene">
           <nav className="queue" aria-label="Enquiries">

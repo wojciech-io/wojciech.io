@@ -7,7 +7,7 @@ export const SITE = {
 
   url:         'https://wojciech.io',
   subscribeUrl:'https://subscribe.wojciech.io',
-  notchUrl:    'https://wojciech.io/apps/notch/',
+  notchUrl:    'https://wojciech.io/apps/notchcue/',
 
   linkedin:    'https://www.linkedin.com/in/wojciech-luszczynski/',
   linkedinHandle: 'wojciech-luszczynski',

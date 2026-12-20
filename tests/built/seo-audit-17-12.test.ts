@@ -55,7 +55,7 @@ describe('hreflang', () => {
   });
 
   it('the model comparison hubs and the English and Arabic pairs carry a set', () => {
-    for (const path of ['/compare/', '/de/compare/', '/pl/compare/', '/now/', '/ar/now/', '/resources/', '/apps/notch/', '/ai-systems/', '/ar/insights/']) {
+    for (const path of ['/compare/', '/de/compare/', '/pl/compare/', '/now/', '/ar/now/', '/resources/', '/apps/notchcue/', '/ai-systems/', '/ar/insights/']) {
       expect(hreflangs(page.get(path)!).length, path).toBeGreaterThan(2);
     }
   });

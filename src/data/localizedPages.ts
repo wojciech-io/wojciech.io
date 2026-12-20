@@ -986,7 +986,7 @@ export function localizedPageAlternates(slug: LocalizedPageSlug) {
 }
 
 /**
- * The hreflang set of a page that exists in English and Arabic only (/now/, /resources/, /apps/notch/). Both
+ * The hreflang set of a page that exists in English and Arabic only (/now/, /resources/, /apps/notchcue/). Both
  * versions give the same set; before 17.12.2026 only the Arabic one did, and a link that is not returned is ignored.
  */
 export function englishArabicAlternates(path: string) {

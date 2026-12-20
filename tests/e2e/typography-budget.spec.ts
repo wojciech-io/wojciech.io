@@ -21,7 +21,7 @@ const PAGES = [
   '/insights/',
   '/insights/claude-code-vs-clay/',
   '/contact/',
-  '/apps/notch/',
+  '/apps/notchcue/',
 ] as const;
 
 for (const path of PAGES) {

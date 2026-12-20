@@ -85,7 +85,7 @@ function Relora({ id, inn }: { id: string; inn: boolean }) {
   } as never;
 }
 
-/* ---------- AdsAI ---------- */
+/* ---------- Spendra ---------- */
 const TERMS: [string, number, boolean][] = [['free software download', 164, true], ['client approval tool', 96, false], ['software jobs', 81, true], ['what is software', 49, true], ['approve quotes online', 48, false]];
 const DAYS = [52, 58, 55, 40, 60, 66, 64, 72, 58, 62, 48, 42, 60, 70, 74, 62, 70, 64, 60, 72, 76, 84, 80, 74, 70, 78, 82, 86, 84, 92];
 const Lines = 'M5 7h14M5 12h10M5 17h7';
@@ -108,7 +108,7 @@ function AdsAI({ id, inn }: { id: string; inn: boolean }) {
   return {
     main: <Dark label="Generic software" aside={<><i className="u-dot hot" />outside <i className="u-dot" />inside</>}><p className="u-big u-big--grad"><b><Count to={63} inn={inn} />%</b><small>of clicks land<br />outside</small></p>
       <div className={`u-terms${inn ? ' in' : ''}`}>{TERMS.map(([t, n, out], i) => <span key={t}><small>{t}</small><i className={out ? 'hot' : ''} style={{ width: `${(n / 164) * 100}%`, transitionDelay: `${i * 80}ms` }} /><b>{n}</b></span>)}</div></Dark>,
-    side: <Note title="Pause it" badge="Urgent" flag="AdsAI flagged it · Wed 2 Dec, 06:12" quote="CTR is down 22% in a week, and 63% of the clicks come from searches outside the three segments Fernwood sells to."><div className="u-ad"><small>Sponsored · fernwood.example</small><b>Software For Every Team | Try Free</b></div></Note>,
+    side: <Note title="Pause it" badge="Urgent" flag="Spendra flagged it · Wed 2 Dec, 06:12" quote="CTR is down 22% in a week, and 63% of the clicks come from searches outside the three segments Fernwood sells to."><div className="u-ad"><small>Sponsored · fernwood.example</small><b>Software For Every Team | Try Free</b></div></Note>,
     bar: <Bar who={<Glyph d={Lines} />} title="Pause Generic software" sub="Search · Outside your segments" k="Frees" v={<>€<Count to={190} inn={inn} /> a day</>} cta="Pause campaign" />,
   } as never;
 }
