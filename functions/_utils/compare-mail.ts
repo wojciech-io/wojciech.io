@@ -2,6 +2,7 @@
 // marks are PNG pictures under /images/email/, because they show neither SVG nor web fonts.
 import { SCALE, SOURCE, takeOf, type Line, type Sheet } from '../../src/lib/versus';
 import type { Mail } from './lead-mail';
+import { utm } from './utm';
 
 const SITE = 'https://wojciech.io';
 const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
@@ -16,7 +17,7 @@ const row = (l: Line, n: number, size: number, note: boolean) => `
 <tr>${l.cells.map((c) => `<td valign="top" style="padding:6px 8px 14px 0;"><span class="${c.big && (c.win || !told(l)) ? 'ink' : 'dim'}" style="display:inline-block;color:${c.big && (c.win || !told(l)) ? '#0A0A0A' : '#767676'};font:500 ${size}px/${size + 8}px ${FONT};letter-spacing:-.02em;">${esc(c.big || '–')}</span><br><span class="soft" style="color:#626262;font:400 12px/16px ${FONT};">${esc(c.small) || '&nbsp;'}</span></td>`).join('')}</tr>`;
 
 export function compareMail(s: Sheet, to: string): Mail {
-  const n = s.sides.length; const take = takeOf(s); const url = `${SITE}${s.path}`; const href = esc(url);
+  const n = s.sides.length; const take = takeOf(s); const url = utm(`${SITE}${s.path}`, 'compare_result', 'open'); const href = esc(url);
   const heads = `<tr>${s.sides.map((x, i) => `<td valign="top" style="padding:0 8px 20px 0;"><img src="${SITE}/images/email/key-${x.maker}${i === take ? '-on' : ''}.png?v=1" width="52" height="56" alt="" style="display:block;border:0;"><b class="ink" style="display:block;margin-top:12px;color:#0A0A0A;font:600 15px/19px ${FONT};">${esc(x.name)}</b><span class="soft" style="color:#626262;font:400 13px/18px ${FONT};">${esc(x.line)}</span></td>`).join('')}</tr>`;
   const html = `<!DOCTYPE html>
 <html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="supported-color-schemes" content="light dark"><title>${esc(s.title)}</title>
@@ -26,7 +27,7 @@ export function compareMail(s: Sheet, to: string): Mail {
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(s.why)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="bg" style="background:#F3F3F3;"><tr><td align="center" style="padding:28px 12px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:620px;"><tr><td class="card pad" style="padding:40px 40px 36px;border-radius:16px;background:#FFFFFF;">
-<a href="${SITE}/models/" style="text-decoration:none;"><img src="${SITE}/images/email/brand-mark.png?v=1" width="36" height="36" alt="wojciech.io" style="display:block;border:0;border-radius:7px;"></a>
+<a href="${esc(utm(`${SITE}/models/`, 'compare_result', 'logo'))}" style="text-decoration:none;"><img src="${SITE}/images/email/brand-mark.png?v=1" width="36" height="36" alt="wojciech.io" style="display:block;border:0;border-radius:7px;"></a>
 <h1 class="ink take" style="margin:28px 0 0;color:#0A0A0A;font:500 40px/44px ${FONT};letter-spacing:-.035em;">${esc(s.take)}</h1>
 <p class="soft" style="margin:12px 0 32px;color:#626262;font:400 17px/26px ${FONT};">${esc(s.why)}</p>
 ${table(heads + s.facts.map((l) => row(l, n, 24, true)).join(''))}
