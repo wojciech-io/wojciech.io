@@ -1,10 +1,13 @@
 ---
-// The page itself is shared by every language: src/components/models/pages/ModelPage.astro.
+// The page itself is shared by every language: src/components/models/pages/ModelPage.astro for a language model,
+// MediaPage.astro for an image, video or voice model.
 import { MODELS, type Model } from '../../data/models';
+import { MEDIA, type MediaModel } from '../../lib/media';
 import ModelPage from '../../components/models/pages/ModelPage.astro';
+import MediaPage from '../../components/models/pages/MediaPage.astro';
 
-export const getStaticPaths = () => MODELS.map((m) => ({ params: { slug: m.slug }, props: { m } }));
-const { m } = Astro.props as { m: Model };
+export const getStaticPaths = () => [...MODELS.map((m) => ({ params: { slug: m.slug }, props: { m } })), ...MEDIA.map((x) => ({ params: { slug: x.slug }, props: { x } }))];
+const { m, x } = Astro.props as { m?: Model; x?: MediaModel };
 ---
 
-<ModelPage lang="en" m={m} />
+{m ? <ModelPage lang="en" m={m} /> : <MediaPage lang="en" m={x!} />}

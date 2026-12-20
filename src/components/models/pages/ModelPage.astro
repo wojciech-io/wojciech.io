@@ -7,6 +7,7 @@ import { SITE } from '../../../data/site';
 import { articlesFor, jobsOf, makerName, money, ranking, tokens } from '../../../lib/models';
 import { about } from '../../../lib/model-about';
 import { compareUrl } from '../../../lib/versus';
+import { MEDIA, kindBy } from '../../../lib/media';
 import { LANG_META, _, modelAlternates, type Lang } from '../../../lib/models-i18n';
 import { tFor } from '../../../lib/models-i18n-tables';
 import { modelPosts } from '../../../lib/models-posts';
@@ -31,7 +32,8 @@ const text = about(m, t); if (gone) { text.good = ''; text.bad = ''; }
 const more = gone ? undefined : modelText(m, lang); const instead = more?.instead && MODELS.find((x) => x.name === more.instead!.model);
 const made = JOBS.filter((j) => j.output?.model === m.name);
 const links = MODEL_LINKS[m.name];
-const family = MODELS.filter((x) => x.maker === m.maker && x.slug !== m.slug);
+/* its maker's other language models, then the image, video and voice models the maker has on the lists */
+const family = [...MODELS.filter((x) => x.maker === m.maker && x.slug !== m.slug), ...MEDIA.filter((x) => x.maker === m.maker)];
 /* next to the two that stand highest for its best job */
 const rivals = [...(jobs.length ? ranking(jobs[0].job.id).flatMap((e) => MODELS.find((x) => x.name === e.name) ?? []) : []), ...MODELS].filter((x, i, all) => x.slug !== m.slug && x.index && all.indexOf(x) === i).slice(0, 2);
 const facts: [string, string][] = [];
@@ -62,7 +64,7 @@ const schema = [
     <div class="m-sub--top"><Sub at="all" t={t} /></div>
     <header class="m-one">
       <div class="m-one__m"><svg viewBox="0 0 24 24" aria-hidden="true"><use href={`#mk-${m.maker}`}></use></svg></div>
-      <div class="m-one__t"><p class="m-one__k">{m.open ? t('{maker}, open weights', { maker: makerName(m.maker) }) : makerName(m.maker)}</p><h1 class="t-h1">{m.name}</h1><p>{more?.lead ?? (gone ? `${gone} ${text.what}` : text.what)}</p>
+      <div class="m-one__t"><p class="m-one__k">{m.open ? t('{maker}, open weights', { maker: kindBy('language', m.maker, t) }) : kindBy('language', m.maker, t)}</p><h1 class="t-h1">{m.name}</h1><p>{more?.lead ?? (gone ? `${gone} ${text.what}` : text.what)}</p>
         {facts.length > 0 && <dl class="m-facts">{facts.map(([k, v]) => <div><dt>{t(k)}</dt><dd>{v}</dd></div>)}</dl>}
         <p class="m-one__c"><a class="btnx btnx--ink" href={compareUrl([m, ...rivals], t)}>{t('Compare it with two others')}</a>{links && <a class="btnx" href={links.page} rel="noopener">{t('At {maker} ↗', { maker: makerName(m.maker) })}</a>}{links && <a class="btnx" href={links.pricing} rel="noopener">{t('API prices ↗')}</a>}</p></div>
     </header>
