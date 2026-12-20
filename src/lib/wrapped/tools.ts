@@ -13,3 +13,5 @@ export const TOOLS: { name: string; mark?: string; also: RegExp }[] = [
   { name: 'Meta AI', mark: MAKER_MARK.meta, also: /meta|llama/i },
 ];
 export const toolNamed = (s: unknown) => (typeof s === 'string' ? TOOLS.find((t) => t.also.test(s.trim())) : undefined);
+/** The first assistant a longer text calls by its full name, as a whole word: "Meta" in "metadata" is no assistant. */
+export const toolIn = (s: string) => TOOLS.map((t) => ({ t, at: s.search(new RegExp(`(?:^|[^\\p{L}\\p{N}])${t.name}(?![\\p{L}\\p{N}])`, 'iu')) })).filter((x) => x.at >= 0).sort((a, b) => a.at - b.at)[0]?.t;
