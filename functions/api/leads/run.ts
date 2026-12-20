@@ -3,7 +3,8 @@
 // Pages Functions have no cron of their own, the same reason growthhub-cron exists.
 //
 // Each run:
-// 0. Deletes leads older than LEAD_RETENTION_MONTHS, with their briefs.
+// 0. Deletes leads older than LEAD_RETENTION_MONTHS, with their briefs, and pack
+//    requests older than PACK_RETENTION_MONTHS (src/lib/packs.ts).
 // 1. Mail 1 for leads ten minutes old that never booked (no meeting to name).
 // 2. Up to MAX_PER_RUN briefs for leads at least ten minutes old, so a
 //    booking from step 2 is already in. Success: status draft_ready and a
@@ -15,6 +16,7 @@ import {
   BRIEF_DELAY_MIN, BRIEF_TTL_DAYS, bearer, draftUrl, json, newBriefToken, nowIso, secretMatches,
 } from '../../_utils/lead-core';
 import { deleteOldLeads, update, type LeadRow } from '../../_utils/lead-db';
+import { deleteOldPackRequests } from '../../_utils/pack-db';
 import { anthropicClient, fetchWebsite, writeBrief, type Website } from '../../_utils/lead-brief';
 import { briefFailedMail, briefUrl, confirmationMail, draftMail, draftReadyMail, sendMail, type MailEnv } from '../../_utils/lead-mail';
 
@@ -37,6 +39,8 @@ export interface RunDeps {
 
 export interface RunReport {
   deleted: number;
+  /** Pack requests deleted after their retention, or -1 when the table is not there yet (migration 0005 not run). */
+  packsDeleted: number;
   confirmations: number;
   briefs: number;
   failed: number;
@@ -74,9 +78,11 @@ export async function runQueue(env: RunEnv, deps: RunDeps = {}): Promise<RunRepo
   const db = env.LEADS_DB!;
   const now = deps.now ? deps.now() : Date.now();
   const cutoff = new Date(now - BRIEF_DELAY_MIN * 60_000).toISOString();
-  const report: RunReport = { deleted: 0, confirmations: 0, briefs: 0, failed: 0, deferred: 0, capped: false };
+  const report: RunReport = { deleted: 0, packsDeleted: 0, confirmations: 0, briefs: 0, failed: 0, deferred: 0, capped: false };
 
   report.deleted = await deleteOldLeads(db, now);
+  // A missing pack table must never stop the leads: it only means the pack migration has not been run.
+  try { report.packsDeleted = await deleteOldPackRequests(db, now); } catch { report.packsDeleted = -1; }
   report.confirmations = await sendConfirmations(env, db, cutoff);
 
   const dayAgo = new Date(now - 86_400_000).toISOString();

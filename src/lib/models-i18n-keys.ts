@@ -52,10 +52,13 @@ function strings(arg: string): string[] {
   return out;
 }
 
-export function modelKeys(root = process.cwd()): Key[] {
+export const modelKeys = (root = process.cwd()): Key[] => keysIn(MODEL_SOURCES, root);
+
+/** The strings of any set of files, the same way: the model pages and the pack pages each read their own. */
+export function keysIn(sources: string[], root = process.cwd()): Key[] {
   const out = new Map<string, Key>();
   const put = (k: Key) => { const id = k.plural ? k.plural[1] : k.en; if (!out.has(id)) out.set(id, k); };
-  for (const file of MODEL_SOURCES.flatMap((p) => files(root, p))) {
+  for (const file of sources.flatMap((p) => files(root, p))) {
     const src = readFileSync(join(root, file), 'utf8');
     for (const m of src.matchAll(/(?<![\w.$])(t\.n|t|_|_say)\(/g)) {
       const a = args(src, m.index + m[0].length - 1);
