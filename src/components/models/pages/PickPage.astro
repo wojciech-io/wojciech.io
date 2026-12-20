@@ -55,7 +55,7 @@ const schema = [
     mainEntity: { '@type': 'ItemList', name: t('Best AI model for each job'), numberOfItems: JOBS.length, itemListElement: JOBS.map((job, i) => { const lead = leadOf(job, undefined, undefined, t)!; const m = modelOf(lead.name);
       return { '@type': 'ListItem', position: i + 1, name: `${t(job.name)}: ${lead.name}`, ...(m ? { url: `${url}${m.slug}/` } : { url: `${url}#job-${job.id}` }) }; }) } },
   { '@context': 'https://schema.org', '@type': 'FAQPage', '@id': `${url}#faq`, inLanguage: meta.html, mainEntity: JOBS.map((job) => ({ '@type': 'Question', name: t('Which AI model is best for {job}?', { job: t.low(t(job.name)) }), acceptedAnswer: { '@type': 'Answer', text: answer(job) } })) },
-  { '@context': 'https://schema.org', '@type': 'Dataset', '@id': `${url}#data`, name: t('AI models ranked by job, price and score'), description: t('{n} AI models ranked for {jobs} jobs, with price per job and the best value pick. Scores come from {sources}.', { n: MODELS.length, jobs: JOBS.length, sources: [...new Set(JOBS.map((j) => j.source))].join(', ') }), url, inLanguage: meta.html, dateModified: CHECKED, creator: { '@id': `${SITE.url}/#person` },
+  { '@context': 'https://schema.org', '@type': 'Dataset', '@id': `${url}#data`, name: t('AI models ranked by job, price and score'), description: t('{n} AI models ranked for {jobs} jobs, with price per job and the best value pick. Scores come from {sources}.', { n: MODELS.length, jobs: JOBS.length, sources: [...new Set(JOBS.map((j) => j.source))].join(', ') }), url, inLanguage: meta.html, dateModified: CHECKED, creator: { '@id': `${SITE.url}/#person` }, isAccessibleForFree: true,
     isBasedOn: [...new Set([...JOBS, ...BOARDS].map((j) => j.url))], variableMeasured: ['score', 'price per job', 'output speed', 'rank'] },
 ];
 /* "Take" around the name of the model, in the order of the language */
@@ -227,8 +227,6 @@ const [takeA, takeB] = t('Take {name}').split('{name}');
       x.addEventListener('click', () => pick(x.dataset.job!));
       x.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const n = tabs[(i + d + tabs.length) % tabs.length]; pick(n.dataset.job!); n.focus(); });
     });
-    const start = location.hash.slice(1).replace('job-', '');
-    if (start && JOBS.some((j) => j.id === start)) { pick(start); requestAnimationFrame(top); } else type(phrase(open));
 
     const pairs = JSON.parse(data.textContent ?? '{}');
     const ahead = (n: number) => t.n(n, 'Ahead in {n} job', 'Ahead in {n} jobs');
@@ -387,6 +385,14 @@ const [takeA, takeB] = t('Take {name}').split('{name}');
     });
     form.addEventListener('submit', (e) => { e.preventDefault(); go(); });
     form.addEventListener('pointerdown', (e) => { if (!(e.target as Element).closest('button, input')) { e.preventDefault(); input.focus({ preventScroll: true }); } });
+
+    // An address that names a job (/models/#slides, /models/#job-slides) opens it. This stays the LAST statement of
+    // init(): pick() reaches guide(), figure(), read(), need() and go(), consts that are declared further down than
+    // the place this call used to sit. Called there, the page threw "Cannot access 'x' before initialization" and
+    // stopped before the prompt, the comparison and the sorting were wired (Sentry JAVASCRIPT-ASTRO-N and -P).
+    // pick() writes the hash itself, so a reload after choosing a tab hit it too.
+    const start = location.hash.slice(1).replace('job-', '');
+    if (start && JOBS.some((j) => j.id === start)) { pick(start); requestAnimationFrame(top); } else type(phrase(open));
   }
   document.addEventListener('astro:page-load', init);
 </script>

@@ -17,6 +17,9 @@ test.setTimeout(60_000);
 test.beforeEach(async ({ page }) => { await page.emulateMedia({ reducedMotion: 'reduce' }); });
 
 async function stubWire(page: Page): Promise<void> {
+  // Tracking is switched off on every host but production (utils/measurement.ts). These tests stub every third party,
+  // so they may measure on localhost.
+  await page.addInitScript(() => localStorage.setItem('wio-measure-anywhere', '1'));
   await page.route('**/*', (route) => (['image', 'media', 'font'].includes(route.request().resourceType()) ? route.abort() : route.fallback()));
   await page.route(/^https?:\/\/(?!wojciech\.io|localhost|127\.0\.0\.1)/, (route) =>
     new URL(route.request().url()).hostname === 'www.googletagmanager.com'

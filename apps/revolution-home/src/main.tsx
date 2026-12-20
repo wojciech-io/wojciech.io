@@ -722,11 +722,18 @@ function Page() {
     const next = theme === 'dark' ? 'light' : 'dark';
     const run = () => { document.documentElement.dataset.theme = next; setTheme(next); };
     try { localStorage.setItem('ws-theme', next); } catch {}
-    const d = document as Document & { startViewTransition?: (f: () => void) => void };
+    type Transition = { ready?: Promise<unknown>; finished?: Promise<unknown>; updateCallbackDone?: Promise<unknown> };
+    const d = document as Document & { startViewTransition?: (f: () => void) => Transition | void };
     /* The crossfade needs a picture of the old page first, and the theme waits for it. WebKit paints that picture on the
        main thread: on a slow phone the page can freeze for seconds after the tap. So phones and touch screens switch at once. */
     const fade = !phone && !calm() && matchMedia('(hover: hover) and (pointer: fine)').matches;
-    d.startViewTransition && fade ? d.startViewTransition(run) : run();
+    if (!(d.startViewTransition && fade)) return run();
+    const view = d.startViewTransition(run);
+    /* A transition that is skipped (hidden tab, a second one started, WebKit) rejects ready and finished with an
+       InvalidStateError or AbortError. `run` still switches the theme and nothing waits for the picture, so a
+       DOMException there is not an error; anything else still surfaces. */
+    const skipped = (e: unknown) => { if (!(e instanceof DOMException)) throw e; };
+    if (view) { view.ready?.catch(skipped); view.finished?.catch(skipped); view.updateCallbackDone?.catch(skipped); }
   };
   /* Definic is in the strip only, on his word (Wojciech, 16.12.2026). It is not a role in cv.ts, so no page claims a title or results there. */
   const logos = [{ src: '/revolution/assets/logos/definic.svg', alt: 'Definic', site: 'https://definic.ai' } as (typeof roles)[number]['logos'][number], ...roles.flatMap((r) => r.logos)];

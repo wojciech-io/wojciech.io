@@ -16,8 +16,9 @@
  * would go with it.
  */
 
+import { GA_DISABLE_FLAG as GA_DISABLE, measurementAllowed } from './measurement';
+
 const COOKIE_KEY = 'cookie-consent';
-const GA_DISABLE = 'ga-disable-G-4ED804XJLP';
 
 export type Choice = 'accepted' | 'declined' | null;
 
@@ -41,7 +42,14 @@ function storeConsent(choice: Choice): void {
   }
 }
 
+/**
+ * The one question every analytics caller asks: did the visitor accept, and does this visit count (utils/measurement.ts)?
+ * Consent first, so a visit that is not measured can never switch anything on.
+ */
+export const analyticsAllowed = (): boolean => readConsent() === 'accepted' && measurementAllowed();
+
 async function initAnalytics() {
+  if (!analyticsAllowed()) return;
   (window as unknown as Record<string, unknown>)[GA_DISABLE] = false;
   const { initAfterConsent } = await import('./analytics');
   initAfterConsent();

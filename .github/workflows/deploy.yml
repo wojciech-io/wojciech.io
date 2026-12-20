@@ -12,16 +12,66 @@ concurrency:
   group: deploy-production
   cancel-in-progress: false
 
+permissions:
+  contents: read
+
+# What runs in what order, and why (incident of 2026-12-20, when academy and notch published
+# redirects to wojciech.io/apps/... before the site deploy had put those pages live):
+#
+#   prepare ──┬─ deploy-site ──┬─ deploy-academy   redirect-only, needs the site: its targets are on it
+#             │                ├─ deploy-notch     redirect-only, needs the site: its targets are on it
+#             │                └─ smoke            after every deploy job, whatever their result
+#             ├─ deploy-app        redirects to the site, so it waits for its target instead (preflight)
+#             ├─ deploy-subscribe  same
+#             └─ deploy-growthhub  independent: no redirect to anything deployed here
+#
+# deploy-app and deploy-subscribe build their own apps, which is the slow part, so they stay parallel with
+# the site and only wait at the last step, right before their redirects would go live, until the pages
+# those redirects point at answer 200. When the targets already exist, which is the usual case, that wait is zero.
+
 jobs:
+  # Which commit ships. A deploy used to check out the tip of main at the time it started, which is not the
+  # commit CI tested. See scripts/ci/deploy-plan.mjs for the rules.
+  prepare:
+    name: Plan the deploy
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      actions: read
+    outputs:
+      sha: ${{ steps.plan.outputs.sha }}
+      proceed: ${{ steps.plan.outputs.proceed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          sparse-checkout: scripts/ci
+
+      - name: Decide which commit ships
+        id: plan
+        run: node scripts/ci/deploy-plan.mjs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_NAME: ${{ github.event_name }}
+          TESTED_SHA: ${{ github.event.workflow_run.head_sha }}
+
   deploy-site:
     name: Deploy wojciech.io
-    if: github.event.workflow_run.conclusion == 'success' || github.event_name == 'workflow_dispatch'
+    needs: prepare
+    if: needs.prepare.outputs.proceed == 'true'
     runs-on: ubuntu-latest
     environment:
       name: production
       url: https://wojciech.io
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
 
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
@@ -38,22 +88,40 @@ jobs:
           # static build, and nothing reads Pages env vars at runtime.
           # Public PostHog project key, safe to expose in client JS.
           PUBLIC_POSTHOG_KEY: ${{ secrets.PUBLIC_POSTHOG_KEY }}
+          # The commit this build was made from names the Sentry release, so an
+          # event can be traced to a deploy. The token is optional: without it the
+          # build skips the source map upload and the release still goes on events.
+          SENTRY_RELEASE: ${{ needs.prepare.outputs.sha }}
+          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+
+      # With a token, the Sentry plugin uploads the maps and deletes them from dist.
+      # If it ever stops deleting them, they would be published with the site.
+      - name: No source maps in the upload
+        run: |
+          if find dist -name '*.map' | grep -q .; then
+            echo "::error::dist contains source maps; they must go to Sentry, not to the site"
+            find dist -name '*.map' | head -5
+            exit 1
+          fi
 
       - name: Wrangler deploy
-        run: npx wrangler pages deploy dist --project-name=wojciech-io --branch=main --commit-message=deploy-wojciech-io
+        run: npx wrangler pages deploy dist --project-name=wojciech-io --branch=main --commit-hash=${{ needs.prepare.outputs.sha }} --commit-message=deploy-wojciech-io
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: 39783e1749680bed4039662ab696c3b1
 
   deploy-app:
     name: Deploy app.wojciech.io
-    if: github.event.workflow_run.conclusion == 'success' || github.event_name == 'workflow_dispatch'
+    needs: prepare
+    if: needs.prepare.outputs.proceed == 'true'
     runs-on: ubuntu-latest
     environment:
       name: production
       url: https://app.wojciech.io
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
 
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
@@ -64,21 +132,29 @@ jobs:
 
       - run: npm run build:app
 
+      # Its redirects send /cv and /contact to wojciech.io. They are published only once those pages answer 200.
+      # /timeline points at a page that was removed (#208); it is allowed until someone decides what it should do.
+      - name: Redirect targets are up
+        run: node scripts/ci/check-redirect-targets.mjs apps/app/public/_redirects --wait=900 --interval=10 --known-dead=/timeline
+
       - name: Wrangler deploy
-        run: npx wrangler pages deploy apps/app/dist --project-name=app-wojciech-io --branch=main --commit-message=deploy-app-wojciech-io
+        run: npx wrangler pages deploy apps/app/dist --project-name=app-wojciech-io --branch=main --commit-hash=${{ needs.prepare.outputs.sha }} --commit-message=deploy-app-wojciech-io
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: 39783e1749680bed4039662ab696c3b1
 
   deploy-subscribe:
     name: Deploy subscribe.wojciech.io
-    if: github.event.workflow_run.conclusion == 'success' || github.event_name == 'workflow_dispatch'
+    needs: prepare
+    if: needs.prepare.outputs.proceed == 'true'
     runs-on: ubuntu-latest
     environment:
       name: production
       url: https://subscribe.wojciech.io
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
 
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
@@ -89,6 +165,10 @@ jobs:
 
       - run: npm run build:subscribe
 
+      # `/` redirects to wojciech.io/newsletter/. Published only once that page answers 200.
+      - name: Redirect targets are up
+        run: node scripts/ci/check-redirect-targets.mjs apps/subscribe/public/_redirects --wait=900 --interval=10
+
       # working-directory matters: wrangler bundles the functions/ dir found in
       # the CWD. From the repo root it silently shipped the MAIN site's
       # functions to this project — whose /api/subscribe proxies to
@@ -97,20 +177,23 @@ jobs:
       # double-opt-in functions (subscribe.ts + confirm.ts).
       - name: Wrangler deploy
         working-directory: apps/subscribe
-        run: npx wrangler pages deploy dist --project-name=subscribe-wojciech-io --branch=main --commit-message=deploy-subscribe-wojciech-io
+        run: npx wrangler pages deploy dist --project-name=subscribe-wojciech-io --branch=main --commit-hash=${{ needs.prepare.outputs.sha }} --commit-message=deploy-subscribe-wojciech-io
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: 39783e1749680bed4039662ab696c3b1
 
   deploy-growthhub:
     name: Deploy gh.wojciech.io
-    if: github.event.workflow_run.conclusion == 'success' || github.event_name == 'workflow_dispatch'
+    needs: prepare
+    if: needs.prepare.outputs.proceed == 'true'
     runs-on: ubuntu-latest
     environment:
       name: production
       url: https://gh.wojciech.io
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
 
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
@@ -125,7 +208,7 @@ jobs:
       # the login gate, and from the repo root the main site's would ship.
       - name: Wrangler deploy
         working-directory: apps/growthhub
-        run: npx wrangler pages deploy dist --project-name=gh-wojciech-io --branch=main --commit-message=deploy-gh-wojciech-io
+        run: npx wrangler pages deploy dist --project-name=gh-wojciech-io --branch=main --commit-hash=${{ needs.prepare.outputs.sha }} --commit-message=deploy-gh-wojciech-io
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: 39783e1749680bed4039662ab696c3b1
@@ -134,44 +217,127 @@ jobs:
   # now serve only subdomains/<name>/_redirects (301 to the matching page on
   # wojciech.io). No build, no functions: deploying from the folder itself keeps
   # the root functions/ out of the upload.
+  #
+  # They need deploy-site: the pages they point at ship in that job. Publishing
+  # the redirects first sent two live hosts to a 404 on 2026-12-20 (#1015 renamed
+  # the app pages). When deploy-site fails or is skipped these jobs are skipped,
+  # so the old redirects, which point at pages that still exist, stay in place.
+  # The preflight is the second lock: it reads the targets from the file and
+  # refuses to publish while any of them is down, whatever the order was.
   deploy-academy:
     name: Deploy academy.wojciech.io (redirect only)
-    if: github.event.workflow_run.conclusion == 'success' || github.event_name == 'workflow_dispatch'
+    needs: [prepare, deploy-site]
+    if: needs.prepare.outputs.proceed == 'true'
     runs-on: ubuntu-latest
     environment:
       name: production
       url: https://academy.wojciech.io
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
 
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: "24"
 
+      # Up to five minutes for the new site to reach the edge, polled, not slept.
+      - name: Redirect targets are up
+        run: node scripts/ci/check-redirect-targets.mjs subdomains/academy/_redirects --wait=300 --interval=10
+
       - name: Wrangler deploy
         working-directory: subdomains/academy
-        run: npx --yes wrangler@4.131.2 pages deploy . --project-name=akademia-wojciech-io --branch=main --commit-message=deploy-academy-redirect
+        run: npx --yes wrangler@4.131.2 pages deploy . --project-name=akademia-wojciech-io --branch=main --commit-hash=${{ needs.prepare.outputs.sha }} --commit-message=deploy-academy-redirect
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: 39783e1749680bed4039662ab696c3b1
 
   deploy-notch:
     name: Deploy notch.wojciech.io (redirect only)
-    if: github.event.workflow_run.conclusion == 'success' || github.event_name == 'workflow_dispatch'
+    needs: [prepare, deploy-site]
+    if: needs.prepare.outputs.proceed == 'true'
     runs-on: ubuntu-latest
     environment:
       name: production
       url: https://notch.wojciech.io
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
 
       - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: "24"
 
+      - name: Redirect targets are up
+        run: node scripts/ci/check-redirect-targets.mjs subdomains/notch/_redirects --wait=300 --interval=10
+
       - name: Wrangler deploy
         working-directory: subdomains/notch
-        run: npx --yes wrangler@4.131.2 pages deploy . --project-name=notch-wojciech-io --branch=main --commit-message=deploy-notch-redirect
+        run: npx --yes wrangler@4.131.2 pages deploy . --project-name=notch-wojciech-io --branch=main --commit-hash=${{ needs.prepare.outputs.sha }} --commit-message=deploy-notch-redirect
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: 39783e1749680bed4039662ab696c3b1
+
+  # After every deploy job, whatever their result: the point is to see what production looks like now.
+  # It cannot undo anything. A failure here means "look at it": the rollback runbook is rollback.yml.
+  smoke:
+    name: Smoke the deployed addresses
+    needs: [prepare, deploy-site, deploy-app, deploy-subscribe, deploy-growthhub, deploy-academy, deploy-notch]
+    if: ${{ always() && needs.prepare.outputs.proceed == 'true' && needs.deploy-site.result == 'success' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ needs.prepare.outputs.sha }}
+
+      - uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
+        with:
+          node-version: "24"
+          cache: "npm"
+
+      - name: Deploy results
+        run: |
+          {
+            echo "### Deploy jobs"
+            echo
+            echo "| Job | Result |"
+            echo "|---|---|"
+            echo "| site | ${{ needs.deploy-site.result }} |"
+            echo "| app | ${{ needs.deploy-app.result }} |"
+            echo "| subscribe | ${{ needs.deploy-subscribe.result }} |"
+            echo "| growthhub | ${{ needs.deploy-growthhub.result }} |"
+            echo "| academy | ${{ needs.deploy-academy.result }} |"
+            echo "| notch | ${{ needs.deploy-notch.result }} |"
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      # Status, redirect target, chain length, content type, soft 404, canonical and XML of the twelve audited
+      # addresses plus the four 301s of the 2026-12-20 report. Each check polls for up to three minutes.
+      - name: Addresses
+        run: node scripts/ci/smoke-deployed.mjs --wait=180 --interval=10
+
+      # The browser steps run even when the address checks failed, so one run shows both.
+      - name: Install dependencies
+        if: ${{ !cancelled() }}
+        run: npm ci
+
+      - name: Install Playwright
+        if: ${{ !cancelled() }}
+        run: npx playwright install --with-deps chromium
+
+      # Uncaught JavaScript exceptions on the surfaces that carry scripts, plus the existing golden-path smoke.
+      - name: Pages in a browser
+        if: ${{ !cancelled() }}
+        env:
+          BASE_URL: https://wojciech.io
+          CI: "true"
+        run: npx playwright test smoke --project=chromium-desktop
+
+      - name: Upload report on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: playwright-deploy-smoke-report
+          path: playwright-report/
+          retention-days: 14
