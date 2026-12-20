@@ -88,6 +88,51 @@ describe('_redirects reader', () => {
     expect(matchRedirect(parseRedirects('/a /b/ 301'), '/a/')).toBeNull();
   });
 
+  describe('the pattern matcher', () => {
+    const go = (pattern: string, path: string, to = '/to/') => matchRedirect(parseRedirects(`${pattern} ${to} 301`), path)?.to ?? null;
+
+    it('compares fixed text exactly, and a dot is only a dot', () => {
+      expect(go('/a.b', '/a.b')).toBe('/to/');
+      expect(go('/a.b', '/axb')).toBeNull();
+      expect(go('/a(b)', '/a(b)')).toBe('/to/');
+      expect(go('/a+b', '/aab')).toBeNull();
+      expect(go('/a?b', '/ab')).toBeNull();
+      expect(go('/a', '/a/b')).toBeNull();
+      expect(go('/a', '/')).toBeNull();
+    });
+
+    it('lets a splat take any run, slashes and nothing included, and passes it on as :splat', () => {
+      expect(go('/a/*', '/a/b/c/', '/x/:splat')).toBe('/x/b/c/');
+      expect(go('/a/*', '/a/', '/x/:splat')).toBe('/x/');
+      expect(go('/a/*', '/a', '/x/:splat')).toBeNull();
+      expect(go('/*', '/', '/x:splat')).toBe('/x'); // an empty splat is allowed
+      expect(go('/*.html', '/p/q.html', '/x/:splat')).toBe('/x/p/q');
+      expect(go('/a*c', '/abbbc', '/x/:splat')).toBe('/x/bbb');
+    });
+
+    it('lets a placeholder take one segment and fill it in by name', () => {
+      expect(go('/:lang/b', '/pl/b', '/x/:lang/')).toBe('/x/pl/');
+      expect(go('/:lang/b', '/pl/q/b', '/x/:lang/')).toBeNull();
+      expect(go('/:lang/b', '//b', '/x/:lang/')).toBeNull();
+      expect(go('/:lang/:slug', '/pl/post', '/:slug/:lang')).toBe('/post/pl');
+      expect(go('/:a-:b', '/x-y', '/:b-:a')).toBe('/y-x');
+    });
+
+    it('stays fast on a long path with several wildcards', () => {
+      const path = `/${'ab/'.repeat(200)}end`;
+      const started = Date.now();
+      expect(go('/*/b/*/c', path)).toBeNull();
+      expect(go('/:a/:b/*/end', path, '/:a')).toBe('/ab');
+      expect(Date.now() - started).toBeLessThan(2000);
+    });
+
+    it('does not turn the text of a rule into code', () => {
+      const source = readFileSync('scripts/ci/redirects.mjs', 'utf8') + readFileSync('scripts/ci/smoke-deployed.mjs', 'utf8');
+      expect(source).not.toMatch(/new RegExp|RegExp\(/);
+      expect(() => matchRedirect(parseRedirects('/(?<x>a)\\1[ /to/ 301'), '/anything')).not.toThrow();
+    });
+  });
+
   it('lists fixed absolute destinations apart from request-dependent ones', () => {
     const { fixed, dynamic } = externalTargets(
       parseRedirects('/x https://wojciech.io/now/ 301\n/y/* https://wojciech.io/:splat 301\n/z /local/ 301\n/p https://host.example:8443/ok/ 301'),
@@ -257,6 +302,12 @@ describe('XML check', () => {
 
   it('reads values and samples a list evenly', () => {
     expect(valuesOf('<loc>a</loc><loc> b&amp;c </loc>', 'loc')).toEqual(['a', 'b&c']);
+    expect(valuesOf('<loc><![CDATA[ https://x/?a=1&b=2 ]]></loc>', 'loc')).toEqual(['https://x/?a=1&b=2']);
+    expect(valuesOf('<locx>no</locx><loc>\n  yes\n</loc><loc></loc>', 'loc')).toEqual(['yes', '']);
+    expect(valuesOf('<loc>never closed', 'loc')).toEqual([]);
+    expect(valuesOf('<a><b/></a>', 'loc')).toEqual([]);
+    expect(valuesOf('<item><link>a</link></item><item><link>b</link></item>', 'link')).toEqual(['a', 'b']);
+    expect(valuesOf('<x.y>1</x.y><xzy>2</xzy>', 'x.y')).toEqual(['1']);
     expect(sample([1, 2, 3], 5)).toEqual([1, 2, 3]);
     expect(sample(Array.from({ length: 100 }, (_, i) => i), 4)).toEqual([0, 25, 50, 75]);
   });

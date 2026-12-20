@@ -30,15 +30,60 @@ export function parseRedirects(text) {
   return rules;
 }
 
-/** @param {string} from */
-function sourcePattern(from) {
-  let source = '';
-  for (const part of from.split(/(\*|:[A-Za-z_][A-Za-z0-9_]*)/)) {
-    if (part === '*') source += '(?<splat>.*)';
-    else if (part.startsWith(':')) source += `(?<${part.slice(1)}>[^/]+)`;
-    else source += part.replace(/[.+?^${}()|[\]\\]/g, '\\$&');
+/**
+ * A source pattern as a list of parts: fixed text, `*` (the splat) or `:name` (one path segment). The matcher
+ * below works on these parts with plain string operations and no regular expression built from the file's text, so
+ * a line of a `_redirects` file is never compiled into code.
+ * @typedef {{ lit: string } | { splat: true } | { name: string }} Part
+ */
+
+/** @type {Map<string, Part[]>} */
+const partsCache = new Map();
+
+/** @param {string} from @returns {Part[]} */
+function partsOf(from) {
+  const known = partsCache.get(from);
+  if (known) return known;
+  /** @type {Part[]} */
+  const parts = [];
+  for (const piece of from.split(/(\*|:[A-Za-z_][A-Za-z0-9_]*)/)) {
+    if (piece === '') continue;
+    if (piece === '*') parts.push({ splat: true });
+    else if (piece.startsWith(':')) parts.push({ name: piece.slice(1) });
+    else parts.push({ lit: piece });
   }
-  return new RegExp(`^${source}$`);
+  partsCache.set(from, parts);
+  return parts;
+}
+
+/**
+ * Does `path` match `parts[index..]` from position `at`? `*` takes the longest run that still lets the rest match
+ * (it may be empty and may cross slashes), `:name` takes one or more characters up to the next slash, and `found`
+ * collects what each of them took.
+ * @param {Part[]} parts @param {number} index @param {string} path @param {number} at @param {Map<string, string>} found
+ */
+function matchParts(parts, index, path, at, found) {
+  if (index === parts.length) return at === path.length;
+  const part = parts[index];
+  if ('lit' in part) return path.startsWith(part.lit, at) && matchParts(parts, index + 1, path, at + part.lit.length, found);
+  if ('splat' in part) {
+    for (let end = path.length; end >= at; end--) {
+      if (matchParts(parts, index + 1, path, end, found)) {
+        found.set('splat', path.slice(at, end));
+        return true;
+      }
+    }
+    return false;
+  }
+  let reach = at;
+  while (reach < path.length && path[reach] !== '/') reach++;
+  for (let end = reach; end > at; end--) {
+    if (matchParts(parts, index + 1, path, end, found)) {
+      found.set(part.name, path.slice(at, end));
+      return true;
+    }
+  }
+  return false;
 }
 
 /**
@@ -48,10 +93,10 @@ function sourcePattern(from) {
  */
 export function matchRedirect(rules, path) {
   for (const rule of rules) {
-    const m = sourcePattern(rule.from).exec(path);
-    if (!m) continue;
+    const found = new Map();
+    if (!matchParts(partsOf(rule.from), 0, path, 0, found)) continue;
     let to = rule.to;
-    for (const [name, value] of Object.entries(m.groups ?? {})) to = to.split(`:${name}`).join(value ?? '');
+    for (const [name, value] of found) to = to.split(`:${name}`).join(value);
     return { rule, to, status: rule.status };
   }
   return null;

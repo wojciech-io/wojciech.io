@@ -93,9 +93,28 @@ export function rootOfWellFormedXml(xml) {
   return root;
 }
 
-/** @param {string} xml @param {string} tag */
-export const valuesOf = (xml, tag) =>
-  [...xml.matchAll(new RegExp(`<${tag}>\\s*(?:<!\\[CDATA\\[)?([\\s\\S]*?)(?:\\]\\]>)?\\s*</${tag}>`, 'g'))].map((m) => m[1].trim().replace(/&amp;/g, '&'));
+/** What sits between `<tag>` and `</tag>`: the text, trimmed, with a CDATA wrapper taken off and `&amp;` read back. */
+const textOf = (raw) => {
+  let text = raw.trim();
+  if (text.startsWith('<![CDATA[') && text.endsWith(']]>')) text = text.slice('<![CDATA['.length, -']]>'.length).trim();
+  return text.replaceAll('&amp;', '&');
+};
+
+/** Every `<tag>...</tag>` in a document, in order, found with indexOf so the tag name is never made into a pattern. @param {string} xml @param {string} tag */
+export const valuesOf = (xml, tag) => {
+  const open = `<${tag}>`;
+  const close = `</${tag}>`;
+  /** @type {string[]} */
+  const values = [];
+  for (let from = 0; ; ) {
+    const start = xml.indexOf(open, from);
+    if (start === -1) return values;
+    const end = xml.indexOf(close, start + open.length);
+    if (end === -1) return values;
+    values.push(textOf(xml.slice(start + open.length, end)));
+    from = end + close.length;
+  }
+};
 
 /** Every n-th item, so a sample covers the whole list and is the same on every run. */
 export const sample = (items, count) => {
