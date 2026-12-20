@@ -43,6 +43,9 @@ interface Wire {
 
 /** Answer every third party with a stub and replace the analytics module with a recorder. */
 async function stubThirdParties(page: Page): Promise<Wire> {
+  // Tracking is switched off on every host but production (utils/measurement.ts). These tests stub every third party,
+  // so they may measure on localhost.
+  await page.addInitScript(() => localStorage.setItem('wio-measure-anywhere', '1'));
   const wire: Wire = { gtm: [], thirdParty: [] };
 
   // Registered first, so it has the lowest priority. The Home carries hundreds of images, video and
