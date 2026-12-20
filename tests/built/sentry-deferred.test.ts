@@ -54,3 +54,34 @@ describe('Sentry stays off the critical path', () => {
     expect(gzipSync(holders[0].body).length, `${holders[0].name} gzip bytes`).toBeLessThan(LAZY_GZIP_BUDGET);
   });
 });
+
+describe('Sentry setup in the build', () => {
+  beforeAll(() => requireDist());
+
+  it('ships no source maps and no pointer to one: they go to Sentry, never to the site', () => {
+    const dir = join(DIST, '_astro');
+    const names = readdirSync(dir);
+    expect(names.filter((name) => name.endsWith('.map'))).toEqual([]);
+    const pointing = names
+      .filter((name) => name.endsWith('.js'))
+      // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal
+      // name comes from readdirSync over the build output directory.
+      .filter((name) => /\/\/# sourceMappingURL=/.test(readFileSync(join(dir, name), 'utf8')));
+    expect(pointing).toEqual([]);
+  });
+
+  it('keeps the page-address check in the critical path and the SDK out of it', () => {
+    // sentryContext() is a few hundred bytes and decides whether the 53 KB are fetched at all.
+    const holders = readdirSync(join(DIST, '_astro'))
+      .filter((name) => name.endsWith('.js'))
+      // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal
+      // name comes from readdirSync over the build output directory.
+      .filter((name) => readFileSync(join(DIST, '_astro', name), 'utf8').includes('.pages.dev'));
+    expect(holders.length, 'the address check must be in the build').toBeGreaterThan(0);
+    for (const name of holders) {
+      // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal
+      // name comes from readdirSync over the build output directory.
+      expect(readFileSync(join(DIST, '_astro', name), 'utf8'), name).not.toContain(SDK_MARKER);
+    }
+  });
+});

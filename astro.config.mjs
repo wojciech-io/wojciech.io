@@ -12,6 +12,10 @@ import { cardsForAstroPages, mountedUrls, mountNewSite } from './src/lib/mountRo
 import { buildPreviewLocales } from './src/lib/revolutionLocalePages.ts';
 
 const sentryAuthToken = process.env.SENTRY_AUTH_TOKEN;
+// The commit the build was made from. It names the Sentry release, so an event can be traced to a deploy
+// and the source maps uploaded below have something to attach to. Local builds have no commit in the
+// environment and report without a release.
+const sentryRelease = process.env.SENTRY_RELEASE || process.env.GITHUB_SHA || '';
 const sentryDsn = process.env.PUBLIC_SENTRY_DSN ?? 'https://eeed3e8af9a62f73f7ae309873dddc50@o4511411558678528.ingest.de.sentry.io/4511411564314704';
 // /terms/ and /pl/regulamin/ say noindex in their head; a sitemap that lists them contradicts that (audit 17.12.2026).
 const noindexSitemapPaths = new Set(['/cv/', '/privacy/', '/pl/privacy/', '/ar/privacy/', '/status/', '/bites/', '/terms/', '/pl/regulamin/']);
@@ -179,11 +183,19 @@ export default defineConfig({
       // skips the upload by itself; the explicit disable keeps local builds from
       // writing maps they have nowhere to send.
       ...(sentryAuthToken
-        ? { org: 'wojciechio', project: 'javascript-astro', authToken: sentryAuthToken }
+        ? {
+            org: 'wojciechio',
+            project: 'javascript-astro',
+            authToken: sentryAuthToken,
+            // The plugin deletes the maps from dist after the upload, so they are never published.
+            ...(sentryRelease ? { release: { name: sentryRelease } } : {}),
+          }
         : { sourcemaps: { disable: true } }),
     }),
   ],
   vite: {
     plugins: [tailwindcss()],
+    // Read by sentry.lazy.js. Empty string when the environment has no commit; the SDK then sends no release.
+    define: { 'import.meta.env.PUBLIC_SENTRY_RELEASE': JSON.stringify(sentryRelease) },
   },
 });
