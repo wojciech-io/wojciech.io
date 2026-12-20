@@ -17,7 +17,7 @@ const table = (lang: string) => WRAPPED_TABLES[lang as keyof typeof WRAPPED_TABL
 describe('the tables of the AI Wrapped page', () => {
   it('finds the strings in the code', () => {
     expect(KEYS.length).toBeGreaterThan(90);
-    expect(KEYS.some((k) => k.en === 'Make my picture')).toBe(true);
+    expect(KEYS.some((k) => k.en === 'Bring back the answer')).toBe(true);
     expect(KEYS.some((k) => k.plural?.[1] === '{n} days')).toBe(true);
   });
 
