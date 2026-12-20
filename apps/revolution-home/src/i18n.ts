@@ -59,6 +59,15 @@ export async function loadTable(cfg: I18nConfig | null): Promise<void> {
 /** The RSS feed of this page's language (src/lib/feeds.ts); languages without articles get the English one. */
 export const feedHref = (): string => feedPath(readConfig()?.lang);
 
+/* The languages that have a free folder page (src/pages/[locale]/packs/). */
+const PACK_LANGS = ['pl', 'de', 'es', 'it', 'dk', 'no', 'jp', 'ar'] as const;
+/** A free folder page in this page's language. The prefix comes from the fixed list, never from the page itself. */
+export const packHref = (id: 'gtm-agent'): string => {
+  const lang = readConfig()?.lang;
+  const prefix = PACK_LANGS.find((l) => l === lang);
+  return `${prefix ? `/${prefix}` : ''}/packs/${id}/`;
+};
+
 /* ---------------------------------------------------------------- the same rules as revolutionI18n.ts */
 
 const INLINE = new Set(['a', 'abbr', 'b', 'bdi', 'br', 'cite', 'code', 'em', 'kbd', 'mark', 'q', 's', 'small', 'span', 'strong', 'sub', 'sup', 'time', 'u', 'wbr']);

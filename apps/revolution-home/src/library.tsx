@@ -8,6 +8,7 @@ import { library } from './data/library';
 import { APPS } from './showcase';
 import { AppCover, AppSprite } from './apps';
 import { Ph, type PhName } from './ph';
+import { packHref } from './i18n';
 
 type Fact = { label: string; value: string };
 type Item = {
@@ -142,6 +143,8 @@ const meta = (i: Item) => {
   return i.kind === 'Workflow' ? i.kind : i.open?.size ?? i.kind;
 };
 const narrow = () => matchMedia('(max-width: 899px)').matches;
+/* The five skills from the old public repo now live on in a free folder; their rows stay and point at its page. */
+const newer = (i: Item) => (i.slug.startsWith('gtm-skill-') ? ('gtm-agent' as const) : null);
 
 function Row({ i, lit, first, on }: { i: Item; lit: boolean; first: boolean; on: ReturnType<typeof usePick>[1] }) {
   const open = lit || first;
@@ -158,6 +161,7 @@ function Row({ i, lit, first, on }: { i: Item; lit: boolean; first: boolean; on:
       <div className="lb-side" id={`lr-${i.slug}`}>
         <div className="lb-reader" role="group" aria-labelledby={`lb-${i.slug}`}>
           <p>{i.summary}</p>
+          {newer(i) && <div className="lb-newer"><span>A newer version of this skill is in the free GTM agent folder.</span><a href={packHref(newer(i)!)}>See the folder</a></div>}
           {open ? <File i={i} /> : <div className="lb-doc" />}
           <div className="lb-do">{i.open?.command && <Command c={i.open.command} />}<Act i={i} full />{isCopy(i) && <a className="lb-act" href={i.open?.href} {...ext(i.open?.href)} aria-label="Open it in a new tab"><Ph n="arrow-up-right" s={16} /></a>}</div>
         </div>
