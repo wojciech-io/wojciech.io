@@ -6,19 +6,21 @@ import APPS_DATA from './data/apps.json';
 import { Ph } from './ph';
 
 type Shot = { id: string; title: string; text?: string };
-type App = { more?: [string, string]; k: string; name: string; icon: string; tag: string; sum: string; url: string; state: string; stack: string[]; data: string; shots: Shot[] };
+type App = { more?: [string, string]; k: string; q: string; name: string; icon: string; tag: string; sum: string; url: string; state: string; stack: string[]; data: string; shots: Shot[] };
 const A = APPS_DATA as Record<string, { title: string; summary: string; stack: string[]; status: string; tagline: string; shots: Shot[]; facts: { label: string; value: string }[] }>;
 const fact = (k: string, l: string) => A[k]?.facts?.find((f) => f.label === l)?.value ?? '';
 export const APPS: App[] = [
-  { k: 'relora', name: 'Relora', icon: 'relora', tag: A.relora.tagline, sum: A.relora.summary, url: '/revolution/demos/relora/', state: 'Live demo', stack: A.relora.stack, data: fact('relora', 'Data'),
+  { k: 'relora', q: 'relora', name: 'Relora', icon: 'relora', tag: A.relora.tagline, sum: A.relora.summary, url: '/revolution/demos/relora/', state: 'Live demo', stack: A.relora.stack, data: fact('relora', 'Data'),
     shots: A.relora.shots },
-  { k: 'adsai', name: 'AdsAI', icon: 'adsai', tag: A.adsai.tagline, sum: A.adsai.summary, url: '/revolution/demos/adsai/', more: ['Format', fact('adsai', 'Format')], state: 'Live demo', stack: A.adsai.stack, data: fact('adsai', 'Data'),
+  { k: 'adsai', q: 'spendra', name: 'Spendra', icon: 'adsai', tag: A.adsai.tagline, sum: A.adsai.summary, url: '/revolution/demos/spendra/', more: ['Format', fact('adsai', 'Format')], state: 'Live demo', stack: A.adsai.stack, data: fact('adsai', 'Data'),
     shots: A.adsai.shots },
-  { k: 'growth', name: 'Growth B2C', icon: 'growth', tag: 'See the step where people stop', sum: A['growth-analytics-b2c'].summary, url: '/revolution/demos/growth/', more: ['State', fact('growth-analytics-b2c', 'State')], state: 'Prototype', stack: [], data: fact('growth-analytics-b2c', 'Data'),
+  { k: 'growth', q: 'dacapo', name: 'Dacapo', icon: 'growth', tag: 'See the step where people stop', sum: A['growth-analytics-b2c'].summary, url: '/revolution/demos/dacapo/', more: ['State', fact('growth-analytics-b2c', 'State')], state: 'Prototype', stack: [], data: fact('growth-analytics-b2c', 'Data'),
     shots: [{ id: 'funnel', title: 'The funnel, step by step' }, { id: 'cohorts', title: 'Who comes back within 90 days' }, { id: 'change', title: 'What changed since last month' }] },
-  { k: 'woody', name: 'Woody', icon: 'woody', tag: A.woody.tagline, sum: A.woody.summary, url: '/revolution/demos/woody/', more: ['State', fact('woody', 'State')], state: 'Prototype', stack: [], data: fact('woody', 'Data'),
+  { k: 'woody', q: 'woody', name: 'Woody', icon: 'woody', tag: A.woody.tagline, sum: A.woody.summary, url: '/revolution/demos/woody/', more: ['State', fact('woody', 'State')], state: 'Prototype', stack: [], data: fact('woody', 'Data'),
     shots: [{ id: 'review', title: 'Texts waiting for a decision' }, { id: 'text', title: 'One draft in the brand voice' }, { id: 'book', title: 'The brand book it writes from' }] },
 ];
+/** The app of a `?app=` value: its public name (`spendra`), or the key it had before it got one (`adsai`). */
+export const appOf = (q: string | null) => APPS.find((x) => x.q === q || x.k === q);
 const DWELL = 4200;
 
 export function Showcase({ theme }: { theme: string }) {
@@ -53,7 +55,7 @@ export function Showcase({ theme }: { theme: string }) {
             <p>{app.sum}</p>
             <ol className="pk__steps">{app.shots.map((x, i) => (
               <li key={x.id}><button type="button" className={i === s ? 'on' : ''} onClick={() => setS(i)}><span>{String(i + 1).padStart(2, '0')}</span>{x.title}</button></li>))}</ol>
-            <span className="pk__acts"><a className="pk__go" href={app.url} target="_blank" rel="noopener">Open {app.name}</a><a className="pk__more" href={`app.html?app=${app.k}`}>How it works</a></span>
+            <span className="pk__acts"><a className="pk__go" href={app.url} target="_blank" rel="noopener">Open {app.name}</a><a className="pk__more" href={`app.html?app=${app.q}`}>How it works</a></span>
           </div>
         </div>
         <div className="pk__stage" aria-live="polite">

@@ -41,7 +41,7 @@ earlier deployment back. `apps/lead-cron` is deployed by hand
 
 - `https://wojciech.io`: public site
 - `https://app.wojciech.io`: private, behind Cloudflare Access
-- `https://gh.wojciech.io`: GrowthHub
+- `https://gh.wojciech.io`: Weft (the app in `apps/growthhub/`)
 - `subscribe.`, `notch.` and `academy.wojciech.io`: redirect to pages on `wojciech.io`
 
 ## Documentation

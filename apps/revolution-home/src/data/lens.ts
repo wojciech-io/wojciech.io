@@ -52,9 +52,9 @@ export const LENSES: Record<Lens['key'], Lens> = {
       h: ['What I build', 'for GTM'],
       items: [
         { t: 'Pipeline architecture', pic: 'layers', d: 'CRM, outbound, and paid connected into one operating model.', pts: ['Shared lifecycle stages in the CRM', 'Outbound and paid writing to the same records', 'One pipeline view for the Monday review'], tools: ['HubSpot', 'Pipedrive', 'Make'], link: ['Case: form to CRM handoff', 'work/form-to-crm-handoff.html'] },
-        { t: 'RevOps and attribution', pic: 'gauge', d: 'Stage definitions and reports that show where deals stall.', pts: ['Stage definitions sales agrees to', 'Routing with an owner per segment', 'Attribution from first touch to won'], tools: ['GA4', 'PostHog', 'HubSpot'], link: ['See the performance hub', 'apps/marketing-performance-hub.html'] },
+        { t: 'RevOps and attribution', pic: 'gauge', d: 'Stage definitions and reports that show where deals stall.', pts: ['Stage definitions sales agrees to', 'Routing with an owner per segment', 'Attribution from first touch to won'], tools: ['GA4', 'PostHog', 'HubSpot'], link: ['See Unisono', 'apps/unisono.html'] },
         { t: 'Outbound', pic: 'chat', d: 'Account lists scored on buying signals, with AI drafts a person approves.', pts: ['ICP score from real buying signals', 'A drafted first line per account', 'A human check before anything is sent'], tools: ['Apollo', 'LinkedIn', 'Claude'], link: ['See Relora', 'app.html?app=relora'] },
-        { t: 'Paid decisions', pic: 'receipt', d: 'AdsAI puts today’s decisions above the charts. About $5 per optimisation run.', pts: ['A decision queue with the data inline', 'One row per campaign: ICP fit, ROAS, state', 'Budget and pacing alerts in the morning'], tools: ['Google Ads'], link: ['See AdsAI', 'app.html?app=adsai'] },
+        { t: 'Paid decisions', pic: 'receipt', d: 'Spendra puts today’s decisions above the charts. About $5 per optimisation run.', pts: ['A decision queue with the data inline', 'One row per campaign: ICP fit, ROAS, state', 'Budget and pacing alerts in the morning'], tools: ['Google Ads'], link: ['See Spendra', 'app.html?app=spendra'] },
       ],
     },
     proof: 'cost',
@@ -75,7 +75,7 @@ export const LENSES: Record<Lens['key'], Lens> = {
       ['Do you hand it over or run it?', 'Both work. I build it, run it until the numbers hold, then hand it over with the documentation.'],
     ],
     cta: 'Show me where your pipeline leaks',
-    related: [['Case', 'Form-to-CRM handoff', 'work/form-to-crm-handoff.html'], ['App', 'Lead review agent', 'apps/inbound-lead-review-agent.html'], ['Note', 'Put a review step before an AI-driven CRM update', 'insights/ai-review-before-crm-write.html']],
+    related: [['Case', 'Form-to-CRM handoff', 'work/form-to-crm-handoff.html'], ['App', 'Vetta', 'apps/vetta.html'], ['Note', 'Put a review step before an AI-driven CRM update', 'insights/ai-review-before-crm-write.html']],
   },
 
   marketing: {
@@ -98,7 +98,7 @@ export const LENSES: Record<Lens['key'], Lens> = {
       h: ['Marketing', 'I build'],
       items: [
         { t: 'Positioning', pic: 'keys', d: 'One sentence on who you are for and why you win. The site, the deck and outbound all use it.', pts: ['One positioning sentence', 'A message house for site and sales', 'A homepage rewritten to it'], tools: ['Claude', 'Notion'], link: ['See Woody', 'app.html?app=woody'] },
-        { t: 'Traceable demand', pic: 'funnel', d: 'Channels and content tagged so every lead shows its source in the CRM.', pts: ['Source rules shared by the CRM and analytics', 'Content mapped to pipeline stages', 'A monthly channel review'], tools: ['Google Ads', 'GA4'], link: ['See the performance hub', 'apps/marketing-performance-hub.html'] },
+        { t: 'Traceable demand', pic: 'funnel', d: 'Channels and content tagged so every lead shows its source in the CRM.', pts: ['Source rules shared by the CRM and analytics', 'Content mapped to pipeline stages', 'A monthly channel review'], tools: ['Google Ads', 'GA4'], link: ['See Unisono', 'apps/unisono.html'] },
         { t: 'Point of view', pic: 'chat', d: 'I publish one opinion a week on LinkedIn and the blog. Sales picks the topics with me.', pts: ['Content pillars agreed with sales', 'A weekly publishing rhythm', 'A voice check before anything is published'], tools: ['Canva', 'Figma'], link: ['Read the notes', 'insights.html'] },
       ],
     },
@@ -119,7 +119,7 @@ export const LENSES: Record<Lens['key'], Lens> = {
       ['How do you measure marketing that has no direct attribution?', 'By what moves pipeline, not what moves impressions. I set the model up front so we agree on what counts before the spend starts.'],
     ],
     cta: 'Show me which channel pays',
-    related: [['App', 'Marketing performance hub', 'apps/marketing-performance-hub.html'], ['Case', 'Industry landing pages', 'work/industry-landing-pages.html'], ['Case', 'Multichannel data engine', 'work/multichannel-data-engine.html']],
+    related: [['App', 'Unisono', 'apps/unisono.html'], ['Case', 'Industry landing pages', 'work/industry-landing-pages.html'], ['Case', 'Multichannel data engine', 'work/multichannel-data-engine.html']],
   },
 
   growth: {
@@ -142,8 +142,8 @@ export const LENSES: Record<Lens['key'], Lens> = {
     builds: {
       h: ['How it', 'runs'],
       items: [
-        { t: 'Weekly experiments', pic: 'toggle', d: 'A ranked backlog, one test a week, results read in revenue.', pts: ['A backlog ranked by impact, confidence and ease', 'One test a week', 'Results read in revenue'], tools: ['PostHog', 'GA4'], link: ['See growth analytics', 'apps/service-growth-analytics.html'] },
-        { t: 'Activation and retention', pic: 'bars', d: 'I define the activation event, track it in PostHog and fix the step where users drop.', pts: ['The activation event, defined and tracked', 'Weekly cohorts in PostHog', 'Fixes for the step where users drop'], tools: ['Supabase', 'PostHog'], link: ['See Growth B2C', 'app.html?app=growth'] },
+        { t: 'Weekly experiments', pic: 'toggle', d: 'A ranked backlog, one test a week, results read in revenue.', pts: ['A backlog ranked by impact, confidence and ease', 'One test a week', 'Results read in revenue'], tools: ['PostHog', 'GA4'], link: ['See Eligo', 'apps/eligo.html'] },
+        { t: 'Activation and retention', pic: 'bars', d: 'I define the activation event, track it in PostHog and fix the step where users drop.', pts: ['The activation event, defined and tracked', 'Weekly cohorts in PostHog', 'Fixes for the step where users drop'], tools: ['Supabase', 'PostHog'], link: ['See Dacapo', 'app.html?app=dacapo'] },
         { t: 'Lifecycle messaging', pic: 'letter', d: 'Emails and in-app messages triggered by what users do, set up once in the CRM.', pts: ['Triggers set by what users do', 'Messages set up once in the CRM', 'Every branch reported in the CRM'], tools: ['Slack', 'Notion', 'Make'], link: ['Case: lifecycle interventions', 'work/lifecycle-intervention-design.html'] },
       ],
     },
@@ -164,6 +164,6 @@ export const LENSES: Record<Lens['key'], Lens> = {
       ['How do you decide what to test first?', 'By size of the leak, not by ease of the test. The cheapest experiment on the smallest step is a waste of a sprint.'],
     ],
     cta: 'Show me the step that leaks',
-    related: [['Note', 'Measure activation with a mature denominator', 'insights/measure-mature-cohorts.html'], ['App', 'Service growth analytics', 'apps/service-growth-analytics.html'], ['Case', 'Ecommerce funnel diagnosis', 'work/ecommerce-funnel-diagnosis.html']],
+    related: [['Note', 'Measure activation with a mature denominator', 'insights/measure-mature-cohorts.html'], ['App', 'Eligo', 'apps/eligo.html'], ['Case', 'Ecommerce funnel diagnosis', 'work/ecommerce-funnel-diagnosis.html']],
   },
 };

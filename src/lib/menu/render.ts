@@ -48,9 +48,10 @@ function link(i: MenuItem, o: MenuOptions, at: string): string {
 const allLink = (i: MenuItem, o: MenuOptions): string => `<a class="nav__all" href="${esc(o.href(i.href))}"><span>${esc(o.t(i.t))}</span></a>`;
 const bookLink = (o: MenuOptions, at: string): string => `<a class="nav__cta" href="${esc(o.book.href)}" ${o.book.attrs} data-mp-cta="Book a call" data-mp-location="${at}">${esc(o.t('Book a call'))}</a>`;
 
-/** The news of the moment in the bar: a lime tag and one line, shortened below 1100 px. */
+/** The news of the moment in the bar: a lime tag and one line, shortened below 1100 px. It sits in a cell that takes the room the
+    other items leave, and menu.css shows it only when that room is enough, so no language can push the bar past the screen. */
 const newsPill = (o: MenuOptions): string => (NEWS
-  ? `<a class="nav__news" href="${esc(o.href(NEWS.href))}" data-mp-cta="${esc(NEWS.short)}" data-mp-location="header_news"><b>${esc(o.t(NEWS.tag))}</b><span class="nav__news-l">${esc(o.t(NEWS.t))}</span><span class="nav__news-s">${esc(o.t(NEWS.short))}</span></a>`
+  ? `<div class="nav__news-box"><a class="nav__news" href="${esc(o.href(NEWS.href))}" data-mp-cta="${esc(NEWS.short)}" data-mp-location="header_news"><b>${esc(o.t(NEWS.tag))}</b><span class="nav__news-l">${esc(o.t(NEWS.t))}</span><span class="nav__news-s">${esc(o.t(NEWS.short))}</span></a></div>`
   : '');
 
 /** `.lang__b`, `.lang__p` and its list are also read by src/lib/revolutionLocalePages.ts, which links the languages at build. */

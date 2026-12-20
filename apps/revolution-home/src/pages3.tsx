@@ -231,7 +231,7 @@ function Tools() {
         <p className="q-p">Every screen is the running tool on made-up sample data.</p>
         <div className="q-tabs q-tabs--lg" role="group" aria-label="Tools">{list.map((x, i) => <button key={x.k} type="button" aria-pressed={i === k} className={i === k ? 'on' : ''} onClick={() => setK(i)}><img src={`/revolution/h/screen/${x.icon}-mark.svg`} alt="" width="22" height="22" />{x.name}</button>)}</div>
         <p className="q-p q-tools__d" key={a.k}>{a.sum}</p>
-        <a className="y-pill" href={`app.html?app=${a.k}`}>How {a.name} works</a>
+        <a className="y-pill" href={`app.html?app=${a.q}`}>How {a.name} works</a>
       </div>
       <div className="q-tools__ui" key={'u' + a.k}><AppUI app={a.k} id={a.shots[0].id} /></div>
     </In>

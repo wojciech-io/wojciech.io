@@ -26,7 +26,7 @@ function useMode() {
 
 export const N = ({ v, d = 0 }: { v: number; d?: number }) => <NumberFlow value={v} locales={d ? "en-US" : "pl-PL"} format={{ useGrouping: "always", minimumFractionDigits: d, maximumFractionDigits: d }} />
 
-/** A tool without its own mark gets its icon in the tile the site uses for the AdsAI mark. */
+/** A tool without its own mark gets its icon in the tile the site uses for the Spendra mark. */
 export const Mark = ({ n }: { n: IconName }) => <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden="true"><rect width="32" height="32" rx="6" fill="#0A0A0A" /><g transform="translate(7 7)" color="#D2FF00"><Icon n={n} size={18} w={2} /></g></svg>
 
 export function Seg<T extends string>({ id, label, value, options, onChange }: { id: string; label: string; value: T; options: readonly (readonly [T, string])[]; onChange: (v: T) => void }) {

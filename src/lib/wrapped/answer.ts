@@ -49,7 +49,7 @@ export function hundred(list: number[]): number[] {
 }
 
 /* Every balanced {...} in the text, with the talk around it ignored. */
-function blocks(s: string) {
+export function blocks(s: string) {
   const out: string[] = []; let depth = 0, from = 0, quoted = false;
   for (let i = 0; i < s.length; i++) {
     const ch = s[i];
