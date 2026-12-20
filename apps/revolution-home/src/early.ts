@@ -29,6 +29,9 @@ function twinOf(root: HTMLElement, old: HTMLElement): () => HTMLElement | null {
 type Field = HTMLInputElement | HTMLTextAreaElement;
 const isField = (el: Element | null): el is Field => el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement;
 const isTick = (el: Field): el is HTMLInputElement => el instanceof HTMLInputElement && /^(checkbox|radio)$/.test(el.type);
+/** Only these have a caret. On the rest (email, number, date...) setSelectionRange throws InvalidStateError, and some WebKit versions answer selectionStart with a number there. */
+const hasCaret = (el: Field) => el instanceof HTMLTextAreaElement || /^(text|search|tel|url|password)$/.test(el.type);
+const caretOf = (el: Field): number | null => { if (!hasCaret(el)) return null; try { return el.selectionStart; } catch { return null; } };
 const changed = (el: Field) => (isTick(el) ? el.checked !== el.defaultChecked : el.value !== el.defaultValue);
 
 /** A field of the same form in the new page, by its place in the form. */
@@ -51,7 +54,7 @@ export function takeEarly(root: HTMLElement): () => void {
   const fields = [...root.querySelectorAll<Field>('input, textarea')].filter(changed).map((old) => ({ old, twin: fieldTwin(root, old) }));
   const active = document.activeElement instanceof HTMLElement && root.contains(document.activeElement) ? document.activeElement : null;
   const focus = active && (isField(active) ? fieldTwin(root, active) : twinOf(root, active));
-  const caret = isField(active) && !isTick(active) ? active.selectionStart : null;
+  const caret = isField(active) ? caretOf(active) : null;
   const target = held && twinOf(root, held);
 
   return () => {
@@ -59,7 +62,9 @@ export function takeEarly(root: HTMLElement): () => void {
     const at = focus?.();
     at?.focus({ preventScroll: true });
     // An email field has no caret to set; there the browser puts it at the end.
-    if (isField(at ?? null) && caret !== null) (at as Field).setSelectionRange(caret, caret);
+    if (isField(at ?? null) && caret !== null) {
+      try { (at as Field).setSelectionRange(caret, caret); } catch { /* the control kept no caret: the focus above is all it needs */ }
+    }
 
     const el = target?.();
     if (held instanceof HTMLFormElement) (el as HTMLFormElement | null | undefined)?.requestSubmit();

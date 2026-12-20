@@ -2,7 +2,14 @@
 // a marketing page needs it before the page is usable. On a throttled phone it competes with the
 // stylesheet and the hero image for bandwidth, so it loads once the page has finished loading and the
 // main thread is idle. Errors raised before then are kept and reported when it arrives.
-if (import.meta.env.PROD) {
+//
+// Only real visitors report. The same production build is served on 127.0.0.1 by the end-to-end suite and on
+// *.pages.dev for previews, so the address of the page decides, not the build mode (see sentry.env.js).
+import { sentryContext } from './sentry.env.js';
+
+const context = sentryContext({ hostname: location.hostname, webdriver: navigator.webdriver });
+
+if (import.meta.env.PROD && context.report) {
   const missed = [];
   const keep = (event) => {
     if (missed.length < 20) missed.push(event);
@@ -13,7 +20,7 @@ if (import.meta.env.PROD) {
   const start = async () => {
     try {
       const lazy = await import('./sentry.lazy.js');
-      lazy.start();
+      lazy.start(context.environment);
       for (const event of missed) {
         lazy.capture(event.reason ?? event.error ?? new Error(event.message || 'Unknown error'));
       }
