@@ -14,6 +14,8 @@ import Marks from '../Marks.astro';
 import JobIcon from '../JobIcon.astro';
 import PickCell from '../PickCell.astro';
 import Sub from '../Sub.astro';
+import Prompt from '../Prompt.astro';
+import { jobText } from '../../../lib/model-texts';
 import '../../../../apps/revolution-home/src/keys.css';
 import '../../../styles/insights.css';
 import '../../../styles/models.css';
@@ -21,6 +23,7 @@ import '../../../styles/models.css';
 interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = tFor(lang); const meta = LANG_META[lang]; const GRADES = gradesOf(t);
+const guides = JOBS.flatMap((job) => { const text = jobText(job.id, lang); return text ? [{ job, text }] : []; });
 /* the strongest overall first; a column can be pressed to sort by one job */
 const order = [...MODELS].sort((a, b) => (b.index ?? -1) - (a.index ?? -1));
 const icon = (id: string) => `<svg viewBox="0 0 256 256" aria-hidden="true"><use href="#ji-${id}"></use></svg>`;
@@ -97,6 +100,10 @@ const schema = [
       </div>
     </section>
 
+    {guides.length > 0 && <section class="pg-sec"><h2 class="t-h2">{t('How to choose, job by job')}</h2>
+      <div class="m-pick">{guides.map(({ job, text }, i) => <details id={`choose-${job.id}`} name="choose" open={i === 0}><summary><JobIcon id={job.id} s={24} /><span>{t(job.name)}</span></summary>
+        <div class="m-pick__b"><p>{text.choose}</p><h3>{t('Check before you use the result')}</h3><ul>{text.checks.map((c) => <li>{c}</li>)}</ul>
+          <h3>{t('Prompts to start with')}</h3><div class="m-pick__p">{text.prompts.map((x) => <Prompt text={x} t={t} />)}</div></div></details>)}</div></section>}
     <section class="page-ask pg-sec"><div class="panel cmp-ask"><div><h2 class="t-h3">{t('Down to two or three?')}</h2><p class="pg-lede">{t('Put them next to each other and keep the result as a PDF.')}</p></div><a class="btnx btnx--ink" href={t.path('/models/compare/')}>{t('Compare models')}</a></div></section>
   </div>
   {lang !== 'en' && <script type="application/json" id="m-t" set:html={pageTable(lang)} />}

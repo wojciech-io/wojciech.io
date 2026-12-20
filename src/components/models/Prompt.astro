@@ -1,0 +1,17 @@
+---
+// A prompt to take: its words and a button that copies them.
+import type { T } from '../../lib/models-i18n';
+
+interface Props { text: string; t: T }
+const { text, t } = Astro.props;
+---
+
+<div class="m-prompt" data-prompt><p>{text}</p><button type="button" class="btnx" data-done={t('Copied')}>{t('Copy the prompt')}</button></div>
+
+<script>
+  document.addEventListener('click', async (e) => {
+    const b = (e.target as Element).closest<HTMLButtonElement>('[data-prompt] button'); const p = b?.previousElementSibling; if (!b || !p || b.dataset.was) return;
+    try { await navigator.clipboard.writeText(p.textContent!.trim()); } catch { getSelection()?.selectAllChildren(p); return; }
+    b.dataset.was = b.textContent!; b.textContent = b.dataset.done!; setTimeout(() => { b.textContent = b.dataset.was!; delete b.dataset.was; }, 1800);
+  });
+</script>
