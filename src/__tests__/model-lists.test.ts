@@ -2,7 +2,7 @@ import { execFileSync } from 'node:child_process';
 import { readFileSync, readdirSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { BOARDS, JOBS, MODELS, ROWS } from '../data/models';
-import { entries, onList, picks, sourcesOf } from '../lib/models';
+import { entries, onList, picks, pts, sourcesOf } from '../lib/models';
 
 const DIR = 'src/data/model-lists';
 const extra = readdirSync(DIR)
@@ -73,5 +73,21 @@ describe('a row read from a page', () => {
     expect(() => check(['GPT-6.3 Astra (max)|1942|9.43'], '2026-12-18')).not.toThrow();
     expect(() => check(['GPT-6.3 Astra|1942\n# low: yes'])).toThrow();
     expect(() => check(['GPT-6.3 Astra|1942'], '2026-12-18\n# weight: 5')).toThrow();
+  });
+});
+
+describe('a model with no points on the main list', () => {
+  it('still gets the weighted mean of the other lists that have it', () => {
+    let seen = 0;
+    for (const job of JOBS.filter((j) => ROWS[j.id])) {
+      const top = Math.max(...ROWS[job.id].map((r) => r[1]));
+      for (const e of entries(job.id)) {
+        if (onList(job.kind, e.score, top) > 0) continue; seen++;
+        /* its points on each other list, by that list's own rule */
+        const there = BOARDS.filter((b) => b.job === job.id).map((b) => { const mine = b.rows.filter((r) => r[0] === e.name).map((r) => r[1]); const best = (b.low ? Math.min : Math.max)(...b.rows.map((r) => r[1])); return mine.length ? onList(b.kind, (b.low ? Math.min : Math.max)(...mine), best, b.low) : 0; });
+        expect(pts(job, e) > 0, `${job.id} ${e.name}`).toBe(there.some((p) => Math.round(p) > 0));
+      }
+    }
+    expect(seen).toBeGreaterThan(0);
   });
 });

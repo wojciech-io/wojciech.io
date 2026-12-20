@@ -6,16 +6,9 @@ Nothing leaves your computer. No model reads your chats and no file is uploaded.
 
 ## Run it
 
-From a clone of this repo, once:
+To use the tool, take it from its own public repo, [ai-wrapped-cli](https://github.com/wojciechluszczynski/ai-wrapped-cli). Its README has the steps.
 
-```bash
-npm install
-npx playwright install chromium
-```
-
-The second line downloads the browser that draws the picture. If you have Google Chrome, the tool can use that instead.
-
-Then point it at one or more unzipped exports:
+The copy here is for work on the site. After `npm install` and `npx playwright install chromium`:
 
 ```bash
 npm run wrapped -- ~/Downloads/chatgpt-export ~/Downloads/claude-export
