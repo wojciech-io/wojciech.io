@@ -6,7 +6,7 @@ Three mails share one template in `apps/subscribe/src/email/`:
 |---|---|---|
 | Confirmation (double opt-in) | `confirmation.ts` | `apps/subscribe/functions/api/subscribe.ts` |
 | Welcome note | `welcome.ts` | `apps/subscribe/functions/api/confirm.ts`, after the confirming click |
-| The issue | `issue.ts` | the sender of the issues, from the HTML this repo builds |
+| The issue | `issue.ts` | `apps/espresso`, the daily Worker described below |
 
 `frame.ts` holds what all three share: the grey page, the white cards, the masthead, the foot, buttons, links,
 colours, the dark theme and the phone widths. `promo.ts` holds the two closing cards: the podcast on black and the
@@ -48,6 +48,38 @@ Fields worth knowing:
 
 The HTML holds two placeholders the sender fills in per reader: `{{UNSUBSCRIBE_URL}}` and `{{PREFERENCES_URL}}`. The
 sender also puts the unsubscribe address into the `List-Unsubscribe` and `List-Unsubscribe-Post` headers.
+
+## The daily issue
+
+`apps/espresso` is a Cloudflare Workflow. It needs no computer of the owner to be on.
+
+| Time in Warsaw, Monday to Friday | What happens | File |
+|---|---|---|
+| 7:30 | Reads the sources and leaves out what the last two weeks used | `sources.ts`, `feeds.ts` |
+| | The model chooses the stories, this code opens their articles, the model writes both editions | `write.ts` |
+| | The check: every figure stands in that story's article, every link comes from the source, the copy rules hold. A failed text goes back, three attempts at most | `write.ts`, `issue.ts` |
+| 8:00 | Sends each edition to its readers, each mail with its own signed unsubscribe link | `send.ts` |
+| after | A note to hello@wojciech.io: what went out, who joined or left, what broke | `list.ts`, `send.ts` |
+
+When a check fails, nothing goes to readers and the note says why. One issue a day and language leaves, also when a run
+is repeated. The list in Resend is only read.
+
+`ESPRESSO_MODE` in `apps/espresso/wrangler.toml` is `trial`: both editions go to hello@wojciech.io only. `live` sends to
+the readers; switch off any other sender of the issue first. A trial at any time:
+
+```bash
+npx wrangler workflows trigger ai-espresso '{"trial":true}' --config apps/espresso/wrangler.toml
+```
+
+`.github/workflows/espresso-deploy.yml` deploys the Worker after a merge that touches it and passes on these repository
+secrets (names only):
+
+| Name | What it does |
+|---|---|
+| `ANTHROPIC_API_KEY` | chooses and writes: one choice and up to three attempts a day, with a fixed limit of tokens each |
+| `RESEND_API_KEY` | reads the list and sends; it needs full access, a sending-only key cannot read contacts |
+| `AI_ESPRESSO_UNSUBSCRIBE_SECRET` | signs the unsubscribe links; without it `live` sends nothing |
+| `AI_ESPRESSO_PL_READERS` | addresses that get the Polish edition; everyone else gets the English one |
 
 ## Previews
 

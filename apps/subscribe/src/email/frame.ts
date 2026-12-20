@@ -135,7 +135,8 @@ export interface FooterInput {
 }
 
 /** The headshot of the booking mails and the signature, round. */
-export const photo = (size: number, center = false): string => `<img src="${SITE}/images/email/avatar-2026.png" width="${size}" height="${size}" alt="${SENDER}" style="display:block;${center ? 'margin:0 auto;' : ''}border:0;width:${size}px;height:${size}px;border-radius:${size / 2}px;">`;
+// ?v=2: the copy without it is cached on the edge with a header that stops mail programs on the web from showing it.
+export const photo = (size: number, center = false): string => `<img src="${SITE}/images/email/avatar-2026.png?v=2" width="${size}" height="${size}" alt="${SENDER}" style="display:block;${center ? 'margin:0 auto;' : ''}border:0;width:${size}px;height:${size}px;border-radius:${size / 2}px;">`;
 
 /** The foot, centred on the page under the cards: who writes, why the reader gets this, and the way out. */
 export function footer(o: FooterInput): string {
