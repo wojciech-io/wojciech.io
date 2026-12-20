@@ -10,6 +10,8 @@ import { ALL_LOCALES } from './src/data/locale-codes.ts';
 import { versionPreviewTree } from './src/lib/previewAssetVersions.ts';
 import { cardsForAstroPages, mountedUrls, mountNewSite } from './src/lib/mountRoot.ts';
 import { buildPreviewLocales } from './src/lib/revolutionLocalePages.ts';
+import { NOTE_PUBLISHED } from './src/data/rootSeo.ts';
+import { articleChangedOn, sitemapLastmod } from './src/lib/sitemapLastmod.ts';
 
 const sentryAuthToken = process.env.SENTRY_AUTH_TOKEN;
 // The commit the build was made from. It names the Sentry release, so an event can be traced to a deploy
@@ -77,7 +79,7 @@ function mountNewSiteAtRoot() {
 }
 
 const articleLocales = ALL_LOCALES;
-/** @returns {Map<string, string>} locale:slug → ISO date string (YYYY-MM-DD) */
+/** @returns {Map<string, string>} locale:slug → the day the article last changed (YYYY-MM-DD): updatedAt, else publishedAt */
 function buildArticleDateMap() {
   const map = new Map();
   // Auto-discover all article slugs from the content directory
@@ -91,19 +93,19 @@ function buildArticleDateMap() {
       const prefix = locale === 'en' ? '' : `${locale}/`;
       const filePath = new URL(`./src/content/insights/${prefix}${slug}.mdx`, import.meta.url);
       if (!existsSync(filePath)) continue;
-      try {
-        const content = readFileSync(filePath, 'utf-8');
-        const match = content.match(/publishedAt:\s*["']?(\d{4}-\d{2}-\d{2})["']?/);
-        if (!match) continue;
-        map.set(`${locale}:${slug}`, match[1]);
-      } catch { /* locale article doesn't exist, skip */ }
+      const day = articleChangedOn(readFileSync(filePath, 'utf-8'));
+      if (day) map.set(`${locale}:${slug}`, day);
     }
   }
   return map;
 }
 
-const articleDates = buildArticleDateMap();
-const SITE_LASTMOD = new Date().toISOString().split('T')[0];
+const lastmodSources = {
+  articles: buildArticleDateMap(),
+  notes: NOTE_PUBLISHED,
+  // The day the model prices and scores were last checked; the model pages and the comparison index change with it.
+  modelsChecked: JSON.parse(readFileSync(new URL('./src/data/models.json', import.meta.url), 'utf-8')).checked,
+};
 
 const isIndexableSitemapUrl = (/** @type {string} */ page) => {
   const url = new URL(page);
@@ -121,18 +123,17 @@ const isIndexableSitemapUrl = (/** @type {string} */ page) => {
 // @ts-ignore — sitemap uses EnumChangefreq which can't be expressed in JSDoc .mjs
 const serializeSitemapItem = (/** @type {any} */ item) => {
   const path = new URL(item.url).pathname;
-  const articleMatch = path.match(/^\/(?:(de|dk|no|jp|it|es|pl)\/)?insights\/([^/]+)\//);
-  if (articleMatch) {
-    const locale = articleMatch[1] ?? 'en';
-    const slug = articleMatch[2];
-    return { ...item, lastmod: articleDates.get(`${locale}:${slug}`) ?? SITE_LASTMOD, changefreq: 'monthly', priority: 0.8 };
-  }
-  if (path === '/') return { ...item, lastmod: SITE_LASTMOD, changefreq: 'weekly', priority: 1.0 };
-  if (path === '/insights/') return { ...item, lastmod: SITE_LASTMOD, changefreq: 'weekly', priority: 0.9 };
-  if (['/about/', '/work/', '/ai-systems/', '/contact/', '/now/', '/resources/'].includes(path)) {
-    return { ...item, lastmod: SITE_LASTMOD, changefreq: 'monthly', priority: 0.7 };
-  }
-  return { ...item, lastmod: SITE_LASTMOD, changefreq: 'monthly', priority: 0.5 };
+  // `lastmod` is the day the page's content last changed, or absent. It used to be the day of the build for
+  // everything that was not an article, which told crawlers the whole site changed every day.
+  const rest = { ...item };
+  delete rest.lastmod;
+  const lastmod = sitemapLastmod(path, lastmodSources);
+  const withDay = (/** @type {Record<string, unknown>} */ extra) => ({ ...rest, ...extra, ...(lastmod ? { lastmod } : {}) });
+  if (/^\/(?:(?:de|dk|no|jp|it|es|pl)\/)?insights\/[^/]+\/$/.test(path)) return withDay({ changefreq: 'monthly', priority: 0.8 });
+  if (path === '/') return withDay({ changefreq: 'weekly', priority: 1.0 });
+  if (path === '/insights/') return withDay({ changefreq: 'weekly', priority: 0.9 });
+  if (['/about/', '/work/', '/ai-systems/', '/contact/', '/now/', '/resources/'].includes(path)) return withDay({ changefreq: 'monthly', priority: 0.7 });
+  return withDay({ changefreq: 'monthly', priority: 0.5 });
 };
 
 export default defineConfig({
