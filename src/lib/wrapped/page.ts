@@ -93,7 +93,7 @@ export function mount(root: HTMLElement) {
       name.className = 'wr-list__n'; name.textContent = a.tool; out.textContent = `${a.weight}%`;
       remove.type = 'button'; remove.className = 'wr-link'; remove.textContent = ui.remove; remove.setAttribute('aria-label', fill(ui.removeLabel, { tool: a.tool }));
       const input = document.createElement('input');
-      Object.assign(input, { type: 'range', min: '5', max: '95', step: '1', value: String(a.weight), hidden: !many });
+      input.type = 'range'; input.min = '5'; input.max = '95'; input.step = '1'; input.value = String(a.weight); input.hidden = !many;
       input.setAttribute('aria-label', fill(ui.partLabel, { tool: a.tool })); input.setAttribute('aria-valuetext', `${a.weight}%`);
       input.addEventListener('input', () => {
         const next = share(answers.map((x) => x.weight), i, Number(input.value));
