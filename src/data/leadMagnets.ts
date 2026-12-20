@@ -190,6 +190,93 @@ export const LEAD_MAGNETS: LeadMagnet[] = [
       label: 'Get the test set',
     },
   },
+  {
+    slug: 'wordpress-migration-checklist',
+    title: 'WordPress migration checklist',
+    inShort:
+      'A 20-point checklist and a redirect map template for moving a company site off WordPress without losing search traffic, content or consent. Start it weeks before the domain switch and check it again the day before.',
+    gets: [
+      'A 20-point checklist in six groups: inventory, redirect map, content, consent and tracking, release and rollback, domain switch. Each point has a pass condition and what a failure looks like.',
+      'Five stop points. A failure on any of them means traffic, content or consent can be lost on the day, so the domain does not switch until they pass.',
+      'A redirect map template with one row per old URL: its evidence, the decision, the target, the status code and two test columns.',
+      'Example rows on a fictional site, including a pattern rule, an old plugin redirect folded into one hop and a merged page that failed its first test.',
+      'Checks people skip: old file URLs linked from other sites, tracking that fires before consent, and editing tools left in the production build.',
+    ],
+    files: [
+      {
+        href: '/downloads/wordpress-migration-checklist/wordpress-migration-checklist.md',
+        label: 'Checklist',
+        note: '20 points, stop rule, redirect map columns (Markdown)',
+      },
+      {
+        href: '/downloads/wordpress-migration-checklist/redirect-map-template.csv',
+        label: 'Redirect map template',
+        note: 'One row per old URL, with fictional example rows (CSV)',
+      },
+    ],
+    gated: true,
+    cta: {
+      heading: 'Moving a site soon? Want me to check your redirect map?',
+      button: 'Book a call',
+    },
+    meta: {
+      title: 'WordPress migration checklist and redirect map template',
+      description:
+        'A 20-point checklist and redirect map template for moving a company site off WordPress without losing search traffic, content or consent.',
+    },
+    card: {
+      description:
+        'A 20-point checklist and a redirect map template for moving a company site off WordPress without losing search traffic, content or consent.',
+      tags: ['Website', 'SEO', 'Migration', 'Checklist'],
+      label: 'Get the checklist',
+    },
+  },
+  {
+    slug: 'saas-tool-cost-ledger',
+    title: 'SaaS tool cost ledger',
+    inShort:
+      'A spreadsheet that turns every software tool you pay for into one monthly line and checks it against the books once a month. You see the monthly total, how much of it is a guess and which lines nobody can explain.',
+    gets: [
+      'A workbook with five sheets: how to use it, tools, areas, summary and settings. Formulas turn yearly, per-user and foreign-currency prices into one monthly figure.',
+      'A match column that compares each line with what the books say and flags the ones that differ by more than your tolerance.',
+      'A summary that shows the monthly and yearly cost, the share confirmed by an invoice, the lines to explain and the amounts nobody can price.',
+      'A guide with seven rules, the columns explained and a monthly routine of six steps.',
+      'Twelve fictional tools as example rows, including a duplicate, an estimate, an unknown amount and a free plan with a limit.',
+    ],
+    files: [
+      {
+        href: '/downloads/saas-tool-cost-ledger/saas-tool-cost-ledger.xlsx',
+        label: 'Workbook',
+        note: 'Five sheets with formulas, fictional rows (Excel, opens in Google Sheets and Numbers)',
+      },
+      {
+        href: '/downloads/saas-tool-cost-ledger/tool-cost-ledger-guide.md',
+        label: 'Guide',
+        note: 'Seven rules, columns, monthly routine (Markdown)',
+      },
+      {
+        href: '/downloads/saas-tool-cost-ledger/tool-cost-ledger-sample.csv',
+        label: 'Sample rows',
+        note: 'The same rows with the monthly cost worked out (CSV)',
+      },
+    ],
+    gated: true,
+    cta: {
+      heading: 'Want to know what your tools cost and which ones to drop?',
+      button: 'Book a call',
+    },
+    meta: {
+      title: 'SaaS tool cost ledger: a monthly spreadsheet template',
+      description:
+        'A spreadsheet template that turns every software tool into one monthly line, checked against the books, with the guesses counted.',
+    },
+    card: {
+      description:
+        'A spreadsheet that turns every software tool you pay for into one monthly line and checks it against the books once a month.',
+      tags: ['Finance', 'SaaS', 'Tools', 'Workbook'],
+      label: 'Get the template',
+    },
+  },
 ];
 
 export function getMagnet(slug: string): LeadMagnet | undefined {

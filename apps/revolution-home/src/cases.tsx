@@ -29,6 +29,14 @@ const CASES: Record<string, Case> = {
     result: 'Every old URL has a live successor, released in batches.',
     problem: 'We are changing the site and cannot afford to lose the pipeline.',
     built: 'A URL inventory, a redirect map and readiness checks by page group.' },
+  rebuild: { slug: 'saas-website-rebuild', t: 'Website rebuild with a visual editor', status: 'Live',
+    result: 'The team edits on the page, and one approved release goes live.',
+    problem: 'Every edit waits for a developer, and the site is slow on phones.',
+    built: 'A static site with an on-page editor, a tested redirect map and releases you can take back.' },
+  ledger: { slug: 'tool-cost-ledger', t: 'Tool cost ledger and growth dashboard', status: 'In use',
+    result: 'Every tool is one monthly line, checked against the books.',
+    problem: 'Nobody knows what our software costs a month, or which growth number is right.',
+    built: 'A cost ledger the books update only after a person applies them, and a dashboard with a definition for every number.' },
 };
 
 /* the three cards per filter, in page order (TRESC-HOME 4.1) */

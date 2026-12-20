@@ -1,8 +1,11 @@
 /* The stack map on /stack/. Only tokens, so it follows the theme: the page colour around, the flat grey panels of the
    site, hairlines in --line-strong, the keys and objects of the covers in their own light and dark colours.
-   Wide (5 columns): part, wire, middle, wire, part, on two rows of equal height, so the middle sits exactly on the line
-   between them and every wire can be drawn from the borders of its own cell. Each wire leaves its part at half height,
-   turns at a rounded corner and meets the ring at a port --off above or below its centre.
+   Wide (5 columns): part, wire, middle, wire, part, on two rows, with the centre of the ring on the line between them,
+   so every wire can be drawn from the borders of its own cell. Each wire leaves its part at half height, turns at a
+   rounded corner and meets the ring at a port --off above or below its centre.
+   From the middle widths up the parts read down the left, then down the right: 01 and 02 on the left, 03 and 04 on the
+   right. The two with the most tools then share the top row and the two lighter ones the bottom row, and each row is
+   as tall as its own content, so no panel is left half empty beside a fuller one.
    Middle widths: the middle on top and the parts two by two. Narrow: the middle on top and the parts on one dashed spine. */
 .st { --ln: 1.5px; --lc: rgb(var(--ink-rgb) / .32); padding-block: 96px 104px; background: var(--paper); color: var(--ink); }
 .st .wrap { display: block; container-type: inline-size; }
@@ -50,8 +53,12 @@
 /* middle widths: the parts two by two under the middle */
 @container (min-width: 700px) {
   .st-map { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .st-hub { grid-column: 1 / -1; }
+  .st-hub { grid-area: 1 / 1 / 2 / -1; }
   .st-part { margin-left: 0; }
+  .st-part:nth-of-type(1) { grid-area: 2 / 1; }
+  .st-part:nth-of-type(2) { grid-area: 3 / 1; }
+  .st-part:nth-of-type(3) { grid-area: 2 / 2; }
+  .st-part:nth-of-type(4) { grid-area: 3 / 2; }
   .st-part::before, .st-part::after { content: none; }
   .st-part__pic { --oz: 84px; }
   .st-part__k, .st-part h3 { margin-right: 104px; }
@@ -60,9 +67,11 @@
 
 /* wide: part, wire, middle, wire, part */
 @container (min-width: 1120px) {
-  .st-map { --w: 120px; --ring: 248px; --off: 18px; --r: 14px;
-    grid-template-columns: minmax(0, 1fr) var(--w) var(--ring) var(--w) minmax(0, 1fr); grid-template-rows: 1fr 1fr; gap: 0; margin-top: 72px; }
-  .st-hub { grid-column: 3; grid-row: 1 / span 2; align-self: center; padding: 0; }
+  /* the wires give up a few pixels just above 1120, so four keys still fit on one row of the narrowest parts */
+  .st-map { --w: min(120px, 10cqi); --ring: 248px; --off: 18px; --r: 14px;
+    grid-template-columns: minmax(0, 1fr) var(--w) var(--ring) var(--w) minmax(0, 1fr); grid-template-rows: auto auto; gap: 0; margin-top: 72px; }
+  /* the ring hangs from the end of the top row by half its height, so its centre is the line between the rows */
+  .st-hub { grid-area: 1 / 3; align-self: end; margin-bottom: calc(var(--ring) / -2); padding: 0; }
   .st-hub__ring { width: var(--ring); margin: 0; }
   .st-hub__ring::before { inset: 30px; }
   .st-hub__ring .ob { --oz: 140px; }
@@ -70,9 +79,11 @@
   .st-hub__n { top: calc(100% + 14px); }
   .st-hub__p { top: calc(100% + 56px); max-width: none; }
   .st-part { margin-block: 12px; }
+  .st-keys { gap: 14px 8px; }
+  .st-keys li { width: 60px; }
   .st-part:nth-of-type(1) { grid-area: 1 / 1; }
-  .st-part:nth-of-type(2) { grid-area: 1 / 5; }
-  .st-part:nth-of-type(3) { grid-area: 2 / 1; }
+  .st-part:nth-of-type(2) { grid-area: 2 / 1; }
+  .st-part:nth-of-type(3) { grid-area: 1 / 5; }
   .st-part:nth-of-type(4) { grid-area: 2 / 5; }
 
   /* the ports: a small open dot on the ring where a wire meets it */
