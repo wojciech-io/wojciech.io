@@ -29,7 +29,7 @@ node scripts/ai-crawler-report.mjs --days 14 --exclude-country ES
 node scripts/ai-crawler-report.mjs --bots ClaudeBot --paths ClaudeBot
 ```
 
-It reads the token from `CLOUDFLARE_API_TOKEN` or from the local wrangler login, which lasts an hour (`npx wrangler whoami` refreshes it). Cloudflare's GraphQL API returned at least 30 days of user-agent detail for this zone, not three.
+It reads the token from `CLOUDFLARE_API_TOKEN`, an API token with Analytics read. The OAuth token of a wrangler login works too and lasts an hour (`npx wrangler whoami` refreshes it). Cloudflare's GraphQL API returned at least 30 days of user-agent detail for this zone, not three.
 
 These gave wrong numbers before the script existed:
 

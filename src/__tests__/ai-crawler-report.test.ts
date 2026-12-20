@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { BOTS, summarise, tokenFromWranglerConfig } from '../../scripts/ai-crawler-report.mjs';
+import { BOTS, summarise } from '../../scripts/ai-crawler-report.mjs';
 
 const group = (count: number, path: string, country = 'US') => ({
   count,
@@ -25,12 +25,6 @@ describe('ai-crawler-report', () => {
 
   it('is zero for a bot that did not come', () => {
     expect(summarise([])).toEqual({ requests: 0, pageRequests: 0, pages: 0 });
-  });
-
-  it('reads the oauth token out of a wrangler config and nothing else', () => {
-    const toml = 'oauth_token = "abc.def"\nrefresh_token = "zzz"\nexpiration_time = "2026-01-01T00:00:00Z"\n';
-    expect(tokenFromWranglerConfig(toml)).toBe('abc.def');
-    expect(tokenFromWranglerConfig('refresh_token = "zzz"')).toBeUndefined();
   });
 
   it('watches the three Anthropic crawlers and the ones to compare them with', () => {

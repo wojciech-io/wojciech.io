@@ -7,8 +7,9 @@
  *   node scripts/ai-crawler-report.mjs --bots ClaudeBot,Claude-User --paths ClaudeBot
  *   node scripts/ai-crawler-report.mjs --exclude-country ES  leave out your own test requests
  *
- * Read-only. The token is read from CLOUDFLARE_API_TOKEN, else from the local wrangler login
- * (`npx wrangler whoami` refreshes an expired one). It is never printed and never stored.
+ * Read-only. The token comes from CLOUDFLARE_API_TOKEN only: an API token with Analytics read, or the
+ * OAuth token of a wrangler login (`npx wrangler whoami` refreshes an expired one; it lasts an hour).
+ * It is never printed and never stored, and the script reads no file to find it.
  *
  * What it counts, and why it counts that way (docs/ai-crawlers.md):
  *  - Only answers with status 200. Scanners put a crawler's name in their user agent and ask for /.env,
@@ -17,9 +18,6 @@
  *    Crawlers come in bursts, so the distinct pages say more than the request count.
  *  - Cloudflare samples adaptive groups; older days come back rounded to tens. Read trends, not units.
  */
-import { readFileSync, existsSync } from 'node:fs';
-import { homedir } from 'node:os';
-import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
 export const BOTS = {
@@ -33,26 +31,6 @@ export const BOTS = {
 };
 
 const NOT_A_PAGE = /\.(webp|png|jpe?g|svg|json|js|css|woff2?|mp4|ico|avif|txt|xml|gif|webmanifest|map)$|^\/_astro\//;
-
-/** The OAuth token out of a wrangler config file's text. Undefined when there is none. */
-export function tokenFromWranglerConfig(toml) {
-  return toml.match(/^oauth_token\s*=\s*"([^"]+)"/m)?.[1];
-}
-
-function findToken() {
-  if (process.env.CLOUDFLARE_API_TOKEN) return process.env.CLOUDFLARE_API_TOKEN;
-  const candidates = [
-    join(homedir(), 'Library/Preferences/.wrangler/config/default.toml'),
-    join(process.env.XDG_CONFIG_HOME ?? join(homedir(), '.config'), '.wrangler/config/default.toml'),
-  ];
-  for (const file of candidates) {
-    if (existsSync(file)) {
-      const token = tokenFromWranglerConfig(readFileSync(file, 'utf8'));
-      if (token) return token;
-    }
-  }
-  return undefined;
-}
 
 /**
  * One bot, one day, from the groups Cloudflare returned: requests, requests for pages, distinct pages.
@@ -111,8 +89,8 @@ function args(argv) {
 
 export async function main(argv = process.argv.slice(2)) {
   const opts = args(argv);
-  const token = findToken();
-  if (!token) throw new Error('No token. Set CLOUDFLARE_API_TOKEN or log in with `npx wrangler login`.');
+  const token = process.env.CLOUDFLARE_API_TOKEN;
+  if (!token) throw new Error('No token. Set CLOUDFLARE_API_TOKEN (an API token with Analytics read).');
   const zones = await api(token, `https://api.cloudflare.com/client/v4/zones?name=${encodeURIComponent(opts.zone)}`);
   const zone = zones.result?.[0]?.id;
   if (!zone) throw new Error(`No zone named ${opts.zone} for this token.`);

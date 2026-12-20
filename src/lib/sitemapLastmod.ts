@@ -41,8 +41,9 @@ const latest = (...days: Array<string | undefined>): string | undefined =>
  */
 export function articleChangedOn(source: string): string | undefined {
   const front = source.match(/^---\r?\n([\s\S]*?)\r?\n---/)?.[1] ?? '';
-  const read = (key: string) => front.match(new RegExp(`^${key}:\\s*["']?(\\d{4}-\\d{2}-\\d{2})["']?\\s*$`, 'm'))?.[1];
-  return latest(read('publishedAt'), read('updatedAt'));
+  const published = front.match(/^publishedAt:\s*["']?(\d{4}-\d{2}-\d{2})["']?\s*$/m)?.[1];
+  const updated = front.match(/^updatedAt:\s*["']?(\d{4}-\d{2}-\d{2})["']?\s*$/m)?.[1];
+  return latest(published, updated);
 }
 
 /** `YYYY-MM-DD` for the entry at `pathname` ("/insights/some-slug/", "/pl/models/"), or undefined. */
