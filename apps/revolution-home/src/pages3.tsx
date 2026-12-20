@@ -473,6 +473,8 @@ export function SignUp({ id }: { id: string }) {
         const r = await fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: v, consent: true, website: (f.elements.namedItem('website') as HTMLInputElement).value || '', elapsed: Date.now() - t0.current }) });
         if (!r.ok) throw new Error();
       }
+      // announced for the analytics module (consent-analytics.ts): where the form sat, never the address
+      window.dispatchEvent(new CustomEvent('wio:newsletter-signup', { detail: { location: id } }));
       setSt('ok');
     } catch { setErr('Something went wrong. Try again.'); setSt('idle'); }
   };

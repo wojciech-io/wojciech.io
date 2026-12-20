@@ -4,6 +4,7 @@
 import { LINK_DAYS, type Pack } from '../../src/lib/packs';
 import { LANG_META, packT, type Lang } from '../../src/lib/packs-i18n';
 import type { Mail } from './lead-mail';
+import { utm } from './utm';
 
 const SITE = 'https://wojciech.io';
 const FONT = "-apple-system, BlinkMacSystemFont, 'Segoe UI', Helvetica, Arial, sans-serif";
@@ -31,13 +32,13 @@ export function packMail(pack: Pack, lang: Lang, to: string, code: string, expir
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(lines.until)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="bg" style="background:#F3F3F3;"><tr><td align="center" style="padding:28px 12px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;"><tr><td class="card pad" dir="${dir}" style="padding:40px 40px 36px;border-radius:16px;background:#FFFFFF;">
-<a href="${SITE}/" style="text-decoration:none;"><img src="${SITE}/images/email/brand-mark.png?v=1" width="36" height="36" alt="wojciech.io" style="display:block;border:0;border-radius:7px;"></a>
+<a href="${esc(utm(`${SITE}/`, 'pack_delivery', 'logo'))}" style="text-decoration:none;"><img src="${SITE}/images/email/brand-mark.png?v=1" width="36" height="36" alt="wojciech.io" style="display:block;border:0;border-radius:7px;"></a>
 <h1 class="ink big" style="margin:28px 0 0;color:#0A0A0A;font:500 36px/40px ${FONT};letter-spacing:-.03em;">${esc(title)}</h1>
 <p class="soft" style="margin:14px 0 28px;color:#626262;font:400 17px/26px ${FONT};">${esc(lines.intro)}</p>
 <table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr><td style="border-radius:8px;background:#D2FF00;"><a href="${esc(link)}" style="display:inline-block;padding:16px 26px;color:#0A0A0A;font:600 16px/18px ${FONT};text-decoration:none;">${esc(lines.button)}</a></td></tr></table>
 <p class="soft" style="margin:16px 0 0;color:#626262;font:400 14px/21px ${FONT};">${esc(lines.until)}</p>
 <p class="ink" style="margin:28px 0 0;color:#0A0A0A;font:400 16px/25px ${FONT};">${esc(lines.start)}${lines.english ? ` ${esc(lines.english)}` : ''}</p>
-</td></tr><tr><td class="soft" dir="${dir}" style="padding:22px 12px 0;color:#626262;font:400 12.5px/19px ${FONT};">${esc(lines.who)}<br><br>Wojciech Luszczynski, <a href="${SITE}/" style="color:inherit;">wojciech.io</a></td></tr></table>
+</td></tr><tr><td class="soft" dir="${dir}" style="padding:22px 12px 0;color:#626262;font:400 12.5px/19px ${FONT};">${esc(lines.who)}<br><br>Wojciech Luszczynski, <a href="${esc(utm(`${SITE}/`, 'pack_delivery', 'footer'))}" style="color:inherit;">wojciech.io</a></td></tr></table>
 </td></tr></table></body></html>`;
   const text = [title, lines.intro, `${lines.button}: ${link}`, lines.until, [lines.start, lines.english].filter(Boolean).join(' '), lines.who, 'Wojciech Luszczynski\nwojciech.io'].join('\n\n');
   return { to, subject, html, text };
