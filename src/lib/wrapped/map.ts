@@ -1,8 +1,9 @@
 /* Direction A. The year as a map: every theme is a country, its area is its true share, and the biggest one is lit.
    A tag floats over each country, so no word ever sits on the dots. */
-import { INK, LIME, pct, pen, seeded, tone, type Pen } from './pen';
+import { INK, LIME, RTL, pct, pen, seeded, tone, type Pen } from './pen';
 import { drawFacts, factsHeight, planFacts } from './objects';
 import { topTheme, type Theme, type Year } from './types';
+import { EN_WORDS, type Words } from './words';
 
 interface Box { x: number; y: number; w: number; h: number }
 interface Cell { i: number; j: number; x: number; y: number; sx: number; sy: number; z: number }
@@ -78,16 +79,19 @@ function drawTag(p: Pen, d: boolean, t: Tag, mark: string | undefined, s: Return
 const drawn = new Map<string, unknown>();
 
 /* bare: the land and its tags alone, no title and no facts, for the landing's hero. */
-export function drawMap(canvas: HTMLCanvasElement, year: Year, d: boolean, W: number, H: number, k: number, bare = false) {
-  const p: Pen = pen(canvas, W, H, k), { c } = p, t = tone(d), m = 64, tall = H / W > 1.5;
+export function drawMap(canvas: HTMLCanvasElement, year: Year, d: boolean, W: number, H: number, k: number, words: Words = EN_WORDS, bare = false) {
+  const p: Pen = pen(canvas, W, H, k, words.rtl), { c } = p, t = tone(d), m = 64, tall = H / W > 1.5;
   c.fillStyle = d ? '#09090a' : p.lin(0, 0, W, H, 170, ['#ffffff', '#e1e4e4']); c.fillRect(0, 0, W, H);
   if (!bare) p.glow(W * 0.62, tall ? 120 : 0, 900, 720, d ? '120,127,131' : '255,255,255', d ? 0.5 : 1);
 
-  const top = tall ? 170 : 76, big = tall ? 164 : 146, lead = big * 0.97;
-  const t1 = `My ${year.year}`, t2 = 'with AI', tw = Math.max(p.width(t1, big, 500, -0.055), p.width(t2, big, 500, -0.055));
-  const foot = H - (tall ? 130 : 54), plan = planFacts(year.facts, tall), factsY = bare ? H - 20 : foot - (tall ? 96 : 76) - factsHeight(p, plan, W - m * 2);
+  /* the title keeps its size in every language unless a line would leave the frame */
+  const t1 = words.mine, t2 = words.withAi, top = tall ? 170 : 76, big = Math.min(p.fit(t1, W - m * 2, tall ? 164 : 146, 500, -0.055, 60), p.fit(t2, W - m * 2, tall ? 164 : 146, 500, -0.055, 60)), lead = big * 0.97;
+  const tw = Math.max(p.width(t1, big, 500, -0.055), p.width(t2, big, 500, -0.055));
+  const foot = H - (tall ? 130 : 54), plan = planFacts(year.facts, tall, words), factsY = bare ? H - 20 : foot - (tall ? 96 : 76) - factsHeight(p, plan, W - m * 2);
   /* on a phone the land starts under the title: a thin strip of land beside it reads as a mistake */
-  const title: Box = { x: -400, y: -400, w: tall ? W + 800 : 400 + m + tw + 20, h: 400 + top + big * 0.74 + lead + (tall ? 0 : 24) };
+  /* Arabic letters reach further below the line than Latin ones, so its title keeps more room under it */
+  const below = RTL.test(t1 + t2) ? big * 0.24 : 0;
+  const title: Box = { x: -400, y: -400, w: tall ? W + 800 : 400 + m + tw + 20, h: 400 + top + big * 0.74 + lead + below + (tall ? 0 : 24) };
   if (bare) Object.assign(title, { x: -9, y: -9, w: 0, h: 0 });
   const keep: Box[] = bare ? [] : [title, { x: -400, y: factsY - 30, w: W + 800, h: H }];
   const first = topTheme(year), marks = new Map(year.tools.map((x) => [x.name, x.mark]));
@@ -103,21 +107,26 @@ export function drawMap(canvas: HTMLCanvasElement, year: Year, d: boolean, W: nu
     const order = year.themes.map((th, z) => ({ th, z })).sort((a, b) => b.th.share - a.th.share), tags: Tag[] = []; let score = 0;
     for (const { th, z } of order) {
       const s = sizes[z], own = cells.filter((q) => q.z === z), hot = th === first;
-      const ranked = own.map((q) => ({ q, v: deep[q.j * cols + q.i] })).sort((a, b) => b.v - a.v).slice(0, 160);
-      let pick: Tag | null = null, best = -Infinity;
+      let ranked: { q: { x: number; y: number }; v: number }[] = own.map((q) => ({ q, v: deep[q.j * cols + q.i] })).sort((a, b) => b.v - a.v).slice(0, 160);
+      /* a theme too small to keep a dot of land still gets its tag: anywhere on the land, or anywhere at all */
+      if (!ranked.length) ranked = (cells.length ? cells : Array.from({ length: 60 }, (_, i) => ({ x: m + ((i * 211) % (W - m * 2)), y: m + ((i * 137) % Math.max(1, factsY - m * 2)) }))).filter((_, i) => i % 7 === 0).map((q) => ({ q, v: 0 }));
+      let pick: Tag = { th, hot, w: s.w, h: s.h, x: m, y: m }, best = -Infinity;
       for (const { q, v } of ranked) {
-        const x = Math.max(m, Math.min(W - m - s.w, q.x - s.w / 2)), y = Math.max(m * 0.6, Math.min(factsY - 70 - s.h, q.y - s.h / 2));
+        const x = Math.max(m, Math.min(W - m - s.w, q.x - s.w / 2));
+        /* a tag that cannot fit beside the title goes under it: a long title in some languages leaves too little room at its side */
+        const low = x < title.x + title.w + 10 ? title.y + title.h + 10 : m * 0.6;
+        const y = Math.max(low, Math.min(factsY - 70 - s.h, q.y - s.h / 2));
         const hit = tags.some((o) => x < o.x + o.w + 28 && o.x < x + s.w + 28 && y < o.y + o.h + 28 && o.y < y + s.h + 28) || (x < title.x + title.w + 10 && y < title.y + title.h + 10);
         let inside = 0, other = 0, all = 0; for (let a = x; a <= x + s.w; a += PITCH * 2) for (let b = y; b <= y + s.h; b += PITCH) { all++; const g = get(Math.floor(a / PITCH), Math.floor(b / PITCH)); if (g === z) inside++; else if (g >= 0) other++; }
         /* a tag over somebody else's country would name the wrong land */
         const val = (hit ? -10 : 0) + inside / all - (other / all) * 1.4 + Math.min(v, 12) / 24 - Math.hypot(x + s.w / 2 - q.x, y + s.h / 2 - q.y) / 400;
         if (val > best) { best = val; pick = { th, hot, w: s.w, h: s.h, x, y }; }
       }
-      tags.push(pick!); score += best * (hot ? 2 : 1);
+      tags.push(pick); score += (Number.isFinite(best) ? best : -20) * (hot ? 2 : 1);
     }
     return { cells, tags, score };
   };
-  const id = JSON.stringify([year.themes, year.tools, W, H, factsY, Math.round(tw)]);
+  const id = JSON.stringify([year.themes, year.tools, W, H, factsY, Math.round(tw), bare]);
   let pick = drawn.get(id) as ReturnType<typeof attempt> | undefined;
   if (!pick) {
     pick = attempt(0); for (let i = 1; i < 40; i++) { const next = attempt(i); if (next.score > pick.score) pick = next; }
@@ -146,12 +155,12 @@ export function drawMap(canvas: HTMLCanvasElement, year: Year, d: boolean, W: nu
 
   /* a layout from the cache holds the themes of an earlier, equal year: find each one again by name */
   const at = (th: Theme) => year.themes.findIndex((o) => o.name === th.name);
-  for (const tag of [...tags.filter((x) => !x.hot), ...tags.filter((x) => x.hot)]) drawTag(p, d, tag, marks.get(tag.th.tool), sizes[at(tag.th)]);
+  for (const tag of [...tags.filter((x) => !x.hot), ...tags.filter((x) => x.hot)]) { const s = sizes[at(tag.th)]; if (s) drawTag(p, d, tag, marks.get(tag.th.tool), s); }
 
   if (bare) return;
   p.text(t1, m - 6, top + big * 0.74, { size: big, track: -0.055, color: t.ink });
   p.text(t2, m - 6, top + big * 0.74 + lead, { size: big, track: -0.055, color: t.ink });
 
   drawFacts(p, d, plan, m, factsY, W - m * 2);
-  p.sign(m, foot, t.mute);
+  p.sign(m, foot, t.mute, words.sign);
 }

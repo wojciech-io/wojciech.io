@@ -2,6 +2,7 @@
    One object only: four different ones in a row read as a sticker sheet. */
 import { INK, LIME, tone, type Pen } from './pen';
 import type { Facts } from './types';
+import { EN_WORDS, daysIn, type Words } from './words';
 
 interface Cell { label: string; value: string; wide?: boolean; prompt?: boolean }
 export interface FactsPlan { rows: Cell[][]; tall: boolean }
@@ -10,10 +11,10 @@ interface Placed { cell: Cell; x: number; w: number; size: number; lines: string
 const LABEL = 27, UNDER = 46, AFTER = 22, ROWS = 46, BOX = { feed: 100, tall: 120 };
 
 /* The question takes a row of its own; the prompt field and the two short facts share the next one (on a phone the field gets its own). */
-export function planFacts(f: Facts, tall: boolean): FactsPlan {
-  const q: Cell[] = f.question ? [{ label: 'Best question', value: `\u201c${f.question}\u201d`, wide: true }] : [];
-  const ask: Cell[] = f.request ? [{ label: 'Typed most', value: f.request, prompt: true }] : [];
-  const small: Cell[] = [...(f.threadDays ? [{ label: 'Longest chat', value: `${f.threadDays} days` }] : []), ...(f.learned ? [{ label: 'New skill', value: f.learned }] : [])];
+export function planFacts(f: Facts, tall: boolean, w: Words = EN_WORDS): FactsPlan {
+  const q: Cell[] = f.question ? [{ label: w.best, value: w.quote.replace('{text}', f.question), wide: true }] : [];
+  const ask: Cell[] = f.request ? [{ label: w.typed, value: f.request, prompt: true }] : [];
+  const small: Cell[] = [...(f.threadDays ? [{ label: w.longest, value: daysIn(w, f.threadDays) }] : []), ...(f.learned ? [{ label: w.skill, value: f.learned }] : [])];
   const rows = tall ? [q, small, ask] : [q, [...ask, ...small]];
   return { rows: rows.filter((r) => r.length), tall };
 }
@@ -43,7 +44,7 @@ export function drawFacts(p: Pen, d: boolean, plan: FactsPlan, x: number, y: num
     const row = placeRow(p, r, w, plan.tall), withBox = row.some((q) => q.cell.prompt);
     for (const q of row) {
       c.fillStyle = t.line; c.fillRect(x + q.x, y, q.w, 2);
-      p.text(q.cell.label, x + q.x, y + UNDER - 6, { size: LABEL, weight: 400, track: -0.015, color: t.mute });
+      p.text(p.clip(q.cell.label, q.w, LABEL, 400, -0.015), x + q.x, y + UNDER - 6, { size: LABEL, weight: 400, track: -0.015, color: t.mute });
       const top = y + UNDER + AFTER;
       if (q.cell.prompt) { prompt(p, d, x + q.x, top, q.w, bh, q.cell.value); continue; }
       const first = withBox ? top + bh / 2 + q.size * 0.36 : top + q.size * 0.8;
