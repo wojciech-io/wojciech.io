@@ -31,6 +31,8 @@ describe('the sources', () => {
     expect(parseFeed(rss, source)[0]).toMatchObject({ title: 'A & B', url: 'https://maker.com/x', summary: 'Words' });
     const atom = '<feed><entry><title>T</title><link rel="alternate" href="https://maker.com/y"/><published>2026-12-18T10:00:00Z</published></entry></feed>';
     expect(parseFeed(atom, source)[0].url).toBe('https://maker.com/y');
+    const alike = '<rss><item><titles>No</titles><title type="text">Yes</title><link>https://maker.com/z</link><pubDate>Fri, 18 Dec 2026 10:00:00 GMT</pubDate></item></rss>';
+    expect(parseFeed(alike, source)[0].title).toBe('Yes');
   });
   it('reads the Anthropic news page', () => {
     const html = '<header><time>Dec 10, 2026</time></header><a class="c" href="/news/one"><h3 class="h">One</h3><p>A sentence long enough to count as words.</p></a>';

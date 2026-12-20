@@ -56,7 +56,9 @@ async function get(url: string, ms: number, bytes: number): Promise<string> {
 
 /** What stands between <name ...> and </name>, with a CDATA wrapper taken off. */
 function inside(xml: string, name: string): string {
-  const open = xml.search(new RegExp(`<${name}[\\s>]`, 'i'));
+  let open = xml.indexOf(`<${name}`);
+  // <link> and <linkset> start alike: the name ends at a space or at the bracket
+  while (open >= 0 && !' \t\r\n>'.includes(xml.charAt(open + name.length + 1) || '-')) open = xml.indexOf(`<${name}`, open + 1);
   if (open < 0) return '';
   const from = xml.indexOf('>', open) + 1;
   const to = xml.indexOf(`</${name}>`, from);
