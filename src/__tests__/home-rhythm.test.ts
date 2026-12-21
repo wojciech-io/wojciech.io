@@ -29,6 +29,38 @@ describe('AI Wrapped on the Home', () => {
     ]);
     expect(wanted.filter((f) => !existsSync(join(root, 'public', 'revolution', 'h', 'wrapped', f)))).toEqual([]);
   });
+
+  it('gives away the hook in every language: the AI age, the persona and the shares, no brand of another product', () => {
+    const heading = tsx.match(/<h2 className="h2" id="wrp-h">([^<]*<mark>[^<]*<\/mark>)<\/h2>/)![1];
+    const copy = tsx.match(/<p className="wrp__p">([^<]+)<\/p>/)![1];
+    const button = tsx.match(/data-mp-location="home_wrapped">([^<]+)<\/a>/)![1];
+    expect(heading).toBe('How old are you <mark>in AI?</mark>');
+    expect(copy).toMatch(/AI persona.*AI age.*share of every topic/);
+    expect(button).toBe('Reveal your AI age');
+    const tables = ['pl', 'de', 'es', 'it', 'dk', 'no', 'jp', 'ar'];
+    for (const l of tables) {
+      const t = JSON.parse(read(root, 'src', 'data', 'revolution-i18n', `${l}.json`)) as Record<string, string>;
+      for (const k of [heading, copy, button]) {
+        expect(t[k], `${l}: ${k}`).toBeTruthy();
+        expect(t[k], `${l}: ${k}`).not.toMatch(/spotify/i);
+        expect(t[k], `${l}: ${k}`).not.toMatch(/—|–/);
+      }
+      expect(t[heading], l).toMatch(/<mark>[^<]+<\/mark>/);
+      expect(t[copy], l).toMatch(/2026/);
+      // the old wording is gone from the table, not left behind as a dead key
+      expect(t['A year of chats. <mark>One picture.</mark>'], l).toBeUndefined();
+      expect(t['Make your picture'], l).toBeUndefined();
+    }
+  });
+
+  it('draws the persona badge bigger on the pictures it shows small, and leaves /wrapped/ as it was', () => {
+    const script = read(root, 'apps', 'revolution-home', 'scripts', 'wrapped-pictures.mjs');
+    const sizes = JSON.parse(script.match(/const BADGE = (\{[^}]+\})/)![1].replace(/(\w+):/g, '"$1":')) as Record<string, number>;
+    for (const v of ['map', 'layers', 'tools']) expect(sizes[v], v).toBeGreaterThan(1.2);
+    // 1 is the size on /wrapped/ itself: the visitor's own picture does not change
+    expect(read(root, 'src', 'lib', 'wrapped', 'index.ts')).toMatch(/badge = 1 \}: Options/);
+    expect(read(root, 'src', 'lib', 'wrapped', 'badge.ts')).toMatch(/grow = 1\)/);
+  });
 });
 
 describe('one rhythm between the Home sections', () => {
