@@ -5,7 +5,11 @@
 
 .hs { padding-block: var(--section); }
 .hs + .hs { padding-top: 0; }
-.hs__top { display: grid; gap: var(--s-3); max-width: 760px; margin-bottom: var(--s-7); }
+/* One rhythm on the Home (Wojciech, 21.12.2026: the gaps between sections were 46 to 264 px): every gap between two sections
+   is one --section (tokens.css). Each section owns the space above it (.wrp, .brk, .pq, .apps); the run of .hs sections
+   shares one --section between two of them and closes with one, so .reads after People and .end after .reads add none. */
+/* No max-width here: a heading takes the whole row and wraps only where it does not fit. The lede keeps its own measure. */
+.hs__top { display: grid; gap: var(--s-3); margin-bottom: var(--s-7); }
 .hs__top--row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s-5); max-width: none; }
 .hs__top--row > div:first-child { display: grid; gap: var(--s-3); }
 .hs__h2 { margin: 0; font: 500 clamp(40px, 5.2vw, 72px)/1 var(--font); letter-spacing: -.035em; text-wrap: balance; color: var(--ink); }
@@ -28,7 +32,7 @@
 .hs-path__k { display: flex; flex-wrap: wrap; align-items: center; gap: var(--s-2); margin: 0; font: 500 var(--t-ui) var(--font); color: var(--ink-2); }
 .hs-path__k b { font-weight: 500; font-variant-numeric: tabular-nums; color: var(--ink); }
 .hs-path__pic { --oz: 136px; margin: 4px 0 4px -10px; }
-.hs-path__h { margin: 0; font: 500 var(--t-h4) var(--font); letter-spacing: var(--track-tight); color: var(--ink); text-wrap: balance; }
+.hs-path__h { margin: 0; font: 500 var(--t-h4) var(--font); letter-spacing: var(--track-tight); color: var(--ink); text-wrap: pretty; }
 .hs-path__pts { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--s-2); font: var(--w-text) var(--t-body) var(--font); color: var(--ink); }
 .hs-path__pts li { display: grid; grid-template-columns: 14px 1fr; gap: var(--s-2); }
 .hs-path__pts li::before { content: ""; width: 6px; height: 6px; margin-top: .62em; border-radius: 1px; background: var(--ink); }
@@ -46,7 +50,7 @@
 .hs-case { display: flex; flex-direction: column; gap: var(--s-4); width: 100%; padding: var(--s-5); border-radius: var(--r-xs); box-shadow: var(--edge); background: var(--paper); color: var(--ink); text-decoration: none; transition: box-shadow var(--d-1) var(--ease-ui), transform var(--d-1) var(--ease-ui); }
 .hs-case:focus-visible { background: color-mix(in srgb, var(--ink) 4%, var(--paper)); } .hs-case:focus-visible .hs-case__h { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 .hs-case__k { font: var(--w-text) var(--t-small) var(--font); color: var(--ink-3); }
-.hs-case__h { margin: 0; font: 500 var(--t-h4) var(--font); letter-spacing: var(--track-tight); text-wrap: balance; }
+.hs-case__h { margin: 0; font: 500 var(--t-h4) var(--font); letter-spacing: var(--track-tight); text-wrap: pretty; }
 .hs-case__dl { display: grid; gap: var(--s-3); margin: 0; }
 .hs-case__dl div { display: grid; gap: var(--s-1); }
 .hs-case__dl dt { font: var(--w-text) var(--t-small) var(--font); color: var(--ink-3); }
@@ -67,23 +71,47 @@
 .hs-rcpt .hs-more { margin-top: auto; color: inherit; }
 
 /* ---- People ---- */
-.hs-people { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 360px), 1fr)); gap: var(--s-4); max-width: 1120px; }
+.hs-people { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--s-4); }
 .hs-people > li { display: flex; }
 .hs-person { display: flex; flex-direction: column; gap: var(--s-5); width: 100%; margin: 0; padding: var(--s-5); border-radius: var(--r-xs); box-shadow: var(--edge); background: var(--paper); }
 .hs-person blockquote { margin: 0; font: var(--w-text) var(--t-lead) var(--font); color: var(--ink); text-wrap: pretty; }
+/* The quotes are English in every language (the words of the people, not translated). On an Arabic page dir="ltr" keeps the
+   quotation marks and the full stop on their own sides; the lines stay on the card's right edge, with the caption. */
+[dir="rtl"] .hs-person blockquote[dir="ltr"] { text-align: right; }
 .hs-person figcaption { display: flex; align-items: center; gap: var(--s-4); margin-top: auto; }
 .hs-person img { flex: none; width: 88px; height: 88px; border-radius: var(--r-md); object-fit: cover; object-position: 50% 20%; }
 .hs-person figcaption span { display: grid; gap: 2px; }
 .hs-person b { font: 500 var(--t-ui) var(--font); color: var(--ink); }
 .hs-person small { font: var(--w-text) var(--t-small) var(--font); color: var(--ink-3); }
+/* the third card: the faces of everyone else on top, their count where the others have their name, the card is the link */
+.hs-person--more { justify-content: space-between; color: var(--ink); text-decoration: none; transition: background var(--d-1) var(--ease-ui), box-shadow var(--d-1) var(--ease-ui), transform var(--d-1) var(--ease-ui); -webkit-tap-highlight-color: transparent; }
+.hs-faces { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-2); }
+.hs-person .hs-faces img { width: 100%; height: auto; aspect-ratio: 1; border-radius: var(--r-md); object-position: 50% 50%; filter: grayscale(1); transition: filter var(--d-2) var(--ease-ui); }
+/* the faces stay grey, so eight colour photos do not outshout the two quotes (Wojciech, 21.12.2026: "folwark awatarów");
+   they take their colour only while the card is pointed at or focused */
+.hs-person--more:focus-visible .hs-faces img { filter: none; }
+.hs-person--more b { font: 500 var(--t-h4) var(--font); letter-spacing: var(--track-tight); text-wrap: balance; } /* a two-line label, not a paragraph: balance keeps the last word off a line of its own */
+.hs-person--more:active { transform: scale(.97); }
+.hs-person--more:focus-visible { background: color-mix(in srgb, var(--ink) 4%, var(--paper)); } .hs-person--more:focus-visible b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
 
 /* hover only where there is a pointer that hovers */
 @media (hover: hover) {
   .hs-btn:hover { background: var(--ink); color: var(--paper); }
   .hs-link:hover { text-decoration-color: currentColor; }
   .hs-case:hover { box-shadow: 0 0 0 1px var(--line-strong); background: color-mix(in srgb, var(--ink) 4%, var(--paper)); }
-  .hs-case:hover .hs-case__h { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .hs-case:hover .hs-case__h, .hs-person--more:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
+  .hs-person--more:hover { box-shadow: 0 0 0 1px var(--line-strong); background: color-mix(in srgb, var(--ink) 4%, var(--paper)); }
+  .hs-person--more:hover .hs-faces img { filter: none; }
   .hs-filter button:hover:not([aria-pressed="true"]) { background: var(--hover); color: var(--ink); }
+}
+
+/* two quotes side by side need 900 px; between that and three columns the third card is a row under both */
+@media (min-width: 900px) and (max-width: 1199px) {
+  .hs-people { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .hs-people__more { grid-column: 1 / -1; }
+  .hs-person--more { flex-direction: row; align-items: center; }
+  .hs-person--more .hs-faces { flex: 1; grid-template-columns: repeat(8, minmax(0, 1fr)); } /* the faces fill the row up to the words */
+  .hs-person--more b { flex: none; max-width: 14em; }
 }
 
 @media (max-width: 899px) {
@@ -94,5 +122,5 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hs-btn, .hs-link, .hs-case, .hs-filter button { transition: none; }
+  .hs-btn, .hs-link, .hs-case, .hs-person--more, .hs-person .hs-faces img, .hs-filter button { transition: none; }
 }

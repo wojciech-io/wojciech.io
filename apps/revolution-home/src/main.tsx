@@ -33,6 +33,7 @@ import { People } from './people';
 class Safe extends Component<{ children: RN }, { bad: boolean }> { state = { bad: false }; static getDerivedStateFromError() { return { bad: true }; } render() { return this.state.bad ? null : this.props.children; } }
 import { ICONS } from './icons.js';
 import { Cover } from './covers';
+import { Obj } from './obj';
 import { Ph } from './ph';
 import { LogoLink } from './logo-link';
 import { mp, trackCta, tag } from './track';
@@ -652,7 +653,7 @@ function End() {
         {document.body.dataset.page !== 'newsletter' && (
           <section className="fnl" aria-label="AI Espresso">
             <a className="fnl__pitch" href={R('newsletter.html')} {...mp('newsletter.html', 'footer')}>
-              <img src="/revolution/h/covers/resource-newsletter-d-s.webp" alt="" width="176" height="132" loading="lazy" decoding="async" />
+              <Obj n="cup" className="ob--night fnl__cup" />
               <span className="fnl__t">AI Espresso</span>
               <span className="fnl__s">Three AI stories with your first coffee. Under three minutes.</span>
             </a>

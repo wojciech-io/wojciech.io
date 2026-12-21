@@ -35,7 +35,8 @@ test('a face on the wall brings its words to the stage', async ({ page }) => {
 
 test('the count on the Home is the references About adds to it', async ({ page }) => {
   await page.goto('/?hero=a');
-  const shown = await page.locator('.hs-person').count();
+  // the third card (.hs-person--more) is the count itself, not a person with a quote
+  const shown = await page.locator('figure.hs-person').count();
   await expect(page.locator('a[href="/about/#references"]', { hasText: 'more people I worked with' })).toContainText(`${references.length - shown} more people`);
 });
 

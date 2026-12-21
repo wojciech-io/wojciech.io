@@ -15,6 +15,9 @@ const LANGS = ['en', 'pl', 'de', 'es', 'it', 'dk', 'no', 'jp', 'ar'];
 const only = process.argv[2]?.split(',') ?? LANGS;
 /* What the Home block shows: Map in the middle, dark in both themes; Layers and Tools beside it in the colours of the theme. */
 const PICTURES = [['map', true], ['layers', false], ['layers', true], ['tools', false], ['tools', true]];
+/* The pictures print at 200 to 400 px wide there, so the persona badge is drawn bigger than on /wrapped/ to stay readable. The map
+   card stands about 1.2 times wider than the two beside it, so its badge needs less to print as big; a bigger one crowds its tags. */
+const BADGE = { map: 1.45, layers: 1.7, tools: 1.7 };
 const out = 'public/revolution/h/wrapped';
 mkdirSync(out, { recursive: true });
 
@@ -41,7 +44,7 @@ try {
       await Promise.all(FACES.flatMap((f) => [400, 500].map((w) => document.fonts.load(`${w} 40px "${f}"`, text))));
     }, { lang, FACES });
     for (const [variant, dark] of PICTURES) {
-      const url = await page.evaluate((o) => { const c = document.querySelector('canvas'); window.Wrapped.drawWrapped(c, window.year, { ...o, words: window.words }); return c.toDataURL('image/png'); }, { variant, format: 'feed', dark, scale: 1 });
+      const url = await page.evaluate((o) => { const c = document.querySelector('canvas'); window.Wrapped.drawWrapped(c, window.year, { ...o, words: window.words }); return c.toDataURL('image/png'); }, { variant, format: 'feed', dark, scale: 1, badge: BADGE[variant] });
       /* shown at most 400 px wide, so 720 covers a 2x screen at the size of the phone and the side cards */
       await sharp(png(url)).resize({ width: 720 }).webp({ quality: 82 }).toFile(join(out, `${variant}-${lang}-${dark ? 'dark' : 'light'}.webp`));
     }
