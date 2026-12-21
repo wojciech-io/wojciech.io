@@ -148,8 +148,11 @@ export function Pipeline({ Mark }: { Mark: MarkT }) {
       });
       const d = [...g.querySelectorAll<HTMLElement>('.pq__log > li')].map((li) => li.offsetTop);
       setPos({ t, d });
+      /* the stage fills the window, the finished pipeline does not: the empty rest goes to the CSS (pipeline.css, .pq) */
+      if (stage) ref.current?.style.setProperty('--pq-tail', `${Math.max(0, Math.round(stage.clientHeight - g.offsetTop - g.offsetHeight))}px`);
     };
-    m(); const ro = new ResizeObserver(m); ro.observe(g); g.querySelectorAll('.pq__col').forEach((c) => ro.observe(c));
+    const stage = g.closest<HTMLElement>('.pq__stage');
+    m(); const ro = new ResizeObserver(m); ro.observe(g); if (stage) ro.observe(stage); g.querySelectorAll('.pq__col').forEach((c) => ro.observe(c));
     return () => ro.disconnect();
   }, []);
 
