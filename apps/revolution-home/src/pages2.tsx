@@ -1,7 +1,7 @@
 /* r29: three Perk-shaped templates. Library after perk.com/calculators, Cases after perk.com/customers,
    Stack after perk.com/travel-solutions/marketplace. Every fact comes from library.json, about.ts, insights.ts or CLAUDE.md. */
 import './case-cards.css';
-import { useMemo, useState, type ComponentType } from 'react';
+import { useMemo, useState, type ComponentType, type CSSProperties } from 'react';
 import { library } from './data/library';
 import { roles, type Role } from './data/about';
 import { TALL, casePicture } from './data/case-pictures';
@@ -123,7 +123,10 @@ const STACK: Tool[] = [
   { n: 'Sentry', mk: 'Sentry', cat: 'Data and analytics', url: 'https://sentry.io' },
 ];
 const CATS = ['All', ...Array.from(new Set(STACK.map((t) => t.cat)))];
-const FLOAT: [number, number, number][] = [[6, 30, -8], [17, 70, 6], [28, 22, 4], [80, 26, -6], [90, 64, 8], [70, 72, -4], [12, 50, 0], [86, 44, 0]];
+/* The tiles sit in the margins either side of the title, never on it: [side, how far across that margin (0 to 1), top in %, tilt].
+   On one side the tops are more than a tile apart, so two never touch whatever the width, and the title may be as long as its
+   language makes it (app.css, .y-band--float). */
+const FLOAT: ['l' | 'r', number, number, number][] = [['l', 0.25, 8, -8], ['r', 0.7, 14, 6], ['l', 0.9, 31, 4], ['r', 0.15, 36, -6], ['l', 0.1, 54, 0], ['r', 0.85, 58, 8], ['l', 0.6, 76, 6], ['r', 0.35, 78, -4]];
 export function StackPage({ Mark }: { Mark: ComponentType<{ n: string }> }) {
   const [c, setC] = useState('All');
   const [q, setQ] = useState('');
@@ -131,7 +134,7 @@ export function StackPage({ Mark }: { Mark: ComponentType<{ n: string }> }) {
   return (
     <main id="main" className="y-pg">
       <header className="y-band y-band--float">
-        {FLOAT.map(([x, y, r], k) => <span key={k} className="ky y-float" style={{ left: `${x}%`, top: `${y}%`, rotate: `${r}deg`, animationDelay: `${k * -0.7}s` }}><Mark n={STACK[[1, 7, 14, 11, 0, 18, 9, 19][k]].mk} /></span>)}
+        {FLOAT.map(([side, fx, y, r], k) => <span key={k} className={`ky y-float y-float--${side}`} style={{ '--fx': fx, top: `${y}%`, rotate: `${r}deg`, animationDelay: `${k * -0.7}s` } as CSSProperties}><Mark n={STACK[[1, 7, 14, 11, 0, 18, 9, 19][k]].mk} /></span>)}
         <div className="wrap y-band__c">
           <p className="y-kick">Stack</p>
           <h1>The tools that power my CLI</h1>
