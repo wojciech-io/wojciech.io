@@ -60,6 +60,36 @@ test.describe('AI Wrapped', () => {
     expect(analytics, 'analytics loaded without consent').toEqual([]);
   });
 
+  test('the gallery step sends the picture data only, after the tick, and shows the delete code', async ({ page }) => {
+    const bodies: string[] = [];
+    await page.route('**/api/wrapped/send', async (route) => {
+      bodies.push(route.request().postData() ?? '');
+      await route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ ok: true, id: 'ABCDEFGH23', deleteCode: 'a'.repeat(43) }) });
+    });
+    await open(page, '/wrapped/');
+    const step = page.locator('[data-w="gallery"]');
+    await expect(step).toBeHidden();
+
+    await paste(page, WITH_PERSONA);
+    await expect(step).toBeVisible();
+    await expect(step.locator('dl')).toContainText('Board decks 34%');
+    const sendButton = page.getByRole('button', { name: 'Send to the gallery' });
+    await expect(sendButton).toBeDisabled();
+
+    await page.getByRole('checkbox', { name: /I am 16 or older/ }).check();
+    await sendButton.click();
+    await expect(page.getByLabel('Your delete code')).toHaveValue('a'.repeat(43));
+
+    expect(bodies).toHaveLength(1);
+    const sent = JSON.parse(bodies[0]);
+    expect(Object.keys(sent).sort()).toEqual(['consent', 'consentVersion', 'entry']);
+    /* the answer, the four small facts, the persona and the AI age stay in the browser */
+    for (const secret of ['cats', 'Make it warmer', 'Opus', 'Python"', 'learned', 'question', 'persona', 'fixer', 'broken script', 'age']) expect(bodies[0]).not.toContain(secret);
+    expect(sent.entry.themes.map((t: { name: string }) => t.name)).toContain('Board decks');
+    expect(await page.evaluate(() => localStorage.getItem('wrapped-gallery'))).toContain('ABCDEFGH23');
+    expect(analytics, 'analytics loaded without consent').toEqual([]);
+  });
+
   test('says what is wrong with a paste it cannot read, and the page never scrolls sideways', async ({ page }) => {
     await open(page, '/wrapped/');
     await paste(page, 'I could not find any chats.');
@@ -118,6 +148,18 @@ test.describe('AI Wrapped', () => {
     await expect(page.locator('[data-w="who-name"]')).toHaveText('Analityk');
     await expect(page.locator('[data-w="who-by"]')).toHaveText('ChatGPT wybrał to na podstawie twojego roku.');
     await expect(page.getByRole('img', { name: /Analityk, wiek AI \d+\./ })).toBeAttached();
+  });
+
+  test('Polish: the gallery step speaks Polish and points at the Polish privacy page', async ({ page }) => {
+    await open(page, '/pl/wrapped/');
+    await paste(page, POLISH);
+    const step = page.locator('[data-w="gallery"]');
+    await expect(step).toBeVisible();
+    await expect(step.getByRole('heading', { level: 3 })).toContainText('Dodaj do galerii');
+    await expect(step.locator('dt').first()).toHaveText('Tematy');
+    await expect(step.locator('dl')).toContainText('Oferty dla klientów 40%');
+    await expect(step.getByRole('link', { name: 'Prywatność' })).toHaveAttribute('href', '/pl/privacy/');
+    await expect(page.getByRole('button', { name: 'Wyślij do galerii' })).toBeDisabled();
   });
 
   test('Arabic: right to left, and Arabic digits are read', async ({ page }) => {

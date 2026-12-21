@@ -14,7 +14,7 @@ import { LANG_META, MODEL_LANGS, translator, type Lang, type T, type Table } fro
 
 export { LANG_META, type Lang, type T };
 /** Where the strings of the page are written: the list of strings to translate reads these files. */
-export const WRAPPED_SOURCES = ['src/components/wrapped', 'src/lib/wrapped/prompt.ts', 'src/lib/wrapped/sample.ts', 'src/lib/wrapped/words.ts'];
+export const WRAPPED_SOURCES = ['src/components/wrapped', 'src/lib/wrapped/prompt.ts', 'src/lib/wrapped/sample.ts', 'src/lib/wrapped/words.ts', 'src/lib/wrapped/gallery-words.ts'];
 /** The languages besides English, in the order of the language list. The same as the model and pack pages. */
 export const WRAPPED_LANGS = MODEL_LANGS;
 export const WRAPPED_TABLES = { pl, de, es, it, dk, no, jp, ar } as Record<Exclude<Lang, 'en'>, Table>;

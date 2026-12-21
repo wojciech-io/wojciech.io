@@ -1,8 +1,11 @@
 /* The /wrapped/ page in the browser: read the pasted answers, draw the picture, hand it over.
    Nothing typed or pasted leaves the page. The only event sent says how many answers went in.
    The words of the page's language come from the JSON the page carries (WrappedPage.astro). Everything a visitor can do
-   is wrapped so that a failure says what to do next instead of breaking the page. */
+   is wrapped so that a failure says what to do next instead of breaking the page.
+   Step 4, the gallery, sends the picture's own data only when the visitor ticks the box and presses Send (gallery-send.ts). */
 import { add, share, understand, yearOf, type Answer, type Problem } from './answer';
+import type { GalleryWords } from './gallery-words';
+import { mountSend } from './gallery-send';
 import { drawWrapped, type Format, type Variant } from './index';
 import { aiAge, ageBand, type PersonaId } from './persona';
 import type { Year } from './types';
@@ -13,6 +16,7 @@ export interface PageData {
   ui: Record<'pasteFirst' | Problem | 'added' | 'updated' | 'removed' | 'cleared' | 'copied' | 'opened' | 'copiedFor' | 'pasteHere' | 'clipboardEmpty' | 'copyBlocked'
     | 'saved' | 'saveFailed' | 'shareFailed' | 'imageCopied' | 'imageBlocked'
     | 'remove' | 'removeLabel' | 'partLabel' | 'yours' | 'example' | 'line' | 'subject' | 'personaLine', string>;
+  gallery: GalleryWords;
   reveal: { taglines: Record<PersonaId, string>; bands: string[]; by: string; derived: string; marks: Record<PersonaId, string> };
 }
 
@@ -69,6 +73,7 @@ export function mount(root: HTMLElement) {
       prepare();
       root.dataset.state = answers.length ? 'mine' : 'example';
       acts.hidden = !answers.length;
+      gallery.update();
       root.dataset.ready = '1';
     });
   };
@@ -343,6 +348,7 @@ export function mount(root: HTMLElement) {
   $<HTMLAnchorElement>('[data-w="whatsapp"]').href = `https://wa.me/?text=${encodeURIComponent(line)}`;
   $<HTMLAnchorElement>('[data-w="mail"]').href = `mailto:?subject=${encodeURIComponent(fill(ui.subject, { year: data.sample.year }))}&body=${encodeURIComponent(line)}`;
 
+  const gallery = mountSend(root, () => ({ mine: answers.length > 0, year: year(), variant, format, dark }), say, words, data.gallery);
   draw();
 }
 

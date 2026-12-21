@@ -49,10 +49,11 @@ type Sqlite = {
 const require = createRequire(import.meta.url);
 const MIGRATIONS = ['0004_leads.sql', '0005_pack_requests.sql'].map((f) => readFileSync(new URL(`../../migrations/${f}`, import.meta.url), 'utf8'));
 
-export function fakeD1(): D1Database & { sql: Sqlite; queries: string[] } {
+/** An in-memory D1 that has run `migration`: the leads and pack ones unless a test names another (the AI Wrapped gallery has its own). */
+export function fakeD1(migration: string | string[] = MIGRATIONS): D1Database & { sql: Sqlite; queries: string[] } {
   const { DatabaseSync } = require('node:sqlite') as { DatabaseSync: new (path: string) => Sqlite };
   const sql = new DatabaseSync(':memory:');
-  for (const m of MIGRATIONS) sql.exec(m);
+  for (const m of [migration].flat()) sql.exec(m);
   const queries: string[] = [];
   const stmt = (query: string, params: unknown[] = []): D1PreparedStatement => ({
     bind: (...values) => stmt(query, values),

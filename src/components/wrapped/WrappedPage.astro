@@ -6,6 +6,7 @@ import { SITE } from '../../data/site';
 import { LANG_META, wrappedAlternates, wrappedT, type Lang } from '../../lib/wrapped/i18n';
 import { promptFor, templateValues } from '../../lib/wrapped/prompt';
 import { sampleYear } from '../../lib/wrapped/sample';
+import { galleryWords } from '../../lib/wrapped/gallery-words';
 import { listOf, pictureWords } from '../../lib/wrapped/words';
 import { PERSONA_MARK, aiAge } from '../../lib/wrapped/persona';
 import type { PageData } from '../../lib/wrapped/page';
@@ -31,11 +32,12 @@ const VARIANTS = [
     q: t('Which assistant carried your year?'), a: t('Your assistants side by side, each with its share of the year.') },
 ];
 const FAQ = [
-  [t('Is my answer sent anywhere?'), t('No. The picture is drawn in your browser. Your answer is not uploaded, stored or put in a link, and it is gone when you close the page.')],
+  [t('Is my answer sent anywhere?'), t('No. The picture is drawn in your browser and your answer is never uploaded or stored. If you add your picture to the gallery, only what the picture shows is sent: topics, shares, assistants and the longest chat.')],
   [t('Which assistants work?'), t('Any assistant that can see your past chats: ChatGPT with memory on, Claude, Gemini or Copilot. Without memory it can only describe the chat you are in.')],
   [t('Can I change what is on the picture?'), t('Yes. The answer is plain text. Edit or delete any line before you paste it.')],
   [t('What if I use more than one assistant?'), t('Ask each one and paste every answer. The picture adds them up, and you set how much of the year each one had.')],
   [t('Where does my persona come from?'), t('Your assistant picks one from a list of ten and says why. If it leaves that out, the page picks one from your topics and their shares.')],
+  [t('What does the gallery keep?'), t('The topics, shares, assistants and longest chat on your picture, with no name, email or IP address. I look at every picture before it goes up. It stays until 31 March 2027, or until you delete it with your code.')],
   [t('How is my AI age worked out?'), t('From your answer, in your browser. Deeper work and longer chats add years, and many small topics take a few away. It is a bit of fun: nothing is measured and nobody is compared.')],
 ];
 const schema = [
@@ -102,6 +104,7 @@ const data: PageData = {
     subject: t('My {year} with AI'),
     personaLine: t('{persona}, AI age {age}.'),
   },
+  gallery: galleryWords(t),
   /* The reveal before the picture: the persona, then the AI age. */
   reveal: {
     taglines: {
@@ -127,6 +130,11 @@ const data: PageData = {
     marks: PERSONA_MARK,
   },
 };
+/* Step 4 and the line under the FAQ: the words around a link carry <a> and </a>, as the command line sentence does. */
+const link = (text: string, href: string) => text.replace('<a>', `<a class="wr-link wr-link--inline" href="${href}">`);
+const galleryIntro = link(t('Optional. <a>The gallery</a> shows other people’s years, with no names. I look at every picture before it goes up.'), '/wrapped/gallery/');
+const galleryNote = link(t('Once it is public, anyone can see and save it. Deleting removes it from this site, not from copies. <a>Privacy</a>'), t.path('/privacy/'));
+const galleryYours = t('This browser sent picture {id}.', { id: '<span data-w="g-id"></span>' });
 const cli = t('There is also a <a>command line version</a> that reads your chat exports on your own computer.').replace('<a>', '<a class="wr-link" href="https://github.com/wojciechluszczynski/ai-wrapped-cli" rel="noopener">');
 ---
 
@@ -237,6 +245,36 @@ const cli = t('There is also a <a>command line version</a> that reads your chat 
             <p class="wr-step__p">{t('These links carry the text and the address only. Add the picture by hand: the one you saved or copied.')}</p>
           </div>
         </div>
+
+        <div class="wr-step wr-gal" data-w="gallery" hidden>
+          <h3 class="wr-step__h"><span aria-hidden="true">4</span>{t('Add it to the gallery')}</h3>
+          <p class="wr-step__p" set:html={galleryIntro} />
+          <div class="wr-gal__form" data-w="g-form">
+            <h4 class="wr-gal__h">{t('What is sent')}</h4>
+            <dl class="wr-gal__list" data-w="g-preview"></dl>
+            <p class="wr-gal__not">{t('Not sent: your answer, your persona, your AI age, your best question, what you typed most, your new skill, your name.')}</p>
+            <label class="wr-gal__ok">
+              <input type="checkbox" data-w="g-consent" />
+              <span>{t('I am 16 or older. Store this picture and show it in the public gallery until 31 March 2027. I can delete it any time with my code.')}</span>
+            </label>
+            <button type="button" class="btnx btnx--ink" data-w="g-send" disabled>{t('Send to the gallery')}</button>
+            <p class="wr-error" data-w="g-error" aria-live="assertive"></p>
+            <p class="wr-gal__note" set:html={galleryNote} />
+          </div>
+          <div class="wr-gal__done" data-w="g-done" hidden>
+            <p class="wr-step__p">{t('Sent. I look at every picture before it goes up, usually within two days. Your delete code is below. Copy it now: with it you can remove the picture yourself at any time. This browser keeps it too.')}</p>
+            <label class="sr-only" for="wr-gal-code">{t('Your delete code')}</label>
+            <div class="wr-gal__code">
+              <input id="wr-gal-code" data-w="g-code" type="text" readonly spellcheck="false" autocomplete="off" dir="ltr" />
+              <button type="button" class="btnx" data-w="g-copy">{t('Copy the code')}</button>
+            </div>
+          </div>
+          <div class="wr-gal__yours" data-w="g-yours" hidden>
+            <p class="wr-step__p" set:html={galleryYours} />
+            <button type="button" class="wr-link" data-w="g-delete">{t('Delete it from the gallery')}</button>
+            <p class="wr-gal__note" data-w="g-deleted" aria-live="polite"></p>
+          </div>
+        </div>
         <p class="sr-only" aria-live="polite" data-w="status"></p>
         <script type="application/json" data-w="data" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
       </div>
@@ -269,6 +307,7 @@ const cli = t('There is also a <a>command line version</a> that reads your chat 
         ))}
       </div>
       <p class="wr-cli" set:html={cli} />
+      <p class="wr-see"><a class="wr-link" href="/wrapped/gallery/">{t('See other people’s pictures in the gallery')}</a></p>
     </section>
   </div>
 </Layout>

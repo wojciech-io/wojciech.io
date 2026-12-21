@@ -137,3 +137,8 @@ export function trackOutboundClicked(props: {
 export function trackWrappedMade(props: { answers: number }) {
   posthog.capture('wrapped_made', props);
 }
+
+/** AI Wrapped gallery: a picture was sent for review. No properties: not its topics, not its code, not its id. */
+export function trackWrappedGallerySent() {
+  posthog.capture('wrapped_gallery_sent');
+}
