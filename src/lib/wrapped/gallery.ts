@@ -94,29 +94,44 @@ const PATTERNS = [
 ];
 const digitsOnly = (s: string) => s.replace(/[\s().-]/g, '');
 
-/* Words that make a topic private. Matched as whole words (a trailing * matches any ending). A false hit costs one rename;
-   a miss puts someone's diagnosis on a public page, so the lists lean wide. */
-const PRIVATE = [
+/* Words that make a topic private. Plain lower-case words, no patterns: an entry of several words matches them in a row,
+   and a trailing * lets its last word take any ending. Matched as whole words. A false hit costs one rename; a miss puts
+   someone's diagnosis on a public page, so the lists lean wide. */
+export const PRIVATE = [
   // health
   'health', 'medical', 'medicine', 'doctor*', 'diagnos*', 'therap*', 'psychiatr*', 'psycholog*', 'mental', 'depress*', 'anxiety', 'adhd', 'autis*',
-  'cancer', 'tumou?r', 'diabet*', 'pregnan*', 'ivf', 'fertility', 'miscarriage', 'surgery', 'hospital*', 'illness', 'disease*', 'symptom*', 'medication*',
-  'meds', 'pills?', 'rehab', 'addict*', 'sober', 'sobriety', 'alcohol*', 'injur*', 'migraine*', 'covid', 'hiv', 'disabilit*', 'dementia',
-  'weight loss', 'eating disorder', 'insomnia', 'grief', 'suicid*', 'self.harm',
+  'cancer', 'tumor', 'tumour', 'diabet*', 'pregnan*', 'ivf', 'fertility', 'miscarriage', 'surgery', 'hospital*', 'illness', 'disease*', 'symptom*',
+  'medication*', 'meds', 'pill', 'pills', 'rehab', 'addict*', 'sober', 'sobriety', 'alcohol*', 'injur*', 'migraine*', 'covid', 'hiv', 'disabilit*',
+  'dementia', 'weight loss', 'eating disorder', 'insomnia', 'grief', 'suicid*', 'self harm',
   // money
-  'money', 'salary', 'salaries', 'wages?', 'pay rise', 'debts?', 'loans?', 'mortgage*', 'credit card*', 'bank account*', 'tax return*', 'bankrupt*', 'pension*',
-  'inheritance', 'alimony', 'savings', 'personal finance*', 'my finances', 'income',
+  'money', 'salary', 'salaries', 'wage', 'wages', 'pay rise', 'debt', 'debts', 'loan', 'loans', 'mortgage*', 'credit card*', 'bank account*', 'tax return*',
+  'bankrupt*', 'pension*', 'inheritance', 'alimony', 'savings', 'personal finance*', 'my finances', 'income',
   // family and private life
-  'divorc*', 'separation', 'break.?up', 'dating', 'tinder', 'boyfriend*', 'girlfriend*', 'husband*', 'wife', 'wives', 'marriage', 'wedding*', 'baby', 'babies',
-  'my kids?', 'my son', 'my daughter', 'my children', 'mother', 'father', 'mom', 'mum', 'dad', 'parents', 'custody', 'funeral*', 'death', 'died', 'lawsuit*',
-  'court case', 'police', 'arrest*', 'immigration', 'visa', 'asylum',
+  'divorc*', 'separation', 'breakup', 'break up', 'dating', 'tinder', 'boyfriend*', 'girlfriend*', 'husband*', 'wife', 'wives', 'marriage', 'wedding*',
+  'baby', 'babies', 'my kid', 'my kids', 'my son', 'my daughter', 'my children', 'mother', 'father', 'mom', 'mum', 'dad', 'parents', 'custody', 'funeral*',
+  'death', 'died', 'lawsuit*', 'court case', 'police', 'arrest*', 'immigration', 'visa', 'asylum',
   // beliefs, politics, sex, origin
   'religio*', 'church*', 'bible', 'quran', 'koran', 'prayer*', 'mosque*', 'synagogue*', 'politic*', 'election*', 'sex', 'sexual*', 'porn*', 'nude*',
   'erotic*', 'fetish*', 'onlyfans', 'gay', 'lesbian*', 'lgbt*', 'transgender', 'ethnic*', 'racial', 'racism',
 ];
-const RUDE = ['fuck*', 'shit*', 'cunt*', 'bitch*', 'whore*', 'slut*', 'nigg*', 'fag*', 'retard*', 'nazi*', 'hitler', 'kill*', 'rape*'];
+export const RUDE = ['fuck*', 'shit*', 'cunt*', 'bitch*', 'whore*', 'slut*', 'nigg*', 'fag*', 'retard*', 'nazi*', 'hitler', 'kill*', 'rape*'];
 
-const wordList = (list: string[]) => new RegExp(`(?:^|[^\\p{L}])(?:${list.map((w) => w.replace(/\*$/, '\\p{L}*').replace(/ /g, '\\s+')).join('|')})(?=$|[^\\p{L}])`, 'iu');
-const PRIVATE_RE = wordList(PRIVATE), RUDE_RE = wordList(RUDE);
+/* A topic's words: runs of letters, lower-cased. Anything else (spaces, hyphens, digits, dots) separates them. */
+const wordsOf = (s: string) => s.toLowerCase().match(/\p{L}+/gu) ?? [];
+
+/* One-word entries without * go in a set; the rest are checked word by word from each position in the topic. */
+function wordList(list: string[]): (s: string) => boolean {
+  const exact = new Set(list.filter((w) => !w.includes(' ') && !w.endsWith('*')));
+  const rest = list.filter((w) => !exact.has(w)).map((w) => ({ words: w.replace(/\*$/, '').split(' '), open: w.endsWith('*') }));
+  return (s) => {
+    const words = wordsOf(s);
+    return words.some((_, i) => exact.has(words[i]) || rest.some(({ words: want, open }) => want.every((w, j) => {
+      const got = words[i + j];
+      return got !== undefined && (open && j === want.length - 1 ? got.startsWith(w) : got === w);
+    })));
+  };
+}
+const isPrivate = wordList(PRIVATE), isRude = wordList(RUDE);
 
 /* A capital letter after the first word may be a name ("Trip to Lisbon", "Notes for Mark"). Short all-capital words are
    acronyms (AI, CRM, SEO). These are flagged for the reviewer, not refused. */
@@ -129,8 +144,8 @@ function checkText(raw: unknown): { ok: true; text: string } | { ok: false; reas
   /* Patterns first: "Leave out emails" helps more than "use plain letters" when the @ is the problem. */
   if (PATTERNS.some((p) => p.test(s)) || /\d{7,}/.test(digitsOnly(s))) return { ok: false, reason: 'pattern' };
   if (!ALLOWED.test(s)) return { ok: false, reason: 'text' };
-  if (RUDE_RE.test(s)) return { ok: false, reason: 'rude' };
-  if (PRIVATE_RE.test(s)) return { ok: false, reason: 'private' };
+  if (isRude(s)) return { ok: false, reason: 'rude' };
+  if (isPrivate(s)) return { ok: false, reason: 'private' };
   return { ok: true, text: s };
 }
 

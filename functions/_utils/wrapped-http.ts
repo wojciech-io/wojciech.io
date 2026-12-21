@@ -46,5 +46,5 @@ export async function readBody(request: Request, env: GalleryEnv, scope: keyof t
   }
 }
 
-/** Logs the kind of failure only, never a value. */
-export const logError = (where: string, e: unknown) => console.error(`wrapped: ${where}`, e instanceof Error ? e.constructor.name : typeof e);
+/** Logs the kind of failure only, never a value. The first argument stays a constant, so nothing passed in is read as a format. */
+export const logError = (where: string, e: unknown) => console.error('wrapped:', where, e instanceof Error ? e.constructor.name : typeof e);

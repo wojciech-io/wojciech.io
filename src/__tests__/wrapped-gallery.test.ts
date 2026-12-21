@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeD1, fakeKV, MAIL_ENV, ORIGIN, stubFetch } from './lead-helpers';
-import { GALLERY, REASONS, checkEntry, entryOf, isDeleteCode, isPublicCode, mayBeName, yearOfEntry, type Entry } from '../lib/wrapped/gallery';
+import { GALLERY, PRIVATE, REASONS, RUDE, checkEntry, entryOf, isDeleteCode, isPublicCode, mayBeName, yearOfEntry, type Entry } from '../lib/wrapped/gallery';
 import { galleryWords } from '../lib/wrapped/gallery-words';
 import { yearOf, type Answer } from '../lib/wrapped/answer';
 import type { Year } from '../lib/wrapped/types';
@@ -131,6 +131,32 @@ describe('checkEntry', () => {
     const check = checkEntry(withTopic(name));
     if (name === 'Therapeutic') expect(check.ok).toBe(false);
     else expect(check.ok).toBe(true);
+  });
+
+  it.each([
+    // a trailing * takes any ending
+    ['Doctors visits', 'private'],
+    ['Diagnosis drafts', 'private'],
+    ['Killer feature', 'rude'],
+    // several words match in a row, whatever separates them, and * applies to the last one
+    ['Credit cards', 'private'],
+    ['Weight-loss plan', 'private'],
+    ['Self harm resources', 'private'],
+    ['Break up letters', 'private'],
+    ['Breakup letters', 'private'],
+    ['Tumour notes', 'private'],
+    ['Pill reminders', 'private'],
+    ['My kid schedule', 'private'],
+  ])('refuses "%s" by its word list (%s)', (name, reason) => {
+    expect(checkEntry(withTopic(name))).toMatchObject({ ok: false, reason });
+  });
+
+  it.each(['Skills matrix', 'Card credit terms', 'Bank holidays', 'Mumbai trip', 'Kid gloves'])('allows "%s": only whole words, in order', (name) => {
+    expect(checkEntry(withTopic(name)).ok).toBe(true);
+  });
+
+  it('keeps the word lists plain: lower-case words, an optional * at the end, no patterns', () => {
+    for (const w of [...PRIVATE, ...RUDE]) expect(w).toMatch(/^\p{Ll}+(?: \p{Ll}+)*\*?$/u);
   });
 
   it('strips hidden characters before it checks', () => {
