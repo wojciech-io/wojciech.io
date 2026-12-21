@@ -403,3 +403,14 @@ describe('the gallery page content', () => {
     expect(galleryParts(entries, stats, false)).toMatchObject({ shown: false, data: '[]' });
   });
 });
+
+describe('analytics behind consent', () => {
+  const source = readFileSync(new URL('../components/layout/ConsentAnalytics.astro', import.meta.url), 'utf8');
+  const listeners = (event: string) => source.split(`addEventListener('${event}'`).length - 1;
+
+  it('counts a made picture once and a sent picture once, with no properties for the sent one', () => {
+    expect(listeners('wio:wrapped-made')).toBe(1);
+    expect(listeners('wio:wrapped-gallery-sent')).toBe(1);
+    expect(source).toContain('trackWrappedGallerySent()');
+  });
+});
