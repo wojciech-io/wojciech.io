@@ -7,6 +7,7 @@
 .pf__in { display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 64px; padding-block: 72px 80px; }
 .pf__id { display: grid; align-content: start; justify-items: start; gap: 22px; }
 .end .pf__logo, .end .pf__logo .wm, .end .pf__logo .wm :is(i, b) { color: #f5f5f3 !important; opacity: 1 !important; }
+.pf__logo { min-height: 44px; }
 .pf__logo .wm { display: inline-flex !important; gap: .28em; font-size: 20px; }
 .pf__id p { max-width: 30ch; margin: 0; color: #b4b4b1; font-size: var(--fs-body); line-height: 1.5; text-wrap: pretty; }
 .pf__acts { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -19,9 +20,11 @@
 .pf__base { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 24px; padding-block: 20px 28px; border-top: 1px solid rgb(255 255 255 / .12); color: #a3a3a0; font-size: var(--fs-ui); }
 .pf__base > a { display: inline-flex; align-items: center; min-height: 44px; color: inherit; text-decoration: none; }
 .pf__ck { min-height: 44px; padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
-.pf__socs { display: flex; gap: 6px; margin-inline-end: auto; }
-.pf__socs a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-sm); background: rgb(255 255 255 / .07); color: #f5f5f3; transition: background var(--d-2); }
-.pf__socs .mark { width: 19px; height: 19px; --bc: currentColor !important; color: inherit; }
+/* Social marks are plain 22 px glyphs, no tile behind them (DESIGN.md: up to 24 px an icon is bare). The 44 px box is only the
+   tap target; the start margin pulls the first glyph onto the text edge. */
+.pf__socs { display: flex; gap: 2px; margin-inline: -11px auto; }
+.pf__socs a { display: grid; place-items: center; width: 44px; height: 44px; border-radius: var(--r-sm); color: #c9c9c6; transition: color var(--d-2); }
+.pf__socs .mark { width: 22px; height: 22px; --bc: currentColor !important; color: inherit; }
 .pf__socs .mark svg { display: block; width: 100%; height: 100%; }
 .pf__up { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: #f5f5f3; font: var(--w-ui) var(--fs-ui) var(--font); cursor: pointer; }
 .pf__up i { font-style: normal; }
@@ -48,7 +51,7 @@
 .fnl .q-nlf input[type='email']::placeholder { color: #a3a3a0; }
 .fnl .q-nlf input[type='email']:focus { box-shadow: inset 0 0 0 2px var(--lime); }
 .fnl .q-nlf input[aria-invalid] { box-shadow: inset 0 0 0 2px #f5f5f3; }
-.fnl .q-nlf__c { color: #b4b4b1; }
+.fnl .q-nlf__c { min-height: 44px; align-content: center; color: #b4b4b1; }
 .fnl .q-nlf__c input { accent-color: var(--lime); }
 .fnl .q-nlf__c a { color: #f5f5f3; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
 .fnl .q-nlf__s { color: #f5f5f3; }
@@ -68,7 +71,7 @@
   .pf__btn--ghost:hover { box-shadow: inset 0 0 0 1px #f5f5f3; }
   .pf__cols a:hover span, .pf__base > a:hover, .pf__ck:hover, .pf__up:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; }
   .pf__cols a:hover svg { color: var(--lime); }
-  .pf__socs a:hover { background: rgb(255 255 255 / .16); }
+  .pf__socs a:hover { color: #f5f5f3; }
 }
 @media (max-width: 1099px) { .pf__in { grid-template-columns: minmax(0, 3fr) minmax(0, 8fr); gap: 36px; } .pf__cols { gap: 14px; } .pf__cols a { gap: 8px; } }
 @media (max-width: 899px) {
@@ -77,10 +80,15 @@
   .pf__in { grid-template-columns: minmax(0, 1fr); gap: 48px; padding-block: 48px; }
   /* two columns that each take the width of their longest label, not half of the row each: on a phone the Japanese
      "ご相談いただけること" needs 150 px and half of the row leaves it 142, so it ended on a line of its own with two characters */
-  .pf__cols { grid-template-columns: repeat(2, minmax(0, max-content)); justify-content: start; gap: 36px 24px; }
-  .pf__cols a { min-height: 44px; }
+  .pf__cols { grid-template-columns: repeat(2, minmax(0, max-content)); justify-content: start; gap: 36px 16px; }
+  /* a label that wraps in Spanish, German or Norwegian gets room above and below, so two wrapped neighbours do not touch */
+  .pf__cols a { min-height: 44px; padding-block: 6px; }
+  .pf__cols svg { width: 16px; height: 16px; }
+  /* Japanese labels are as wide as Latin ones at 16 px with half the letters: 15 px keeps "ご相談いただけること" on one line */
+  :root[lang^="ja"] .pf__cols a { font-size: 15px; }
   .pf__socs { width: 100%; margin-bottom: 4px; }
   /* seven marks since Pinterest (17.12.2026): 7 × 44 px and the gaps are 344 px, a 375 px phone has 335, so they give a little */
   .pf__socs a { flex: 0 1 44px; min-width: 0; }
   .pf__up { margin-inline-start: auto; }
+  .pf__base { padding-bottom: max(28px, env(safe-area-inset-bottom)); }
 }
