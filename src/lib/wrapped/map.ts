@@ -80,7 +80,7 @@ function drawTag(p: Pen, d: boolean, t: Tag, mark: string | undefined, s: Return
 const drawn = new Map<string, unknown>();
 
 /* bare: the land and its tags alone, no title and no facts, for the landing's hero. */
-export function drawMap(canvas: HTMLCanvasElement, year: Year, d: boolean, W: number, H: number, k: number, words: Words = EN_WORDS, bare = false) {
+export function drawMap(canvas: HTMLCanvasElement, year: Year, d: boolean, W: number, H: number, k: number, words: Words = EN_WORDS, bare = false, grow = 1) {
   const p: Pen = pen(canvas, W, H, k, words.rtl), { c } = p, t = tone(d), m = 64, tall = H / W > 1.5;
   c.fillStyle = d ? '#09090a' : p.lin(0, 0, W, H, 170, ['#ffffff', '#e1e4e4']); c.fillRect(0, 0, W, H);
   if (!bare) p.glow(W * 0.62, tall ? 120 : 0, 900, 720, d ? '120,127,131' : '255,255,255', d ? 0.5 : 1);
@@ -93,7 +93,7 @@ export function drawMap(canvas: HTMLCanvasElement, year: Year, d: boolean, W: nu
   /* Arabic letters reach further below the line than Latin ones, so its title keeps more room under it */
   const below = RTL.test(t1 + t2) ? big * 0.24 : 0;
   /* the persona badge sits under the title, and the land keeps clear of both */
-  const badge = bare ? null : planBadge(p, year, words, tall, W - m * 2), badgeY = top + big * 0.74 + lead + big * 0.2 + below + (tall ? 44 : 30);
+  const badge = bare ? null : planBadge(p, year, words, tall, W - m * 2, grow), badgeY = top + big * 0.74 + lead + big * 0.2 + below + (tall ? 44 : 30);
   const bottom = badge ? badgeY + badge.h : top + big * 0.74 + lead + below;
   const title: Box = { x: -400, y: -400, w: tall ? W + 800 : 400 + m + Math.max(tw, badge?.w ?? 0) + 20, h: 400 + bottom + (tall ? 0 : 24) };
   if (bare) Object.assign(title, { x: -9, y: -9, w: 0, h: 0 });
@@ -128,12 +128,20 @@ export function drawMap(canvas: HTMLCanvasElement, year: Year, d: boolean, W: nu
       }
       tags.push(pick); score += (Number.isFinite(best) ? best : -20) * (hot ? 2 : 1);
     }
-    return { cells, tags, score };
+    /* tags that overlap each other, or the title and its badge */
+    let clash = 0;
+    for (let a = 0; a < tags.length; a++) {
+      const t = tags[a]; if (t.x < title.x + title.w && t.y < title.y + title.h) clash++;
+      for (let b = a + 1; b < tags.length; b++) { const o = tags[b]; if (t.x < o.x + o.w + 6 && o.x < t.x + t.w + 6 && t.y < o.y + o.h + 6 && o.y < t.y + t.h + 6) clash++; }
+    }
+    return { cells, tags, score, clash };
   };
   const id = JSON.stringify([year.themes, year.tools, W, H, factsY, Math.round(tw), Math.round(title.w), Math.round(title.h), bare]);
   let pick = drawn.get(id) as ReturnType<typeof attempt> | undefined;
   if (!pick) {
     pick = attempt(0); for (let i = 1; i < 40; i++) { const next = attempt(i); if (next.score > pick.score) pick = next; }
+    /* a coastline that leaves two tags on top of each other (a big badge, a long title) is worth more tries: the fewest overlaps win */
+    for (let i = 40; i < 200 && pick.clash; i++) { const next = attempt(i); if (next.clash < pick.clash || (next.clash === pick.clash && next.score > pick.score)) pick = next; }
     if (drawn.size > 7) drawn.delete(drawn.keys().next().value!);
     drawn.set(id, pick);
   }

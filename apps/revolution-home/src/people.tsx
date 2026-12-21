@@ -8,12 +8,16 @@ import { references } from './data/about';
 import { useLit } from './lit';
 import { Ph } from './ph';
 
-/* TRESC-HOME 5.9: decision makers or people above Wojciech, in this fixed order. A third card waits for Wojciech. */
+/* TRESC-HOME 5.9: decision makers or people above Wojciech, in this fixed order. */
 const ON_HOME = ['Daniel Kajak', 'Rob Sikorski'];
+/* The third card is everyone else (21.12.2026: two cards and an empty column read as "only two people"): their count, the
+   first faces of the About wall in its order, and the whole card leads to all of them. No quote is shown that is not theirs. */
+const FACES = 8;
 
 export function People() {
   const shown = ON_HOME.map((n) => references.find((r) => r.name === n)).filter((r): r is (typeof references)[number] => !!r);
-  const more = references.length - shown.length;
+  const rest = references.filter((r) => !shown.includes(r));
+  const more = rest.length;
   return (
     <section className="hs wrap" id="people" aria-labelledby="people-h">
       <div className="hs__top">
@@ -24,7 +28,7 @@ export function People() {
         {shown.map((p) => (
           <li key={p.name}>
             <figure className="hs-person">
-              <blockquote>“{p.text}”</blockquote>
+              <blockquote lang="en" dir="ltr">“{p.text}”</blockquote>
               <figcaption>
                 {p.img && <img src={p.img} alt="" width="88" height="88" loading="lazy" decoding="async" />}
                 <span><b>{p.name}</b><small>{p.role}</small><small>{p.rel}</small>{p.translated && <small>Translated from Polish</small>}</span>
@@ -32,8 +36,17 @@ export function People() {
             </figure>
           </li>
         ))}
+        {more > 0 && (
+          <li className="hs-people__more">
+            <a className="hs-person hs-person--more" href="about.html#references">
+              <span className="hs-faces" aria-hidden="true">
+                {rest.filter((p) => p.img).slice(0, FACES).map((p) => <img key={p.name} src={pic(p.img!, 'wall')} alt="" width="96" height="96" loading="lazy" decoding="async" />)}
+              </span>
+              <b>{`${more} more people I worked with`}</b>
+            </a>
+          </li>
+        )}
       </ul>
-      {more > 0 && <a className="hs-link" href="about.html#references">{`${more} more people I worked with`}</a>}
     </section>
   );
 }
