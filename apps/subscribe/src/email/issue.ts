@@ -101,12 +101,22 @@ const topicLabel = (topic: string, lang: Lang): string => TOPICS[topicOf(topic)]
 
 const fail = (where: string, what: string): never => { throw new Error(`issue.${where}: ${what}`); };
 
+// A reader sees none of these, but a mail program passes them on: in the line it shows after the subject a zero-width
+// space turns "a w API" into "aw API". They are never wanted, so a text that holds one goes back to be written again.
+const INVISIBLE = /[\u00AD\u034F\u061C\u180E\u200B-\u200F\u2028-\u202E\u2060-\u2064\uFEFF]/;
+// Spaces of other widths and no-break spaces become a plain space (the template glues the end of a heading itself).
+const ODD_SPACE = /[\u00A0\u1680\u2000-\u200A\u202F\u205F\u3000]/g;
+
 function str(v: unknown, where: string, max: number): string {
   if (typeof v !== 'string' || !v.trim()) return fail(where, 'is missing');
-  const s = v.trim();
+  if (INVISIBLE.test(v)) fail(where, 'holds an invisible character; write plain words with plain spaces');
+  const s = v.replace(ODD_SPACE, ' ').replace(/\s+/g, ' ').trim();
   if (s.length > max) fail(where, `is ${s.length} characters, the most is ${max}`);
   // The copy rules of the site (docs/10-tone-of-voice.md) hold in the mail too.
-  if (/[\u2014\u2013]/.test(s)) fail(where, 'holds a dash; write a comma, a colon or two sentences');
+  if (/[\u2014\u2013]|\s[-\u2010-\u2012\u2015\u2212]{1,2}\s/.test(s)) fail(where, 'holds a dash; write a comma, a colon or two sentences');
+  // Only the title marks a word, once; anywhere else an asterisk would be printed as it stands.
+  const stars = s.split('*').length - 1;
+  if (where === 'title' ? stars !== 0 && stars !== 2 : stars) fail(where, 'holds an asterisk; only the title marks one word, between two asterisks');
   if (/[\u2192\u2190\u2197]/.test(s)) fail(where, 'holds an arrow; the template adds the mark of an outside link itself');
   return s;
 }
@@ -176,6 +186,8 @@ export function parseIssue(raw: unknown): Issue {
 
 // --- the mail ---------------------------------------------------------------------------------------------------------
 
+/** The headline that opens the lead paragraph ends in a full stop, unless it already ends in a mark of its own. */
+export const closed = (title: string): string => (/[.!?\u2026:]$/.test(title) ? title : `${title}.`);
 export const campaignOf = (date: string): string => `ai_espresso_${date.replace(/-/g, '_')}`;
 export const dateLine = (date: string, lang: Lang): string => new Intl.DateTimeFormat(T[lang].locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));
 
@@ -220,7 +232,7 @@ export function issueEmail(issue: Issue): Mail {
     bleed(pair({ src: `hero-${leadMark}.jpg`, alt: MARKS[leadMark] || topicLabel(lead.topic, lang) }, { src: `day-${day}.jpg`, alt: `AI Espresso, ${dateLine(issue.date, lang)}` }))
     + row(label(topicLabel(lead.topic, lang)), 28)
     + row(text(marked(keep(issue.title)), { tag: 'h1', size: 34, lh: 39, weight: 500, track: '-0.035em', top: 6, cls: 'h1' }), 0)
-    + row(text(`<b class="i1" style="font-weight:600;color:${C.ink};">${esc(lead.title)}.</b> ${esc(lead.summary)}`, { size: 17, lh: 26, tone: 'ink2', top: 14, cls: 'ld' }), 0)
+    + row(text(`<b class="i1" style="font-weight:600;color:${C.ink};">${esc(closed(lead.title))}</b> ${esc(lead.summary)}`, { size: 17, lh: 26, tone: 'ink2', top: 14, cls: 'ld' }), 0)
     + (lead.take ? row(segment(), 22) + row(label(t.take) + text(esc(lead.take), { size: 17, lh: 26, top: 4 }), 12) : '')
     + row(button(t.readOn(lead.source.label), tracked(lead.source.url, campaign, 'lead')), 24),
   );

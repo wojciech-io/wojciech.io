@@ -159,6 +159,23 @@ describe('the issue', () => {
     expect(bad({ lead: { ...sample('en').lead, source: { label: 'x', url: 'http://example.com' } } })).toThrow(/lead\.source\.url/);
     expect(bad({ podcast: { title: 'x', url: 'javascript:alert(1)' } })).toThrow(/podcast\.url/);
     expect(bad({ podcast: { title: 'x', url: 'https://open.spotify.com/x', cover: 'https://example.com/a.jpg' } })).toThrow(/podcast\.cover/);
+    // what a reader cannot see or a program prints as it stands
+    expect(bad({ preheader: 'Cheap, a\u200Bw API' })).toThrow(/issue\.preheader: holds an invisible character/);
+    expect(bad({ preheader: 'Cheap - and fast' })).toThrow(/issue\.preheader: holds a dash/);
+    expect(bad({ preheader: 'It is *cheap* now' })).toThrow(/issue\.preheader: holds an asterisk/);
+    expect(bad({ title: 'A *plan* with a *price*' })).toThrow(/issue\.title: holds an asterisk/);
+    // a flag with two hyphens is not a dash
+    expect(bad({ preheader: 'Run claude --resume to pick up' })).not.toThrow();
+  });
+
+  it('turns no-break spaces into plain ones and ends the lead headline in one mark, not two', () => {
+    const mail = (lead: Record<string, unknown>, extra: Record<string, unknown> = {}) => issueEmail(parseIssue({ ...sample('pl'), ...extra, lead: { ...sample('pl').lead, ...lead } }));
+    expect(mail({ title: 'Plan dost\u0119pny w API' }).html).toContain('API.</b>');
+    expect(mail({ title: 'Czy plan jest w API?' }).html).toContain('API?</b>');
+    expect(mail({ title: 'Plan dost\u0119pny w API.' }).html).not.toContain('..');
+    const m = mail({}, { preheader: 'Cena spad\u0142a, a\u00A0w\u00A0API' });
+    expect(m.preheader).toBe('Cena spad\u0142a, a w API');
+    expect(m.html).toContain('Cena spad\u0142a, a w API');
   });
 
   it('lets only https, mailto and the two placeholders into a link', () => {

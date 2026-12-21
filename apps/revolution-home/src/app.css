@@ -1033,9 +1033,18 @@ body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-top); poi
 .y-case h3 { margin: 4px 0 0; font: var(--w-head) var(--fs-h5)/1.3 var(--font); letter-spacing: -.01em; }
 .y-case .y-pill { margin-top: 6px; }
 /* stack */
-.y-band--float { min-height: 440px; display: grid; align-items: center; overflow: hidden; }
+/* The title sits in a column of --tx (a longer title wraps, in balanced lines) and the key tiles in the margins left and
+   right of it. --lane is one margin; a tile goes --fx of the way across it, with 16 px to the edge and 16 px to the text.
+   Before this the tiles were placed in percent of the whole band, on top of the title wherever its language ran wide. */
+.y-band--float { --tx: 960px; --lane: calc((100% - var(--tx)) / 2); min-height: 440px; display: grid; align-items: center; overflow: hidden; }
+.y-band--float .y-band__c { max-width: var(--tx); }
+.y-band--float h1 { text-wrap: balance; }
 .y-band__c { position: relative; z-index: 1; text-align: center; } .y-band__c .y-lede { margin-inline: auto; }
-.y-float { --kz: 64px; position: absolute; animation: yFloat 7s ease-in-out infinite; }
+.y-float { --kz: 64px; --fx: .5; position: absolute; animation: yFloat 7s ease-in-out infinite; }
+.y-float--l { left: calc(16px + (var(--lane) - var(--kz) - 32px) * var(--fx)); }
+.y-float--r { right: calc(16px + (var(--lane) - var(--kz) - 32px) * var(--fx)); }
+/* a margin holds a tile from 96 px (64 and the two 16 px gaps), which the 960 px column leaves at 1152 px; narrower, there is no margin */
+@media (max-width: 1179px) { .y-band--float .y-float { display: none; } .y-band--float { min-height: 0; padding-block: 56px 48px; } }
 .y-float .mark { width: 30px; height: 30px; }
 @keyframes yFloat { 50% { translate: 0 -12px; } }
 .y-stack { padding-block: 32px 40px; }
@@ -1821,9 +1830,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-top); poi
 }
 @media (max-width: 560px) {
   .z-grid, .y-tools { grid-template-columns: minmax(0, 1fr); }
-  /* the floating logos sit on the title at phone width */
-  .y-band--float .y-float { display: none; }
-  .y-band--float { min-height: 0; padding-block: 40px; }
+  .y-band--float { padding-block: 40px; }
 }
 
 /* r44 polish: the gap from the certificates to "Read more" matches the other section gaps (136 px on desktop),
