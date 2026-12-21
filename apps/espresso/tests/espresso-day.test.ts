@@ -1,7 +1,12 @@
+import { existsSync } from 'node:fs';
+import { join } from 'node:path';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { LEAD_MAGNETS } from '../../../src/data/leadMagnets.ts';
+import { issueEmail } from '../../subscribe/src/email/issue.ts';
 import { planFor } from '../src/clock.ts';
 import { articleText, cleanUrl, fresh, parseAnthropicNews, parseFeed, type Item } from '../src/feeds.ts';
 import { changes, readers, type Contact } from '../src/list.ts';
+import { RESOURCES } from '../src/resources.ts';
 import { OWNER, mailsOf, reportOf, send } from '../src/send.ts';
 import { MAX_ATTEMPTS, figures, readChoice, readIssues, strangers, writeIssues, type Material } from '../src/write.ts';
 
@@ -74,9 +79,17 @@ describe('the words', () => {
     ['a dash', (e: any) => { e.lead.summary = 'Cheap \u2014 and fast.'; }, /dash/],
     ['an empty word', (e: any) => { e.lead.summary = 'A seamless plan.'; }, /empty words/],
     ['another lead', (e: any) => { [e.lead.id, e.signals[0].id] = ['b', 'a']; }, /lead must be a/],
+    ['a zero-width space in the preview line', (e: any) => { e.preheader = 'Cena spad\u0142a, a\u200Bw API pojawi\u0142 si\u0119 limit.'; }, /preheader: holds an invisible character/],
+    ['a hyphen standing in for a dash', (e: any) => { e.lead.summary = 'Cheap - and fast.'; }, /holds a dash/],
+    ['an asterisk outside the title', (e: any) => { e.preheader = 'It is *cheap* now.'; }, /preheader: holds an asterisk/],
+    ['two marked words in the title', (e: any) => { e.title = 'A *plan* with a *price*'; }, /title: holds an asterisk/],
   ])('sends back %s', (_, change, why) => {
     const v = readIssues(answer(change), '2026-12-21', materials, null);
     expect(v.ok ? '' : v.wrong).toMatch(why);
+  });
+  it('turns no-break and doubled spaces into plain ones, so the preview line reads as written', () => {
+    const v = readIssues(answer((e) => { e.preheader = 'Cena spad\u0142a,\u00A0 a\u00A0w   API.'; }), '2026-12-21', materials, null);
+    expect(v.ok && issueEmail(v.issues.pl).preheader).toBe('Cena spad\u0142a, a w API.');
   });
   it('counts an answer it cannot read as an attempt, and says what was wrong', async () => {
     expect(MAX_ATTEMPTS).toBe(3);
@@ -125,5 +138,22 @@ describe('the list and the mail', () => {
     const note = reportOf({ date: '2026-12-21', mode: 'live', sent: {}, problem: 'RESEND_API_KEY is missing' });
     expect(note.to).toEqual([OWNER]);
     expect(note.subject).toContain('nie wyszło');
+  });
+});
+
+describe('the standing resources', () => {
+  const root = join(__dirname, '../../..');
+  /** A page of the site or a file under public/, as the address names it; the Polish pages share the English routes. */
+  const exists = (path: string): boolean => {
+    if (existsSync(join(root, 'public', path))) return true;
+    const slug = path.match(/^\/resources\/([^/]+)\/$/)?.[1];
+    if (slug) return LEAD_MAGNETS.some((m) => m.slug === slug);
+    const page = path.replace(/^\/pl(?=\/)/, '').replace(/\/$/, '');
+    return ['src/pages', 'src/pages/[locale]'].some((dir) => existsSync(join(root, dir, `${page}.astro`)) || existsSync(join(root, dir, page, 'index.astro')));
+  };
+  it.each(RESOURCES.flatMap((r) => (['en', 'pl'] as const).map((lang) => [r.topic, lang, r.url[lang]] as const)))('%s (%s) opens a page or file that exists', (_topic, _lang, url) => {
+    const u = new URL(url);
+    expect(u.origin).toBe('https://wojciech.io');
+    expect(exists(u.pathname), url).toBe(true);
   });
 });
