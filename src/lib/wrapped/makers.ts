@@ -14,7 +14,7 @@ function withoutName(model: string | undefined, name: string) {
   return /^\s/.test(rest) ? rest.trimStart() : model;
 }
 
-export function drawMakers(canvas: HTMLCanvasElement, year: Year, d: boolean, W: number, H: number, k: number, words: Words = EN_WORDS) {
+export function drawMakers(canvas: HTMLCanvasElement, year: Year, d: boolean, W: number, H: number, k: number, words: Words = EN_WORDS, grow = 1) {
   const p = pen(canvas, W, H, k, words.rtl), { c } = p, m = 64, tall = H / W > 1.5, mute = d ? '#a7adb0' : '#555b5d';
   const ranked = toolsByShare(year).slice(0, 4), tools = ranked.length ? ranked : [{ name: year.tools[0]?.name ?? 'AI', model: year.tools[0]?.model, mark: year.tools[0]?.mark, share: 100 }], sum = tools.reduce((a, x) => a + x.share, 0), foot = H - (tall ? 130 : 54);
   const plan = planFacts(year.facts, tall, words), factsY = foot - (tall ? 96 : 76) - factsHeight(p, plan, W - m * 2), area = factsY - (tall ? 70 : 56);
@@ -23,7 +23,7 @@ export function drawMakers(canvas: HTMLCanvasElement, year: Year, d: boolean, W:
   /* the first field is tall enough for the title, a clear gap, the big number and its name; never less */
   const big = tall ? 250 : 220, ty = tall ? 170 : 96, title = words.myYearWithAi, ts = p.fit(title, W * 0.6, tall ? 66 : 58, 500, -0.045, 34);
   /* the persona badge sits under the title, on the lime of the first field */
-  const badge = planBadge(p, year, words, tall, W * 0.64), badgeY = ty + (tall ? 40 : 30), need = ty + 64 + big * 0.74 + 66 + 52 + (badge ? badge.h + 30 : 0);
+  const badge = planBadge(p, year, words, tall, W * (grow > 1 ? 0.7 : 0.64), grow), badgeY = ty + (tall ? 40 : 30), need = ty + 64 + big * 0.74 + 66 + 52 + (badge ? badge.h + 30 : 0);
   const rest = sum - tools[0].share, h1 = Math.max(need, area * Math.max(0.43, Math.min(0.64, tools[0].share / sum))), floor = 0.24, others = tools.slice(1).map((t) => Math.max(floor, t.share / rest)), wide = others.reduce((a, b) => a + b, 0); let x = 0;
   const parts = tools.map((tool, i) => { if (!i) return { tool, x: 0, y: 0, w: W, h: rest ? h1 : area }; const w = (W * others[i - 1]) / wide, q = { tool, x, y: h1, w, h: area - h1 }; x += w; return q; });
   const look = d
