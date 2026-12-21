@@ -123,6 +123,7 @@ Write today's issue from the articles you are given, once in English and once in
 What each field holds:
 - title: the subject line and headline, 70 characters at most, about the lead story's consequence for the reader. Put *asterisks* around the one word that carries it.
 - preheader: one sentence of 130 characters at most that adds something the title does not say.
+- lead.title: the story's own headline, 4 to 10 words, no full stop at the end.
 - lead.summary: what changed and what it means in practice, 300 characters at most.
 - lead.take: one sentence of 18 words at most, in the first person: what I would do with it.
 - signals[].title: names the product and the change, 4 to 8 words.
@@ -135,7 +136,8 @@ How it reads:
 - Name the product, the price, the limit, the plan it needs and whether it is a beta. Say what is not measured or who measured it when the maker did.
 - Every number and every claim comes from that story's own article. Leave out what the article does not say. Copy figures as they stand, without rounding or converting them.
 - Plain words. No hype, no announcement of the newsletter itself, no question as a title, no advice repeated from story to story.
-- No dashes between words or clauses: use a comma, a colon or two sentences. No arrows, emoji or exclamation marks.
+- No dashes between words or clauses, and no hyphen standing in for one: use a comma, a colon or two sentences. No arrows, emoji or exclamation marks.
+- Plain text only: no asterisks except around the one word of the title, no backticks, and only plain spaces, never a no-break or zero-width character.
 - Polish: sentence case in titles, decimal comma, "Moim zdaniem" is already printed above the take, so do not repeat it.
 
 ${AS_DATA}`;

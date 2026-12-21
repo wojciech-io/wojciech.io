@@ -1,4 +1,4 @@
-import { readdirSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { describe, it, expect, beforeAll } from 'vitest';
 import { DIST, requireDist, text } from './helpers';
 
@@ -47,7 +47,11 @@ describe('sitemap lastmod', () => {
 
   it('gives an updated article the update day, not the publish day', () => {
     const entry = entries().find((e) => e.loc === 'https://wojciech.io/insights/openai-272k-long-context-pricing-vs-claude/');
-    expect(entry?.lastmod).toBe('2026-09-23');
+    // The day comes from the article's own `updatedAt`, so editing the article does not break this test.
+    const source = readFileSync('src/content/insights/openai-272k-long-context-pricing-vs-claude.mdx', 'utf8');
+    const updated = source.match(/^updatedAt:\s*"?(\d{4}-\d{2}-\d{2})"?\s*$/m)?.[1];
+    expect(updated, 'the article has no updatedAt').toBeTruthy();
+    expect(entry?.lastmod).toBe(updated);
   });
 
   it('puts the models check day on the model pages', () => {

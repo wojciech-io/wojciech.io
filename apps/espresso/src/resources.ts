@@ -8,10 +8,10 @@ interface Words { title: string; summary: string; label: string }
 
 export const RESOURCES: Resource[] = [
   {
-    topic: 'checklist',
-    url: { en: 'https://wojciech.io/agent-approval-checklist.pdf', pl: 'https://wojciech.io/agent-approval-checklist.pdf' },
-    en: { title: 'Agent approval checklist', summary: 'Which records, purchases, messages and releases need a named person to approve them.', label: 'Get the PDF' },
-    pl: { title: 'Checklista akceptacji agenta', summary: 'Ustal, które zapisy, zakupy, wiadomości i wdrożenia wymagają wskazanego akceptującego.', label: 'Pobierz PDF' },
+    topic: 'agents',
+    url: { en: 'https://wojciech.io/resources/review-gate-for-ai-crm-writes/', pl: 'https://wojciech.io/resources/review-gate-for-ai-crm-writes/' },
+    en: { title: 'Review gate for AI that writes to your CRM', summary: 'Ten rules, a write-proposal schema and an evaluator prompt that keep an AI step from changing your CRM until a person approves one version.', label: 'Open the kit' },
+    pl: { title: 'Bramka akceptacji dla AI zapisującego do CRM', summary: 'Dziesięć zasad, schemat propozycji zapisu i prompt oceniający: AI nie zmieni CRM, dopóki człowiek nie zatwierdzi jednej wersji.', label: 'Otwórz zestaw' },
   },
   {
     topic: 'models',
