@@ -42,9 +42,10 @@ Start from a new branch off the newest `origin/main`.
    - a new release from a maker we list is named in the pull request. It is added
      (one line in `_models.txt`, one in `_specs.txt`) only when it is a model
      people can use and at least one list has a number for it.
-3. Lists no script reads yet: `backend.txt` (the website is closed to scripts
-   and the open dataset gives another form) and `voice.txt`. Say in the pull
-   request that they were not refreshed and keep their `# read:` date.
+3. The list no script reads yet: `voice.txt`. Say in the pull request that it
+   was not refreshed and keep its `# read:` date. `backend.txt` comes from the
+   same Arena dataset as the vote lists, with its own price: the median dollars
+   of one task. Its score is measured from the average model, which stands at 0.
 4. Retired models: check the makers' deprecation pages for the models in
    `_models.txt`. A retired one gets the date in the last column. It stays on the
    lists and no pick names it.
@@ -66,6 +67,17 @@ Start from a new branch off the newest `origin/main`.
 
    The build rewrites `src/data/shipped.json` and `src/data/stack-stats.json`.
    Do not commit them.
+
+   The pages are in eight more languages (`/pl/models/` and the others). Numbers,
+   names and picks need nothing: the sentences around them are templates in
+   `src/data/models-i18n/`. A list whose description (`test`) changed shows that
+   description in English until it is translated. To translate it, set
+   `DEEPL_API_KEY` in the environment and run the script; it sends only what is missing and drops what
+   no page says any more:
+
+   ```bash
+   NODE_USE_ENV_PROXY=1 node --experimental-strip-types --no-warnings --import ./scripts/i18n/_register.mjs scripts/i18n/translate-models.mjs
+   ```
 
 7. Open a pull request. In it: which lists were read and their dates, which were
    not, which models are new or retired, and every pick that changed (compare the

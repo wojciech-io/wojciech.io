@@ -1,5 +1,6 @@
 // The rule behind every pick on the model pages. No pick is typed by hand: new scores in models.json move them.
 import { BOARDS, JOBS, MAKERS, MEDIA_MAKER, MODELS, ROWS, type Board, type Job, type Row } from '../data/models';
+import { EN, _, type T } from './models-i18n';
 
 export interface Entry { name: string; maker: string; score: number; cost: number; setting?: string }
 /** `pts`: out of 100, where 100 is as good as the best one on the list. `saves`: how many times cheaper than the best one. */
@@ -14,8 +15,9 @@ const entry = (r: Row): Entry => ({ name: r[0], maker: makerOf(r[0]), score: r[1
 /** How often people would pick `a` over `b`, in 100. The standard reading of an Elo gap. */
 export const winsOf100 = (a: number, b: number) => Math.round(100 / (1 + 10 ** ((b - a) / 400)));
 
-/** Points on one list by that list's own rule, where 100 is as good as the best one on it. In a vote that is an even match, so winning 25 of 100 is 50 points. `low`: a smaller number is the better one. */
-export const onList = (kind: Job['kind'], score: number, top: number, low = false) => Math.max(0, 100 * (low ? top / score : kind === 'vote' ? winsOf100(score, top) / 50 : kind === 'index' ? (score - 1000) / (top - 1000) : score / top));
+/** Points on one list by that list's own rule, where 100 is as good as the best one on it. In a vote that is an even match, so winning 25 of 100 is 50 points.
+ *  An index is measured from the average model, which stands at 0: the points are the share of the best one's lead, and an average or weaker model has none. `low`: a smaller number is the better one. */
+export const onList = (kind: Job['kind'], score: number, top: number, low = false) => Math.max(0, 100 * (low ? top / score : kind === 'vote' ? winsOf100(score, top) / 50 : score / top));
 
 /* A job can have more than one list. The main one gives the price and the order of settings; the others move a model up or down by their weight. */
 const JOB = new Map(JOBS.map((j) => [j.id, j]));
@@ -27,18 +29,21 @@ const bestOn = (b: Board) => (b.low ? Math.min : Math.max)(...b.rows.map((r) => 
 const there = (b: Board, name: string) => { const mine = b.rows.filter((r) => r[0] === name).map((r) => r[1]); return mine.length ? onList(b.kind, (b.low ? Math.min : Math.max)(...mine), bestOn(b), b.low) : undefined; };
 interface Blend { lift: Map<string, number>; raw: (r: Row) => number; max: number }
 const BLENDS = new Map<string, Blend>();
-/** Every list of a job put together. A model's points are the weighted mean over the lists that have it; a list without it does not count for it. A lower setting keeps the gap it shows on the main list. */
+/** Every list of a job put together. A model's points are the weighted mean over the lists that have it; a list without it does not count for it. A lower setting keeps the gap it shows on the main list.
+ *  A model with no points on the main list still gets the mean: its zero counts at the main list's weight, and the other lists count as they do for everyone. */
 function blendOf(id: string): Blend {
   const made = BLENDS.get(id); if (made) return made;
   const job = JOB.get(id)!; const rows = ROWS[id] ?? []; const top = rows.length ? Math.max(...rows.map((r) => r[1])) : 1; const own = (r: Row) => onList(job.kind, r[1], top);
-  const lift = new Map<string, number>(); const w0 = mainWeight(job); const lists = others(id);
+  const lift = new Map<string, number>(); const mean = new Map<string, number>(); const base = new Map<string, number>(); const w0 = mainWeight(job); const lists = others(id);
   for (const r of rows) {
-    if (lift.has(r[0])) continue; /* the first line of a model is its best setting */
+    if (mean.has(r[0])) continue; /* the first line of a model is its best setting */
     let sum = own(r) * w0; let w = w0;
     for (const b of lists) { const p = there(b, r[0]); if (p !== undefined) { sum += p * b.weight; w += b.weight; } }
-    lift.set(r[0], own(r) > 0 ? sum / w / own(r) : 1);
+    mean.set(r[0], sum / w); base.set(r[0], own(r)); lift.set(r[0], own(r) > 0 ? sum / w / own(r) : 1);
   }
-  const raw = (r: Row) => own(r) * (lift.get(r[0]) ?? 1); const out = { lift, raw, max: Math.max(...rows.map(raw), 1e-9) };
+  /* a setting below the best keeps its gap on the main list; when the best has no points there, no setting has any, so each gets the mean */
+  const raw = (r: Row) => { const b = base.get(r[0]); return b === undefined ? own(r) : b > 0 ? own(r) * lift.get(r[0])! : mean.get(r[0])!; };
+  const out = { lift, raw, max: Math.max(...rows.map(raw), 1e-9) };
   BLENDS.set(id, out); return out;
 }
 /** The lists behind one job, the main one first, each with its share of the weight. */
@@ -73,12 +78,12 @@ export function pts(job: Job, e: Entry): number {
   return Math.max(0, Math.round((100 * b.raw([e.name, e.score, e.cost])) / b.max));
 }
 /** What the best score means on lists where even the best one is far from perfect. */
-const real = (job: Job, e: Entry) => (job.kind === 'share' ? `${job.id === 'automation' ? 'Meets' : 'Solves'} ${Math.round(e.score)} of 100 ${job.id === 'automation' ? 'goals' : 'tasks'}` : job.kind === 'points' ? `${Math.round(e.score)} points on the test` : '');
+const real = (job: Job, e: Entry, t: T) => { const n = Math.round(e.score); return job.kind === 'share' ? (job.id === 'automation' ? t('Meets {n} of 100 goals', { n }) : t('Solves {n} of 100 tasks', { n })) : job.kind === 'points' ? t('{n} points on the test', { n }) : ''; };
 
 /** Still good enough to recommend, by all lists together: at least 40 of 100 points of the best one where people vote, and at least half on every other kind. */
 export const HOLDS = { vote: 0.4, scored: 0.5 };
 /* and by the main list alone: the other lists spread the models less, so they can move one up but never carry it over this line */
-const onMain = (job: Job, e: Entry, best: Entry) => (job.kind === 'vote' || job.kind === 'index' ? best.score - e.score <= 240 : e.score >= best.score / 2);
+const onMain = (job: Job, e: Entry, best: Entry) => (job.kind === 'vote' ? best.score - e.score <= 240 : e.score >= best.score / 2);
 const holds = (job: Job, e: Entry, best: Entry) => pts(job, e) >= pts(job, best) * (job.kind === 'vote' ? HOLDS.vote : HOLDS.scored) && onMain(job, e, best);
 
 /** The name, with the setting when it is not the one the model is ranked by. */
@@ -107,28 +112,31 @@ export function closeCall(job: Job): { take: Entry; over: Entry; pts: [number, n
 
 /** Best: the top score. Value: the top score at half the price or less. Lowest price: the cheapest that still holds up.
  *  A gap too small to call does not decide: then the cheaper one is named, and at the same price the faster one. */
-export function picks(job: Job, makers?: string[]): Pick[] {
+export function picks(job: Job, makers?: string[], t: T = EN): Pick[] {
   const listed = entries(job.id).filter((e) => offered(e) && (!makers || makers.includes(e.maker)));
   if (!listed.length) return [];
   const [best] = listed; const all = listed.filter((e) => holds(job, e, best));
   const first = entries(job.id).find(offered)!; const board = ranking(job.id); const of = board.length;
   const make = (e: Entry, role: Pick['role'], label: string): Pick => {
-    const t = e === best ? '' : times(best.cost, e.cost); const n = pts(job, e); const amount = money(e.cost); const saves = t && `${t}× cheaper`; const top = e.name === first.name && n === 100;
-    const speed = speedOf(e.name); const lead = speedOf(best.name); const f = e !== best && speed && lead ? times(speed, lead) : '';
-    return { ...e, role, label, title: titleOf(board, e), pts: n, amount, saves, speed, faster: f && `${f}× faster`, about: top ? real(job, e) || `First of ${of} models` : `${n} of 100`, short: top ? `${amount} ${job.unit}` : `${n} of 100, ${saves || `${amount} ${job.unit}`}` };
+    /* "2.5" stays as it is in English and becomes "2,5" where the language writes it so */
+    const own = (v: string) => (v && t.lang !== 'en' ? t.num(Number(v), v.includes('.') ? 1 : 0) : v);
+    const x = e === best ? '' : own(times(best.cost, e.cost)); const n = pts(job, e); const amount = money(e.cost); const saves = x && t('{x}× cheaper', { x }); const top = e.name === first.name && n === 100;
+    const speed = speedOf(e.name); const lead = speedOf(best.name); const f = e !== best && speed && lead ? own(times(speed, lead)) : '';
+    const priced = t('{amount} {unit}', { amount, unit: t(job.unit) });
+    return { ...e, role, label: t(label), title: titleOf(board, e), pts: n, amount, saves, speed, faster: f && t('{x}× faster', { x: f }), about: top ? real(job, e, t) || t('First of {n} models', { n: of }) : t('{n} of 100', { n }), short: top ? priced : t('{n} of 100, {more}', { n, more: saves || priced }) };
   };
   const value = valueOf(job, all, best).take;
   const low = all.filter((e) => e.cost <= least(all) * NEAR); const most = Math.max(...low.map((e) => pts(job, e)));
   const cheap = low.filter((e) => pts(job, e) >= most - LEVEL).sort(quick)[0];
-  const out = [make(best, 'best', 'Best result')];
-  if (value) out.push(make(value, 'value', cheap === value ? 'Best value and lowest price' : 'Best value'));
-  if (cheap !== value && cheap !== best) out.push(make(cheap, 'cheap', 'Lowest price'));
+  const out = [make(best, 'best', _('Best result'))];
+  if (value) out.push(make(value, 'value', cheap === value ? _('Best value and lowest price') : _('Best value')));
+  if (cheap !== value && cheap !== best) out.push(make(cheap, 'cheap', _('Lowest price')));
   return out;
 }
 
 /** The one to name first: what was asked for, or the cheapest one on jobs where cheap is enough. */
-export function leadOf(job: Job, lead?: Pick['role'], makers?: string[]): Pick | undefined {
-  const p = picks(job, makers); const want = lead ?? job.lead ?? 'best';
+export function leadOf(job: Job, lead?: Pick['role'], makers?: string[], t: T = EN): Pick | undefined {
+  const p = picks(job, makers, t); const want = lead ?? job.lead ?? 'best';
   return p.find((x) => x.role === want) ?? (want === 'cheap' ? p.find((x) => x.role === 'value') : undefined) ?? p[0];
 }
 
@@ -142,8 +150,8 @@ export function inChart<T extends { name: string; setting?: string }>(all: T[], 
   return out;
 }
 /** The whole list for the chart, best first, with every pick even when it runs at another setting. `far`: not shown at first. */
-export function columns(job: Job): Column[] {
-  const chosen = picks(job); const same = (a: Entry, b: Entry) => a.name === b.name && a.setting === b.setting; const board: Entry[] = ranking(job.id);
+export function columns(job: Job, t: T = EN): Column[] {
+  const chosen = picks(job, undefined, t); const same = (a: Entry, b: Entry) => a.name === b.name && a.setting === b.setting; const board: Entry[] = ranking(job.id);
   const all = [...board, ...chosen.filter((c) => !board.some((e) => same(e, c)))].sort((a, b) => pts(job, b) - pts(job, a) || b.score - a.score); const near = inChart(all, chosen); const few = inChart(all, chosen, FEW);
   return all.map((e) => { const p = chosen.find((c) => same(c, e)); return { name: e.name, maker: e.maker, score: e.score, cost: e.cost, setting: e.setting, title: titleOf(board, e), role: p?.role, label: p?.label, pts: pts(job, e), price: money(e.cost), speed: speedOf(e.name), far: !near.has(e), more: !few.has(e) }; });
 }
@@ -175,8 +183,9 @@ export const tokens = (n: number) => (n >= 900000 ? '1M' : `${Math.round(n / 100
 
 /** Every pair of models I have written about: where the article is and whether it is about the version before. */
 export interface Pair { href: string; names: string; about?: string }
-export function pairsOf(posts: Written[]): Record<string, Pair> {
+/** `href`: where an article is read, by default the English address. */
+export function pairsOf<P extends Written>(posts: P[], href: (post: P) => string = (post) => `/insights/${post.id.replace(/\.mdx?$/, '')}/`): Record<string, Pair> {
   const out: Record<string, Pair> = {};
-  MODELS.forEach((a, i) => MODELS.slice(i + 1).forEach((b) => { const x = articleOfPair(posts, a.name, b.name); if (x) out[[a.slug, b.slug].sort().join('|')] = { href: `/insights/${x.post.id.replace(/\.mdx?$/, '')}/`, names: (x.post.data.models ?? []).join(' vs '), about: x.about }; }));
+  MODELS.forEach((a, i) => MODELS.slice(i + 1).forEach((b) => { const x = articleOfPair(posts, a.name, b.name); if (x) out[[a.slug, b.slug].sort().join('|')] = { href: href(x.post), names: (x.post.data.models ?? []).join(' vs '), about: x.about }; }));
   return out;
 }

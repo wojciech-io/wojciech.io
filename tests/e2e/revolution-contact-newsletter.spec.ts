@@ -48,7 +48,8 @@ test.describe('AI Espresso: the sign-up form', () => {
     await page.route('**/api/subscribe', (r) => { posts.push(r.request().url()); return r.abort(); });
     await page.goto(path);
     const form = page.locator('main form.q-nlf').first();
-    await form.scrollIntoViewIfNeeded();
+    // The script draws the page again over the ready HTML, so on a slow start the first form can go away mid-scroll.
+    await expect(async () => { await form.scrollIntoViewIfNeeded({ timeout: 2_000 }); }).toPass({ timeout: 15_000 });
     return { form, posts };
   }
 

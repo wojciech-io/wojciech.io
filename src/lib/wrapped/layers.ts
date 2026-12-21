@@ -1,18 +1,22 @@
 /* Direction B. The year as layers: thickness is the true share, and the lower the layer, the harder the work. */
 import { INK, LIME, pct, pen, tone } from './pen';
+import { drawBadge, planBadge } from './badge';
 import { drawFacts, factsHeight, planFacts } from './objects';
 import { topTheme, type Year } from './types';
+import { EN_WORDS, type Words } from './words';
 
-export function drawLayers(canvas: HTMLCanvasElement, year: Year, d: boolean, W: number, H: number, k: number) {
-  const p = pen(canvas, W, H, k), { c } = p, t = tone(d), m = 64, tall = H / W > 1.5;
+export function drawLayers(canvas: HTMLCanvasElement, year: Year, d: boolean, W: number, H: number, k: number, words: Words = EN_WORDS) {
+  const p = pen(canvas, W, H, k, words.rtl), { c } = p, t = tone(d), m = 64, tall = H / W > 1.5;
   c.fillStyle = d ? '#09090a' : p.lin(0, 0, W, H, 160, ['#ffffff', '#d9dddd']); c.fillRect(0, 0, W, H);
   p.glow(W * 0.2, 0, 900, 760, d ? '120,127,131' : '255,255,255', d ? 0.55 : 1);
 
-  const top = tall ? 170 : 74, title = 'My year with AI', big = p.fit(title, W - m * 2, tall ? 160 : 132, 500, -0.055);
+  const top = tall ? 170 : 74, title = words.myYear, big = p.fit(title, W - m * 2, tall ? 160 : 132, 500, -0.055);
   p.text(title, m - 5, top + big * 0.74, { size: big, track: -0.055, color: t.ink });
-  const sub = top + big * 0.74 + 40;
+  const badge = planBadge(p, year, words, tall, W - m * 2), badgeY = top + big * 0.74 + (tall ? 48 : 34);
+  if (badge) drawBadge(p, d, badge, m, badgeY);
+  const sub = badge ? badgeY + badge.h + 12 : top + big * 0.74 + 40;
 
-  const foot = H - (tall ? 130 : 54), plan = planFacts(year.facts, tall), factsY = foot - (tall ? 96 : 76) - factsHeight(p, plan, W - m * 2);
+  const foot = H - (tall ? 130 : 54), plan = planFacts(year.facts, tall, words), factsY = foot - (tall ? 96 : 76) - factsHeight(p, plan, W - m * 2);
   const rows = year.themes.slice().sort((a, b) => a.level - b.level || a.share - b.share), first = topTheme(year), sum = rows.reduce((a, r) => a + r.share, 0);
   const half = tall ? 320 : 350, rise = half * (tall ? 0.42 : 0.36), gap = tall ? 40 : 28, cx = tall ? 190 : 200, side = half / 0.5, a = 0.5, b = rise / side, r = side * 0.13;
   const y0 = sub + (tall ? 60 : 24) + rise, room = factsY - (tall ? 70 : 52) - rise - y0, solid = room - gap * (rows.length - 1), xl = cx - a * (side - 0.586 * r), xr = cx + a * (side - 0.586 * r);
@@ -60,5 +64,5 @@ export function drawLayers(canvas: HTMLCanvasElement, year: Year, d: boolean, W:
   });
 
   drawFacts(p, d, plan, m, factsY, W - m * 2);
-  p.sign(m, foot, t.mute);
+  p.sign(m, foot, t.mute, words.sign);
 }

@@ -1,0 +1,283 @@
+---
+// /models/compare/ in every language. The PDF and the email stay in English: the font of the PDF and the email are English only.
+import Layout from '../../../layouts/Layout.astro';
+import { CHECKED, JOBS, MAKERS, MODELS } from '../../../data/models';
+import { JOB_ICON } from '../../../data/model-marks';
+import { SITE } from '../../../data/site';
+import { chromeHref } from '../../../data/chrome';
+import { makerName, pairsOf } from '../../../lib/models';
+import { MAP, MAP_NOTE, MOST, SETS, TEXT_JOBS, VIEWS, html, readout, scaleIn, sheet, sourceIn } from '../../../lib/versus';
+import { LANG_META, _, modelAlternates, type Lang } from '../../../lib/models-i18n';
+import { pageTable, tFor } from '../../../lib/models-i18n-tables';
+import { modelPosts } from '../../../lib/models-posts';
+import Marks from '../Marks.astro';
+import Sub from '../Sub.astro';
+import Kinds from '../Kinds.astro';
+import { mainJob, mediaHtml, mediaSheet, ofKind, startOf } from '../../../lib/media';
+import { JOB_GROUPS, gradesOf, markOf } from '../../../lib/grid';
+import '../../../../apps/revolution-home/src/keys.css';
+import '../../../styles/models.css';
+import '../../../styles/insights.css';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = tFor(lang); const meta = LANG_META[lang]; const GRADES = gradesOf(t); const en = lang === 'en';
+const start = SETS[0].models; const s = sheet(start, t);
+const icon = (id: string) => `<svg viewBox="0 0 256 256" aria-hidden="true"><use href="#ji-${id}"></use></svg>`;
+const rows = html(s, icon, t);
+const shelves = Object.keys(MAKERS).map((id) => ({ id, models: MODELS.filter((m) => m.maker === id) })).filter((x) => x.models.length);
+const { posts, href } = await modelPosts(lang);
+const pairs = pairsOf(posts, href);
+const order = [_('First model'), _('Second model'), _('Third model')];
+/* the image, video and voice pickers sit on the same page, hidden while language is on: their own names keep the two sets apart */
+const mOrder = [_('First of this type'), _('Second of this type'), _('Third of this type')];
+/* the image models are drawn first, so the part for the other kinds is never empty; the script redraws it for the kind picked */
+const mStart = startOf('image'); const ms = mediaHtml(mediaSheet(mStart, t), icon, t);
+const mShelves = Object.keys(MAKERS).map((id) => ({ id, models: ofKind('image').filter((m) => m.maker === id) })).filter((x) => x.models.length);
+const title = t('Compare AI models side by side'); const description = t('Put two or three of {n} AI models next to each other: price, speed and points for each job. Save the result as a PDF or send it to yourself.', { n: MODELS.length });
+const url = `${SITE.url}${t.path('/models/compare/')}`;
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: t('Home'), item: `${SITE.url}${t.path('/')}` },
+    { '@type': 'ListItem', position: 2, name: t('AI models'), item: `${SITE.url}${t.path('/models/')}` },
+    { '@type': 'ListItem', position: 3, name: t('Compare'), item: url },
+  ] },
+  { '@context': 'https://schema.org', '@type': 'WebApplication', '@id': `${url}#app`, name: title, description, url, inLanguage: meta.html, dateModified: CHECKED, applicationCategory: 'BusinessApplication', operatingSystem: 'Any', isAccessibleForFree: true, offers: { '@type': 'Offer', price: 0, priceCurrency: 'USD' }, isPartOf: { '@id': `${SITE.url}/#website` }, author: { '@id': `${SITE.url}/#person` } },
+];
+---
+
+<Layout title={title} description={description} canonical={t.path('/models/compare/')} alternates={modelAlternates('/models/compare/')} htmlLang={meta.html} dir={meta.dir} ogLocale={meta.og} ogImage="/og/pages/insights.png" schema={schema}>
+  <Marks />
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">{JOBS.map((j) => <symbol id={`ji-${j.id}`} viewBox="0 0 256 256"><path d={JOB_ICON[j.id]} fill="currentColor" /></symbol>)}</svg>
+  <div class="pg wrap m-pg cx" data-cx data-on={rows.on} data-kind="language">
+    <header class="m-head">
+      <h1 class="t-h1" set:html={t('Compare <mark>AI models</mark>')} />
+      <p class="pg-lede">{t('Pick two or three. See which one wins, in which jobs, and what a task costs.')}</p>
+      <Sub at="compare" t={t} />
+    </header>
+
+    <Kinds t={t} on="language" label={t('Type of model')} class="cx-kinds" />
+
+    <section class="mx" data-mx aria-label={t('The answer')}>
+      <div class="mx-ask">
+        <span>{t('Compare')}</span>
+        {mOrder.map((label, i) => (
+          <Fragment>
+            {i > 0 && <span>{i === 1 ? t('with') : t('and')}</span>}
+            <label class="mx-pick"><span class="sr-only">{t(label)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><use data-mx-mark href={`#mk-${mStart[i]?.maker ?? 'any'}`}></use></svg>
+              <select data-mx-pick={i} autocomplete="off">{i === 2 && <option value="">{t('a third one')}</option>}{mShelves.map((sh) => <optgroup label={makerName(sh.id)}>{sh.models.map((m) => <option value={m.slug} selected={m.slug === mStart[i]?.slug}>{m.name}</option>)}</optgroup>)}</select></label>
+          </Fragment>
+        ))}
+      </div>
+      <div class="mx-say"><h2 data-mx-take aria-live="polite" set:html={ms.head} /><ul class="mx-why" data-mx-why set:html={ms.why} /></div>
+      <div class="mx-cards" data-mx-cards style={`--n:${mStart.length}`} set:html={ms.cards} />
+      <div class="mx-sec"><div class="cx-sub"><h2 class="t-h3">{t('Side by side')}</h2><p>{t('Lime is the best of these.')}</p></div>
+        <div data-mx-table style={`--n:${mStart.length}`} set:html={ms.table} /><p class="cx-foot"><span data-mx-test>{t(mainJob('image').test)}</span> {sourceIn(t)} <a href={t.path('/models/method/')}>{t('How the points are counted')}</a></p></div>
+      <div class="mx-keep"><button type="button" class="cx-act" data-mx-copy>{t('Copy the link')}</button><p class="cx-st" data-mx-state role="status"></p></div>
+    </section>
+
+    <div class="m-ask cx-ask">
+      <div class="m-ask__box cx-ask__box">
+        <div class="cx-ask__f">
+          <span>{t('Compare')}</span>
+          {order.slice(0, MOST).map((label, i) => (
+            <Fragment>
+              {i > 0 && <span>{i === 1 ? t('with') : t('and')}</span>}
+              <label class="cx-pick"><span class="sr-only">{t(label)}</span><svg viewBox="0 0 24 24" aria-hidden="true"><use data-mark href={`#mk-${start[i]?.maker ?? 'any'}`}></use></svg>
+                <select data-pick={i} autocomplete="off">{i === 2 && <option value="">{t('a third one')}</option>}{shelves.map((sh) => <optgroup label={makerName(sh.id)}>{sh.models.map((m) => <option value={m.slug} selected={m.slug === start[i]?.slug}>{m.name}</option>)}</optgroup>)}</select></label>
+            </Fragment>
+          ))}
+        </div>
+        <div class="m-ask__tips cx-sets" role="group" aria-label={t('Ready comparisons')}>{SETS.map((x, i) => <button type="button" data-set={x.models.map((m) => m.slug).join(',')} aria-pressed={i === 0 ? 'true' : 'false'}>{t(x.name)}</button>)}</div>
+      </div>
+    </div>
+
+    <section class="cx-stage cx-ans" aria-label={t('The answer')}>
+      <div class="cx-out">
+        <div class="cx-say"><h2 data-take aria-live="polite" set:html={rows.take} /><ul class="cx-why" data-why set:html={rows.why} /></div>
+      </div>
+      <div class="cx-cards" data-cards set:html={rows.cards} />
+      <div class="cx-keep">
+        <p class="cx-keep__t">{t('Keep this comparison')}</p>
+        <div class="cx-acts">
+          <button type="button" class="btnx btnx--lime" data-pdf>{en ? t('Save as PDF') : t('Save as PDF, in English')}</button>
+          <button type="button" class="cx-act" data-mail aria-expanded="false" aria-controls="cx-mail">{en ? t('Send it by email') : t('Send it by email, in English')}</button>
+          <button type="button" class="cx-act" data-copy>{t('Copy the link')}</button>
+        </div>
+        <form id="cx-mail" class="cx-mail ph-no-capture" novalidate hidden>
+          <label for="cx-email">{t('Where should it go?')}</label>
+          <div><input id="cx-email" name="email" type="email" autocomplete="email" inputmode="email" placeholder="you@company.com" maxlength="254" required aria-describedby="cx-note" /><button class="btnx btnx--ink">{t('Send')}</button></div>
+          <label class="cx-pot" aria-hidden="true">Website<input name="website" type="text" tabindex="-1" autocomplete="off" /></label>
+          <small id="cx-note">{t('One email with this comparison. No newsletter.')} <a href={chromeHref('/privacy/', lang)}>{t('Privacy')}</a></small>
+        </form>
+        <p class="cx-st ph-no-capture" data-state role="status"></p>
+      </div>
+    </section>
+
+    <section class="cx-sec" aria-labelledby="cx-jobs">
+      <div class="cx-sub"><h2 class="t-h3" id="cx-jobs">{t('Job by job')}</h2><p>{t('A check mark where a model is among the best on that list. Lime is the best of these.')}</p></div>
+      <div class="gx-stage">
+        <div class="gx-win" data-gx data-g={JOB_GROUPS[0]}>
+          <div class="gx-bar">
+            <div class="gx-seg gx-tabs" role="group" aria-label={t('Jobs shown')}>{JOB_GROUPS.map((g, i) => <button type="button" data-gx-g={g} aria-pressed={i === 0 ? 'true' : 'false'}>{t(g)}</button>)}</div>
+            <ul class="gx-key" aria-label={t('What the marks mean')}><li><Fragment set:html={markOf('best', true)} /><span><b>{t('Best of these')}</b></span></li>{GRADES.slice(1).map((g) => <li><Fragment set:html={markOf(g.id)} /><span><b>{g.name}</b> {g.range}</span></li>)}</ul>
+            <div class="gx-seg gx-sw"><button type="button" data-gx-pts aria-pressed="false">{t('Points')}</button></div>
+            <ul class="gx-names" aria-hidden="true">{TEXT_JOBS.map((j) => <li data-g={j.group}><svg viewBox="0 0 256 256"><use href={`#ji-${j.id}`}></use></svg>{t(j.name)}</li>)}</ul>
+          </div>
+          <table class="gx" data-jobs set:html={rows.jobs} />
+          <div class="gx-foot"><p data-gx-say>{t('Point at a mark to read its number.')}</p><p data-none>{s.none}</p></div>
+        </div>
+        <p class="gx-note">{scaleIn(t)} <a href={t.path('/models/jobs/')}>{t('See every model in this table')}</a></p>
+      </div>
+    </section>
+
+    <section class="cx-sec" aria-labelledby="cx-facts">
+      <div class="cx-sub"><h2 class="t-h3" id="cx-facts">{t('Score, speed and API price')}</h2><p>{t('Lime is the best of these.')}</p></div>
+      <div data-facts set:html={rows.facts} /><p class="cx-foot">{sourceIn(t)} <a href={t.path('/models/method/')}>{t('How the points are counted')}</a></p>
+    </section>
+
+    <figure class="cx-sec cx-map" aria-labelledby="cx-map">
+      <div class="cx-sub"><h2 class="t-h3" id="cx-map">{t('Where they stand among all models')}</h2><p>{t(MAP_NOTE)} {t('Press a mark to put that model in.')}</p></div>
+      <div class="cx-stage">
+        <div class="cx-win">
+          <div class="cx-win__h"><b>{t('All models')}</b><span>{t('{n} with a score', { n: MAP.dots.length })}</span>
+            <div class="cx-seg" role="group" aria-label={t('What the score is set against')}>{VIEWS.map((v, k) => <button type="button" data-view={k} aria-pressed={k === 0 ? 'true' : 'false'}>{t(v.name)}</button>)}</div>
+          </div>
+          <div class="cx-win__b">
+            <div class="cx-plot">
+              <p class="cx-plot__r" data-lead aria-hidden="true" set:html={readout(rows.lead, 0, t)} />
+              <div class="cx-plot__f"><span class="cx-map__ax is-y">{t('Overall score')}</span><div class="cx-map__f" data-map data-v="0" set:html={rows.map} /><span class="cx-map__ax is-x" data-axis>{t(VIEWS[0].axis)}</span></div>
+            </div>
+            <div class="cx-card">
+              <b>{t('Against the middle model')}</b>
+              <ul class="cx-map__l" data-legend set:html={rows.legend} />
+              <p data-off>{rows.off}</p>
+            </div>
+          </div>
+          <figcaption>{sourceIn(t)} <a href={t.path('/models/method/')}>{t('How the points are counted')}</a></figcaption>
+        </div>
+      </div>
+    </figure>
+
+    <section class="cx-reads" data-reads hidden aria-labelledby="cx-reads"><h2 class="t-h3" id="cx-reads">{t('I have written about these')}</h2><ul></ul></section>
+
+    <section class="page-ask pg-sec"><div class="panel cmp-ask"><div><h2 class="t-h3">{t('Not sure which ones to compare?')}</h2><p class="pg-lede">{t('Say what you need to make and see who does it best.')}</p></div><a class="btnx btnx--ink" href={t.path('/models/')}>{t('Pick a job')}</a></div></section>
+  </div>
+  <noscript><style is:inline>.cx-sets, .cx-acts, .cx-seg, .cx-kinds { display: none !important; } .cx-pick select { pointer-events: none; }</style></noscript>
+  <script type="application/json" id="cx-pairs" set:html={JSON.stringify(pairs)} />
+  {lang !== 'en' && <script type="application/json" id="m-t" set:html={pageTable(lang)} />}
+</Layout>
+
+<script>
+  import { SETS, VIEWS, chosen, html, readout, sheet } from '../../../lib/versus';
+  import { wire } from '../../../lib/grid-ui';
+  import type { Pair } from '../../../lib/models';
+  import { pageT } from '../../../lib/models-i18n';
+
+  const icon = (id: string) => `<svg viewBox="0 0 256 256" aria-hidden="true"><use href="#ji-${id}"></use></svg>`;
+
+  function init() {
+    const root = document.querySelector<HTMLElement>('[data-cx]'); if (!root || root.dataset.ready) return;
+    const selects = [...root.querySelectorAll<HTMLSelectElement>('[data-pick]')]; const at = (k: string) => root.querySelector<HTMLElement>(`[data-${k}]`);
+    const take = at('take'); const why = at('why'); const cards = at('cards'); const axis = at('axis'); const facts = at('facts'); const jobs = at('jobs'); const none = at('none'); const reads = at('reads'); const state = at('state'); const map = at('map'); const off = at('off'); const legend = at('legend'); const lead = at('lead');
+    const marks = [...root.querySelectorAll<SVGUseElement>('[data-mark]')];
+    const save = root.querySelector<HTMLButtonElement>('[data-pdf]'); const mail = root.querySelector<HTMLButtonElement>('[data-mail]'); const copy = root.querySelector<HTMLButtonElement>('[data-copy]'); const form = root.querySelector('form'); const email = root.querySelector<HTMLInputElement>('#cx-email');
+    if (selects.length !== 3 || !take || !why || !cards || !axis || !facts || !jobs || !none || !reads || !state || !map || !off || !legend || !lead || !save || !mail || !copy || !form || !email) return;
+    root.dataset.ready = '1'; const t = pageT();
+    const pairs: Record<string, Pair> = JSON.parse(document.getElementById('cx-pairs')?.textContent ?? '{}');
+    const sets = [...root.querySelectorAll<HTMLButtonElement>('[data-set]')]; let now = sheet(SETS[0].models, t); let home = ''; let view = 0;
+    const views = [...root.querySelectorAll<HTMLButtonElement>('[data-view]')];
+    /* the corner of the map: the numbers of the mark under the pointer, or of the model to take */
+    const show = (slug = home) => { lead.innerHTML = readout(slug, view, t); };
+    const say = (x: string, bad = false) => { state.textContent = x; state.classList.toggle('is-bad', bad); };
+
+    const draw = (slugs: string[], put = true) => {
+      const models = chosen(slugs); if (models.length < 2) return; now = sheet(models, t); const r = html(now, icon, t);
+      selects.forEach((s, i) => { s.value = models[i]?.slug ?? ''; marks[i]?.setAttribute('href', `#mk-${models[i]?.maker ?? 'any'}`); for (const o of s.options) o.disabled = !!o.value && models.some((m, k) => k !== i && m.slug === o.value); });
+      root.classList.toggle('is-two', models.length === 2);
+      take.innerHTML = r.take; why.innerHTML = r.why; none.textContent = now.none; cards.innerHTML = r.cards; facts.innerHTML = r.facts; jobs.innerHTML = r.jobs;  map.innerHTML = r.map; legend.innerHTML = r.legend; home = r.lead; show(); off.textContent = r.off; root.dataset.on = String(r.on); say('');
+      const set = models.map((m) => m.slug).join(','); sets.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.set === set)));
+      const found = models.flatMap((a, i) => models.slice(i + 1).flatMap((b) => pairs[[a.slug, b.slug].sort().join('|')] ?? [])); reads.hidden = !found.length;
+      reads.querySelector('ul')?.replaceChildren(...found.map((p) => { const li = document.createElement('li'); const a = document.createElement('a'); a.href = p.href; a.textContent = p.names; li.append(a); if (p.about) { const s = document.createElement('small'); s.textContent = t('Written for {about}, the version before', { about: p.about }); li.append(s); } return li; }));
+      if (put) history.replaceState(history.state, '', now.path);
+    };
+    selects.forEach((s) => s.addEventListener('change', () => draw(selects.map((x) => x.value))));
+    sets.forEach((b) => b.addEventListener('click', () => draw(b.dataset.set!.split(','))));
+    /* a cell under the pointer lights its model and its job, and the line under the table reads it in full */
+    const board = jobs.closest<HTMLElement>('[data-gx]'); if (board) wire(board);
+    for (const k of ['pointerover', 'focusin']) map.addEventListener(k, (e) => show((e.target as Element).closest<HTMLElement>('.cx-dot')?.dataset.add));
+    for (const k of ['pointerout', 'focusout']) map.addEventListener(k, () => show());
+    /* the score against the price of a task, the time it takes, or how fast the model writes */
+    views.forEach((b, k) => b.addEventListener('click', () => { view = k; map.dataset.v = String(k); axis.textContent = t(VIEWS[k].axis); views.forEach((x, i) => x.setAttribute('aria-pressed', String(i === k))); show(); }));
+    /* a dot on the map joins the comparison: as the third model, or in place of the third */
+    map.addEventListener('click', (e) => { const slug = (e.target as Element).closest<HTMLElement>('[data-add]')?.dataset.add; if (slug) draw([...now.sides.slice(0, 2).map((x) => x.slug), slug]); });
+    const asked = chosen(new URLSearchParams(location.search).get('m')); const small = matchMedia('(max-width: 599px)').matches;
+    draw((asked.length ? asked : SETS[0].models.slice(0, small ? 2 : 3)).map((m) => m.slug), false);
+
+    save.addEventListener('click', async () => {
+      save.disabled = true; say(t('Making the PDF.'));
+      try {
+        const { FONT_FILES, faces, pdf } = await import('../../../lib/versus-pdf');
+        const files = await Promise.all(FONT_FILES.map(async (f) => { const r = await fetch(f); if (!r.ok) throw new Error(f); return r.arrayBuffer(); }));
+        const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([await pdf(sheet(chosen(now.sides.map((x) => x.slug))), faces(files), 'https://wojciech.io')], { type: 'application/pdf' })); a.download = now.file; a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 60_000); say(t('The PDF is in your downloads.'));
+      } catch { say(t('The PDF did not come out. Try once more, or print this page.'), true); }
+      save.disabled = false;
+    });
+    mail.addEventListener('click', () => { form.hidden = !form.hidden; mail.setAttribute('aria-expanded', String(!form.hidden)); say(''); if (!form.hidden) email.focus(); });
+    copy.addEventListener('click', async () => { try { await navigator.clipboard.writeText(new URL(now.path, location.origin).href); say(t('The link is copied.')); } catch { say(new URL(now.path, location.origin).href); } });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault(); const to = email.value.trim(); const button = form.querySelector('button'); if (!button) return;
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(to)) { email.setAttribute('aria-invalid', 'true'); say(t('Check the address. Something is missing in it.'), true); email.focus(); return; }
+      email.removeAttribute('aria-invalid'); button.disabled = true; say(t('Sending.'));
+      let status = 0; try { status = (await fetch('/api/compare', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: to, models: now.sides.map((x) => x.slug), website: new FormData(form).get('website') ?? '' }) })).status; } catch { /* offline: status stays 0 */ }
+      button.disabled = false;
+      if (status === 200) { form.hidden = true; mail.setAttribute('aria-expanded', 'false'); say(t('Sent to {to}. It should be there in a minute.', { to })); }
+      else say(status === 429 ? t('That is a lot of emails for one day. Save the PDF instead.') : status === 400 ? t('Check the address. Something is missing in it.') : t('The email did not go out. Save the PDF instead.'), true);
+    });
+  }
+  document.addEventListener('astro:page-load', init);
+</script>
+
+<script>
+  /* The other kinds of model: two or three image, video or voice models of one kind. A language model never stands next to one of these. */
+  import { MAKERS } from '../../../data/models';
+  import { KINDS, chosenMedia, mainJob, mediaHtml, mediaSheet, ofKind, startOf, type Kind, type MediaKind, type MediaModel } from '../../../lib/media';
+  import { makerName } from '../../../lib/models';
+  import { pageT } from '../../../lib/models-i18n';
+
+  const icon = (id: string) => `<svg viewBox="0 0 256 256" aria-hidden="true"><use href="#ji-${id}"></use></svg>`;
+  function kinds() {
+    const root = document.querySelector<HTMLElement>('[data-cx]'); const box = root?.querySelector<HTMLElement>('[data-mx]'); if (!root || !box || box.dataset.ready) return;
+    const at = <E extends HTMLElement>(k: string) => box.querySelector<E>(`[data-mx-${k}]`);
+    const take = at('take'); const why = at('why'); const cards = at('cards'); const table = at('table'); const test = at('test'); const copy = at<HTMLButtonElement>('copy'); const state = at('state');
+    const selects = [...box.querySelectorAll<HTMLSelectElement>('[data-mx-pick]')]; const marks = [...box.querySelectorAll<SVGUseElement>('[data-mx-mark]')]; const buttons = [...root.querySelectorAll<HTMLButtonElement>('[data-kind]')];
+    if (!take || !why || !cards || !table || !test || !copy || !state || selects.length !== 3) return;
+    box.dataset.ready = '1'; const t = pageT(); const small = matchMedia('(max-width: 599px)').matches; let now: MediaModel[] = []; let kind: Kind = 'language';
+    /* the choices of one kind only, by maker */
+    const fill = (k: MediaKind) => selects.forEach((s, i) => {
+      const groups = Object.keys(MAKERS).map((id) => ({ id, models: ofKind(k).filter((m) => m.maker === id) })).filter((g) => g.models.length);
+      const opts: HTMLElement[] = []; if (i === 2) { const o = document.createElement('option'); o.value = ''; o.textContent = t('a third one'); opts.push(o); }
+      for (const g of groups) { const og = document.createElement('optgroup'); og.label = makerName(g.id); for (const m of g.models) { const o = document.createElement('option'); o.value = m.slug; o.textContent = m.name; og.append(o); } opts.push(og); }
+      s.replaceChildren(...opts);
+    });
+    const draw = (models: MediaModel[], put = true) => {
+      if (models.length < 2) return; now = models; const s = mediaSheet(models, t); const h = mediaHtml(s, icon, t);
+      selects.forEach((x, i) => { x.value = models[i]?.slug ?? ''; marks[i]?.setAttribute('href', `#mk-${models[i]?.maker ?? 'any'}`); for (const o of x.options) o.disabled = !!o.value && models.some((m, k) => k !== i && m.slug === o.value); });
+      take.innerHTML = h.head; why.innerHTML = h.why; cards.innerHTML = h.cards; cards.style.setProperty('--n', String(models.length)); table.style.setProperty('--n', String(models.length)); table.innerHTML = h.table; test.textContent = t(mainJob(s.kind).test); state.textContent = '';
+      if (put) history.replaceState(history.state, '', s.path);
+    };
+    const set = (k: Kind, models?: MediaModel[], put = true) => {
+      kind = k; root.dataset.kind = k; buttons.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kind === k)));
+      if (k === 'language') { const m = [...root.querySelectorAll<HTMLSelectElement>('[data-pick]')].map((x) => x.value).filter(Boolean); if (put && m.length > 1) history.replaceState(history.state, '', t.path(`/models/compare/?m=${m.join(',')}`)); return; }
+      fill(k); draw(models ?? startOf(k).slice(0, small ? 2 : 3), put);
+    };
+    buttons.forEach((b) => b.addEventListener('click', () => { if (b.dataset.kind !== kind) set(b.dataset.kind as Kind); }));
+    selects.forEach((x) => x.addEventListener('change', () => draw(chosenMedia(selects.map((y) => y.value)))));
+    copy.addEventListener('click', async () => { const href = new URL(location.pathname + location.search, location.origin).href; try { await navigator.clipboard.writeText(href); state.textContent = t('The link is copied.'); } catch { state.textContent = href; } });
+    /* an address with image, video or voice models opens their kind; ?type=video opens a kind at its first three */
+    const q = new URLSearchParams(location.search); const asked = chosenMedia(q.get('m')); const want = KINDS.find((k) => k.id !== 'language' && k.id === q.get('type'));
+    if (asked.length) set(asked[0].kind, asked, false); else if (want) set(want.id as MediaKind, undefined, false);
+  }
+  document.addEventListener('astro:page-load', kinds);
+</script>

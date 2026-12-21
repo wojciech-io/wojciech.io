@@ -1,0 +1,178 @@
+---
+// The page of one folder people take for their email address, in every language of the site: /packs/<id>/,
+// /pl/packs/<id>/ and so on. Approved layout of 20 December 2026: the title says what you will do, one field and one
+// button, a lime stage with the real result of the example, one chart that explains it, five real files, three steps
+// and a lime panel with the same form. The words are in src/lib/packs-i18n.ts; the example is the folder's own.
+import Layout from '../../layouts/Layout.astro';
+import { SITE } from '../../data/site';
+import { FILES, LANES } from '../../data/packs/gtm-agent';
+import { LINK_DAYS, type Pack } from '../../lib/packs';
+import { LANG_META, packAlternates, packT, type Lang } from '../../lib/packs-i18n';
+import GtmAgentStage from './GtmAgentStage.astro';
+import PackFiles from './PackFiles.astro';
+import PackForm from './PackForm.astro';
+import '../../styles/packs.css';
+
+interface Props { lang: Lang; pack: Pack }
+const { lang, pack } = Astro.props;
+const t = packT(lang); const meta = LANG_META[lang];
+const path = `/packs/${pack.id}/`;
+/* The privacy page is served in every site language, each with the same #packs section. */
+const privacy = `${lang === 'en' ? '' : `/${lang}`}/privacy/#packs`;
+
+const stages = [
+  { n: LANES.length, label: t('found') },
+  { n: LANES.filter((l) => l.stage >= 2).length, label: t('look like your customers') },
+  { n: LANES.filter((l) => l.stage === 3).length, label: t('still true after a second look') },
+];
+const dropped = LANES.length - stages[2].n;
+
+/* Everything the script says, in this language. */
+const words = {
+  sending: t('Sending…'),
+  done: t('Check your inbox: the link comes from hello@wojciech.io within a minute and works for {n} days. Nothing there? Look in spam.', { n: LINK_DAYS }),
+  email: t('Check the address, something is missing.'),
+  busy: t('Too many tries from here. If you asked already, the link is in your inbox.'),
+  closed: t('The folder cannot be sent right now. Write to hello@wojciech.io and I will send it myself.'),
+  failed: t('The email did not go out. Try again in a minute.'),
+  yes: t('Thank you. One question in two weeks, then nothing else.'),
+  stale: t('That did not save. The link in your email still works.'),
+};
+
+const title = t('{title}: a free folder for Claude Code', { title: t(pack.title) });
+const description = t('Describe your best customers. Claude Code finds more like them, checks each one against its own website and drafts the first email. A free folder for one email address.');
+const url = `${SITE.url}${t.path(path)}`;
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: t('Home'), item: `${SITE.url}${t.path('/')}` },
+    { '@type': 'ListItem', position: 2, name: t(pack.title), item: url },
+  ] },
+  { '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${url}#page`, name: title, description, url, inLanguage: meta.html, isAccessibleForFree: true, isPartOf: { '@id': `${SITE.url}/#website` }, author: { '@id': `${SITE.url}/#person` } },
+];
+---
+
+<Layout title={title} description={description} canonical={t.path(path)} alternates={packAlternates(path)} htmlLang={meta.html} dir={meta.dir} ogLocale={meta.og} schema={schema}>
+  <div class="wrap pk" data-pk-page data-pack={pack.id} data-lang={lang}>
+    <header class="pk-hero">
+      <h1 set:html={t('Find companies <mark>worth writing to</mark>')} />
+      <p class="pk-lede">{t('Describe your best customers. Claude Code finds more like them, checks each one and drafts the first email.')}</p>
+      <PackForm t={t} id="pk-e1" pack={pack.id} privacy={privacy} />
+    </header>
+
+    <GtmAgentStage />
+    <p class="pk-cap">{t('A fact from their own website becomes the first line. The companies here are invented.')}</p>
+
+    <section class="pk-sec" aria-labelledby="pk-chart">
+      <h2 id="pk-chart">{t('Ten go in. Three get an email.')}</h2>
+      <p class="pk-sub">{t.n(dropped, 'The other {n} drops out, and you can see why.', 'The other {n} drop out, and you can see why.')}</p>
+      <div class="pk-chart">
+        <div class="pk-lh"><span aria-hidden="true"></span><p>{stages.map((s) => <span><b>{s.n}</b>{s.label}</span>)}</p></div>
+        <ul class="pk-ln">
+          {LANES.map((l) => <li class={`s${l.stage}`}><b>{l.company}</b><div><span>{t(l.why)}</span></div></li>)}
+        </ul>
+        <i class="pk-g g1" aria-hidden="true"></i><i class="pk-g g2" aria-hidden="true"></i><i class="pk-g g3" aria-hidden="true"></i>
+      </div>
+    </section>
+
+    <section class="pk-sec" aria-labelledby="pk-files">
+      <h2 id="pk-files">{t('Look inside first')}</h2>
+      <p class="pk-sub">{t('Short text files you can read and change. These are filled in for an invented company.')}{lang === 'en' ? '' : ` ${t('The folder and its files are in English.')}`}</p>
+      <PackFiles t={t} files={FILES} />
+    </section>
+
+    <section class="pk-sec" aria-labelledby="pk-steps">
+      <h2 id="pk-steps">{t('Set up in three steps')}</h2>
+      <ol class="pk-st">
+        <li><b>{t('Open the folder in Claude Code')}</b><p>{t('That is the one program you need. A paid Claude plan covers it.')}</p></li>
+        <li><b>{t('Run the example')}</b><p set:html={t('Type {command}. You first see every step on invented companies.', { command: '<code>/find-accounts example</code>' })} /></li>
+        <li><b>{t('Fill in your own files')}</b><p>{t('Who you look for, the deals you won and how you write.')}</p></li>
+      </ol>
+    </section>
+
+    <section class="pk-end" aria-labelledby="pk-take">
+      <h2 id="pk-take">{t('Take the folder')}</h2>
+      <PackForm t={t} id="pk-e2" pack={pack.id} privacy={privacy} />
+    </section>
+  </div>
+  <script type="application/json" id="pk-words" set:html={JSON.stringify(words).replace(/</g, '\\u003c')} />
+</Layout>
+
+<script>
+  /* The line from the marked cell to the marked words: drawn after the fonts, again on resize. */
+  function wire(stage: HTMLElement) {
+    const q = <E extends Element>(s: string) => stage.querySelector<E>(s);
+    const svg = q<SVGSVGElement>('.pk-wire'); const from = q<HTMLElement>('[data-pk-from]'); const to = q<HTMLElement>('[data-pk-to]');
+    const sheet = q<HTMLElement>('.pk-sheet'); const mail = q<HTMLElement>('.pk-mail');
+    if (!svg || !from || !to || !sheet || !mail) return;
+    const b = stage.getBoundingClientRect(); const a = from.getBoundingClientRect(); const s = sheet.getBoundingClientRect(); const m = mail.getBoundingClientRect();
+    const end = to.getClientRects()[0]; if (!end) return;
+    const phone = getComputedStyle(stage).getPropertyValue('--pk-stack').trim() === '1';
+    const x1 = s.right - b.left; const y1 = a.top + a.height / 2 - b.top; const y2 = end.top + end.height / 2 - b.top; const r = phone ? 4 : 10;
+    let d: string; let x2: number;
+    if (phone) { const xm = b.width - 7; x2 = end.right + 3 - b.left; d = `M${x1} ${y1}H${xm - r}Q${xm} ${y1} ${xm} ${y1 + r}V${y2 - r}Q${xm} ${y2} ${xm - r} ${y2}H${x2}`; }
+    else { const xm = (x1 + m.left - b.left) / 2; x2 = end.left - 3 - b.left; d = `M${x1} ${y1}H${xm - r}Q${xm} ${y1} ${xm} ${y1 + r}V${y2 - r}Q${xm} ${y2} ${xm + r} ${y2}H${x2}`; }
+    svg.querySelector('path')?.setAttribute('d', d);
+    const [c1, c2] = svg.querySelectorAll('circle'); if (!c1 || !c2) return;
+    c1.setAttribute('cx', String(x1)); c1.setAttribute('cy', String(y1)); c2.setAttribute('cx', String(x2)); c2.setAttribute('cy', String(y2));
+    stage.dataset.wired = '1';
+  }
+
+  /* The five files as tabs: click, or the arrow keys. */
+  function tabs(root: HTMLElement) {
+    const all = [...root.querySelectorAll<HTMLButtonElement>('[role=tab]')]; const doc = root.querySelector<HTMLElement>('[data-pk-doc]');
+    const go = (i: number, focus: boolean) => {
+      all.forEach((b, k) => { b.setAttribute('aria-selected', String(k === i)); b.tabIndex = k === i ? 0 : -1; const panel = document.getElementById(b.getAttribute('aria-controls') || ''); if (panel) panel.hidden = k !== i; });
+      if (doc) doc.scrollTop = 0; if (focus) all[i].focus();
+    };
+    all.forEach((b, i) => {
+      b.addEventListener('click', () => go(i, false));
+      b.addEventListener('keydown', (e) => {
+        const step = ({ ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 } as Record<string, number>)[e.key];
+        if (step) { e.preventDefault(); go((i + step + all.length) % all.length, true); }
+      });
+    });
+  }
+
+  /* The form: one request, one answer in the line under it. The address is sent to /api/pack and kept nowhere else. */
+  function forms(page: HTMLElement, words: Record<string, string>) {
+    const all = [...page.querySelectorAll<HTMLFormElement>('[data-pack-form]')];
+    const say = (f: HTMLFormElement, text: string, error = false) => { const n = f.querySelector<HTMLElement>('[data-pk-note]')!; n.textContent = text; n.classList.toggle('is-error', error); };
+    all.forEach((f) => f.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const input = f.querySelector<HTMLInputElement>('input[type=email]')!; const button = f.querySelector<HTMLButtonElement>('button[type=submit]')!;
+      input.value = input.value.trim();
+      if (!input.checkValidity()) { say(f, words.email, true); input.setAttribute('aria-invalid', 'true'); input.focus(); return; }
+      input.removeAttribute('aria-invalid'); button.disabled = true; say(f, words.sending);
+      let res: Response | null = null; let data: { ref?: string; error?: string } = {};
+      try {
+        res = await fetch('/api/pack', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ email: input.value, pack: f.dataset.packForm, lang: page.dataset.lang, website: (f.elements.namedItem('website') as HTMLInputElement | null)?.value || '' }) });
+        data = await res.json().catch(() => ({}));
+      } catch { /* offline: answered below */ }
+      button.disabled = false;
+      if (res?.ok) {
+        for (const g of all) { g.classList.add('is-done'); say(g, words.done); g.querySelector('input[type=email]')?.setAttribute('disabled', ''); }
+        const ask = f.querySelector<HTMLElement>('[data-pk-ask]');
+        if (ask && data.ref) { ask.hidden = false; ask.dataset.ref = data.ref; }
+        return;
+      }
+      const err = data.error;
+      say(f, res?.status === 400 && err === 'email' ? words.email : res?.status === 429 ? words.busy : res?.status === 503 ? words.closed : words.failed, true);
+    }));
+    page.querySelectorAll<HTMLButtonElement>('[data-pk-yes]').forEach((b) => b.addEventListener('click', async () => {
+      const ask = b.closest<HTMLElement>('[data-pk-ask]')!; b.disabled = true;
+      let ok = false;
+      try { ok = (await fetch('/api/pack-consent', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ ref: ask.dataset.ref, yes: true }) })).ok; } catch { ok = false; }
+      ask.replaceChildren(Object.assign(document.createElement('p'), { textContent: ok ? words.yes : words.stale }));
+    }));
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    const page = document.querySelector<HTMLElement>('[data-pk-page]'); if (!page || page.dataset.wired) return;
+    page.dataset.wired = '1';
+    const words = JSON.parse(document.getElementById('pk-words')?.textContent || '{}') as Record<string, string>;
+    const stage = page.querySelector<HTMLElement>('[data-pk-stage]');
+    if (stage) { const draw = () => wire(stage); document.fonts.ready.then(draw); new ResizeObserver(draw).observe(stage); }
+    const files = page.querySelector<HTMLElement>('[data-pk-files]'); if (files) tabs(files);
+    forms(page, words);
+  });
+</script>

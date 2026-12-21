@@ -14,6 +14,7 @@ import { feedHref } from './i18n';
 import { Pipeline } from './showcase';
 import { Apps } from './apps';
 import { Broken } from './broken';
+import { WrappedPromo } from './wrapped-promo';
 import { HeroB } from './hero-b';
 import { HeroC } from './hero-c';
 import { shownHero, HERO_SRCSET, HERO_SIZES } from './hero-test';
@@ -556,8 +557,8 @@ function Mk() { return (<i className="logo__mk logo__mk--rev" aria-hidden="true"
 /* ---------- apps ---------- */
 const APPS: [string, string, string, string, string][] = [
   ['relora', 'Relora', 'Who is waiting for your reply', '/revolution/demos/relora/', '#0C7A57'],
-  ['adsai', 'AdsAI', 'Where the ad budget leaks', '/revolution/demos/adsai/', '#2B3BE0'],
-  ['growth', 'Growth B2C', 'The step where people stop', '/revolution/demos/growth/', '#7C22E0'],
+  ['adsai', 'Spendra', 'Where the ad budget leaks', '/revolution/demos/spendra/', '#2B3BE0'],
+  ['growth', 'Dacapo', 'The step where people stop', '/revolution/demos/dacapo/', '#7C22E0'],
   ['woody', 'Woody', 'Drafts held until you say yes', '/revolution/demos/woody/', '#D4481A'],
 ];
 function App({ a: [k, name, line, url, c], i, theme }: { a: (typeof APPS)[number]; i: number; theme: string }) {
@@ -609,8 +610,8 @@ const SOC: [string, string, string][] = [['LinkedIn', 'https://www.linkedin.com/
 /* the same small line icons as the navigation, one per link */
 const FOOT: [string, [string, string, string, boolean?][]][] = [
   ['Work', [['flow', 'Selected work', './index.html#work'], ['case', 'Cases', 'cases.html'], ['pipe', 'GTM', 'gtm.html'], ['mega', 'Marketing', 'marketing.html'], ['up', 'Growth', 'growth.html']]],
-  ['Read', [['book', 'Insights', 'insights.html'], ['cup', 'AI Espresso', 'newsletter.html'], ['mic', 'Podcast', SPOTIFY, true], ['cap', 'AI Academy', 'https://wojciech.io/apps/academy/', true], ['shelf', 'Library', 'library.html']]],
-  ['About', [['me', 'About me', 'about.html'], ['stack', 'Stack', 'stack.html'], ['cert', 'Certificates', 'about.html#certs'], ['screen', 'NotchCue', 'https://wojciech.io/apps/notch/', true]]],
+  ['Read', [['book', 'Insights', 'insights.html'], ['cup', 'AI Espresso', 'newsletter.html'], ['mic', 'Podcast', SPOTIFY, true], ['cap', 'Lekto', 'https://wojciech.io/apps/lekto/', true], ['shelf', 'Library', 'library.html']]],
+  ['About', [['me', 'About me', 'about.html'], ['stack', 'Stack', 'stack.html'], ['cert', 'Certificates', 'about.html#certs'], ['screen', 'NotchCue', 'https://wojciech.io/apps/notchcue/', true]]],
   ['Talk', [['chat', 'How can I help', PROMPT], ['cal', 'Book a call', CAL, true], ['mail', 'Contact', 'contact.html']]],
 ];
 
@@ -722,11 +723,18 @@ function Page() {
     const next = theme === 'dark' ? 'light' : 'dark';
     const run = () => { document.documentElement.dataset.theme = next; setTheme(next); };
     try { localStorage.setItem('ws-theme', next); } catch {}
-    const d = document as Document & { startViewTransition?: (f: () => void) => void };
+    type Transition = { ready?: Promise<unknown>; finished?: Promise<unknown>; updateCallbackDone?: Promise<unknown> };
+    const d = document as Document & { startViewTransition?: (f: () => void) => Transition | void };
     /* The crossfade needs a picture of the old page first, and the theme waits for it. WebKit paints that picture on the
        main thread: on a slow phone the page can freeze for seconds after the tap. So phones and touch screens switch at once. */
     const fade = !phone && !calm() && matchMedia('(hover: hover) and (pointer: fine)').matches;
-    d.startViewTransition && fade ? d.startViewTransition(run) : run();
+    if (!(d.startViewTransition && fade)) return run();
+    const view = d.startViewTransition(run);
+    /* A transition that is skipped (hidden tab, a second one started, WebKit) rejects ready and finished with an
+       InvalidStateError or AbortError. `run` still switches the theme and nothing waits for the picture, so a
+       DOMException there is not an error; anything else still surfaces. */
+    const skipped = (e: unknown) => { if (!(e instanceof DOMException)) throw e; };
+    if (view) { view.ready?.catch(skipped); view.finished?.catch(skipped); view.updateCallbackDone?.catch(skipped); }
   };
   /* Definic is in the strip only, on his word (Wojciech, 16.12.2026). It is not a role in cv.ts, so no page claims a title or results there. */
   const logos = [{ src: '/revolution/assets/logos/definic.svg', alt: 'Definic', site: 'https://definic.ai' } as (typeof roles)[number]['logos'][number], ...roles.flatMap((r) => r.logos)];
@@ -747,6 +755,8 @@ function Page() {
         : variant === 'c' ? <HeroC phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} person={<Me />} />
         : phone ? <PhoneHero /> : <Hero />}
       <div className="logos" aria-label="Where I worked"><div>{[0, 1].flatMap((c) => logos.map((l) => <LogoLink key={c + l.src} l={l} hidden={!!c}><img src={l.src} alt={c ? '' : l.alt} aria-hidden={c ? true : undefined} style={vars({ '--k': l.k ?? 1 })} /></LogoLink>))}</div></div>
+      {/* AI Wrapped, promoted from 21.12.2026 (Wojciech, 20.12): the first block after the logos */}
+      <WrappedPromo theme={theme} />
       {/* with b the prompt stands under the six problems: that hero is the window alone (Wojciech, 16.12) */}
       <Broken ask={variant === 'b' ? <Prompt spot="problems" /> : undefined} />
       <HomeBlocks theme={theme} />

@@ -1,35 +1,37 @@
 ---
 // The ranking of one job as columns, zero at the bottom. The switch shows the same models by price.
 import { CHECKED, type Job } from '../../data/models';
-import { columns, modelOf, ranking, sourcesOf } from '../../lib/models';
+import { columns, ranking, sourcesOf } from '../../lib/models';
+import { pageOf } from '../../lib/media';
+import { EN, type T } from '../../lib/models-i18n';
 import Mark from './Mark.astro';
-interface Props { job: Job; lead: string }
-const { job, lead } = Astro.props;
-const list = columns(job); const lists = sourcesOf(job).length;
+interface Props { job: Job; lead: string; t?: T }
+const { job, lead, t = EN } = Astro.props;
+const list = columns(job, t); const lists = sourcesOf(job).length;
 const price = [...list].sort((a, b) => a.cost - b.cost); const near = list.filter((e) => !e.far); const most = Math.max(...near.map((e) => e.cost));
 /* the third view, where the speed was measured: tokens a second, the quickest first */
 const timed = list.some((e) => e.speed); const quick = [...list].sort((a, b) => (b.speed ?? 0) - (a.speed ?? 0)); const fastest = Math.max(1, ...near.map((e) => e.speed ?? 0));
-const day = new Date(CHECKED).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const day = t.date(CHECKED);
 ---
 
 <figure class="m-sky" data-sky>
   <div class="m-sky__c">
-  <div class="m-sky__h"><h3><span class="by-r">How good each one is</span><span class="by-p">What each one costs {job.unit}</span>{timed && <span class="by-q">How fast each one writes</span>}</h3>
-    <div class="m-sort" role="group" aria-label="Show"><button type="button" data-by="r" aria-pressed="true">Result</button><button type="button" data-by="p" aria-pressed="false">Price</button>{timed && <button type="button" data-by="q" aria-pressed="false">Speed</button>}</div></div>
+  <div class="m-sky__h"><h3><span class="by-r">{t('How good each one is')}</span><span class="by-p">{t('What each one costs {unit}', { unit: t(job.unit) })}</span>{timed && <span class="by-q">{t('How fast each one writes')}</span>}</h3>
+    <div class="m-sort" role="group" aria-label={t('Show')}><button type="button" data-by="r" aria-pressed="true">{t('Result')}</button><button type="button" data-by="p" aria-pressed="false">{t('Price')}</button>{timed && <button type="button" data-by="q" aria-pressed="false">{t('Speed')}</button>}</div></div>
   <ol style={`--n:${near.length}`}>
     {list.map((e, i) => {
-      const m = modelOf(e.name); const T = m ? 'a' : 'span';
+      const slug = pageOf(e.name); const T = slug ? 'a' : 'span';
       return (
         <li class:list={[e.role && 'is-pick', e.role === lead && 'is-on', e.far && 'is-far', e.more && 'is-more']} style={`--r:${e.pts / 100};--p:${(e.cost / most).toFixed(3)};--q:${((e.speed ?? 0) / fastest).toFixed(3)};--i:${i}`} data-name={e.name} data-set={e.setting} data-c={e.cost} data-s={e.speed ?? 0} data-r={i} data-p={price.indexOf(e)} data-q={quick.indexOf(e)}>
-          <T {...(m ? { href: `/models/${m.slug}/` } : {})}>
-            <span class="m-sky__b"><span class="m-sky__v"><small>{e.label}</small><b class="by-r">{e.pts}</b><b class="by-p">{e.price}</b>{timed && <b class="by-q">{e.speed ?? 'n/a'}</b>}</span><i class="m-sky__s" aria-hidden="true"></i></span>
+          <T {...(slug ? { href: t.path(`/models/${slug}/`) } : {})}>
+            <span class="m-sky__b"><span class="m-sky__v"><small>{e.label}</small><b class="by-r">{e.pts}</b><b class="by-p">{e.price}</b>{timed && <b class="by-q">{e.speed ?? t('n/a')}</b>}</span><i class="m-sky__s" aria-hidden="true"></i></span>
             <Mark maker={e.maker} s={44} on={e.role === lead} />
-            <span class="m-sky__n"><b>{e.title}</b><small><span class="by-r">{e.price}</span><span class="by-o">{e.pts} of 100</span></small></span>
+            <span class="m-sky__n"><b>{e.title}</b><small><span class="by-r">{e.price}</span><span class="by-o">{t('{n} of 100', { n: e.pts })}</span></small></span>
           </T>
         </li>
       );
     })}
   </ol>
   </div>
-  <figcaption><span><b class="by-r">100 is as good as the best one.</b><b class="by-p">API prices, for one job.</b>{timed && <b class="by-q">Tokens a second. A token is about three quarters of a word.</b>} {job.test} {lists > 1 && `${lists} lists counted together. `}{ranking(job.id).length} models, checked {day}. <a href="/models/method/">Where the numbers come from</a></span>{list.length > near.length && <button type="button" data-all={`Show all ${list.length}`} aria-expanded="false">Show all {list.length}</button>}</figcaption>
+  <figcaption><span><b class="by-r">{t('100 is as good as the best one.')}</b><b class="by-p">{t('API prices, for one job.')}</b>{timed && <b class="by-q">{t('Tokens a second. A token is about three quarters of a word.')}</b>} {t(job.test)} {lists > 1 && `${t('{n} lists counted together.', { n: lists })} `}{t('{n} models, checked {day}.', { n: ranking(job.id).length, day })} <a href={t.path('/models/method/')}>{t('Where the numbers come from')}</a></span>{list.length > near.length && <button type="button" data-all={t('Show all {n}', { n: list.length })} aria-expanded="false">{t('Show all {n}', { n: list.length })}</button>}</figcaption>
 </figure>

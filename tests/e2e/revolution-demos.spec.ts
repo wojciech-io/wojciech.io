@@ -8,10 +8,10 @@ import { test, expect, type Page } from '@playwright/test';
 type Demo = { name: string; path: string; play: (page: Page) => Promise<void> };
 
 const demos: Demo[] = [
-  // adsai: /apps/adsai/ now forwards to /app/?app=adsai, which links the full AdsAI app instead of the embedded demo.
+  // adsai has no embedded demo here: /app/?app=spendra links the full Spendra app instead.
   {
     name: 'lead',
-    path: '/apps/inbound-lead-review-agent/',
+    path: '/apps/vetta/',
     play: async (page) => {
       const d = page.locator('[data-rev-demo="lead"]');
       await d.locator('[data-ask="0"]').click();
@@ -34,7 +34,7 @@ const demos: Demo[] = [
   },
   {
     name: 'hub',
-    path: '/apps/marketing-performance-hub/',
+    path: '/apps/unisono/',
     play: async (page) => {
       const d = page.locator('[data-rev-demo="hub"]');
       await d.locator('[data-seg="rule"] [data-v="est"]').click();
@@ -45,7 +45,7 @@ const demos: Demo[] = [
   },
   {
     name: 'board',
-    path: '/apps/team-task-board/',
+    path: '/apps/tack/',
     play: async (page) => {
       const d = page.locator('[data-rev-demo="board"]');
       await d.locator('[data-card="call"] .status').click();
@@ -55,7 +55,7 @@ const demos: Demo[] = [
   },
   {
     name: 'cohorts',
-    path: '/apps/service-growth-analytics/',
+    path: '/apps/eligo/',
     play: async (page) => {
       const d = page.locator('[data-rev-demo="cohorts"]');
       await expect(d.locator('[data-save]')).toBeDisabled();
@@ -95,7 +95,7 @@ for (const demo of demos) {
 test('revolution demo: a task card can be dragged to another column', async ({ page }, testInfo) => {
   test.skip(testInfo.project.name !== 'chromium-desktop', 'Columns sit side by side only on a wide screen.');
   await page.emulateMedia({ reducedMotion: 'reduce' });
-  await page.goto('/apps/team-task-board/', { waitUntil: 'load' });
+  await page.goto('/apps/tack/', { waitUntil: 'load' });
   const d = page.locator('[data-rev-demo="board"]');
   await d.locator('[data-col="Queued"]').evaluate((el) => el.scrollIntoView({ block: 'center' }));
   const grip = (await d.locator('[data-card="mapping"] .grip').boundingBox())!;

@@ -1,0 +1,300 @@
+---
+// /models/method/ in every language: one explanation from the lists to the three picks.
+import Layout from '../../../layouts/Layout.astro';
+import { CHECKED, JOBS, MEDIA_MAKER, MODELS } from '../../../data/models';
+import { SITE } from '../../../data/site';
+import { FAIR, STRONG, TEXT_JOBS, gradeOf, gradesOf, markOf, spotOf, strongIn } from '../../../lib/grid';
+import { PLANS } from '../../../lib/guide';
+import { HOLDS, LEVEL, NEAR, closeCall, money, picks, speedOf } from '../../../lib/models';
+import { HALF, allLists, followed, listsOf, mapOf, publishers, readings, shownJob, sourceUrls, type Rule } from '../../../lib/method';
+import { LANG_META, _, modelAlternates, type Lang } from '../../../lib/models-i18n';
+import { tFor } from '../../../lib/models-i18n-tables';
+import Marks from '../Marks.astro';
+import Mark from '../Mark.astro';
+import Sub from '../Sub.astro';
+import JobIcon from '../JobIcon.astro';
+import '../../../../apps/revolution-home/src/keys.css';
+import '../../../styles/insights.css';
+import '../../../styles/models.css';
+import '../../../styles/models-method.css';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = tFor(lang); const meta = LANG_META[lang]; const GRADES = gradesOf(t);
+
+/* Every number, name and weight below is read from the data and the rule functions. Nothing is typed by hand. */
+const checked = t.date(CHECKED);
+const media = Object.keys(MEDIA_MAKER).length;
+const job = (j: { name: string }) => t.low(t(j.name));
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;');
+const num = (n: number) => t.num(n, 2);
+const pct = (n: number) => new Intl.NumberFormat(meta.intl, { style: 'percent' }).format(Math.round(n * 100) / 100);
+/* a number of a list as method.ts writes it, "1,234" or "0.82", the way this language writes it */
+const loc = (s: string) => (lang === 'en' ? s : t.num(Number(s.replace(/,/g, '')), (s.split('.')[1] ?? '').length));
+
+/* 1. the lists */
+const lists = allLists(); const pubs = publishers();
+const KIND: Record<Rule, string> = { vote: _('blind votes'), scored: _('scored tests'), low: _('scored tests'), index: _('an index') };
+const kinds = (rules: Rule[]) => { const s = [...new Set(rules.map((r) => t(KIND[r])))].join(', '); return s.charAt(0).toUpperCase() + s.slice(1); };
+const counted = t('{lists} {from}, {models} {media}.', {
+  lists: t.n(lists.length, '{n} list', '{n} lists'), from: t.n(pubs.length, 'from {n} publisher', 'from {n} publishers'),
+  models: t.n(MODELS.length, 'for {n} language model', 'for {n} language models'), media: t.n(media, 'and {n} model for images, video and voice', 'and {n} models for images, video and voice'),
+});
+
+/* 2. one scale, shown on the model the page follows */
+const shown = shownJob(); const sum = followed(shown);
+const lines = readings(shown, sum?.name);
+const RULE: Record<Rule, string> = { vote: _('Blind vote'), scored: _('Scored test'), index: _('Index'), low: _('Lower is better') };
+const sayOf = (r: (typeof lines)[number]) => {
+  const v = { name: r.name, score: loc(r.score), best: r.best, top: loc(r.top), points: r.points, wins: r.wins ?? 0, base: loc(r.base ?? '0') };
+  const is = t.n(r.points, 'That is {n} point.', 'That is {n} points.');
+  return r.rule === 'vote' ? t('{name} has {score} against {top} for {best}. In a vote between the two, people would pick it {wins} times in 100. An even match is 100 points, so this is {points}.', v)
+    : r.rule === 'index' ? `${r.base === '0' ? '' : `${t('The index starts at {base}.', v)} `}${t('{name} has {score}, {best} has {top}.', v)} ${is}`
+    : r.rule === 'low' ? `${t('A smaller number is better here. {best} has {top}, {name} has {score}.', v)} ${is}`
+    : `${t('{name} scores {score} where {best} scores {top}.', v)} ${is}`;
+};
+
+/* 3. the weights */
+const weights = JOBS.map((j) => ({ job: j, parts: listsOf(j) }));
+const multi = weights.filter((w) => w.parts.length > 1).length;
+const on = sum ? sum.parts.filter((p) => p.pts !== undefined) : [];
+const formula = on.length > 1 ? `(${on.map((p) => `${p.pts} × ${num(p.source.weight)}`).join(' + ')}) ÷ ${num(sum!.weight)} = ${t.num(sum!.mean, 1)}` : '';
+const worked = !sum ? '' : !formula ? t.n(sum.final, 'With one list, its points are the result: <b>{n} point</b>.', 'With one list, its points are the result: <b>{n} points</b>.')
+  : sum.best.mean === 100 ? t.n(sum.final, '{best} gets 100 the same way, so {name} has <b>{n} point</b>.', '{best} gets 100 the same way, so {name} has <b>{n} points</b>.', { best: esc(sum.best.name), name: esc(sum.name) })
+  : t.n(sum.final, '{best} gets {top} the same way and is set to 100. {mean} of {top} gives {name} <b>{n} point</b>.', '{best} gets {top} the same way and is set to 100. {mean} of {top} gives {name} <b>{n} points</b>.', { best: esc(sum.best.name), name: esc(sum.name), top: t.num(sum.best.mean, 1), mean: t.num(sum.mean, 1) });
+
+/* 4. the marks, on a scale that starts a little under the model the page follows */
+const lo = sum ? Math.max(0, Math.min(70, Math.floor((sum.final - 6) / 10) * 10)) : 70;
+const at = (p: number) => `${((Math.max(lo, p) - lo) / (100 - lo)) * 100}%`;
+const BAND: Record<string, [number, number]> = { weak: [lo, FAIR], fair: [FAIR, STRONG], strong: [STRONG, 100 - LEVEL], best: [100 - LEVEL, 100] };
+const grade = sum && GRADES.find((g) => g.id === gradeOf(sum.final));
+
+/* 5. the three picks. The words say half: HALF is 2, and model-method.test.ts holds it to the rule in models.ts. */
+const map = mapOf(shown, t); const three = picks(shown, undefined, t);
+const FRACTION: Record<number, string> = { 10: _('a tenth'), 5: _('a fifth'), 4: _('a quarter') };
+const parts = Math.round(1 / (NEAR - 1));
+const fraction = FRACTION[parts] ? t(FRACTION[parts]) : t('{n} percent', { n: Math.round((NEAR - 1) * 100) });
+const halfOf = t('Half the price of the best');
+const RULES: Record<string, string> = {
+  best: t('The highest result on the list.'),
+  value: t('The highest result at half the price of the best or less.'),
+  cheap: t('The cheapest one that still holds up: {vote} points or more where people vote, {scored} where a test is scored, over all the lists and on the main one alone.', { vote: Math.round(HOLDS.vote * 100), scored: Math.round(HOLDS.scored * 100) }),
+};
+/* English says "for a task" and "per million characters"; a table keeps the whole phrase */
+const unit = lang !== 'en' ? t(shown.unit) : shown.unit.startsWith('per ') ? shown.unit : `for ${shown.unit}`;
+const closeJob = [shown, ...JOBS].find((j) => closeCall(j)); const close = closeJob && closeCall(closeJob);
+const closeSay = close && closeJob && (() => {
+  const v = { job: job(closeJob), over: close.over.name, a: close.pts[1], pa: money(close.over.cost), take: close.take.name, b: close.pts[0], pb: money(close.take.cost), sa: speedOf(close.take.name) ?? 0, sb: speedOf(close.over.name) ?? 0 };
+  return speedOf(close.take.name) && speedOf(close.over.name)
+    ? t('Too close to call on {job}: {over} has {a} of 100 at {pa}. {take} has {b} at {pb} and writes {sa} tokens a second against {sb}. {take} is the pick.', v)
+    : t('Too close to call on {job}: {over} has {a} of 100 at {pa}. {take} has {b} at {pb}. {take} is the pick.', v);
+})();
+const side = (x: number) => (x > 0.8 ? 'is-r' : x < 0.2 ? 'is-l' : '');
+
+/* the close: a corner of the table on Models by job, with the strongest model of each of the four makers most people pay */
+const peekJobs = [...new Set(TEXT_JOBS.map((j) => j.group))].flatMap((g) => TEXT_JOBS.filter((j) => j.group === g).slice(0, 2));
+const onPeek = (name: string) => peekJobs.filter((j) => spotOf(j, name)).length;
+const peek = PLANS.flatMap((mk) => MODELS.filter((m) => m.maker === mk && !m.retired).sort((a, b) => onPeek(b.name) - onPeek(a.name) || strongIn(b.name).strong.length - strongIn(a.name).strong.length).slice(0, 1));
+
+/* the data is free to use under CC BY 4.0 with a credit; the deed in the language of the page where Creative Commons has one */
+const DEED = `https://creativecommons.org/licenses/by/4.0/${lang === 'en' ? '' : `deed.${({ dk: 'da', jp: 'ja' } as Record<string, string>)[lang] ?? lang}`}`;
+
+const title = t('How the AI model picks are made');
+const description = t('Every number comes from public lists of blind votes and scored tests. How they go on one scale, get their weights and become a mark and three picks, on real numbers checked {date}.', { date: checked });
+const url = `${SITE.url}${t.path('/models/method/')}`;
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: t('Home'), item: `${SITE.url}${t.path('/')}` },
+    { '@type': 'ListItem', position: 2, name: t('AI models'), item: `${SITE.url}${t.path('/models/')}` },
+    { '@type': 'ListItem', position: 3, name: t('Method'), item: url },
+  ] },
+  { '@context': 'https://schema.org', '@type': 'TechArticle', '@id': `${url}#page`, headline: title, name: title, description, url, inLanguage: meta.html, dateModified: CHECKED, datePublished: CHECKED, isPartOf: { '@id': `${SITE.url}/#website` }, author: { '@id': `${SITE.url}/#person` }, publisher: { '@id': `${SITE.url}/#person` },
+    about: { '@id': `${SITE.url}${t.path('/models/')}#data` }, citation: sourceUrls() },
+  { '@context': 'https://schema.org', '@type': 'DefinedTermSet', '@id': `${url}#marks`, name: t('Marks in the table of AI models by job'), url, hasDefinedTerm: GRADES.map((g) => ({ '@type': 'DefinedTerm', name: g.name, description: t('{rule}, where 100 is as good as the best model on that list.', { rule: g.rule }), inDefinedTermSet: `${url}#marks` })) },
+];
+---
+
+<Layout title={title} description={description} canonical={t.path('/models/method/')} alternates={modelAlternates('/models/method/')} htmlLang={meta.html} dir={meta.dir} ogLocale={meta.og} ogImage="/og/pages/insights.png" schema={schema}>
+  <Marks />
+  <div class="pg wrap m-pg">
+    <header class="m-head">
+      <h1 class="t-h1" set:html={t('How the picks <mark>are made</mark>')} />
+      <p class="pg-lede">{t('Public lists go in, a mark and three picks for every job come out. Nothing is picked by hand. Checked {date}.', { date: checked })}</p>
+      <Sub at="method" t={t} />
+    </header>
+
+    <section class="pg-sec" aria-label={t('The method, step by step')}>
+      <div class="mm-stage">
+        <ol class="mm-win">
+
+          <li class="mm-step" aria-labelledby="lists">
+            <div class="mm-say">
+              <h2 class="t-h3" id="lists"><span class="mm-n" aria-hidden="true">1</span>{t('Where the numbers come from')}</h2>
+              <p>{t('Every number is read from a public list. In a blind vote people pick between two answers without seeing the names. In a scored test every model does the same tasks.')}</p>
+              <p>{counted}</p>
+            </div>
+            <div class="mm-fig mm-src">
+              {pubs.map((p) => (
+                <div class:list={['mm-src__p', p.lists.length > 3 && 'is-wide']}>
+                  <p class="mm-src__by"><a href={p.href} rel="noopener">{`${p.by}\u00a0↗`}</a><small>{kinds(p.rules)}</small>{p.via.map((v) => <span class="mm-src__from">{t('Data from')} <a class="mm-src__via" href={v.url} rel="noopener">{`${v.by}\u00a0↗`}</a></span>)}</p>
+                  <ul class="mm-src__l" aria-label={t('Lists from {by}', { by: p.by })}>
+                    {p.links.map((l) => <li><a href={l.url} rel="noopener"><JobIcon id={l.job.id} s={18} />{`${l.n > 1 ? t.n(l.n, '{job}, {n} list', '{job}, {n} lists', { job: t(l.job.name) }) : t(l.job.name)}\u00a0↗`}</a></li>)}
+                  </ul>
+                </div>
+              ))}
+            </div>
+          </li>
+
+          <li class="mm-step" aria-labelledby="scale">
+            <div class="mm-say">
+              <h2 class="t-h3" id="scale"><span class="mm-n" aria-hidden="true">2</span>{t('One scale for every list')}</h2>
+              <p>{t('Each list counts in its own unit: votes, a share of tasks, points on a test. Each one is turned into points of 100, where 100 is the best model on that list.')}</p>
+            </div>
+            <div class="mm-fig mm-rules">
+              {lines.map((r) => (
+                <figure class="mm-rule">
+                  <p class="mm-rule__h"><JobIcon id={r.list.job.id} s={18} /><b>{r.list.source.by}</b><span>{t(r.list.job.name)}</span><small>{t(RULE[r.rule])}</small></p>
+                  <div class="mm-ruler" style={`--p:${r.points}%`}>
+                    <div class="mm-ruler__u" aria-hidden="true">{r.ticks.map((k) => <span style={`--x:${k.at * 100}%`}>{r.rule === 'vote' && k.at === 1 ? t('{n} wins', { n: loc(k.label) }) : loc(k.label)}</span>)}</div>
+                    <div class="mm-ruler__t" aria-hidden="true"><i class="mm-ruler__k"><Mark maker={r.maker} s={30} /></i><i class="mm-ruler__k is-top"><Mark maker={r.bestMaker} s={30} on /></i></div>
+                    <div class="mm-ruler__p" aria-hidden="true"><span style="--x:0%">{t('{n} points', { n: 0 })}</span>{Math.abs(r.points - 50) > 14 && <span style="--x:50%">50</span>}<b style={`--x:${r.points}%`}>{r.points}</b><span style="--x:100%">100</span></div>
+                  </div>
+                  <figcaption>{sayOf(r)}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </li>
+
+          <li class="mm-step" aria-labelledby="weights">
+            <div class="mm-say">
+              <h2 class="t-h3" id="weights"><span class="mm-n" aria-hidden="true">3</span>{t('Weights put the lists together')}</h2>
+              {multi > 0
+                ? <p>{t('{multi} of {jobs} jobs have more than one list. Each list has a weight, and the bar shows its share. The first part is the main list, which also gives the price.', { multi, jobs: JOBS.length })}</p>
+                : <p>{t('Every job has one list today, so that list counts in full. When a job gets more lists, each one gets a weight and the bar shows its share.')}</p>}
+              <p>{t("A model's result is the mean of its points, each list counted by its weight. A list that does not have the model does not count for it. Then the best model is set to 100.")}</p>
+            </div>
+            <div class="mm-fig">
+              <ul class="mm-w">
+                {weights.map((w) => (
+                  <li class:list={['mm-w__row', w.parts.some((l) => l.source.share < 0.22) && 'has-key']}>
+                    <span class="mm-w__job"><JobIcon id={w.job.id} s={18} />{t(w.job.name)}</span>
+                    <span class="mm-w__bar">
+                      {w.parts.map((l, i) => <span class={`mm-w__seg is-${Math.min(i, 3)}`} style={`--w:${l.source.share * 100}%`} title={`${l.label}, ${pct(l.source.share)}`}><b>{l.source.by}</b><em>{pct(l.source.share)}</em></span>)}
+                    </span>
+                    <span class="mm-w__key">{w.parts.map((l) => `${l.label} ${pct(l.source.share)}`).join(' · ')}</span>
+                  </li>
+                ))}
+              </ul>
+              {sum && (
+                <div class="mm-sum">
+                  <p class="mm-sum__h"><Mark maker={sum.maker} s={34} /><span set:html={t('<b>{name}</b> on {job}, worked through', { name: esc(sum.name), job: job(shown) })} /></p>
+                  <ul class="mm-sum__l">
+                    {sum.parts.map((p) => (
+                      <li class:list={[p.pts === undefined && 'is-off']}>
+                        <span>{p.label}</span>
+                        <span class="mm-sum__bar" style={`--p:${p.pts ?? 0}%`}><i></i></span>
+                        <b>{p.pts ?? t('Not listed')}</b>
+                        <small>{p.pts === undefined ? t('does not count') : sum.parts.length > 1 ? `× ${num(p.source.weight)}` : ''}</small>
+                      </li>
+                    ))}
+                  </ul>
+                  {formula
+                    ? <p class="mm-sum__eq"><span>{formula}</span><span set:html={worked} /></p>
+                    : <p class="mm-sum__eq"><span set:html={worked} /></p>}
+                </div>
+              )}
+            </div>
+          </li>
+
+          <li class="mm-step" aria-labelledby="marks">
+            <div class="mm-say">
+              <h2 class="t-h3" id="marks"><span class="mm-n" aria-hidden="true">4</span>{t('Points become marks')}</h2>
+              <p set:html={t('The table on <a>Models by job</a> turns the points into four marks, so a line can be read without a single number. No mark means the model is not on that list.').replace('<a>', `<a href="${t.path('/models/jobs/')}">`)} />
+            </div>
+            <div class="mm-fig mm-mk">
+              {sum && grade && (
+                <div class="mm-mk__scale" aria-hidden="true">
+                  <div class="mm-mk__keys"><span class:list={['mm-mk__me', sum.final - lo > (100 - lo) / 2 && 'is-r']} style={`--x:${at(sum.final)}`}><Mark maker={sum.maker} s={30} /><small>{sum.final}</small></span><span class="mm-mk__top"><Mark maker={sum.best.maker} s={30} on /></span></div>
+                  <div class="mm-mk__track">{GRADES.slice().reverse().map((g) => <i class={`is-${g.id}`} style={`--a:${at(BAND[g.id][0])};--b:${at(BAND[g.id][1])}`}></i>)}</div>
+                  <div class="mm-mk__n">{[lo, FAIR, STRONG, 100 - LEVEL, 100].map((p) => <span style={`--x:${at(p)}`}>{p}</span>)}</div>
+                </div>
+              )}
+              <ul class="mm-mk__l">
+                {GRADES.slice().reverse().map((g) => <li class:list={[grade?.id === g.id && 'is-here']}><Fragment set:html={markOf(g.id, g.id === 'best')} /><b>{g.name}</b><span>{g.range}</span></li>)}
+              </ul>
+              {sum && grade && <p class="mm-note">{t.n(sum.final, '{name} has {n} point on {job}, so its mark there is {mark}.', '{name} has {n} points on {job}, so its mark there is {mark}.', { name: sum.name, job: job(shown), mark: lang === 'en' ? grade.name.toLowerCase() : grade.name })}</p>}
+            </div>
+          </li>
+
+          <li class="mm-step" aria-labelledby="picks">
+            <div class="mm-say">
+              <h2 class="t-h3" id="picks"><span class="mm-n" aria-hidden="true">5</span>{t('Three picks for every job')}</h2>
+              <p>{t('The points and the price give three picks. The price is what one finished job costs at API prices, read from the main list.')}</p>
+              <p>{t.n(LEVEL, 'A gap of {n} point is not a win, and neither is a price within {fraction}. Then the cheaper model is named, and at the same price the faster one.', 'A gap of {n} points is not a win, and neither is a price within {fraction}. Then the cheaper model is named, and at the same price the faster one.', { fraction })}</p>
+            </div>
+            <div class="mm-fig">
+              <figure class="mm-map">
+                <div class="mm-map__f">
+                  <div class="mm-map__in" aria-hidden="true">
+                    <i class="mm-map__zone" style={`--h:${map.half * 100}%;--f:${map.floor * 100}%`}></i>
+                    <i class="mm-map__half" style={`--x:${map.half * 100}%`}><small>{halfOf}</small></i>
+                    <i class="mm-map__floor" style={`--y:${map.floor * 100}%`}><small>{t.n(map.points, 'Holds up from {n} point', 'Holds up from {n} points')}</small></i>
+                    {map.steps.map((s) => <span class="mm-map__y" style={`--y:${s.at * 100}%`}>{s.label}</span>)}
+                    {map.ticks.map((k) => <span class="mm-map__x" style={`--x:${k.at * 100}%`}>{k.label}</span>)}
+                    {map.spots.filter((s) => !s.role).map((s) => <i class="mm-map__dot" style={`--x:${s.x * 100}%;--y:${s.y * 100}%`}></i>)}
+                    {map.spots.filter((s) => s.role).map((s) => <span class:list={['mm-map__pick', side(s.x), s.y > 0.85 && 'is-low']} style={`--x:${s.x * 100}%;--y:${s.y * 100}%`}><Mark maker={s.maker} s={34} on={s.role === 'best'} /><small>{s.label}</small></span>)}
+                  </div>
+                </div>
+                <figcaption class="mm-map__c"><span>{t('Points, up')}</span><span>{t('Price {unit}, cheaper to the left', { unit })}</span><span class="mm-map__lg"><i></i>{halfOf}</span><span class="mm-map__lg"><i></i>{t.n(map.points, 'Holds up from {n} point', 'Holds up from {n} points')}</span></figcaption>
+              </figure>
+              <ul class="mm-picks" aria-label={t('The three picks for {job}', { job: job(shown) })}>
+                {three.map((x) => (
+                  <li><Mark maker={x.maker} s={36} on={x.role === 'best'} /><span><b>{x.label}</b><span>{x.title}</span><small>{t('{pts} of 100, {price}', { pts: x.pts, price: `${x.amount} ${unit}` })}</small></span><p>{RULES[x.role]}</p></li>
+                ))}
+              </ul>
+              {closeSay && <p class="mm-note">{closeSay}</p>}
+            </div>
+          </li>
+
+          <li class="mm-step" aria-labelledby="fresh">
+            <div class="mm-say">
+              <h2 class="t-h3" id="fresh"><span class="mm-n" aria-hidden="true">6</span>{t('Read again every Saturday')}</h2>
+              <p>{t('Every Saturday the lists are read again. When a new model comes out, its numbers go in and the picks move. Last read {date}.', { date: checked })}</p>
+            </div>
+            <div class="mm-fig">
+              <p class="mm-note mm-note--open">{t('What these lists do not tell you: how a model does on your own prompts, and what a subscription changes.')}</p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section class="pg-sec" id="use" aria-labelledby="use-h">
+      <div class="m-sec"><h2 class="t-h2" id="use-h">{t('Use the data')}</h2><p class="pg-lede">{t('You may use the rankings and prices on these pages, in your own work too. Credit wojciech.io with a link. The licence is CC BY 4.0.')}</p></div>
+      <dl class="m-about">
+        <div><dt>{t('What you may do')}</dt><dd>{t('Copy, share and build on the rankings and prices, for any purpose, commercial too.')}</dd></div>
+        <div><dt>{t('What you give back')}</dt><dd>{t('A credit with a link to the page the data comes from, for example:')} <span class="mm-credit">{t('Data: wojciech.io/models, CC BY 4.0')}</span></dd></div>
+        <div><dt>{t('What the sources keep')}</dt><dd set:html={t('The scores come from the public lists in <a href="#lists">step 1</a>. Each list keeps its own terms, so read them before you reuse one list on its own.')} /></div>
+      </dl>
+      <p class="mm-use"><a href={DEED} rel="license noopener">{`${t('CC BY 4.0 on Creative Commons')}\u00a0↗`}</a></p>
+    </section>
+
+    <section class="pg-sec mm-end" aria-labelledby="every">
+      <div class="mm-stage">
+        <div class="mm-end__win">
+          <div class="mm-end__say">
+            <h2 class="t-h2" id="every">{t('See it on every model')}</h2>
+            <p class="pg-lede">{t('One table, every job, a mark for each. Narrow it to the makers you pay for and tick two to compare them.')}</p>
+            <a class="btnx btnx--ink" href={t.path('/models/jobs/')}>{t('Models by job')}</a>
+          </div>
+          <div class="mm-end__peek" aria-hidden="true">
+            <div class="mm-end__row mm-end__head"><span></span>{peekJobs.map((j) => <span><JobIcon id={j.id} s={20} /><small>{t(j.name)}</small></span>)}</div>
+            {peek.map((m) => (
+              <div class="mm-end__row"><span class="mm-end__m"><Mark maker={m.maker} s={30} /><b>{m.name}</b></span>{peekJobs.map((j) => { const s = spotOf(j, m.name); return <span>{s && <Fragment set:html={markOf(s.grade, s.grade === 'best')} />}</span>; })}</div>
+            ))}
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+</Layout>

@@ -15,7 +15,7 @@ import type { PhosphorName } from './phosphor';
 const TABLES: Partial<Record<UiLocale, Record<string, string>>> = { pl, de, es, it, dk, no, jp, ar };
 
 /** Names and terms that read the same in every language, so the tables leave them out. */
-export const CHROME_INVARIANT = new Set(['GTM', 'RevOps', 'AI Academy', 'AI Espresso', 'NotchCue', 'LinkedIn', 'GitHub']);
+export const CHROME_INVARIANT = new Set(['GTM', 'RevOps', 'Lekto', 'AI Espresso', 'NotchCue', 'LinkedIn', 'GitHub']);
 
 /** Words only the Astro pages show, so the shared tables do not carry them. All eight languages, or the test fails. */
 export const CHROME_OWN: Record<string, Partial<Record<UiLocale, string>>> = {
@@ -34,19 +34,23 @@ export function chromeText(locale: UiLocale) {
 /** Languages with their own insights index. The others read the English one. */
 const INSIGHTS_IN = new Set<UiLocale>(['en', 'pl', 'de', 'es', 'it', 'ar']);
 const COMPARE_IN = new Set<UiLocale>(['en', 'pl', 'de', 'es', 'it']);
+/** AI Wrapped is in every language once src/pages/[locale]/wrapped.astro is there, and in English until then. The React
+    half decides the same way, from the folders the build wrote (astroPages in src/lib/mountRoot.ts). */
+const WRAPPED_IN_EVERY_LANGUAGE = Object.keys(import.meta.glob('../pages/*/wrapped.astro')).length > 0;
 
-/** Address of a page in a language. The problem pages (/solutions/), the app pages (/apps/) and the model guide (/models/) are in English only. */
+/** Address of a page in a language. The problem pages (/solutions/) and the app pages (/apps/) are in English only. */
 export function chromeHref(path: string, locale: UiLocale): string {
-  if (!path.startsWith('/') || locale === 'en' || path.startsWith('/solutions/') || path.startsWith('/apps/') || path.startsWith('/models/')) return path;
+  if (!path.startsWith('/') || locale === 'en' || path.startsWith('/solutions/') || path.startsWith('/apps/')) return path;
   if (path.startsWith('/insights/') && !INSIGHTS_IN.has(locale)) return path;
   if (path.startsWith('/compare/') && !COMPARE_IN.has(locale)) return path;
+  if (path.startsWith('/wrapped/') && !WRAPPED_IN_EVERY_LANGUAGE) return path;
   return `/${locale}${path}`;
 }
 
 export const APPS = [
   { k: 'relora', t: 'Relora', d: 'Who is waiting for your reply', href: '/app/?app=relora' },
-  { k: 'adsai', t: 'AdsAI', d: 'Where the ad budget leaks', href: '/app/?app=adsai' },
-  { k: 'growth', t: 'Growth B2C', d: 'The step where people stop', href: '/app/?app=growth' },
+  { k: 'adsai', t: 'Spendra', d: 'Where the ad budget leaks', href: '/app/?app=spendra' },
+  { k: 'growth', t: 'Dacapo', d: 'The step where people stop', href: '/app/?app=dacapo' },
   { k: 'woody', t: 'Woody', d: 'Drafts held until you say yes', href: '/app/?app=woody' },
 ] as const;
 
@@ -77,14 +81,14 @@ export const FOOT: ReadonlyArray<{ h: string; links: readonly FootLink[] }> = [
     { t: 'Insights', href: '/insights/', icon: 'book-open' },
     { t: 'AI Espresso', href: '/newsletter/', icon: 'coffee', cta: 'newsletter' },
     { t: 'Podcast', href: 'https://open.spotify.com/show/3zbzzBw7i1Q0dlDHgPeaKZ', icon: 'microphone' },
-    { t: 'AI Academy', href: '/apps/academy/', icon: 'graduation-cap' },
+    { t: 'Lekto', href: '/apps/lekto/', icon: 'graduation-cap' },
     { t: 'Library', href: '/library/', icon: 'books' },
   ] },
   { h: 'About', links: [
     { t: 'About me', href: '/about/', icon: 'user' },
     { t: 'Stack', href: '/stack/', icon: 'stack' },
     { t: 'Certificates', href: '/about/#certs', icon: 'seal' },
-    { t: 'NotchCue', href: '/apps/notch/', icon: 'notch' },
+    { t: 'NotchCue', href: '/apps/notchcue/', icon: 'notch' },
   ] },
   { h: 'Talk', links: [
     { t: 'How can I help', href: '/contact/', icon: 'chat' },

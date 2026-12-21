@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { MODELS } from '../data/models';
-import { GRADES, TEXT_JOBS, gradeOf, grid, spotOf, strongIn } from '../lib/grid';
+import { GRADES, TEXT_JOBS, gradeOf, grid, narrow, spotOf, strongIn } from '../lib/grid';
+import { MODEL_LANGS, type Table } from '../lib/models-i18n';
 import { sheet, html } from '../lib/versus';
 
 // The table of marks on /models/jobs/ and on the comparison: every mark comes from the points, none is typed.
@@ -30,5 +31,16 @@ describe('the table', () => {
   it('puts lime on the best of the compared models instead, as many times as jobs were won', () => {
     const pair = [MODELS[0], MODELS[4]]; const s = sheet(pair); const r = html(s, () => '');
     expect(r.jobs.match(/is-on/g) ?? []).toHaveLength(s.sides.reduce((n, x) => n + x.won, 0)); expect(r.jobs).toContain('the best of these'); expect(r.jobs).toContain('Jobs won');
+  });
+  it('lets every long job name break: a column has room for about ten letters, six in Japanese', async () => {
+    for (const lang of MODEL_LANGS) {
+      const table = (await import(`../data/models-i18n/${lang}.json`)).default as Table;
+      for (const j of TEXT_JOBS) {
+        const name = String(table[j.name] ?? j.name);
+        expect(narrow(name).replace(/[\u00AD\u200B]/g, '')).toBe(name);
+        const longest = Math.max(...narrow(name).split(/[\s\u00AD\u200B-]/).map((w) => w.length));
+        expect(longest, `${lang}: ${name}`).toBeLessThanOrEqual(lang === 'jp' ? 6 : 11);
+      }
+    }
   });
 });

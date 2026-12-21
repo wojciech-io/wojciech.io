@@ -39,7 +39,7 @@ export const HOME_FAQ: ReadonlyArray<{ q: string; a: string }> = [
   },
   {
     q: 'What has he built?',
-    a: 'Eight tools for revenue work, including Relora, AdsAI, NotchCue, GrowthHub, Content Studio, Recruitify, Camper Rental and the Claude Code GTM Agent Starter Pack. Most open as a live demo on sample data, the rest as a case, at app.wojciech.io.',
+    a: 'Eight tools for revenue work, including Relora, Spendra, NotchCue, Weft, Content Studio, Rolio, Camper Rental and the Claude Code GTM Agent Starter Pack. Most open as a live demo on sample data, the rest as a case, at app.wojciech.io.',
   },
   {
     q: 'How can I book a call or follow the work?',

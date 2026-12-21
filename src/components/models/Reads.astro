@@ -5,17 +5,17 @@ import { coverSlug, comparisonOf } from '../../lib/insightIndex';
 import { insightSlug } from '../../lib/insights';
 import Cover from '../ui/Cover.astro';
 type Post = CollectionEntry<'insights'>;
-interface Props { models: { key: string; post: Post; about?: string }[]; jobs: { key: string; post: Post; what: string }[] }
-const { models, jobs } = Astro.props;
+interface Props { models: { key: string; post: Post; about?: string }[]; jobs: { key: string; post: Post; what: string }[]; shown?: (post: Post) => Post; href?: (post: Post) => string }
+const { models, jobs, shown = (p: Post) => p, href = (p: Post) => `/insights/${insightSlug(p)}/` } = Astro.props;
 const posts = [...new Map([...models, ...jobs].map(({ post }) => [insightSlug(post), post])).entries()];
 const map = JSON.stringify({ models: Object.fromEntries(models.map((x) => [x.key, x.about ? [insightSlug(x.post), x.about] : [insightSlug(x.post)]])), jobs: Object.fromEntries(jobs.map((x) => [x.key, [insightSlug(x.post), x.what]])) });
 ---
 
 <template data-reads data-map={map}>
-  {posts.map(([slug, post]) => (
-    <a href={`/insights/${slug}/`} data-read={slug} data-mp-cta="Read more" data-mp-location="models_answer">
-      <Cover slug={coverSlug(post)} image={post.data.coverImage} names={comparisonOf(post)?.names} sizes="180px" />
-      <span><small data-what></small><b>{comparisonOf(post)?.names.join(' vs ') ?? post.data.title}</b><small data-note></small></span>
+  {posts.map(([slug, post]) => { const p = shown(post); return (
+    <a href={href(post)} data-read={slug} data-mp-cta="Read more" data-mp-location="models_answer">
+      <Cover slug={coverSlug(p)} image={p.data.coverImage} names={comparisonOf(post)?.names} sizes="180px" />
+      <span><small data-what></small><b>{comparisonOf(post)?.names.join(' vs ') ?? p.data.title}</b><small data-note></small></span>
     </a>
-  ))}
+  ); })}
 </template>

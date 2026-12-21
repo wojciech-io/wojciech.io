@@ -7,7 +7,7 @@ import { roles, type Role } from './data/about';
 import { TALL, casePicture } from './data/case-pictures';
 import { COMPANIES, hrefOfRole } from './data/companies';
 import { featured, latest, playbooks, type Post } from './data/insights';
-import { APPS } from './showcase';
+import { APPS, appOf } from './showcase';
 import { AppUI } from './ui';
 import { Cases } from './cases';
 import { Plate } from './toolkit';
@@ -164,8 +164,7 @@ export function StackPage({ Mark }: { Mark: ComponentType<{ n: string }> }) {
 /** Sentences of a text; a point between digits ("3.38 times") is not an end. */
 const sentences = (t = '') => t.match(/(?:[^.!?]|[.!?](?=\d))+[.!?]+/g)?.map((s) => s.trim()) ?? [t];
 export function AppPage({ theme }: { theme: string }) {
-  const k = new URLSearchParams(location.search).get('app') ?? 'relora';
-  const a = APPS.find((x) => x.k === k) ?? APPS[0];
+  const a = appOf(new URLSearchParams(location.search).get('app')) ?? APPS[0];
   const t = theme === 'dark' ? 'dark' : 'light';
   const shotSrc = (id: string, m = false) => `/revolution/h/screens/${a.k}/${a.k}-${id}${m ? '-m' : ''}-${t}.webp`;
   const sum = sentences(a.sum);
@@ -209,7 +208,7 @@ export function AppPage({ theme }: { theme: string }) {
       <section className="wrap v-head"><h2>More apps I built</h2><p>Same approach: one job, real screens, sample data you can click.</p></section>
       <section className="wrap v-more">
         {APPS.filter((x) => x.k !== a.k).map((x) => (
-          <a key={x.k} className="v-more__c" href={`app.html?app=${x.k}`}>
+          <a key={x.k} className="v-more__c" href={`app.html?app=${x.q}`}>
             <span className="v-more__pic"><AppUI app={x.k} id={x.shots[0].id} /></span>
             <small>{x.state}</small><b>{x.name}: {x.tag.charAt(0).toLowerCase() + x.tag.slice(1)}</b><span>{sentences(x.sum)[0]}</span>
           </a>))}

@@ -39,9 +39,17 @@ describe('menu and footer of the Astro pages', () => {
     expect(chromeHref('/work/', 'pl')).toBe('/pl/work/');
     expect(chromeHref('/work/', 'en')).toBe('/work/');
     expect(chromeHref('/solutions/funnel-drops/', 'de')).toBe('/solutions/funnel-drops/');
-    expect(chromeHref('/apps/academy/', 'de')).toBe('/apps/academy/');
+    expect(chromeHref('/apps/lekto/', 'de')).toBe('/apps/lekto/');
     expect(chromeHref('/insights/', 'jp')).toBe('/insights/');
     expect(chromeHref('https://open.spotify.com/', 'pl')).toBe('https://open.spotify.com/');
+  });
+
+  it('links AI Wrapped in a language only once that page exists', () => {
+    const own = readdirSync(resolve('src/pages'), { withFileTypes: true }).some(
+      (d) => d.isDirectory() && readdirSync(resolve('src/pages', d.name)).includes('wrapped.astro'),
+    );
+    expect(chromeHref('/wrapped/', 'pl')).toBe(own ? '/pl/wrapped/' : '/wrapped/');
+    expect(chromeHref('/wrapped/', 'en')).toBe('/wrapped/');
   });
 
   it('translates', () => expect(chromeText('pl')('Read')).not.toBe('Read'));

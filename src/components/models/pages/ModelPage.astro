@@ -1,0 +1,87 @@
+---
+// The page of one model in every language: what it is, when to use it and its place for each job.
+import Layout from '../../../layouts/Layout.astro';
+import { CHECKED, JOBS, MODELS, type Model } from '../../../data/models';
+import { MODEL_LINKS } from '../../../data/model-links';
+import { SITE } from '../../../data/site';
+import { articlesFor, jobsOf, makerName, money, ranking, tokens } from '../../../lib/models';
+import { about } from '../../../lib/model-about';
+import { compareUrl } from '../../../lib/versus';
+import { MEDIA, kindBy } from '../../../lib/media';
+import { LANG_META, _, modelAlternates, type Lang } from '../../../lib/models-i18n';
+import { tFor } from '../../../lib/models-i18n-tables';
+import { modelPosts } from '../../../lib/models-posts';
+import { modelText } from '../../../lib/model-texts';
+import Marks from '../Marks.astro';
+import Sub from '../Sub.astro';
+import JobIcon from '../JobIcon.astro';
+import Articles from '../Articles.astro';
+import Prompt from '../Prompt.astro';
+import '../../../../apps/revolution-home/src/keys.css';
+import '../../../styles/insights.css';
+import '../../../styles/models.css';
+
+interface Props { lang: Lang; m: Model }
+const { lang, m } = Astro.props;
+const t = tFor(lang); const meta = LANG_META[lang];
+const { posts, shown, href } = await modelPosts(lang);
+const jobs = jobsOf(m.name); const arts = articlesFor(posts, [m.name], 6);
+/* a model its maker has retired is never recommended, so its page says that first and has no advice on when to use it */
+const gone = m.retired && t('{maker} retired it from its API on {day}.', { maker: makerName(m.maker), day: t.date(m.retired) });
+const text = about(m, t); if (gone) { text.good = ''; text.bad = ''; }
+const more = gone ? undefined : modelText(m, lang); const instead = more?.instead && MODELS.find((x) => x.name === more.instead!.model);
+const made = JOBS.filter((j) => j.output?.model === m.name);
+const links = MODEL_LINKS[m.name];
+/* its maker's other language models, then the image, video and voice models the maker has on the lists */
+const family = [...MODELS.filter((x) => x.maker === m.maker && x.slug !== m.slug), ...MEDIA.filter((x) => x.maker === m.maker)];
+/* next to the two that stand highest for its best job */
+const rivals = [...(jobs.length ? ranking(jobs[0].job.id).flatMap((e) => MODELS.find((x) => x.name === e.name) ?? []) : []), ...MODELS].filter((x, i, all) => x.slug !== m.slug && x.index && all.indexOf(x) === i).slice(0, 2);
+const facts: [string, string][] = [];
+if (m.priceIn !== undefined && m.priceOut !== undefined) facts.push([_('A million tokens in'), money(m.priceIn)], [_('A million tokens out'), money(m.priceOut)]);
+if (m.context) facts.push([_('It can read at once'), t('{n} tokens', { n: tokens(m.context) })]);
+if (m.speed) facts.push([_('It writes'), t('{n} tokens a second', { n: m.speed })]);
+if (m.index) facts.push([_('Overall score'), `${m.index}`]);
+if (m.task) facts.push([_('An average task costs'), money(m.task)]);
+if (m.minutes) facts.push([_('An average task takes'), t('{n} min', { n: Math.round(m.minutes) })]);
+const title = t('{name}: what it is good at', { name: m.name }); const description = more?.meta ?? t('What {name} by {maker} is, what it is good at and where it is weak, with its price and its place for each job.', { name: m.name, maker: makerName(m.maker) });
+const path = `/models/${m.slug}/`; const url = `${SITE.url}${t.path(path)}`;
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: t('Home'), item: `${SITE.url}${t.path('/')}` },
+    { '@type': 'ListItem', position: 2, name: t('AI models'), item: `${SITE.url}${t.path('/models/')}` },
+    { '@type': 'ListItem', position: 3, name: m.name, item: url },
+  ] },
+  { '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${url}#page`, name: title, description, url, inLanguage: meta.html, dateModified: CHECKED, isPartOf: { '@id': `${SITE.url}/#website` }, author: { '@id': `${SITE.url}/#person` },
+    about: { '@type': 'SoftwareApplication', name: m.name, applicationCategory: 'AI model', creator: { '@type': 'Organization', name: makerName(m.maker) },
+      ...(m.priceIn !== undefined ? { offers: { '@type': 'Offer', price: m.priceIn, priceCurrency: 'USD', description: t('Price per million input tokens') } } : {}) },
+    ...(jobs.length ? { mainEntity: { '@type': 'ItemList', name: t('{name}: place for each job', { name: m.name }), itemListElement: jobs.map((j, i) => ({ '@type': 'ListItem', position: i + 1, name: t('{job}: number {rank} of {of}', { job: t(j.job.name), rank: j.rank, of: j.of }) })) } } : {}) },
+];
+---
+
+<Layout title={title} description={description} canonical={t.path(path)} alternates={modelAlternates(path)} htmlLang={meta.html} dir={meta.dir} ogLocale={meta.og} ogImage="/og/pages/insights.png" schema={schema}>
+  <Marks />
+  <div class="pg wrap m-pg">
+    <div class="m-sub--top"><Sub at="all" t={t} /></div>
+    <header class="m-one">
+      <div class="m-one__m"><svg viewBox="0 0 24 24" aria-hidden="true"><use href={`#mk-${m.maker}`}></use></svg></div>
+      <div class="m-one__t"><p class="m-one__k">{m.open ? t('{maker}, open weights', { maker: kindBy('language', m.maker, t) }) : kindBy('language', m.maker, t)}</p><h1 class="t-h1">{m.name}</h1><p>{more?.lead ?? (gone ? `${gone} ${text.what}` : text.what)}</p>
+        {facts.length > 0 && <dl class="m-facts">{facts.map(([k, v]) => <div><dt>{t(k)}</dt><dd>{v}</dd></div>)}</dl>}
+        <p class="m-one__c"><a class="btnx btnx--ink" href={compareUrl([m, ...rivals], t)}>{t('Compare it with two others')}</a>{links && <a class="btnx" href={links.page} rel="noopener">{t('At {maker} ↗', { maker: makerName(m.maker) })}</a>}{links && <a class="btnx" href={links.pricing} rel="noopener">{t('API prices ↗')}</a>}</p></div>
+    </header>
+    {more && more.use.length > 0 && <section class="pg-sec"><h2 class="t-h2">{t('What to use it for')}</h2>
+      <div class="m-use">{more.use.map((p) => <article><div><h3 class="t-h3">{p.title}</h3><p>{p.text}</p></div>{p.prompt && <Prompt text={p.prompt} t={t} />}</article>)}</div></section>}
+    {more && (more.skip.length > 0 || instead) && <section class="pg-sec"><h2 class="t-h2">{t('When to take another model')}</h2>
+      <dl class="m-about">{more.skip.map((p) => <div><dt>{p.title}</dt><dd>{p.text}</dd></div>)}</dl>
+      {instead && <a class="m-inst" href={t.path(`/models/${instead.slug}/`)}><svg viewBox="0 0 24 24" aria-hidden="true"><use href={`#mk-${instead.maker}`}></use></svg><span><b>{t('Take {name} instead', { name: instead.name })}</b>{more.instead!.text}</span></a>}</section>}
+    {!more?.use.length && (text.good || text.bad) && <section class="pg-sec"><h2 class="t-h2">{t('When to use it')}</h2>
+      <dl class="m-about">{text.good && <div><dt>{t('Good for')}</dt><dd>{text.good}</dd></div>}{text.bad && <div><dt>{t('Think twice')}</dt><dd>{text.bad}</dd></div>}</dl></section>}
+    {jobs.length > 0 && <section class="pg-sec"><h2 class="t-h2">{t('Its place for each job')}</h2>
+      <ul class="m-ranks">{jobs.map((j) => <li><a href={`${t.path('/models/')}#${j.job.id}`} class:list={[j.rank === 1 && 'is-1']}><b>{j.rank}</b><small>{t('of {n}', { n: j.of })}</small><span><JobIcon id={j.job.id} s={22} />{t(j.job.name)}</span></a></li>)}</ul></section>}
+    {made.length > 0 && <section class="pg-sec"><h2 class="t-h2">{t('What it made from one brief')}</h2>
+      <div class="m-wall">{made.map((j) => <figure><img src={`/models/${j.output!.src}.webp`} width="1600" height="1000" alt={t(j.output!.alt)} loading="lazy" decoding="async" /><figcaption><b>{t('{job}.', { job: t(j.name) })}</b> {t('{note}.', { note: t(j.output!.note) })}</figcaption></figure>)}</div></section>}
+    {more && more.faq.length > 0 && <section class="pg-sec"><h2 class="t-h2">{t('Questions people ask')}</h2><dl class="m-about">{more.faq.map((f) => <div><dt>{f.q}</dt><dd>{f.a}</dd></div>)}</dl></section>}
+    {arts.length > 0 && <section class="pg-sec"><h2 class="t-h2" style="margin-bottom:32px">{t('Compared with others')}</h2><Articles items={arts} t={t} shown={shown} href={href} /></section>}
+    {family.length > 0 && <section class="pg-sec"><h2 class="t-h3">{t('Also from {maker}', { maker: makerName(m.maker) })}</h2><div class="m-fam">{family.map((x) => <a class="btnx" href={t.path(`/models/${x.slug}/`)}>{x.name}</a>)}</div></section>}
+    <section class="page-ask pg-sec"><div class="panel cmp-ask"><div><h2 class="t-h3">{t('Start with the job')}</h2><p class="pg-lede">{t('Say what you need to make and see who does it best.')}</p></div><a class="btnx btnx--ink" href={t.path('/models/')}>{t('Pick a job')}</a></div></section>
+  </div>
+</Layout>

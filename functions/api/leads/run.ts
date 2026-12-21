@@ -3,18 +3,24 @@
 // Pages Functions have no cron of their own, the same reason growthhub-cron exists.
 //
 // Each run:
-// 0. Deletes leads older than LEAD_RETENTION_MONTHS, with their briefs.
+// 0. Deletes leads older than LEAD_RETENTION_MONTHS, with their briefs, and pack
+//    requests older than PACK_RETENTION_MONTHS (src/lib/packs.ts). Then sends the
+//    one question to people who took a folder FOLLOW_UP_DAYS ago and said yes to it.
 // 1. Mail 1 for leads ten minutes old that never booked (no meeting to name).
 // 2. Up to MAX_PER_RUN briefs for leads at least ten minutes old, so a
 //    booking from step 2 is already in. Success: status draft_ready and a
 //    "Draft ready" alert to Wojciech. Failure: status brief_failed and a
 //    "Brief failed" alert. Network errors get up to three tries.
-// Nothing is ever sent to the lead here except mail 1.
+// Nothing is ever sent to the lead here except mail 1, and to a folder taker only the one question.
 
 import {
   BRIEF_DELAY_MIN, BRIEF_TTL_DAYS, bearer, draftUrl, json, newBriefToken, nowIso, secretMatches,
 } from '../../_utils/lead-core';
 import { deleteOldLeads, update, type LeadRow } from '../../_utils/lead-db';
+import { claimFollowUp, deleteOldPackRequests, dueFollowUps, releaseFollowUp } from '../../_utils/pack-db';
+import { packFollowUpMail } from '../../_utils/pack-mail';
+import { packById } from '../../../src/lib/packs';
+import { isLang } from '../../../src/lib/packs-i18n';
 import { anthropicClient, fetchWebsite, writeBrief, type Website } from '../../_utils/lead-brief';
 import { briefFailedMail, briefUrl, confirmationMail, draftMail, draftReadyMail, sendMail, type MailEnv } from '../../_utils/lead-mail';
 
@@ -37,6 +43,10 @@ export interface RunDeps {
 
 export interface RunReport {
   deleted: number;
+  /** Pack requests deleted after their retention, or -1 when the table is not there yet (migration 0005 not run). */
+  packsDeleted: number;
+  /** Follow-up questions sent to folder takers who said yes, or -1 when the table is not there yet. */
+  packQuestions: number;
   confirmations: number;
   briefs: number;
   failed: number;
@@ -62,6 +72,20 @@ async function sendConfirmations(env: RunEnv, db: D1Database, cutoff: string): P
   return sent;
 }
 
+/** The one question, FOLLOW_UP_DAYS after a folder, to people who said yes. Each row is taken before its mail goes out. */
+export async function sendPackFollowUps(env: RunEnv, db: D1Database, now: number): Promise<number> {
+  let sent = 0;
+  for (const row of await dueFollowUps(db, now)) {
+    const pack = packById(row.pack);
+    if (!pack || !(await claimFollowUp(db, row.id, now))) continue;
+    const r = await sendMail(env, { ...packFollowUpMail(pack, isLang(row.lang) ? row.lang : 'en', row.email), replyTo: env.LEAD_REPLY_TO });
+    if (r.ok) { sent++; continue; }
+    await releaseFollowUp(db, row.id);
+    if (r.reason === 'not_configured') break;
+  }
+  return sent;
+}
+
 async function fail(env: RunEnv, db: D1Database, lead: LeadRow, reason: string): Promise<void> {
   await update(db, lead.id, { status: 'brief_failed', brief_error: reason.slice(0, 300) });
   if (env.LEAD_ALERT_TO) {
@@ -74,9 +98,12 @@ export async function runQueue(env: RunEnv, deps: RunDeps = {}): Promise<RunRepo
   const db = env.LEADS_DB!;
   const now = deps.now ? deps.now() : Date.now();
   const cutoff = new Date(now - BRIEF_DELAY_MIN * 60_000).toISOString();
-  const report: RunReport = { deleted: 0, confirmations: 0, briefs: 0, failed: 0, deferred: 0, capped: false };
+  const report: RunReport = { deleted: 0, packsDeleted: 0, packQuestions: 0, confirmations: 0, briefs: 0, failed: 0, deferred: 0, capped: false };
 
   report.deleted = await deleteOldLeads(db, now);
+  // A missing pack table must never stop the leads: it only means the pack migration has not been run.
+  try { report.packsDeleted = await deleteOldPackRequests(db, now); } catch { report.packsDeleted = -1; }
+  try { report.packQuestions = await sendPackFollowUps(env, db, now); } catch { report.packQuestions = -1; }
   report.confirmations = await sendConfirmations(env, db, cutoff);
 
   const dayAgo = new Date(now - 86_400_000).toISOString();

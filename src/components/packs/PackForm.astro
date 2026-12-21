@@ -1,0 +1,26 @@
+---
+// The one form of a pack page: an address and a button, nothing else. It is on the page twice, at the top and in the
+// closing panel; the script in PackPage.astro sends it to /api/pack and shows the answer in the line under it.
+// The address goes to that endpoint only: never into the address bar, a data attribute or an analytics event.
+import type { T } from '../../lib/packs-i18n';
+
+interface Props { t: T; id: string; pack: string; privacy: string }
+const { t, id, pack, privacy } = Astro.props;
+---
+
+<form class="pk-form" data-pack-form={pack} novalidate>
+  <label for={id} class="sr-only">{t('Work email')}</label>
+  <div class="pk-in">
+    <input id={id} name="email" type="email" inputmode="email" autocomplete="email" spellcheck="false" placeholder={t('Your work email')} required maxlength="254" />
+    <button class="btnx btnx--lime pk-btn" type="submit">{t('Send me the folder')}</button>
+  </div>
+  {/* Hidden from people, filled in by bots: the endpoint answers as if it worked and sends nothing. */}
+  <div class="pk-hp" aria-hidden="true"><label>Website <input name="website" type="text" tabindex="-1" autocomplete="off" /></label></div>
+  <p class="pk-sm" role="status" aria-live="polite" data-pk-note>
+    {t('Free. One email with the link, nothing else.')} <a href={privacy}>{t('Privacy')}</a>
+  </p>
+  <div class="pk-ask" data-pk-ask hidden>
+    <p>{t('Only if you like: may I write to you in two weeks with one question about how it went?')}</p>
+    <button class="btnx btnx--ghost" type="button" data-pk-yes>{t('Yes, ask me in two weeks')}</button>
+  </div>
+</form>

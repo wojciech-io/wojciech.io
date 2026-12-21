@@ -10,11 +10,14 @@
  * one of them. The data-mp-* attributes are live: do not remove them.
  */
 
-import { readConsent } from '../../../src/utils/consent-banner';
+import { analyticsAllowed } from '../../../src/utils/consent-banner';
+import { ga4 } from '../../../src/utils/ga4';
+import { silenceGoogleAnalytics } from '../../../src/utils/measurement';
 import { countedHero, keepHero } from './hero-test';
 
 const GA_ID = 'G-4ED804XJLP';
-const hasAnalyticsConsent = () => readConsent() === 'accepted';
+/** Consent, and a visit that counts: production host, not an internal browser, not automation (utils/measurement.ts). */
+const hasAnalyticsConsent = analyticsAllowed;
 
 type Analytics = typeof import('../../../src/utils/analytics');
 
@@ -32,6 +35,7 @@ export function initConsentAnalytics(): void {
   };
   if (w.__wioConsentAnalytics) return;
   w.__wioConsentAnalytics = true;
+  silenceGoogleAnalytics();
 
   let analyticsModule: Promise<Analytics> | null = null;
   let googleAnalyticsLoaded = false;
@@ -91,7 +95,7 @@ export function initConsentAnalytics(): void {
     heroSent = true;
     keepHero();
     analytics.trackHeroViewed({ hero_variant });
-    w.gtag?.('event', 'hero_viewed', { hero_variant });
+    ga4.hero({ hero_variant });
   };
 
   setTimeout(trackCurrentPage, 300);
@@ -107,25 +111,42 @@ export function initConsentAnalytics(): void {
       path?: string;
     }>).detail;
     if (!detail.href) return;
-    loadAnalytics().then((analytics) => analytics?.trackOutboundClicked({
-      href: detail.href,
-      original_href: detail.original_href,
-      label: detail.label,
-      destination_host: detail.destination_host,
-      source_host: detail.source_host,
-      path: detail.path,
-    }));
+    loadAnalytics().then((analytics) => {
+      if (!analytics) return;
+      analytics.trackOutboundClicked({
+        href: detail.href,
+        original_href: detail.original_href,
+        label: detail.label,
+        destination_host: detail.destination_host,
+        source_host: detail.source_host,
+        path: detail.path,
+      });
+      ga4.outbound({ destination_host: detail.destination_host, label: detail.label });
+    });
+  });
+
+  // A newsletter form (SignUp in pages3.tsx) announces an accepted address with wio:newsletter-signup. Only where
+  // the form sat goes along, never the address.
+  window.addEventListener('wio:newsletter-signup', (event) => {
+    const location = String((event as CustomEvent<{ location?: string }>).detail?.location ?? 'unknown');
+    loadAnalytics().then((analytics) => {
+      if (!analytics) return;
+      const props = withHero({ location });
+      analytics.trackNewsletterSignup(props);
+      ga4.newsletterSignup(props);
+    });
   });
 
   // A CTA that is not a link (the prompt submit) announces itself with wio:cta-clicked (track.ts).
   window.addEventListener('wio:cta-clicked', (event) => {
     const detail = (event as CustomEvent<{ label?: string; location?: string }>).detail;
     if (!detail?.label) return;
-    loadAnalytics().then((analytics) => analytics?.trackCtaClicked(withHero({
-      label: detail.label!,
-      href: '',
-      location: detail.location ?? 'unknown',
-    })));
+    loadAnalytics().then((analytics) => {
+      if (!analytics) return;
+      const props = withHero({ label: detail.label!, href: '', location: detail.location ?? 'unknown' });
+      analytics.trackCtaClicked(props);
+      ga4.cta(props);
+    });
   });
 
   // The Book a call form (book.tsx) announces its two steps with wio:book. After consent they go to PostHog
@@ -140,7 +161,7 @@ export function initConsentAnalytics(): void {
       if (!analytics) return;
       if (name === 'book_step1_submitted') analytics.trackBookStep1Submitted(props);
       else analytics.trackBookBooked(props);
-      w.gtag?.('event', name, props);
+      ga4.book(name, props);
     });
   });
 
@@ -161,9 +182,19 @@ export function initConsentAnalytics(): void {
     if (cta) {
       const location = a.dataset.mpLocation ?? 'unknown';
       if (cta === 'newsletter') {
-        loadAnalytics().then((analytics) => analytics?.trackNewsletterCtaClicked(withHero({ location })));
+        loadAnalytics().then((analytics) => {
+          if (!analytics) return;
+          const props = withHero({ location });
+          analytics.trackNewsletterCtaClicked(props);
+          ga4.newsletterCta(props);
+        });
       } else {
-        loadAnalytics().then((analytics) => analytics?.trackCtaClicked(withHero({ label: cta, href, location })));
+        loadAnalytics().then((analytics) => {
+          if (!analytics) return;
+          const props = withHero({ label: cta, href, location });
+          analytics.trackCtaClicked(props);
+          ga4.cta(props);
+        });
       }
     }
   }, { capture: true });

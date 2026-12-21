@@ -1,8 +1,9 @@
 ---
-// The pages of the encyclopedia, under the heading of each one.
-interface Props { at: 'pick' | 'compare' | 'jobs' | 'all' | 'method' }
-const { at } = Astro.props;
-const PAGES = [['pick', '/models/', 'Pick a model'], ['compare', '/models/compare/', 'Compare'], ['jobs', '/models/jobs/', 'Models by job'], ['all', '/models/all/', 'All models'], ['method', '/models/method/', 'Method']] as const;
+// The model pages, under the heading of each one.
+import { EN, _, type T } from '../../lib/models-i18n';
+interface Props { at: 'pick' | 'compare' | 'jobs' | 'all' | 'method'; t?: T }
+const { at, t = EN } = Astro.props;
+const PAGES = [['pick', '/models/', _('Pick a model')], ['compare', '/models/compare/', _('Compare')], ['jobs', '/models/jobs/', _('Models by job')], ['all', '/models/all/', _('All models')], ['method', '/models/method/', _('Method')]] as const;
 ---
 
-<nav class="m-sub" aria-label="AI models"><ul>{PAGES.map(([id, href, name]) => <li><a href={href} aria-current={id === at ? 'page' : undefined}>{name}</a></li>)}</ul></nav>
+<nav class="m-sub" aria-label={t('AI models')}><ul>{PAGES.map(([id, href, name]) => <li><a href={t.path(href)} aria-current={id === at ? 'page' : undefined}>{t(name)}</a></li>)}</ul></nav>

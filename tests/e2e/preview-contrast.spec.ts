@@ -34,7 +34,7 @@ const PAGES = [
   '/insights/lead-scoring-that-survives-sales/',
   '/app/',
   '/work/website-migration/',
-  '/apps/team-task-board/',
+  '/apps/tack/',
   '/insights/measure-mature-cohorts/',
   '/newsletter/',
   '/privacy/',

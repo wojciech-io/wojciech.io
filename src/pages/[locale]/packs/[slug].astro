@@ -1,0 +1,12 @@
+---
+// /packs/<id>/ in the other languages of the site: /pl/packs/<id>/ and so on.
+import PackPage from '../../../components/packs/PackPage.astro';
+import { PACKS, type Pack } from '../../../lib/packs';
+import { PACK_LANGS, type Lang } from '../../../lib/packs-i18n';
+
+export const getStaticPaths = () => PACK_LANGS.flatMap((locale) => PACKS.map((pack) => ({ params: { locale, slug: pack.id }, props: { pack } })));
+const lang = Astro.params.locale as Lang;
+const { pack } = Astro.props as { pack: Pack };
+---
+
+<PackPage lang={lang} pack={pack} />

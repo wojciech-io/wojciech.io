@@ -23,17 +23,20 @@ const currentLanguageCode = locale === 'en' ? 'EN' : locale.toUpperCase();
 const page = (locale === 'en' ? segments[0] : segments[1]) ?? '';
 const translated = localizedPageSlugs.includes(page as LocalizedPageSlug) ? page : '';
 const insightLocales = new Set<string>(localizedInsightLocales);
+// The AI model pages, the folder pages and AI Wrapped are in every language, at the same address under the language: /models/compare/, /pl/models/compare/.
+// The gallery of AI Wrapped pictures is in English only, so its language links lead to the Wrapped page of each language.
+const models = page === 'models' || page === 'packs' || page === 'wrapped' ? `/${(locale === 'en' ? segments : segments.slice(1)).join('/')}/`.replace('/wrapped/gallery/', '/wrapped/') : '';
 // The order of the React pages' list.
 const ORDER = ['pl', 'de', 'es', 'it', 'dk', 'no', 'jp'];
 const languages = [
-  { code: 'EN', label: 'English', lang: 'en', href: translated ? `/${translated}/` : '/' },
+  { code: 'EN', label: 'English', lang: 'en', href: models || (translated ? `/${translated}/` : '/') },
   ...ORDER.flatMap((key) => {
     const l = localizedHomeList.find((x) => x.path === key);
     if (!l) return [];
     const here = translated && (translated !== 'insights' || insightLocales.has(l.path));
-    return [{ code: l.code, label: l.label, lang: l.htmlLang, href: here ? `/${l.path}/${translated}/` : `/${l.path}/` }];
+    return [{ code: l.code, label: l.label, lang: l.htmlLang, href: models ? `/${l.path}${models}` : here ? `/${l.path}/${translated}/` : `/${l.path}/` }];
   }),
-  { code: 'AR', label: 'العربية', lang: 'ar', href: AR_PAGES.has(page) ? `/ar/${page}/` : '/ar/' },
+  { code: 'AR', label: 'العربية', lang: 'ar', href: models ? `/ar${models}` : AR_PAGES.has(page) ? `/ar/${page}/` : '/ar/' },
 ];
 
 const options: MenuOptions = {

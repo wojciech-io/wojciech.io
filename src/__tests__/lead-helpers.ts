@@ -14,6 +14,7 @@ declare global {
   interface D1Result<T = unknown> {
     results: T[];
     success: boolean;
+    meta?: { changes?: number };
   }
   interface D1PreparedStatement {
     bind(...values: unknown[]): D1PreparedStatement;
@@ -23,6 +24,16 @@ declare global {
   }
   interface D1Database {
     prepare(query: string): D1PreparedStatement;
+  }
+  interface R2Object {
+    size: number;
+  }
+  interface R2ObjectBody extends R2Object {
+    body: ReadableStream;
+  }
+  interface R2Bucket {
+    head(key: string): Promise<R2Object | null>;
+    get(key: string): Promise<R2ObjectBody | null>;
   }
   interface KVNamespace {
     get(key: string): Promise<string | null>;
@@ -36,13 +47,13 @@ type Sqlite = {
 };
 
 const require = createRequire(import.meta.url);
-const MIGRATION = readFileSync(new URL('../../migrations/0004_leads.sql', import.meta.url), 'utf8');
+const MIGRATIONS = ['0004_leads.sql', '0005_pack_requests.sql'].map((f) => readFileSync(new URL(`../../migrations/${f}`, import.meta.url), 'utf8'));
 
-/** An in-memory D1 that has run `migration`: the leads one unless a test names another (the AI Wrapped gallery has its own). */
-export function fakeD1(migration: string = MIGRATION): D1Database & { sql: Sqlite; queries: string[] } {
+/** An in-memory D1 that has run `migration`: the leads and pack ones unless a test names another (the AI Wrapped gallery has its own). */
+export function fakeD1(migration: string | string[] = MIGRATIONS): D1Database & { sql: Sqlite; queries: string[] } {
   const { DatabaseSync } = require('node:sqlite') as { DatabaseSync: new (path: string) => Sqlite };
   const sql = new DatabaseSync(':memory:');
-  sql.exec(migration);
+  for (const m of [migration].flat()) sql.exec(m);
   const queries: string[] = [];
   const stmt = (query: string, params: unknown[] = []): D1PreparedStatement => ({
     bind: (...values) => stmt(query, values),
@@ -56,8 +67,8 @@ export function fakeD1(migration: string = MIGRATION): D1Database & { sql: Sqlit
     },
     run: async () => {
       queries.push(query);
-      sql.prepare(query).run(...params);
-      return { results: [], success: true };
+      const info = sql.prepare(query).run(...params) as { changes?: number | bigint } | undefined;
+      return { results: [], success: true, meta: { changes: Number(info?.changes ?? 0) } };
     },
   });
   return { prepare: (query: string) => stmt(query), sql, queries };

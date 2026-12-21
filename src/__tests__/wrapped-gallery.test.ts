@@ -1,7 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { fakeD1, fakeKV, MAIL_ENV, ORIGIN, stubFetch } from './lead-helpers';
-import { GALLERY, checkEntry, entryOf, isDeleteCode, isPublicCode, mayBeName, yearOfEntry, type Entry } from '../lib/wrapped/gallery';
+import { GALLERY, REASONS, checkEntry, entryOf, isDeleteCode, isPublicCode, mayBeName, yearOfEntry, type Entry } from '../lib/wrapped/gallery';
+import { galleryWords } from '../lib/wrapped/gallery-words';
 import { yearOf, type Answer } from '../lib/wrapped/answer';
 import type { Year } from '../lib/wrapped/types';
 import { onRequestPost as send } from '../../functions/api/wrapped/send';
@@ -43,6 +44,18 @@ describe('what an entry is', () => {
     const text = JSON.stringify(e);
     for (const secret of ['landlord', 'Shorter please', 'Opus', 'learned', 'question']) expect(text).not.toContain(secret);
     expect(e.tools).toEqual([{ name: 'Claude', share: 60 }, { name: 'ChatGPT', share: 40 }]);
+  });
+
+  it('leaves the persona and the AI age out: they stay in the browser', () => {
+    const e = entryOf({ ...YEAR, persona: { id: 'fixer', why: 'You turned every broken script into a working one.', by: 'Claude' } }, HOW);
+    expect(Object.keys(e).sort()).toEqual(['dark', 'format', 'themes', 'threadDays', 'tools', 'v', 'variant', 'year']);
+    const text = JSON.stringify(e);
+    for (const secret of ['persona', 'fixer', 'broken script', 'age']) expect(text).not.toContain(secret);
+    expect(checkEntry({ ...e, persona: { id: 'fixer' } }).ok).toBe(false);
+  });
+
+  it('says the same refusals on the page as the server does, before they are translated', () => {
+    expect(galleryWords().reasons).toEqual(REASONS);
   });
 
   it('comes from a real pasted answer and passes its own checks', () => {

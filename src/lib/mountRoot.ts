@@ -269,6 +269,14 @@ export const RETIRED: Readonly<Record<string, string>> = {
   'article.html': '/insights/',
 };
 
+/** App pages that moved to the app's name (19.12). Each old address, on the root and in the preview, in every language, goes to the new one. */
+export const MOVED: Readonly<Record<string, string>> = {
+  'apps/inbound-lead-review-agent.html': 'apps/vetta.html',
+  'apps/marketing-performance-hub.html': 'apps/unisono.html',
+  'apps/service-growth-analytics.html': 'apps/eligo.html',
+  'apps/team-task-board.html': 'apps/tack.html',
+};
+
 /** Old preview addresses, with and without `.html`, sent to the page they became. */
 export function previewRedirects(): string[] {
   const out: string[] = [];
@@ -276,6 +284,14 @@ export function previewRedirects(): string[] {
   for (const [page, to] of Object.entries(RETIRED)) {
     add(`/revolution/${page.replace(/\.html$/, '')}`, to);
     add(`/revolution/${page}`, to);
+  }
+  for (const [old, page] of Object.entries(MOVED)) {
+    for (const l of mountedLocales(page)) {
+      const to = rootPath(page, l.key);
+      const from = rootPath(old, l.key);
+      const base = `/revolution/${l.key === 'en' ? '' : `${l.key}/`}`;
+      for (const path of [from, from.replace(/\/$/, ''), base + old.replace(/\.html$/, ''), base + old]) add(path, to);
+    }
   }
   for (const page of [...MOUNTED_PAGES, ...NOT_MOUNTED]) {
     if (page === NOT_FOUND) continue;
@@ -331,7 +347,7 @@ async function writeCard(dist: string, lang: string, name: string, input: Parame
  * The card drawn for one product stays. The four drawn charts four comparisons had under /images/insights/share/
  * go (audit of 17.12.2026): no title on them, and two bars for two values, which DESIGN.md rules out.
  */
-const OWN_CARD = /\/apps\/notch\//;
+const OWN_CARD = /\/apps\/notchcue\//;
 
 /** A share card in the new design for every page Astro still builds: articles, comparisons, terms. */
 export async function cardsForAstroPages(dist: string): Promise<number> {

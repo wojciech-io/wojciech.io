@@ -5,6 +5,7 @@ import { SITE } from '../data/site';
 import { FEEDS } from '../lib/feeds';
 import notes from '../../apps/revolution-home/src/data/notes.json';
 import { NOTE_PUBLISHED } from '../data/rootSeo';
+import { CHECKED, MAKERS, MODELS } from '../data/models';
 
 // Curated overview for AI engines and answer engines. The positioning prose is
 // hand-maintained; the "Writing and insights" list is GENERATED at build time
@@ -70,6 +71,22 @@ export const GET: APIRoute = async ({ site }) => {
     })
     .join('\n');
 
+  // One line per maker with a link to every model page, so an answer engine can reach /models/<slug>/
+  // from this file alone. The crawlers that read the site most often read these pages most (Cloudflare
+  // logs, Dec 2026), and until now they were only reachable through the "All AI models" page.
+  const byMaker = new Map<string, { name: string; slug: string }[]>();
+  for (const model of MODELS) {
+    const maker = MAKERS[model.maker];
+    const label = maker ? (maker.app ? `${maker.name} (${maker.app})` : maker.name) : model.maker;
+    const list = byMaker.get(label);
+    if (list) list.push({ name: model.name, slug: model.slug });
+    else byMaker.set(label, [{ name: model.name, slug: model.slug }]);
+  }
+  const modelPages = [...byMaker.entries()]
+    .sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0]))
+    .map(([maker, list]) => `- ${maker}: ${list.map((m) => `[${m.name}](${origin}/models/${m.slug}/)`).join(', ')}`)
+    .join('\n');
+
   const latest = posts.slice(0, 8);
   const articleList = latest
     .map((post) => {
@@ -97,6 +114,8 @@ export const GET: APIRoute = async ({ site }) => {
 
 > Full article corpus (every published insight, full text): [llms-full.txt](${origin}/llms-full.txt)
 
+> Every page, in nine languages: [sitemap-index.xml](${origin}/sitemap-index.xml)
+
 ## Key pages
 
 - [Home](${origin}/): an AI-native revenue operator who builds revenue systems for B2B SaaS, then runs them.
@@ -110,12 +129,18 @@ export const GET: APIRoute = async ({ site }) => {
 - [Insights](${origin}/insights/): original articles on AI-native GTM and growth systems.
 - [Which AI model for which job](${origin}/models/): pick a job (slides, ads, video, finance, front end, back end and more) and get the best model, the best value and the lowest price, each with its source, plus a page per model with its place for every job.
 - [AI models by job](${origin}/models/jobs/): one table of every language model against every job, with a mark for best, strong, fair and weak, the price of one task, and the three picks for each job.
-- [Compare AI models](${origin}/models/compare/): two or three models side by side: which one to take, job by job, price, time and speed.
-- [All AI models by maker](${origin}/models/all/): every model in the encyclopedia grouped by maker, each linking to its own page.
+- [Compare AI models](${origin}/models/compare/): two or three models of one type side by side (language, image, video or voice): which one to take, job by job, price, time and speed.
+- [All AI models by type and maker](${origin}/models/all/): every model in four types (language, image, video and voice), grouped by maker, each linking to its own page with its place and its price per task, image, clip or million characters.
 - [How the AI model picks are made](${origin}/models/method/): the rule behind every pick and every mark, shown on real numbers, with the sources.
 - [Model comparisons](${origin}/compare/): every AI model comparison on this site, indexed by model. Published price, the independent Artificial Analysis score, and measured cost per finished task rather than price per million tokens.
 - [Contact](${origin}/contact/): a short brief form (four questions, it writes the email for you), a 30-minute call on the live calendar, email or LinkedIn.
 - [AI Espresso newsletter](${origin}/newsletter/): three AI changes that touch GTM work, every weekday morning, under three minutes. Free.
+
+## Every model page
+
+One page per model, with its price, its score and its place for each job. The address is ${origin}/models/ and the model's slug, for example ${origin}/models/${MODELS[0].slug}/. Prices and scores were last checked on ${CHECKED}.
+
+${modelPages}
 
 ## Model comparisons, by model
 
@@ -171,17 +196,27 @@ Everything listed below is Wojciech's original work: designed, built and operate
 
 **Relora**: a personal CRM for B2B relationships. Shows who is waiting for a reply, drafts the answer from your own notes and sends nothing until you approve it.
 
-**AdsAI**: a Google Ads screen that shows where today's budget leaks and what to pause or change.
+**Spendra**: a Google Ads screen that shows where today's budget leaks and what to pause or change.
 
-**Growth B2C**: a prototype that explains why a return rate fell, year on year, by channel and mix.
+**Dacapo**: a prototype that explains why a return rate fell, year on year, by channel and mix.
+
+**Vetta**: an agent that reads an enquiry and drafts the reply. A person approves it before anything reaches the CRM. Demo: ${origin}/apps/vetta/
+
+**Unisono**: spend, leads and cost per lead on aligned snapshots, with the rule for late data shown in the report. Demo: ${origin}/apps/unisono/
+
+**Eligo**: a browser workbench that compares eligible cohorts and shows the rule behind every denominator. Demo: ${origin}/apps/eligo/
+
+**Tack**: a shared task board with owners, due dates and reminders. Demo: ${origin}/apps/tack/
+
+**Weft**: the weekly growth review for a B2B SaaS team: acquisition, pipeline and paid channels on one screen. Demo: https://gh.wojciech.io/demo/
 
 **Woody**: a content tool for a team. Drafts texts in the brand voice, checks them for SEO and GEO, and a text reaches the calendar only when the person assigned to that voice approves it. Waiting list: ${origin}/woody/
 
-**Akademia AI**: Audio-first course platform for AI tools and growth workflows. Every module is scripted for headphones. Auto-generated PDF certificates via Supabase Edge Functions. Stripe payments.
+**Lekto**: Audio-first course platform for AI tools and growth workflows. Every module is scripted for headphones. Auto-generated PDF certificates via Supabase Edge Functions. Stripe payments.
 
 **NotchCue**: macOS utility that renders scrolling text in the MacBook notch area under the camera: for maintaining eye contact during demos and sales calls. Built in Swift/AppKit.
 
-Relora, AdsAI, Growth B2C and Woody run as live demos on the home page. Full product catalogue at ${origin}/work/.
+Relora, Spendra, Dacapo and Woody run as live demos on the home page. Full product catalogue at ${origin}/work/.
 
 ## Writing and insights
 
@@ -209,8 +244,8 @@ ${shortNotes}
 - [What I'm doing now](${origin}/now/)
 - [AI Espresso newsletter](${origin}/newsletter/)
 - [AI Espresso podcast on Spotify, in Polish](${SITE.spotify})
-- [AI Academy](${origin}/apps/academy/)
-- [NotchCue app](${origin}/apps/notch/)
+- [Lekto, the AI course](${origin}/apps/lekto/)
+- [NotchCue app](${origin}/apps/notchcue/)
 - [Writing](${origin}/insights/)
 - RSS, one feed per language: ${feeds}
 - [JSON feed, all languages](${origin}/feed.json)

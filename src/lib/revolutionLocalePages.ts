@@ -147,6 +147,8 @@ function feedLinks(locale: string): string {
 
 /** The prerendered pages are English, so is the feed they link to. */
 const localizeFeedLink = (html: string, locale: string): string => html.replaceAll('href="/rss.xml"', `href="${feedPath(locale)}"`);
+/** Links to a free folder page (src/pages/[locale]/packs/) go to the one in this language, as packHref() does in the app. */
+const localizePackLinks = (html: string, locale: string): string => (locale === 'en' ? html : html.replaceAll('href="/packs/', `href="/${locale}/packs/`));
 
 function addAlternates(html: string, page: string, locales: readonly PreviewLocale[], locale: string): string {
   if (!/<meta name="robots"[^>]*noindex/.test(html)) throw new Error('revolutionLocalePages: the preview page has no noindex robots meta; it must stay');
@@ -274,7 +276,7 @@ export function buildLocalePage(page: string, source: string, locale: PreviewLoc
   const scripts = translateScripts(text.html, i18n.script, table, i18n.invariant);
   let html = renderLanguageLists(scripts.html, locale.key, languageHrefs(i18n, page));
   html = setRoot(html, locale);
-  html = addAlternates(localizeFeedLink(html, locale.key), page, finished, locale.key);
+  html = addAlternates(localizePackLinks(localizeFeedLink(html, locale.key), locale.key), page, finished, locale.key);
   const css = cssContentOverrides(i18n.css, table, i18n.invariant);
   html = addLanguageStyles(html, css.style);
   html = absolutizePageLinks(html, locale.key, new Set(TRANSLATED_PAGES));

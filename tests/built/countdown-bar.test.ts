@@ -6,7 +6,7 @@ import { staticPages } from '../../src/__tests__/revolution-pages';
 import { COUNTDOWN_COPY, COUNTDOWN_EVENT, COUNTDOWN_STORAGE_KEY, COUNTDOWN_TARGET } from '../../src/data/countdown';
 
 /**
- * The countdown bar must be in the built HTML of the Astro pages, in every language they have, carrying the one target from src/data/countdown.ts. Every page that uses Layout.astro
+ * Until its date the countdown bar must be in the built HTML of the Astro pages, in every language they have, carrying the one target from src/data/countdown.ts. From its date on it must not be there at all: the script that hides it never runs for a crawler, so a build made after the date used to ship a clock reading "-- d -- h" as the first words of every page. Every page that uses Layout.astro
  * renders AnnouncementBar.astro; the React pages, `/` included since the switch of 16.12.2026, have no bar. The static preview pages carry a hand-written copy of
  * the bar (kept equal by src/__tests__/countdown.test.ts). The new Home at /revolution/ is a React page
  * without a bar. The old hero band with the 1 December copy must be gone everywhere.
@@ -19,6 +19,8 @@ const ASTRO_PAGES = [
   { path: '/it/insights/', locale: 'it' },
   { path: '/es/insights/', locale: 'es' },
 ];
+/** A build made after the target renders no strip (AnnouncementBar.astro). */
+const OVER = Date.now() >= Date.parse(COUNTDOWN_TARGET);
 const REACT_PAGES = ['/', '/about/', '/work/', '/gtm/', '/pl/', '/ar/about/'];
 
 const attr = (doc: string, name: string) => {
@@ -38,8 +40,14 @@ describe('countdown bar in the built site', () => {
     expect(home.match(/<meta name="theme-color"/g)).toHaveLength(2);
   });
 
-  it.each(ASTRO_PAGES)('$path carries the strip in its own language, no hero band', ({ path, locale }) => {
+  it.each(ASTRO_PAGES)('$path carries the strip in its own language until its date and none after it, no hero band', ({ path, locale }) => {
     const doc = html(path);
+    if (OVER) {
+      expect(doc, 'a strip for an event that has happened').not.toContain('id="wio-announcement"');
+      expect(doc).not.toMatch(/-- d|role="timer"/);
+      expect(doc).not.toMatch(/data-countdown=|class="rv /);
+      return;
+    }
     const bar = doc.match(/<aside[^>]*id="wio-announcement"[^>]*>[\s\S]*?<\/aside>/)?.[0] ?? '';
     expect(bar, 'no countdown strip').not.toBe('');
     expect(attr(bar, 'data-target')).toBe(COUNTDOWN_TARGET);

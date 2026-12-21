@@ -22,6 +22,7 @@ npx playwright test  # browser tests
 | `apps/revolution-home/` | The new site at `/revolution/` (React, prerendered into `public/revolution/`), noindex |
 | `apps/revolution-demos/` | The embedded product demos |
 | `apps/lead-cron/`, `apps/growthhub-cron/` | Workers that run on a schedule |
+| `apps/espresso/` | The daily issue of AI Espresso, a scheduled Cloudflare Workflow |
 | `apps/subscribe/`, `apps/app/`, `apps/growthhub/` | Separate Pages projects |
 | `functions/` | The API: forms, ask, leads, Cal.com webhook |
 | `docs/` | Documentation, listed below |
@@ -41,7 +42,7 @@ earlier deployment back. `apps/lead-cron` is deployed by hand
 
 - `https://wojciech.io`: public site
 - `https://app.wojciech.io`: private, behind Cloudflare Access
-- `https://gh.wojciech.io`: GrowthHub
+- `https://gh.wojciech.io`: Weft (the app in `apps/growthhub/`)
 - `subscribe.`, `notch.` and `academy.wojciech.io`: redirect to pages on `wojciech.io`
 
 ## Documentation

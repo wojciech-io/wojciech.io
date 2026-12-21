@@ -1,15 +1,20 @@
 ---
-// GA4 and PostHog, loaded only after the visitor accepts analytics, plus the
-// delegated click tracking for [data-mp-cta] links and outbound links.
-// Shared by Layout.astro and the standalone home page so there is exactly one
-// consent chokepoint. The data-mp-* attributes are live: do not remove them.
+// GA4 and PostHog, loaded only after the visitor accepts analytics on a measured
+// visit (utils/measurement.ts: production host, not an internal browser, not
+// automation), plus the delegated click tracking for [data-mp-cta] links and
+// outbound links. Shared by Layout.astro and the standalone home page so there
+// is exactly one consent chokepoint. The data-mp-* attributes are live: do not
+// remove them. GA4 gets the same events as PostHog, through utils/ga4.ts.
 ---
 
 <script>
-  import { readConsent } from '../../utils/consent-banner';
+  import { analyticsAllowed } from '../../utils/consent-banner';
+  import { ga4 } from '../../utils/ga4';
+  import { silenceGoogleAnalytics } from '../../utils/measurement';
 
   const GA_ID = 'G-4ED804XJLP';
-  const hasAnalyticsConsent = () => readConsent() === 'accepted';
+  const hasAnalyticsConsent = analyticsAllowed;
+  silenceGoogleAnalytics();
   let analyticsModule: Promise<typeof import('../../utils/analytics')> | null = null;
   let googleAnalyticsLoaded = false;
 
@@ -72,14 +77,37 @@
       path?: string;
     }>).detail;
     if (!detail.href) return;
-    loadAnalytics().then((analytics) => analytics?.trackOutboundClicked({
-      href: detail.href,
-      original_href: detail.original_href,
-      label: detail.label,
-      destination_host: detail.destination_host,
-      source_host: detail.source_host,
-      path: detail.path,
-    }));
+    loadAnalytics().then((analytics) => {
+      if (!analytics) return;
+      analytics.trackOutboundClicked({
+        href: detail.href,
+        original_href: detail.original_href,
+        label: detail.label,
+        destination_host: detail.destination_host,
+        source_host: detail.source_host,
+        path: detail.path,
+      });
+      ga4.outbound({ destination_host: detail.destination_host, label: detail.label });
+    });
+  });
+
+  // A newsletter form (SignUp on the React pages, NewsletterForm.astro, the download gate) announces an accepted
+  // address with wio:newsletter-signup. Only where the form sat goes along, never the address.
+  window.addEventListener('wio:newsletter-signup', (event) => {
+    const location = String((event as CustomEvent<{ location?: string }>).detail?.location ?? 'unknown');
+    loadAnalytics().then((analytics) => {
+      if (!analytics) return;
+      analytics.trackNewsletterSignup({ location });
+      ga4.newsletterSignup({ location });
+    });
+  });
+
+  // A page that makes something (the AI Wrapped picture) reports it here, so the analytics module stays behind
+  // consent and out of that page's own bundle. Only the number of answers goes along.
+  window.addEventListener('wio:wrapped-made', (event) => {
+    const answers = Number((event as CustomEvent<{ answers?: number }>).detail?.answers);
+    if (!Number.isInteger(answers) || answers < 1) return;
+    loadAnalytics().then((analytics) => analytics?.trackWrappedMade({ answers }));
   });
 
   // A page that makes something (the AI Wrapped picture) reports it here, so the analytics module stays behind
@@ -111,9 +139,17 @@
     if (cta) {
       const location = a.dataset.mpLocation ?? 'unknown';
       if (cta === 'newsletter') {
-        loadAnalytics().then((analytics) => analytics?.trackNewsletterCtaClicked({ location }));
+        loadAnalytics().then((analytics) => {
+          if (!analytics) return;
+          analytics.trackNewsletterCtaClicked({ location });
+          ga4.newsletterCta({ location });
+        });
       } else {
-        loadAnalytics().then((analytics) => analytics?.trackCtaClicked({ label: cta, href, location }));
+        loadAnalytics().then((analytics) => {
+          if (!analytics) return;
+          analytics.trackCtaClicked({ label: cta, href, location });
+          ga4.cta({ label: cta, location });
+        });
       }
     }
   }, { capture: true });

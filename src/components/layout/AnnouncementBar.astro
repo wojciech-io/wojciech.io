@@ -4,6 +4,10 @@
 // date has passed. Event name, date and storage key come from data/countdown.ts; the static home
 // (public/revolution/index.html) carries the same values and a test keeps them equal.
 //
+// A build made after the date does not render the strip at all. The script that hides it never runs for
+// a crawler or a reader without JavaScript, so until 20.12.2026 every one of them met a clock reading
+// "-- d -- h -- m -- s" for an event ten days gone as the first words of every page.
+//
 // It has to read at a glance: what (the name, as a lime highlighter), when (date and time), how long
 // (the clock, each number with its unit). No glow, no gradient. Two lines on a phone, one on a wide screen.
 import { getLocaleFromPath } from '../../data/uiStrings';
@@ -15,6 +19,9 @@ const c = COUNTDOWN_COPY[locale] ?? COUNTDOWN_COPY.en;
 // Unit marks from the copy are what shows without JavaScript; the script swaps in the browser's own
 // short unit names ("day", "days", "hr", "min", "sec"), which come with the right plural per language.
 const units = [c.d, c.h, c.m, c.s];
+// False once the date has passed at build time. The inline script below still hides a bar that was built
+// before the date and is opened after it.
+const live = Date.now() < Date.parse(COUNTDOWN_TARGET);
 const cells = [
   { key: 'd', mark: c.d },
   { key: 'h', mark: c.h },
@@ -23,6 +30,7 @@ const cells = [
 ];
 ---
 
+{live && (
 <aside
   id="wio-announcement"
   data-countdown-strip
@@ -52,6 +60,7 @@ const cells = [
     <Icon name="close" class="h-4 w-4" />
   </button>
 </aside>
+)}
 
 <style>
   .cd-bar {

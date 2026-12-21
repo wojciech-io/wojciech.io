@@ -63,11 +63,11 @@ const COPY: Record<string, Copy> = {
   },
   adsai: {
     h: 'Every euro, mapped to a segment',
-    p: 'AdsAI shows where today’s budget lands, finds the spend outside the segments you sell to and proposes one fix at a time.',
+    p: 'Spendra shows where today’s budget lands, finds the spend outside the segments you sell to and proposes one fix at a time.',
   },
   growth: {
     h: 'Why fewer patients come back',
-    p: 'Growth B2C splits a drop in returning patients into causes, then turns the biggest one into a test you can approve.',
+    p: 'Dacapo splits a drop in returning patients into causes, then turns the biggest one into a test you can approve.',
   },
   woody: {
     h: 'Texts in your brand voice',
@@ -103,7 +103,7 @@ function Warmth() {
     </div>);
 }
 
-/* AdsAI: every campaign on the left, where its euros land on the right. 300 units high, 10 between two blocks. */
+/* Spendra: every campaign on the left, where its euros land on the right. 300 units high, 10 between two blocks. */
 const E = 270 / 680, sum = (a: number[]) => a.reduce((x, y) => x + y, 0);
 const stack = (v: number[]) => v.map((x, i) => ({ y: sum(v.slice(0, i)) * E + i * 10, h: x * E }));
 const FROM = stack(SPEND.map((c) => sum(c.to))), TO = stack(INTO.map((_, j) => sum(SPEND.map((c) => c.to[j]))));
@@ -246,7 +246,7 @@ export function Apps() {
                 <span className="aw-step"><b>{s.t}</b><small>{s.d}</small></span>
               </li>))}
             </ol>
-            <a className="aw-more" href={`app.html?app=${x.k}`}><span>How it works</span></a>
+            <a className="aw-more" href={`app.html?app=${x.q}`}><span>How it works</span></a>
           </div>);
       })}
       </div>
