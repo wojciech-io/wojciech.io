@@ -142,6 +142,7 @@ export function wireMenu(header: HTMLElement, o: WireOptions): () => void {
     if (go) level(go.dataset.open!);
     else if (at.closest('[data-back]')) level(null);
     else if (at.closest('[data-theme-proxy]')) o.onTheme();
+    else if (at.closest('[data-search]')) { menu(false); o.onSearch(); }
     else if (at.closest('a')) menu(false);
   };
   burger.addEventListener('click', () => menu(!sheet, true), on);

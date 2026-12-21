@@ -22,9 +22,11 @@
 /* The pill lives in a cell that takes whatever room the other items of the bar leave, in any language, and it is shown only when the
    cell is wide enough for it, so a long label in some language hides the pill instead of pushing the menu button off the screen.
    The thresholds are measured in the widest language of each state, with the 16 px of margin before the pill (3 px on a phone):
-   the long label, the short one, and the compact pill of a phone. Each carries 6% on top, because Linux draws the same text up to
+   the long label, the hook in an outlined pill, the hook without the outline, and the bare name. Each carries 6% on top, because Linux draws the same text up to
    5% wider than macOS (the CI runner found a 1 px spill at 375 px that the Mac never showed). The gap belongs to the pill, so an
-   empty cell takes none. tests/e2e/header-fits.spec.ts checks all nine languages. */
+   empty cell takes none. tests/e2e/header-fits.spec.ts checks all nine languages.
+   On a phone narrower than 560 px the bar holds the logo, this pill, the booking button and the menu button: Search moves to the
+   first screen of the menu (further down), because the Spanish button alone is 158 px wide and left 56 px of the cell at 375 px. */
 .nav__news-box { container: news / inline-size; display: flex; flex: 1 1 0; min-width: 0; }
 .nav__news { display: none; flex: none; align-items: center; gap: 8px; height: 32px; margin-inline-start: 16px; padding: 0 12px 0 3px; border: 1px solid var(--ink); border-radius: 8px; color: var(--ink); font-size: var(--fs-ui); font-weight: var(--w-ui); white-space: nowrap; transition: color .2s var(--ease-out), border-color .2s var(--ease-out); }
 /* the tag is the one lime mark of the bar, in a pill of its own inside the first one */
@@ -32,15 +34,22 @@
 .nav__news-l, .nav__news-x { display: none; }
 .nav__news:focus-visible { outline: 2px solid var(--focus-color, var(--ink)); outline-offset: 2px; }
 @media (hover: hover) { .nav__news:hover { background: var(--hover); } }
-/* From the widest: the long label, then the short one, then the compact pill that a phone's cell holds, then nothing. */
-@container news (min-width: 175px) { .nav__news { display: inline-flex; } }
-@container news (min-width: 361px) { .nav__news-l { display: inline; } .nav__news-s { display: none; } }
-/* A phone's cell: the tag in words and the name without its "AI", in the smallest text size there is. */
-@container news (min-width: 113px) and (max-width: 174.98px) {
-  .nav .nav__news { display: inline-flex; gap: 4px; margin-inline-start: 3px; padding-inline: 3px 6px; font-size: var(--fs-micro); }
-  .nav .nav__news b { height: 24px; padding: 0 6px; font-size: var(--fs-micro); }
+/* From the widest: the long label, then the hook alone in an outlined pill, then the same words without the outline, then the bare
+   name "Wrapped", then nothing. The hook is the question Wrapped answers: how old are you with AI. Each threshold is the widest pill of
+   that state times 1.06 (Linux draws text up to 6% wider than macOS) plus the pill's margin before it: 16 px outlined, 3 px without. */
+@container news (min-width: 182px) { .nav__news { display: inline-flex; } }
+@container news (min-width: 386px) { .nav__news-l { display: inline; } .nav__news-s { display: none; } }
+/* A phone's cell: the tag in words, in the smallest text size there is, and no outline, so the lime tag and its words take 117 px at
+   the most (the outlined pill took 154). The Japanese tag is two wide characters, so it has less room around it. */
+@container news (min-width: 102px) and (max-width: 181.98px) {
+  .nav .nav__news { display: inline-flex; gap: 6px; margin-inline-start: 3px; padding: 0; border-color: transparent; font-size: var(--fs-micro); }
+  .nav .nav__news b { height: 24px; padding: 0 7px; font-size: var(--fs-micro); }
+  :root[lang^='ja'] .nav .nav__news { gap: 4px; }
+  :root[lang^='ja'] .nav .nav__news b { padding-inline: 4px; }
   .nav__news-s { display: none; } .nav__news-x { display: inline; }
 }
+/* where the cell is wide enough for the hook, the bare name gives way to it */
+@container news (min-width: 128px) and (max-width: 181.98px) { .nav__news-s { display: inline; } .nav__news-x { display: none; } }
 .nav__groups svg { color: var(--ink-3); transition: rotate var(--d-2) var(--ease-out); }
 .nav__groups [aria-expanded='true'] svg { rotate: 180deg; }
 .nav.has-menu .nav__groups > :not([aria-expanded='true']) { color: var(--ink-3); }
@@ -100,7 +109,7 @@
 .mpn .mpn__side--long li b { font-size: 15px; letter-spacing: -.01em; text-wrap: pretty; }
 .mpn small { display: block; margin-top: 3px; color: var(--ink-2); font-size: var(--fs-small); line-height: 1.4; text-wrap: pretty; }
 /* The tag after a name in a panel or in the phone menu: the same lime as the bar's, a little smaller. (Not `.tag`: pages.css owns that name.) */
-:is(.mpn, .msh) li b .nav__tag { display: inline-flex; align-items: center; height: 20px; margin-inline-start: 4px; padding: 0 8px; border-radius: 5px; background: var(--lime); color: #0A0A0A; font-size: var(--fs-micro); font-style: normal; font-weight: var(--w-ui); letter-spacing: 0; line-height: 1; vertical-align: 1px; }
+:is(.mpn, .msh) :is(li, .msh__news) b .nav__tag { display: inline-flex; align-items: center; height: 20px; margin-inline-start: 4px; padding: 0 8px; border-radius: 5px; background: var(--lime); color: #0A0A0A; font-size: var(--fs-micro); font-style: normal; font-weight: var(--w-ui); letter-spacing: 0; line-height: 1; vertical-align: 1px; }
 :is(.mpn, .msh) .nav__all { display: inline-flex; align-items: center; align-self: flex-start; font-weight: var(--w-ui); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 4px; }
 .mpn .nav__all { margin: auto -10px 0; padding: 8px 10px; outline-offset: -3px; }
 
@@ -139,12 +148,16 @@
   .nav .nav__ic { width: 44px; height: 44px; }
   .nav .nav__cta { height: 40px; margin-inline: 4px 2px; }
   .nav.is-open .nav__cta { display: none; }
+  /* the first screen of the menu has its own row for the news, so the bar does not say it twice */
+  .nav.is-open .nav__news { display: none; }
   .nav .nav__menu { display: block; }
   .nav__menu i { position: absolute; inset-inline: 13px; top: 17px; height: 2px; background: currentColor; transition: rotate .24s var(--ease-out), translate .24s var(--ease-out); }
   .nav__menu i + i { top: 25px; }
   .nav.is-open .nav__menu i { translate: 0 4px; rotate: 45deg; }
   .nav.is-open .nav__menu i + i { translate: 0 -4px; rotate: -45deg; }
 }
+/* A narrow phone: Search is a row on the first screen of the menu (render.ts), not a button of the bar. */
+@media (max-width: 559px) { .nav .nav__search { display: none; } }
 .menu-open { overflow: hidden; }
 
 .msh { position: fixed; inset: var(--nav-bottom, 60px) 0 0; z-index: var(--z-nav); display: flex; flex-direction: column; background: var(--paper); animation: msh-in .24s var(--ease-out); }
@@ -158,6 +171,15 @@
 .msh__one nav li { border-bottom: 1px solid var(--line); }
 .msh .msh__one nav li > * { display: flex; align-items: center; justify-content: space-between; width: 100%; min-height: 72px; border-radius: var(--r-xs); font-size: 26px; font-weight: var(--w-head); letter-spacing: var(--track-tight); line-height: 1.15; }
 .msh__one nav svg { color: var(--ink-3); }
+/* The first screen also holds a search field and, under About, what is hot: a flat panel, the tag, the name, one line. */
+.msh .msh__search { display: flex; align-items: center; gap: 10px; width: 100%; min-height: 48px; margin: 8px 0 4px; padding-inline: 14px; border-radius: var(--r-md); background: var(--paper-2); color: var(--ink-3); font-size: var(--fs-body); }
+@media (min-width: 560px) { .msh .msh__search { display: none; } }
+.msh .msh__news { display: block; margin-top: 24px; padding: 14px 16px 15px; border-radius: var(--r-md); background: var(--paper-2); }
+.msh .msh__news b { display: block; font-size: var(--fs-lead); font-weight: var(--w-ui); line-height: 1.3; }
+.msh .msh__news small { display: block; margin-top: 3px; color: var(--ink-2); font-size: var(--fs-ui); line-height: 1.4; text-wrap: balance; }
+:root[lang^='ja'] .msh .msh__news small { word-break: auto-phrase; line-break: strict; }
+:is(.msh__news, .msh__search):focus-visible { outline: 2px solid var(--focus-color, var(--ink)); outline-offset: 2px; }
+@media (hover: hover) { .msh .msh__news:hover, .msh .msh__search:hover { background: var(--a-10); } }
 .msh__util { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding-top: 20px; }
 .msh .msh__util button { color: var(--ink-2); font-weight: var(--w-ui); }
 .msh .msh__util [data-open] { display: flex; align-items: center; gap: 10px; min-height: 44px; padding-inline-end: 10px; font-size: var(--fs-body); }
