@@ -19,8 +19,9 @@ const htmlFiles = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
     e.isDirectory() ? htmlFiles(join(dir, e.name)) : e.name.endsWith('.html') ? [join(dir, e.name)] : []);
 
-/** `<script src>` and `<link href>` that point at a stylesheet or script of /revolution/ by site path. */
-const BY_SITE_PATH = /<(?:link|script)\b[^>]*?\b(?:href|src)="(\/revolution\/[^"#?]+\.(?:css|js))(\?[^"#]*)?"/g;
+/** `<script src>` and `<link href>` that point at a stylesheet or script of /revolution/ by site path. A modulepreload link
+ *  names a hashed chunk by the address its importer resolves to, which has no ?v=: tests/built/preview-asset-versions.test.ts. */
+const BY_SITE_PATH = /<(?:link|script)\b(?![^>]*\brel="modulepreload")[^>]*?\b(?:href|src)="(\/revolution\/[^"#?]+\.(?:css|js))(\?[^"#]*)?"/g;
 
 const pages = htmlFiles(DIST).map((file) => [relative(DIST, file), file] as const);
 const linking = pages.filter(([, file]) => readFileSync(file, 'utf8').includes('/revolution/assets/'));

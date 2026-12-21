@@ -15,8 +15,6 @@ import { Pipeline } from './showcase';
 import { Apps } from './apps';
 import { Broken } from './broken';
 import { WrappedPromo } from './wrapped-promo';
-import { HeroB } from './hero-b';
-import { HeroC } from './hero-c';
 import { shownHero, HERO_SRCSET, HERO_SIZES } from './hero-test';
 import { onBeat, POINT, sendBeat } from './data/hero-story';
 import { LibraryPage, CasesPage, StackPage, AppPage } from './pages2';
@@ -752,8 +750,8 @@ function Page() {
       {!phone && new URLSearchParams(location.search).has("takes") && <Takes />}
     <main id="main">
       {/* a is the hero; b and c stay behind ?hero= (hero-test.ts, the test is off): a the portrait in the middle, b the product window, c the person beside one lead */}
-      {variant === 'b' ? <HeroB phone={phone} theme={theme} />
-        : variant === 'c' ? <HeroC phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} person={<Me />} />
+      {variant === 'b' && HeroB ? <HeroB phone={phone} theme={theme} />
+        : variant === 'c' && HeroC ? <HeroC phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} person={<Me />} />
         : phone ? <PhoneHero /> : <Hero />}
       <div className="logos" aria-label="Where I worked"><div>{[0, 1].flatMap((c) => logos.map((l) => <LogoLink key={c + l.src} l={l} hidden={!!c}><img src={l.src} alt={c ? '' : l.alt} aria-hidden={c ? true : undefined} style={vars({ '--k': l.k ?? 1 })} /></LogoLink>))}</div></div>
       {/* AI Wrapped, promoted from 21.12.2026 (Wojciech, 20.12): the first block after the logos */}
@@ -765,4 +763,15 @@ function Page() {
     <BookDialog />
   </>);
 }
-if (!LIB) mount(<Page />);
+/* Versions b and c of the hero test (hero-test.ts) are off: everybody gets a. Their code, and the motion library only c uses
+   (about 150 kB of the bundle), is fetched for a visit that shows one of them (?hero=b, ?hero=c, or a split switched on
+   again), before React replaces the prerendered page, so nothing flashes. */
+let HeroB: typeof import('./hero-b').HeroB | undefined;
+let HeroC: typeof import('./hero-c').HeroC | undefined;
+async function loadHero(): Promise<void> {
+  if (document.body.dataset.page) return;
+  const v = shownHero();
+  if (v === 'b') HeroB = (await import('./hero-b')).HeroB;
+  else if (v === 'c') HeroC = (await import('./hero-c')).HeroC;
+}
+if (!LIB) mount(async () => { await loadHero(); return <Page />; });
