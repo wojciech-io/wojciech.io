@@ -23,5 +23,6 @@ export function drawHeroLand(canvas: HTMLCanvasElement, year: Year, { dark = tru
   drawMap(canvas, year, dark, size, size, 1, words, true);
 }
 
-export { EN_WORDS, pictureWords, type Words } from './words';
+export { EN_WORDS, personaNames, pictureWords, type Words } from './words';
+export { PERSONAS, PERSONA_MARK, aiAge, ageBand, derivePersona, personaOf, type Persona, type PersonaId } from './persona';
 export { sampleYear, SAMPLE } from './sample';

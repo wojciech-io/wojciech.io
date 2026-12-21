@@ -21,6 +21,7 @@ export function sampleYear(t: T = EN): Year {
       { name: t('Garden plans'), share: 8, level: 1, tool: gemini },
     ],
     facts: { question: t('Can basil live with mint?'), request: t('Make it shorter'), threadDays: 11, learned: t('SQL') },
+    persona: { id: 'analyst', why: t('Every launch this year waited until you had checked the numbers.') },
   };
 }
 

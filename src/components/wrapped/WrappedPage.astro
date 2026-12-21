@@ -7,6 +7,7 @@ import { LANG_META, wrappedAlternates, wrappedT, type Lang } from '../../lib/wra
 import { promptFor, templateValues } from '../../lib/wrapped/prompt';
 import { sampleYear } from '../../lib/wrapped/sample';
 import { listOf, pictureWords } from '../../lib/wrapped/words';
+import { PERSONA_MARK, aiAge } from '../../lib/wrapped/persona';
 import type { PageData } from '../../lib/wrapped/page';
 import '../../styles/wrapped.css';
 
@@ -34,6 +35,8 @@ const FAQ = [
   [t('Which assistants work?'), t('Any assistant that can see your past chats: ChatGPT with memory on, Claude, Gemini or Copilot. Without memory it can only describe the chat you are in.')],
   [t('Can I change what is on the picture?'), t('Yes. The answer is plain text. Edit or delete any line before you paste it.')],
   [t('What if I use more than one assistant?'), t('Ask each one and paste every answer. The picture adds them up, and you set how much of the year each one had.')],
+  [t('Where does my persona come from?'), t('Your assistant picks one from a list of ten and says why. If it leaves that out, the page picks one from your topics and their shares.')],
+  [t('How is my AI age worked out?'), t('From your answer, in your browser. Deeper work and longer chats add years, and many small topics take a few away. It is a bit of fun: nothing is measured and nobody is compared.')],
 ];
 const schema = [
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
@@ -97,6 +100,31 @@ const data: PageData = {
     example: t('Example {year} with AI: {themes}.'),
     line: t('Here is where my 2026 with AI went. Yours takes one prompt: {url}'),
     subject: t('My {year} with AI'),
+    personaLine: t('{persona}, AI age {age}.'),
+  },
+  /* The reveal before the picture: the persona, then the AI age. */
+  reveal: {
+    taglines: {
+      architect: t('Your year went into things that now run without you.'),
+      analyst: t('Every hunch you had this year had to show its numbers.'),
+      ghostwriter: t('Your drafts got sharper, and nobody needs to know why.'),
+      explorer: t('New topic, new tab. Your curiosity has no off switch.'),
+      'deep-diver': t('One subject, all year, all the way down.'),
+      marathoner: t('Your chats run for days, and you see them through.'),
+      sprinter: t('Quick question, quick answer, back to work.'),
+      'night-owl': t('Your best ideas show up after dark, and so do you.'),
+      fixer: t('You bring the broken thing and leave with it working.'),
+      scholar: t('You came to learn, and you kept the notes.'),
+    },
+    bands: [
+      t('Young at heart: you ask fast and hop between topics.'),
+      t('Old enough to plan, young enough to try anything once.'),
+      t('You arrive with a plan and stay until it works.'),
+      t('Long chats and deep work: an old soul with fast hands.'),
+    ],
+    by: t('{tool} picked this from your year.'),
+    derived: t('Worked out in your browser from your topics and their shares.'),
+    marks: PERSONA_MARK,
   },
 };
 const cli = t('There is also a <a>command line version</a> that reads your chat exports on your own computer.').replace('<a>', '<a class="wr-link" href="https://github.com/wojciechluszczynski/ai-wrapped-cli" rel="noopener">');
@@ -154,7 +182,7 @@ const cli = t('There is also a <a>command line version</a> that reads your chat 
           </div>
         </div>
 
-        <div class="wr-out" data-w="result" role="group" aria-label={t('Your picture')}>
+        <div class="wr-out" data-w="result" role="group" aria-label={t('Your picture')} tabindex="-1">
           <div class="wr-ctl">
             {controls.map((c) => (
               <fieldset class="wr-seg">
@@ -169,8 +197,25 @@ const cli = t('There is also a <a>command line version</a> that reads your chat 
             <span class="wr-frame" data-w="frame">
               <span class="wr-story" data-w="story" aria-hidden="true"><i></i><i></i><i></i></span>
               <canvas data-w="canvas" role="img" width="1080" height="1350" aria-labelledby="wr-about"></canvas>
+              <span class="wr-deck" data-w="deck" hidden>
+                <span class="wr-story wr-deck__bars" aria-hidden="true"><i></i><i></i></span>
+                <span class="wr-slide wr-slide--who" data-w="who">
+                  <span class="wr-slide__disc" aria-hidden="true"><svg viewBox="0 0 24 24"><path data-w="who-mark" fill-rule="evenodd" d={PERSONA_MARK.analyst} /></svg></span>
+                  <span class="wr-slide__k">{t('Your AI persona')}</span>
+                  <span class="wr-slide__big" data-w="who-name"></span>
+                  <span class="wr-slide__p" data-w="who-why"></span>
+                  <span class="wr-slide__s" data-w="who-by"></span>
+                </span>
+                <span class="wr-slide wr-slide--age" data-w="age" hidden>
+                  <span class="wr-slide__k">{t('Your AI age')}</span>
+                  <span class="wr-slide__num" data-w="age-n"></span>
+                  <span class="wr-slide__p" data-w="age-why"></span>
+                  <span class="wr-slide__s">{t('Worked out from your answer: deeper work and longer chats add years. Just for fun, and not compared with anyone.')}</span>
+                </span>
+                <button type="button" class="wr-skip" data-w="skip">{t('Skip')}</button>
+              </span>
             </span>
-            <p class="sr-only" id="wr-about" data-w="about">{t('Example {year} with AI: {themes}.', { year: 2026, themes: listOf(data.words, data.sample.themes.map((x) => `${x.name} ${x.share}%`)) })}</p>
+            <p class="sr-only" id="wr-about" data-w="about">{t('Example {year} with AI: {themes}.', { year: 2026, themes: listOf(data.words, data.sample.themes.map((x) => `${x.name} ${x.share}%`)) })} {data.sample.persona ? t('{persona}, AI age {age}.', { persona: data.words.personas[data.sample.persona.id], age: aiAge(data.sample) }) : ''}</p>
             <figcaption class="wr-example">{t('Example year. Paste your answer to see yours.')}</figcaption>
           </figure>
         </div>

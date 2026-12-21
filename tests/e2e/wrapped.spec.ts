@@ -6,8 +6,11 @@ const ANSWER = `Here is your year:
 {"tool":"Claude","model":"Opus 5.5","themes":[{"name":"Board decks","share":34,"level":3},{"name":"Hiring notes","share":22,"level":2},{"name":"Python scripts","share":20,"level":4},{"name":"Trip to Lisbon","share":14,"level":1},{"name":"Sourdough","share":10,"level":1}],"question":"Why do cats knock things over?","request":"Make it warmer","threadDays":9,"learned":"Python"}
 \`\`\``;
 
+/* the same year with the persona and its reason, as the prompt now asks */
+const WITH_PERSONA = ANSWER.replace('"learned":"Python"}', '"learned":"Python","persona":"fixer","why":"You turned every broken script into a working one by Friday."}');
+
 /* the answer an assistant gives in Polish, with the keys kept in English as the prompt asks */
-const POLISH = `{"tool":"ChatGPT","model":"GPT-5","themes":[{"name":"Oferty dla klientów","share":40,"level":3},{"name":"Nauka hiszpańskiego","share":35,"level":2},{"name":"Przepisy","share":25,"level":1}],"question":"Czy kot może jeść ogórka?","request":"Popraw przecinki","threadDays":4,"learned":"Excel"}`;
+const POLISH = `{"tool":"ChatGPT","model":"GPT-5","themes":[{"name":"Oferty dla klientów","share":40,"level":3},{"name":"Nauka hiszpańskiego","share":35,"level":2},{"name":"Przepisy","share":25,"level":1}],"question":"Czy kot może jeść ogórka?","request":"Popraw przecinki","threadDays":4,"learned":"Excel","persona":"Analityk","why":"Każdą ofertę liczysz dwa razy."}`;
 
 /* the same in Arabic, with Arabic-Indic digits */
 const ARABIC = `{"tool":"Gemini","themes":[{"name":"خطط التسويق","share":٥٠,"level":3},{"name":"تعلم البرمجة","share":٣٠,"level":4},{"name":"وصفات","share":٢٠,"level":1}],"question":"لماذا السماء زرقاء؟","request":"اختصر","threadDays":٣,"learned":"بايثون"}`;
@@ -74,6 +77,7 @@ test.describe('AI Wrapped', () => {
     await expect(page.locator('[data-wrapped][data-ready]')).toBeAttached();
     await paste(page, ANSWER.replaceAll('Board decks', `Board ${MARK}`).replace('Make it warmer', `${MARK} please`));
     await expect(page.locator('[data-wrapped]')).toHaveAttribute('data-state', 'mine');
+    await page.getByRole('button', { name: 'Skip' }).click();
     await page.getByRole('img', { name: /Your 2026 with AI/ }).click();
     await page.getByRole('radio', { name: 'Story' }).check();
     await paste(page, 'not an answer at all');
@@ -110,6 +114,10 @@ test.describe('AI Wrapped', () => {
     await paste(page, POLISH);
     await expect(page.locator('[data-wrapped]')).toHaveAttribute('data-state', 'mine');
     await expect(page.getByRole('img', { name: /Oferty dla klientów 40%/ })).toBeVisible();
+    /* the persona named in Polish counts, and the reveal speaks Polish */
+    await expect(page.locator('[data-w="who-name"]')).toHaveText('Analityk');
+    await expect(page.locator('[data-w="who-by"]')).toHaveText('ChatGPT wybrał to na podstawie twojego roku.');
+    await expect(page.getByRole('img', { name: /Analityk, wiek AI \d+\./ })).toBeAttached();
   });
 
   test('Arabic: right to left, and Arabic digits are read', async ({ page }) => {
@@ -171,6 +179,62 @@ test.describe('AI Wrapped', () => {
     await page.waitForTimeout(800);
     await expect(tool).not.toHaveAttribute('data-playing', /.*/);
     await expect(page.getByRole('radio', { name: 'Map' })).toBeChecked();
+  });
+
+  test('the reveal: the persona, then the AI age, then the picture', async ({ page }) => {
+    await open(page, '/wrapped/');
+    const deck = page.locator('[data-w="deck"]');
+    await paste(page, WITH_PERSONA);
+    await expect(deck).toBeVisible();
+    await expect(page.locator('[data-w="who-name"]')).toHaveText('The Fixer');
+    await expect(page.locator('[data-w="who-why"]')).toHaveText('You turned every broken script into a working one by Friday.');
+    await expect(page.locator('[data-w="who-by"]')).toHaveText('Claude picked this from your year.');
+    /* a tap moves on: the age, counted from the answer, with the line that says how */
+    await deck.click({ position: { x: 40, y: 200 } });
+    await expect(page.locator('[data-w="age"]')).toBeVisible();
+    await expect(page.locator('[data-w="age-n"]')).toHaveText(/^\d{2}$/);
+    await expect(page.locator('[data-w="age"]')).toContainText('not compared with anyone');
+    /* the slides move on by themselves, and the picture carries the persona and the age */
+    await expect(deck).toBeHidden({ timeout: 6000 });
+    const age = await page.locator('[data-w="age-n"]').textContent();
+    await expect(page.locator('#wr-about')).toContainText(`The Fixer, AI age ${age}.`);
+    /* a second answer adds to the year without a second reveal */
+    await paste(page, POLISH);
+    await expect(page.getByRole('img', { name: /Oferty/ })).toBeAttached();
+    await expect(deck).toBeHidden();
+  });
+
+  test('Skip ends the reveal, Escape too, and an answer without a persona still gets one', async ({ page }) => {
+    await open(page, '/wrapped/');
+    const deck = page.locator('[data-w="deck"]');
+    await paste(page, ANSWER);
+    await expect(deck).toBeVisible();
+    await expect(page.locator('[data-w="who-name"]')).toHaveText('The Analyst');
+    await expect(page.locator('[data-w="who-by"]')).toHaveText('Worked out in your browser from your topics and their shares.');
+    await page.getByRole('button', { name: 'Skip' }).click();
+    await expect(deck).toBeHidden();
+    await page.getByRole('button', { name: 'Start again' }).click();
+    await paste(page, WITH_PERSONA.replace('"fixer"', '"wizard"'));
+    await expect(deck).toBeVisible();
+    await expect(page.locator('[data-w="who-name"]')).toHaveText('The Analyst');
+    await page.getByRole('button', { name: 'Skip' }).focus();
+    await page.keyboard.press('Escape');
+    await expect(deck).toBeHidden();
+  });
+
+  test('with reduced motion the reveal still comes, and nothing in it moves', async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await open(page, '/wrapped/');
+    await paste(page, WITH_PERSONA);
+    const who = page.locator('[data-w="who"]');
+    await expect(who).toBeVisible();
+    expect(await who.evaluate((e) => [getComputedStyle(e).animationName, getComputedStyle(e.querySelector('.wr-slide__disc')!).animationName])).toEqual(['none', 'none']);
+    await page.locator('[data-w="deck"]').click({ position: { x: 40, y: 200 } });
+    /* the age is there at once, not counted up */
+    const n = await page.locator('[data-w="age-n"]').textContent();
+    expect(n).toMatch(/^\d{2}$/);
+    await page.waitForTimeout(300);
+    await expect(page.locator('[data-w="age-n"]')).toHaveText(n!);
   });
 
   for (const lang of ['de', 'dk', 'no', 'jp', 'it', 'es']) {

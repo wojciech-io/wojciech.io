@@ -4,6 +4,7 @@
    is wrapped so that a failure says what to do next instead of breaking the page. */
 import { add, share, understand, yearOf, type Answer, type Problem } from './answer';
 import { drawWrapped, type Format, type Variant } from './index';
+import { aiAge, ageBand, type PersonaId } from './persona';
 import type { Year } from './types';
 import { listOf, type Words } from './words';
 
@@ -11,7 +12,8 @@ export interface PageData {
   lang: string; url: string; file: string; prompt: string; examples: string[]; sample: Year; words: Words;
   ui: Record<'pasteFirst' | Problem | 'added' | 'updated' | 'removed' | 'cleared' | 'copied' | 'opened' | 'copiedFor' | 'pasteHere' | 'clipboardEmpty' | 'copyBlocked'
     | 'saved' | 'saveFailed' | 'shareFailed' | 'imageCopied' | 'imageBlocked'
-    | 'remove' | 'removeLabel' | 'partLabel' | 'yours' | 'example' | 'line' | 'subject', string>;
+    | 'remove' | 'removeLabel' | 'partLabel' | 'yours' | 'example' | 'line' | 'subject' | 'personaLine', string>;
+  reveal: { taglines: Record<PersonaId, string>; bands: string[]; by: string; derived: string; marks: Record<PersonaId, string> };
 }
 
 const fill = (s: string, vars: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
@@ -28,23 +30,26 @@ function facesFor(text: string) {
     return loaded.get(key)!;
   })));
 }
-const textOf = (y: Year, w: Words) => [w.mine, w.withAi, w.myYear, w.best, w.typed, w.longest, w.skill, ...y.themes.map((t) => t.name), ...y.tools.map((t) => `${t.name} ${t.model ?? ''}`), ...Object.values(y.facts).map(String)].join(' ');
+const textOf = (y: Year, w: Words) => [w.mine, w.withAi, w.myYear, w.best, w.typed, w.longest, w.skill, w.age, y.persona ? w.personas[y.persona.id] : '', ...y.themes.map((t) => t.name), ...y.tools.map((t) => `${t.name} ${t.model ?? ''}`), ...Object.values(y.facts).map(String)].join(' ');
 
 export function mount(root: HTMLElement) {
   const $ = <T extends HTMLElement>(s: string) => root.querySelector(s) as T;
   const data = JSON.parse(root.querySelector('script[data-w="data"]')?.textContent || 'null') as PageData | null;
   if (!data) return;
-  const { ui, words } = data;
+  const { ui, words, reveal: rv } = data;
   const canvas = $<HTMLCanvasElement>('[data-w="canvas"]'), field = $<HTMLTextAreaElement>('[data-w="field"]'), about = $('[data-w="about"]');
   const error = $('[data-w="error"]'), status = $('[data-w="status"]'), tools = $('[data-w="tools"]'), list = $('[data-w="list"]');
   const frame = $('[data-w="frame"]'), story = $('[data-w="story"]');
   const acts = $('[data-w="acts"]'), result = $('[data-w="result"]'), hint = $('[data-w="hint"]'), pasteButton = $<HTMLButtonElement>('[data-w="paste"]');
   let answers: Answer[] = [], variant: Variant = 'map', format: Format = 'feed', dark = false, queued = 0, sweep = false;
+  /* "Analityk" in a Polish answer is the analyst: the persona names of the page's language count as well as the ids */
+  const aliases = Object.fromEntries(Object.entries(words.personas).map(([id, name]) => [name, id as PersonaId]));
 
   const year = (): Year => (answers.length ? yearOf(answers) : data.sample);
   const say = (s: string) => { status.textContent = ''; requestAnimationFrame(() => { status.textContent = s; }); };
   /* The description of the picture for screen readers sits in its own element: an aria-label on the canvas would be copied into error reports with every click. */
-  const describe = (y: Year) => fill(answers.length ? ui.yours : ui.example, { year: y.year, themes: listOf(words, y.themes.map((t) => `${t.name} ${t.share}%`)) });
+  const describe = (y: Year) => [fill(answers.length ? ui.yours : ui.example, { year: y.year, themes: listOf(words, y.themes.map((t) => `${t.name} ${t.share}%`)) }),
+    y.persona ? fill(ui.personaLine, { persona: words.personas[y.persona.id], age: aiAge(y) }) : ''].join(' ').trim();
 
   const paint = (target: HTMLCanvasElement, y: Year, scale: number) => drawWrapped(target, y, { variant, format, dark, scale, words });
   const draw = () => {
@@ -115,7 +120,7 @@ export function mount(root: HTMLElement) {
   const take = (focus = true) => {
     error.textContent = ''; field.removeAttribute('aria-invalid');
     let found: Answer[] = [], problem: Problem | undefined;
-    try { ({ answers: found, problem } = understand(field.value, data.examples)); } catch { problem = 'broken'; }
+    try { ({ answers: found, problem } = understand(field.value, data.examples, aliases)); } catch { problem = 'broken'; }
     if (!found.length) return fail(problem === 'empty' ? ui.pasteFirst : ui[problem ?? 'nothing'], focus);
     const before = answers.length;
     for (const a of found) answers = add(answers, { ...a, weight: answers.length ? 0 : 100 });
@@ -123,7 +128,9 @@ export function mount(root: HTMLElement) {
     field.value = ''; showTools(); stopStory(true);
     /* the story may have stopped on another picture: the visitor's own year opens on the map unless they chose one */
     if (!picked && variant !== 'map') { variant = 'map'; const r = root.querySelector<HTMLInputElement>('input[name="w-variant"][value="map"]'); if (r) r.checked = true; }
-    sweep = true; draw();
+    /* the first year of a visit opens with the reveal: the persona, then the AI age, then the picture under the sweep */
+    if (before || !startReveal(year())) sweep = true;
+    draw();
     /* the analytics module loads only after consent, in ConsentAnalytics: the page hands it the count and nothing else */
     window.dispatchEvent(new CustomEvent('wio:wrapped-made', { detail: { answers: answers.length } }));
     const names = found.map((a) => a.tool);
@@ -138,7 +145,7 @@ export function mount(root: HTMLElement) {
   const check = (loud: boolean, focus = true) => {
     if (!field.value.trim()) { error.textContent = ''; field.removeAttribute('aria-invalid'); return; }
     let ok = false;
-    try { ok = understand(field.value, data.examples).answers.length > 0; } catch { ok = false; }
+    try { ok = understand(field.value, data.examples, aliases).answers.length > 0; } catch { ok = false; }
     if (ok || loud) take(focus);
   };
   field.addEventListener('input', (e) => {
@@ -171,7 +178,7 @@ export function mount(root: HTMLElement) {
       );
     });
   }
-  $('[data-w="reset"]').addEventListener('click', () => { answers = []; showTools(); draw(); say(ui.cleared); field.focus(); });
+  $('[data-w="reset"]').addEventListener('click', () => { endReveal(false); answers = []; showTools(); draw(); say(ui.cleared); field.focus(); });
 
   /* the prompt opens below, selected, when the browser will not copy it */
   function openPrompt() {
@@ -218,8 +225,64 @@ export function mount(root: HTMLElement) {
   const onVisible = () => { if (!root.isConnected) return document.removeEventListener('visibilitychange', onVisible); if (document.hidden) stopStory(false); else playStory(); };
   document.addEventListener('visibilitychange', onVisible);
   still.addEventListener?.('change', () => (still.matches ? stopStory(false) : playStory()));
-  field.addEventListener('focus', () => stopStory(true));
+  field.addEventListener('focus', () => { stopStory(true); endReveal(); });
   frame.addEventListener('pointerdown', () => stopStory(true));
+
+  /* The reveal, like the slides of a year in review: the persona card, then the AI age, then the picture. Each slide moves on by
+     itself, a tap moves on at once, Skip or Escape ends it. With reduced motion the slides change without any movement. */
+  const deck = $('[data-w="deck"]'), who = $('[data-w="who"]'), agePane = $('[data-w="age"]'), skip = $<HTMLButtonElement>('[data-w="skip"]');
+  const deckBars = [...deck.querySelectorAll('.wr-deck__bars i')], SLIDES = [4400, 4000];
+  let step = -1, slideTimer = 0, counting = 0, shownAge = 0;
+  deck.style.setProperty('--beat', `${SLIDES[0]}ms`);
+  function startReveal(y: Year) {
+    const p = y.persona; if (!p) return false;
+    const name = words.personas[p.id], why = p.why || rv.taglines[p.id], age = aiAge(y);
+    $('[data-w="who-mark"]').setAttribute('d', rv.marks[p.id]);
+    $('[data-w="who-name"]').textContent = name; $('[data-w="who-why"]').textContent = why;
+    $('[data-w="who-by"]').textContent = p.by ? fill(rv.by, { tool: p.by }) : rv.derived;
+    $('[data-w="age-why"]').textContent = rv.bands[ageBand(age)];
+    shownAge = age; deck.hidden = false; root.dataset.revealing = '1';
+    say(`${name}. ${why} ${fill(ui.personaLine, { persona: name, age })}`);
+    showSlide(0);
+    return true;
+  }
+  function showSlide(i: number) {
+    step = i; who.hidden = i !== 0; agePane.hidden = i !== 1;
+    deck.dataset.slide = i ? 'age' : 'who'; deck.style.setProperty('--beat', `${SLIDES[i]}ms`);
+    deckBars.forEach((b, k) => { b.className = k < i ? 'done' : ''; });
+    void deck.offsetWidth; deckBars[i]?.classList.add('now');
+    const pane = i ? agePane : who; pane.classList.remove('wr-in'); void pane.offsetWidth; pane.classList.add('wr-in');
+    if (i === 1) countUp();
+    clearTimeout(slideTimer);
+    if (!document.hidden) slideTimer = window.setTimeout(nextSlide, SLIDES[i]);
+  }
+  function nextSlide() { if (step === 0) showSlide(1); else endReveal(); }
+  /* the age counts up to itself, quickly; with reduced motion it is simply there */
+  function countUp() {
+    const out = $('[data-w="age-n"]'); cancelAnimationFrame(counting);
+    if (still.matches) { out.textContent = String(shownAge); return; }
+    const from = Math.max(1, shownAge - 24), t0 = performance.now(), run = (now: number) => {
+      const k = Math.min(1, (now - t0) / 900), e = 1 - (1 - k) ** 3;
+      out.textContent = String(Math.round(from + (shownAge - from) * e));
+      if (k < 1) counting = requestAnimationFrame(run);
+    };
+    counting = requestAnimationFrame(run);
+  }
+  function endReveal(withSweep = true) {
+    clearTimeout(slideTimer); cancelAnimationFrame(counting);
+    if (deck.hidden) return;
+    const hadFocus = deck.contains(document.activeElement);
+    deck.hidden = true; step = -1; root.removeAttribute('data-revealing');
+    if (withSweep) reveal();
+    if (hadFocus) result.focus({ preventScroll: true });
+  }
+  skip.addEventListener('click', (e) => { e.stopPropagation(); endReveal(); });
+  deck.addEventListener('click', () => nextSlide());
+  root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !deck.hidden) { e.preventDefault(); endReveal(); } });
+  document.addEventListener('visibilitychange', () => {
+    if (!root.isConnected || deck.hidden) return;
+    if (document.hidden) clearTimeout(slideTimer); else showSlide(step);
+  });
   function reveal() {
     if (still.matches) return;
     frame.classList.remove('wr-reveal'); void frame.offsetWidth; frame.classList.add('wr-reveal');
@@ -246,7 +309,7 @@ export function mount(root: HTMLElement) {
       if (input.name === 'w-format') { format = input.value as Format; root.dataset.format = format; }
     }
     input.addEventListener('change', () => {
-      stopStory(true);
+      stopStory(true); endReveal();
       if (input.name === 'w-variant') { variant = input.value as Variant; picked = true; }
       if (input.name === 'w-format') { format = input.value as Format; root.dataset.format = format; }
       if (input.name === 'w-theme') { dark = input.value === 'dark'; chosen = true; }

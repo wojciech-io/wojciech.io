@@ -1,3 +1,5 @@
+import type { Persona } from './persona';
+
 /* One table describes the year: every theme says how big it was, how hard, and which tool did it. */
 export type Level = 1 | 2 | 3 | 4;
 export interface Theme { name: string; share: number; level: Level; tool: string }
@@ -10,7 +12,8 @@ export interface Facts {
   /** How many days the longest conversation went on. */ threadDays?: number;
   /** One skill started from zero. */ learned?: string;
 }
-export interface Year { year: number; tools: Tool[]; themes: Theme[]; facts: Facts }
+/** `persona` is what the assistant picked from the list, or what the page worked out; missing only on the land of the hero. */
+export interface Year { year: number; tools: Tool[]; themes: Theme[]; facts: Facts; persona?: Persona }
 
 export const topTheme = (y: Year) => y.themes.reduce((a, t) => (t.share > a.share ? t : a));
 export const shareOf = (y: Year, test: (t: Theme) => boolean) => y.themes.filter(test).reduce((a, t) => a + t.share, 0);

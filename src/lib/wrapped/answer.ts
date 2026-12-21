@@ -3,16 +3,18 @@
    People paste whatever their assistant gave them, so the reader is forgiving: JSON with talk around it, smart quotes,
    trailing commas, comments, unquoted keys, digits from other scripts, a map instead of a list, and when there is no
    JSON at all, a list or a table of topics with percentages. What it cannot read it names, so the page can say why. */
+import { derivePersona, personaOf, type PersonaId } from './persona';
 import { TOOLS, toolIn, toolNamed } from './tools';
 import type { Facts, Level, Theme, Tool, Year } from './types';
 
-export const MAX = { theme: 20, model: 18, question: 44, request: 24, learned: 12, themes: 6, tools: 4 } as const;
+export const MAX = { theme: 20, model: 18, question: 44, request: 24, learned: 12, why: 90, themes: 6, tools: 4 } as const;
 /** The most text the reader looks at. A reply is a few hundred characters; a whole chat export is not an answer. */
 export const LONGEST = 200_000;
 /* More text than this with no answer in it is a whole chat pasted, not a reply. */
 const WORDY = 20_000;
 export interface Part { name: string; share: number; level: Level }
-export interface Answer { tool: string; model?: string; weight: number; parts: Part[]; facts: Facts }
+/** `persona` is set only when the answer names one from the list; `why` is the assistant's one sentence about it. */
+export interface Answer { tool: string; model?: string; weight: number; parts: Part[]; facts: Facts; persona?: PersonaId; why?: string }
 /** Why nothing could be read: nothing pasted, the prompt itself, a reply that was cut or changed, far too much text, or no year in it at all. */
 export type Problem = 'empty' | 'prompt' | 'broken' | 'long' | 'nothing';
 export interface Reading { answers: Answer[]; problem?: Problem }
@@ -109,7 +111,7 @@ const isText = (v: unknown) => typeof v === 'string' && /\p{L}/u.test(v);
 const isNumber = (v: unknown) => typeof v === 'number' || (typeof v === 'string' && v.length < 40 && /^\s*\d+(?:[.,]\d+)?\s*%?\s*$/.test(plainText(v)));
 
 /** One answer out of one parsed object, or null when it holds no theme. */
-function answerOf(raw: unknown, said: Set<string>, context: string): Answer | null {
+function answerOf(raw: unknown, said: Set<string>, context: string, aliases: Record<string, PersonaId>): Answer | null {
   if (!isBag(raw)) return null;
   const o = raw, seen = new Set<string>(), parts: Part[] = [];
   for (const r of themesOf(o)) {
@@ -124,7 +126,10 @@ function answerOf(raw: unknown, said: Set<string>, context: string): Answer | nu
   if (parts.every((p) => p.share <= 0)) parts.forEach((p) => { p.share = 1; });
   const kept = parts.filter((p) => p.share > 0).sort((a, b) => b.share - a.share).slice(0, MAX.themes), shares = hundred(kept.map((p) => p.share)), days = Math.round(num(o.threadDays ?? o.thread_days ?? o.longestThreadDays));
   const named = clean(o.tool, MAX.model, said), model = clean(o.model, MAX.model, said);
+  /* a persona off the list is no persona: the page works one out instead, and a reason without its persona goes with it */
+  const persona = personaOf(o.persona ?? o.type ?? o.archetype, aliases), why = persona ? clean(o.why ?? o.reason, MAX.why, said) : undefined;
   return {
+    persona, why,
     tool: toolNamed(named)?.name ?? toolNamed(model)?.name ?? named ?? toolIn(context)?.name ?? UNNAMED, model, weight: 0,
     parts: kept.map((p, i) => ({ ...p, share: shares[i] })).filter((p) => p.share > 0),
     facts: { question: clean(o.question, MAX.question, said), request: clean(o.request, MAX.request, said), threadDays: days > 1 && days <= 366 ? days : undefined, learned: clean(o.learned, MAX.learned, said) },
@@ -161,15 +166,16 @@ function loose(s: string, said: Set<string>): Answer | null {
   return { tool: toolIn(s)?.name ?? UNNAMED, weight: 0, parts: kept.map((p, i) => ({ ...p, share: shares[i] })).filter((p) => p.share > 0), facts: {} };
 }
 
-/** Reads one or more answers out of pasted text, or says why there was nothing to use. `examples` are the template values of the prompt in the page's language. */
-export function understand(pasted: string, examples: string[] = []): Reading {
+/** Reads one or more answers out of pasted text, or says why there was nothing to use. `examples` are the template values of the
+    prompt in the page's language; `aliases` are the persona names in that language, so "Analityk" counts as the analyst. */
+export function understand(pasted: string, examples: string[] = [], aliases: Record<string, PersonaId> = {}): Reading {
   if (typeof pasted !== 'string' || !pasted.trim()) return { answers: [], problem: 'empty' };
   const said = new Set(examples.map(squash));
   const plain = plainText(pasted.slice(0, LONGEST)), straight = plain.replace(/[\u201c\u201d\u201e\u201f\u00ab\u00bb\u2033\u300c\u300d]/g, '"');
   let open = false;
   for (const s of [plain, straight]) {
     const found = blocks(s); open ||= found.open;
-    const answers = found.map((b) => answerOf(parse(b), said, s)).filter((a): a is Answer => !!a);
+    const answers = found.map((b) => answerOf(parse(b), said, s, aliases)).filter((a): a is Answer => !!a);
     if (answers.length) return { answers };
   }
   const listed = loose(straight, said);
@@ -182,7 +188,7 @@ export function understand(pasted: string, examples: string[] = []): Reading {
 }
 
 /* Reads one or more answers out of pasted text. An empty list means there was nothing to use. */
-export const read = (pasted: string, examples: string[] = []): Answer[] => understand(pasted, examples).answers;
+export const read = (pasted: string, examples: string[] = [], aliases: Record<string, PersonaId> = {}): Answer[] => understand(pasted, examples, aliases).answers;
 
 /* Adds an answer: the same assistant again replaces its older answer, a new one takes an even part of the year. */
 export function add(list: Answer[], next: Answer): Answer[] {
@@ -216,8 +222,12 @@ export function yearOf(list: Answer[], year = 2026): Year {
   const top = [...all.values()].sort((a, b) => b.share - a.share).slice(0, MAX.themes), shares = hundred(top.map((t) => t.share));
   const first = [...list].sort((a, b) => b.weight - a.weight), pick = <K extends keyof Facts>(k: K) => first.find((a) => a.facts[k])?.facts[k];
   const days = Math.max(0, ...list.map((a) => a.facts.threadDays ?? 0));
-  return {
+  const out: Year = {
     year, tools, themes: top.map(({ name, level: l, tool }, i) => ({ name, level: l, tool, share: Math.max(1, shares[i]) })),
     facts: { question: pick('question'), request: pick('request'), learned: pick('learned'), threadDays: days || undefined },
   };
+  /* the persona of the assistant that had most of the year; without one, the page works it out from the whole year */
+  const chose = first.find((a) => a.persona);
+  out.persona = chose?.persona ? { id: chose.persona, why: chose.why, by: chose.tool } : { id: derivePersona(out) };
+  return out;
 }

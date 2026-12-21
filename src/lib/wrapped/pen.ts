@@ -88,10 +88,10 @@ export function pen(canvas: HTMLCanvasElement, W: number, H: number, k: number, 
   const shadow = (color: string, blur: number, ox = 0, oy = 0) => { c.shadowColor = color; c.shadowBlur = blur * k; c.shadowOffsetX = ox * k; c.shadowOffsetY = oy * k; };
   const noShadow = () => { c.shadowColor = 'transparent'; c.shadowBlur = 0; c.shadowOffsetX = 0; c.shadowOffsetY = 0; };
   /* A maker's mark is a logo: never mirrored. */
-  const mark = (d: string, x: number, y: number, size: number, color: string | CanvasGradient, grid = 24) => {
+  const mark = (d: string, x: number, y: number, size: number, color: string | CanvasGradient, grid = 24, rule: CanvasFillRule = 'nonzero') => {
     c.save();
     if (mirror) { c.translate(x + size, y); c.scale(-size / grid, size / grid); } else { c.translate(x, y); c.scale(size / grid, size / grid); }
-    c.fillStyle = color; c.fill(new Path2D(d)); c.restore();
+    c.fillStyle = color; c.fill(new Path2D(d), rule); c.restore();
   };
   /* The signature: the small mark and the address, nothing more. */
   const sign = (x: number, y: number, color: string, address = 'wojciech.io/wrapped') => { mark(WL, x - 7, y - 33, 44, color, 64); text(address, x + 46, y, { size: 30, weight: 400, track: -0.015, color }); };
