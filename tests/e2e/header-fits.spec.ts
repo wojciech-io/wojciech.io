@@ -13,7 +13,7 @@ const PAGES = ['', 'insights/'] as const; // the Home, then a page of the other 
 const WIDTHS = [320, 360, 375, 390, 412, 430, 768, 900, 1100, 1280, 1440] as const;
 // The cell of the pill, in px, from which menu.css shows each state of it (the container queries in menu.css): the bare name "Wrapped"
 // without an outline, the hook ("Your AI age?") without an outline, the hook in an outlined pill, the long label.
-const COMPACT = 102, HOOK = 126, OUTLINED = 172, LONG = 386;
+const COMPACT = 102, HOOK = 128, OUTLINED = 182, LONG = 386;
 const stateAt = (cell: number) => (cell >= LONG ? 'nav__news-l' : cell >= HOOK ? 'nav__news-s' : 'nav__news-x');
 // a cell within half a pixel of a threshold may land on either side of it
 const nearEdge = (cell: number) => [COMPACT, HOOK, OUTLINED, LONG].some((t) => Math.abs(cell - t) < 0.5);
