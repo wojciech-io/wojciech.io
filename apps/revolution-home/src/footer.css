@@ -26,6 +26,12 @@
 .pf__up { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0; border: 0; background: none; color: #f5f5f3; font: var(--w-ui) var(--fs-ui) var(--font); cursor: pointer; }
 .pf__up i { font-style: normal; }
 .pf :focus-visible { outline-color: var(--lime); }
+/* A label that runs to two lines gets two even lines, not one long line and a short tail. */
+.pf__cols a span { text-wrap: balance; }
+/* Japanese has no spaces, so a browser may break a line after any character, even inside プライバシー. The footer and the
+   sign-up form break between phrases, as the headings do (app.css), and a link in the consent line never splits. */
+:root[lang^="ja"] :is(.pf, .fnl, .q-nlf) { word-break: auto-phrase; line-break: strict; }
+:root[lang^="ja"] .q-nlf__c a { white-space: nowrap; }
 /* AI Espresso above the columns (Wojciech, 17.12.2026): the layout and words of the Astro block (chrome-astro.css), so both
    halves of the site close the same way. Repeated here because chrome.css copies only the footer's own classes. The footer
    is dark in both themes, so the form takes fixed colours instead of the theme's. */
@@ -65,7 +71,9 @@
   .end .pf { margin: 64px -18px 0; }
   .pf__in, .pf__base { width: calc(100% - 40px); }
   .pf__in { grid-template-columns: minmax(0, 1fr); gap: 48px; padding-block: 48px; }
-  .pf__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 36px 16px; }
+  /* two columns that each take the width of their longest label, not half of the row each: on a phone the Japanese
+     "ご相談いただけること" needs 150 px and half of the row leaves it 142, so it ended on a line of its own with two characters */
+  .pf__cols { grid-template-columns: repeat(2, minmax(0, max-content)); justify-content: start; gap: 36px 24px; }
   .pf__cols a { min-height: 44px; }
   .pf__socs { width: 100%; margin-bottom: 4px; }
   /* seven marks since Pinterest (17.12.2026): 7 × 44 px and the gaps are 344 px, a 375 px phone has 335, so they give a little */
