@@ -28,7 +28,7 @@ export function People() {
         {shown.map((p) => (
           <li key={p.name}>
             <figure className="hs-person">
-              <blockquote>“{p.text}”</blockquote>
+              <blockquote lang="en" dir="ltr">“{p.text}”</blockquote>
               <figcaption>
                 {p.img && <img src={p.img} alt="" width="88" height="88" loading="lazy" decoding="async" />}
                 <span><b>{p.name}</b><small>{p.role}</small><small>{p.rel}</small>{p.translated && <small>Translated from Polish</small>}</span>

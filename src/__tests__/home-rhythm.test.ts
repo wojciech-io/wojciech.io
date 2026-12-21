@@ -71,6 +71,12 @@ describe('People on the Home', () => {
     expect(rule(sections, '.hs-person .hs-faces img')).toMatch(/filter: grayscale\(1\)/);
   });
 
+  it('sets the English quotes left to right, on the right edge of an Arabic card', () => {
+    // the quotes stay English in every language; in an RTL page the quotation marks and the full stop would land on the wrong sides
+    expect(people).toMatch(/<blockquote lang="en" dir="ltr">“\{p\.text\}”<\/blockquote>/);
+    expect(sections).toMatch(/^\[dir="rtl"\] \.hs-person blockquote\[dir="ltr"\] \{ text-align: right; \}$/m);
+  });
+
   it('lets a section heading take the whole row', () => {
     expect(rule(sections, '.hs__top')).not.toMatch(/max-width/);
   });
