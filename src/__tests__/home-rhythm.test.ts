@@ -98,6 +98,8 @@ describe('the AI Espresso bar', () => {
       expect(rule(css, '.fnl')).toMatch(/--fnl-row: 52px/);
       expect(rule(css, '.fnl__pitch')).toMatch(/grid-template-rows: var\(--fnl-row\) auto/);
       expect(rule(css, '.fnl__t')).toMatch(/align-self: center/);
+      // the consent keeps its 44 px tap target but not centred in it, so its first line stays on the line under the title
+      expect(rule(css, '.fnl .q-nlf__c')).toMatch(/min-height: 44px; align-content: start/);
     }
   });
 });
