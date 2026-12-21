@@ -62,7 +62,7 @@ export function entryOf(y: Year, how: { variant: GalleryVariant; format: Gallery
   };
 }
 
-/* Back to a year the picture code can draw. The four small facts are gone apart from the longest chat. */
+/* Back to a year the picture code can draw. Of the small facts only the longest chat is left, and there is no persona. */
 export function yearOfEntry(e: Entry): Year {
   return {
     year: e.year,

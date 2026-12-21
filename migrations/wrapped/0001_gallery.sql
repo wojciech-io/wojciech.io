@@ -4,8 +4,9 @@
 --   npx wrangler d1 execute wojciech_wrapped --remote --file migrations/wrapped/0001_gallery.sql
 -- Then bind it in Pages (Settings > Bindings, production and preview): D1 WRAPPED_DB -> wojciech_wrapped.
 -- The rest is the lead form's: RATE_LIMIT (KV), LEAD_CRON_SECRET, LEAD_ACTION_SECRET, RESEND_API_KEY, LEAD_FROM,
--- LEAD_ALERT_TO. Deploy apps/lead-cron again so it also calls /api/wrapped/run. Until WRAPPED_DB is bound every
--- gallery endpoint answers 503 and /wrapped/gallery/ says "No pictures yet".
+-- LEAD_ALERT_TO. Deploy apps/lead-cron again so it also calls /api/wrapped/run, after the binding is in place.
+-- Until WRAPPED_DB is bound: send, delete, report and run answer 503, the review page answers 404, and /wrapped/gallery/
+-- says "No pictures yet". Nothing else on the site changes. Until the cron is deployed nothing is cleaned up or mailed.
 --
 -- One row per picture someone chose to send. No name, email, IP or browser is ever stored. Times are UTC ISO-8601.
 -- Status: waiting (hidden, deleted after 7 days unreviewed) -> public, or hidden after a report.

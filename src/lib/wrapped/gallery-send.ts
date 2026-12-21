@@ -1,7 +1,9 @@
 /* Step 4 of /wrapped/: add your picture to the gallery, if you want to. Shown only once the picture is yours.
-   It sends the picture's own data and nothing else: the list under "What is sent" is built from the very object that
-   goes out, so what the visitor reads is what leaves. The pasted answer and the four small facts other than the longest
-   chat never leave the page. The delete code comes back once and is kept in this browser only. */
+   It sends the picture's own data and nothing else. The list under "What is sent" is built from the object that goes
+   out and names the topics with their shares, the assistants, the longest chat and how the picture is drawn. Each
+   topic's depth (1 to 4) and the assistant behind it go along too, because the picture needs them to be drawn again;
+   the list does not name them. The pasted answer, the persona, the AI age and the three other small facts (best question,
+   most typed request, new skill) never leave the page. The delete code comes back once and is kept in this browser only. */
 import { GALLERY, checkEntry, entryOf, type Entry } from './gallery';
 import { STORE, kept } from './gallery-page';
 import type { GalleryWords } from './gallery-words';
