@@ -88,6 +88,36 @@ export function assertEntryNotImported(root: string, rel: string): void {
   }
 }
 
+/** Static imports of a built module (`import{a}from"./x.js"`, `import"./x.js"`, `export*from"./x.js"`), not `import("./x.js")`. */
+const STATIC_IMPORT = /(?:^|[;}\n])\s*(?:import|export)\b\s*(?:[^;'"`()]*?\bfrom\s*)?(["'])(\.{1,2}\/[^"'`]+)\1/g;
+
+/** The chunks an entry loads before it can run, as paths inside the preview root: its static imports, and theirs. */
+export function staticImportsOf(root: string, rel: string): string[] {
+  const found: string[] = [];
+  const walk = (from: string) => {
+    const code = readFileSync(join(root, from), 'utf8');
+    for (const m of code.matchAll(STATIC_IMPORT)) {
+      const to = posix.normalize(posix.join(posix.dirname(from), m[2].split('?')[0]));
+      if (to === rel || found.includes(to) || !existsSync(join(root, to))) continue;
+      found.push(to);
+      walk(to);
+    }
+  };
+  walk(rel);
+  return found;
+}
+
+/**
+ * `<link rel="modulepreload">` for the chunks a module entry imports. The browser would find them only after it had
+ * fetched and parsed the entry (a second round trip on every page); with these it fetches them beside the entry.
+ * They are linked by their plain, hashed address, the one the entry's imports resolve to, so the preload is used.
+ * Nothing is added when the page already carries the same tags (the translated pages are versioned twice).
+ */
+export function modulePreloads(root: string, rel: string, before: string): string {
+  const tags = staticImportsOf(root, rel).map((f) => `<link rel="modulepreload" href="${PREVIEW_PATH}${f}">`).join('');
+  return tags && !before.endsWith(tags) ? tags : '';
+}
+
 /**
  * Add `?v=` to every local stylesheet and script URL of one preview page.
  * @param html the page
@@ -95,14 +125,20 @@ export function assertEntryNotImported(root: string, rel: string): void {
  * @param root the preview root on disk (dist/revolution)
  */
 export function versionPreviewHtml(html: string, pageDir: string, root: string): string {
-  return html.replace(LOCAL_ASSET, (whole, open: string, url: string, query: string | undefined, close: string) => {
+  return html.replace(LOCAL_ASSET, (whole, open: string, url: string, query: string | undefined, close: string, offset: number) => {
+    // A modulepreload link names a hashed chunk by its plain address: a ?v= would make it a different file.
+    if (/\brel="modulepreload"/.test(open)) return whole;
     // The React pages link their bundle by site path (/revolution/assets/home/home.js). Vite names the entry and
     // its stylesheet without a hash, so they need the same ?v= as the relative links of the static pages.
     if (url.startsWith(PREVIEW_PATH)) {
       const rel = url.slice(PREVIEW_PATH.length);
       const version = versionOfFile(root, rel); // a missing file still fails the build
-      if (/\btype="module"/.test(open)) assertEntryNotImported(root, rel);
-      return `${open}${withVersion(url, query, version)}${close}`;
+      let preloads = '';
+      if (/\btype="module"/.test(open)) {
+        assertEntryNotImported(root, rel);
+        preloads = modulePreloads(root, rel, html.slice(0, offset));
+      }
+      return `${preloads}${open}${withVersion(url, query, version)}${close}`;
     }
     if (/^(?:[a-z][a-z0-9+.-]*:|\/\/|\/)/i.test(url)) return whole; // absolute, external or data:
     const rel = posix.normalize(posix.join(pageDir, url));

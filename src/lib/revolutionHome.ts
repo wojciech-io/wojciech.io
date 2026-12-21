@@ -1,5 +1,5 @@
 import { join } from 'node:path';
-import { assertEntryNotImported, versionOfFile, withVersion } from './previewAssetVersions';
+import { assertEntryNotImported, modulePreloads, versionOfFile, withVersion } from './previewAssetVersions';
 
 /**
  * Asset versioning for HTML that links the /revolution/ preview by site path (the translated preview
@@ -45,10 +45,16 @@ function versionOf(urlPath: string): string {
 
 /** `/revolution/assets/x.css` -> `/revolution/assets/x.css?v=<hash>` in <link> and <script> tags. */
 export function versionAssets(html: string): string {
-  return html.replace(VERSIONED_ASSET, (_whole, open: string, url: string, query: string | undefined, close: string) => {
+  return html.replace(VERSIONED_ASSET, (whole, open: string, url: string, query: string | undefined, close: string, offset: number) => {
+    if (/\brel="modulepreload"/.test(open)) return whole; // a hashed chunk is linked by its plain address
     const version = versionOf(url); // a missing file still fails the build
-    // A module entry too: see assertEntryNotImported in previewAssetVersions.ts.
-    if (/\btype="module"/.test(open)) assertEntryNotImported(join(process.cwd(), 'public', BASE), url.slice(BASE.length + 1));
-    return `${open}${withVersion(url, query, version)}${close}`;
+    // A module entry too: see assertEntryNotImported in previewAssetVersions.ts. The chunks it imports are preloaded.
+    let preloads = '';
+    if (/\btype="module"/.test(open)) {
+      const root = join(process.cwd(), 'public', BASE);
+      assertEntryNotImported(root, url.slice(BASE.length + 1));
+      preloads = modulePreloads(root, url.slice(BASE.length + 1), html.slice(0, offset));
+    }
+    return `${preloads}${open}${withVersion(url, query, version)}${close}`;
   });
 }
