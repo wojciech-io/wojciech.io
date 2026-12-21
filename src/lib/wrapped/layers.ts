@@ -5,14 +5,14 @@ import { drawFacts, factsHeight, planFacts } from './objects';
 import { topTheme, type Year } from './types';
 import { EN_WORDS, type Words } from './words';
 
-export function drawLayers(canvas: HTMLCanvasElement, year: Year, d: boolean, W: number, H: number, k: number, words: Words = EN_WORDS) {
+export function drawLayers(canvas: HTMLCanvasElement, year: Year, d: boolean, W: number, H: number, k: number, words: Words = EN_WORDS, grow = 1) {
   const p = pen(canvas, W, H, k, words.rtl), { c } = p, t = tone(d), m = 64, tall = H / W > 1.5;
   c.fillStyle = d ? '#09090a' : p.lin(0, 0, W, H, 160, ['#ffffff', '#d9dddd']); c.fillRect(0, 0, W, H);
   p.glow(W * 0.2, 0, 900, 760, d ? '120,127,131' : '255,255,255', d ? 0.55 : 1);
 
   const top = tall ? 170 : 74, title = words.myYear, big = p.fit(title, W - m * 2, tall ? 160 : 132, 500, -0.055);
   p.text(title, m - 5, top + big * 0.74, { size: big, track: -0.055, color: t.ink });
-  const badge = planBadge(p, year, words, tall, W - m * 2), badgeY = top + big * 0.74 + (tall ? 48 : 34);
+  const badge = planBadge(p, year, words, tall, W - m * 2, grow), badgeY = top + big * 0.74 + (tall ? 48 : 34);
   if (badge) drawBadge(p, d, badge, m, badgeY);
   const sub = badge ? badgeY + badge.h + 12 : top + big * 0.74 + 40;
 
