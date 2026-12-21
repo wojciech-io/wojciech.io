@@ -62,10 +62,11 @@ for (const lang of LANGUAGES) {
           const cell = document.querySelector('#site-nav .nav__news-box')?.getBoundingClientRect();
           if (!el || !box || !cell || box.width === 0) return null;
           const tallest = Math.max(...[...el.children].map((c) => c.getBoundingClientRect().height));
-          return { spill: Math.max(cell.left - box.left, box.right - cell.right), height: box.height, tallest };
+          const shown = ['l', 's', 'x'].find((k) => getComputedStyle(el.querySelector(`.nav__news-${k}`)!).display !== 'none');
+          return { spill: Math.max(cell.left - box.left, box.right - cell.right), height: box.height, tallest, cellWidth: cell.width, pillWidth: box.width, offset: box.left - cell.left, shown };
         });
         if (pill) {
-          expect(pill.spill, `${path} at ${width} px: the news pill spills out of its cell`).toBeLessThanOrEqual(0.5);
+          expect(pill.spill, `${path} at ${width} px: the news pill spills out of its cell (cell ${pill.cellWidth}, pill ${pill.pillWidth}, offset ${pill.offset}, label ${pill.shown})`).toBeLessThanOrEqual(0.5);
           expect(pill.height, `${path} at ${width} px: the news pill wraps onto a second line`).toBeLessThanOrEqual(33);
           expect(pill.tallest, `${path} at ${width} px: the words of the news pill wrap`).toBeLessThanOrEqual(24);
         }
@@ -145,9 +146,10 @@ for (const lang of LANGUAGES) {
         await expect(row, `${path} at ${width} px: the row is in view without scrolling`).toBeInViewport({ ratio: 1 });
         await expect(row.locator('b .nav__tag'), `${path}: the Hot tag`).toBeVisible();
         await expect(row.locator('small'), `${path}: the description`).toBeVisible();
-        // The Insights page of Danish, Norwegian and Japanese is the English one (a redirect), so the page's own language counts.
-        const seg = new URL(page.url()).pathname.split('/')[1] ?? '';
-        const here = (LANGUAGES as readonly string[]).includes(seg) && seg !== 'en' ? `/${seg}` : '';
+        // The Insights page of Danish, Norwegian and Japanese is the English one (a redirect or a rewrite, depending on the server),
+        // so the language of the page itself counts, not the one in the address.
+        const code = (await page.evaluate(() => document.documentElement.lang)).slice(0, 2).toLowerCase();
+        const here = ({ pl: '/pl', de: '/de', da: '/dk', nb: '/no', no: '/no', ja: '/jp', it: '/it', es: '/es', ar: '/ar' } as Record<string, string>)[code] ?? '';
         await expect(row, `${path}: the link goes to the page of the language`).toHaveAttribute('href', new RegExp(`^${here}/wrapped/$`));
         const m = await row.evaluate((el) => {
           const r = el.getBoundingClientRect(), name = el.querySelector('b')!, small = el.querySelector('small')!, tag = el.querySelector('.nav__tag')!;
