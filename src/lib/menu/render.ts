@@ -51,9 +51,22 @@ const bookLink = (o: MenuOptions, at: string): string => `<a class="nav__cta" hr
 /** What is hot, in the bar: a lime tag and one line, shortened as the room shrinks. It sits in a cell that takes the room the other
     items leave, and menu.css shows it only when that room is enough, so no language can push the bar past the screen. */
 const newsPill = (o: MenuOptions): string => (NEWS
-  ? `<div class="nav__news-box"><a class="nav__news" href="${esc(o.href(NEWS.href))}" data-mp-cta="${esc(NEWS.short)}" data-mp-location="header_news"><b>${esc(o.t(NEWS.tag))}</b>`
+  ? `<div class="nav__news-box"><a class="nav__news" href="${esc(o.href(NEWS.href))}" data-mp-cta="${esc(NEWS.name)}" data-mp-location="header_news"><b>${esc(o.t(NEWS.tag))}</b>`
     + `<span class="nav__news-l">${esc(o.t(NEWS.t))}</span><span class="nav__news-s">${esc(o.t(NEWS.short))}</span><span class="nav__news-x">${esc(o.t(NEWS.xs))}</span></a></div>`
   : '');
+
+/** The first screen of the phone menu holds two things the groups do not. Search, because it leaves the bar of a narrow phone (menu.css)
+    to give the room to the news pill and the booking button, and the news itself, so it is one tap away in every language and at every
+    width, also where the bar had no room for the pill. The row takes the words of the menu item that has the same address, so it needs
+    no translation of its own. */
+const searchRow = (o: MenuOptions): string => `<button class="msh__search" type="button" data-search aria-keyshortcuts="Meta+K Control+K">${icon('magnifying-glass', 18)}<span>${esc(o.t('Search'))}</span></button>`;
+function newsRow(o: MenuOptions): string {
+  const news = NEWS;
+  if (!news) return '';
+  const item = MENU.flatMap((g) => [...g.main.items, ...g.side.items]).find((i) => i.href === news.href);
+  return `<a class="msh__news" href="${esc(o.href(news.href))}" data-mp-cta="${esc(news.name)}" data-mp-location="mobile_news"><b>${esc(o.t(news.name))} <i class="nav__tag">${esc(o.t(news.tag))}</i></b>`
+    + `${item?.d ? `<small>${esc(o.t(item.d))}</small>` : ''}</a>`;
+}
 
 /** `.lang__b`, `.lang__p` and its list are also read by src/lib/revolutionLocalePages.ts, which links the languages at build. */
 function languageList(o: MenuOptions): string {
@@ -88,7 +101,7 @@ export function renderHeader(o: MenuOptions): string {
 export function renderSheet(o: MenuOptions): string {
   const top = (title: string) => `<div class="msh__top"><button class="msh__back nav__ic" type="button" data-back aria-label="${esc(o.t('Back'))}">${icon('arrow-left', 20, 'flip')}</button><h2>${esc(o.t(title))}</h2></div>`;
   return `<div class="msh" id="menu" role="dialog" aria-modal="true" aria-label="${esc(o.t('Menu'))}" data-pagefind-ignore="all" data-lenis-prevent>`
-    + `<div class="msh__body"><div class="msh__one"><nav aria-label="${esc(o.t('Main'))}"><ul>${MENU.map((g) => `<li><button type="button" data-open="${g.k}"><span>${esc(o.t(g.label))}</span>${icon('caret-right', 16, 'flip')}</button></li>`).join('')}<li><a href="${esc(o.href(ABOUT.href))}"><span>${esc(o.t(ABOUT.t))}</span></a></li></ul></nav>`
+    + `<div class="msh__body"><div class="msh__one">${searchRow(o)}<nav aria-label="${esc(o.t('Main'))}"><ul>${MENU.map((g) => `<li><button type="button" data-open="${g.k}"><span>${esc(o.t(g.label))}</span>${icon('caret-right', 16, 'flip')}</button></li>`).join('')}<li><a href="${esc(o.href(ABOUT.href))}"><span>${esc(o.t(ABOUT.t))}</span></a></li></ul></nav>${newsRow(o)}`
     + `<div class="msh__util"><button type="button" data-open="language" aria-label="${esc(o.t('Language'))}">${icon('globe', 18)}<span data-language></span></button><button class="nav__ic" type="button" data-theme-proxy>${icon('moon', 18)}${icon('sun', 18)}<span class="nav__to-dark">${esc(o.t('Switch to dark mode'))}</span><span class="nav__to-light">${esc(o.t('Switch to light mode'))}</span></button></div></div>`
     + MENU.map((g) => `<div class="msh__two" data-level="${g.k}" hidden>${top(g.label)}<div class="msh__art" aria-hidden="true">${cover(g.cover)}</div>`
       + `<ul class="msh__list">${g.main.items.map((i) => link({ ...i, d: undefined }, o, 'mobile_nav')).join('')}</ul>${allLink(g.main.all, o)}`
