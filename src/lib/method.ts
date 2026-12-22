@@ -46,7 +46,8 @@ export function publishers(): Publisher[] {
   return [...out.values()].sort((a, b) => b.lists.length - a.lists.length);
 }
 
-const tidy = (n: number) => (Math.abs(n) >= 100 ? Math.round(n).toLocaleString('en-US') : String(+n.toPrecision(3)));
+/* a rounding error of the subtraction above zero reads as zero, not as 1.11e-16 */
+const tidy = (n: number) => (Math.abs(n) < 1e-9 ? '0' : Math.abs(n) >= 100 ? Math.round(n).toLocaleString('en-US') : String(+n.toPrecision(3)));
 /** One real line of a list on the ruler: this model, this score, these points. `ticks`: the list's own unit at 0, 50 and 100 points. `wins`: matches won of 100 against the best, in a vote. */
 export interface Reading { rule: Rule; list: Listed; name: string; maker: string; score: string; best: string; bestMaker: string; top: string; points: number; wins?: number; base?: string; ticks: { at: number; label: string }[] }
 function readingOf(l: Listed, prefer?: string): Reading | undefined {

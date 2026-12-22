@@ -21,8 +21,8 @@ const { lang } = Astro.props;
 const t = tFor(lang); const meta = LANG_META[lang];
 const makers = Object.keys(MAKERS);
 /* one shelf per maker, the makers in the order of MAKERS */
-const language = makers.map((id) => ({ id, items: MODELS.filter((m) => m.maker === id).map((m) => ({ name: m.name, slug: m.slug, maker: m.maker, line: line(m) })) })).filter((s) => s.items.length);
-const media = (kind: MediaKind) => makers.map((id) => ({ id, items: ofKind(kind).filter((m) => m.maker === id).map((m) => { const s = spotsOf(m, t)[0]; return { name: m.name, slug: m.slug, maker: m.maker, line: s ? t('Number {rank} of {of}, {price}', { rank: s.rank, of: s.of, price: t('{amount} {unit}', { amount: money(s.cost), unit: t(s.job.unit) }) }) : t('Not on these lists') }; }) })).filter((s) => s.items.length);
+const language = makers.map((id) => ({ id, items: MODELS.filter((m) => m.maker === id).map((m) => ({ name: m.name, slug: m.slug, maker: m.maker, nums: numbers(m), line: line(m) })) })).filter((s) => s.items.length);
+const media = (kind: MediaKind) => makers.map((id) => ({ id, items: ofKind(kind).filter((m) => m.maker === id).map((m) => { const s = spotsOf(m, t)[0]; return { name: m.name, slug: m.slug, maker: m.maker, nums: '', line: s ? t('Number {rank} of {of}, {price}', { rank: s.rank, of: s.of, price: t('{amount} {unit}', { amount: money(s.cost), unit: t(s.job.unit) }) }) : t('Not on these lists') }; }) })).filter((s) => s.items.length);
 const shelves = { language, image: media('image'), video: media('video'), voice: media('voice') };
 const total = KINDS.reduce((n, k) => n + countOf(k.id), 0);
 const allMakers = new Set(Object.values(shelves).flatMap((s) => s.map((x) => x.id)));
@@ -38,6 +38,8 @@ const schema = [
   { '@context': 'https://schema.org', '@type': 'CollectionPage', '@id': `${url}#page`, name: title, description, url, inLanguage: meta.html, dateModified: CHECKED, isPartOf: { '@id': `${SITE.url}/#website` }, author: { '@id': `${SITE.url}/#person` },
     mainEntity: { '@type': 'ItemList', name: t('AI models by type and maker'), numberOfItems: total, itemListElement: KINDS.flatMap((k) => shelves[k.id].flatMap((s) => s.items.map((x) => ({ k, x })))).map(({ k, x }, i) => ({ '@type': 'ListItem', position: i + 1, name: t('{name} by {maker}', { name: x.name, maker: makerName(x.maker) }), url: `${SITE.url}${t.path(`/models/${x.slug}/`)}`, description: `${kindBy(k.id, x.maker, t)}. ${x.line}.` })) } },
 ];
+/* the overall score and the price of a task, where the lists give both */
+function numbers(m: (typeof MODELS)[number]) { return m.index === undefined || m.task === undefined ? '' : t('{n} points, {price} a task', { n: m.index, price: money(m.task) }); }
 function line(m: (typeof MODELS)[number]) { const best = jobsOf(m.name)[0]; const x = best ? t('{job}, number {rank}', { job: t(best.job.name), rank: best.rank }) : t('Not on these lists'); return m.open ? t('{maker}, open weights', { maker: x }) : x; }
 ---
 
@@ -58,7 +60,7 @@ function line(m: (typeof MODELS)[number]) { const best = jobsOf(m.name)[0]; cons
         <div class="m-shelf">
           {shelves[k.id].map((s) => (
             <div class="m-shelf__m"><h3><Mark maker={s.id} s={44} />{makerName(s.id)}</h3>
-              <ul>{s.items.map((x) => <li><a href={t.path(`/models/${x.slug}/`)}><b>{x.name}</b><span>{x.line}</span></a></li>)}</ul></div>
+              <ul>{s.items.map((x) => <li><a href={t.path(`/models/${x.slug}/`)}><b>{x.name}</b>{x.nums && <span>{x.nums}</span>}<span>{x.line}</span></a></li>)}</ul></div>
           ))}
         </div>
       </section>
