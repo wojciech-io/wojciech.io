@@ -207,12 +207,15 @@ export function SolutionsIndex() {
   const q = role ? `?role=${role}` : '';
   return (
     <main id="main" className="q-pg s-pg">
-      <header className="wrap s-ih">
+      <header className="s-ih">
+        <img className="s-ih__pic" src="/revolution/h/solutions/leak.webp" srcSet="/revolution/h/solutions/leak-800.webp 800w, /revolution/h/solutions/leak.webp 1400w" sizes="(min-width: 900px) 56vw, 100vw" alt="" width="1400" height="1400" fetchPriority="high" />
+        <div className="wrap s-ih__tx">
         <nav className="x-crumbs" aria-label="Breadcrumb"><a href="./index.html">Home</a><i aria-hidden="true">/</i><b aria-current="page">{INDEX.crumb}</b></nav>
         <p className="q-kick">{INDEX.kick}</p>
         <h1 className="q-h1 s-h1">{INDEX.h1}</h1>
         <p className="q-lede">{INDEX.lede}</p>
         <RolePick role={role} pick={pick} />
+        </div>
       </header>
       <In className="wrap q-sec s-list-sec">
         <ol className="s-list">{SOLUTIONS.map((s, i) => (
