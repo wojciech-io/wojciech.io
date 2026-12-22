@@ -55,7 +55,7 @@ describe('/revolution/ pages version their CSS and JS', () => {
 
   it('versions the Home (index.html, a React page) in the first place: its stylesheet and its module entry', () => {
     const html = readFileSync(join(root, 'index.html'), 'utf8');
-    expect(html).toContain('<script type="module" src="/revolution/assets/home/home.js?v=');
+    expect(html).toContain('<script data-src="/revolution/assets/home/home.js?v=');
     for (const name of ['/revolution/assets/home/home.css', '/revolution/assets/home/home.js']) {
       const at = html.indexOf(`${name}?v=`);
       expect(at, `${name} has no ?v=`).toBeGreaterThan(-1);
@@ -65,7 +65,7 @@ describe('/revolution/ pages version their CSS and JS', () => {
 
   it('preloads the chunks the Home entry imports, by their plain hashed address, so the browser reuses them', () => {
     const html = readFileSync(join(root, 'index.html'), 'utf8');
-    const start = /<script data-home-entry="(\/revolution\/assets\/home\/home\.js\?v=[0-9a-f]{10})">[\s\S]*?\(document,(\[[^\]]*\])\)<\/script>/.exec(html);
+    const start = /<script data-src="(\/revolution\/assets\/home\/home\.js\?v=[0-9a-f]{10})">[\s\S]*?\(document,(\[[^\]]*\])\)<\/script>/.exec(html);
     expect(start, 'the scripts start from one inline script (src/lib/startAfterStyles.ts)').not.toBeNull();
     const preloaded = (JSON.parse(start![2]) as string[]).map((f) => f.slice('/revolution/'.length));
     const imported = staticImportsOf(root, 'assets/home/home.js');

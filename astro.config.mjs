@@ -9,7 +9,7 @@ import { fileURLToPath } from 'url';
 import { ALL_LOCALES } from './src/data/locale-codes.ts';
 import { versionPreviewTree } from './src/lib/previewAssetVersions.ts';
 import { cardsForAstroPages, mountedUrls, mountNewSite } from './src/lib/mountRoot.ts';
-import { startTreeAfterStyles } from './src/lib/startAfterStyles';
+import { startTreeAfterStyles } from './src/lib/startAfterStyles.ts';
 import { buildPreviewLocales } from './src/lib/revolutionLocalePages.ts';
 import { NOTE_PUBLISHED } from './src/data/rootSeo.ts';
 import { articleChangedOn, sitemapLastmod } from './src/lib/sitemapLastmod.ts';

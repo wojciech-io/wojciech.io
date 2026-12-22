@@ -10,14 +10,14 @@ describe('startAfterStyles', () => {
     expect(out).not.toContain('<link rel="modulepreload"');
     expect(out).not.toContain('<script type="module"');
     expect(out).toContain('["/revolution/assets/home/chunks/react-A.js","/revolution/assets/home/chunks/shared-B.js"]');
-    expect(out).toContain('data-home-entry="/revolution/assets/home/home.js?v=0123456789"');
-    expect(out.indexOf('home.css'), 'below the stylesheet it waits for').toBeLessThan(out.indexOf('data-home-entry'));
+    expect(out).toContain('data-src="/revolution/assets/home/home.js?v=0123456789"');
+    expect(out.indexOf('home.css'), 'below the stylesheet it waits for').toBeLessThan(out.indexOf('data-src'));
   });
 
   it('adds the same tags when it runs', () => {
     const added: Record<string, string>[] = [];
     const place = { appendChild: (e: Record<string, string>) => added.push(e) };
-    const code = /<script data-home-entry="[^"]*">([\s\S]*?)<\/script>/.exec(startAfterStyles(page))![1];
+    const code = /<script data-src="[^"]*">([\s\S]*?)<\/script>/.exec(startAfterStyles(page))![1];
     new Function('document', code)({ head: place, body: place, createElement: (tag: string) => ({ tag }) });
     expect(added).toEqual([
       { tag: 'link', rel: 'modulepreload', href: '/revolution/assets/home/chunks/react-A.js' },

@@ -9,13 +9,14 @@ import { join } from 'node:path';
  *
  * An inline script below a stylesheet waits for that stylesheet. So the tags become one inline script that adds them:
  * the page paints first, then the same files load, in parallel as before. Clicks made in between are kept by early.ts.
+ * `data-src` keeps the address where a check of the page can read it.
  */
 const HOME_SCRIPTS = /((?:<link rel="modulepreload" href="\/revolution\/assets\/home\/[^"]+">)*)<script type="module" src="(\/revolution\/assets\/home\/home\.js\?v=[0-9a-f]+)"><\/script>/g;
 
 export function startAfterStyles(html: string): string {
   return html.replace(HOME_SCRIPTS, (_, links: string, entry: string) => {
     const chunks = [...links.matchAll(/href="([^"]+)"/g)].map((m) => m[1]);
-    return `<script data-home-entry="${entry}">(function(d,c){c.forEach(function(u){var l=d.createElement('link');l.rel='modulepreload';l.href=u;d.head.appendChild(l)});`
+    return `<script data-src="${entry}">(function(d,c){c.forEach(function(u){var l=d.createElement('link');l.rel='modulepreload';l.href=u;d.head.appendChild(l)});`
       + `var s=d.createElement('script');s.type='module';s.src='${entry}';d.body.appendChild(s)})(document,${JSON.stringify(chunks)})</script>`;
   });
 }
