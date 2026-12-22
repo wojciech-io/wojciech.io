@@ -20,7 +20,7 @@ export const COVERS = {
   terminal: '10% 34%',
   versus: '50% 50%',
   wrapped: '100% 50%',
-  year: '100% 25%',
+  year: '0% 25%',
 } as const;
 export type Cover = keyof typeof COVERS;
 
@@ -116,8 +116,8 @@ export const MENU: readonly MenuGroup[] = [
     side: {
       h: 'Latest',
       items: [
-        { t: 'Claude Fable 5.2 vs GPT-6 Astra by effort level', href: '/insights/claude-fable-5-2-vs-gpt-6-astra/', cover: 'score' },
-        { t: 'Lead scoring that survives contact with sales', href: '/insights/lead-scoring-that-survives-sales/', cover: 'gauge' },
+        { t: 'Claude Opus 5.6 vs Sonnet 5.6: scores and cost', href: '/insights/claude-opus-5-6-vs-sonnet-5-6/', cover: 'versus' },
+        { t: 'Claude Duet: consent rules for CRM and email', href: '/insights/claude-duet-consent-boundary/', cover: 'record' },
       ],
     },
   },
