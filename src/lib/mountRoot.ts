@@ -28,11 +28,8 @@ export const NOT_FOUND = '404.html';
 /** Published, but with nothing to find: the app viewer needs a query, the legal pages repeat the same text. */
 export const ROOT_NOINDEX: readonly string[] = [NOT_FOUND, 'app.html', 'cookies.html', 'privacy.html'];
 
-const SOLUTIONS = ['solutions.html', 'ad-budget-leaks', 'crm-is-a-mess', 'funnel-drops', 'internal-tool', 'leads-go-cold', 'nobody-trusts-the-number']
-  .map((s, i) => (i === 0 ? s : `solutions/${s}.html`));
-
-/** Every page that gets a root address. The problem pages are in English only. */
-export const MOUNTED_PAGES: readonly string[] = [...TRANSLATED_PAGES.filter((p) => !NOT_MOUNTED.includes(p)), ...SOLUTIONS];
+/** Every page that gets a root address, each of them in every language. */
+export const MOUNTED_PAGES: readonly string[] = TRANSLATED_PAGES.filter((p) => !NOT_MOUNTED.includes(p));
 
 export const mountedLocales = (page: string): readonly PreviewLocale[] =>
   TRANSLATED_PAGES.includes(page) ? PREVIEW_LOCALES : PREVIEW_LOCALES.filter((l) => l.key === 'en');

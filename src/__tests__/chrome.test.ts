@@ -38,7 +38,7 @@ describe('menu and footer of the Astro pages', () => {
   it('links to the page in the same language, and to English where there is only one', () => {
     expect(chromeHref('/work/', 'pl')).toBe('/pl/work/');
     expect(chromeHref('/work/', 'en')).toBe('/work/');
-    expect(chromeHref('/solutions/funnel-drops/', 'de')).toBe('/solutions/funnel-drops/');
+    expect(chromeHref('/solutions/funnel-drops/', 'de')).toBe('/de/solutions/funnel-drops/');
     expect(chromeHref('/apps/lekto/', 'de')).toBe('/apps/lekto/');
     expect(chromeHref('/insights/', 'jp')).toBe('/insights/');
     expect(chromeHref('https://open.spotify.com/', 'pl')).toBe('https://open.spotify.com/');
