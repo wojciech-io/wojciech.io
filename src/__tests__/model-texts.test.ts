@@ -3,7 +3,8 @@ import DATA from '../data/model-texts.json';
 import { JOBS, MODELS } from '../data/models';
 import { money } from '../lib/models';
 import { holds, jobText, leftOut, modelText, numbersIn } from '../lib/model-texts';
-import { claimsOf, readable, typed } from '../lib/model-slots';
+import { claimsOf, differs, readable, typed } from '../lib/model-slots';
+import { MODEL_LANGS } from '../lib/models-i18n';
 
 const strings = (x: unknown): string[] => (typeof x === 'string' ? [x] : x && typeof x === 'object' ? Object.values(x).flatMap(strings) : []);
 
@@ -18,10 +19,27 @@ describe('the longer texts of the model pages', () => {
     expect(strings(DATA).filter((s) => /[–—]/.test(s))).toEqual([]);
   });
 
-  it('are there in English and Polish only', () => {
-    const m = MODELS.find((x) => x.slug in DATA.models)!; const job = Object.keys(DATA.jobs)[0];
-    expect(modelText(m, 'en')).toBeDefined(); expect(modelText(m, 'pl')).toBeDefined(); expect(modelText(m, 'de')).toBeUndefined();
-    expect(jobText(job, 'pl')).toBeDefined(); expect(jobText(job, 'ar')).toBeUndefined();
+  it('are always there in English and Polish, and in another language only where the file has it', () => {
+    const all = [...Object.values(DATA.models), ...Object.values(DATA.jobs)] as Record<string, unknown>[];
+    expect(all.filter((x) => !x.en || !x.pl)).toEqual([]);
+    expect(all.flatMap((x) => Object.keys(x)).filter((l) => l !== 'en' && !(MODEL_LANGS as readonly string[]).includes(l))).toEqual([]);
+    for (const m of MODELS.filter((x) => x.slug in DATA.models)) for (const l of MODEL_LANGS) expect(!!modelText(m, l)).toBe(l in (DATA.models as Record<string, object>)[m.slug]);
+    for (const [id, x] of Object.entries(DATA.jobs)) for (const l of MODEL_LANGS) expect(!!jobText(id, l)).toBe(l in x);
+  });
+
+  it('keep the fields, slots and markers of the English text in every added language', () => {
+    /* Polish was written on its own, not from the English, so it may differ */
+    const bad = Object.entries({ ...DATA.models, ...DATA.jobs }).flatMap(([id, d]) => Object.entries(d).filter(([l]) => l !== 'en' && l !== 'pl')
+      .flatMap(([l, x]) => differs(d.en, x).map((w) => `${id}/${l}${w}`)));
+    expect(bad).toEqual([]);
+  });
+
+  it('notice a lost field, a changed slot and a changed model name', () => {
+    const en = { lead: 'Costs {task}. {?rank:copy<3}', use: [{ text: 'a' }], instead: { model: 'GPT', text: 'b' } };
+    expect(differs(en, { lead: '{task} pro Aufgabe. {?rank:copy<3}', use: [{ text: 'x' }], instead: { model: 'GPT', text: 'y' } })).toEqual([]);
+    expect(differs(en, { ...en, lead: 'Kostet {minutes}. {?rank:copy<3}' })).toEqual(['/lead: other slots than English']);
+    expect(differs(en, { ...en, use: [] })).toEqual(['/use/0/text: missing']);
+    expect(differs(en, { ...en, instead: { model: 'Claude', text: 'b' } })).toEqual(['/instead/model: another model than English']);
   });
 
   it('leave the page when a number in them is no longer true', () => {
@@ -34,7 +52,7 @@ describe('the longer texts of the model pages', () => {
   it('type no number by hand: every number is a slot, so the refresh moves it', () => {
     const texts = (x: { lead: string; meta: string; instead?: { text: string }; use: { text: string }[]; skip: { text: string }[]; faq: { q: string; a: string }[] }) =>
       [x.lead, x.meta, x.instead?.text ?? '', ...x.use.map((p) => p.text), ...x.skip.map((p) => p.text), ...x.faq.flatMap((f) => [f.q, f.a])];
-    const typedBy = MODELS.filter((m) => !m.retired && m.slug in DATA.models).flatMap((m) => (['en', 'pl'] as const).flatMap((l) =>
+    const typedBy = MODELS.filter((m) => !m.retired && m.slug in DATA.models).flatMap((m) => Object.keys((DATA.models as Record<string, object>)[m.slug]).flatMap((l) =>
       texts((DATA.models as Record<string, any>)[m.slug][l]).flatMap((t) => numbersIn(typed(t)).map((n) => `${m.slug}/${l}: ${n} in "${t.slice(0, 60)}"`))));
     expect(typedBy).toEqual([]);
   });

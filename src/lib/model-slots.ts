@@ -78,8 +78,22 @@ export function readable(claim: string): boolean {
 }
 /** Every marker of a text. */
 export const claimsOf = (template: string): string[] => [...template.matchAll(MARK)].map((x) => x[1]);
+/** Every slot and marker of a text, sorted: a translation must have the same ones. */
+export const slotsOf = (template: string): string[] => (template.match(/\{[^{}]*\}/g) ?? []).sort();
 /** The text without its slots and markers: what is left is what the author typed. */
 export const typed = (template: string): string => template.replace(MARK, '').replace(SLOT, '');
+
+/** Where a translation is not the English text in other words: a field is missing or extra, a slot changed, another model is named. */
+export function differs(en: unknown, own: unknown, at = ''): string[] {
+  if (typeof en === 'string' || typeof own === 'string') {
+    if (typeof en !== 'string' || typeof own !== 'string') return [`${at}: ${own === undefined ? 'missing' : 'not in English'}`];
+    if (!own.trim()) return [`${at}: empty`];
+    if (at.endsWith('/model') && en !== own) return [`${at}: another model than English`];
+    return slotsOf(en).join() === slotsOf(own).join() ? [] : [`${at}: other slots than English`];
+  }
+  const a = (en ?? {}) as Record<string, unknown>; const b = (own ?? {}) as Record<string, unknown>;
+  return [...new Set([...Object.keys(a), ...Object.keys(b)])].flatMap((k) => differs(a[k], b[k], `${at}/${k}`));
+}
 
 export interface Filled { text?: string; why?: string }
 /** The text with today's values in it. No text, and the reason, when a value is missing or a claim is no longer true. */
