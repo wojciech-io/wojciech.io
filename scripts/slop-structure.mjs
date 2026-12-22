@@ -432,12 +432,12 @@ function analyse(file, raw) {
   if (lang) for (const re of lang.antithesis) antitheses += (prose.match(re) ?? []).length;
 
   // The title and the description are what most people read, and the prose above leaves them out.
-  const field = (name) => raw.match(new RegExp(`^${name}:\\s*(["']?)(.*?)\\1\\s*$`, 'm'))?.[2] ?? '';
-  const title = field('title');
+  const title = raw.match(/^title:\s*(["']?)(.*?)\1\s*$/m)?.[2] ?? '';
+  const description = raw.match(/^description:\s*(["']?)(.*?)\1\s*$/m)?.[2] ?? '';
   /* by spaces, so that "Opus 5.6" is two words and not three */
   const titleWords = title.split(/\s+/).filter(Boolean).length;
   const titleSentences = title ? splitSentences(title).length : 0;
-  const denials = compiled?.denial ? (`${title}\n${field('description')}\n${prose}`.match(compiled.denial) ?? []).length : 0;
+  const denials = compiled?.denial ? (`${title}\n${description}\n${prose}`.match(compiled.denial) ?? []).length : 0;
 
   const promiseHeadings = headings.filter(isVagueHeading);
 
