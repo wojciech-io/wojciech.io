@@ -163,7 +163,7 @@ export function SolutionPage() {
       </In>
 
       <In className="wrap q-sec q-fqs" id="build">
-        <div className="q-sec__l"><p className="q-kick">The system</p><h2 className="h2">{s.builds.h}</h2><p className="q-p">{s.build}</p></div>
+        <div className="q-sec__l"><p className="q-kick">The system</p><h2 className="h2">{s.builds.h}</h2></div>
         <ol className="s-builds">{s.builds.items.map((x, i) => <li key={x} style={{ ['--i' as string]: i }}><span className="num">{String(i + 1).padStart(2, '0')}</span>{x}</li>)}</ol>
       </In>
 
@@ -171,7 +171,7 @@ export function SolutionPage() {
         <p className="q-kick">Proof</p>
         <h2 className="h2">Where I built <mark>this</mark></h2>
         <p className="q-p">Each case and app shows its status. Screens run on sample data.</p>
-        <div className="q-rel__grid">{s.proof.map((p, i) => <ProofCard key={p.href} p={p} i={i} />)}</div>
+        <div className={`q-rel__grid s-fill s-fill--${s.proof.length}`}>{s.proof.map((p, i) => <ProofCard key={p.href} p={p} i={i} />)}</div>
       </In>
 
       <In className="wrap q-sec q-fqs s-roles-sec" id="role">
@@ -190,7 +190,8 @@ export function SolutionPage() {
       <In className="wrap q-sec q-rel">
         <h2 className="q-h3">Other problems</h2>
         <div className="q-rel__grid s-others">{others.map((x, i) => (
-          <a key={x.slug} className="q-relc" href={`solutions/${x.slug}.html${q}`} style={{ ['--i' as string]: i }}><small>{x.n} · {x.label}</small><b>{x.menu}</b></a>))}</div>
+          <a key={x.slug} className="q-relc" href={`solutions/${x.slug}.html${q}`} style={{ ['--i' as string]: i }}><small>{x.n} · {x.label}</small><b>{x.menu}</b></a>))}
+          <a className="q-relc" href={`solutions.html${q}`} style={{ ['--i' as string]: others.length }}><small>{INDEX.crumb}</small><b>See all six problems</b></a></div>
       </In>
 
       <Book slug={s.slug} />
@@ -209,7 +210,6 @@ export function SolutionsIndex() {
         <img className="s-ih__pic" src="/revolution/h/solutions/leak.webp" srcSet="/revolution/h/solutions/leak-800.webp 800w, /revolution/h/solutions/leak.webp 1400w" sizes="(min-width: 900px) 56vw, 100vw" alt="" width="1400" height="1400" fetchPriority="high" />
         <div className="wrap s-ih__tx">
         <nav className="x-crumbs" aria-label="Breadcrumb"><a href="./index.html">Home</a><i aria-hidden="true">/</i><b aria-current="page">{INDEX.crumb}</b></nav>
-        <p className="q-kick">{INDEX.kick}</p>
         <h1 className="q-h1 s-h1">{INDEX.h1}</h1>
         <p className="q-lede">{INDEX.lede}</p>
         <RolePick role={role} pick={pick} />
