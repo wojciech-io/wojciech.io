@@ -24,10 +24,13 @@ describe('sitemap lastmod', () => {
     const all = entries();
     const counts = new Map<string, number>();
     for (const e of all.filter((entry) => entry.lastmod)) counts.set(e.lastmod!, (counts.get(e.lastmod!) ?? 0) + 1);
-    // The model pages in nine languages share the day the prices were checked, which is honest: about a third
-    // of the sitemap. A build date on 80% of it, as before, is what this catches.
     expect(counts.size, 'every entry has the same day').toBeGreaterThan(5);
-    expect(Math.max(...counts.values()) / all.length, 'one day is on most of the entries, like a build date').toBeLessThan(0.5);
+    // The model pages in nine languages share the day the prices were checked, which is honest and about half of the
+    // sitemap. A build date would be on the rest of the pages as well, so the share is counted there.
+    const rest = all.filter((e) => !e.loc.includes('/models/')); const days = new Map<string, number>();
+    for (const e of rest) if (e.lastmod) days.set(e.lastmod, (days.get(e.lastmod) ?? 0) + 1);
+    expect(rest.length).toBeGreaterThan(300);
+    expect(Math.max(...days.values()) / rest.length, 'one day is on most of the entries, like a build date').toBeLessThan(0.5);
   });
 
   it('is never in the future', () => {

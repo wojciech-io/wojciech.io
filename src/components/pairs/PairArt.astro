@@ -1,0 +1,47 @@
+---
+// The picture of a pair: one fact about the two models, drawn to the edges of the frame, a different composition for
+// every pair. It is HTML, so the numbers come from the data. It fills its box: the first screen of a pair page, or a tile.
+import type { Pair } from '../../data/pairs';
+import { gaugeTicks, numbersOf, taskRatio } from '../../lib/pair';
+import { money } from '../../lib/models';
+import { EN, LANG_META, type T } from '../../lib/models-i18n';
+import JobIcon from '../models/JobIcon.astro';
+import '../../styles/pair-art.css';
+
+interface Props { pair: Pair; t?: T }
+const { pair, t = EN } = Astro.props;
+const n = numbersOf(pair); const dir = LANG_META[t.lang].dir; const { a, b, list } = n; const kind = pair.art;
+const top = list[0]; const wide = Math.max(a.task!, b.task!);
+const ticks = kind === 'dial' ? gaugeTicks(a.minutes!, b.minutes!) : [];
+/* the scored jobs lie in the middle of the board, those of the first model first; the rest of the keys are blank */
+const SPOTS = [24, 17, 25, 16, 31, 18, 23, 32, 10, 30, 26];
+const board = Array.from({ length: 49 }, (_, i) => list[SPOTS.indexOf(i)]);
+const coins = kind === 'coins' ? Math.round(taskRatio(pair)) : 0;
+---
+
+<div class={`pa pa--${kind}`} dir="ltr" aria-hidden="true">
+  {(kind === 'seam' || kind === 'star') && <><i class="pa__l"></i><i class="pa__r"></i></>}
+  <div class="pa__s">
+    {kind === 'seam' && <>
+      <span class="pa__h is-a"><svg viewBox="0 0 24 24"><use href={`#mk-${a.maker}`}></use></svg></span>
+      <span class="pa__h is-b"><svg viewBox="0 0 24 24"><use href={`#mk-${b.maker}`}></use></svg></span>
+      <p class="pa__duo"><b>{n.wonA}</b><b>{n.wonB}</b></p>
+    </>}
+    {kind === 'star' && <>
+      <span class="pa__h is-a"><svg viewBox="0 0 24 24"><use href={`#mk-${a.maker}`}></use></svg></span>
+      <span class="pa__h is-b"><svg viewBox="0 0 24 24"><use href={`#mk-${b.maker}`}></use></svg></span>
+      <p class="pa__duo is-lit"><b>{n.wonA}</b><b>{n.wonB}</b></p>
+    </>}
+    {kind === 'slabs' && [a, b].map((m) => <div class:list={['pa__slab', m.task! < wide && 'is-on']} style={`--h:${(m.task! / wide).toFixed(4)}`}><p><b>{money(m.task!)}</b><span dir={dir}>{t('for one finished task')}</span></p></div>)}
+    {kind === 'score' && <><p class="pa__num is-a">{top.a}</p><p class="pa__num is-b">{top.b}</p><p class="pa__job" dir={dir}><JobIcon id={top.job.id} s={32} />{t(top.job.name)}</p></>}
+    {kind === 'dial' && <>
+      <svg class="pa__dial" viewBox="0 0 1000 510">{ticks.map((k) => <path d="M22 500H150" transform={`rotate(${k.deg.toFixed(2)} 500 500)`} class={k.on ? 'is-on' : ''} style={k.on ? `--m:${k.mix}%` : undefined}></path>)}<path class="is-hand" d="M-6 500H176" transform={`rotate(${(a.minutes! / b.minutes! * 180).toFixed(2)} 500 500)`}></path></svg>
+      <p class="pa__mid"><b>{Math.round(a.minutes!)}</b><span dir={dir}>{t('minutes, not {n}', { n: Math.round(b.minutes!) })}</span></p>
+    </>}
+    {kind === 'keys' && <div class="pa__kb">{board.map((d) => <i class:list={[d && (d.lead > 0 ? 'is-on' : 'is-off')]}>{d && <JobIcon id={d.job.id} s={48} />}</i>)}</div>}
+    {kind === 'coins' && <>
+      <div class="pa__coins" style={`--n:${coins}`}>{Array.from({ length: coins }, (_, i) => <i class:list={[i === 0 && 'is-on']}><svg viewBox="0 0 24 24"><use href={`#mk-${i ? b.maker : a.maker}`}></use></svg></i>)}</div>
+      <div class="pa__bill">{[a, b].map((m) => <p><b>{money(m.task!)}</b><span dir={dir}>{t('for one finished task')}</span></p>)}</div>
+    </>}
+  </div>
+</div>
