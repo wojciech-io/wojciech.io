@@ -297,7 +297,8 @@ export function buildChecks({ timeoutMs }) {
     moved(`${ROOT}/jp/insights/ai-production-stack/`, `${ROOT}/insights/ai-production-stack/`),
     moved(`${ROOT}/claude-code-vs-clay`, `${ROOT}/insights/claude-code-vs-clay/`),
     moved(`${ROOT}/dk/insights/b2b-crm-revenue-operations-system-guide/`, `${ROOT}/insights/b2b-crm-revenue-operations-system-guide/`),
-    moved(`${ROOT}/pl/solutions/crm-is-a-mess/`, `${ROOT}/solutions/crm-is-a-mess/`),
+    // This one is a page of its own since the problem pages were translated.
+    page('/pl/solutions/crm-is-a-mess/'),
     // A retired draft. It must not come back to life as a 200 or a redirect to the home page.
     { name: '/insights/component-showcase/ stays a 404', url: `${ROOT}/insights/component-showcase/`, run: () => expectGone(`${ROOT}/insights/component-showcase/`, o) },
   ];

@@ -8,6 +8,9 @@
 //   day-<1..31>.jpg   lime, the day of the month in the site's typeface: the right half of that head
 //   lime-<icon>.jpg   lime with an icon cut by the edge, for the confirmation and the welcome note
 //   icon-<mark>.jpg   a small black tile with the mark whole: the picture beside every other story
+//   head-<mail>.jpg   the head of the confirmation and the welcome note: black, the title in the site's typeface, an icon cut
+//                     by the edge. The title is a picture because Gmail would set it in its own font.
+//   button-confirm.png the one button of the confirmation, for the same reason
 //   key-espresso.png  the lime key of the site with the cup: the mark of AI Espresso in every head
 //   fonts/            the typeface of the site, for the programs that do load web fonts (Apple Mail among them)
 // It also writes apps/subscribe/src/email/marks.ts: the marks that have a picture and the name each one shows.
@@ -30,6 +33,9 @@ const slug = (s) => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g
 const ph = await readFile(at('../apps/revolution-home/src/ph.tsx'), 'utf8');
 // every Phosphor path in ph.tsx, read once with a fixed pattern
 const PH = new Map([...ph.matchAll(/'([a-z0-9-]+)': '([^']+)'/g)].map((m) => [m[1], m[2]]));
+// two topics whose icon no page uses any more, so ph.tsx no longer holds it
+PH.set('squares-four', 'M104,40H56A16,16,0,0,0,40,56v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,104,40Zm0,64H56V56h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V56A16,16,0,0,0,200,40Zm0,64H152V56h48v48Zm-96,32H56a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,104,136Zm0,64H56V152h48v48Zm96-64H152a16,16,0,0,0-16,16v48a16,16,0,0,0,16,16h48a16,16,0,0,0,16-16V152A16,16,0,0,0,200,136Zm0,64H152V152h48v48Z');
+PH.set('lock-key', 'M128,112a28,28,0,0,0-8,54.83V184a8,8,0,0,0,16,0V166.83A28,28,0,0,0,128,112Zm0,40a12,12,0,1,1,12-12A12,12,0,0,1,128,152Zm80-72H176V56a48,48,0,0,0-96,0V80H48A16,16,0,0,0,32,96V208a16,16,0,0,0,16,16H208a16,16,0,0,0,16-16V96A16,16,0,0,0,208,80ZM96,56a32,32,0,0,1,64,0V80H96ZM208,208H48V96H208V208Z');
 const icon = (name) => {
   const d = PH.get(name);
   if (!d) throw new Error(`no icon "${name}" in ph.tsx`);
@@ -73,6 +79,11 @@ await page.setContent(`<!doctype html><style>
 .mid .m{right:-22px;bottom:-26px;width:228px;height:228px}
 .black .m{background:linear-gradient(155deg,#ffffff 30%,#b3babd 100%)}
 .lime .m{background:#0a0a0a}
+.head{width:600px;height:300px}
+.head .t{position:absolute;left:32px;top:30px;color:#f5f5f5;font-size:56px;line-height:64px;font-weight:500;letter-spacing:-.035em}
+.head .t b{display:inline-block;font-weight:500;background:#D2FF00;color:#0a0a0a;border-radius:7px;padding:0 9px 3px 8px;margin-top:6px}
+.head .m{right:-34px;bottom:-62px;width:236px;height:236px}
+.btn{display:inline-block;background:#D2FF00;color:#0a0a0a;font-size:17px;line-height:22px;font-weight:600;padding:13px 24px;white-space:nowrap}
 .n{position:absolute;left:24px;bottom:-112px;color:#0a0a0a;font-size:560px;line-height:1;font-weight:500;letter-spacing:-.07em;white-space:nowrap}
 .n.two{font-size:400px;bottom:-78px;left:18px}
 </style><div id="t"></div>`);
@@ -90,6 +101,18 @@ for (const [id, { name, svg }] of marks) {
 }
 for (let d = 1; d <= 31; d++) await shot('big lime', `${label('AI Espresso')}<div class="n${d > 9 ? ' two' : ''}">${d}</div>`, `day-${d}.jpg`);
 for (const [file, ic] of [['lime-check', 'check'], ['lime-coffee', 'coffee']]) await shot('big lime', `${label('AI Espresso')}<div class="m" style="--m:${mask(icon(ic))}"></div>`, `${file}.jpg`);
+// the two titles and the button, at twice their size in the mail
+const sharpPage = await browser.newPage({ viewport: { width: 600, height: 400 }, deviceScaleFactor: 2 });
+await sharpPage.setContent(await page.content());
+await sharpPage.evaluate(async () => { await document.fonts.load('500 100px w'); await document.fonts.load('600 30px w'); });
+const draw = async (cls, inner, o) => {
+  await sharpPage.evaluate(([c, h]) => { const t = document.getElementById('t'); t.className = c; t.innerHTML = h; }, [cls, inner]);
+  await sharpPage.locator('#t').screenshot(o);
+};
+const head = (title, ic) => `<div class="t">${title}</div><div class="m" style="--m:${mask(icon(ic))}"></div>`;
+await draw('head black', head('Confirm your<br><b>subscription</b>', 'envelope-simple'), { path: `${OUT}head-confirm.jpg`, type: 'jpeg', quality: 86 });
+await draw('head black', head('You’re <b>in</b>', 'coffee'), { path: `${OUT}head-welcome.jpg`, type: 'jpeg', quality: 86 });
+await draw('btn', 'Confirm subscription', { path: `${OUT}button-confirm.png`, type: 'png' });
 await browser.close();
 
 await writeFile(at('../apps/subscribe/src/email/marks.ts'), `// Written by scripts/gen-espresso-email-assets.mjs: every mark with a picture in public/images/email/espresso/
