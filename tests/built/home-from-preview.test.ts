@@ -1,7 +1,7 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, it, expect } from 'vitest';
-import { versionOfFile } from '../../src/lib/previewAssetVersions';
+import { staticImportsOf, versionOfFile } from '../../src/lib/previewAssetVersions';
 import { HOME_BUNDLE, HOME_STYLES, reactPages } from '../../src/__tests__/revolution-pages';
 import { DIST, html, jsonLd, requireDist, text } from './helpers';
 
@@ -71,7 +71,9 @@ describe('new Home as `/`', () => {
 
   it.skipIf(!newHomeOnRoot)('loads the bundle that asks for consent, and no analytics before it', () => {
     // The banner and the gate are part of the React bundle (apps/revolution-home/src/consent.ts).
-    const bundle = text(HOME_BUNDLE);
+    // The entry and the chunks it imports before it runs.
+    const root = join(DIST, 'revolution');
+    const bundle = [HOME_BUNDLE, ...staticImportsOf(root, HOME_BUNDLE.slice('/revolution/'.length)).map((f) => `/revolution/${f}`)].map((f) => text(f)).join('\n');
     expect(bundle).toContain('cookie-banner');
     expect(bundle).toContain('cookie-consent');
     expect(page).not.toMatch(
@@ -109,7 +111,7 @@ describe('React preview pages (/revolution/)', () => {
   it.each(shells)('%s loads the stylesheet and the module entry by their bytes (?v=)', (p) => {
     const doc = builtShell(p);
     const root = join(DIST, 'revolution');
-    expect(doc).toContain(`<script type="module" src="${HOME_BUNDLE}?v=`);
+    expect(doc).toContain(`<script data-src="${HOME_BUNDLE}?v=`);
     for (const url of [HOME_STYLES, HOME_BUNDLE]) {
       const at = doc.match(new RegExp(`"${url.replace(/[./]/g, '\\$&')}\\?v=([0-9a-f]{10})"`));
       expect(at, `${url} has no ?v=<10 hex>`).not.toBeNull();

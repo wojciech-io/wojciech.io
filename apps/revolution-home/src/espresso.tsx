@@ -6,7 +6,7 @@ import './espresso.css';
 import { useEffect, useRef, useState, type ComponentType } from 'react';
 import { ISSUES, type Item } from './data/espresso';
 import { ESP_MARKS } from './data/espresso-marks';
-import { FOLLOW, SignUp } from './pages3';
+import { FOLLOW, SignUp } from './signup';
 import { Ph } from './ph';
 import { Podcast } from './podcast';
 
