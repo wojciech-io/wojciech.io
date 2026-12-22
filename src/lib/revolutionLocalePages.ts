@@ -243,7 +243,7 @@ function embedConfig(html: string, page: string, locale: PreviewLocaleKey, i18n:
   };
   const json = JSON.stringify(config).replace(/</g, '\\u003c');
   if (!html.includes('</head>')) throw new Error('revolutionLocalePages: no </head>');
-  const preload = tableSrc ? `<link rel="preload" href="${tableSrc}" as="fetch" type="application/json" crossorigin>\n` : '';
+  const preload = tableSrc ? `<link rel="preload" href="${tableSrc}" as="fetch" type="application/json" crossorigin fetchpriority="low">\n` : '';
   return html.replace('</head>', () => `${preload}<script type="application/json" id="rev-i18n">${json}</script>\n</head>`);
 }
 

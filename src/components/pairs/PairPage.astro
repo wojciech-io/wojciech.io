@@ -1,0 +1,136 @@
+---
+// Two models against each other. The first screen is a picture of one fact about them.
+import Layout from '../../layouts/Layout.astro';
+import { CHECKED, type Model } from '../../data/models';
+import { RACE_TEXT, type Pair, type PairSide } from '../../data/pairs';
+import { SITE } from '../../data/site';
+import { makerName, money } from '../../lib/models';
+import { LANG_META, modelAlternates, type Lang } from '../../lib/models-i18n';
+import { pairT } from '../../lib/pair-i18n';
+import { closeLine, headings, jobNamed, nextPairs, numbersOf, raceSeconds } from '../../lib/pair';
+import { compareUrl, sourceIn } from '../../lib/versus';
+import Marks from '../models/Marks.astro';
+import Sub from '../models/Sub.astro';
+import JobIcon from '../models/JobIcon.astro';
+import PairArt from './PairArt.astro';
+import PairLinks from './PairLinks.astro';
+import '../../../apps/revolution-home/src/keys.css';
+import '../../styles/insights.css';
+import '../../styles/models.css';
+import '../../styles/pair.css';
+
+interface Props { pair: Pair; lang?: Lang }
+const { pair, lang = 'en' } = Astro.props;
+const t = pairT(lang); const meta = LANG_META[lang]; const description = t(pair.description);
+const { a, b, list, wonA, wonB, close, ties } = numbersOf(pair); const head = headings(pair, t);
+/* one sentence, one line */
+const lines = (text: string) => text.split(/(?<=\.) |(?<=。)(?=.)/);
+const of = list.length; const wonLine = (n: number) => t(ties === 1 ? '{n} of {of} jobs won, one tie' : '{n} of {of} jobs won', { n, of }); const short = (m: Model) => (m === a ? pair.a.short : pair.b.short);
+/* one unit of lead has the same length on both sides, so the two sides can be compared by eye */
+const maxA = Math.max(...list.map((d) => d.lead), 1); const maxB = Math.max(...list.map((d) => -d.lead), 1);
+const split = wonA / (wonA + wonB); const unit = Math.min((split * 100 - 7) / maxA, ((1 - split) * 100 - 9) / maxB);
+const sides: { s: PairSide; m: Model; on: boolean }[] = [{ s: pair.a, m: a, on: true }, { s: pair.b, m: b, on: false }];
+const race = [a, b].map((m) => ({ m, secs: raceSeconds(m.speed!) }));
+/* Japanese has no spaces: there the text is cut into words by the browser's own rules */
+const raceText = t(RACE_TEXT);
+const words = lang === 'jp' ? [...new Intl.Segmenter('ja', { granularity: 'word' }).segment(raceText)].map((x) => x.segment) : raceText.split(' ').map((w, i, all) => (i < all.length - 1 ? `${w} ` : w));
+const clock = (secs: number) => t('{n} s', { n: secs.toLocaleString(meta.intl, { minimumFractionDigits: 1, maximumFractionDigits: 1 }) });
+const bill = [
+  { label: t('A million tokens read'), a: money(a.priceIn!), b: money(b.priceIn!) },
+  { label: t('A million tokens written'), a: money(a.priceOut!), b: money(b.priceOut!) },
+  { label: t('One finished task, on average'), a: money(a.task!), b: money(b.task!), best: a.task! < b.task! ? 'a' : 'b' },
+];
+/* a phone has no room for the seam of the first screen: there the axis stands where both longest bars fit */
+const phone = 74 / (maxA + maxB);
+const title = `${a.name} vs ${b.name}`; const route = `/models/compare/${pair.slug}/`; const path = t.path(route); const url = `${SITE.url}${path}`;
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: t('Home'), item: `${SITE.url}${t.path('/')}` },
+    { '@type': 'ListItem', position: 2, name: t('AI models'), item: `${SITE.url}${t.path('/models/')}` },
+    { '@type': 'ListItem', position: 3, name: t('Compare'), item: `${SITE.url}${t.path('/models/compare/')}` },
+    { '@type': 'ListItem', position: 4, name: title, item: url },
+  ] },
+  { '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${url}#page`, name: title, description, url, inLanguage: meta.html, dateModified: CHECKED, isPartOf: { '@id': `${SITE.url}/#website` }, author: { '@id': `${SITE.url}/#person` },
+    about: [a, b].map((m) => ({ '@type': 'SoftwareApplication', name: m.name, applicationCategory: 'AI model', creator: { '@type': 'Organization', name: makerName(m.maker) } })) },
+];
+---
+
+<Layout title={title} description={description} canonical={path} alternates={modelAlternates(route)} htmlLang={meta.html} dir={meta.dir} ogLocale={meta.og} ogImage="/og/pages/insights.png" schema={schema}>
+  <Marks />
+  <div class="m-pg vs" style={`--split:${(split * 100).toFixed(2)}%`}>
+    <div class="wrap vs-nav"><Sub at="compare" t={t} /></div>
+
+    {/* the picture has a left and a right model, so the first screen keeps its sides in Arabic */}
+    <header class={`vs-hero is-${pair.art}`} dir="ltr">
+      <PairArt pair={pair} t={t} />
+      <h1 class="wrap t-display"><span class="is-a">{a.name}<small dir={meta.dir}>{wonLine(wonA)}</small></span> <i class="sr-only">vs</i> <span class="is-b">{b.name}<small dir={meta.dir}>{wonLine(wonB)}</small></span></h1>
+    </header>
+
+    <section class="wrap vs-take" aria-label={t('Which one to take')}>
+      {sides.map(({ s, m }) => <div>
+        <h2>{t('Take {name}', { name: short(m) })} <span>{t(s.when)}</span></h2>
+        <ul>{s.jobs.map((j) => <li><JobIcon id={j.id} s={24} /><p><b>{t(jobNamed(j.id).name)}</b>{t(j.why)}</p></li>)}</ul>
+        <a href={t.path(`/models/${m.slug}/`)}>{t('All about {name}', { name: m.name })}</a>
+      </div>)}
+    </section>
+
+    <section class="wrap vs-sec" aria-labelledby="vs-jobs">
+      <div class="vs-h"><h2 id="vs-jobs">{t('Job by job')}</h2><p>{t('The longer the bar, the bigger the lead.')} {closeLine(close, of, t)}</p></div>
+      <div class="vs-lead" style={`--u:${unit.toFixed(4)}%;--pu:${phone.toFixed(4)}%;--ps:${(13 + maxA * phone).toFixed(2)}%`}>
+        <p class="vs-lead__k" aria-hidden="true"><span></span><span dir="ltr"><b class="is-a" dir={meta.dir}>{t('{name} leads', { name: short(a) })}</b><b class="is-b" dir={meta.dir}>{t('{name} leads', { name: short(b) })}</b></span><span dir="ltr">{short(a)} : {short(b)}</span></p>
+        <ol>{list.map((d) => <li class:list={[d.lead > 0 ? 'is-a' : 'is-b', d.close && 'is-close']} style={`--n:${Math.abs(d.lead)}`}>
+          <span class="vs-lead__j"><JobIcon id={d.job.id} s={22} />{t(d.job.name)}</span>
+          <span class="vs-lead__t" aria-hidden="true" dir="ltr"><i></i><em>{d.lead ? `+${Math.abs(d.lead)}` : t('Tie')}</em></span>
+          <span class="vs-lead__p" dir="ltr"><span class="sr-only">{a.name} </span><b class:list={[d.lead > 0 && !d.close && 'is-w']}>{d.a}</b><i aria-hidden="true">:</i><span class="sr-only">, {b.name} </span><b class:list={[d.lead < 0 && !d.close && 'is-w']}>{d.b}</b></span>
+        </li>)}</ol>
+      </div>
+      <p class="vs-src">{t('Points out of 100, where 100 is the best model for that job.')} {sourceIn(t)} <a href={t.path('/models/method/')}>{t('How the points are counted')}</a></p>
+    </section>
+
+    <section class="vs-race" aria-labelledby="vs-race" data-race data-intl={meta.intl} data-unit={t('{n} s')} data-again={t('Race again')}>
+      <div class="wrap">
+        <div class="vs-h"><h2 id="vs-race">{lines(head.race).map((x) => <span>{x} </span>)}</h2><button class="btnx" type="button" data-go hidden>{t('Race them')}</button></div>
+        <div class="vs-race__l">{race.map(({ m, secs }) => <article data-lane data-secs={secs.toFixed(3)}>
+          <header><i class="ky ky--night" aria-hidden="true"><svg viewBox="0 0 24 24"><use href={`#mk-${m.maker}`}></use></svg></i><b>{m.name}</b><span data-clock>{clock(secs)}</span></header>
+          <p aria-hidden={m === b ? 'true' : undefined}>{words.map((w) => <span>{w}</span>)}</p>
+          <dl><div><dt>{t('Tokens a second')}</dt><dd>{m.speed}</dd></div><div><dt>{t('Minutes for a whole task')}</dt><dd>{Math.round(m.minutes!)}</dd></div></dl>
+        </article>)}</div>
+        <p class="vs-src">{t('Same text, each at its measured speed, without the wait for the first word. A whole task also has thinking in it, so writing speed is only part of the time.')}</p>
+      </div>
+    </section>
+
+    <section class="wrap vs-sec" aria-labelledby="vs-bill">
+      <div class="vs-h"><h2 id="vs-bill">{lines(head.bill).map((x) => <span>{x} </span>)}</h2></div>
+      <table class="vs-bill"><thead><tr><td></td><th scope="col">{a.name}</th><th scope="col">{b.name}</th></tr></thead>
+        <tbody>{bill.map((r) => <tr class:list={[r.best && 'is-sum']}><th scope="row">{r.label}</th><td>{r.best === 'a' ? <mark>{r.a}</mark> : r.a}</td><td>{r.best === 'b' ? <mark>{r.b}</mark> : r.b}</td></tr>)}</tbody></table>
+      <p class="vs-src">{t('API prices in US dollars.')} {sourceIn(t)}</p>
+    </section>
+
+    <div class="wrap vs-sec"><PairLinks pairs={nextPairs(pair)} t={t} /></div>
+
+    <section class="wrap page-ask pg-sec"><div class="panel cmp-ask"><div><h2 class="t-h3">{t('Neither of the two?')}</h2><p class="pg-lede">{t('Put a third model next to them.')}</p></div><a class="btnx btnx--ink" href={compareUrl([a, b], t)}>{t('Add a third')}</a></div></section>
+  </div>
+</Layout>
+
+<script>
+  // The race: both lanes show the finished text until somebody starts it, then the words appear at the measured speed.
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-race]'); const go = root?.querySelector<HTMLButtonElement>('[data-go]'); if (!root || !go) return;
+    const lanes = [...root.querySelectorAll<HTMLElement>('[data-lane]')].map((el) => ({ el, secs: Number(el.dataset.secs), words: [...el.querySelectorAll<HTMLElement>(':scope > p span')], clock: el.querySelector<HTMLElement>('[data-clock]')! }));
+    const say = (secs: number) => (root.dataset.unit ?? '{n} s').replace('{n}', secs.toLocaleString(root.dataset.intl, { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
+    let frame = 0; go.hidden = false;
+    go.addEventListener('click', () => {
+      cancelAnimationFrame(frame); const start = performance.now(); go.textContent = root.dataset.again ?? '';
+      const tick = (now: number) => {
+        const s = Math.max(0, (now - start) / 1000); let running = false;
+        for (const l of lanes) {
+          const done = Math.min(1, s / l.secs); const n = Math.floor(done * l.words.length); running ||= done < 1;
+          l.words.forEach((w, i) => { w.style.opacity = i < n ? '' : '0'; });
+          l.clock.textContent = say(Math.min(s, l.secs)); l.el.classList.toggle('is-done', done === 1);
+        }
+        if (running) frame = requestAnimationFrame(tick);
+      };
+      frame = requestAnimationFrame(tick);
+    });
+  });
+</script>
