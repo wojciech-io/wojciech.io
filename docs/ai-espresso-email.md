@@ -17,6 +17,9 @@ colours, the dark theme and the phone widths. `promo.ts` holds the two closing c
 
 - White cards on a grey page, the name of the letter above them and the sender below, like the newsletters the owner
   chose as the benchmark.
+- The titles of the confirmation and the welcome note and the confirm button are pictures in the wojciech-io typeface
+  (`head-*.jpg`, `button-confirm.png`), with the words as alt text. After a change to those words, change the generator too.
+- Running text falls back to Google Sans in Gmail, which loads it for its own interface, and to the system font elsewhere.
 - Mail programs differ: Apple Mail loads the wojciech-io typeface from `@font-face`, Gmail and Outlook never do. So the
   typeface and the language of the covers travel in pictures: the head of an issue is the lead company's mark cut by the
   edge on black beside the day of the month in lime, and every story carries the small black tile of its company.
