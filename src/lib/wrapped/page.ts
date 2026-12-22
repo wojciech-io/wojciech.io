@@ -3,8 +3,10 @@
    The words of the page's language come from the JSON the page carries (WrappedPage.astro). Everything a visitor can do
    is wrapped so that a failure says what to do next instead of breaking the page. */
 import { add, share, understand, yearOf, type Answer, type Problem } from './answer';
-import { drawWrapped, type Format, type Variant } from './index';
-import { aiAge, ageBand, type PersonaId } from './persona';
+import { CARDS, cardText, cardsOf, drawCard, type CardId } from './cards';
+import { FORMATS, drawWrapped, type Format, type Variant } from './index';
+import { aiAge, type PersonaId } from './persona';
+import { createShow, type ShowText } from './show';
 import type { Year } from './types';
 import { listOf, type Words } from './words';
 
@@ -13,8 +15,12 @@ export interface PageData {
   ui: Record<'pasteFirst' | Problem | 'added' | 'updated' | 'removed' | 'cleared' | 'copied' | 'opened' | 'copiedFor' | 'pasteHere' | 'clipboardEmpty' | 'copyBlocked'
     | 'saved' | 'saveFailed' | 'shareFailed' | 'imageCopied' | 'imageBlocked'
     | 'remove' | 'removeLabel' | 'partLabel' | 'yours' | 'example' | 'line' | 'subject' | 'personaLine', string>;
-  reveal: { taglines: Record<PersonaId, string>; bands: string[]; by: string; derived: string; marks: Record<PersonaId, string> };
+  show: ShowText;
 }
+
+/* The picture in the frame: one of the three, or one card of the set. */
+type Shown = Variant | CardId;
+const isCard = (v: Shown): v is CardId => (CARDS as readonly string[]).includes(v);
 
 const fill = (s: string, vars: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in vars ? String(vars[k]) : m));
 
@@ -30,33 +36,51 @@ function facesFor(text: string) {
     return loaded.get(key)!;
   })));
 }
-const textOf = (y: Year, w: Words) => [w.mine, w.withAi, w.myYear, w.best, w.typed, w.longest, w.skill, w.age, y.persona ? w.personas[y.persona.id] : '', ...y.themes.map((t) => t.name), ...y.tools.map((t) => `${t.name} ${t.model ?? ''}`), ...Object.values(y.facts).map(String)].join(' ');
+const textOf = (y: Year, w: Words) => [w.mine, w.withAi, w.myYear, w.best, w.typed, w.longest, w.skill, w.quote, w.age, Object.values(w.days).join(' '), y.persona ? w.personas[y.persona.id] : '', ...y.themes.map((t) => t.name), ...y.tools.map((t) => `${t.name} ${t.model ?? ''}`), ...Object.values(y.facts).map(String)].join(' ');
 
 export function mount(root: HTMLElement) {
   const $ = <T extends HTMLElement>(s: string) => root.querySelector(s) as T;
   const data = JSON.parse(root.querySelector('script[data-w="data"]')?.textContent || 'null') as PageData | null;
   if (!data) return;
-  const { ui, words, reveal: rv } = data;
+  const { ui, words } = data;
   const canvas = $<HTMLCanvasElement>('[data-w="canvas"]'), field = $<HTMLTextAreaElement>('[data-w="field"]'), about = $('[data-w="about"]');
   const error = $('[data-w="error"]'), status = $('[data-w="status"]'), tools = $('[data-w="tools"]'), list = $('[data-w="list"]');
   const frame = $('[data-w="frame"]'), story = $('[data-w="story"]');
   const acts = $('[data-w="acts"]'), result = $('[data-w="result"]'), hint = $('[data-w="hint"]'), pasteButton = $<HTMLButtonElement>('[data-w="paste"]');
-  let answers: Answer[] = [], variant: Variant = 'map', format: Format = 'feed', dark = false, queued = 0, sweep = false;
+  let canSendFiles = false;
+  try { canSendFiles = !!navigator.canShare?.({ files: [new File([new Blob()], data.file, { type: 'image/png' })] }); } catch { canSendFiles = false; }
+  let answers: Answer[] = [], variant: Shown = 'map', format: Format = 'feed', dark = false, queued = 0, sweep = false;
   /* "Analityk" in a Polish answer is the analyst: the persona names of the page's language count as well as the ids */
   const aliases = Object.fromEntries(Object.entries(words.personas).map(([id, name]) => [name, id as PersonaId]));
 
   const year = (): Year => (answers.length ? yearOf(answers) : data.sample);
   const say = (s: string) => { status.textContent = ''; requestAnimationFrame(() => { status.textContent = s; }); };
   /* The description of the picture for screen readers sits in its own element: an aria-label on the canvas would be copied into error reports with every click. */
-  const describe = (y: Year) => [fill(answers.length ? ui.yours : ui.example, { year: y.year, themes: listOf(words, y.themes.map((t) => `${t.name} ${t.share}%`)) }),
-    y.persona ? fill(ui.personaLine, { persona: words.personas[y.persona.id], age: aiAge(y) }) : ''].join(' ').trim();
+  const describe = (y: Year) => (isCard(variant) ? cardText(y, words, variant) : [fill(answers.length ? ui.yours : ui.example, { year: y.year, themes: listOf(words, y.themes.map((t) => `${t.name} ${t.share}%`)) }),
+    y.persona ? fill(ui.personaLine, { persona: words.personas[y.persona.id], age: aiAge(y) }) : ''].join(' ').trim());
 
-  const paint = (target: HTMLCanvasElement, y: Year, scale: number) => drawWrapped(target, y, { variant, format, dark, scale, words });
+  const paint = (target: HTMLCanvasElement, y: Year, scale: number, v: Shown = variant) => {
+    if (isCard(v)) { const [W, H] = FORMATS[format]; drawCard(target, y, v, { W, H, dark, scale, words }); } else drawWrapped(target, y, { variant: v, format, dark, scale, words });
+  };
+  /* The set of cards under the picture: a small drawing of every card the answer can fill. */
+  const thumbs = [...root.querySelectorAll<HTMLLabelElement>('[data-w="card"]')];
+  let thumbsOf: Year | null = null;
+  const drawThumbs = (y: Year) => {
+    if (y === thumbsOf) return; thumbsOf = y;
+    const have = cardsOf(y);
+    for (const l of thumbs) {
+      const id = l.dataset.card as CardId; l.hidden = !have.includes(id);
+      if (!l.hidden) drawCard(l.querySelector('canvas') as HTMLCanvasElement, y, id, { W: 864, H: 1200, bare: true, scale: 0.22, words });
+    }
+  };
   const draw = () => {
     cancelAnimationFrame(queued);
     queued = requestAnimationFrame(async () => {
       const y = year();
       await facesFor(textOf(y, words));
+      /* a card the new answer has nothing for gives way to the map */
+      if (isCard(variant) && !cardsOf(y).includes(variant)) choose('map');
+      try { drawThumbs(y); } catch (e) { reportError(e); }
       try { paint(canvas, y, 1); }
       catch (e) {
         /* a picture that cannot be drawn for this year falls back to the map, and the error goes to the log without the year */
@@ -80,14 +104,15 @@ export function mount(root: HTMLElement) {
 
   /* the picture to hand over is drawn again at one and a half times the size: sharp on a phone, light enough to send.
      It is made ahead, a moment after the last change, because Safari on a phone refuses to share once a tap is a few seconds old. */
-  const render = async () => {
+  const render = async (v: Shown = variant) => {
     const y = year(); await facesFor(textOf(y, words));
-    const c = document.createElement('canvas'); paint(c, y, 1.5);
+    const c = document.createElement('canvas'); paint(c, y, 1.5, v);
     return new Promise<Blob>((ok, no) => c.toBlob((b) => (b ? ok(b) : no(new Error('The picture could not be made.'))), 'image/png'));
   };
   let ready: Promise<Blob> | null = null, soon = 0;
   const prepare = () => { ready = null; clearTimeout(soon); if (answers.length) soon = window.setTimeout(() => { ready = render(); ready.catch(() => { ready = null; }); }, 400); };
   const picture = () => ready ?? render();
+  const choose = (v: Shown) => { variant = v; const radio = root.querySelector<HTMLInputElement>(`input[name="w-variant"][value="${v}"]`); if (radio) radio.checked = true; };
 
   /* One row per answer. With two or more, a slider sets how much of the year each assistant had. */
   const showTools = () => {
@@ -127,9 +152,9 @@ export function mount(root: HTMLElement) {
     if (answers.length === 1) answers = [{ ...answers[0], weight: 100 }];
     field.value = ''; showTools(); stopStory(true);
     /* the story may have stopped on another picture: the visitor's own year opens on the map unless they chose one */
-    if (!picked && variant !== 'map') { variant = 'map'; const r = root.querySelector<HTMLInputElement>('input[name="w-variant"][value="map"]'); if (r) r.checked = true; }
-    /* the first year of a visit opens with the reveal: the persona, then the AI age, then the picture under the sweep */
-    if (before || !startReveal(year())) sweep = true;
+    if (!picked && variant !== 'map') choose('map');
+    /* the first year of a visit opens as a story, and the picture waits under it */
+    if (before) sweep = true; else tell(true);
     draw();
     /* the analytics module loads only after consent, in ConsentAnalytics: the page hands it the count and nothing else */
     window.dispatchEvent(new CustomEvent('wio:wrapped-made', { detail: { answers: answers.length } }));
@@ -165,10 +190,21 @@ export function mount(root: HTMLElement) {
   });
 
   /* The assistant opens in a new tab. The prompt is copied as well: Gemini needs it, and a phone app may open with an empty box. */
+  /* Back from the assistant with the reply copied, the one thing left to do is in front of the visitor: the paste button. */
+  let asked = false;
+  const onReturn = () => {
+    if (!root.isConnected) return document.removeEventListener('visibilitychange', onReturn);
+    if (document.hidden || !asked || answers.length) return;
+    asked = false; root.dataset.back = '1';
+    const to = pasteButton.hidden ? field : pasteButton;
+    to.closest('.wr-step')?.scrollIntoView({ behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+    if (!pasteButton.hidden) pasteButton.focus({ preventScroll: true });
+  };
+  document.addEventListener('visibilitychange', onReturn);
   for (const link of root.querySelectorAll<HTMLAnchorElement>('[data-w="ask"]')) {
     link.addEventListener('click', () => {
       const tool = link.dataset.tool ?? '', prefilled = link.dataset.prefilled === '1';
-      hint.textContent = '';
+      hint.textContent = ''; asked = true;
       let copying: Promise<void>;
       try { copying = navigator.clipboard?.writeText ? navigator.clipboard.writeText(data.prompt) : Promise.reject(new Error('no clipboard')); }
       catch (e) { copying = Promise.reject(e); }
@@ -178,7 +214,7 @@ export function mount(root: HTMLElement) {
       );
     });
   }
-  $('[data-w="reset"]').addEventListener('click', () => { endReveal(false); answers = []; showTools(); draw(); say(ui.cleared); field.focus(); });
+  $('[data-w="reset"]').addEventListener('click', () => { answers = []; showTools(); draw(); say(ui.cleared); field.focus(); });
 
   /* the prompt opens below, selected, when the browser will not copy it */
   function openPrompt() {
@@ -200,22 +236,20 @@ export function mount(root: HTMLElement) {
   story.style.setProperty('--beat', `${BEAT}ms`);
   const bars = [...story.querySelectorAll('i')];
   const showBars = () => {
-    const at = STORY.indexOf(variant);
+    const at = STORY.indexOf(variant as Variant);
     bars.forEach((b, i) => { b.className = i < at ? 'done' : ''; });
     void story.offsetWidth; /* restart the running bar */
     bars[at]?.classList.add('now');
   };
   const setVariant = (v: Variant) => {
-    variant = v;
-    const radio = root.querySelector<HTMLInputElement>(`input[name="w-variant"][value="${v}"]`); if (radio) radio.checked = true;
-    draw(); frame.classList.remove('wr-swap'); void frame.offsetWidth; frame.classList.add('wr-swap');
+    choose(v); draw(); frame.classList.remove('wr-swap'); void frame.offsetWidth; frame.classList.add('wr-swap');
   };
   const playStory = () => {
     clearTimeout(beat);
-    if (ended || answers.length || still.matches || !inView || document.hidden || !STORY.includes(variant)) { root.removeAttribute('data-playing'); return; }
+    if (ended || answers.length || still.matches || !inView || document.hidden || show?.open || isCard(variant)) { root.removeAttribute('data-playing'); return; }
     root.dataset.playing = '1'; showBars();
     beat = window.setTimeout(() => {
-      const next = STORY[(STORY.indexOf(variant) + 1) % STORY.length];
+      const next = STORY[(STORY.indexOf(variant as Variant) + 1) % STORY.length];
       setVariant(next); played += 1;
       if (next === 'map' && played >= STORY.length) stopStory(true); else playStory();
     }, BEAT);
@@ -225,64 +259,27 @@ export function mount(root: HTMLElement) {
   const onVisible = () => { if (!root.isConnected) return document.removeEventListener('visibilitychange', onVisible); if (document.hidden) stopStory(false); else playStory(); };
   document.addEventListener('visibilitychange', onVisible);
   still.addEventListener?.('change', () => (still.matches ? stopStory(false) : playStory()));
-  field.addEventListener('focus', () => { stopStory(true); endReveal(); });
+  field.addEventListener('focus', () => stopStory(true));
   frame.addEventListener('pointerdown', () => stopStory(true));
 
-  /* The reveal, like the slides of a year in review: the persona card, then the AI age, then the picture. Each slide moves on by
-     itself, a tap moves on at once, Skip or Escape ends it. With reduced motion the slides change without any movement. */
-  const deck = $('[data-w="deck"]'), who = $('[data-w="who"]'), agePane = $('[data-w="age"]'), skip = $<HTMLButtonElement>('[data-w="skip"]');
-  const deckBars = [...deck.querySelectorAll('.wr-deck__bars i')], SLIDES = [4400, 4000];
-  let step = -1, slideTimer = 0, counting = 0, shownAge = 0;
-  deck.style.setProperty('--beat', `${SLIDES[0]}ms`);
-  function startReveal(y: Year) {
-    const p = y.persona; if (!p) return false;
-    const name = words.personas[p.id], why = p.why || rv.taglines[p.id], age = aiAge(y);
-    $('[data-w="who-mark"]').setAttribute('d', rv.marks[p.id]);
-    $('[data-w="who-name"]').textContent = name; $('[data-w="who-why"]').textContent = why;
-    $('[data-w="who-by"]').textContent = p.by ? fill(rv.by, { tool: p.by }) : rv.derived;
-    $('[data-w="age-why"]').textContent = rv.bands[ageBand(age)];
-    shownAge = age; deck.hidden = false; root.dataset.revealing = '1';
-    say(`${name}. ${why} ${fill(ui.personaLine, { persona: name, age })}`);
-    showSlide(0);
-    return true;
-  }
-  function showSlide(i: number) {
-    step = i; who.hidden = i !== 0; agePane.hidden = i !== 1;
-    deck.dataset.slide = i ? 'age' : 'who'; deck.style.setProperty('--beat', `${SLIDES[i]}ms`);
-    deckBars.forEach((b, k) => { b.className = k < i ? 'done' : ''; });
-    void deck.offsetWidth; deckBars[i]?.classList.add('now');
-    const pane = i ? agePane : who; pane.classList.remove('wr-in'); void pane.offsetWidth; pane.classList.add('wr-in');
-    if (i === 1) countUp();
-    clearTimeout(slideTimer);
-    if (!document.hidden) slideTimer = window.setTimeout(nextSlide, SLIDES[i]);
-  }
-  function nextSlide() { if (step === 0) showSlide(1); else endReveal(); }
-  /* the age counts up to itself, quickly; with reduced motion it is simply there */
-  function countUp() {
-    const out = $('[data-w="age-n"]'); cancelAnimationFrame(counting);
-    if (still.matches) { out.textContent = String(shownAge); return; }
-    const from = Math.max(1, shownAge - 24), t0 = performance.now(), run = (now: number) => {
-      const k = Math.min(1, (now - t0) / 900), e = 1 - (1 - k) ** 3;
-      out.textContent = String(Math.round(from + (shownAge - from) * e));
-      if (k < 1) counting = requestAnimationFrame(run);
-    };
-    counting = requestAnimationFrame(run);
-  }
-  function endReveal(withSweep = true) {
-    clearTimeout(slideTimer); cancelAnimationFrame(counting);
-    if (deck.hidden) return;
-    const hadFocus = deck.contains(document.activeElement);
-    deck.hidden = true; step = -1; root.removeAttribute('data-revealing');
-    if (withSweep) reveal();
-    if (hadFocus) result.focus({ preventScroll: true });
-  }
-  skip.addEventListener('click', (e) => { e.stopPropagation(); endReveal(); });
-  deck.addEventListener('click', () => nextSlide());
-  root.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !deck.hidden) { e.preventDefault(); endReveal(); } });
-  document.addEventListener('visibilitychange', () => {
-    if (!root.isConnected || deck.hidden) return;
-    if (document.hidden) clearTimeout(slideTimer); else showSlide(step);
+  /* The year as a story over the whole screen (show.ts). A visitor's own year ends on saving and sharing; the example ends on
+     making yours. A card is drawn for sharing the moment it is picked, for the same reason as the picture above. */
+  const show = root.querySelector<HTMLDialogElement>('[data-w="show"]')!, wait = (s: string) => show.querySelector<HTMLButtonElement>(`[data-w="${s}"]`)!;
+  let told: CardId = 'persona', card: Promise<Blob> | null = null, mine = false;
+  const stage = createShow(show, {
+    words, text: data.show, still, cards: [...show.querySelectorAll<HTMLElement>('[data-card]')],
+    onPick(id) { told = id; card = null; if (mine) { card = render(id); card.catch(() => { card = null; }); } },
+    onClose() { card = null; if (mine) reveal(); result.focus({ preventScroll: true }); playStory(); },
   });
+  async function tell(own: boolean) {
+    mine = own; const y = year();
+    await facesFor(textOf(y, words));
+    stopStory(own);
+    wait('card-save').hidden = !own; wait('card-share').hidden = !own || !canSendFiles; wait('card-mine').hidden = own;
+    try { if (!stage.play(y) && own) reveal(); } catch (e) { if (show.open) show.close(); reportError(e); }
+  }
+  $('[data-w="tell"]').addEventListener('click', () => tell(answers.length > 0));
+  wait('card-mine').addEventListener('click', () => { show.close(); root.scrollIntoView({ behavior: still.matches ? 'auto' : 'smooth', block: 'start' }); root.querySelector<HTMLElement>('[data-w="ask"]')?.focus({ preventScroll: true }); });
   function reveal() {
     if (still.matches) return;
     frame.classList.remove('wr-reveal'); void frame.offsetWidth; frame.classList.add('wr-reveal');
@@ -305,36 +302,41 @@ export function mount(root: HTMLElement) {
   for (const input of root.querySelectorAll<HTMLInputElement>('input[name="w-variant"], input[name="w-format"], input[name="w-theme"]')) {
     /* the browser may bring back the choice of an earlier visit */
     if (input.checked) {
-      if (input.name === 'w-variant') variant = input.value as Variant;
+      if (input.name === 'w-variant') variant = input.value as Shown;
       if (input.name === 'w-format') { format = input.value as Format; root.dataset.format = format; }
     }
     input.addEventListener('change', () => {
-      stopStory(true); endReveal();
-      if (input.name === 'w-variant') { variant = input.value as Variant; picked = true; }
+      stopStory(true);
+      if (input.name === 'w-variant') { variant = input.value as Shown; picked = true; }
       if (input.name === 'w-format') { format = input.value as Format; root.dataset.format = format; }
       if (input.name === 'w-theme') { dark = input.value === 'dark'; chosen = true; }
       draw();
     });
   }
 
-  $('[data-w="download"]').addEventListener('click', async () => {
+  /* where the result of a save or a share is told: inside the story while it is open, because the page behind it is out of reach */
+  const tellResult = (s: string) => { if (show.open) { const at = show.querySelector('[data-s="told"]'); if (at) at.textContent = s; } else say(s); };
+  const fileOf = (v: Shown) => (isCard(v) ? data.file.replace(/\.png$/, `-${v}.png`) : data.file);
+  const save = async (get: () => Promise<Blob>, name: string) => {
     try {
-      const url = URL.createObjectURL(await picture()), a = document.createElement('a');
-      a.href = url; a.download = data.file; document.body.append(a); a.click(); a.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 60_000); say(ui.saved);
-    } catch { say(ui.saveFailed); }
-  });
+      const url = URL.createObjectURL(await get()), a = document.createElement('a');
+      a.href = url; a.download = name; (show.open ? show : document.body).append(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 60_000); tellResult(ui.saved);
+    } catch { tellResult(ui.saveFailed); }
+  };
+  $('[data-w="download"]').addEventListener('click', () => save(picture, fileOf(variant)));
+  wait('card-save').addEventListener('click', () => save(() => card ?? render(told), fileOf(told)));
 
   /* Phones can hand the picture itself to WhatsApp, LinkedIn or mail. Computers get the picture on the clipboard. */
   const send = $('[data-w="share"]'), copyImage = $('[data-w="copy-image"]'), line = fill(ui.line, { url: data.url });
-  let canSendFiles = false;
-  try { canSendFiles = !!navigator.canShare?.({ files: [new File([new Blob()], data.file, { type: 'image/png' })] }); } catch { canSendFiles = false; }
+  const shareFile = async (get: () => Promise<Blob>, name: string) => {
+    try { await navigator.share({ files: [new File([await get()], name, { type: 'image/png' })], text: line }); }
+    catch (e) { if ((e as Error)?.name !== 'AbortError') tellResult(ui.shareFailed); }
+  };
   send.hidden = !canSendFiles;
   copyImage.hidden = !(typeof ClipboardItem !== 'undefined' && navigator.clipboard?.write) || canSendFiles;
-  send.addEventListener('click', async () => {
-    try { await navigator.share({ files: [new File([await picture()], data.file, { type: 'image/png' })], text: line }); }
-    catch (e) { if ((e as Error)?.name !== 'AbortError') say(ui.shareFailed); }
-  });
+  send.addEventListener('click', () => shareFile(picture, fileOf(variant)));
+  wait('card-share').addEventListener('click', () => shareFile(() => card ?? render(told), fileOf(told)));
   copyImage.addEventListener('click', async () => {
     try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': picture() })]); say(ui.imageCopied); }
     catch { say(ui.imageBlocked); }
