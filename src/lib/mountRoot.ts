@@ -19,6 +19,7 @@ import { PINTEREST_DOMAIN_VERIFY, SITE as SITE_DATA, personName, titleWithSite }
 import { espressoSchema } from '../data/espressoSchema';
 import { appSchema, caseSchema, siteSchema } from '../data/siteSchema';
 import { COMPANIES } from '../../apps/revolution-home/src/data/companies';
+import { NOTE_SOURCES } from '../../apps/revolution-home/src/data/note-sources';
 import { ogArt, ogScene, renderOgImage, type OgArt } from './ogImage';
 import { astroScenes, PAGE_SCENES } from '../data/ogScenes';
 import { NOT_MOUNTED, rootHref, rootPath, type RootLinkContext } from './rootPages';
@@ -193,11 +194,13 @@ export function mountPage(source: string, page: string, locale: PreviewLocale, o
   // A short note under insights/ is an article: its date, author and picture, the way the Astro articles give them.
   const published = page.startsWith('insights/') ? NOTE_PUBLISHED[page] : undefined;
   if (page.startsWith('insights/') && !published) throw new Error(`mountRoot: ${page} has no date in NOTE_PUBLISHED (src/data/rootSeo.ts)`);
+  const sources = NOTE_SOURCES[page.replace(/\.html$/, '')];
   const article = published ? {
     '@context': 'https://schema.org', '@type': 'BlogPosting', '@id': `${url}#article`, url,
     headline: text.heading, description: text.description, image: `${SITE}${image}`, inLanguage: locale.htmlLang,
     datePublished: published, author: { '@type': 'Person', '@id': `${SITE}/#person`, name, url: `${SITE}/` },
     publisher: { '@id': `${SITE}/#person` }, mainEntityOfPage: { '@id': `${url}#webpage` }, isPartOf: { '@id': `${SITE}/#website` },
+    ...(sources ? { citation: sources.map(([, name, url]) => ({ '@type': 'CreativeWork', name, url })) } : {}),
   } : null;
   // A case study and an app say what they are (22.12): until then only the page itself was described.
   const subject = { url, name: text.heading, description: text.description, lang: locale.htmlLang };

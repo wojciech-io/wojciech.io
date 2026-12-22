@@ -17,7 +17,8 @@ function own(path: string, id: string): Block {
   expect(found, path).toHaveLength(1);
   expect(found[0].url, path).toBe(linkHref(doc, 'canonical'));
   expect(found[0].description, path).toBe(meta(doc, 'description')!.replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&#34;/g, '"').replace(/&amp;/g, '&'));
-  expect(found[0].inLanguage, path).toBe(htmlLang(doc));
+  // a course names the language it is taught in, everything else the language of its page
+  expect(found[0].inLanguage, path).toBe(id === 'course' ? 'pl' : htmlLang(doc));
   if (found[0].image) expect(assetExists(String(found[0].image).replace(SITE, '')), path).toBe(true);
   return found[0];
 }
@@ -48,8 +49,8 @@ describe('apps', () => {
     expect(b.operatingSystem).toMatch(/^macOS/);
     if (b.downloadUrl) expect(assetExists(String(b.downloadUrl).replace(SITE, ''))).toBe(true);
   });
-  it('Weft is a web application and Lekto a course', () => {
-    expect(own('/apps/weft/', 'app')['@type']).toBe('WebApplication');
-    expect(own('/apps/lekto/', 'course')['@type']).toBe('Course');
+  it.each(['', '/pl'])('%s/apps/: Weft is a web application and Lekto a course', (prefix) => {
+    expect(own(`${prefix}/apps/weft/`, 'app')['@type']).toBe('WebApplication');
+    expect(own(`${prefix}/apps/lekto/`, 'course')['@type']).toBe('Course');
   });
 });
