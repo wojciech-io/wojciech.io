@@ -237,6 +237,15 @@ test.describe('AI Wrapped', () => {
     await expect(story).toBeHidden();
   });
 
+  test('the story keeps its pace on a device that draws five frames a second', async ({ page }) => {
+    await page.addInitScript(() => { window.requestAnimationFrame = (run) => window.setTimeout(() => run(performance.now()), 200); window.cancelAnimationFrame = (id) => window.clearTimeout(id); });
+    await open(page, '/wrapped/');
+    await paste(page, WITH_PERSONA);
+    const story = page.locator('[data-w="show"]');
+    await expect(story).toHaveAttribute('data-step', 'theme');
+    await expect(story).toHaveAttribute('data-step', 'thread', { timeout: 8000 });
+  });
+
   test('a card can stand in the frame, and leaves it when the next answer has nothing for it', async ({ page }) => {
     await open(page, '/wrapped/');
     await page.getByRole('radio', { name: 'New skill' }).check();

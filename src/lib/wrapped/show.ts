@@ -66,7 +66,8 @@ export function createShow(dialog: HTMLDialogElement, { words, text, still, card
   function tick(now: number) {
     loop = 0;
     if (!dialog.isConnected || !dialog.open) return;
-    const s = steps[at] as Face, dt = last ? Math.min(50, now - last) : 0; last = now;
+    /* the real time between two frames, so a slow phone drops frames and the story keeps its length; a tab left and reopened is cut short */
+    const s = steps[at] as Face, dt = last ? Math.min(400, now - last) : 0; last = now;
     if (!paused && !held) {
       elapsed += dt;
       if (turned) {
