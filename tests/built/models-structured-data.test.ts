@@ -53,13 +53,9 @@ describe.each(LOCALES)('Dataset on %s/models/', (prefix) => {
 
   it('keeps the other structured data of the page whole', () => {
     const types = all.map((n) => n['@type']);
-    for (const type of ['BreadcrumbList', 'CollectionPage', 'FAQPage', 'WebSite', 'Person']) expect(types, type).toContain(type);
-    const faq = all.find((n) => n['@type'] === 'FAQPage') as { mainEntity: { name: string; acceptedAnswer: { text: string } }[] };
-    expect(faq.mainEntity.length).toBeGreaterThan(5);
-    for (const q of faq.mainEntity) {
-      expect(q.name.length).toBeGreaterThan(10);
-      expect(q.acceptedAnswer.text.length).toBeGreaterThan(20);
-    }
+    for (const type of ['BreadcrumbList', 'CollectionPage', 'WebSite', 'Person']) expect(types, type).toContain(type);
+    // The answers live in the ItemList and on the page. Questions nobody can read there do not belong in the data.
+    expect(types).not.toContain('FAQPage');
     const crumbs = all.find((n) => n['@type'] === 'BreadcrumbList') as { itemListElement: { position: number; item: string }[] };
     expect(crumbs.itemListElement.map((c) => c.position)).toEqual([1, 2]);
     for (const c of crumbs.itemListElement) expect(c.item).toMatch(/^https:\/\/wojciech\.io\//);
