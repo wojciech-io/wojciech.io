@@ -41,7 +41,7 @@ describe('public/_headers', () => {
     expect(hstsLine).toMatch(/max-age=\d{7,}/);
   });
 
-  it('immutable cache policy only applies to /_astro/*, /og/*, and /fonts/*', () => {
+  it('immutable cache policy only applies to /_astro/*, /og/*, /fonts/* and the hashed chunks', () => {
     const lines = headersContent.split('\n');
     let currentPath = '';
     for (const line of lines) {
@@ -53,7 +53,7 @@ describe('public/_headers', () => {
         expect(
           currentPath,
           `immutable used under unexpected path: ${currentPath}`,
-        ).toMatch(/\/_astro\/\*|\/og\/\*|\/fonts\/\*/);
+        ).toMatch(/\/_astro\/\*|\/og\/\*|\/fonts\/\*|\/chunks\/\*/);
       }
     }
   });
@@ -80,10 +80,11 @@ describe('public/_headers', () => {
     };
 
     const rules = (() => {
-      const out: Array<{ path: string; headers: Record<string, string> }> = [];
+      const out: Array<{ path: string; headers: Record<string, string>; off: string[] }> = [];
       for (const line of headersContent.split('\n')) {
         if (!line.trim() || line.trim().startsWith('#')) continue;
-        if (!/^\s/.test(line)) out.push({ path: line.trim(), headers: {} });
+        if (!/^\s/.test(line)) out.push({ path: line.trim(), headers: {}, off: [] });
+        else if (line.trim().startsWith('!')) out[out.length - 1].off.push(line.trim().slice(1).trim().toLowerCase());
         else {
           const i = line.indexOf(':');
           out[out.length - 1].headers[line.slice(0, i).trim().toLowerCase()] = line.slice(i + 1).trim();
@@ -91,8 +92,13 @@ describe('public/_headers', () => {
       }
       return out;
     })();
+    // Rules add up in file order; `! Name` in one takes off what the rules above it set.
     const cacheControlFor = (urlPath: string) =>
-      rules.filter((r) => matches(r.path, urlPath) && r.headers['cache-control']).map((r) => r.headers['cache-control']);
+      rules.filter((r) => matches(r.path, urlPath)).reduce<string[]>((found, r) => {
+        const kept = r.off.includes('cache-control') ? [] : found;
+        return r.headers['cache-control'] ? [...kept, r.headers['cache-control']] : kept;
+      }, []);
+    const HASHED_CHUNK = /^\/revolution\/assets\/(?:home|demos)\/chunks\/[\w.-]+-[\w-]{8}\.js$/;
 
     const walk = (dir: string): string[] =>
       readdirSync(dir, { withFileTypes: true }).flatMap((e) =>
@@ -101,12 +107,12 @@ describe('public/_headers', () => {
     const publicRoot = resolve('./public');
     const files = walk(resolve('./public/revolution')).map((f) => f.slice(publicRoot.length));
 
-    it('every stylesheet and script of the preview gets exactly one rule, and it is no-cache', () => {
+    it('every stylesheet and script of the preview gets exactly one rule: no-cache, or for good when its name has a hash', () => {
       const code = files.filter((f) => /\.(css|js)$/.test(f));
       expect(code.length, 'no preview CSS or JS found').toBeGreaterThan(30);
       for (const file of code) {
         const found = cacheControlFor(file);
-        expect(found, `${file} must match one Cache-Control rule`).toEqual(['no-cache']);
+        expect(found, `${file} must match one Cache-Control rule`).toEqual([HASHED_CHUNK.test(file) ? 'public, max-age=31536000, immutable' : 'no-cache']);
       }
     });
 
@@ -124,6 +130,13 @@ describe('public/_headers', () => {
 
     it('uses no :placeholder in any path, which the matcher does not implement', () => {
       for (const rule of rules) expect(rule.path, rule.path).not.toMatch(/:\w/);
+    });
+
+    it('keeps hashed chunks for good and nothing else of the bundles', () => {
+      expect(cacheControlFor('/revolution/assets/home/chunks/react-FrbPb9NH.js')).toEqual(['public, max-age=31536000, immutable']);
+      expect(cacheControlFor('/revolution/assets/demos/chunks/stage-BXBDUO0j.js')).toEqual(['public, max-age=31536000, immutable']);
+      expect(cacheControlFor('/revolution/assets/home/home.js')).toEqual(['no-cache']);
+      expect(files.filter((f) => f.includes('/chunks/') && !HASHED_CHUNK.test(f)), 'a chunk without a hash').toEqual([]);
     });
 
     it('matches the real nested sample paths', () => {

@@ -28,11 +28,8 @@ export const NOT_FOUND = '404.html';
 /** Published, but with nothing to find: the app viewer needs a query, the legal pages repeat the same text. */
 export const ROOT_NOINDEX: readonly string[] = [NOT_FOUND, 'app.html', 'cookies.html', 'privacy.html'];
 
-const SOLUTIONS = ['solutions.html', 'ad-budget-leaks', 'crm-is-a-mess', 'funnel-drops', 'internal-tool', 'leads-go-cold', 'nobody-trusts-the-number']
-  .map((s, i) => (i === 0 ? s : `solutions/${s}.html`));
-
-/** Every page that gets a root address. The problem pages are in English only. */
-export const MOUNTED_PAGES: readonly string[] = [...TRANSLATED_PAGES.filter((p) => !NOT_MOUNTED.includes(p)), ...SOLUTIONS];
+/** Every page that gets a root address, each of them in every language. */
+export const MOUNTED_PAGES: readonly string[] = TRANSLATED_PAGES.filter((p) => !NOT_MOUNTED.includes(p));
 
 export const mountedLocales = (page: string): readonly PreviewLocale[] =>
   TRANSLATED_PAGES.includes(page) ? PREVIEW_LOCALES : PREVIEW_LOCALES.filter((l) => l.key === 'en');
@@ -82,6 +79,12 @@ function rewriteLinks(html: string, ctx: RootLinkContext): string {
     return /^https:\/\/wojciech\.io(?:[/?#]|$)/.test(href) ? out.replace(/ target="_blank"/, '').replace(/ rel="noopener"/, '') : out;
   });
 }
+
+/** A page on the root says where it sits and what it answers in its own language (pageSchema), so the preview's copy of the same two blocks goes. */
+const dropRepeated = (html: string, own: readonly Record<string, unknown>[]): string => {
+  const kinds = new Set(own.map((o) => o['@type']).filter((k) => k === 'BreadcrumbList' || k === 'FAQPage'));
+  return html.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>\n?/g, (block, body: string) => (kinds.has(JSON.parse(body)['@type']) ? '' : block));
+};
 
 /** The preview's addresses inside its structured data. */
 const rewriteData = (html: string, ctx: RootLinkContext): string =>
@@ -211,6 +214,8 @@ export function mountPage(source: string, page: string, locale: PreviewLocale, o
     isPartOf: { '@id': `${SITE}/#website` }, about: { '@id': `${SITE}/#person` },
     ...(page === 'about.html' || page === 'contact.html' ? { mainEntity: { '@id': `${SITE}/#person` } } : {}),
   };
+  const about = index ? pageSchema(source, page, url, text, locale.htmlLang, parent) : [];
+  html = dropRepeated(html, about);
   const head = [
     `<title>${title}</title>`,
     `<meta name="description" content="${description}">`,
@@ -238,7 +243,7 @@ export function mountPage(source: string, page: string, locale: PreviewLocale, o
     `<meta name="twitter:image" content="${SITE}${image}">`,
     `<meta name="twitter:image:alt" content="${title}">`,
     ...(errorScript ? [`<script type="module" src="${errorScript}"></script>`] : []),
-    ...(index ? [...siteSchema(name), webPage, ...(article ? [article] : []), ...espresso, ...pageSchema(source, page, url, text, locale.htmlLang, parent)].map((o) => `<script type="application/ld+json">${json(o)}</script>`) : []),
+    ...(index ? [...siteSchema(name), webPage, ...(article ? [article] : []), ...espresso, ...about].map((o) => `<script type="application/ld+json">${json(o)}</script>`) : []),
   ].join('\n');
   html = html.replace(/<meta name="robots" content="noindex, nofollow">/, () => head);
 

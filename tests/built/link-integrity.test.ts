@@ -182,16 +182,16 @@ describe('the Search Console 404s of 2026-12-20', () => {
     ['/claude-code-vs-clay', '/insights/claude-code-vs-clay/'],
     ['/claude-code-vs-clay/', '/insights/claude-code-vs-clay/'],
     ['/dk/insights/b2b-crm-revenue-operations-system-guide/', '/insights/b2b-crm-revenue-operations-system-guide/'],
-    ['/pl/solutions/crm-is-a-mess/', '/solutions/crm-is-a-mess/'],
   ])('%s is one permanent redirect to %s', (from, to) => expectOneHop(from, to));
 
-  it('sends every language prefix of the English-only problem pages to the page itself', () => {
-    // There is no /pl/solutions/ tree and no other language has one: the pages exist in English only.
+  it('has every problem page in every language, with no redirect left in front of it', () => {
     const slugs = [...pages.keys()].filter((r) => /^\/solutions\/[^/]+\/$/.test(r)).map((r) => r.split('/')[2]);
     expect(slugs.length).toBeGreaterThan(3);
     for (const locale of ['pl', 'de', 'es', 'it', 'dk', 'no', 'jp', 'ar']) {
-      expectOneHop(`/${locale}/solutions/`, '/solutions/');
-      for (const slug of slugs) expectOneHop(`/${locale}/solutions/${slug}/`, `/solutions/${slug}/`);
+      for (const path of ['', ...slugs.map((slug) => `${slug}/`)]) {
+        const at = `/${locale}/solutions/${path}`;
+        expect(resolve(at), at).toMatchObject({ status: 200, final: at, chain: [] });
+      }
     }
   });
 

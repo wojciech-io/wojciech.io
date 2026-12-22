@@ -208,6 +208,12 @@ const PERSON_VERB = {
   },
 };
 
+// A claim that opens by denying something nobody said: "Not theory: architecture, stack choices", "Nie teoria: ...".
+// The antithesis patterns above miss it, because no "but" follows.
+const DENIAL = {
+  en: 'Not|No', pl: 'Nie|Żadna|Żaden|Żadne|Bez', de: 'Nicht|Kein|Keine', es: 'No|Nada de', it: 'Non|Niente', da: 'Ikke|Ingen', no: 'Ikke|Ingen',
+};
+
 // ── Compiled patterns ─────────────────────────────────────────────────────────
 //
 // Built once per locale at load rather than per file. Every input is a literal
@@ -231,6 +237,7 @@ const COMPILED = new Map(
       {
         tricolon: compileRegExp(`${B0}${ITEM},\\s${ITEM},?\\s(?:${conj})\\s${ITEM}${B1}`, 'giu'),
         person: PERSON[locale] ? compileRegExp(PERSON[locale], 'giu') : null,
+        denial: DENIAL[locale] ? compileRegExp(`(?:^|[.!?]\\s)(?:${DENIAL[locale]})\\s[^.:!?\\n]{2,40}:\\s`, 'gmu') : null,
         personVerb: PERSON_VERB[locale] ? compileRegExp(PERSON_VERB[locale].pattern, 'giu') : null,
       },
     ];
@@ -424,6 +431,14 @@ function analyse(file, raw) {
   let antitheses = 0;
   if (lang) for (const re of lang.antithesis) antitheses += (prose.match(re) ?? []).length;
 
+  // The title and the description are what most people read, and the prose above leaves them out.
+  const title = raw.match(/^title:\s*(["']?)(.*?)\1\s*$/m)?.[2] ?? '';
+  const description = raw.match(/^description:\s*(["']?)(.*?)\1\s*$/m)?.[2] ?? '';
+  /* by spaces, so that "Opus 5.6" is two words and not three */
+  const titleWords = title.split(/\s+/).filter(Boolean).length;
+  const titleSentences = title ? splitSentences(title).length : 0;
+  const denials = compiled?.denial ? (`${title}\n${description}\n${prose}`.match(compiled.denial) ?? []).length : 0;
+
   const promiseHeadings = headings.filter(isVagueHeading);
 
   // Paragraphs left in English inside a translation. Short paragraphs are
@@ -496,6 +511,9 @@ function analyse(file, raw) {
     untranslatedText: untranslated,
     personPer1k: per1k(personHits),
     personHits,
+    titleWords,
+    titleSentences,
+    denials,
     promiseHeadings: promiseHeadings.length,
     promiseHeadingText: promiseHeadings,
     emDashes,
@@ -546,6 +564,8 @@ const T = {
   tricolonsPer1k: 14.6,  // corpus p95
   antithesesPer1k: 2.0,  // above corpus p95 (1.16); control scored 2.2-3.0
   personFloorRatio: 0.3, // share of the locale's own median, see below
+  /* read off 147 headlines of nine product companies: median 8 words, 3% of two sentences (docs/copy-quality.md) */
+  titleWords: 12,
   minFilesForLocaleBaseline: 8,
 };
 
@@ -595,6 +615,9 @@ function verdict(r, baselines) {
   if (r.antithesesPer1k > T.antithesesPer1k) {
     flags.push(`"not X but Y" ${r.antithesesPer1k.toFixed(1)}/1k`);
   }
+  if (r.titleWords > T.titleWords) flags.push(`title of ${r.titleWords} words`);
+  if (r.titleSentences > 1) flags.push(`title of ${r.titleSentences} sentences`);
+  if (r.denials > 0) flags.push(`${r.denials} "Not X: ..." opener(s)`);
   if (r.promiseHeadings > 0) flags.push(`${r.promiseHeadings} heading(s) that name no subject`);
 
   // Hard ban in docs/10-tone-of-voice.md, so this one is not a matter of degree.

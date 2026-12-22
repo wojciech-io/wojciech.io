@@ -23,6 +23,8 @@ export const CHROME_OWN: Record<string, Partial<Record<UiLocale, string>>> = {
   More: { pl: 'Więcej', de: 'Mehr', es: 'Más', it: 'Altro', dk: 'Mere', no: 'Mer', jp: 'その他', ar: 'المزيد' },
   Terms: { pl: 'Regulamin', de: 'Nutzungsbedingungen', es: 'Términos', it: 'Termini', dk: 'Vilkår', no: 'Vilkår', jp: '利用規約', ar: 'الشروط' },
   updated: { pl: 'aktualizacja', de: 'aktualisiert', es: 'actualizado', it: 'aggiornato', dk: 'opdateret', no: 'oppdatert', jp: '更新', ar: 'آخر تحديث' },
+  'Model pages': { pl: 'Strony modeli', de: 'Modellseiten', es: 'Páginas de los modelos', it: 'Pagine dei modelli', dk: 'Modelsider', no: 'Modellsider', jp: 'モデルのページ', ar: 'صفحات النماذج' },
+  'How I work on this': { pl: 'Jak nad tym pracuję', de: 'Wie ich daran arbeite', es: 'Cómo trabajo en esto', it: 'Come ci lavoro', dk: 'Sådan arbejder jeg med det', no: 'Slik jobber jeg med dette', jp: 'この分野での仕事', ar: 'كيف أعمل على هذا' },
   Now: { pl: 'Teraz', de: 'Aktuell', es: 'Ahora', it: 'Adesso', dk: 'Lige nu', no: 'Akkurat nå', jp: '現在', ar: 'الآن' },
 };
 
@@ -39,9 +41,9 @@ const COMPARE_IN = new Set<UiLocale>(['en', 'pl', 'de', 'es', 'it']);
     half decides the same way, from the folders the build wrote (astroPages in src/lib/mountRoot.ts). */
 const WRAPPED_IN_EVERY_LANGUAGE = Object.keys(import.meta.glob('../pages/*/wrapped.astro')).length > 0;
 
-/** Address of a page in a language. The problem pages (/solutions/) and the app pages (/apps/) are in English only. */
+/** Address of a page in a language. The app pages (/apps/) are in English only. */
 export function chromeHref(path: string, locale: UiLocale): string {
-  if (!path.startsWith('/') || locale === 'en' || path.startsWith('/solutions/') || path.startsWith('/apps/')) return path;
+  if (!path.startsWith('/') || locale === 'en' || path.startsWith('/apps/')) return path;
   if (path.startsWith('/insights/') && !INSIGHTS_IN.has(locale)) return path;
   if (path.startsWith('/compare/') && !COMPARE_IN.has(locale)) return path;
   if (path.startsWith('/wrapped/') && !WRAPPED_IN_EVERY_LANGUAGE) return path;
