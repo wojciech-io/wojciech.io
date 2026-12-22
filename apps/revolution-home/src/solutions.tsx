@@ -221,14 +221,13 @@ export function SolutionsIndex() {
         <ol className="s-list">{SOLUTIONS.map((s, i) => (
           <li key={s.slug} style={{ ['--i' as string]: i }}>
             <a className="s-card" href={`solutions/${s.slug}.html${q}`}>
-              <Cover id={`page-${s.slug}`} className="s-card__pic" sizes="(max-width: 899px) 92vw, 280px" />
+              <Cover id={`page-${s.slug}`} className="s-card__pic" sizes="(max-width: 899px) 92vw, 672px" />
               <div className="s-card__tx">
                 <h2>{s.label}</h2>
                 <span className="s-card__q">“{s.question}”</span>
                 <span className="s-card__b">{s.build}</span>
                 {pre && <span className="s-card__r"><b>{pre.prefix}:</b> {s.roles[pre.id]}</span>}
               </div>
-              <span className="s-card__go">How I fix it</span>
             </a>
           </li>))}</ol>
       </In>
