@@ -1,6 +1,6 @@
 ---
 import { getLocaleFromPath } from '../../data/uiStrings';
-import { personName } from '../../data/site';
+import ClosingPicture from './ClosingPicture.astro';
 import { CAL_BOOKING_LINK } from '../../data/site';
 interface Props {
   heading?: string;
@@ -9,12 +9,10 @@ interface Props {
   ctaHref?: string;
   ctaSecondary?: string;
   ctaSecondaryHref?: string;
-  kicker?: string;
-  portraitCaption?: string;
+  /** `calendar` on lime where the page asks for a call, `keys` on black where the page is about tools. */
+  picture?: 'calendar' | 'keys';
 }
 const {
-  kicker = 'Next step',
-  portraitCaption = 'AI-native revenue operator',
   heading = 'Have a system worth fixing?',
   subtext = 'Send the context, the current bottleneck, and what already exists. I will tell you where I would start.',
   cta = 'Book a call',
@@ -32,40 +30,34 @@ const secondaryIsExternal = ctaSecondaryHref.startsWith('http');
 // open the Cal.com scheduler in place instead of making the visitor navigate.
 // The href stays intact as the fallback for a blocked embed.
 const ctaIsBooking = !ctaIsExternal && ctaHref.replace(/\/$/, '').endsWith('/contact');
+// "30 min" on the calendar only fits a band that asks for a call.
+const picture = Astro.props.picture ?? (ctaIsBooking ? 'calendar' : 'keys');
 const headingLines = heading.split('\n');
 ---
 
 <section class="cta-band page-ask pg-sec">
   <div class="wrap">
-    <div class="ask">
-      <div>
-        <p class="ask__k">{kicker}</p>
+    <div class:list={['ask', 'closing', picture === 'keys' && 'closing--keys']}>
+      <div class="closing__t">
         <h2 class="t-h2">{headingLines.map((line, index) => <>{index > 0 && <br />}<span>{line}</span></>)}</h2>
         <p class="ask__p">{subtext}</p>
-        <!-- Who picks up: a face next to the ask. -->
-        <p class="ask__who">
-          <img src="/images/wojciech-avatar-2026-384.webp" alt="" width="44" height="44" loading="lazy" decoding="async" />
-          <span>
-            <b>{personName(getLocaleFromPath(Astro.url.pathname))}</b>
-            <small>{portraitCaption}</small>
-          </span>
-        </p>
+        <div class="ask__acts">
+          <a
+            href={ctaHref}
+            {...(ctaIsExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+            {...(ctaIsBooking ? { 'data-cal-link': CAL_BOOKING_LINK } : {})}
+            class="btnx btnx--ink"
+            data-mp-cta={cta}
+            data-mp-location="cta_band"
+          >
+            <span>{cta}</span>
+          </a>
+          <a href={ctaSecondaryHref} {...(secondaryIsExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})} class="btnx btnx--ghost">
+            {ctaSecondary}
+          </a>
+        </div>
       </div>
-      <div class="ask__acts">
-        <a
-          href={ctaHref}
-          {...(ctaIsExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-          {...(ctaIsBooking ? { 'data-cal-link': CAL_BOOKING_LINK } : {})}
-          class="btnx btnx--ink"
-          data-mp-cta={cta}
-          data-mp-location="cta_band"
-        >
-          <span>{cta}</span>
-        </a>
-        <a href={ctaSecondaryHref} {...(secondaryIsExternal ? { target: '_blank', rel: 'noopener noreferrer' } : {})} class="btnx btnx--ghost">
-          {ctaSecondary}
-        </a>
-      </div>
+      <ClosingPicture picture={picture} locale={getLocaleFromPath(Astro.url.pathname)} />
     </div>
   </div>
 </section>
