@@ -124,6 +124,10 @@ export const MODEL_LINKS: Record<string, MakerLinks> = {
     "page": "https://research.meta.ai/blog/muse-ember-1-1",
     "pricing": "https://dev.meta.ai/docs/pricing-rate-limits"
   },
+  "Muse Glimmer 1.5": {
+    "page": "https://research.meta.ai/blog/muse-glimmer-1-5",
+    "pricing": "https://dev.meta.ai/docs/pricing-rate-limits"
+  },
   "Gemini 4 Neon": {
     "page": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-4-neon/",
     "pricing": "https://aistudio.google.com/docs/pricing",

@@ -68,8 +68,7 @@ Start from a new branch off the newest `origin/main`.
    The build rewrites `src/data/shipped.json` and `src/data/stack-stats.json`.
    Do not commit them.
 
-   The longer texts on each model page (`src/data/model-texts.json`, English and
-   Polish) take their numbers from the data, so a new price, speed or rank needs
+   The longer texts on each model page (`src/data/model-texts.json`) take their numbers from the data, so a new price, speed or rank needs
    no edit there. See "The longer texts" below. Run this to see which of them the
    new numbers left out, if any:
 
@@ -124,3 +123,7 @@ The rule:
   evaluative word (solid, decent, weak) is not tested. Keep those to what stays
   true for months.
 - Polish uses the same slots and markers. Nothing here needs DeepL.
+- The other seven languages are translated from the English and show up on the page as
+  soon as the file has them. `scripts/i18n/import-model-texts.mjs` puts them in and leaves
+  out a text that lost a field, a slot or a marker, or that has a typed number. When an
+  English text changes its slots, the test names the translations to update.
