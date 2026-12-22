@@ -266,6 +266,20 @@ export function buildEnglishPreviewPage(page: string, source: string, i18n: Revo
   return html;
 }
 
+/**
+ * The names and answers inside the page's structured data, in the page's language. They repeat text of the page (its
+ * headings and FAQ), so they are read from the same table; a name with no entry, such as a company, stays as it is.
+ */
+export function translateData(html: string, table: Table): string {
+  const say = (v: unknown, k?: string): unknown => {
+    if (Array.isArray(v)) return v.map((x) => say(x));
+    if (v && typeof v === 'object') return Object.fromEntries(Object.entries(v).map(([key, x]) => [key, say(x, key)]));
+    return typeof v === 'string' && (k === 'name' || k === 'text') ? table[v] ?? v : v;
+  };
+  return html.replace(/(<script type="application\/ld\+json">)([\s\S]*?)(<\/script>)/g, (_, open: string, body: string, close: string) =>
+    open + JSON.stringify(say(JSON.parse(body))).replace(/</g, '\\u003c') + close);
+}
+
 /** One translated preview page. */
 export function buildLocalePage(page: string, source: string, locale: PreviewLocale, i18n: RevolutionI18n): BuildResult {
   const table = i18n.tables[locale.key];
@@ -274,7 +288,7 @@ export function buildLocalePage(page: string, source: string, locale: PreviewLoc
 
   const text = translateSegments(markBookingLinks(source), table, i18n.invariant);
   const scripts = translateScripts(text.html, i18n.script, table, i18n.invariant);
-  let html = renderLanguageLists(scripts.html, locale.key, languageHrefs(i18n, page));
+  let html = renderLanguageLists(translateData(scripts.html, table), locale.key, languageHrefs(i18n, page));
   html = setRoot(html, locale);
   html = addAlternates(localizePackLinks(localizeFeedLink(html, locale.key), locale.key), page, finished, locale.key);
   const css = cssContentOverrides(i18n.css, table, i18n.invariant);

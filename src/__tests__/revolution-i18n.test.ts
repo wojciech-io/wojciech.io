@@ -201,6 +201,18 @@ describe.each(TRANSLATED_LOCALES.filter((l) => i18n.tables[l.key]))('revolution 
     expect(built.html).toMatch(/<link rel="stylesheet" href="\/revolution\/assets\/home\/home\.css(\?v=[0-9a-f]{10})?"/);
   });
 
+  it('says the structured data of the problem pages in the language too', () => {
+    for (const page of TRANSLATED_PAGES.filter((p) => p.startsWith('solutions'))) {
+      const said = (html: string) => [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+        .flatMap((m) => [...m[1].matchAll(/"(?:name|text)":("(?:[^"\\]|\\.)*")/g)].map((x) => JSON.parse(x[1]) as string));
+      const source = sources.get(page) as string;
+      const english = said(source);
+      expect(english.length).toBeGreaterThan(0);
+      const left = said(buildLocalePage(page, source, locale, i18n).html).filter((v, i) => v === english[i] && !i18n.invariant.has(v) && table[v] !== v);
+      expect(left, page).toEqual([]);
+    }
+  });
+
   it('hands the React app its language, the language links and the table', () => {
     const built = buildLocalePage('index.html', sources.get('index.html') as string, locale, i18n);
     const json = /<script type="application\/json" id="rev-i18n">([^<]*)<\/script>/.exec(built.html)?.[1];
