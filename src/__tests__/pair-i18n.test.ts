@@ -17,6 +17,7 @@ describe.each(MODEL_LANGS)('pair pages in %s', (lang) => {
   it('keeps every placeholder and leaves no English', () => {
     for (const [en, s] of Object.entries(own)) { expect(marks(s), en).toBe(marks(en)); if (en !== '{n} s') expect(s, en).not.toBe(en); }
   });
+  it('keeps every description short enough for a search result', () => expect(PAIRS.map((p) => pairT(lang)(p.description)).filter((d) => d.length > 160)).toEqual([]));
   it('has no dashes', () => expect(Object.values(own).filter((s) => /[–—]/.test(s))).toEqual([]));
   it('fills every heading', () => { for (const p of PAIRS) for (const s of Object.values(headings(p, pairT(lang)))) expect(s).not.toMatch(/[{}]/); });
 });
