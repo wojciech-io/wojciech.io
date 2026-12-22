@@ -103,7 +103,7 @@ export const COMPANIES: Company[] = [
     sector: 'HR tech and enterprise AI',
     h1: 'AI for HR teams, country by country',
     lede: 'A one-year contract in Milan, partly remote. I built the AI roadmap for HR and recruitment operations.',
-    stats: { of: 'company', items: [['34', 'countries'], ['8k+', 'people'], ['20k+', 'client companies']], src: ['gigroupholding.com, 2022', 'https://www.gigroupholding.com/fy2022-performance-results-gi-group-holding-2'] },
+    stats: { of: 'company', items: [['34', 'countries'], ['8k+', 'people'], ['20k+', 'client companies']], src: ['gigroupholding.com, 2022', 'https://web.archive.org/web/20250119072613/https://www.gigroupholding.com/fy2022-performance-results-gi-group-holding-2'] },
     did: [
       ['Process map', 'I mapped HR processes across country units, shared services, recruiting and delivery.'],
       ['From idea to pilot', 'AI use cases became recruiting pilots and service workflows.'],
