@@ -54,6 +54,16 @@ of the content words already used earlier in the same paragraph. The tone spec
 asks the last sentence to carry the so-what and explicitly not to be "a summary
 of what you just said".
 
+**Titles**: more than 12 words, or two sentences. The bar is not this corpus,
+because its titles are the problem: on 2026-12-22 the English median was 15
+words. It comes from 147 headlines on the sites of nine companies we compare
+ourselves with (Linear, Attio, PostHog, Mercury and others), where the median is
+8 words and 3% have two sentences.
+
+**Denial openers**: a line that starts by denying something nobody said, such
+as "Not theory: architecture, stack choices". Any hit is flagged, also in the
+title and the description.
+
 **Vague headings** — headings that point at themselves: "Why this matters",
 "Jak to wygląda w praktyce". The spec allows a heading to be a statement *or a
 question*, and a question heading is also how answer engines find a section, so
