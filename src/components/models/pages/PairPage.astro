@@ -6,11 +6,12 @@ import { RACE_TEXT, type Pair, type PairSide } from '../../../data/pairs';
 import { SITE } from '../../../data/site';
 import { makerName, money } from '../../../lib/models';
 import { EN } from '../../../lib/models-i18n';
-import { jobNamed, numbersOf, raceSeconds } from '../../../lib/pair';
+import { closeLine, headings, jobNamed, nextPairs, numbersOf, raceSeconds } from '../../../lib/pair';
 import { compareUrl, sourceIn } from '../../../lib/versus';
 import Marks from '../Marks.astro';
 import Sub from '../Sub.astro';
 import JobIcon from '../JobIcon.astro';
+import PairLinks from '../PairLinks.astro';
 import '../../../../apps/revolution-home/src/keys.css';
 import '../../../styles/insights.css';
 import '../../../styles/models.css';
@@ -18,14 +19,13 @@ import '../../../styles/pair.css';
 
 interface Props { pair: Pair }
 const { pair } = Astro.props;
-const { a, b, list, wonA, wonB } = numbersOf(pair);
-const of = list.length; const close = list.filter((d) => d.close).length;
-const short = (m: Model) => m.name.split(' ').at(-1)!;
+const { a, b, list, wonA, wonB, close, ties } = numbersOf(pair); const head = headings(pair);
+/* one sentence, one line */
+const lines = (text: string) => text.split(/(?<=\.) /);
+const of = list.length; const short = (m: Model) => (m === a ? pair.a.short : pair.b.short);
 /* one unit of lead has the same length on both sides, so the two sides can be compared by eye */
 const maxA = Math.max(...list.map((d) => d.lead), 1); const maxB = Math.max(...list.map((d) => -d.lead), 1);
 const split = wonA / (wonA + wonB); const unit = Math.min((split * 100 - 7) / maxA, ((1 - split) * 100 - 9) / maxB);
-const ratio = (x: number, y: number) => (Math.max(x, y) / Math.min(x, y)).toFixed(1).replace('.0', '');
-const dearer = Math.round((a.task! / b.task! - 1) * 100);
 const sides: { s: PairSide; m: Model; on: boolean }[] = [{ s: pair.a, m: a, on: true }, { s: pair.b, m: b, on: false }];
 const race = [a, b].map((m) => ({ m, secs: raceSeconds(m.speed!) }));
 const words = RACE_TEXT.split(' ');
@@ -34,6 +34,10 @@ const bill = [
   { label: 'A million tokens written', a: money(a.priceOut!), b: money(b.priceOut!) },
   { label: 'One finished task, on average', a: money(a.task!), b: money(b.task!), best: a.task! < b.task! ? 'a' : 'b' },
 ];
+/* a phone has no room for the seam of the first screen: there the axis stands where both longest bars fit */
+const phone = 74 / (maxA + maxB);
+/* the two keys keep the ratio of the score, and together they fill the screen whatever the score is */
+const size = Math.min(8 / wonA, 4.4 / wonB);
 const title = `${a.name} vs ${b.name}`; const path = `/models/compare/${pair.slug}/`; const url = `${SITE.url}${path}`;
 const schema = [
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
@@ -49,12 +53,12 @@ const schema = [
 
 <Layout title={title} description={pair.description} canonical={path} ogImage="/og/pages/insights.png" schema={schema}>
   <Marks />
-  <div class="m-pg vs" style={`--a:${wonA}fr;--b:${wonB}fr;--wa:${wonA};--wb:${wonB};--split:${(split * 100).toFixed(2)}%`}>
+  <div class="m-pg vs" style={`--a:${wonA}fr;--b:${wonB}fr;--wa:${(wonA * size).toFixed(3)};--wb:${(wonB * size).toFixed(3)};--split:${(split * 100).toFixed(2)}%;--sa:${split.toFixed(4)};--la:${a.name.length};--lb:${b.name.length}`}>
     <div class="wrap vs-nav"><Sub at="compare" t={EN} /></div>
 
-    <header class="vs-hero">
+    <header class:list={['vs-hero', split < 0.62 && 'is-near']}>
       <i class="vs-hero__a" aria-hidden="true"></i><i class="vs-hero__b" aria-hidden="true"></i>
-      <p class="vs-n is-a"><b>{wonA}</b><span>of {of} jobs won</span></p>
+      <p class="vs-n is-a"><b>{wonA}</b><span>of {of} jobs won{ties === 1 && ', one tie'}</span></p>
       <p class="vs-n is-b"><b>{wonB}</b><span>of {of} jobs won</span></p>
       <i class="ky ky--night vs-key is-a" aria-hidden="true"><svg viewBox="0 0 24 24"><use href={`#mk-${a.maker}`}></use></svg></i>
       <i class="ky vs-key is-b" aria-hidden="true"><svg viewBox="0 0 24 24"><use href={`#mk-${b.maker}`}></use></svg></i>
@@ -70,12 +74,12 @@ const schema = [
     </section>
 
     <section class="wrap vs-sec" aria-labelledby="vs-jobs">
-      <div class="vs-h"><h2 id="vs-jobs">Job by job</h2><p>The longer the bar, the bigger the lead. {close} of the {of} are 2 points apart or less, so either model will do.</p></div>
-      <div class="vs-lead" style={`--u:${unit.toFixed(4)}%`}>
+      <div class="vs-h"><h2 id="vs-jobs">Job by job</h2><p>The longer the bar, the bigger the lead. {closeLine(close, of)}</p></div>
+      <div class="vs-lead" style={`--u:${unit.toFixed(4)}%;--pu:${phone.toFixed(4)}%;--ps:${(13 + maxA * phone).toFixed(2)}%`}>
         <p class="vs-lead__k" aria-hidden="true"><span></span><span><b class="is-a">{short(a)} leads</b><b class="is-b">{short(b)} leads</b></span><span>{short(a)} : {short(b)}</span></p>
         <ol>{list.map((d) => <li class:list={[d.lead > 0 ? 'is-a' : 'is-b', d.close && 'is-close']} style={`--n:${Math.abs(d.lead)}`}>
           <span class="vs-lead__j"><JobIcon id={d.job.id} s={22} />{d.job.name}</span>
-          <span class="vs-lead__t" aria-hidden="true"><i></i><em>+{Math.abs(d.lead)}</em></span>
+          <span class="vs-lead__t" aria-hidden="true"><i></i><em>{d.lead ? `+${Math.abs(d.lead)}` : 'Tie'}</em></span>
           <span class="vs-lead__p"><span class="sr-only">{a.name} </span><b class:list={[d.lead > 0 && !d.close && 'is-w']}>{d.a}</b><i aria-hidden="true">:</i><span class="sr-only">, {b.name} </span><b class:list={[d.lead < 0 && !d.close && 'is-w']}>{d.b}</b></span>
         </li>)}</ol>
       </div>
@@ -84,7 +88,7 @@ const schema = [
 
     <section class="vs-race" aria-labelledby="vs-race" data-race>
       <div class="wrap">
-        <div class="vs-h"><h2 id="vs-race">{short(b)} writes {ratio(a.speed!, b.speed!)}× faster. {short(a)} finishes first.</h2><button class="btnx" type="button" data-go hidden>Race them</button></div>
+        <div class="vs-h"><h2 id="vs-race">{lines(head.race).map((x) => <span>{x} </span>)}</h2><button class="btnx" type="button" data-go hidden>Race them</button></div>
         <div class="vs-race__l">{race.map(({ m, secs }) => <article data-lane data-secs={secs.toFixed(3)}>
           <header><i class="ky ky--night" aria-hidden="true"><svg viewBox="0 0 24 24"><use href={`#mk-${m.maker}`}></use></svg></i><b>{m.name}</b><span data-clock>{secs.toFixed(1)} s</span></header>
           <p aria-hidden={m === b ? 'true' : undefined}>{words.map((w) => <><span>{w}</span>{' '}</>)}</p>
@@ -95,11 +99,13 @@ const schema = [
     </section>
 
     <section class="wrap vs-sec" aria-labelledby="vs-bill">
-      <div class="vs-h"><h2 id="vs-bill">{short(a)}’s tokens cost {ratio(a.priceIn!, b.priceIn!)}× more. A finished task costs {dearer}% more.</h2></div>
+      <div class="vs-h"><h2 id="vs-bill">{lines(head.bill).map((x) => <span>{x} </span>)}</h2></div>
       <table class="vs-bill"><thead><tr><td></td><th scope="col">{a.name}</th><th scope="col">{b.name}</th></tr></thead>
         <tbody>{bill.map((r) => <tr class:list={[r.best && 'is-sum']}><th scope="row">{r.label}</th><td>{r.best === 'a' ? <mark>{r.a}</mark> : r.a}</td><td>{r.best === 'b' ? <mark>{r.b}</mark> : r.b}</td></tr>)}</tbody></table>
       <p class="vs-src">API prices in US dollars. {sourceIn(EN)}</p>
     </section>
+
+    <div class="wrap vs-sec"><PairLinks pairs={nextPairs(pair)} title="More pairs" /></div>
 
     <section class="wrap page-ask pg-sec"><div class="panel cmp-ask"><div><h2 class="t-h3">Neither of the two?</h2><p class="pg-lede">Put a third model next to them.</p></div><a class="btnx btnx--ink" href={compareUrl([a, b])}>Add a third</a></div></section>
   </div>

@@ -1,31 +1,108 @@
 // Two models against each other, one landing page per pair: /models/compare/<slug>/.
-// Only the words live here. Every number on the page comes from models.json, and pairs.test.ts fails when a new
+// Only the words live here. Every number on the page comes from models.json, and pair.test.ts fails when a new
 // score makes one of these sentences untrue.
-export interface PairSide { model: string; when: string; jobs: { id: string; why: string }[] }
+/** `short`: what the page calls the model after its full name was said once. */
+export interface PairSide { model: string; short: string; when: string; jobs: { id: string; why: string }[] }
+/** `a` is the model that wins more jobs. */
 export interface Pair { slug: string; a: PairSide; b: PairSide; description: string }
 
 export const PAIRS: Pair[] = [
   {
     slug: 'gpt-6-3-astra-vs-gemini-4-neon',
     description: 'GPT-6.3 Astra or Gemini 4 Neon? Eleven jobs scored side by side, with the price of a finished task and a race at real writing speed.',
-    a: {
-      model: 'GPT-6.3 Astra',
-      when: 'when a customer will see it',
-      jobs: [
-        { id: 'frontend', why: 'Pages, forms and calculators people click. The widest gap of all.' },
-        { id: 'copy', why: 'Headlines, ads and landing pages.' },
-        { id: 'finance', why: 'Margins, forecasts and pricing sheets.' },
-      ],
-    },
-    b: {
-      model: 'Gemini 4 Neon',
-      when: 'when it runs without you',
-      jobs: [
-        { id: 'research', why: 'Answers you will quote to somebody else.' },
-        { id: 'automation', why: 'Steps across mail, sheets and the CRM.' },
-        { id: 'articles', why: 'Long drafts. Close to a tie, and the words come faster.' },
-      ],
-    },
+    a: { model: 'GPT-6.3 Astra', short: 'Astra', when: 'when a customer will see it', jobs: [
+      { id: 'frontend', why: 'Pages, forms and calculators people click. The widest gap of all.' },
+      { id: 'copy', why: 'Headlines, ads and landing pages.' },
+      { id: 'finance', why: 'Margins, forecasts and pricing sheets.' },
+    ] },
+    b: { model: 'Gemini 4 Neon', short: 'Neon', when: 'when it runs without you', jobs: [
+      { id: 'research', why: 'Answers you will quote to somebody else.' },
+      { id: 'automation', why: 'Steps across mail, sheets and the CRM.' },
+      { id: 'articles', why: 'Long drafts. Close to a tie, and the words come faster.' },
+    ] },
+  },
+  {
+    slug: 'gpt-6-3-astra-vs-claude-fable-5-2',
+    description: 'GPT-6.3 Astra or Claude Fable 5.2? The tokens cost the same and the finished task does not. Eleven jobs scored side by side, with price and speed.',
+    a: { model: 'GPT-6.3 Astra', short: 'Astra', when: 'for most of the week', jobs: [
+      { id: 'frontend', why: 'Pages and app screens. The widest gap of all.' },
+      { id: 'copy', why: 'Emails, ads and landing pages.' },
+      { id: 'slides', why: 'Decks you put in front of a client.' },
+    ] },
+    b: { model: 'Claude Fable 5.2', short: 'Fable', when: 'when a wrong fact costs you', jobs: [
+      { id: 'research', why: 'Answers you will quote to somebody else. Its one wide lead.' },
+      { id: 'reports', why: 'Documents that get read line by line.' },
+      { id: 'backend', why: 'Almost a tie, so let the price decide.' },
+    ] },
+  },
+  {
+    slug: 'gpt-6-3-astra-vs-gemini-4-carbon',
+    description: 'GPT-6.3 Astra or Gemini 4 Carbon? Ten jobs scored side by side, and why the model with the cheaper tokens has the dearer finished task.',
+    a: { model: 'GPT-6.3 Astra', short: 'Astra', when: 'when you build something', jobs: [
+      { id: 'frontend', why: 'Pages and app screens. The widest gap of all.' },
+      { id: 'slides', why: 'Decks. The second widest.' },
+      { id: 'reports', why: 'Documents with an analysis inside.' },
+    ] },
+    b: { model: 'Gemini 4 Carbon', short: 'Carbon', when: 'when the text is long', jobs: [
+      { id: 'articles', why: 'Drafts people read to the end.' },
+      { id: 'stories', why: 'Scenes, characters and dialogue.' },
+      { id: 'research', why: 'The facts that go into the draft.' },
+    ] },
+  },
+  {
+    slug: 'gemini-4-neon-vs-claude-fable-5-2',
+    description: 'Gemini 4 Neon or Claude Fable 5.2? Six jobs to five, and a finished task that costs four times as much on one of them. Scores, prices and speed.',
+    a: { model: 'Gemini 4 Neon', short: 'Neon', when: 'when there is a lot of it', jobs: [
+      { id: 'copy', why: 'Ads and emails in many versions.' },
+      { id: 'quick', why: 'Small things you need now.' },
+      { id: 'automation', why: 'Steps across mail, sheets and the CRM.' },
+    ] },
+    b: { model: 'Claude Fable 5.2', short: 'Fable', when: 'when there is one and it matters', jobs: [
+      { id: 'research', why: 'Answers you will quote to somebody else. The widest gap of all.' },
+      { id: 'reports', why: 'The document for the board.' },
+      { id: 'backend', why: 'Code that has to keep working.' },
+    ] },
+  },
+  {
+    slug: 'claude-fable-5-2-vs-gemini-4-carbon',
+    description: 'Claude Fable 5.2 or Gemini 4 Carbon? One wins the checking and the building, the other wins all the writing. Ten jobs, prices and speed.',
+    a: { model: 'Claude Fable 5.2', short: 'Fable', when: 'when it has to be right', jobs: [
+      { id: 'reports', why: 'Documents that get read line by line. The widest gap of all.' },
+      { id: 'research', why: 'Answers you will quote to somebody else.' },
+      { id: 'backend', why: 'Code that has to keep working.' },
+    ] },
+    b: { model: 'Gemini 4 Carbon', short: 'Carbon', when: 'when it has to read well', jobs: [
+      { id: 'copy', why: 'Emails, ads and landing pages. Its widest lead.' },
+      { id: 'articles', why: 'Drafts people read to the end.' },
+      { id: 'stories', why: 'Scenes, characters and dialogue.' },
+    ] },
+  },
+  {
+    slug: 'gemini-4-neon-vs-gemini-4-carbon',
+    description: 'Gemini 4 Neon or Gemini 4 Carbon? Same maker, two characters: one works, the other writes. Ten jobs scored side by side, with price and speed.',
+    a: { model: 'Gemini 4 Neon', short: 'Neon', when: 'when it is work', jobs: [
+      { id: 'slides', why: 'Decks. The widest gap of all.' },
+      { id: 'automation', why: 'Steps across mail, sheets and the CRM.' },
+      { id: 'reports', why: 'Documents with an analysis inside.' },
+    ] },
+    b: { model: 'Gemini 4 Carbon', short: 'Carbon', when: 'when it is words', jobs: [
+      { id: 'copy', why: 'Emails, ads and landing pages.' },
+      { id: 'stories', why: 'Scenes, characters and dialogue.' },
+      { id: 'articles', why: 'Drafts people read to the end.' },
+    ] },
+  },
+  {
+    slug: 'deepseek-v4-1-flash-vs-grok-4-7',
+    description: 'DeepSeek V4.1 Flash or Grok 4.7? One finishes a task for under a dollar, the other knows more facts. Six jobs scored side by side, with price and speed.',
+    a: { model: 'DeepSeek V4.1 Flash', short: 'DeepSeek', when: 'when you count every dollar', jobs: [
+      { id: 'slides', why: 'Decks for the team.' },
+      { id: 'automation', why: 'Steps that run a thousand times a month.' },
+      { id: 'backend', why: 'Scripts and small tools.' },
+    ] },
+    b: { model: 'Grok 4.7', short: 'Grok', when: 'when you need to look things up', jobs: [
+      { id: 'research', why: 'The widest gap of all.' },
+      { id: 'reports', why: 'A small lead, for a much bigger bill.' },
+    ] },
   },
 ];
 /** What both models write in the race. */

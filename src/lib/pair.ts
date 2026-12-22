@@ -21,8 +21,30 @@ export function duels(a: string, b: string): Duel[] {
 export const RACE_WORDS = RACE_TEXT.split(' ').length;
 export const raceSeconds = (speed: number) => RACE_WORDS / 0.75 / speed;
 
-export interface PairNumbers { a: Model; b: Model; list: Duel[]; wonA: number; wonB: number }
+export interface PairNumbers { a: Model; b: Model; list: Duel[]; wonA: number; wonB: number; close: number; ties: number }
 export function numbersOf(p: Pair): PairNumbers {
   const list = duels(p.a.model, p.b.model);
-  return { a: modelNamed(p.a.model), b: modelNamed(p.b.model), list, wonA: list.filter((d) => d.lead > 0).length, wonB: list.filter((d) => d.lead < 0).length };
+  return { a: modelNamed(p.a.model), b: modelNamed(p.b.model), list, wonA: list.filter((d) => d.lead > 0).length, wonB: list.filter((d) => d.lead < 0).length, close: list.filter((d) => d.close).length, ties: list.filter((d) => d.lead === 0).length };
 }
+const round = (r: number) => (r >= 10 ? String(Math.round(r)) : r.toFixed(1).replace('.0', ''));
+/** How much more the bigger number is: "9% more" for a small gap, "4× as much" for a wide one. */
+const more = (r: number) => (r >= 1.5 ? `${round(r)}× as much` : `${Math.round((r - 1) * 100)}% more`);
+
+/** The headings that say who is faster and who is dearer. */
+export function headings(p: Pair): { race: string; bill: string } {
+  const { a, b } = numbersOf(p); const A = p.a.short; const B = p.b.short;
+  const fast = a.speed! > b.speed! ? A : B; const first = a.minutes! < b.minutes! ? A : B;
+  const speed = `${fast} writes ${round(Math.max(a.speed!, b.speed!) / Math.min(a.speed!, b.speed!))}× as fast`;
+  /* written tokens: the larger part of a bill */
+  const tokens = a.priceOut! / b.priceOut!; const task = a.task! / b.task!; const dear = task > 1 ? A : B; const gap = more(Math.max(task, 1 / task));
+  return {
+    race: fast === first ? `${speed} and finishes first.` : `${speed}. ${first} finishes first.`,
+    bill: tokens === 1 ? `The tokens cost the same. A finished task on ${dear} costs ${gap}.`
+      : (tokens > 1) === (task > 1) ? `${dear}’s tokens cost ${more(Math.max(tokens, 1 / tokens))}. A finished task costs ${gap}.`
+      : `${tokens > 1 ? A : B}’s tokens cost ${more(Math.max(tokens, 1 / tokens))}. A finished task still costs ${gap} on ${dear}.`,
+  };
+}
+/** What the close jobs mean, in one sentence. */
+export const closeLine = (close: number, of: number) => (close === 0 ? 'No job here is close.' : close === 1 ? `One of the ${of} is 2 points apart or less, so either model will do there.` : `${close} of the ${of} are 2 points apart or less, so either model will do.`);
+/** Three other pairs to read next, those with one of the same models first. */
+export const nextPairs = (p: Pair, n = 3): Pair[] => { const has = (q: Pair) => [q.a.model, q.b.model].filter((m) => m === p.a.model || m === p.b.model).length; return PAIRS.filter((q) => q !== p).sort((x, y) => has(y) - has(x)).slice(0, n); };

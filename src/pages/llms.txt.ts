@@ -1,3 +1,4 @@
+import { PAIRS } from '../data/pairs';
 import { getCollection } from 'astro:content';
 import type { APIRoute } from 'astro';
 import { cvData } from '../data/cv';
@@ -130,6 +131,7 @@ export const GET: APIRoute = async ({ site }) => {
 - [Which AI model for which job](${origin}/models/): pick a job (slides, ads, video, finance, front end, back end and more) and get the best model, the best value and the lowest price, each with its source, plus a page per model with its place for every job.
 - [AI models by job](${origin}/models/jobs/): one table of every language model against every job, with a mark for best, strong, fair and weak, the price of one task, and the three picks for each job.
 - [Compare AI models](${origin}/models/compare/): two or three models of one type side by side (language, image, video or voice): which one to take, job by job, price, time and speed.
+${PAIRS.map((p) => `- [${p.a.model} vs ${p.b.model}](${origin}/models/compare/${p.slug}/): ${p.description}`).join('\n')}
 - [All AI models by type and maker](${origin}/models/all/): every model in four types (language, image, video and voice), grouped by maker, each linking to its own page with its place and its price per task, image, clip or million characters.
 - [How the AI model picks are made](${origin}/models/method/): the rule behind every pick and every mark, shown on real numbers, with the sources.
 - [Model comparisons](${origin}/compare/): every AI model comparison on this site, indexed by model. Published price, the independent Artificial Analysis score, and measured cost per finished task rather than price per million tokens.

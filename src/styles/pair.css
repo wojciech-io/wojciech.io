@@ -12,8 +12,11 @@
 .vs-n span { max-width: 5em; padding-top: 2px; font: var(--w-ui) var(--fs-body)/1.25 var(--font); }
 /* the keys are as far apart in size as the score: 8 to 3 */
 .vs .vs-key { --kz: calc(var(--k) * var(--w)); --k: clamp(30px, 3.5vw, 54px); } .vs .vs-key.is-a { --w: var(--wa); grid-area: 1 / 1 / 3 / 2; align-self: center; justify-self: end; margin-inline-end: clamp(56px, 7vw, 112px); color: #f4f5f5; rotate: -8deg; } .vs .vs-key.is-b { --w: var(--wb); grid-area: kb; rotate: 5deg; }
+/* a close score leaves the losing side wide enough for its key to stand next to the number */
+@media (min-width: 900px) { .vs .is-near .vs-key.is-b { grid-area: 1 / 2 / 3 / 3; align-self: center; justify-self: end; } }
 .vs-hero h1 span { padding: 26px 0 36px; font: var(--w-head) clamp(28px, 3vw, 44px)/1.02 var(--font); letter-spacing: -.035em; white-space: nowrap; align-self: end; }
-.vs-hero h1 .is-a { grid-area: ha; font-size: clamp(48px, 8.4vw, 128px); letter-spacing: -.05em; line-height: .92; } .vs-hero h1 .is-b { grid-area: hb; }
+/* a name is never wider than its side: about half an em for each letter */
+.vs-hero h1 .is-a { grid-area: ha; font-size: min(128px, 8.4vw, (100vw * var(--sa) - max(32px, (100vw - 1376px) / 2) - var(--lane)) / (var(--la) * .5)); letter-spacing: -.05em; line-height: .92; } .vs-hero h1 .is-b { grid-area: hb; font-size: min(clamp(28px, 3vw, 44px), (100vw * (1 - var(--sa)) - var(--lane) * 2) / (var(--lb) * .52)); }
 .vs-hero h1 small { position: absolute; z-index: 1; top: 50%; left: var(--split); display: grid; place-items: center; width: 56px; height: 56px; translate: -50% -50%; border-radius: 50%; background: #0a0a0a; color: #fff; font: var(--w-ui) var(--fs-body)/1 var(--font); }
 
 .vs-take { display: grid; grid-template-columns: 1fr 1fr; gap: 0 clamp(32px, 6vw, 96px); padding-top: 96px; }
@@ -25,7 +28,7 @@
 
 .vs-sec { margin-top: var(--section); }
 .vs-h { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 20px 64px; margin-bottom: 48px; }
-.vs-h h2 { max-width: 15em; font: var(--w-head) var(--fs-h2s)/1.06 var(--font); letter-spacing: var(--track-display); text-wrap: balance; } .vs-h p { max-width: 25em; color: var(--ink-2); font: var(--w-text) var(--fs-body)/1.5 var(--font); text-wrap: pretty; }
+.vs-h h2 span { display: block; } .vs-h h2 { max-width: 19em; font: var(--w-head) var(--fs-h2s)/1.06 var(--font); letter-spacing: var(--track-display); text-wrap: balance; } .vs-h p { max-width: 25em; color: var(--ink-2); font: var(--w-text) var(--fs-body)/1.5 var(--font); text-wrap: balance; }
 .vs-src { margin-top: 24px !important; color: var(--ink-3); font: var(--w-text) var(--fs-small)/1.5 var(--font); } .vs-src a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
 
 /* The leads: one axis, standing where the first screen is split. */
@@ -71,14 +74,14 @@
   .vs-hero { grid-template: "na" auto "ka" auto "ha" auto "nb" auto "kb" auto "hb" auto / 100%; min-height: 0; }
   .vs .vs-hero > i.vs-hero__a { grid-area: 1 / 1 / 4 / 2; } .vs .vs-hero > i.vs-hero__b { grid-area: 4 / 1 / 7 / 2; }
   .vs-hero :is(.is-a, .is-b), .vs-hero .is-a { margin-inline: 20px; }
-  .vs-n { padding-top: 28px; } .vs-n b { font-size: 232px; } .vs-n.is-b b { font-size: 116px; }
+  .vs-n { padding-top: 28px; } .vs-n b { font-size: 232px; } .vs-n.is-b b { font-size: max(116px, 232px * var(--wb) / var(--wa)); }
   .vs .vs-key { --k: 18px; justify-self: end; } .vs .vs-key.is-a { grid-area: na; align-self: end; margin-inline-end: 24px; } .vs .vs-key.is-b { grid-area: nb; align-self: center; margin-inline-end: 24px; }
-  .vs-hero h1 span { padding: 24px 0 26px; font-size: 32px; } .vs-hero h1 .is-a { padding: 36px 0 44px; font-size: clamp(40px, 13.4vw, 76px); }
+  .vs-hero h1 span, .vs-hero h1 .is-b { padding: 24px 0 26px; font-size: 32px; } .vs-hero h1 .is-a { padding: 36px 0 44px; font-size: min(13.4vw, 76px, (100vw - 40px) / (var(--la) * .5)); }
   .vs-hero h1 small { position: relative; grid-area: 4 / 1; top: 0; left: 0; align-self: start; justify-self: center; translate: 0 -50%; width: 48px; height: 48px; animation: none; }
   .vs-hero { animation: none; }
   .vs-take { grid-template-columns: minmax(0, 1fr); gap: 64px; padding-top: 64px; } .vs-take > div { display: block; } .vs-take h2 { margin-bottom: 24px; } .vs-take a { display: inline-block; }
   .vs-h { margin-bottom: 32px; }
-  .vs-lead__k { display: none !important; } .vs-lead__t { --split: 70%; } .vs-lead li { --u: 1.15% !important; }
+  .vs-lead__k { display: none !important; } .vs-lead__t { --split: var(--ps); --u: var(--pu); }
   .vs-lead li { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; padding: 12px 0; border-top: 1px solid var(--line); } .vs-lead__t { grid-row: 2; grid-column: 1 / -1; height: 32px; } .vs-lead__p { width: 92px; } .vs-lead__t i { top: 3px; bottom: 3px; } .vs-lead__t em { font-size: var(--fs-body); }
   .vs-race { padding-block: 64px; } .vs-race__l { grid-template-columns: minmax(0, 1fr); gap: 48px; } .vs-race article > p { font-size: var(--fs-ui); }
   .vs-bill tbody tr { display: grid; grid-template-columns: 1fr 1fr; padding-block: 18px; border-top: 1px solid var(--line); } .vs-bill thead tr { display: grid; grid-template-columns: 1fr 1fr; } .vs-bill thead td { display: none; } .vs-bill :is(td, thead th) { width: auto; }

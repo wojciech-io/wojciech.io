@@ -1,0 +1,17 @@
+---
+// Pairs of models as small copies of their first screen: each side is as wide as the jobs it wins.
+import type { Pair } from '../../data/pairs';
+import { numbersOf } from '../../lib/pair';
+import '../../styles/pair-links.css';
+
+interface Props { pairs: Pair[]; title: string; id?: string }
+const { pairs, title, id = 'vs-more' } = Astro.props;
+---
+
+<section class="vl" aria-labelledby={id}>
+  <h2 id={id}>{title}</h2>
+  <ul>{pairs.map((p) => { const n = numbersOf(p); return <li><a href={`/models/compare/${p.slug}/`}>
+    <span class="vl__s" style={`grid-template-columns:${n.wonA}fr ${n.wonB}fr`} aria-hidden="true">{[n.wonA, n.wonB].map((w) => <b>{w}</b>)}</span>
+    <span class="vl__t">{p.a.model} <small>vs</small> {p.b.model}</span>
+  </a></li>; })}</ul>
+</section>
