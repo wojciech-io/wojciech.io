@@ -1,7 +1,7 @@
 import { readFileSync, readdirSync } from 'node:fs';
 import { join, posix } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { versionOfFile } from '../../src/lib/previewAssetVersions';
+import { staticImportsOf, versionOfFile } from '../../src/lib/previewAssetVersions';
 import { DIST, requireDist } from './helpers';
 
 /**
@@ -39,6 +39,7 @@ describe('/revolution/ pages version their CSS and JS', () => {
       const html = readFileSync(file, 'utf8');
       const wrong: string[] = [];
       for (const m of html.matchAll(LOCAL)) {
+        if (/\brel="modulepreload"/.test(m[0])) continue; // a hashed chunk, linked by the address the entry imports it from
         const url = m[1];
         const [path, query = ''] = url.split('?');
         // Links by site path into the preview (the React bundle) are versioned like relative ones.
@@ -60,6 +61,15 @@ describe('/revolution/ pages version their CSS and JS', () => {
       expect(at, `${name} has no ?v=`).toBeGreaterThan(-1);
       expect(html.slice(at + name.length + 3, at + name.length + 14), name).toMatch(/^[0-9a-f]{10}"$/);
     }
+  });
+
+  it('preloads the chunks the Home entry imports, by their plain hashed address, so the browser reuses them', () => {
+    const html = readFileSync(join(root, 'index.html'), 'utf8');
+    const preloaded = [...html.matchAll(/<link rel="modulepreload" href="(\/revolution\/[^"?]+)">/g)].map((m) => m[1].slice('/revolution/'.length));
+    const imported = staticImportsOf(root, 'assets/home/home.js');
+    expect(imported.length, 'the entry imports its shared chunks').toBeGreaterThan(0);
+    expect(preloaded.sort()).toEqual([...imported].sort());
+    expect(html.indexOf('rel="modulepreload"'), 'before the entry').toBeLessThan(html.indexOf('<script type="module" src="/revolution/assets/home/home.js?v='));
   });
 
   it('the shared UI script hands its own version to the files it loads at run time', () => {

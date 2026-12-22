@@ -37,7 +37,17 @@ export default defineConfig({
     cssMinify: false,
     rollupOptions: {
       input: { home: path("./src/main.tsx") },
-      output: { entryFileNames: "[name].js", chunkFileNames: "chunks/[name]-[hash].js", assetFileNames: (a) => (a.names?.[0]?.endsWith(".css") ? "home.css" : "[name][extname]") },
+      output: {
+        // What the entry and a lazily loaded chunk both use (React, shared components) goes into a chunk of its own, so no
+        // lazy chunk imports the entry: that import would load it a second time under its plain address (see
+        // assertEntryNotImported in src/lib/previewAssetVersions.ts).
+        codeSplitting: {
+          groups: [
+            { name: "react", test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/, priority: 2 },
+            { name: "shared", minShareCount: 2, priority: 1 },
+          ],
+        },
+        entryFileNames: "[name].js", chunkFileNames: "chunks/[name]-[hash].js", assetFileNames: (a) => (a.names?.[0]?.endsWith(".css") ? "home.css" : "[name][extname]") },
     },
   },
 })
