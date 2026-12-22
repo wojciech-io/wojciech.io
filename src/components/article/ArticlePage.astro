@@ -9,7 +9,10 @@ import type { UiLocale } from '../../data/uiStrings';
 import { compareLabels } from '../../lib/compare';
 import { categoryName, comparisonOf, coverSlug } from '../../lib/insightIndex';
 import { insightLocaleLabels, insightSlug, readTime, type InsightPost } from '../../lib/insights';
+import { MODELS } from '../../data/models';
+import { articleFaq, modelsIn, serviceOf } from '../../lib/articleLinks';
 import Cover from '../ui/Cover.astro';
+import FAQ from '../ui/FAQ.astro';
 import Ph from '../ui/Ph.astro';
 import Title from '../ui/Title.astro';
 import InsightCard from '../insights/InsightCard.astro';
@@ -26,12 +29,14 @@ interface Props {
   prevPost: InsightPost | null;
   nextPost: InsightPost | null;
   related: InsightPost[];
+  /** The English article a translation was made from. */
+  original?: InsightPost;
   /** Line shown after the author's role, e.g. a link to /now/. English only. */
   now?: boolean;
   /** Reading events of the English articles (article viewed, scroll depth). */
   track?: boolean;
 }
-const { locale, post, headings, readMinutes, canonicalURL, prevPost, nextPost, related, now = false, track = false } = Astro.props;
+const { locale, post, headings, readMinutes, canonicalURL, prevPost, nextPost, related, original, now = false, track = false } = Astro.props;
 const t = chromeText(locale as UiLocale);
 const labels = insightLocaleLabels[locale];
 const hub = compareLabels[locale as keyof typeof compareLabels] ?? compareLabels.en;
@@ -48,6 +53,9 @@ const isComparison = (post.data.models?.length ?? 0) > 0;
 const category = post.data.category;
 const name = personName(locale);
 const updated = post.data.updatedAt && iso(post.data.updatedAt) !== iso(post.data.publishedAt) ? post.data.updatedAt : null;
+const models = modelsIn(post, MODELS, original);
+const service = serviceOf(post);
+const questions = articleFaq(post).show;
 const share = { url: canonicalURL, title: post.data.title, copyLabel: labels.copyLink, copiedLabel: labels.linkCopied };
 ---
 
@@ -112,6 +120,22 @@ const share = { url: canonicalURL, title: post.data.title, copyLabel: labels.cop
       <div class="prose-content">
         <slot />
       </div>
+
+      {questions.length > 0 && (
+        <section class="z-faq" aria-labelledby="faq-heading">
+          <h2 class="t-h3" id="faq-heading">{t('Questions')}</h2>
+          <FAQ items={questions.map(({ q, a }) => ({ question: q, answer: a }))} schema={false} />
+        </section>
+      )}
+
+      {(models.length > 0 || service) && (
+        <div class="z-links" data-pagefind-ignore>
+          {models.length > 0 && <p id="article-models">{t('Model pages')}</p>}
+          {models.length > 0 && <ul aria-labelledby="article-models">{models.map((m) => <li><a href={at(`/models/${m.slug}/`)}>{m.name}</a></li>)}</ul>}
+          {service && <p id="article-service">{t('How I work on this')}</p>}
+          {service && <ul aria-labelledby="article-service"><li><a href={at(service.href)}>{t(service.t)}</a></li></ul>}
+        </div>
+      )}
 
       <footer class="z-afoot" data-pagefind-ignore>
         {post.data.tags.length > 0 && <ul class="z-tags">{post.data.tags.map((tag) => <li class="tag">{tag}</li>)}</ul>}

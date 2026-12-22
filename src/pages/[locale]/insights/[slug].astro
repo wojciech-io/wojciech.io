@@ -71,6 +71,7 @@ import {
   localizedInsightLocales,
   sortInsights,
 } from '../../../lib/insights';
+import { articleFaq } from '../../../lib/articleLinks';
 
 const mdxComponents = {
   // An article image written as plain HTML goes through this rather than a bare
@@ -145,6 +146,7 @@ const authorSchema = {
   name: personName(locale),
   url: SITE.url + '/',
 };
+const questions = articleFaq(post).schema;
 const schema = [
   {
     '@context': 'https://schema.org',
@@ -171,11 +173,11 @@ const schema = [
       { '@type': 'ListItem', position: 3, name: post.data.title, item: canonicalURL },
     ],
   },
-  ...(post.data.faq?.length
+  ...(questions.length
     ? [{
         '@context': 'https://schema.org',
         '@type': 'FAQPage',
-        mainEntity: post.data.faq.map(({ q, a }) => ({
+        mainEntity: questions.map(({ q, a }) => ({
           '@type': 'Question',
           name: q,
           acceptedAnswer: { '@type': 'Answer', text: a },
@@ -207,6 +209,7 @@ const schema = [
     prevPost={prevPost}
     nextPost={nextPost}
     related={related}
+    original={allInsightPosts.find((p) => p.data.locale === 'en' && insightSlug(p) === baseSlug)}
   >
     <Content components={mdxComponents} />
   </ArticlePage>
