@@ -67,6 +67,7 @@ import {
   insightAlternateLocales,
   sortInsights,
 } from '../../lib/insights';
+import { articleFaq } from '../../lib/articleLinks';
 
 const mdxComponents = {
   // An article image written as plain HTML goes through this rather than a bare
@@ -162,11 +163,12 @@ const breadcrumbSchema = {
     { '@type': 'ListItem', position: 3, name: post.data.title, item: canonicalURL },
   ],
 };
-const faqSchema = post.data.faq?.length
+const questions = articleFaq(post).schema;
+const faqSchema = questions.length
   ? {
       '@context': 'https://schema.org',
       '@type': 'FAQPage',
-      mainEntity: post.data.faq.map(({ q, a }) => ({
+      mainEntity: questions.map(({ q, a }) => ({
         '@type': 'Question',
         name: q,
         acceptedAnswer: { '@type': 'Answer', text: a },
