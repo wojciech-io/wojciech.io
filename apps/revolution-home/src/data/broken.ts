@@ -24,7 +24,7 @@ export const PROBLEMS: Problem[] = [
     lines: { founder: 'One screen for the decision you make every week, run by your team.', sales: 'A queue of who to call and why, inside the tools you already use.', marketing: 'Briefs, drafts and approvals in one place, with nothing published before a yes.', revops: 'Code in your repository, with docs, tests and one owner on your side.' } },
 ];
 
-/* the six /solutions pages are their own files; English only for now */
+/* the six /solutions pages are their own files; the build translates them like every other page */
 export const SOLUTION = (slug: string) => `/revolution/solutions/${slug}.html`;
 
 /* one role parameter across the site: ?role=founder|sales|marketing|revops. def is the problem a role opens on. */

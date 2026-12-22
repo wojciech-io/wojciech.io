@@ -7,6 +7,7 @@ import { COMPANIES, companyHref } from './data/companies';
 import { references, roles } from './data/about';
 import { TALL, casePicture } from './data/case-pictures';
 import { Ph } from './ph';
+import { Closing } from './closing';
 import { tag } from './track';
 import { Numbers } from './career';
 import { LogoLink } from './logo-link';
@@ -87,10 +88,7 @@ export function CompanyPage() {
       </In>
 
       <In className="wrap q-sec">
-        <div className="q-book">
-          <div><h2>Is there a system worth fixing?</h2><p>Thirty minutes on your pipeline. You get a written next step the same day.</p></div>
-          <span className="q-book__acts"><a className="q-btn q-btn--ink" href={CAL} target="_blank" rel="noopener" {...book}>Book a call</a><a className="q-btn q-btn--ghost" href="contact.html">Write a brief</a></span>
-        </div>
+        <Closing h="Is there a system worth fixing?"><a className="q-btn q-btn--ink" href={CAL} target="_blank" rel="noopener" {...book}>Book a call</a><a className="q-btn q-btn--ghost" href="contact.html">Write a brief</a></Closing>
       </In>
     </main>
   );
