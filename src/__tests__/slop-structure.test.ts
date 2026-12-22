@@ -19,6 +19,9 @@ interface Report {
   tricolons: number;
   antitheses: number;
   promiseHeadings: number;
+  titleWords: number;
+  titleSentences: number;
+  denials: number;
   promiseHeadingText: string[];
   emDashes: number;
 }
@@ -171,5 +174,29 @@ describe('slop-structure: the corpus it guards', () => {
   it('keeps em dashes out of published articles', () => {
     const offenders = corpus.filter((r) => r.emDashes > 0).map((r) => `${r.file} (${r.emDashes})`);
     expect(offenders).toEqual([]);
+  });
+});
+
+describe('slop-structure: titles and denial openers', () => {
+  const withTitle = (locale: string, title: string, body: string) => {
+    const { path, cleanup } = fixture(locale, body);
+    writeFileSync(path, `---\ntitle: "${title}"\n---\n\n${body}\n`);
+    try { return run([path])[0]; } finally { cleanup(); }
+  };
+
+  it('counts the words and sentences of a title, and not a version number as a sentence end', () => {
+    const r = withTitle('en', 'Claude Opus 5.6 vs Sonnet 5.6', 'I ran both.');
+    expect([r.titleWords, r.titleSentences]).toEqual([6, 1]);
+    expect(withTitle('pl', 'Claude czy Codex? Wybierz jedno.', 'Sprawdziłem oba.').titleSentences).toBe(2);
+  });
+
+  it('finds a denial opener in English and Polish', () => {
+    expect(withTitle('en', 'A', 'I build this. Not theory: architecture and stack choices.').denials).toBe(1);
+    expect(withTitle('pl', 'A', 'Buduję to. Nie teoria: architektura i narzędzia.').denials).toBe(1);
+  });
+
+  it('leaves an ordinary negative sentence alone', () => {
+    expect(withTitle('en', 'A', 'Not every lead needs a call. No model does this well.').denials).toBe(0);
+    expect(withTitle('pl', 'A', 'Nie każdy lead potrzebuje telefonu.').denials).toBe(0);
   });
 });
