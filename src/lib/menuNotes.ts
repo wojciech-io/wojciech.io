@@ -1,9 +1,10 @@
 import { getCollection } from 'astro:content';
 import type { UiLocale } from '../data/uiStrings';
 import { insightLocale, insightSlug, type InsightPost } from './insights';
+import { MENU } from './menu/data';
 
-/** The two articles of the Insights panel (src/lib/menu/data.ts). */
-const PICKS = ['claude-fable-5-2-vs-gpt-6-astra', 'lead-scoring-that-survives-sales'] as const;
+/** The articles the menu names (src/lib/menu/data.ts), read from there so the two never disagree. */
+const PICKS = MENU.flatMap((g) => g.side.items).flatMap((i) => /^\/insights\/([\w-]+)\/$/.exec(i.href)?.[1] ?? []);
 
 export interface MenuNote {
   slug: string;
