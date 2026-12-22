@@ -38,12 +38,11 @@ test.describe('the prompt on /models/', () => {
     expect(errors).toEqual([]);
   });
 
-  test('the key of the model to take is lit on the keyboard, and the light follows the job', async ({ page }) => {
-    const keys = page.locator('[data-keys]');
-    for (const [tab, id] of [['Images', 'images'], ['Finance', 'finance'], ['Slides', 'slides']]) {
-      await page.getByRole('tab', { name: tab, exact: true }).click();
-      await expect(keys.locator('[data-tag] b')).toHaveText((await page.locator(`#job-${id} [data-take]`).textContent())!);
-      await expect(keys.locator('[data-tag] span')).toHaveText(tab); await expect(keys.locator('i')).toHaveCount(1);
-    }
+  test('the page opens on the film, which stays on its picture for somebody who wants less motion', async ({ page }) => {
+    const film = page.locator('[data-film]');
+    await expect(film).toHaveAttribute('poster', '/models/film/makers.webp');
+    await page.emulateMedia({ reducedMotion: 'reduce' }); await page.reload();
+    await expect(page.locator('[data-ask][data-ready]')).toBeAttached();
+    expect(await film.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
   });
 });

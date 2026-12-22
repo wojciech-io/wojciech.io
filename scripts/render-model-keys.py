@@ -1,17 +1,21 @@
 """The keyboard of makers on /models/ (public/models/keys/), rendered with Blender: one key for each maker, and one picture
 for each maker with its key pressed and lit. The page shows the picture of the model it recommends.
 
-  blender -b --factory-startup -P scripts/render-model-keys.py -- <marks dir> <out dir> light|dark <width> <samples> [maker ...]
+  blender -b --factory-startup -P scripts/render-model-keys.py -- <marks dir> <out dir> light|dark|ink <width> <samples> [maker ...]
+
+"ink" is the light room with a black key instead of a lit one: the other models on /models/compare/.
 
 <marks dir> holds m-<maker>.png, the mark in white on black. With no maker named it renders "none" and all of them, and
-writes keys.json with the middle of each key as a share of the picture. Save the PNGs as WebP afterwards.
+writes keys.json (src/data/model-keys.json) with the middle of each key as a share of the picture. Then save each PNG with
+sharp as WebP, quality 76: light ones with linear(1.09, 0), dark ones with recomb [[1, -.17, .17], [0, 1, 0], [0, 0, 1]], which
+brings the glowing key back from yellow to the lime of the site and leaves the greys alone, and linear(1.04, 0).
 """
 import bpy, json, math, os, sys
 from bpy_extras.object_utils import world_to_camera_view
 from mathutils import Vector
 a = sys.argv[sys.argv.index('--') + 1:]
 marks, out, theme, px, smp, only = a[0], a[1], a[2], int(a[3]), int(a[4]), a[5:]
-dark = theme == 'dark'
+dark = theme == 'dark'; second = theme == 'ink'
 # the makers people know stand in the middle row, in front of the lens
 ROWS = [
     ['reve', 'fishaudio', 'minimax', 'moonshot', 'microsoft', 'amazon', 'zai', 'stepfun', 'cartesia'],
@@ -105,6 +109,6 @@ at = {k: world_to_camera_view(sc, co, o.location + Vector((0, 0, .5))) for k, o 
 json.dump({k: [round(v.x, 4), round(1 - v.y, 4)] for k, v in at.items()}, open(os.path.join(out, 'keys.json'), 'w'))
 for name in only or ['none', *keys]:
     o = keys.get(name)
-    if o: was = o.material_slots[0].material; o.material_slots[0].material = mat('lit', LIME, .3, .3, f'{marks}/m-{name}.png', (.004, .004, .004), 1.15 if dark else .32); o.location.z = -.13
+    if o: was = o.material_slots[0].material; o.material_slots[0].material = mat('lit', (.012, .012, .013), .32, .4, f'{marks}/m-{name}.png', (.9, .9, .9)) if second else mat('lit', LIME, .3, .3, f'{marks}/m-{name}.png', (.004, .004, .004), 1.15 if dark else .32); o.location.z = -.13
     sc.render.filepath = os.path.join(out, f'{theme}-{name}.png'); bpy.ops.render.render(write_still=True)
     if o: o.material_slots[0].material = was; o.location.z = 0

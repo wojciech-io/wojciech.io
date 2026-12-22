@@ -12,7 +12,6 @@ import { modelPosts } from '../../../lib/models-posts';
 import Marks from '../Marks.astro';
 import Mark from '../Mark.astro';
 import Ask from '../Ask.astro';
-import Keys from '../Keys.astro';
 import Sky from '../Sky.astro';
 import { GUIDES, TAKES, phraseOf } from '../../../data/model-takes';
 import { why } from '../../../lib/guide';
@@ -59,14 +58,17 @@ const [takeA, takeB] = t('Take {name}').split('{name}');
 
 <Layout title={title} description={description} canonical={t.path('/models/')} alternates={modelAlternates('/models/')} htmlLang={meta.html} dir={meta.dir} ogLocale={meta.og} ogImage="/og/pages/insights.png" schema={schema}>
   <Marks />
+  {/* The opening: the film from edge to edge, the question and the prompt on it. It is a black room in both themes. */}
   <div class="m-hero">
-    <div class="pg wrap m-pg"><header class="m-head">
-      <h1 class="t-h1" set:html={t('Which AI model for <mark>which job?</mark>')} />
-      <p class="pg-lede">{t('Say what you need. You get the model to take, why, and what it costs.')}</p>
+    <video class="m-hero__v" src="/models/film/makers.mp4" poster="/models/film/makers.webp" width="1600" height="900" muted loop playsinline preload="none" data-film aria-hidden="true"></video>
+    <div class="wrap m-pg">
       <Sub at="pick" t={t} />
-    </header>
-    <Ask first={first} t={t} /></div>
-    <Keys first={first} t={t} />
+      <header class="m-head">
+        <h1 class="t-h1" set:html={t('Which AI model for <mark>which job?</mark>')} />
+        <p class="pg-lede">{t('Say what you need. You get the model to take, why, and what it costs.')}</p>
+      </header>
+      <Ask first={first} t={t} />
+    </div>
   </div>
   <div class="wrap m-pg">
     <Reads models={aboutModel} jobs={aboutJob} shown={shown} href={href} />
@@ -124,6 +126,15 @@ const [takeA, takeB] = t('Take {name}').split('{name}');
 </script>
 
 <script>
+  /* The film plays while it is on screen, and stays on its first picture for somebody who asked for less motion or less data. */
+  document.addEventListener('astro:page-load', () => {
+    const film = document.querySelector<HTMLVideoElement>('[data-film]'); const net = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    if (!film || net?.saveData || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    new IntersectionObserver(([x]) => { if (x.isIntersecting) film.play().catch(() => {}); else film.pause(); }).observe(film);
+  });
+</script>
+
+<script>
   import { JOBS, MODELS, type Job, type Model } from '../../../data/models';
   import { FEW, inChart, jobsOf, leadOf, makerName, modelOf, picks, rankOf, ranking, type Pick } from '../../../lib/models';
   import { TAKES, phraseOf } from '../../../data/model-takes';
@@ -154,20 +165,6 @@ const [takeA, takeB] = t('Take {name}').split('{name}');
     const form = ask.querySelector('form'); const data = document.getElementById('m-pairs');
     if (!input || !ph || !ghost || !list || !re || !form || !data) return;
     let open = 'slides'; let typing = 0;
-    /* the light goes to the key of the model to take: the new picture fades in over the old one, and the keyboard slides to it */
-    const keys = document.querySelector<HTMLElement>('[data-keys]'); const spots: Record<string, [number, number]> = JSON.parse(keys?.dataset.at ?? '{}'); let lit = 0; let run = 0;
-    const press = (job: Job, name: string, maker: string) => {
-      const room = keys?.firstElementChild; const tag = keys?.querySelector<HTMLElement>('[data-tag]'); if (!keys || !room || !tag || !spots[maker]) return;
-      const turn = ++lit; const i = el('i'); const file = (theme: string) => `/models/keys/${theme}-${maker}.webp`;
-      i.style.setProperty('--l', `url(${file('light')})`); i.style.setProperty('--d', `url(${file('dark')})`);
-      const go = () => {
-        if (turn !== lit) return;
-        keys.style.setProperty('--x', String(spots[maker][0])); keys.style.setProperty('--y', String(spots[maker][1])); tag.replaceChildren(el('b', '', name), el('span', '', t(job.name)));
-        const old = [...room.querySelectorAll('i')]; room.insertBefore(i, tag); const gone = () => old.forEach((x) => x.remove());
-        if (still) gone(); else i.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: 'ease-out' }).finished.then(gone, gone);
-      };
-      const pic = new Image(); pic.onload = go; pic.src = file(document.documentElement.dataset.theme === 'dark' ? 'dark' : 'light');
-    };
     const moreJobs = ask.querySelector<HTMLButtonElement>('[data-more-jobs]');
     moreJobs?.addEventListener('click', () => { ask.classList.add('is-all'); moreJobs.setAttribute('aria-expanded', 'true'); tabs.find((x) => x.hasAttribute('data-more'))?.focus(); });
     const light = () => { ask.classList.remove('is-put'); void ask.offsetWidth; ask.classList.add('is-put'); };
@@ -191,7 +188,7 @@ const [takeA, takeB] = t('Take {name}').split('{name}');
     };
     const show = (id: string, q?: string, role?: Pick['role'], makers?: string[]) => {
       const job = JOBS.find((j) => j.id === id); if (!job) return false;
-      open = id; answer(job, q, role, makers); run = 0; const lead = leadOf(job, role, makers, t); if (lead) press(job, lead.name, lead.maker);
+      open = id; answer(job, q, role, makers);
       for (const x of tabs) {
         const on = x.dataset.job === id; x.setAttribute('aria-selected', String(on)); x.tabIndex = on ? 0 : -1;
         const p = document.getElementById(`job-${x.dataset.job}`); if (!p) continue; p.classList.toggle('is-off', !on);
@@ -364,9 +361,6 @@ const [takeA, takeB] = t('Take {name}').split('{name}');
     // the place this call used to sit. Called there, the page threw "Cannot access 'x' before initialization" and
     // stopped before the prompt and the sorting were wired (Sentry JAVASCRIPT-ASTRO-N and -P).
     // pick() writes the hash itself, so a reload after choosing a tab hit it too.
-    /* on arrival the light visits three jobs before it rests on the open one: every job has its own model */
-    const tour = ['images', 'finance', 'video', open]; const visit = () => { const job = run && JOBS.find((j) => j.id === tour[run - 1]); const lead = job && leadOf(job, undefined, undefined, t); if (!job || !lead) return; press(job, lead.name, lead.maker); run = run < tour.length ? run + 1 : 0; if (run) setTimeout(visit, 1100); };
-    if (keys && !still && !location.hash && !document.hidden) { run = 1; setTimeout(visit, 900); }
     const start = location.hash.slice(1).replace('job-', '');
     if (start && JOBS.some((j) => j.id === start)) { pick(start); requestAnimationFrame(top); } else type(phrase(open));
   }
