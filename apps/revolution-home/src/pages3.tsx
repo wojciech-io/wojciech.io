@@ -9,6 +9,7 @@ import { Obj } from './obj';
 import { Fragment, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { LENSES, type Lens } from './data/lens';
 import NOTES from './data/notes.json';
+import { NOTE_SOURCES } from './data/note-sources';
 import { PROOFS, type Proof } from './data/proofs';
 import { ProofPanel } from './proof-panel';
 import { APPS } from './showcase';
@@ -220,7 +221,8 @@ export function LensPage({ Mark }: { Mark: MarkT }) {
         <div className="q-lh__tx">
           <nav className="x-crumbs" aria-label="Breadcrumb"><a href="./index.html">Home</a><i aria-hidden="true">/</i><b aria-current="page">{L.title}</b></nav>
           <p className="q-kick">{L.kick}</p>
-          <h1 className="q-h1">{L.h1[0]} <mark>{L.h1[1]}</mark></h1>
+          {/* one text node: split in two, Chrome balances the lines differently than in the prerendered page */}
+          <h1 className="q-h1">{`${L.h1[0]} `}<mark>{L.h1[1]}</mark></h1>
           <p className="q-lede">{L.lede}</p>
           <div className="q-acts"><a className="q-btn q-btn--lime" href={CAL} target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="lens_hero">Book a call</a><Go className="q-btn q-btn--ghost" href="#case">See the case</Go></div>
         </div>
@@ -348,6 +350,12 @@ export function NotePage() {
         if (b.t === 'big') return <In key={i} className="wrap q-sec q-stm"><p className="q-big num">{b.n}</p><p className="q-stm__x">{b.x}</p></In>;
         return null;
       })}
+
+      {NOTE_SOURCES[key] && (
+        <In className="wrap q-sec q-prose"><div>
+          <h2>Sources</h2>
+          <ul className="q-src">{NOTE_SOURCES[key].map(([who, what, url]) => <li key={url}><a href={url} target="_blank" rel="noopener noreferrer" translate="no" lang="en"><span dir="ltr"><b>{who}</b> {what}</span></a></li>)}</ul>
+        </div></In>)}
 
       {N.next.length > 0 && <Related items={N.next.map((x) => [x.c, x.h, x.href])} h="Next up" />}
       <Book h="Is there a system worth fixing?" />

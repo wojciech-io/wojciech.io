@@ -34,7 +34,7 @@ mark { display: inline-block; background: var(--lime); color: var(--black); padd
 /* translated headings run longer than English: the highlight follows the words onto a second line, like a pen, not one wide block */
 :is(h1, h2, [role="heading"]):has(mark) { isolation: isolate; } :is(h1, h2, [role="heading"]) mark { position: relative; z-index: -1; } /* the tails of ę, g, y above stay on top of the highlight */
 :root:not([lang^="en"]) :is(h1, h2, [role="heading"]) mark { position: relative; z-index: -1; display: inline; line-height: inherit; background: linear-gradient(var(--lime) 0 0) 0 52% / 100% 78% no-repeat; border-radius: 0; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
-:root[lang^="ja"] :is(h1, h2, h3, [role="heading"]) { word-break: auto-phrase; font-feature-settings: "palt"; } /* Japanese headings break between phrases, not inside a word */
+:root[lang^="ja"] :is(h1, h2, h3, [role="heading"]) { word-break: auto-phrase; overflow-wrap: anywhere; font-feature-settings: "palt"; } /* Japanese headings break between phrases, not inside a word */
 :root[lang^="ja"] .x-ab .x-h1 { font-size: calc(var(--fs-display) * .74); line-height: 1.16; }    /* full-width characters fill more of the line: three even lines, like the other languages */
 @media (max-width: 899px) { :root[lang^="ja"] .x-ab .x-h1 { font-size: calc(var(--fs-h1) * .8); } }
 .h2 { font: var(--w-head) var(--fs-h2)/1.02 var(--font-display); letter-spacing: var(--track-display); text-wrap: balance; }
@@ -2050,14 +2050,15 @@ body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-top); poi
   main > .hc .hc__stage { --sh: min(clamp(560px, 50vw, 740px), var(--hero-h) - 97px); }
 }
 @media (max-width: 899px) {
-  :root { --logos-h: 69px; }
-  .mhero { box-sizing: border-box; display: flex; flex-direction: column; min-height: calc(100svh - var(--logos-h)); }
+  /* never taller than a phone: in a narrow, very tall window the photo would leave a hole under the headline */
+  :root { --logos-h: 69px; --hero-m: min(calc(100svh - var(--logos-h)), 880px); }
+  .mhero { box-sizing: border-box; display: flex; flex-direction: column; min-height: var(--hero-m); }
   .mhero > .mphoto { flex: 1 0 auto; aspect-ratio: auto; height: auto; min-height: 352px; }
-  main > .hb { box-sizing: border-box; display: flex; flex-direction: column; height: calc(100svh - var(--logos-h)); min-height: 600px; }
+  main > .hb { box-sizing: border-box; display: flex; flex-direction: column; height: var(--hero-m); min-height: 600px; }
   .hb > .hb__out { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; margin-bottom: 24px; }
   .hb__plate { flex: 1 1 auto; height: auto !important; min-height: 360px; display: flex; flex-direction: column; }
   .hb__plate > .lw { flex: 0 1 520px; min-height: 0; }
-  main > .hc { box-sizing: border-box; min-height: calc(100svh - var(--logos-h)); }
+  main > .hc { box-sizing: border-box; min-height: var(--hero-m); }
 }
 
 /* 44 px to tap on phones and small tablets. The links and small buttons keep their size: the area around them grows. Chips
