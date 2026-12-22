@@ -26,8 +26,8 @@ const start = SETS[0].models; const s = sheet(start, t);
 const icon = (id: string) => `<svg viewBox="0 0 256 256" aria-hidden="true"><use href="#ji-${id}"></use></svg>`;
 const rows = html(s, icon, t);
 const shelves = Object.keys(MAKERS).map((id) => ({ id, models: MODELS.filter((m) => m.maker === id) })).filter((x) => x.models.length);
-const { posts, href } = await modelPosts(lang);
-const pairs = pairsOf(posts, href);
+const { posts, shown, href } = await modelPosts(lang);
+const pairs = pairsOf(posts, href, (post) => shown(post).data.title);
 const order = [_('First model'), _('Second model'), _('Third model')];
 /* the image, video and voice pickers sit on the same page, hidden while language is on: their own names keep the two sets apart */
 const mOrder = [_('First of this type'), _('Second of this type'), _('Third of this type')];
@@ -197,7 +197,8 @@ const schema = [
       root.classList.toggle('is-two', models.length === 2);
       take.innerHTML = r.take; why.innerHTML = r.why; none.textContent = now.none; cards.innerHTML = r.cards; facts.innerHTML = r.facts; jobs.innerHTML = r.jobs;  map.innerHTML = r.map; legend.innerHTML = r.legend; home = r.lead; show(); off.textContent = r.off; root.dataset.on = String(r.on); say('');
       const set = models.map((m) => m.slug).join(','); sets.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.set === set)));
-      const found = models.flatMap((a, i) => models.slice(i + 1).flatMap((b) => pairs[[a.slug, b.slug].sort().join('|')] ?? [])); reads.hidden = !found.length;
+      /* one article can cover several of the pairs: it is listed once */
+      const found = [...new Map(models.flatMap((a, i) => models.slice(i + 1).flatMap((b) => pairs[[a.slug, b.slug].sort().join('|')] ?? [])).map((p) => [p.href, p])).values()]; reads.hidden = !found.length;
       reads.querySelector('ul')?.replaceChildren(...found.map((p) => { const li = document.createElement('li'); const a = document.createElement('a'); a.href = p.href; a.textContent = p.names; li.append(a); if (p.about) { const s = document.createElement('small'); s.textContent = t('Written for {about}, the version before', { about: p.about }); li.append(s); } return li; }));
       if (put) history.replaceState(history.state, '', now.path);
     };

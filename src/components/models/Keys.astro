@@ -1,0 +1,21 @@
+---
+// The keyboard of makers under the prompt. The key of the model to take is down and lit, and the light moves when the job
+// changes. The pictures come from scripts/render-model-keys.py: one for each maker, in a light and a dark room.
+import { JOBS } from '../../data/models';
+import at from '../../data/model-keys.json';
+import { leadOf } from '../../lib/models';
+import { EN, type T } from '../../lib/models-i18n';
+interface Props { first: string; t?: T }
+const { first, t = EN } = Astro.props;
+const job = JOBS.find((j) => j.id === first)!; const lead = leadOf(job, undefined, undefined, t)!;
+/* A maker new to the lists needs its key rendered first. */
+const none = [...new Set(JOBS.map((j) => leadOf(j)!.maker))].filter((m) => !(m in at)); if (none.length) throw new Error(`No key rendered for: ${none.join(', ')}. See scripts/render-model-keys.py`);
+const [x, y] = (at as Record<string, number[]>)[lead.maker];
+---
+
+<div class="m-keys" data-keys data-at={JSON.stringify(at)} aria-hidden="true" dir="ltr" style={`--x:${x};--y:${y}`}>
+  <div class="m-keys__in">
+    <i style={`--l:url(/models/keys/light-${lead.maker}.webp);--d:url(/models/keys/dark-${lead.maker}.webp)`}></i>
+    <p class="m-keys__t" data-tag dir="auto"><b>{lead.name}</b><span>{t(job.name)}</span></p>
+  </div>
+</div>

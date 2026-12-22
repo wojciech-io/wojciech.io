@@ -35,16 +35,19 @@ test.describe('models by type', () => {
     await expect(page.locator('.m-one')).toContainText('no price per second');
   });
 
-  test('the picker shows every type, and each type lists only its own models', async ({ page }) => {
+  test('each type lists only its own models, a language model with its score and its price', async ({ page }) => {
+    await page.goto('/models/all/');
+    await expect(page.locator('section#image')).toContainText('Nano Banana 3');
+    await expect(page.locator('section#image')).not.toContainText('Eleven v4');
+    await expect(page.locator('section#language').getByRole('link', { name: /GPT-6\.3 Astra/ })).toHaveText(/\d+ points, \$[\d.]+ a task/);
+  });
+
+  test('the picker leaves the list and the comparison to their own pages', async ({ page }) => {
     await page.goto('/models/');
-    const types = page.locator('#types');
-    await types.getByRole('button', { name: /Voice/ }).click();
-    const voice = types.locator('[data-kind-panel="voice"]');
-    await expect(voice).toBeVisible(); await expect(types.locator('[data-kind-panel="language"]')).toBeHidden();
-    await expect(voice.getByRole('link', { name: /Eleven v4 ElevenLabs/ })).toHaveAttribute('href', '/models/eleven-v4/');
-    await types.getByRole('button', { name: /Image/ }).click();
-    await expect(types.locator('[data-kind-panel="image"]')).toContainText('Nano Banana 3');
-    await expect(types.locator('[data-kind-panel="image"]')).not.toContainText('Eleven v4');
+    await expect(page.locator('#types, [data-vs]')).toHaveCount(0);
+    const more = page.locator('.m-go');
+    for (const path of ['jobs', 'compare', 'all', 'method']) await expect(more.locator(`a[href="/models/${path}/"]`)).toBeVisible();
+    await noSideScroll(page);
   });
 });
 

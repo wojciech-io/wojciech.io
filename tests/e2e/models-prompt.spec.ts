@@ -27,4 +27,23 @@ test.describe('the prompt on /models/', () => {
     await expect(page.locator('[data-re] .m-re__a')).toHaveText(/^Take Claude .+\.$/);
     await expect(page.locator('[data-re] .m-re__s li')).toHaveCount(3);
   });
+
+  test('two models in the prompt are counted against each other, with a link to the comparison', async ({ page }) => {
+    const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
+    await page.getByRole('combobox', { name: 'I need' }).fill('gpt-6.3 astra or claude opus 5.5'); await page.keyboard.press('Enter');
+    const card = page.locator('[data-re]');
+    await expect(card.locator('.m-re__r li')).toHaveCount(2);
+    await expect(card.locator('.m-re__r li').first()).toContainText(/Ahead in \d+ jobs?/);
+    await expect(card.getByRole('link', { name: 'See them job by job' })).toHaveAttribute('href', '/models/compare/?m=gpt-6-3-astra,claude-opus-5-5');
+    expect(errors).toEqual([]);
+  });
+
+  test('the key of the model to take is lit on the keyboard, and the light follows the job', async ({ page }) => {
+    const keys = page.locator('[data-keys]');
+    for (const [tab, id] of [['Images', 'images'], ['Finance', 'finance'], ['Slides', 'slides']]) {
+      await page.getByRole('tab', { name: tab, exact: true }).click();
+      await expect(keys.locator('[data-tag] b')).toHaveText((await page.locator(`#job-${id} [data-take]`).textContent())!);
+      await expect(keys.locator('[data-tag] span')).toHaveText(tab); await expect(keys.locator('i')).toHaveCount(1);
+    }
+  });
 });
