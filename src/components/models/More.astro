@@ -1,21 +1,18 @@
 ---
 // The way from /models/ to the other four pages. Each card shows a piece of the page it leads to, drawn in the language
-// of the covers from the data of the lists: the table, the keyboard with the compared keys down, all makers, the three numbers.
+// of the covers from the data of the lists: the table, a film of two keys taking turns, all makers, the three numbers.
 // On a wide screen each one takes a screen of its own.
 import { JOBS, MAKERS, MODELS } from '../../data/models';
 import { TEXT_JOBS, markOf, spotOf } from '../../lib/grid';
-import { SETS, html, sheet } from '../../lib/versus';
 import { picks } from '../../lib/models';
 import { EN, type T } from '../../lib/models-i18n';
 import JobIcon from './JobIcon.astro';
-import Keys from './Keys.astro';
 import Mark from './Mark.astro';
 interface Props { t?: T }
 const { t = EN } = Astro.props;
 /* the strongest models listed for all of the jobs shown, so no line has a hole in it */
 const jobs = ['copy', 'articles', 'slides', 'finance', 'backend'].flatMap((id) => TEXT_JOBS.find((j) => j.id === id) ?? []);
 const rows = [...MODELS].filter((m) => !m.retired && jobs.every((j) => spotOf(j, m.name))).sort((a, b) => (b.index ?? 0) - (a.index ?? 0)).slice(0, 4);
-const lead = html(sheet(SETS[0].models, t), () => '', t).lead; const three = SETS[0].models.map((m) => ({ maker: m.maker, name: m.name, lead: m.slug === lead }));
 /* the makers of language models, because every one of them has a mark; the first one is the lime key in the middle */
 const PICKED = 19; const makers = Object.keys(MAKERS).filter((id) => MODELS.some((m) => m.maker === id));
 const keys = Array.from({ length: 40 }, (_x, i) => makers[(i - PICKED + makers.length * PICKED) % makers.length]);
@@ -33,7 +30,7 @@ const steps = best ? [[t('Speed'), String(best.speed), t('tokens/s')], [t('Price
     <div class="m-go__t"><b>{t('Models by job')}</b><span>{t('One table: every model against every job, a check where it is among the best.')}</span></div>
   </a>
   <a href={t.path('/models/compare/')}>
-    <div class="m-go__p is-board" aria-hidden="true"><Keys picks={three} /></div>
+    <div class="m-go__p is-board" aria-hidden="true"><video src="/models/film/keys.mp4" poster="/models/film/keys.webp" width="1280" height="460" muted loop playsinline preload="none" data-film></video></div>
     <div class="m-go__t"><b>{t('Compare')}</b><span>{t('Put models next to each other. Keep the result as a PDF or an email.')}</span></div>
   </a>
   <a href={t.path('/models/all/')}>

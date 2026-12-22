@@ -39,7 +39,7 @@ test.describe('the prompt on /models/', () => {
   });
 
   test('the page opens on the film, which stays on its picture for somebody who wants less motion', async ({ page }) => {
-    const film = page.locator('[data-film]');
+    const film = page.locator('.m-hero [data-film]');
     await expect(film).toHaveAttribute('poster', '/models/film/makers.webp');
     await page.emulateMedia({ reducedMotion: 'reduce' }); await page.reload();
     await expect(page.locator('[data-ask][data-ready]')).toBeAttached();
