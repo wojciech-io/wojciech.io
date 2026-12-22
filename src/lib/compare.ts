@@ -24,12 +24,27 @@ type Post = CollectionEntry<'insights'>;
  * which.
  */
 
-export type Vendor = 'Anthropic' | 'OpenAI' | 'Google' | 'Meta' | 'xAI' | 'DeepSeek';
+export type Vendor =
+  | 'Anthropic'
+  | 'OpenAI'
+  | 'Google'
+  | 'Meta'
+  | 'xAI'
+  | 'DeepSeek'
+  | 'Mistral'
+  | 'Alibaba'
+  | 'Moonshot'
+  | 'Z.ai'
+  | 'MiniMax'
+  | 'Microsoft'
+  | 'Amazon';
 
 const VENDOR_OF: Record<string, Vendor> = {
+  'Claude Opus 5.6': 'Anthropic',
   'Claude Opus 5.5': 'Anthropic',
   'Claude Opus 5': 'Anthropic',
   'Claude Opus 4.8': 'Anthropic',
+  'Claude Sonnet 5.6': 'Anthropic',
   'Claude Sonnet 5.5': 'Anthropic',
   'Claude Sonnet 5': 'Anthropic',
   'Claude Sonnet 4.6': 'Anthropic',
@@ -38,23 +53,42 @@ const VENDOR_OF: Record<string, Vendor> = {
   'Claude Fable 5.2': 'Anthropic',
   'Claude Fable 5.1': 'Anthropic',
   'Claude Fable 5': 'Anthropic',
+  'Claude Mythos 5.2': 'Anthropic',
   'Claude Mythos 5.1': 'Anthropic',
   'Claude Mythos 5': 'Anthropic',
   'Claude Code': 'Anthropic',
+  'GPT-6.3 Astra': 'OpenAI',
+  'GPT-6.2 Astra': 'OpenAI',
   'GPT-6 Astra': 'OpenAI',
+  'GPT-6.2 Sol': 'OpenAI',
   'GPT-6.1 Sol': 'OpenAI',
   'GPT-6 Sol': 'OpenAI',
+  'GPT-6.1 Terra': 'OpenAI',
   'GPT-6 Luna': 'OpenAI',
   'GPT-5.6 Sol': 'OpenAI',
   'GPT-5.6 Luna': 'OpenAI',
   'GPT-5.6 Terra': 'OpenAI',
   Codex: 'OpenAI',
+  'Gemini 4 Neon': 'Google',
   'Gemini 4 Carbon': 'Google',
+  'Gemini 4 Argon': 'Google',
+  'Gemini 4 Hydrogen': 'Google',
+  'Gemini Helium': 'Google',
   'Gemini 3.8 Flash': 'Google',
+  'Muse Wonder': 'Meta',
+  'Muse Ember 1.1': 'Meta',
   'Muse Spark 1.3': 'Meta',
   'Grok 4.7': 'xAI',
   'Grok 4.6': 'xAI',
   'DeepSeek V4.1 Flash': 'DeepSeek',
+  'Mistral 5 Flash': 'Mistral',
+  'Mistral 5 Nano': 'Mistral',
+  'Qwen4 Max': 'Alibaba',
+  'Kimi K3.1 Pro': 'Moonshot',
+  'GLM-5.4': 'Z.ai',
+  'MiniMax-M4': 'MiniMax',
+  'MAI-Code-2.1': 'Microsoft',
+  'Amazon Ergo': 'Amazon',
 };
 
 /**
@@ -63,24 +97,51 @@ const VENDOR_OF: Record<string, Vendor> = {
  * is marked and sorted below the current ones rather than hidden.
  */
 const CURRENT = new Set([
-  'Claude Opus 5.5',
-  'Claude Sonnet 5.5',
+  'Claude Opus 5.6',
+  'Claude Sonnet 5.6',
   'Claude Haiku 5.5',
   'Claude Fable 5.2',
-  'Claude Mythos 5.1',
+  'Claude Mythos 5.2',
   'Claude Code',
-  'GPT-6 Astra',
-  'GPT-6.1 Sol',
+  'GPT-6.3 Astra',
+  'GPT-6.2 Sol',
+  'GPT-6.1 Terra',
   'GPT-6 Luna',
   'Codex',
+  'Gemini 4 Neon',
   'Gemini 4 Carbon',
+  'Gemini 4 Hydrogen',
+  'Gemini Helium',
   'Gemini 3.8 Flash',
-  'Muse Spark 1.3',
+  'Muse Wonder',
+  'Muse Ember 1.1',
   'Grok 4.7',
   'DeepSeek V4.1 Flash',
+  'Mistral 5 Flash',
+  'Mistral 5 Nano',
+  'Qwen4 Max',
+  'Kimi K3.1 Pro',
+  'GLM-5.4',
+  'MiniMax-M4',
+  'MAI-Code-2.1',
+  'Amazon Ergo',
 ]);
 
-export const VENDOR_ORDER: Vendor[] = ['Anthropic', 'OpenAI', 'Google', 'Meta', 'xAI', 'DeepSeek'];
+export const VENDOR_ORDER: Vendor[] = [
+  'Anthropic',
+  'OpenAI',
+  'Google',
+  'Meta',
+  'xAI',
+  'DeepSeek',
+  'Mistral',
+  'Alibaba',
+  'Moonshot',
+  'Z.ai',
+  'MiniMax',
+  'Microsoft',
+  'Amazon',
+];
 
 export interface ModelGroup {
   model: string;
