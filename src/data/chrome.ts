@@ -40,8 +40,12 @@ const INSIGHTS_IN = new Set<UiLocale>(['en', 'pl', 'de', 'es', 'it', 'ar']);
     half decides the same way, from the folders the build wrote (astroPages in src/lib/mountRoot.ts). */
 const WRAPPED_IN_EVERY_LANGUAGE = Object.keys(import.meta.glob('../pages/*/wrapped.astro')).length > 0;
 
+/** App pages with a Polish version (src/pages/pl/apps/); the others are English only on the Astro side. */
+const APPS_IN_POLISH = ['/apps/lekto/', '/apps/weft/'];
+
 /** Address of a page in a language. The app pages (/apps/) are in English only. */
 export function chromeHref(path: string, locale: UiLocale): string {
+  if (locale === 'pl' && APPS_IN_POLISH.includes(path)) return `/pl${path}`;
   if (!path.startsWith('/') || locale === 'en' || path.startsWith('/apps/')) return path;
   if (path.startsWith('/insights/') && !INSIGHTS_IN.has(locale)) return path;
   if (path.startsWith('/wrapped/') && !WRAPPED_IN_EVERY_LANGUAGE) return path;

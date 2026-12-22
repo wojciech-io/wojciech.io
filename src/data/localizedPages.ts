@@ -997,6 +997,15 @@ export function englishArabicAlternates(path: string) {
   ];
 }
 
+/** hreflang for a page that exists in English and Polish. */
+export function englishPolishAlternates(path: string) {
+  return [
+    { lang: 'x-default', href: `https://wojciech.io${path}` },
+    { lang: 'en', href: `https://wojciech.io${path}` },
+    { lang: 'pl', href: `https://wojciech.io/pl${path}` },
+  ];
+}
+
 export function htmlLangForLocale(locale: LocaleKey) {
   return localizedHome[locale].htmlLang;
 }

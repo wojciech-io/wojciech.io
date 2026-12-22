@@ -323,7 +323,7 @@ export const compareLabels = {
   pl: {
     title: 'Porównania modeli AI: cena, wynik, koszt zadania',
     description:
-      'Wszystkie porównania modeli, które przeprowadziłem, ułożone według modelu. Cena z cennika, niezależny wynik Artificial Analysis i to, ile realnie kosztowało ukończone zadanie.',
+      'Wszystkie porównania modeli, które przeprowadziłem. Cena z cennika, niezależny wynik Artificial Analysis i realny koszt ukończonego zadania.',
     eyebrow: 'Porównania modeli',
     h1a: 'Który model i ile kosztuje',
     h1b: 'skończone zadanie.',
@@ -357,7 +357,7 @@ export const compareLabels = {
   de: {
     title: 'KI-Modellvergleiche: Preis, Score, Kosten pro Aufgabe',
     description:
-      'Alle Modellvergleiche, die ich gerechnet habe, nach Modell sortiert. Listenpreis, der unabhängige Artificial-Analysis-Score und was eine erledigte Aufgabe tatsächlich gekostet hat.',
+      'Alle Modellvergleiche, die ich gerechnet habe. Listenpreis, unabhängiger Score von Artificial Analysis und die echten Kosten einer erledigten Aufgabe.',
     eyebrow: 'Modellvergleiche',
     h1a: 'Welches Modell, und was es kostet,',
     h1b: 'die Arbeit fertigzustellen.',
@@ -390,7 +390,7 @@ export const compareLabels = {
   es: {
     title: 'Comparativas de modelos de IA: precio, puntuación, coste',
     description:
-      'Todas las comparativas de modelos que he hecho, ordenadas por modelo. Precio de lista, la puntuación independiente de Artificial Analysis y lo que costó de verdad una tarea terminada.',
+      'Todas las comparativas de modelos que he hecho. Precio de lista, puntuación independiente de Artificial Analysis y coste real de una tarea terminada.',
     eyebrow: 'Comparativas de modelos',
     h1a: 'Qué modelo, y cuánto cuesta',
     h1b: 'terminar el trabajo.',
@@ -423,7 +423,7 @@ export const compareLabels = {
   it: {
     title: 'Confronti tra modelli AI: prezzo, punteggio, costo',
     description:
-      'Tutti i confronti tra modelli che ho fatto, ordinati per modello. Prezzo di listino, il punteggio indipendente di Artificial Analysis e quanto è costata davvero un attività completata.',
+      'Tutti i confronti tra modelli che ho fatto. Prezzo di listino, punteggio indipendente di Artificial Analysis e costo reale di un’attività completata.',
     eyebrow: 'Confronti tra modelli',
     h1a: 'Quale modello, e quanto costa',
     h1b: 'portare a termine il lavoro.',
