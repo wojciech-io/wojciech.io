@@ -6,7 +6,7 @@ import { Obj } from './obj';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { SOLUTIONS, ROLES, INDEX, PATHS, bookHref, type RoleId, type Solution, type ProofItem, type Extra } from './data/solutions';
 import { PROOFS } from './data/proofs';
-import { ProofPanel } from './pages3';
+import { ProofPanel } from './proof-panel';
 import { AppUI } from './ui';
 import { Ph } from './ph';
 

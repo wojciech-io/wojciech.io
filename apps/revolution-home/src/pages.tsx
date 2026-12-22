@@ -6,7 +6,7 @@ import ART from './data/article.json';
 import { Scorer, Routing, Dash, useStepSpy } from './story';
 import { Badges } from './badges';
 import { Toolkit } from './toolkit';
-import { SignUp } from './pages3';
+import { SignUp } from './signup';
 import { References } from './people';
 import { AboutMe } from './about-me';
 import { Career } from './career';

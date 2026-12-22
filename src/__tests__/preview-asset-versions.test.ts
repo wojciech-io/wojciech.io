@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'nod
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { versionOfFile, versionPreviewHtml, versionPreviewTree } from '../lib/previewAssetVersions';
+import { pageChunkOf, versionOfFile, versionPreviewHtml, versionPreviewTree } from '../lib/previewAssetVersions';
 
 /**
  * The static /revolution/ preview links CSS and JS by bare relative path (the React pages by site path), and the zone keeps those files
@@ -138,6 +138,31 @@ describe('versionPreviewHtml', () => {
     put('assets/solo/chunks/x-EEEE5555.js', 'export const x=1');
     expect(versionPreviewHtml('<script type="module" src="/revolution/assets/solo/main.js"></script>', '', root))
       .toBe(`<script type="module" src="/revolution/assets/solo/main.js?v=${v('assets/solo/main.js')}"></script>`);
+  });
+
+  it('links the chunk of the page family an inner page of the Home bundle needs, and what that chunk imports', () => {
+    put('assets/home/home.js', 'import"./chunks/shared-SSSS1111.js";import("./chunks/pages3-PPPP3333.js")');
+    put('assets/home/chunks/shared-SSSS1111.js', 'export const s=1');
+    put('assets/home/chunks/panel-QQQQ4444.js', 'export const q=1');
+    put('assets/home/chunks/pages3-PPPP3333.js', 'import{s}from"./shared-SSSS1111.js";/* empty css               */import{q}from"./panel-QQQQ4444.js";q(s)');
+    const page = (attrs: string) => `<body${attrs}><script type="module" src="/revolution/assets/home/home.js"></script></body>`;
+    const linked = (html: string) => [...html.matchAll(/<link rel="modulepreload" href="[^"]*\/([\w-]+)\.js">/g)].map((m) => m[1]);
+    const note = versionPreviewHtml(page(' class="x" data-page="note"'), '', root);
+    expect(linked(note)).toEqual(['shared-SSSS1111', 'pages3-PPPP3333', 'panel-QQQQ4444']);
+    expect(versionPreviewHtml(note, '', root), 'idempotent').toBe(note);
+    expect(linked(versionPreviewHtml(page(''), '', root)), 'the Home has no page chunk').toEqual(['shared-SSSS1111']);
+    expect(() => versionPreviewHtml(page(' data-page="brand-new"'), '', root)).toThrow(/brand-new.*PAGE_CHUNKS/);
+    expect(() => versionPreviewHtml(page(' data-page="contact"'), '', root), 'the chunk is gone').toThrow(/contact-\*\.js/);
+  });
+
+  it('knows the chunk of every page main.tsx loads on demand', () => {
+    const main = readFileSync('apps/revolution-home/src/main.tsx', 'utf8');
+    const inner = [...main.matchAll(/^ {2}'?([\w-]+)'?: async \(\) => \{ const \{ \w+ \} = await import\('\.\/([\w-]+)'\)/gm)];
+    expect(inner.length).toBeGreaterThan(15);
+    for (const [, page, module] of inner) {
+      put(`assets/home/chunks/${module}-ZZZZ9999.js`, '');
+      expect(pageChunkOf(root, 'assets/home/home.js', `<body data-page="${page}">`), page).toContain(`/chunks/${module}-`);
+    }
   });
 
   it('replaces a hand-kept ?v= by the content hash, keeps other parameters and is idempotent', () => {

@@ -89,7 +89,7 @@ export function assertEntryNotImported(root: string, rel: string): void {
 }
 
 /** Static imports of a built module (`import{a}from"./x.js"`, `import"./x.js"`, `export*from"./x.js"`), not `import("./x.js")`. */
-const STATIC_IMPORT = /(?:^|[;}\n])\s*(?:import|export)\b\s*(?:[^;'"`()]*?\bfrom\s*)?(["'])(\.{1,2}\/[^"'`]+)\1/g;
+const STATIC_IMPORT = /(?:^|[;}\n]|\*\/)\s*(?:import|export)\b\s*(?:[^;'"`()]*?\bfrom\s*)?(["'])(\.{1,2}\/[^"'`]+)\1/g;
 
 /** The chunks an entry loads before it can run, as paths inside the preview root: its static imports, and theirs. */
 export function staticImportsOf(root: string, rel: string): string[] {
@@ -107,14 +107,38 @@ export function staticImportsOf(root: string, rel: string): string[] {
   return found;
 }
 
+/** The page families main.tsx of apps/revolution-home imports on demand: `data-page` of the page -> the chunk's name. */
+const PAGE_CHUNKS: Record<string, string> = {
+  insights: 'pages', insight: 'pages', about: 'pages',
+  library: 'pages2', cases: 'pages2', stack: 'pages2', app: 'pages2',
+  lens: 'pages3', note: 'pages3', privacy: 'pages3', cookies: 'pages3', '404': 'pages3',
+  solution: 'solutions', solutions: 'solutions', company: 'company', contact: 'contact', newsletter: 'espresso',
+};
+
+/** The chunk an inner page of the Home bundle needs before it can mount, or null (the Home, and other bundles). */
+export function pageChunkOf(root: string, rel: string, before: string): string | null {
+  if (rel !== 'assets/home/home.js') return null;
+  const page = before.match(/<body\b[^>]*\bdata-page="([^"]*)"/)?.[1];
+  if (!page) return null;
+  const name = PAGE_CHUNKS[page];
+  if (!name) throw new Error(`previewAssetVersions: data-page="${page}" has no chunk in PAGE_CHUNKS (see INNER in main.tsx)`);
+  const file = readdirSync(join(root, 'assets/home/chunks')).find((f) => f.startsWith(`${name}-`) && f.endsWith('.js') && f.length === name.length + 12);
+  if (!file) throw new Error(`previewAssetVersions: no chunk ${name}-*.js for data-page="${page}"`);
+  return `assets/home/chunks/${file}`;
+}
+
 /**
  * `<link rel="modulepreload">` for the chunks a module entry imports. The browser would find them only after it had
  * fetched and parsed the entry (a second round trip on every page); with these it fetches them beside the entry.
  * They are linked by their plain, hashed address, the one the entry's imports resolve to, so the preload is used.
+ * An inner page of the Home bundle also gets the chunk of its own page family.
  * Nothing is added when the page already carries the same tags (the translated pages are versioned twice).
  */
 export function modulePreloads(root: string, rel: string, before: string): string {
-  const tags = staticImportsOf(root, rel).map((f) => `<link rel="modulepreload" href="${PREVIEW_PATH}${f}">`).join('');
+  const files = staticImportsOf(root, rel);
+  const page = pageChunkOf(root, rel, before);
+  if (page) for (const f of [page, ...staticImportsOf(root, page)]) if (f !== rel && !files.includes(f)) files.push(f);
+  const tags = files.map((f) => `<link rel="modulepreload" href="${PREVIEW_PATH}${f}">`).join('');
   return tags && !before.endsWith(tags) ? tags : '';
 }
 
