@@ -10,7 +10,8 @@ import type { Lang } from './topics.ts';
 
 export const SITE = 'https://wojciech.io';
 export const ASSETS = `${SITE}/images/email/espresso`;
-export const FONT = "'wojciech-io',-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,Helvetica,Arial,sans-serif";
+/** Gmail drops the web font. Its own interface loads Google Sans and Roboto, so naming them first keeps Gmail off Arial. */
+export const FONT = "'wojciech-io','Google Sans',Roboto,-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif";
 export const SENDER = 'Wojciech Luszczynski';
 
 /** Light colours go inline; the dark ones live in the <style> block under prefers-color-scheme. */
@@ -62,6 +63,17 @@ export function pic(o: { src: string; w: number; h: number; alt: string; fluid?:
   const size = fluid ? `width:100%;max-width:${w}px;height:auto;` : `width:${w}px;height:${h}px;`;
   const url = src.startsWith('https://') ? esc(src) : `${ASSETS}/${src}`;
   return `<img src="${url}" width="${w}" height="${h}" alt="${esc(alt)}"${cls ? ` class="${cls}"` : ''} style="display:block;border:0;outline:none;text-decoration:none;${size}${radius ? `border-radius:${radius};` : ''}">`;
+}
+
+/** The head of a card with its title in the picture, so Gmail shows it in the site's typeface too. The title stays the
+    heading for a screen reader, and it is what shows when a program blocks pictures. */
+export function headPicture(src: string, title: string): string {
+  return `<h1 style="margin:0;background-color:${C.ink};border-radius:8px 8px 0 0;color:#FFFFFF;font-family:${FONT};font-size:30px;line-height:40px;font-weight:500;">${pic({ src, w: 600, h: 300, alt: title, fluid: true, radius: '8px 8px 0 0' })}</h1>`;
+}
+
+/** The lime button as a picture of itself, for the same reason. Blocked pictures leave its words on the lime cell. */
+export function buttonPicture(src: string, label: string, url: string, w: number, h: number): string {
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;"><tr><td class="bl" bgcolor="${C.lime}" style="border-radius:6px;background-color:${C.lime};"><a href="${safeUrl(url)}" class="bl" style="display:block;border-radius:6px;color:${C.ink};font-family:${FONT};font-size:16px;line-height:${h}px;font-weight:600;text-align:center;text-decoration:none;">${pic({ src, w, h, alt: label, radius: '6px' })}</a></td></tr></table>`;
 }
 
 /** Two square pictures side by side with no gap, read as one frame: the head of a card, to its edges. */

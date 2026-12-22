@@ -41,9 +41,9 @@ const COMPARE_IN = new Set<UiLocale>(['en', 'pl', 'de', 'es', 'it']);
     half decides the same way, from the folders the build wrote (astroPages in src/lib/mountRoot.ts). */
 const WRAPPED_IN_EVERY_LANGUAGE = Object.keys(import.meta.glob('../pages/*/wrapped.astro')).length > 0;
 
-/** Address of a page in a language. The problem pages (/solutions/) and the app pages (/apps/) are in English only. */
+/** Address of a page in a language. The app pages (/apps/) are in English only. */
 export function chromeHref(path: string, locale: UiLocale): string {
-  if (!path.startsWith('/') || locale === 'en' || path.startsWith('/solutions/') || path.startsWith('/apps/')) return path;
+  if (!path.startsWith('/') || locale === 'en' || path.startsWith('/apps/')) return path;
   if (path.startsWith('/insights/') && !INSIGHTS_IN.has(locale)) return path;
   if (path.startsWith('/compare/') && !COMPARE_IN.has(locale)) return path;
   if (path.startsWith('/wrapped/') && !WRAPPED_IN_EVERY_LANGUAGE) return path;
