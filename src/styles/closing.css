@@ -1,0 +1,41 @@
+/* The closing ask with its picture, shared by both halves of the site (.ask on the Astro pages, .q-book on the React
+   ones). The text and the buttons sit on the left; the picture fills the rest and leaves through the edge of the panel.
+   Two pictures: a calendar on lime where the page asks for a call, a keyboard of tools on black where the page is about
+   tools. DESIGN.md, 2026-12-22. */
+.closing.closing { position: relative; display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; padding: 0; overflow: hidden; }
+.closing__t.closing__t { position: relative; z-index: 1; padding: 32px 22px 0; }
+/* One size of type on both halves. */
+.closing .closing__t h2 { max-width: 14em; font-size: clamp(2.25rem, 4.4vw, 4rem); text-wrap: balance; }
+.closing .closing__t p { max-width: 520px; text-wrap: pretty; }
+.closing .ask__acts, .closing .q-book__acts { margin-top: 28px; }
+.closing__pic { height: 230px; margin: 12px 0 0; margin-inline-start: 22px; }
+.closing__pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 0 0; }
+[dir='rtl'] .closing__pic img { object-position: 100% 0; }
+
+/* The React pages are one markup in nine languages: each has all three calendars, and one that is not displayed is never fetched. */
+.closing__pic img:is([data-for='ar'], [data-for='ja']) { display: none; }
+:lang(ar) .closing__pic img[data-for='en'], :lang(ja) .closing__pic img[data-for='en'] { display: none; }
+:lang(ar) .closing__pic img[data-for='ar'], :lang(ja) .closing__pic img[data-for='ja'] { display: block; }
+
+.closing--keys.closing--keys { background: #0a0a0a; color: #fff; }
+[data-theme='dark'] .closing--keys.closing--keys { background: #161616; }
+.closing--keys .ask__p { color: rgb(255 255 255 / .72); }
+.closing--keys .btnx--ink { background: var(--lime); color: #0a0a0a; }
+.closing--keys .btnx--ghost { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .32); color: #fff; }
+.closing--keys :focus-visible { outline-color: #fff; }
+@media (hover: hover) {
+  .closing--keys .btnx--ink:hover { background: #fff; color: #0a0a0a; }
+  .closing--keys .btnx--ghost:hover { box-shadow: inset 0 0 0 1px #fff; }
+}
+.closing--keys .closing__pic { height: 250px; margin-inline-start: 0; -webkit-mask-image: linear-gradient(transparent, #000 26%); mask-image: linear-gradient(transparent, #000 26%); }
+.closing--keys .closing__pic img, [dir='rtl'] .closing--keys .closing__pic img { object-position: 50% 50%; }
+
+@media (min-width: 900px) {
+  .closing.closing { grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr); align-items: stretch; min-height: 400px; }
+  .closing__t.closing__t { align-self: center; padding: 52px 40px; padding-inline-start: 56px; }
+  .closing__pic, .closing--keys .closing__pic { position: relative; height: auto; margin: 0; }
+  .closing__pic img { position: absolute; inset: 0; }
+  .closing--keys .closing__pic { margin-inline-start: -56px; -webkit-mask-image: linear-gradient(90deg, transparent 4%, #000 36%); mask-image: linear-gradient(90deg, transparent 4%, #000 36%); }
+  [dir='rtl'] .closing--keys .closing__pic { -webkit-mask-image: linear-gradient(-90deg, transparent 4%, #000 36%); mask-image: linear-gradient(-90deg, transparent 4%, #000 36%); }
+}
+@media print { .closing__pic { display: none; } }

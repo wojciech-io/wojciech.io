@@ -74,6 +74,13 @@ describe('every AI Espresso mail', () => {
 });
 
 describe('the confirmation', () => {
+  it('and the welcome note carry the title in the head picture, as the only heading of level one', () => {
+    for (const [mail, src, title] of [[confirmation, 'head-confirm.jpg', 'Confirm your subscription'], [welcome, 'head-welcome.jpg', 'You’re in']] as const) {
+      expect(mail.html.match(/<h1\b/g)).toHaveLength(1);
+      expect(mail.html).toMatch(new RegExp(`<h1[^>]*><img src="[^"]*${src}"[^>]*alt="${title}"`));
+    }
+  });
+
   it('has one button with the confirm link and says how long it works', () => {
     expect(confirmation.html.match(/class="bl"/g)).toHaveLength(2); // the cell and the link of one button
     expect(confirmation.html).toContain('https://subscribe.wojciech.io/api/confirm?token=00000000-0000-4000-8000-000000000000');
@@ -218,7 +225,7 @@ describe('the subscribe and confirm functions', () => {
     expect(mails).toHaveLength(1);
     expect(mails[0]).toMatchObject({ to: ['reader@example.com'], reply_to: 'hello@wojciech.io', subject: 'Confirm your AI Espresso subscription' });
     expect(String(mails[0].text)).toContain('https://subscribe.wojciech.io/api/confirm?token=');
-    expect(String(mails[0].html)).toContain('hero-letter.jpg');
+    expect(String(mails[0].html)).toContain('head-confirm.jpg');
   });
 
   it('send the welcome note with a mailto way out when no signing secret is set', async () => {
