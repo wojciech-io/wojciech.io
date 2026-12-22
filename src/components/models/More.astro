@@ -1,44 +1,60 @@
 ---
-// The way from /models/ to the other four pages. Each card shows a piece of the page it leads to, drawn in the language
-// of the covers from the data of the lists: the table, a film of two keys taking turns, all makers, the three numbers.
-// On a wide screen each one takes a screen of its own.
-import { JOBS, MAKERS, MODELS } from '../../data/models';
-import { TEXT_JOBS, markOf, spotOf } from '../../lib/grid';
-import { picks } from '../../lib/models';
+// The way from /models/ to the other four pages, told while you scroll: a black room stays in place, its film changes
+// with the page it speaks about, and the words come and go on it. Every scene is a plain link, so it works without the script.
 import { EN, type T } from '../../lib/models-i18n';
-import JobIcon from './JobIcon.astro';
-import Mark from './Mark.astro';
 interface Props { t?: T }
 const { t = EN } = Astro.props;
-/* the strongest models listed for all of the jobs shown, so no line has a hole in it */
-const jobs = ['copy', 'articles', 'slides', 'finance', 'backend'].flatMap((id) => TEXT_JOBS.find((j) => j.id === id) ?? []);
-const rows = [...MODELS].filter((m) => !m.retired && jobs.every((j) => spotOf(j, m.name))).sort((a, b) => (b.index ?? 0) - (a.index ?? 0)).slice(0, 4);
-/* the makers of language models, because every one of them has a mark; the first one is the lime key in the middle */
-const PICKED = 19; const makers = Object.keys(MAKERS).filter((id) => MODELS.some((m) => m.maker === id));
-const keys = Array.from({ length: 40 }, (_x, i) => makers[(i - PICKED + makers.length * PICKED) % makers.length]);
-/* the first job whose best pick has all three numbers */
-const best = JOBS.flatMap((j) => picks(j, undefined, t).filter((p) => p.role === 'best' && p.speed).map((p) => ({ ...p, unit: t(j.unit) })))[0];
-const steps = best ? [[t('Speed'), String(best.speed), t('tokens/s')], [t('Price'), best.amount, best.unit], [t('Result'), String(best.pts), t('of 100')]] : [];
+/* many models, one of them for the job, two against each other, and how the choice is made */
+const scenes = [
+  { film: 'hall', path: '/models/all/', name: t('All models'), what: t('Every model by type and maker, each with a page of its own.') },
+  { film: 'rows', path: '/models/jobs/', name: t('Models by job'), what: t('One table: every model against every job, a check where it is among the best.') },
+  { film: 'keys', path: '/models/compare/', name: t('Compare'), what: t('Put models next to each other. Keep the result as a PDF or an email.'), phone: true },
+  { film: 'columns', path: '/models/method/', name: t('Method'), what: t('Result, price and speed go in. The rule gives the picks, nobody types them.') },
+];
 ---
 
-<div class="m-go">
-  <a href={t.path('/models/jobs/')}>
-    <div class="m-go__p is-table" aria-hidden="true">
-      <div class="m-go__r"><span></span>{jobs.map((j) => <JobIcon id={j.id} s={24} />)}</div>
-      {rows.map((m) => <div class="m-go__r"><span><Mark maker={m.maker} s={40} /><b>{m.name}</b></span>{jobs.map((j) => { const s = spotOf(j, m.name)!; return <Fragment set:html={markOf(s.grade, s.grade === 'best')} />; })}</div>)}
-    </div>
-    <div class="m-go__t"><b>{t('Models by job')}</b><span>{t('One table: every model against every job, a check where it is among the best.')}</span></div>
-  </a>
-  <a href={t.path('/models/compare/')}>
-    <div class="m-go__p is-board" aria-hidden="true"><video src="/models/film/keys.mp4" poster="/models/film/keys.webp" width="1280" height="460" muted loop playsinline preload="none" data-film></video></div>
-    <div class="m-go__t"><b>{t('Compare')}</b><span>{t('Put models next to each other. Keep the result as a PDF or an email.')}</span></div>
-  </a>
-  <a href={t.path('/models/all/')}>
-    <div class="m-go__p is-keys" aria-hidden="true"><div>{keys.map((id, i) => <Mark maker={id} s={76} on={i === PICKED} />)}</div></div>
-    <div class="m-go__t"><b>{t('All models')}</b><span>{t('Every model by type and maker, each with a page of its own.')}</span></div>
-  </a>
-  <a href={t.path('/models/method/')}>
-    <div class="m-go__p is-steps" aria-hidden="true">{steps.map(([what, n, unit]) => <div><small>{what}</small><em>{n}</em><small>{unit}</small></div>)}</div>
-    <div class="m-go__t"><b>{t('Method')}</b><span>{t('Result, price and speed go in. The rule gives the picks, nobody types them.')}</span></div>
-  </a>
-</div>
+<section class="m-story" aria-labelledby="more" data-story>
+  <div class="m-story__s" aria-hidden="true">
+    {scenes.map((s) => (
+      <video poster={`/models/film/${s.film}.webp`} width="1280" height="720" muted loop playsinline preload="none" data-scene data-phone={s.phone && `/models/film/${s.film}-phone.webp`}>
+        {s.phone && <source src={`/models/film/${s.film}-phone.mp4`} type="video/mp4" media="(max-width: 599px)" />}
+        <source src={`/models/film/${s.film}.mp4`} type="video/mp4" />
+      </video>
+    ))}
+    <p>{scenes.map((_s, i) => <i class:list={[i === 0 && 'is-on']}></i>)}</p>
+  </div>
+  <div class="wrap m-pg">
+    <h2 id="more">{t('More ways to pick a model')}</h2>
+    {scenes.map((s) => (
+      <div class="m-story__t" data-step>
+        <a href={t.path(s.path)}><b>{s.name}</b><span>{s.what}<i aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6" /></svg></i></span></a>
+      </div>
+    ))}
+  </div>
+</section>
+
+<script>
+  document.addEventListener('astro:page-load', () => {
+    const story = document.querySelector<HTMLElement>('[data-story]'); if (!story) return;
+    const films = [...story.querySelectorAll<HTMLVideoElement>('[data-scene]')]; const steps = [...story.querySelectorAll<HTMLElement>('[data-step]')]; const marks = [...story.querySelectorAll('.m-story__s i')];
+    const net = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    const still = net?.saveData || matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (matchMedia('(max-width: 599px)').matches) films.forEach((f) => { if (f.dataset.phone) f.poster = f.dataset.phone; });
+    const part = (from: number, to: number, x: number) => Math.min(1, Math.max(0, (from - x) / (from - to)));
+    let asked = 0; let at = -1;
+    /* a film fades in over the one before while its words come up, and the words fade when they leave */
+    const draw = () => {
+      asked = 0; const h = innerHeight; const box = story.getBoundingClientRect(); const near = box.top < h && box.bottom > 0; let now = 0;
+      steps.forEach((step, i) => {
+        const r = step.getBoundingClientRect(); const shown = i ? part(h * 0.98, h * 0.62, r.top) : 1; films[i].style.opacity = String(shown); if (shown > 0.5) now = i;
+        if (!still) films[i].style.scale = String(1 + 0.07 * part(h, -h * 0.6, r.top));
+        step.style.setProperty('--o', String(i === steps.length - 1 ? 1 : 1 - part(h * 0.94, h * 0.66, r.bottom)));
+      });
+      if (now !== at) { at = now; marks.forEach((m, i) => m.classList.toggle('is-on', i <= now)); }
+      if (!still) films.forEach((f, i) => { if (near && Math.abs(i - now) < 2 && Number(f.style.opacity) > 0 && (i === now || i === now + 1 || Number(films[now].style.opacity) < 1)) { if (f.paused) f.play().catch(() => {}); } else if (!f.paused) f.pause(); });
+    };
+    const ask = () => { if (!asked) asked = requestAnimationFrame(draw); };
+    const stop = new AbortController(); addEventListener('scroll', ask, { passive: true, signal: stop.signal }); addEventListener('resize', ask, { signal: stop.signal });
+    document.addEventListener('astro:before-swap', () => stop.abort(), { once: true }); draw();
+  });
+</script>
