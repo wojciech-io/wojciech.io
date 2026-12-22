@@ -10,6 +10,7 @@ import './badges.css';
 import './keys.css';
 import './toolkit.css';
 import './pages3.css';
+import '../../../src/styles/closing.css';
 import './pipeline.css';
 import './case-scene.css';
 import './home-sections.css';
