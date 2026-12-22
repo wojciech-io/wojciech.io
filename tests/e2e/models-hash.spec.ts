@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 
 // A link that names a job, /models/#slides, used to throw "Cannot access 'x' before initialization" while the page
-// wired itself, and everything after that line stayed dead: the prompt, the comparison, the sorting (Sentry
+// wired itself, and everything after that line stayed dead: the prompt and the sorting (Sentry
 // JAVASCRIPT-ASTRO-N and -P). The page writes that hash itself when somebody picks a tab, so a reload or a shared
 // link after one click hit it too. Waiting for `[data-ready]` is not enough here: it is set before the failure.
 
@@ -30,9 +30,7 @@ test.describe('/models/ opened on an address that names a job', () => {
       const card = page.locator('[data-re]');
       await expect(card.getByRole('slider')).toBeVisible();
 
-      // code that comes after the old failure point: the comparison, the sorting and the rest of the answer
-      await page.locator('[data-vs] select').first().selectOption({ index: 1 });
-      await expect(page.locator('[data-vs] [data-won]').first()).not.toBeEmpty();
+      // code that comes after the old failure point: the sorting and the rest of the answer
       const byPrice = page.locator('[data-by="p"]:visible').first();
       await byPrice.click();
       await expect(byPrice).toHaveAttribute('aria-pressed', 'true');

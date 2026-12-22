@@ -183,9 +183,9 @@ export const tokens = (n: number) => (n >= 900000 ? '1M' : `${Math.round(n / 100
 
 /** Every pair of models I have written about: where the article is and whether it is about the version before. */
 export interface Pair { href: string; names: string; about?: string }
-/** `href`: where an article is read, by default the English address. */
-export function pairsOf<P extends Written>(posts: P[], href: (post: P) => string = (post) => `/insights/${post.id.replace(/\.mdx?$/, '')}/`): Record<string, Pair> {
+/** `href`: where an article is read, by default the English address. `title`: what an article on more than three models is called, because their names in a row say nothing. */
+export function pairsOf<P extends Written>(posts: P[], href: (post: P) => string = (post) => `/insights/${post.id.replace(/\.mdx?$/, '')}/`, title?: (post: P) => string): Record<string, Pair> {
   const out: Record<string, Pair> = {};
-  MODELS.forEach((a, i) => MODELS.slice(i + 1).forEach((b) => { const x = articleOfPair(posts, a.name, b.name); if (x) out[[a.slug, b.slug].sort().join('|')] = { href: href(x.post), names: (x.post.data.models ?? []).join(' vs '), about: x.about }; }));
+  MODELS.forEach((a, i) => MODELS.slice(i + 1).forEach((b) => { const x = articleOfPair(posts, a.name, b.name); if (x) out[[a.slug, b.slug].sort().join('|')] = { href: href(x.post), names: title && (x.post.data.models?.length ?? 0) > 3 ? title(x.post) : (x.post.data.models ?? []).join(' vs '), about: x.about }; }));
   return out;
 }

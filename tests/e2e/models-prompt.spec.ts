@@ -27,4 +27,22 @@ test.describe('the prompt on /models/', () => {
     await expect(page.locator('[data-re] .m-re__a')).toHaveText(/^Take Claude .+\.$/);
     await expect(page.locator('[data-re] .m-re__s li')).toHaveCount(3);
   });
+
+  test('two models in the prompt are counted against each other, with a link to the comparison', async ({ page }) => {
+    const errors: string[] = []; page.on('pageerror', (e) => errors.push(e.message));
+    await page.getByRole('combobox', { name: 'I need' }).fill('gpt-6.3 astra or claude opus 5.5'); await page.keyboard.press('Enter');
+    const card = page.locator('[data-re]');
+    await expect(card.locator('.m-re__r li')).toHaveCount(2);
+    await expect(card.locator('.m-re__r li').first()).toContainText(/Ahead in \d+ jobs?/);
+    await expect(card.getByRole('link', { name: 'See them job by job' })).toHaveAttribute('href', '/models/compare/?m=gpt-6-3-astra,claude-opus-5-5');
+    expect(errors).toEqual([]);
+  });
+
+  test('the page opens on the film, which stays on its picture for somebody who wants less motion', async ({ page }) => {
+    const film = page.locator('.m-hero [data-film]');
+    await expect(film).toHaveAttribute('poster', '/models/film/makers.webp');
+    await page.emulateMedia({ reducedMotion: 'reduce' }); await page.reload();
+    await expect(page.locator('[data-ask][data-ready]')).toBeAttached();
+    expect(await film.evaluate((v: HTMLVideoElement) => v.paused)).toBe(true);
+  });
 });
