@@ -1,5 +1,5 @@
 /* AI Espresso (Wojciech, 16.12.2026: "generyczna, nie widać zaszytych wydań, utraciła swój charakter i ideę"). The idea:
-   three AI stories with the first coffee. So the page opens with the cup and the makers in the news around it, and the
+   three AI stories with the first coffee. So the page opens on lime with the cup and the three stories of an issue around it, and the
    middle is the inbox itself: every June issue in the list, the open one beside it with its three stories, each shown on
    the page it came from. Data: data/espresso.ts. The sign-up form stays in pages3.tsx. */
 import './espresso.css';
@@ -86,21 +86,26 @@ export function NewsletterPage({ Mark }: { Mark: MarkT }) {
   const confirmed = useConfirmed();
   return (
     <main id="main" className="q-pg es">
-      <header className="wrap es-top">
-        <div className="es-top__tx">
-          <p className="es-brand">AI Espresso</p>
-          <h1 className="q-h1">AI moved <mark>overnight</mark></h1>
-          <p className="q-lede">Three changes that touch GTM work, in your inbox on weekday mornings. Under three minutes.</p>
-          {confirmed
-            ? <div className="q-nlok" role="status"><b>You’re in. Thanks for confirming.</b><span>A short welcome note is on its way. The next issue lands on a weekday morning.</span></div>
-            : <SignUp id="nl-top" />}
-          <p className="q-small">Prefer Substack? <a href="https://substack.com/@wojciechluszczynski" target="_blank" rel="noopener">Read it there</a>.</p>
+      <header className="es-top">
+        <div className="wrap es-top__in">
+          <div className="es-top__tx">
+            <p className="es-brand">AI Espresso</p>
+            <h1 className="q-h1">AI moved <mark>overnight</mark></h1>
+            <p className="q-lede">Three changes that touch GTM work, in your inbox on weekday mornings. Under three minutes.</p>
+            {confirmed
+              ? <div className="q-nlok" role="status"><b>You’re in. Thanks for confirming.</b><span>A short welcome note is on its way. The next issue lands on a weekday morning.</span></div>
+              : <SignUp id="nl-top" />}
+            <p className="q-small">Prefer Substack? <a href="https://substack.com/@wojciechluszczynski" target="_blank" rel="noopener">Read it there</a>.</p>
+          </div>
+          <a className="es-cup" href="#issues" aria-label="Read the June issues">
+            <img className="es-cup__i" src={pic('cup-3d.webp')} srcSet={`${pic('cup-3d-800.webp')} 800w, ${pic('cup-3d.webp')} 1400w`} sizes="(min-width: 900px) 52vw, 100vw" alt="" width="1400" height="1400" fetchPriority="high" />
+            {ISSUES[0].items.map((it, n) => (
+              <span className={`es-slip es-slip--${n + 1}`} key={it.shot} aria-hidden="true">
+                <img src={pic(`${it.shot}.webp`)} alt="" width="1200" height="675" />
+                <span><i className="num">{n + 1}</i><b>{it.h}</b></span>
+              </span>))}
+          </a>
         </div>
-        <a className="es-cup" href="#issues" aria-label="Read the June issues">
-          <img className="es-cup__l" src={pic('cup.webp')} alt="" width="1200" height="1050" fetchPriority="high" />
-          <img className="es-cup__d" src={pic('cup-d.webp')} alt="" width="1200" height="1050" loading="lazy" />
-          <span className="es-cup__go"><span><small>{ISSUES[0].date}</small><b>{ISSUES[0].title}</b></span><i aria-hidden="true"><Ph n="caret-down" /></i></span>
-        </a>
       </header>
 
       <Podcast at="newsletter" />
@@ -112,11 +117,12 @@ export function NewsletterPage({ Mark }: { Mark: MarkT }) {
 
       <section className="wrap es-sec">
         <div className="es-sec__h"><h2 className="h2">Tools I <mark>follow</mark></h2><p className="q-p">The sources behind each issue.</p></div>
-        <ul className="q-follow">{FOLLOW.map(([n, u]) => <li key={n}><a href={u} target="_blank" rel="noopener"><Mark n={n} /><span>{n === 'GA4' ? 'Google Analytics' : n === 'Lemlist' ? 'lemlist' : n}</span></a></li>)}</ul>
+        <ul className="es-follow">{FOLLOW.map(([n, u]) => <li key={n}><a href={u} target="_blank" rel="noopener"><Mark n={n} /><span>{n === 'GA4' ? 'Google Analytics' : n === 'Lemlist' ? 'lemlist' : n}</span></a></li>)}</ul>
       </section>
 
       <section className="wrap es-sec">
-        <div className="q-book q-book--nl">
+        <div className="q-book q-book--nl es-end">
+          <img className="es-end__i" src={pic('cup-3d-800.webp')} alt="" width="800" height="800" loading="lazy" decoding="async" />
           <div><h2>Wake up briefed.</h2><p>Three things that matter in AI. Under three minutes.</p></div>
           <SignUp id="nl-end" />
         </div>
