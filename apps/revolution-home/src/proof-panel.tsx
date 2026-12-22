@@ -3,6 +3,26 @@ import { type Proof, type State } from './data/proofs';
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 
+/* counts a number up to its value, keeping what is around it ("30%", "1,200", "< 45 days") */
+function Num({ v }: { v: string }) {
+  const m = v.match(/^(\D*?)(\d[\d,]*(?:\.\d+)?)(.*)$/);
+  const [shown, setShown] = useState(v);
+  const from = useRef<number | null>(null);
+  useEffect(() => {
+    if (!m || calm()) { setShown(v); return; }
+    const to = parseFloat(m[2].replace(/,/g, '')), start = from.current ?? 0, t0 = performance.now(), dec = (m[2].split('.')[1] ?? '').length;
+    let raf = 0;
+    const fmt = (x: number) => (m[2].includes(',') ? Math.round(x).toLocaleString('en-US') : x.toFixed(dec));
+    const step = (t: number) => {
+      const p = Math.min(1, (t - t0) / 700), e = 1 - Math.pow(1 - p, 4);
+      setShown(m[1] + fmt(start + (to - start) * e) + m[3]);
+      if (p < 1) raf = requestAnimationFrame(step); else from.current = to;
+    };
+    raf = requestAnimationFrame(step); return () => cancelAnimationFrame(raf);
+  }, [v]);
+  return <>{shown}</>;
+}
+
 /* ---------- one proof panel: header, control, body by state, the reading, a foot ---------- */
 function Dots({ d }: { d: NonNullable<State['dots']> }) {
   const cells = [...Array(d.a).fill('a'), ...Array(d.n).fill('n'), ...Array(d.o).fill(d.fail ? 'f' : 'o')];
