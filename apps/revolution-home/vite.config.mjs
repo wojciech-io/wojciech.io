@@ -6,6 +6,8 @@ import react from "@vitejs/plugin-react"
 import { fileURLToPath } from "node:url"
 import { createHash } from "node:crypto"
 import { existsSync, readFileSync, readdirSync } from "node:fs"
+// esbuild is a devDependency of the repository root (it is also what Vite uses), so it resolves from here.
+import { transform } from "esbuild"
 
 const path = (p) => fileURLToPath(new URL(p, import.meta.url))
 
@@ -18,6 +20,25 @@ const demoVersions = existsSync(DEMOS)
       [f.slice(0, -3), createHash("sha256").update(readFileSync(`${DEMOS}/${f}`)).digest("hex").slice(0, 10)]))
   : {}
 
+// Takes the whitespace and the comments out of home.css and changes nothing else: no rule is merged, no value is
+// rewritten, which is what broke the font shorthand with the two minifiers Vite ships (see cssMinify below). The
+// result has the same rules in the same order, so the page cannot draw differently. generateBundle runs after Vite
+// has written the stylesheet, hence `order: "post"`.
+const cssWhitespaceOnly = () => ({
+  name: "css-whitespace-only",
+  apply: "build",
+  generateBundle: {
+    order: "post",
+    async handler(_, bundle) {
+      for (const file of Object.values(bundle)) {
+        if (file.type !== "asset" || !file.fileName.endsWith(".css")) continue
+        const { code } = await transform(String(file.source), { loader: "css", minifyWhitespace: true, charset: "utf8" })
+        file.source = code
+      }
+    },
+  },
+})
+
 export default defineConfig({
   base: "/revolution/assets/home/",
   publicDir: false,
@@ -25,7 +46,7 @@ export default defineConfig({
   // VITE_* by default and reads .env from this folder, so both are pointed at what the Astro build uses.
   envPrefix: ['VITE_', 'PUBLIC_'],
   envDir: path('../..'),
-  plugins: [react()],
+  plugins: [react(), cssWhitespaceOnly()],
   define: { __DEMO_VERSIONS__: JSON.stringify(demoVersions) },
   build: {
     outDir: path("../../public/revolution/assets/home"),
@@ -33,7 +54,8 @@ export default defineConfig({
     modulePreload: false,
     cssCodeSplit: false,
     // Both CSS minifiers fold `font-stretch: 75%` into the `font` shorthand. Chrome rejects a percentage there and
-    // drops the whole declaration, so every condensed heading lost its size and line height.
+    // drops the whole declaration, so every condensed heading lost its size and line height. cssWhitespaceOnly (above)
+    // does the part that is safe.
     cssMinify: false,
     rollupOptions: {
       input: { home: path("./src/main.tsx") },
