@@ -49,7 +49,8 @@ test.describe('comparing models', () => {
   });
 
   test('the answer follows the choice, with its reasons and the jobs on the cards', async ({ page }) => {
-    await open(page); const why = page.locator('[data-why] li'); const cards = page.locator('[data-cards] article');
+    /* the cards rise into place: without motion they stand still while they are measured */
+    await page.emulateMedia({ reducedMotion: 'reduce' }); await open(page); const why = page.locator('[data-why] li'); const cards = page.locator('[data-cards] article');
     await expect(why.first()).toHaveText(/^Best in \d+ of \d+ jobs$/); await expect(cards).toHaveCount(2); await expect(cards.locator('.ky.on')).toHaveCount(1);
     for (const card of await cards.all()) await expect(card.locator('.cx-c__j li')).toHaveCount(Number(/\d+/.exec((await card.locator('.cx-c__j p').textContent())!)?.[0] ?? 0));
     /* the one that wins the most stands the highest, on the same ground */
