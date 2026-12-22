@@ -65,8 +65,12 @@ export default defineConfig({
         // assertEntryNotImported in src/lib/previewAssetVersions.ts).
         codeSplitting: {
           groups: [
+            // One home for the stylesheets of styles.ts, so that they are written in that order (see the note there).
+            { name: "styles", test: /\.css$/, tags: ["$initial"], priority: 3 },
             { name: "react", test: /node_modules[\\/](react|react-dom|scheduler)[\\/]/, priority: 2 },
-            { name: "shared", minShareCount: 2, priority: 1 },
+            // Everything the entry imports, whether or not an inner page uses it too: all of it loads on every page anyway,
+            // and in here no page chunk has to import the entry for it. Code that only inner pages share gets its own chunk.
+            { name: "shared", test: (id) => !id.endsWith("/src/main.tsx"), tags: ["$initial"], priority: 1 },
           ],
         },
         entryFileNames: "[name].js", chunkFileNames: "chunks/[name]-[hash].js", assetFileNames: (a) => (a.names?.[0]?.endsWith(".css") ? "home.css" : "[name][extname]") },

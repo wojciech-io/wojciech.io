@@ -6,10 +6,11 @@ import { forgetHero, HERO_KEY } from './hero-test';
 import { withdrawConsent } from '../../../src/utils/consent-banner';
 import './pages3.css';
 import { Obj } from './obj';
-import { Fragment, useEffect, useRef, useState, type ComponentType, type FormEvent, type ReactNode } from 'react';
+import { Fragment, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { LENSES, type Lens } from './data/lens';
 import NOTES from './data/notes.json';
-import { PROOFS, type Proof, type State } from './data/proofs';
+import { PROOFS, type Proof } from './data/proofs';
+import { ProofPanel } from './proof-panel';
 import { APPS } from './showcase';
 import { AppUI } from './ui';
 import { Ph } from './ph';
@@ -83,84 +84,6 @@ function Demo({ id, label }: { id: string; label?: string }) {
     <section className="q-demo" id="demo" aria-label={label}>
       <div className="wrap"><div className="q-demo__frame"><div data-rev-demo={id}><p className="q-demo__ns">This interactive demo needs JavaScript. All of its data is made up.</p></div></div></div>
     </section>
-  );
-}
-
-/* ---------- one proof panel: header, control, body by state, the reading, a foot ---------- */
-function Dots({ d }: { d: NonNullable<State['dots']> }) {
-  const cells = [...Array(d.a).fill('a'), ...Array(d.n).fill('n'), ...Array(d.o).fill(d.fail ? 'f' : 'o')];
-  return <div className="q-dots" aria-hidden="true">{cells.map((c, i) => <i key={i} className={c} style={{ ['--i' as string]: i - d.a - d.n }} />)}</div>;
-}
-function Approval({ p }: { p: Proof }) {
-  const base = useRef(p.draft!);
-  const [txt, setTxt] = useState(p.draft!);
-  const [v, setV] = useState(3), [ok, setOk] = useState(3);
-  const dirty = v !== ok;
-  const read = dirty ? `The edit made version ${v}. The old approval does not carry over, so nothing is written to the CRM.` : ok === 3 ? p.states[0].read : `Version ${ok} is approved for one action: the CRM note.`;
-  return (
-    <div className="q-ap">
-      <div className="q-ap__top"><span className={`q-chip${dirty ? ' is-hot' : ' is-on'}`}>{dirty ? 'Needs approval' : 'Approved'}</span><span className="q-ap__v">v{dirty ? v : ok} · CRM note</span></div>
-      <label className="q-ap__l" htmlFor="q-ta">Draft reply</label>
-      <textarea id="q-ta" rows={4} value={txt} onChange={(e) => { setTxt(e.target.value); if (!dirty && e.target.value !== base.current) setV(ok + 1); }} />
-      <p className="q-read" aria-live="polite">{read}</p>
-      {dirty && <button type="button" className="q-btn q-btn--lime" onClick={() => { setOk(v); base.current = txt; }}>Approve v{v}</button>}
-    </div>
-  );
-}
-export function ProofPanel({ p }: { p: Proof }) {
-  const [i, setI] = useState(p.start ?? 0);
-  const [walk, setWalk] = useState<number | null>(null);
-  const s = p.states[i];
-  const timers = useRef<number[]>([]);
-  useEffect(() => () => timers.current.forEach(clearTimeout), []);
-  const replay = () => {
-    timers.current.forEach(clearTimeout); timers.current = [];
-    if (calm()) return;
-    setWalk(0);
-    s.rows!.forEach((_, k) => timers.current.push(window.setTimeout(() => setWalk(k + 1), 520 * (k + 1))));
-    timers.current.push(window.setTimeout(() => setWalk(null), 520 * (s.rows!.length + 1) + 200));
-  };
-  const act = () => (p.states.length === 1 ? replay() : setI((i + 1) % p.states.length));
-  const read = walk !== null && s.walk ? s.walk[walk] ?? s.read : s.read;
-  return (
-    <figure className="q-proof" aria-label={p.aria}>
-      <div className="q-proof__card">
-        <div className="q-proof__hd">
-          <span><b>{p.t}</b><small>{p.k}</small></span>
-          {p.mode === 'toggle' && <button type="button" className="q-sw" aria-pressed={i === 1} onClick={() => setI(i ? 0 : 1)}><i aria-hidden="true" />{p.toggle}</button>}
-        </div>
-        {p.mode === 'tabs' && <div className="q-tabs" role="group" aria-label={p.t}>{p.states.map((x, k) => <button key={x.label} type="button" aria-pressed={k === i} className={k === i ? 'on' : ''} onClick={() => setI(k)}>{x.label}</button>)}</div>}
-        {p.mode === 'approval' ? <Approval p={p} /> : <>
-          {s.line && <p className="q-proof__line">{s.line}</p>}
-          {s.rows && <ul className="q-rows" key={'r' + i}>{s.rows.map((r, k) => {
-            const lit = walk === null || k < walk;
-            return <li key={k} className={`${r.hot ? 'is-hot' : ''}${walk !== null && k === walk - 1 ? ' is-new' : ''}${lit ? '' : ' is-wait'}`} style={{ ['--i' as string]: k }}>
-              {r.k && <span className="q-rows__k">{r.k}</span>}
-              <span className="q-rows__b"><b>{r.b}</b>{r.sub && <small>{r.sub}</small>}</span>
-              {r.s && <span className={`q-chip${r.on && lit ? ' is-on' : ''}${r.hot ? ' is-hot' : ''}`}>{lit ? r.s : '…'}</span>}
-            </li>;
-          })}</ul>}
-          {s.bars && <ol className="q-bars">{s.bars.map((b, k) => (
-            <li key={b.k} className={b.hot ? 'is-hot' : ''}>
-              <span className="q-bars__k">{b.k}{b.note && <small>{b.note}</small>}</span>
-              <span className="q-bars__t"><i style={{ width: `${Math.max(b.w, 1.5)}%`, transitionDelay: `${k * 60}ms` }} /></span>
-              <b className="num">{b.n}</b>
-            </li>))}</ol>}
-          {s.stats && <div className={`q-stats q-stats--${s.stats.length}`}>{s.stats.map((x, k) => (
-            <div key={k} className={x.late ? 'is-late' : ''}><b className="num"><Num v={x.n} /></b><span>{x.l}</span>{x.tag && <em>{x.tag}</em>}</div>))}</div>}
-          {s.dots && <Dots d={s.dots} />}
-          {s.legend && <p className="q-legend"><span className="a">{s.legend[0]}</span><span className="n">{s.legend[1]}</span><span className={s.dots?.fail ? 'f' : 'o'}>{s.legend[2]}</span></p>}
-          {s.meter !== undefined && <span className="q-meter" aria-hidden="true"><i style={{ width: `${s.meter * 100}%` }} /></span>}
-          <p className="q-read" aria-live="polite">{read}</p>
-          {(s.foot || s.go) && <div className="q-proof__ft">
-            {s.foot && <span className="q-proof__fk">{s.foot[0]}</span>}
-            {s.foot && <span className={`q-chip${i === p.states.length - 1 || p.states.length === 1 ? ' is-on' : ' is-ink'}`}>{s.foot[1]}</span>}
-            {s.go && <button type="button" className="q-btn" onClick={act}>{s.go}</button>}
-          </div>}
-        </>}
-      </div>
-      {p.cap && <figcaption>{p.cap}</figcaption>}
-    </figure>
   );
 }
 
@@ -450,45 +373,6 @@ export function NotePage() {
       {N.next.length > 0 && <Related items={N.next.map((x) => [x.c, x.h, x.href])} h="Next up" />}
       <Book h="Is there a system worth fixing?" />
     </main>
-  );
-}
-
-/* ---------- AI Espresso: the sign-up (the page itself is espresso.tsx) ---------- */
-export const FOLLOW: [string, string][] = [['Claude', 'https://www.anthropic.com/claude'], ['OpenAI', 'https://openai.com/'], ['Gemini', 'https://gemini.google.com/'], ['Perplexity', 'https://www.perplexity.ai/'], ['GitHub', 'https://github.com/'], ['AWS', 'https://aws.amazon.com/'], ['Cloudflare', 'https://www.cloudflare.com/'], ['HubSpot', 'https://www.hubspot.com/'], ['Salesforce', 'https://www.salesforce.com/'], ['Pipedrive', 'https://www.pipedrive.com/'], ['Apollo', 'https://www.apollo.io/'], ['Lemlist', 'https://www.lemlist.com/'], ['Smartlead', 'https://www.smartlead.ai/'], ['Slack', 'https://slack.com/'], ['Notion', 'https://www.notion.com/'], ['n8n', 'https://n8n.io/'], ['Make', 'https://www.make.com/'], ['Zapier', 'https://zapier.com/'], ['ElevenLabs', 'https://elevenlabs.io/'], ['PostHog', 'https://posthog.com/'], ['Mixpanel', 'https://mixpanel.com/'], ['GA4', 'https://marketingplatform.google.com/about/analytics/'], ['Tag Manager', 'https://marketingplatform.google.com/about/tag-manager/'], ['BigQuery', 'https://cloud.google.com/bigquery'], ['Looker', 'https://cloud.google.com/looker'], ['Google Ads', 'https://ads.google.com/'], ['Semrush', 'https://www.semrush.com/'], ['LinkedIn', 'https://www.linkedin.com/'], ['Meta', 'https://www.meta.com/'], ['Supabase', 'https://supabase.com/'], ['Astro', 'https://astro.build/'], ['Sentry', 'https://sentry.io/']];
-export function SignUp({ id }: { id: string }) {
-  const t0 = useRef(Date.now());
-  const [st, setSt] = useState<'idle' | 'busy' | 'ok'>('idle');
-  const [err, setErr] = useState('');
-  const [bad, setBad] = useState<'email' | 'consent' | null>(null);
-  const submit = async (e: FormEvent<HTMLFormElement>) => {
-    e.preventDefault(); if (st === 'busy') return;
-    const f = e.currentTarget, v = (f.elements.namedItem('email') as HTMLInputElement).value.trim();
-    setErr(''); setBad(null);
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)) { setErr('Please enter a valid email address.'); setBad('email'); (f.elements.namedItem('email') as HTMLInputElement).focus(); return; }
-    if (!(f.elements.namedItem('consent') as HTMLInputElement).checked) { setErr('Please tick the consent box. It is required to send you the newsletter.'); setBad('consent'); return; }
-    setSt('busy');
-    try {
-      // the live endpoint answers on wojciech.io only; a local preview shows the next step and sends nothing
-      if (/(^|\.)wojciech\.io$/.test(location.hostname)) {
-        const r = await fetch('/api/subscribe', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: v, consent: true, website: (f.elements.namedItem('website') as HTMLInputElement).value || '', elapsed: Date.now() - t0.current }) });
-        if (!r.ok) throw new Error();
-      }
-      // announced for the analytics module (consent-analytics.ts): where the form sat, never the address
-      window.dispatchEvent(new CustomEvent('wio:newsletter-signup', { detail: { location: id } }));
-      setSt('ok');
-    } catch { setErr('Something went wrong. Try again.'); setSt('idle'); }
-  };
-  if (st === 'ok') return <div className="q-nlok" role="status" tabIndex={-1}><b>One click left. Check your inbox.</b><span>We sent a confirmation link. Click it and the next issue is yours.</span><small>Nothing after a minute or two? Look in spam or the promotions tab.</small></div>;
-  return (
-    <form className="q-nlf" noValidate onSubmit={submit} aria-busy={st === 'busy'}>
-      <div className="q-nlf__row">
-        <input type="email" name="email" required placeholder="you@company.com" aria-label="Email address" autoComplete="email" inputMode="email" autoCapitalize="off" spellCheck={false} aria-invalid={bad === 'email' || undefined} aria-describedby={id + '-s'} />
-        <button className="q-btn q-btn--lime" type="submit" disabled={st === 'busy'}>Subscribe free</button>
-      </div>
-      <input className="q-hp" type="text" name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" />
-      <label className="q-nlf__c"><input type="checkbox" name="consent" required aria-invalid={bad === 'consent' || undefined} aria-describedby={id + '-s'} /><span>I agree to get AI Espresso by email. <a href="https://wojciech.io/terms/" target="_blank" rel="noopener">Terms</a> and <a href="privacy.html">Privacy</a>. Unsubscribe anytime.</span></label>
-      <p className="q-nlf__s" id={id + '-s'} role="status" aria-live="polite">{err}</p>
-    </form>
   );
 }
 
