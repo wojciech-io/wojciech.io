@@ -1,19 +1,21 @@
 ---
 // The way from /models/ to the other four pages. Each card shows a piece of the page it leads to, drawn in the language
-// of the covers from the data of the lists: the table, two makers on a seam, the keyboard of makers, the three numbers.
+// of the covers from the data of the lists: the table, the keyboard with the compared keys down, all makers, the three numbers.
+// On a wide screen each one takes a screen of its own.
 import { JOBS, MAKERS, MODELS } from '../../data/models';
 import { TEXT_JOBS, markOf, spotOf } from '../../lib/grid';
-import { SETS } from '../../lib/versus';
-import { money, picks } from '../../lib/models';
+import { SETS, html, sheet } from '../../lib/versus';
+import { picks } from '../../lib/models';
 import { EN, type T } from '../../lib/models-i18n';
 import JobIcon from './JobIcon.astro';
+import Keys from './Keys.astro';
 import Mark from './Mark.astro';
 interface Props { t?: T }
 const { t = EN } = Astro.props;
 /* the strongest models listed for all of the jobs shown, so no line has a hole in it */
 const jobs = ['copy', 'articles', 'slides', 'finance', 'backend'].flatMap((id) => TEXT_JOBS.find((j) => j.id === id) ?? []);
 const rows = [...MODELS].filter((m) => !m.retired && jobs.every((j) => spotOf(j, m.name))).sort((a, b) => (b.index ?? 0) - (a.index ?? 0)).slice(0, 4);
-const pair = SETS[0].models.slice(0, 2);
+const lead = html(sheet(SETS[0].models, t), () => '', t).lead; const three = SETS[0].models.map((m) => ({ maker: m.maker, name: m.name, lead: m.slug === lead }));
 /* the makers of language models, because every one of them has a mark; the first one is the lime key in the middle */
 const PICKED = 19; const makers = Object.keys(MAKERS).filter((id) => MODELS.some((m) => m.maker === id));
 const keys = Array.from({ length: 40 }, (_x, i) => makers[(i - PICKED + makers.length * PICKED) % makers.length]);
@@ -28,20 +30,18 @@ const steps = best ? [[t('Speed'), String(best.speed), t('tokens/s')], [t('Price
       <div class="m-go__r"><span></span>{jobs.map((j) => <JobIcon id={j.id} s={24} />)}</div>
       {rows.map((m) => <div class="m-go__r"><span><Mark maker={m.maker} s={40} /><b>{m.name}</b></span>{jobs.map((j) => { const s = spotOf(j, m.name)!; return <Fragment set:html={markOf(s.grade, s.grade === 'best')} />; })}</div>)}
     </div>
-    <b>{t('Models by job')}</b><span>{t('One table: every model against every job, a check where it is among the best.')}</span>
+    <div class="m-go__t"><b>{t('Models by job')}</b><span>{t('One table: every model against every job, a check where it is among the best.')}</span></div>
   </a>
   <a href={t.path('/models/compare/')}>
-    <div class="m-go__p is-seam" aria-hidden="true">
-      {pair.map((m) => <div><svg viewBox="0 0 24 24"><use href={`#mk-${m.maker}`}></use></svg>{m.task !== undefined && <em>{money(m.task)}</em>}</div>)}
-    </div>
-    <b>{t('Compare')}</b><span>{t('Put models next to each other. Keep the result as a PDF or an email.')}</span>
+    <div class="m-go__p is-board" aria-hidden="true"><Keys picks={three} /></div>
+    <div class="m-go__t"><b>{t('Compare')}</b><span>{t('Put models next to each other. Keep the result as a PDF or an email.')}</span></div>
   </a>
   <a href={t.path('/models/all/')}>
     <div class="m-go__p is-keys" aria-hidden="true"><div>{keys.map((id, i) => <Mark maker={id} s={76} on={i === PICKED} />)}</div></div>
-    <b>{t('All models')}</b><span>{t('Every model by type and maker, each with a page of its own.')}</span>
+    <div class="m-go__t"><b>{t('All models')}</b><span>{t('Every model by type and maker, each with a page of its own.')}</span></div>
   </a>
   <a href={t.path('/models/method/')}>
     <div class="m-go__p is-steps" aria-hidden="true">{steps.map(([what, n, unit]) => <div><small>{what}</small><em>{n}</em><small>{unit}</small></div>)}</div>
-    <b>{t('Method')}</b><span>{t('Result, price and speed go in. The rule gives the picks, nobody types them.')}</span>
+    <div class="m-go__t"><b>{t('Method')}</b><span>{t('Result, price and speed go in. The rule gives the picks, nobody types them.')}</span></div>
   </a>
 </div>
