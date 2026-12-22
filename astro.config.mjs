@@ -9,6 +9,7 @@ import { fileURLToPath } from 'url';
 import { ALL_LOCALES } from './src/data/locale-codes.ts';
 import { versionPreviewTree } from './src/lib/previewAssetVersions.ts';
 import { cardsForAstroPages, mountedUrls, mountNewSite } from './src/lib/mountRoot.ts';
+import { startTreeAfterStyles } from './src/lib/startAfterStyles.ts';
 import { buildPreviewLocales } from './src/lib/revolutionLocalePages.ts';
 import { NOTE_PUBLISHED } from './src/data/rootSeo.ts';
 import { articleChangedOn, sitemapLastmod } from './src/lib/sitemapLastmod.ts';
@@ -56,6 +57,19 @@ function buildRevolutionLocales() {
         const { pages, missing } = buildPreviewLocales(fileURLToPath(dir));
         logger.info(`built ${pages} preview pages in ${Object.keys(missing).length === 0 ? 'every' : 'some'} language`);
         for (const [page, keys] of Object.entries(missing)) logger.warn(`${page}: ${keys.length} strings with no translation stay English`);
+      },
+    },
+  };
+}
+
+/** The scripts of the Home bundle wait for the stylesheet. Runs last, on every finished page. See src/lib/startAfterStyles.ts. */
+function startHomeAfterStyles() {
+  return {
+    name: 'start-home-after-styles',
+    hooks: {
+      /** @param {{ dir: URL, logger: { info: (message: string) => void } }} options */
+      'astro:build:done': ({ dir, logger }) => {
+        logger.info(`${startTreeAfterStyles(fileURLToPath(dir))} pages load their scripts after their stylesheet`);
       },
     },
   };
@@ -161,6 +175,7 @@ export default defineConfig({
     buildRevolutionLocales(),
     versionRevolutionAssets(),
     mountNewSiteAtRoot(),
+    startHomeAfterStyles(),
     mdx(),
     sitemap({
       filter: isIndexableSitemapUrl,

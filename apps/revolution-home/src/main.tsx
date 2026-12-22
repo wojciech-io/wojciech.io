@@ -1,14 +1,11 @@
-import './tokens.css';
-import './app.css';
+import './styles';
 import { mount } from './boot';
 import { Nav } from './nav';
 import { useId, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type FormEvent, type PointerEvent as RPE, type RefObject } from 'react';
 import { roles, references } from './data/about';
 import { lazy, Suspense, Component, type ReactNode as RN } from 'react';
 const Arch3D = (() => null) as unknown as React.FC; /* the 3D arch stays in the workshop */
-import { InsightsPage, InsightPage, AboutPage } from './pages';
 import { SPOTIFY } from './podcast';
-import './footer.css';
 import { markPath } from './brand-marks';
 import { feedHref } from './i18n';
 import { Pipeline } from './showcase';
@@ -17,13 +14,8 @@ import { Broken } from './broken';
 import { WrappedPromo } from './wrapped-promo';
 import { shownHero, HERO_SRCSET, HERO_SIZES } from './hero-test';
 import { onBeat, POINT, sendBeat } from './data/hero-story';
-import { LibraryPage, CasesPage, StackPage, AppPage } from './pages2';
-import { ContactPage } from './contact';
 import { BookDialog } from './book-dialog';
-import { LensPage, NotePage, LegalPage, NotFound, SignUp } from './pages3';
-import { NewsletterPage } from './espresso';
-import { SolutionPage, SolutionsIndex } from './solutions';
-import { CompanyPage } from './company';
+import { SignUp } from './signup';
 import { Paths } from './paths';
 import { Cases } from './cases';
 import { Receipts } from './receipts';
@@ -740,7 +732,7 @@ function Page() {
   const pg = document.body.dataset.page;
   if (pg) return (<>
     <Nav flip={flip} />
-    {pg === 'insights' ? <InsightsPage /> : pg === 'insight' ? <InsightPage /> : pg === 'library' ? <LibraryPage theme={theme} /> : pg === 'cases' ? <CasesPage /> : pg === 'stack' ? <StackPage Mark={Mark} /> : pg === 'app' ? <AppPage theme={theme} /> : pg === 'contact' ? <ContactPage /> : pg === 'lens' ? <LensPage Mark={Mark} /> : pg === 'solution' ? <SolutionPage /> : pg === 'solutions' ? <SolutionsIndex /> : pg === 'company' ? <CompanyPage /> : pg === 'note' ? <NotePage /> : pg === 'newsletter' ? <NewsletterPage Mark={Mark} /> : pg === 'privacy' || pg === 'cookies' ? <LegalPage kind={pg} /> : pg === '404' ? <NotFound /> : <AboutPage Mark={Mark} Quote={Quote} />}
+    {inner?.({ theme, Mark, Quote, page: pg })}
     <End />
     <BookDialog />
   </>);
@@ -774,4 +766,32 @@ async function loadHero(): Promise<void> {
   if (v === 'b') HeroB = (await import('./hero-b')).HeroB;
   else if (v === 'c') HeroC = (await import('./hero-c')).HeroC;
 }
-if (!LIB) mount(async () => { await loadHero(); return <Page />; });
+/* An inner page needs its own code and not that of the other pages, so each family is a chunk of its own, fetched before
+   React replaces the prerendered page. The page links that chunk itself (PAGE_CHUNKS in src/lib/previewAssetVersions.ts),
+   so it arrives beside this file and not after it. */
+type Inner = (p: { theme: string; Mark: typeof Mark; Quote: typeof Quote; page: string }) => RN;
+let inner: Inner | undefined;
+const INNER: Record<string, () => Promise<Inner>> = {
+  insights: async () => { const { InsightsPage } = await import('./pages'); return () => <InsightsPage />; },
+  insight: async () => { const { InsightPage } = await import('./pages'); return () => <InsightPage />; },
+  about: async () => { const { AboutPage } = await import('./pages'); return ({ Mark, Quote }) => <AboutPage Mark={Mark} Quote={Quote} />; },
+  library: async () => { const { LibraryPage } = await import('./pages2'); return ({ theme }) => <LibraryPage theme={theme} />; },
+  cases: async () => { const { CasesPage } = await import('./pages2'); return () => <CasesPage />; },
+  stack: async () => { const { StackPage } = await import('./pages2'); return ({ Mark }) => <StackPage Mark={Mark} />; },
+  app: async () => { const { AppPage } = await import('./pages2'); return ({ theme }) => <AppPage theme={theme} />; },
+  contact: async () => { const { ContactPage } = await import('./contact'); return () => <ContactPage />; },
+  lens: async () => { const { LensPage } = await import('./pages3'); return ({ Mark }) => <LensPage Mark={Mark} />; },
+  note: async () => { const { NotePage } = await import('./pages3'); return () => <NotePage />; },
+  privacy: async () => { const { LegalPage } = await import('./pages3'); return () => <LegalPage kind="privacy" />; },
+  cookies: async () => { const { LegalPage } = await import('./pages3'); return () => <LegalPage kind="cookies" />; },
+  '404': async () => { const { NotFound } = await import('./pages3'); return () => <NotFound />; },
+  solution: async () => { const { SolutionPage } = await import('./solutions'); return () => <SolutionPage />; },
+  solutions: async () => { const { SolutionsIndex } = await import('./solutions'); return () => <SolutionsIndex />; },
+  company: async () => { const { CompanyPage } = await import('./company'); return () => <CompanyPage />; },
+  newsletter: async () => { const { NewsletterPage } = await import('./espresso'); return ({ Mark }) => <NewsletterPage Mark={Mark} />; },
+};
+async function loadInner(): Promise<void> {
+  const pg = document.body.dataset.page;
+  if (pg) inner = await (INNER[pg] ?? INNER.about)();
+}
+if (!LIB) mount(async () => { await Promise.all([loadHero(), loadInner()]); return <Page />; });

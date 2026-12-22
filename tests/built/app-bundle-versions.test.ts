@@ -44,8 +44,10 @@ describe('app bundles are linked by content on every built page', () => {
     expect(wrong, wrong.join('\n')).toEqual([]);
   });
 
-  it('home.js loads each demo by ?v=<its content hash>, so a deploy never pairs it with an old demo', () => {
-    const bundle = readFileSync(join(ROOT, 'assets/home/home.js'), 'utf8');
+  it('the Home bundle loads each demo by ?v=<its content hash>, so a deploy never pairs it with an old demo', () => {
+    // The loader sits in one of the chunks. Their names carry a hash of what is in them, so a new demo renames the chunk.
+    const chunks = readdirSync(join(ROOT, 'assets/home/chunks')).map((f) => `assets/home/chunks/${f}`);
+    const bundle = ['assets/home/home.js', ...chunks].map((f) => readFileSync(join(ROOT, f), 'utf8')).join('\n');
     const demos = readdirSync(join(ROOT, 'assets/demos')).filter((f) => f.endsWith('.js'));
     expect(demos.length).toBeGreaterThanOrEqual(6);
     for (const demo of demos) {

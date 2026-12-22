@@ -69,6 +69,16 @@
 /revolution/vendor/*.js
   Cache-Control: no-cache
 
+# The chunks of the React bundles have a content hash in their name, so a changed file is a new address and the old one
+# can be kept for good. `!` takes off the no-cache of the rule above, which also matches them.
+/revolution/assets/home/chunks/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
+/revolution/assets/demos/chunks/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+
 # Pagefind search index (served from /search/, relocated from /pagefind/ to escape a
 # stale CF edge-cached worker that pinned an outdated CSP). Short edge TTL so header
 # changes (e.g. CSP) can never get stuck on the stable-named entry files again.
