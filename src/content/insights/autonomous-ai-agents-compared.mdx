@@ -3,7 +3,7 @@ title: "What stops your agent? Claude, ChatGPT, Grok, Gemini and Hercules compar
 seoTitle: "Autonomous AI agents compared: Claude, ChatGPT, Grok, Gemini"
 description: "Laptop or cloud, schedule or event, hard cap or none: what Claude, ChatGPT, Grok, Gemini and Hercules agents do when nobody is watching."
 publishedAt: "2026-11-01"
-updatedAt: "2026-11-01"
+updatedAt: "2026-12-22"
 tags:
   - AI
   - AI Agents
@@ -16,14 +16,14 @@ featured: true
 draft: false
 tldr:
   - "Every vendor now sells an agent you can leave running, and the loop is the same in all of them: wake, act, check, sleep. What differs is what wakes it, where it runs, what stops it and who pays."
-  - "Of the five, only Claude Code's /loop expires on its own, after 7 days. Hercules ships run limits as blank fields. Grok Bot caps speed at 300 runs an hour, not total spend."
-  - "A hard spending cap exists in two places I found: Claude Managed Agents sessions and Hercules runs, and in Hercules you have to fill it in. Gemini's token budget is best effort."
+  - "Of the five, only Claude Code's /loop expires on its own, after 30 days. Hercules ships run limits as blank fields. Grok Bot caps speed at 300 runs an hour, not total spend."
+  - "A hard spending cap exists in two places I found: Claude Managed Agents sessions and Hercules runs, and in Hercules you have to fill it in. Gemini's token budget is checked between steps, so it can overrun by one."
   - "Before an agent runs unattended, answer three questions: what is the worst thing one run can do with the credentials it holds, what ends a run you forgot, and who sees the second run's mistake before the thirtieth."
 faq:
   - q: "Can an AI agent keep working while my laptop is off?"
     a: "Yes, if it runs in the vendor's cloud: Claude cloud scheduled tasks, Grok Bot routines, ChatGPT web tasks and dots. No, if it runs on your machine: Claude Code /loop, Claude Code Desktop tasks and ChatGPT desktop tasks that need local files."
   - q: "Which AI agent has a hard spending cap?"
-    a: "Claude Managed Agents has a per-session budget that is a hard cap priced at list rates, and Hercules has a per-run spend limit. In Hercules the field is empty by default, which means no limit. Gemini's max_total_tokens on the Antigravity agent is best effort and can be slightly exceeded."
+    a: "Claude Managed Agents has a per-session budget that is a hard cap priced at list rates, and Hercules has a per-run spend limit. In Hercules the field is empty by default, which means no limit. Gemini's max_total_tokens on the Antigravity agent is checked between model steps, so a run can go over by up to one full step."
   - q: "What is Hercules?"
     a: "Two products under one name: an AI app builder, and Hercules Agents, which are AI workers you set up once and leave running. Agents are in private beta, start from a schedule, events in connected apps or a Slack message, and use the same AI credits as the builder."
   - q: "What is Grok Bot?"
@@ -32,9 +32,9 @@ faq:
     a: "It is an MIT-licensed control plane that puts budgets, approvals and an audit log above a team of agents such as Claude Code and Codex. I read the README and did not run it. Telemetry is on by default, so test it in a throwaway container."
 sources:
   - url: "https://code.claude.com/docs/en/scheduled-tasks.md"
-    quote: "Recurring tasks automatically expire 7 days after creation."
-    claim: "Claude Code /loop tasks expire after 7 days"
-    checkedAt: "2026-11-01"
+    quote: "A recurring task expires 30 days after you create it."
+    claim: "Claude Code /loop tasks expire after 30 days; before version 2.1.330 it was 7"
+    checkedAt: "2026-12-22"
   - url: "https://code.claude.com/docs/en/scheduled-tasks.md"
     quote: "A session can hold up to 50 scheduled tasks at once."
     claim: "A Claude Code session holds at most 50 scheduled tasks"
@@ -59,14 +59,14 @@ sources:
     quote: "Routines run in the cloud while your laptop is closed."
     claim: "Grok Bot routines run in the cloud"
     checkedAt: "2026-11-01"
-  - url: "https://docs.x.ai/grok-bot/skills-routines-and-automations"
-    quote: "A Bot can own up to 50 routines"
+  - url: "https://docs.grok.com/grok-bot/routine-triggers"
+    quote: "Routines per Bot 50"
     claim: "Grok Bot routine limits: 50 per Bot, 300 runs an hour in total, 200 per routine"
-    checkedAt: "2026-11-01"
+    checkedAt: "2026-12-22"
   - url: "https://ai.google.dev/gemini-api/docs/antigravity-agent.md.txt"
-    quote: "The limit is best-effort: actual usage may slightly exceed it"
-    claim: "The Antigravity agent's max_total_tokens budget is best effort"
-    checkedAt: "2026-11-01"
+    quote: "actual usage can exceed the cap by up to one full model step"
+    claim: "The Antigravity agent's max_total_tokens budget is checked between model steps, so a run can go over by one step"
+    checkedAt: "2026-12-22"
   - url: "https://hercules.app/docs/agents/what-are-agents.md"
     quote: "Hercules Agents are AI workers you set up once and then leave running."
     claim: "Hercules Agents are in private beta and start from a schedule, an app event or Slack"
@@ -87,6 +87,10 @@ What differs is what wakes it, where it runs, what stops it and who pays. The la
 
 <Callout type="note" title="What this piece is">
   Nothing here is a benchmark run. It is each vendor's own documentation and changelog, read side by side on 1 November 2026, with the sentence that carries each limit kept in the sources. Several of these products are in preview or private beta, so check the page before you rely on a number.
+</Callout>
+
+<Callout type="note" title="Two limits changed, 22 December 2026">
+  Claude Code now ends a forgotten `/loop` task after 30 days. When I wrote this it was 7. Google now says how far the Antigravity token budget can overshoot: up to one full model step. Both are corrected below.
 </Callout>
 
 ## Five products, one table
@@ -123,24 +127,24 @@ A forgotten agent is a cost and a risk. So the useful column is not what starts 
     { key: "who", label: "Who sets it" },
   ]}
   rows={[
-    { p: "Claude Code /loop", stop: "The task expires 7 days after creation, fires one last time, then deletes itself", who: "Anthropic, built in" },
+    { p: "Claude Code /loop", stop: "The task expires 30 days after creation, fires one last time, then deletes itself. Before version 2.1.330 it was 7 days", who: "Anthropic, built in" },
     { p: "Claude Managed Agents", stop: "A per-session budget that is a hard cap. At the cap the session pauses with budget_reached", who: "You, in the API" },
     { p: "Claude cloud tasks", stop: "100 scheduled runs an hour per account. An auto-mode classifier allows or blocks risky actions, and after repeated blocks a prompt waits for a person", who: "Anthropic defaults" },
     { p: "ChatGPT scheduled tasks", stop: "No numeric limit in the docs. Runs are unattended, and where policy allows they use approval_policy never", who: "You and your admin" },
     { p: "ChatGPT dots", stop: "No cap named. Stopping a task does not undo actions it has already completed", who: "You" },
     { p: "Grok Bot routines", stop: "300 runs an hour across all routines, 200 for any one. The docs tell you to require approval for sending, purchasing, deleting, publishing", who: "xAI ceilings, your approvals" },
-    { p: "Gemini Antigravity agent", stop: "max_total_tokens, best effort and slightly exceedable. Cached tokens do not count toward it", who: "You" },
+    { p: "Gemini Antigravity agent", stop: "max_total_tokens, checked between model steps, so a run can overshoot by one full step. Cached tokens do not count toward it", who: "You" },
     { p: "Hercules Agents", stop: "Spend limit and time limit, both blank by default. Step limit defaults to 200", who: "You, if you fill them in" },
   ]}
   caption="A run that hits a Hercules cap is labelled Stopped at cost limit or Stopped at time limit in run history. Limits are checked between steps, so a run can go slightly over."
 />
 
-Read the last row twice. In Hercules the cap is a blank field, and the docs say plainly that leaving it empty means no limit. In Claude Code the loop ends itself after a week, and the docs give the reason: it bounds how long a forgotten loop can run. Nobody else in this set built a stop that works without you remembering to configure it.
+Read the last row twice. In Hercules the cap is a blank field, and the docs say plainly that leaving it empty means no limit. In Claude Code the loop ends itself after 30 days, and the docs give the reason: it bounds how long a forgotten loop can run. Nobody else in this set built a stop that works without you remembering to configure it.
 
 Grok's number deserves its own sentence. 300 runs an hour is a speed limit. It stops a runaway in minutes and does nothing about a slow leak: a routine that is wrong 200 times an hour for a day is 4,800 wrong runs inside the limit.
 
 <StatRow cols={4}>
-  <Stat value="7 days" label="Claude Code /loop expiry" sub="Claude Code docs, 1 Nov 2026" />
+  <Stat value="30 days" label="Claude Code /loop expiry" sub="Claude Code docs, 22 Dec 2026" />
   <Stat value="300 / hour" label="Grok Bot routines, all together" sub="xAI docs, 1 Nov 2026" />
   <Stat value="200 steps" label="Hercules default step limit" sub="Hercules docs, 1 Nov 2026" />
   <Stat value="$0.25 to $3.25" label="Gemini Antigravity, typical per task" sub="Gemini API docs, preview pricing" />
@@ -190,7 +194,7 @@ These are the ones people share in group chats. Here is what the documentation s
 
 If the job only reads, any of them. If it writes, sends or spends, I would start from the leash, not from the logo.
 
-1. Run it as a `/loop` for a week. It expires on its own, so a mistake has a deadline.
+1. Run it as a `/loop` for a week, then delete it yourself. It does expire on its own, but only after 30 days, so do not leave the deadline to the default.
 2. If the log is boring after a week, promote it to a cloud task, and keep write actions behind the approval mode.
 3. If it runs through the API, set the session budget on day one. A hard cap is the only stop that does not depend on a person.
 4. If you pick Hercules, fill in the spend and time fields before the first run, and read the history after the first ten.
@@ -207,7 +211,7 @@ Yes, if it runs in the vendor's cloud: Claude cloud scheduled tasks, Grok Bot ro
 
 ### Which AI agent has a hard spending cap?
 
-Claude Managed Agents has a per-session budget that is a hard cap priced at list rates, and Hercules has a per-run spend limit. In Hercules the field is empty by default, which means no limit. Gemini's `max_total_tokens` on the Antigravity agent is best effort and can be slightly exceeded.
+Claude Managed Agents has a per-session budget that is a hard cap priced at list rates, and Hercules has a per-run spend limit. In Hercules the field is empty by default, which means no limit. Gemini's `max_total_tokens` on the Antigravity agent is checked between model steps, so a run can go over by up to one full step.
 
 ### What is Hercules?
 
