@@ -48,7 +48,7 @@
       "a": "No. Anthropic keeps the model closed, so you pay per use through cloud access. It writes {speed} tokens per second, reads up to {context} tokens at once, and scores {index} overall.{?open=0}"
      }
     ],
-    "meta": "Claude Fable 5.2 leads on facts and server code at {task} per average task, but ranks last on marketing copy. See when it earns its price.{?rank:research=1}{?rank:backend=1}{?rank:copy=of:copy}"
+    "meta": "Claude Fable 5.2 leads on server code and ranks second on facts at {task} per task, but lands last on marketing copy. See when it earns its price.{?rank:research=2}{?rank:backend=1}{?rank:copy=of:copy}"
    },
    "pl": {
     "lead": "Claude Fable 5.2 to ciężkie narzędzie Anthropic do twardej logiki i weryfikacji źródeł. Daj mu umowy, arkusze finansowe i kod serwerowy. Trzymaj go z dala od tekstów reklamowych i drobiazgów, gdzie {task} za zadanie to czysta strata.",
@@ -97,7 +97,207 @@
       "a": "Nie. Anthropic nie udostępnia modelu do pobrania, więc korzystasz z niego wyłącznie w chmurze. Generuje {speed} tokenów na sekundę, czyta naraz {context} tokenów i ma wynik ogólny {index}.{?open=0}"
      }
     ],
-    "meta": "Claude Fable 5.2 wygrywa w faktach i kodzie serwerowym przy koszcie {task} za zadanie, ale zamyka stawkę w marketingu. Sprawdź, kiedy warto dopłacić.{?rank:research=1}{?rank:backend=1}{?rank:copy=of:copy}"
+    "meta": "Claude Fable 5.2 wygrywa w kodzie serwerowym i jest drugi w faktach przy {task} za zadanie, ale zamyka stawkę w marketingu. Sprawdź, kiedy warto.{?rank:research=2}{?rank:backend=1}{?rank:copy=of:copy}"
+   }
+  },
+  "claude-opus-5-6": {
+   "en": {
+    "lead": "Claude Opus 5.6 leads facts, finance, and automations at {task} per average task, beating Claude Fable 5.2 at a fraction of its {claude-fable-5-2.task} bill. Put it on contract verification, pricing sheets, and multi-step business workflows. Keep it off verbose executive memos unless you ask for full detail.{?rank:research=1}{?rank:finance=1}{?rank:automation=1}{?task<claude-fable-5-2.task}{?index>claude-fable-5-2.index}",
+    "use": [
+     {
+      "title": "Audit claims against large source packs",
+      "text": "Number {rank:research} of {of:research} for facts with a {context} token window, where tokens are short word pieces. Load full contracts, transcripts, or filings at once and catch unsupported statements.{?rank:research=1}",
+      "prompt": "Compare our draft customer announcement against the signed agreement and product changelog pasted below. Return a three-column table: draft claim, exact supporting clause or missing proof, and a corrected plain-English sentence."
+     },
+     {
+      "title": "Model margins, forecasts, and deal terms",
+      "text": "It takes number {rank:finance} of {of:finance} for finance, ahead of GPT-6.3 Astra and Claude Fable 5.2. Use it when every formula and discount threshold in the sheet has to reconcile.{?rank:finance=1}{?rank:finance<gpt-6-3-astra.rank:finance}{?rank:finance<claude-fable-5-2.rank:finance}",
+      "prompt": "Using the revenue table, cloud cost per active seat, and commission rules below, calculate gross margin and payback months across standard price and two discount tiers. Flag every scenario where payback stretches past one year."
+     },
+     {
+      "title": "Run multi-step workflows across business apps",
+      "text": "Number {rank:automation} of {of:automation} for automations across mail, sheets, and records. Use it for agent flows that classify inputs, check policy rules, and stop cleanly when a human decision is needed.{?rank:automation=1}",
+      "prompt": "Read the incoming order emails and current price sheet below. Produce structured JSON actions for valid orders, hold any order asking for non-standard payment terms, and write one clear approval question for the account owner."
+     }
+    ],
+    "skip": [
+     {
+      "title": "Narrative reports without explicit length rules",
+      "text": "It lands at number {rank:reports} of {of:reports} for reports, behind Claude Sonnet 5.5 at number {claude-sonnet-5-5.rank:reports} and Claude Opus 5.5 at number {claude-opus-5-5.rank:reports}. Say so in the prompt when you need the full detail.{?rank:reports>claude-sonnet-5-5.rank:reports}{?rank:reports>claude-opus-5-5.rank:reports}"
+     },
+     {
+      "title": "High-volume routing and short classifications",
+      "text": "At {priceIn} per million tokens in, {priceOut} out, and {task} per average task, routine tagging and short summaries waste budget better spent on Claude Sonnet 5.6 or Claude Haiku 5.5.{?task>claude-sonnet-5-6.task}{?task>claude-haiku-5-5.task}"
+     }
+    ],
+    "instead": {
+     "model": "Claude Sonnet 5.6",
+     "text": "Cuts token rates to {claude-sonnet-5-6.priceIn} in and {claude-sonnet-5-6.priceOut} out and lowers average task cost from {task} to {claude-sonnet-5-6.task}, while holding number {claude-sonnet-5-6.rank:research} of {of:research} for facts and number {claude-sonnet-5-6.rank:finance} of {of:finance} for finance.{?claude-sonnet-5-6.priceIn<priceIn}{?claude-sonnet-5-6.priceOut<priceOut}{?claude-sonnet-5-6.task<task}"
+    },
+    "faq": [
+     {
+      "q": "How much does Claude Opus 5.6 cost in real work?",
+      "a": "Anthropic charges {priceIn} per million input tokens, short word pieces, and {priceOut} per million output tokens, matching Claude Opus 5.5. Across full benchmark runs an average task costs {task}, down from {claude-opus-5-5.task} on Claude Opus 5.5.{?priceIn=claude-opus-5-5.priceIn}{?priceOut=claude-opus-5-5.priceOut}{?task<claude-opus-5-5.task}"
+     },
+     {
+      "q": "Should I pick Claude Opus 5.6 over Claude Fable 5.2?",
+      "a": "For facts, finance, and automations, yes. Claude Opus 5.6 scores {index} overall against {claude-fable-5-2.index} on Claude Fable 5.2, takes number {rank:research} of {of:research} on facts, and cuts average task cost from {claude-fable-5-2.task} to {task}.{?index>claude-fable-5-2.index}{?rank:research=1}{?task<claude-fable-5-2.task}"
+     },
+     {
+      "q": "Can I run Claude Opus 5.6 on my own servers?",
+      "a": "No. Anthropic keeps Claude Opus 5.6 closed without open weights, so you call it through cloud access with a {context} token context window. Self-serve API accounts should also check data retention rules before switching production traffic.{?open=0}"
+     }
+    ],
+    "meta": "Claude Opus 5.6 scores {index} overall and ranks first on facts, finance, and automations at {task} per task. See where it wins and cheaper picks.{?rank:research=1}{?rank:finance=1}{?rank:automation=1}"
+   },
+   "pl": {
+    "lead": "Claude Opus 5.6 bierze pierwsze miejsce w faktach, finansach i automatyzacjach przy średnim koszcie {task} za zadanie, przebijając Claude Fable 5.2 wycenianego na {claude-fable-5-2.task}. Dawaj mu weryfikację umów, arkusze marżowe i wieloetapowe procesy. Uważaj przy długich raportach bez jasnej instrukcji o szczegółowości.{?rank:research=1}{?rank:finance=1}{?rank:automation=1}{?task<claude-fable-5-2.task}{?index>claude-fable-5-2.index}",
+    "use": [
+     {
+      "title": "Weryfikuj fakty z dużymi paczkami dokumentów",
+      "text": "Zajmuje miejsce {rank:research} z {of:research} w faktach i czyta naraz {context} tokenów, czyli krótkich kawałków słów. Wklej całe umowy, transkrypcje albo specyfikacje i wyłap zdania bez pokrycia.{?rank:research=1}",
+      "prompt": "Porównaj poniższy szkic komunikatu dla klientów z podpisaną umową oraz listą zmian w produkcie. Zwróć tabelę z trzema kolumnami: zdanie ze szkicu, dokładny punkt ze źródła lub brak dowodu oraz spokojna, rzeczowa poprawka."
+     },
+     {
+      "title": "Licz marże, prognozy i warunki rabatowe",
+      "text": "Ma miejsce {rank:finance} z {of:finance} w finansach, wyprzedzając GPT-6.3 Astra oraz Claude Fable 5.2. Bierz go tam, gdzie każda formuła i próg opłacalności w arkuszu muszą się spinać.{?rank:finance=1}{?rank:finance<gpt-6-3-astra.rank:finance}{?rank:finance<claude-fable-5-2.rank:finance}",
+      "prompt": "Na podstawie poniższego cennika, kosztu infrastruktury na aktywne konto i zasad prowizji policz marżę brutto oraz miesiące zwrotu dla ceny standardowej i dwóch progów rabatu. Wskaż każdy wariant ze zwrotem powyżej roku."
+     },
+     {
+      "title": "Prowadź procesy między skrzynką, arkuszem i bazą",
+      "text": "Miejsce {rank:automation} z {of:automation} w automatyzacjach biznesowych. Świetnie sprawdza się w przepływach, które klasyfikują zgłoszenia, pilnują reguł i zatrzymują się tam, gdzie decyzję musi podjąć człowiek.{?rank:automation=1}",
+      "prompt": "Przeczytaj poniższe maile z zamówieniami oraz aktualny cennik hurtowy. Przygotuj uporządkowany JSON z krokami dla poprawnych zamówień, wstrzymaj zgłoszenia z niestandardowym terminem płatności i dopisz krótkie pytanie do opiekuna klienta."
+     }
+    ],
+    "skip": [
+     {
+      "title": "Rozbudowane raporty bez wymogu pełnego detalu",
+      "text": "W raportach zajmuje miejsce {rank:reports} z {of:reports}, za Claude Sonnet 5.5 z miejsca {claude-sonnet-5-5.rank:reports} oraz Claude Opus 5.5 z miejsca {claude-opus-5-5.rank:reports}. Gdy potrzebujesz pełnego detalu, napisz to wprost w poleceniu.{?rank:reports>claude-sonnet-5-5.rank:reports}{?rank:reports>claude-opus-5-5.rank:reports}"
+     },
+     {
+      "title": "Masowe tagowanie i krótkie bieżące streszczenia",
+      "text": "Przy stawce {priceIn} za milion tokenów na wejściu, {priceOut} na wyjściu i średnio {task} za zadanie prosta klasyfikacja przepala budżet, który lepiej obsłuży Claude Sonnet 5.6 lub Claude Haiku 5.5.{?task>claude-sonnet-5-6.task}{?task>claude-haiku-5-5.task}"
+     }
+    ],
+    "instead": {
+     "model": "Claude Sonnet 5.6",
+     "text": "Obniża cennik tokenów do {claude-sonnet-5-6.priceIn} na wejściu i {claude-sonnet-5-6.priceOut} na wyjściu oraz zbija średni koszt zadania z {task} do {claude-sonnet-5-6.task}, utrzymując miejsce {claude-sonnet-5-6.rank:research} z {of:research} w faktach i miejsce {claude-sonnet-5-6.rank:finance} z {of:finance} w finansach.{?claude-sonnet-5-6.priceIn<priceIn}{?claude-sonnet-5-6.priceOut<priceOut}{?claude-sonnet-5-6.task<task}"
+    },
+    "faq": [
+     {
+      "q": "Ile realnie kosztuje praca z Claude Opus 5.6?",
+      "a": "Cennik zostaje na poziomie Claude Opus 5.5: {priceIn} za milion tokenów wejściowych, czyli krótkich kawałków słów, oraz {priceOut} za milion wyjściowych. Przeciętne pełne zadanie kosztuje {task} zamiast {claude-opus-5-5.task} w starszej wersji.{?priceIn=claude-opus-5-5.priceIn}{?priceOut=claude-opus-5-5.priceOut}{?task<claude-opus-5-5.task}"
+     },
+     {
+      "q": "Czy warto wybrać Claude Opus 5.6 zamiast Claude Fable 5.2?",
+      "a": "W faktach, finansach i automatyzacjach tak. Claude Opus 5.6 zdobywa wynik ogólny {index} wobec {claude-fable-5-2.index} dla Claude Fable 5.2, bierze miejsce {rank:research} z {of:research} w faktach i obniża koszt zadania z {claude-fable-5-2.task} do {task}.{?index>claude-fable-5-2.index}{?rank:research=1}{?task<claude-fable-5-2.task}"
+     },
+     {
+      "q": "Czy mogę uruchomić Claude Opus 5.6 na własnym serwerze?",
+      "a": "Nie. Anthropic utrzymuje zamknięte wagi dla Claude Opus 5.6, więc wywołujesz go w chmurze z oknem {context} tokenów. Przed przepięciem ruchu produkcyjnego na kontach API sprawdź też wymogi dotyczące retencji danych.{?open=0}"
+     }
+    ],
+    "meta": "Claude Opus 5.6 ma wynik ogólny {index} i prowadzi w faktach, finansach oraz automatyzacjach przy {task} za zadanie. Zobacz, gdzie się opłaca.{?rank:research=1}{?rank:finance=1}{?rank:automation=1}"
+   }
+  },
+  "claude-sonnet-5-6": {
+   "en": {
+    "lead": "Claude Sonnet 5.6 delivers flagship-grade reasoning at mid-tier token rates: {priceIn} per million in, {priceOut} out, and {task} per average task. It finishes top three in facts and finance and fifth in automations. Skip it for slide decks, where cheaper rivals format better.{?rank:research<=3}{?rank:finance<=3}{?rank:automation=5}",
+    "use": [
+     {
+      "title": "Check facts across long client documents",
+      "text": "Number {rank:research} of {of:research} for facts, beating Gemini 4 Neon and GPT-6.3 Astra while reading up to {context} tokens, short word pieces, at once.{?rank:research<gemini-4-neon.rank:research}{?rank:research<gpt-6-3-astra.rank:research}",
+      "prompt": "Read the customer transcript and help-center article pasted below. List every promise made on the call, mark whether the documentation confirms or contradicts it, and quote the exact passage."
+     },
+     {
+      "title": "Check spreadsheets and unit economics on a budget",
+      "text": "It holds number {rank:finance} of {of:finance} for finance at {task} per average task, ahead of Claude Fable 5.2 at {claude-fable-5-2.task} and Gemini 4 Neon at {gemini-4-neon.task}.{?rank:finance<claude-fable-5-2.rank:finance}{?rank:finance<gemini-4-neon.rank:finance}{?task<claude-fable-5-2.task}",
+      "prompt": "Review the monthly cohort table below. Calculate net revenue retention, gross margin after support cost, and the month each cohort breaks even on acquisition spend. Point out any formula error."
+     },
+     {
+      "title": "Automate daily CRM and inbox routines",
+      "text": "Number {rank:automation} of {of:automation} for automations, jumping well ahead of Claude Sonnet 5.5 at number {claude-sonnet-5-5.rank:automation} while trimming average task cost from {claude-sonnet-5-5.task} to {task}.{?rank:automation<claude-sonnet-5-5.rank:automation}{?task<claude-sonnet-5-5.task}",
+      "prompt": "From the inbound lead notes below, extract company name, team size, current tool, and buying blocker into clean JSON. Flag any lead missing a work domain for manual review."
+     }
+    ],
+    "skip": [
+     {
+      "title": "Presentation decks and visual slide outlines",
+      "text": "It drops to number {rank:slides} of {of:slides} for slides, its weakest result on the site and behind Claude Sonnet 5.5 at number {claude-sonnet-5-5.rank:slides}. Pick Gemini Helium or GPT-6.3 Astra for decks.{?worst=slides}{?rank:slides>claude-sonnet-5-5.rank:slides}"
+     },
+     {
+      "title": "Polished board memos without detail instructions",
+      "text": "Number {rank:reports} of {of:reports} for reports, trailing Claude Sonnet 5.5 at number {claude-sonnet-5-5.rank:reports}. Ask explicitly for full narrative sections when you want more than a tight summary.{?rank:reports>claude-sonnet-5-5.rank:reports}"
+     }
+    ],
+    "instead": {
+     "model": "Gemini Helium",
+     "text": "Leads slides at number {gemini-helium.rank:slides} of {of:slides}, beats Claude Sonnet 5.6 on automations at number {gemini-helium.rank:automation} of {of:automation} and reports at number {gemini-helium.rank:reports} of {of:reports}, and averages {gemini-helium.task} per task.{?gemini-helium.rank:slides=1}{?gemini-helium.rank:automation<rank:automation}{?gemini-helium.rank:reports<rank:reports}{?gemini-helium.task<task}"
+    },
+    "faq": [
+     {
+      "q": "How much does Claude Sonnet 5.6 cost compared with Claude Sonnet 5.5?",
+      "a": "List rates stay unchanged at {priceIn} per million input tokens, short word pieces, and {priceOut} per million out. Because it uses fewer output tokens per run, average task cost drops from {claude-sonnet-5-5.task} on Claude Sonnet 5.5 to {task}.{?priceIn=claude-sonnet-5-5.priceIn}{?priceOut=claude-sonnet-5-5.priceOut}{?task<claude-sonnet-5-5.task}"
+     },
+     {
+      "q": "Where does Claude Sonnet 5.6 beat pricier flagship models?",
+      "a": "It scores {index} overall, matching Gemini 4 Neon, and ranks number {rank:research} of {of:research} on facts and number {rank:finance} of {of:finance} on finance, ahead of Claude Fable 5.2 in finance at a fraction of {claude-fable-5-2.task}.{?index=gemini-4-neon.index}{?rank:finance<claude-fable-5-2.rank:finance}{?task<claude-fable-5-2.task}"
+     },
+     {
+      "q": "Can I self-host Claude Sonnet 5.6 or disable thinking?",
+      "a": "No. Anthropic keeps Claude Sonnet 5.6 closed without open weights, offering {context} tokens of cloud context, and adaptive thinking stays active on API calls rather than turning completely off.{?open=0}"
+     }
+    ],
+    "meta": "Claude Sonnet 5.6 scores {index} overall and ranks top three in facts and finance at {task} per task. See where it wins and why slides lag.{?rank:research<=3}{?rank:finance<=3}"
+   },
+   "pl": {
+    "lead": "Claude Sonnet 5.6 daje rozumowanie klasy flagowej w cenie średniej półki: {priceIn} za milion tokenów na wejściu, {priceOut} na wyjściu i średnio {task} za zadanie. Wchodzi do pierwszej trójki w faktach i finansach oraz na piąte miejsce w automatyzacjach. Odpuść go w slajdach.{?rank:research<=3}{?rank:finance<=3}{?rank:automation=5}",
+    "use": [
+     {
+      "title": "Sprawdzaj fakty w długich materiałach klienta",
+      "text": "Miejsce {rank:research} z {of:research} w faktach, przed Gemini 4 Neon oraz GPT-6.3 Astra, z oknem {context} tokenów, czyli krótkich kawałków słów, czytanych naraz.{?rank:research<gemini-4-neon.rank:research}{?rank:research<gpt-6-3-astra.rank:research}",
+      "prompt": "Przeczytaj poniższy zapis rozmowy handlowej oraz artykuł z bazy wiedzy. Wypisz każdą obietnicę złożoną klientowi, zaznacz czy dokumentacja ją potwierdza czy jej przeczy i zacytuj dokładny fragment."
+     },
+     {
+      "title": "Przeliczaj arkusze i ekonomię produktu bez przepłacania",
+      "text": "Zajmuje miejsce {rank:finance} z {of:finance} w finansach przy średnim koszcie {task} za zadanie, wyprzedzając Claude Fable 5.2 za {claude-fable-5-2.task} oraz Gemini 4 Neon.{?rank:finance<claude-fable-5-2.rank:finance}{?rank:finance<gemini-4-neon.rank:finance}{?task<claude-fable-5-2.task}",
+      "prompt": "Sprawdź poniższą tabelę kohort miesięcznych. Policz utrzymanie przychodu netto, marżę po koszcie wsparcia oraz miesiąc zwrotu kosztu pozyskania dla każdej kohorty. Wskaż błędne wyliczenia."
+     },
+     {
+      "title": "Automatyzuj codzienne porządki w poczcie i bazie",
+      "text": "Ma miejsce {rank:automation} z {of:automation} w automatyzacjach, wyraźnie przed Claude Sonnet 5.5 z miejsca {claude-sonnet-5-5.rank:automation}, a średni rachunek za zadanie spada z {claude-sonnet-5-5.task} do {task}.{?rank:automation<claude-sonnet-5-5.rank:automation}{?task<claude-sonnet-5-5.task}",
+      "prompt": "Z poniższych notatek o zapytaniach przychodzących wyciągnij do czystego JSON nazwę firmy, wielkość zespołu, obecne narzędzie i główną barierę zakupu. Oznacz zgłoszenia bez domeny firmowej do ręcznego sprawdzenia."
+     }
+    ],
+    "skip": [
+     {
+      "title": "Prezentacje i rozkład treści na slajdach",
+      "text": "Spada na miejsce {rank:slides} z {of:slides} w slajdach, co jest jego najsłabszym wynikiem w zestawieniu i wypada gorzej niż Claude Sonnet 5.5 na miejscu {claude-sonnet-5-5.rank:slides}. Do prezentacji weź Gemini Helium lub GPT-6.3 Astra.{?worst=slides}{?rank:slides>claude-sonnet-5-5.rank:slides}"
+     },
+     {
+      "title": "Rozbudowane raporty zarządcze bez wytycznych długości",
+      "text": "W raportach zajmuje miejsce {rank:reports} z {of:reports}, za Claude Sonnet 5.5 na miejscu {claude-sonnet-5-5.rank:reports}. Jeśli potrzebujesz pełnej narracji zamiast zwięzłego skrótu, napisz to wprost w poleceniu.{?rank:reports>claude-sonnet-5-5.rank:reports}"
+     }
+    ],
+    "instead": {
+     "model": "Gemini Helium",
+     "text": "Wygrywa slajdy na miejscu {gemini-helium.rank:slides} z {of:slides}, wyprzedza Claude Sonnet 5.6 w automatyzacjach na miejscu {gemini-helium.rank:automation} z {of:automation} oraz w raportach na miejscu {gemini-helium.rank:reports} z {of:reports}, a średnie zadanie kosztuje {gemini-helium.task}.{?gemini-helium.rank:slides=1}{?gemini-helium.rank:automation<rank:automation}{?gemini-helium.rank:reports<rank:reports}{?gemini-helium.task<task}"
+    },
+    "faq": [
+     {
+      "q": "Ile kosztuje Claude Sonnet 5.6 na tle Claude Sonnet 5.5?",
+      "a": "Stawki z cennika nie drgnęły: {priceIn} za milion tokenów wejściowych, czyli kawałków słów, i {priceOut} na wyjściu. Model zużywa jednak mniej tokenów na odpowiedź, więc średni koszt zadania spada z {claude-sonnet-5-5.task} w Claude Sonnet 5.5 do {task}.{?priceIn=claude-sonnet-5-5.priceIn}{?priceOut=claude-sonnet-5-5.priceOut}{?task<claude-sonnet-5-5.task}"
+     },
+     {
+      "q": "Gdzie Claude Sonnet 5.6 wygrywa z droższymi flagowcami?",
+      "a": "Ma wynik ogólny {index} na równi z Gemini 4 Neon, zajmuje miejsce {rank:research} z {of:research} w faktach oraz miejsce {rank:finance} z {of:finance} w finansach, wyprzedzając w finansach Claude Fable 5.2 za ułamek kwoty {claude-fable-5-2.task}.{?index=gemini-4-neon.index}{?rank:finance<claude-fable-5-2.rank:finance}{?task<claude-fable-5-2.task}"
+     },
+     {
+      "q": "Czy mogę postawić Claude Sonnet 5.6 lokalnie albo wyłączyć myślenie?",
+      "a": "Nie. Anthropic nie udostępnia otwartych wag dla Claude Sonnet 5.6, dając w chmurze okno {context} tokenów, a adaptacyjne myślenie w wywołaniach API pozostaje zawsze aktywne.{?open=0}"
+     }
+    ],
+    "meta": "Claude Sonnet 5.6 ma wynik ogólny {index} i jest w pierwszej trójce w faktach oraz finansach przy {task} za zadanie. Zobacz, kiedy warto.{?rank:research<=3}{?rank:finance<=3}"
    }
   },
   "claude-opus-5-5": {
@@ -402,7 +602,7 @@
   },
   "gpt-6-3-astra": {
    "en": {
-    "lead": "GPT-6.3 Astra wins marketing copy, finance, and front end, the screens people click. At {task} per average task, deploy it on pages and numbers that drive revenue. Skip it for bulk drafts or pure fact checking.{?rank:copy=1}{?rank:finance=1}{?rank:frontend=1}",
+    "lead": "GPT-6.3 Astra wins marketing copy and front end, the screens people click, and ranks second in finance. At {task} per average task, deploy it on pages and numbers that drive revenue. Skip it for bulk drafts or pure fact checking.{?rank:copy=1}{?rank:finance=2}{?rank:frontend=1}",
     "use": [
      {
       "title": "Write conversion landing copy",
@@ -423,7 +623,7 @@
     "skip": [
      {
       "title": "Fact checks you will quote",
-      "text": "It lands at number {rank:research} of {of:research} for facts. Paying {task} per average task still leaves five models ahead on accuracy.{?rank:research-1=5}"
+      "text": "It lands at number {rank:research} of {of:research} for facts. Paying {task} per average task still leaves seven models ahead on accuracy.{?rank:research-1=7}"
      },
      {
       "title": "Long blog articles at scale",
@@ -448,10 +648,10 @@
       "a": "Yes. It ranks number {rank:frontend} of {of:frontend} in front end, the screens users see, and number {rank:backend} of {of:backend} in back end, the server logic behind them. That covers an entire working demo, though it is closed and cannot be self-hosted.{?open=0}"
      }
     ],
-    "meta": "GPT-6.3 Astra leads in marketing copy, finance, and web screens at {task} per task. See where it pays off, where it lags, and cheaper picks.{?rank:copy=1}{?rank:finance=1}{?rank:frontend=1}"
+    "meta": "GPT-6.3 Astra leads in marketing copy and web screens and ranks second in finance at {task} per task. See where it pays off and cheaper picks.{?rank:copy=1}{?rank:finance=2}{?rank:frontend=1}"
    },
    "pl": {
-    "lead": "GPT-6.3 Astra wygrywa w tekstach marketingowych, finansach i front endzie, czyli widocznej części stron. Przeciętne zadanie kosztuje {task}, więc dawaj mu materiały, które bezpośrednio zarabiają. Odpuść go przy masowych szkicach i prostym sprawdzaniu faktów.{?rank:copy=1}{?rank:finance=1}{?rank:frontend=1}",
+    "lead": "GPT-6.3 Astra wygrywa w tekstach marketingowych i front endzie, czyli widocznej części stron, a w finansach jest drugi. Przeciętne zadanie kosztuje {task}, więc dawaj mu materiały, które bezpośrednio zarabiają. Odpuść go przy masowych szkicach i prostym sprawdzaniu faktów.{?rank:copy=1}{?rank:finance=2}{?rank:frontend=1}",
     "use": [
      {
       "title": "Teksty sprzedażowe na strony docelowe",
@@ -472,7 +672,7 @@
     "skip": [
      {
       "title": "Weryfikacja faktów do publikacji",
-      "text": "W faktach zajmuje miejsce {rank:research} z {of:research}. Płacisz średnio {task} za zadanie, a pięć innych modeli myli się rzadziej.{?rank:research-1=5}"
+      "text": "W faktach zajmuje miejsce {rank:research} z {of:research}. Płacisz średnio {task} za zadanie, a siedem innych modeli myli się rzadziej.{?rank:research-1=7}"
      },
      {
       "title": "Długie artykuły blogowe w serii",
@@ -497,7 +697,7 @@
       "a": "Tak. Zajmuje miejsce {rank:frontend} z {of:frontend} we front endzie, czyli w widocznych ekranach, oraz miejsce {rank:backend} z {of:backend} w back endzie, czyli logice serwera pod spodem. To model zamknięty, więc nie postawisz go na własnym serwerze.{?open=0}"
      }
     ],
-    "meta": "GPT-6.3 Astra wygrywa w copywritingu, finansach i kodzie ekranów przy {task} za zadanie. Sprawdź, gdzie zarabia na siebie, a gdzie przepłacisz.{?rank:copy=1}{?rank:finance=1}{?rank:frontend=1}"
+    "meta": "GPT-6.3 Astra wygrywa w copywritingu i ekranach stron oraz jest drugi w finansach przy {task} za zadanie. Sprawdź, gdzie realnie zarabia na siebie.{?rank:copy=1}{?rank:finance=2}{?rank:frontend=1}"
    }
   },
   "gpt-6-2-sol": {
@@ -823,7 +1023,7 @@
     "skip": [
      {
       "title": "Board and investor reports",
-      "text": "It lands at number {rank:reports} of {of:reports} for reports, and an average task takes {minutes} minutes for {task}. Five models structure long analytical memos better.{?rank:reports-1=5}"
+      "text": "It lands at number {rank:reports} of {of:reports} for reports, and an average task takes {minutes} minutes for {task}. Seven models structure long analytical memos better.{?rank:reports-1=7}"
      },
      {
       "title": "Ad hooks, finance, and screens",
@@ -872,7 +1072,7 @@
     "skip": [
      {
       "title": "Raporty dla zarządu i inwestorów",
-      "text": "W raportach ma dopiero miejsce {rank:reports} z {of:reports}, a przeciętne zadanie trwa {minutes} minut i kosztuje {task}. Pięć modeli lepiej układa długie analizy biznesowe.{?rank:reports-1=5}"
+      "text": "W raportach ma dopiero miejsce {rank:reports} z {of:reports}, a przeciętne zadanie trwa {minutes} minut i kosztuje {task}. Siedem modeli lepiej układa długie analizy biznesowe.{?rank:reports-1=7}"
      },
      {
       "title": "Reklamy, finanse i widoki stron",
@@ -923,7 +1123,7 @@
     "skip": [
      {
       "title": "Client and board slide decks",
-      "text": "It drops to number {rank:slides} of {of:slides} for slides. Paying {task} per average task for bottom-third presentation structure is a bad trade.{?rank:slides*100>=of:slides*65}"
+      "text": "It drops to number {rank:slides} of {of:slides} for slides. Paying {task} per average task for lower-half presentation structure is a bad trade.{?rank:slides*100>=of:slides*60}"
      },
      {
       "title": "Management reports under a deadline",
@@ -1173,11 +1373,11 @@
     "skip": [
      {
       "title": "Fact checks for public quotes",
-      "text": "It holds number {rank:research} of {of:research} for facts. Fine for internal prep, yet four models make fewer mistakes when figures go into a press release.{?rank:research-1=4}"
+      "text": "It holds number {rank:research} of {of:research} for facts. Fine for internal prep, yet six models make fewer mistakes when figures go into a press release.{?rank:research-1=6}"
      },
      {
-      "title": "Server code and long articles",
-      "text": "Its proven rankings cover slides, automations, reports, and facts only. When you need tested server scripts or polished editorial prose, pick a broader model.{?jobs=4}"
+      "title": "Marketing copy, articles, and page layouts",
+      "text": "Its proven rankings cover five jobs: slides, automations, reports, facts, and back end. When you need persuasive copy, long articles, or visible web screens, pick a broader model.{?jobs=5}"
      }
     ],
     "instead": {
@@ -1222,11 +1422,11 @@
     "skip": [
      {
       "title": "Twarda weryfikacja faktów do mediów",
-      "text": "W faktach zajmuje miejsce {rank:research} z {of:research}. Wystarczy do notatek wewnętrznych, ale przed wypuszczeniem liczb do prasy cztery modele mylą się rzadziej.{?rank:research-1=4}"
+      "text": "W faktach zajmuje miejsce {rank:research} z {of:research}. Wystarczy do notatek wewnętrznych, ale przed wypuszczeniem liczb do prasy sześć modeli myli się rzadziej.{?rank:research-1=6}"
      },
      {
-      "title": "Kod serwerowy i długie artykuły",
-      "text": "Ma potwierdzone wyniki wyłącznie w slajdach, automatyzacjach, raportach i faktach. Do pisania skryptów albo dopracowanych tekstów blogowych wybierz wszechstronniejszy model.{?jobs=4}"
+      "title": "Teksty marketingowe, artykuły i ekrany stron",
+      "text": "Ma potwierdzone wyniki tylko w pięciu zadaniach: slajdach, automatyzacjach, raportach, faktach i kodzie serwerowym. Do reklam, artykułów albo widoków stron wybierz szerszy model.{?jobs=5}"
      }
     ],
     "instead": {
@@ -2177,7 +2377,7 @@
      },
      {
       "title": "Workflow automations and server code",
-      "text": "It lands at number {rank:automation} of {of:automation} for both automations and back end, meaning server-side code. Paying {task} per task for fragile logic is a bad trade.{?rank:automation=rank:backend}{?of:automation=of:backend}"
+      "text": "It lands at number {rank:automation} of {of:automation} for automations and number {rank:backend} of {of:backend} for back end, meaning server-side code. Paying {task} per task for fragile logic is a bad trade."
      }
     ],
     "instead": {
@@ -2226,7 +2426,7 @@
      },
      {
       "title": "Automatyzacje oraz kod po stronie serwera",
-      "text": "W automatyzacjach i back endzie, czyli niewidocznym dla użytkownika kodzie serwerowym, spada na miejsce {rank:backend} z {of:backend}. Przy {task} za zadanie to słaby interes.{?rank:automation=rank:backend}{?of:automation=of:backend}"
+      "text": "W automatyzacjach spada na miejsce {rank:automation} z {of:automation}, a w back endzie, czyli kodzie serwerowym, na miejsce {rank:backend} z {of:backend}. Przy {task} za zadanie to słaby interes."
      }
     ],
     "instead": {
