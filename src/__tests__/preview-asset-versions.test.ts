@@ -118,6 +118,28 @@ describe('versionPreviewHtml', () => {
       .toBe(`<script type="module" src="/revolution/assets/twice/main.js?v=${v('assets/twice/main.js')}"></script>`);
   });
 
+  it('preloads the chunks a module entry imports statically, once, by their plain address', () => {
+    put('assets/split/main.js', 'import{a as b}from"./chunks/react-AAAA1111.js";import"./chunks/shared-BBBB2222.js";import("./chunks/lazy-CCCC3333.js");b()');
+    put('assets/split/chunks/react-AAAA1111.js', 'import{r as q}from"./runtime-DDDD4444.js";export{q as a}');
+    put('assets/split/chunks/runtime-DDDD4444.js', 'export const r=1');
+    put('assets/split/chunks/shared-BBBB2222.js', 'export const s=2');
+    put('assets/split/chunks/lazy-CCCC3333.js', 'import{a}from"./react-AAAA1111.js";a()');
+    const tag = '<script type="module" src="/revolution/assets/split/main.js"></script>';
+    const links = ['react-AAAA1111', 'runtime-DDDD4444', 'shared-BBBB2222']
+      .map((n) => `<link rel="modulepreload" href="/revolution/assets/split/chunks/${n}.js">`).join('');
+    const want = `${links}<script type="module" src="/revolution/assets/split/main.js?v=${v('assets/split/main.js')}"></script>`;
+    const once = versionPreviewHtml(tag, '', root);
+    expect(once, 'static imports and theirs, not the dynamic one').toBe(want);
+    expect(versionPreviewHtml(once, '', root), 'a second pass adds nothing and leaves the links alone').toBe(want);
+  });
+
+  it('adds no preload for an entry without static imports', () => {
+    put('assets/solo/main.js', 'boot();import("./chunks/x-EEEE5555.js")');
+    put('assets/solo/chunks/x-EEEE5555.js', 'export const x=1');
+    expect(versionPreviewHtml('<script type="module" src="/revolution/assets/solo/main.js"></script>', '', root))
+      .toBe(`<script type="module" src="/revolution/assets/solo/main.js?v=${v('assets/solo/main.js')}"></script>`);
+  });
+
   it('replaces a hand-kept ?v= by the content hash, keeps other parameters and is idempotent', () => {
     const hash = v('assets/g22/g22.css');
     const once = versionPreviewHtml('<link rel="stylesheet" href="assets/g22/g22.css?v=537fdb68">', '', root);

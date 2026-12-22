@@ -1,5 +1,5 @@
 // The makers' own pages for the models picked on /models/: the model page, the API prices and, where the maker
-// published one, its own video. Every address was opened and checked on 2026-12-18; a missing video means
+// published one, its own video. Every address was opened and checked on 2026-12-21; a missing video means
 // the maker has none on its own channel. The videos load from youtube-nocookie.com only after a click.
 export interface MakerLinks { page: string; pricing: string; video?: { id: string; title: string; by: string } }
 export const MODEL_LINKS: Record<string, MakerLinks> = {
@@ -71,6 +71,14 @@ export const MODEL_LINKS: Record<string, MakerLinks> = {
       "title": "Start Building with Gemini 4 Argon",
       "by": "Google Gemini"
     }
+  },
+  "Claude Opus 5.6": {
+    "page": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+    "pricing": "https://platform.claude.com/docs/en/about-claude/pricing"
+  },
+  "Claude Sonnet 5.6": {
+    "page": "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6",
+    "pricing": "https://platform.claude.com/docs/en/about-claude/pricing"
   },
   "Claude Fable 5.2": {
     "page": "https://www.anthropic.com/claude-fable-and-mythos-5-2",

@@ -1,7 +1,7 @@
 import './wrapped-promo.css';
 import { readConfig } from './i18n';
 
-/* AI Wrapped on the Home, under the logos: one sentence, one button and three pictures a visitor gets on /wrapped/, drawn by its own
+/* AI Wrapped on the Home, under the logos: a question, one sentence, one button and three pictures a visitor gets on /wrapped/, drawn by its own
    code from its sample year in the language of the page (apps/revolution-home/scripts/wrapped-pictures.mjs). Map stays dark in both
    themes, Layers and Tools take the theme's colours. The link is the main-domain address, so every language links its own page. */
 const HREF = 'https://wojciech.io/wrapped/';
@@ -22,9 +22,9 @@ export function WrappedPromo({ theme }: { theme: string }) {
       <div className="wrp__in">
         <div className="wrp__txt">
           <p className="wrp__k" translate="no">AI Wrapped 2026</p>
-          <h2 className="h2" id="wrp-h">A year of chats. <mark>One picture.</mark></h2>
-          <p className="wrp__p">Ask ChatGPT, Claude or Gemini one question, paste the answer and see where your 2026 went.</p>
-          <a className="wrp__go" href={HREF} data-mp-cta="AI Wrapped" data-mp-location="home_wrapped">Make your picture</a>
+          <h2 className="h2" id="wrp-h">How old are you <mark>in AI?</mark></h2>
+          <p className="wrp__p">Ask ChatGPT, Claude or Gemini one question and paste the answer. You get your AI persona, your AI age and the share of every topic in your 2026.</p>
+          <a className="wrp__go" href={HREF} data-mp-cta="AI Wrapped" data-mp-location="home_wrapped">Reveal your AI age</a>
         </div>
         {/* the same link for the pointer; the button above is the one a keyboard and a screen reader get */}
         <a className="wrp__art" href={HREF} tabIndex={-1} aria-hidden="true" data-mp-cta="AI Wrapped" data-mp-location="home_wrapped_picture">

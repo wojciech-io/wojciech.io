@@ -10,12 +10,15 @@ export const FORMATS = { feed: [1080, 1350], story: [1080, 1920] } as const;
 export const VARIANTS = { map: drawMap, layers: drawLayers, tools: drawMakers } as const;
 export type Format = keyof typeof FORMATS;
 export type Variant = keyof typeof VARIANTS;
-export interface Options { variant?: Variant; format: Format; dark?: boolean; scale?: number; words?: Words }
+/* `badge`: how much bigger the persona badge is drawn, for a picture that is shown small (the Home). 1 on /wrapped/. */
+export interface Options { variant?: Variant; format: Format; dark?: boolean; scale?: number; words?: Words; badge?: number }
 
 /* Draws the picture on the canvas. The fonts have to be loaded before the call. */
-export function drawWrapped(canvas: HTMLCanvasElement, year: Year, { variant = 'map', format, dark = false, scale = 2, words = EN_WORDS }: Options) {
+export function drawWrapped(canvas: HTMLCanvasElement, year: Year, { variant = 'map', format, dark = false, scale = 2, words = EN_WORDS, badge = 1 }: Options) {
   const [W, H] = FORMATS[format];
-  (VARIANTS[variant] ?? drawMap)(canvas, year, dark, W, H, scale, words);
+  if (variant === 'layers') drawLayers(canvas, year, dark, W, H, scale, words, badge);
+  else if (variant === 'tools') drawMakers(canvas, year, dark, W, H, scale, words, badge);
+  else drawMap(canvas, year, dark, W, H, scale, words, false, badge);
 }
 
 /* The land of the map alone, square, for the hero of the landing. */

@@ -32,6 +32,34 @@ for (const [half, path] of [['React', '/about/'], ['Astro', '/insights/']] as co
       await expect(sheet.getByRole('link', { name: 'Book a call' })).toBeInViewport();
     });
 
+    test('the first screen has a Search field, and under About what is hot, with its tag', async ({ page }) => {
+      const sheet = sheetOf(page);
+      await expect(sheet.getByRole('button', { name: 'Search' })).toBeVisible();
+      const news = sheet.locator('.msh__news');
+      await expect(news).toBeInViewport({ ratio: 1 });
+      await expect(news).toHaveAttribute('href', '/wrapped/');
+      await expect(news.locator('b')).toHaveText(/AI Wrapped\s+Hot/);
+      await expect(news.locator('small')).toHaveText('How old are you with AI? One question, one picture');
+      // under the last name of the list, and above the language and the theme
+      const [about, row, util] = await Promise.all([sheet.getByRole('link', { name: 'About' }), news, sheet.locator('.msh__util')].map((l) => l.boundingBox()));
+      expect(row!.y).toBeGreaterThan(about!.y + about!.height);
+      expect(row!.y + row!.height).toBeLessThan(util!.y);
+    });
+
+    test('the news row leads to Wrapped and the menu closes', async ({ page }) => {
+      await sheetOf(page).locator('.msh__news').click();
+      await page.waitForURL(/\/wrapped\/$/);
+      await expect(sheetOf(page)).toHaveCount(0);
+    });
+
+    test('Search closes the menu and opens the search', async ({ page }) => {
+      await sheetOf(page).getByRole('button', { name: 'Search' }).click();
+      await expect(sheetOf(page)).toHaveCount(0);
+      const dialog = page.getByRole('dialog', { name: 'Search' });
+      await expect(dialog).toBeVisible();
+      await expect(dialog.locator('input')).toBeFocused();
+    });
+
     for (const [i, name] of GROUPS.entries()) {
       test(`a tap opens ${name} with its links, and Back returns to it`, async ({ page }) => {
         const level = sheetOf(page).locator('.msh__two:visible');
