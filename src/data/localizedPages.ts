@@ -510,7 +510,7 @@ const pageCopy: Record<LocaleKey, Record<CorePageSlug, Omit<LocalizedPageCopy, '
       h1: 'L\'AI non è un componente aggiuntivo. È un nuovo livello operativo.',
       lead: 'Costruisco workflow AI ancorati al sistema: dati, contesto, regole, controllo qualità e un passaggio chiaro agli esseri umani.',
       primaryCta: 'Leggi gli insights',
-      primaryHref: '/insights/',
+      primaryHref: '/it/insights/',
       secondaryCta: 'Discuti il sistema',
       secondaryHref: '/it/contact/',
       stats: [
@@ -617,7 +617,7 @@ const pageCopy: Record<LocaleKey, Record<CorePageSlug, Omit<LocalizedPageCopy, '
       h1: 'La AI no es un complemento. Es una nueva capa operativa.',
       lead: 'Construyo workflows AI anclados al sistema: datos, contexto, reglas, control de calidad y un traspaso claro a los humanos.',
       primaryCta: 'Leer insights',
-      primaryHref: '/insights/',
+      primaryHref: '/es/insights/',
       secondaryCta: 'Discutir el sistema',
       secondaryHref: '/es/contact/',
       stats: [

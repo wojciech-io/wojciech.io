@@ -83,6 +83,12 @@ function rewriteLinks(html: string, ctx: RootLinkContext): string {
   });
 }
 
+/** A page on the root says where it sits and what it answers in its own language (pageSchema), so the preview's copy of the same two blocks goes. */
+const dropRepeated = (html: string, own: readonly Record<string, unknown>[]): string => {
+  const kinds = new Set(own.map((o) => o['@type']).filter((k) => k === 'BreadcrumbList' || k === 'FAQPage'));
+  return html.replace(/<script type="application\/ld\+json">([\s\S]*?)<\/script>\n?/g, (block, body: string) => (kinds.has(JSON.parse(body)['@type']) ? '' : block));
+};
+
 /** The preview's addresses inside its structured data. */
 const rewriteData = (html: string, ctx: RootLinkContext): string =>
   html.replace(/<script type="application\/ld\+json">[\s\S]*?<\/script>/g, (block) =>
@@ -211,6 +217,8 @@ export function mountPage(source: string, page: string, locale: PreviewLocale, o
     isPartOf: { '@id': `${SITE}/#website` }, about: { '@id': `${SITE}/#person` },
     ...(page === 'about.html' || page === 'contact.html' ? { mainEntity: { '@id': `${SITE}/#person` } } : {}),
   };
+  const about = index ? pageSchema(source, page, url, text, locale.htmlLang, parent) : [];
+  html = dropRepeated(html, about);
   const head = [
     `<title>${title}</title>`,
     `<meta name="description" content="${description}">`,
@@ -238,7 +246,7 @@ export function mountPage(source: string, page: string, locale: PreviewLocale, o
     `<meta name="twitter:image" content="${SITE}${image}">`,
     `<meta name="twitter:image:alt" content="${title}">`,
     ...(errorScript ? [`<script type="module" src="${errorScript}"></script>`] : []),
-    ...(index ? [...siteSchema(name), webPage, ...(article ? [article] : []), ...espresso, ...pageSchema(source, page, url, text, locale.htmlLang, parent)].map((o) => `<script type="application/ld+json">${json(o)}</script>`) : []),
+    ...(index ? [...siteSchema(name), webPage, ...(article ? [article] : []), ...espresso, ...about].map((o) => `<script type="application/ld+json">${json(o)}</script>`) : []),
   ].join('\n');
   html = html.replace(/<meta name="robots" content="noindex, nofollow">/, () => head);
 

@@ -5,7 +5,7 @@ import { SITE } from '../../../data/site';
 import { BOARDS, CHECKED, JOBS, MAKERS, MODELS } from '../../../data/models';
 import { MODEL_LINKS } from '../../../data/model-links';
 import { insightSlug } from '../../../lib/insights';
-import { articlesFor, leadOf, makerName, makerOf, modelOf, money, pairsOf, picks, rankOf, ranking } from '../../../lib/models';
+import { articlesFor, leadOf, makerName, money, pairsOf, picks, rankOf, ranking } from '../../../lib/models';
 import { LANG_META, _, modelAlternates, type Lang } from '../../../lib/models-i18n';
 import { pageTable, tFor } from '../../../lib/models-i18n-tables';
 import { modelPosts } from '../../../lib/models-posts';
@@ -40,12 +40,6 @@ const aboutJob = Object.entries(GUIDES).flatMap(([key, [what, slug]]) => { const
 const url = `${SITE.url}${t.path('/models/')}`;
 /* the hub of the written comparisons is in the languages that have articles */
 const hub = ['pl', 'de', 'es', 'it'].includes(lang) ? `/${lang}/compare/` : '/compare/';
-const answer = (job: (typeof JOBS)[number]) => {
-  const p = picks(job, undefined, t); const lead = leadOf(job, undefined, undefined, t)!;
-  const named = (x: { name: string; setting?: string }) => (x.setting ? `${x.name}, ${x.setting}` : x.name);
-  const rest = p.filter((x) => x !== lead && named(x) !== named(lead)).map((x) => `${x.label}: ${named(x)} (${x.short}).`);
-  return [t('{name} by {maker}, {short}.', { name: named(lead), maker: makerName(makerOf(lead.name)), short: lead.short }), ...rest, t('Checked {day}.', { day: CHECKED })].join(' ');
-};
 const PARTS = [[_('Models by job'), 'jobs'], [_('Compare AI models'), 'compare'], [_('All models'), 'all'], [_('How the picks are made'), 'method']] as const;
 const schema = [
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
@@ -56,7 +50,6 @@ const schema = [
     hasPart: PARTS.map(([name, path]) => ({ '@type': 'WebPage', name: t(name), url: `${url}${path}/` })),
     mainEntity: { '@type': 'ItemList', name: t('Best AI model for each job'), numberOfItems: JOBS.length, itemListElement: JOBS.map((job, i) => { const lead = leadOf(job, undefined, undefined, t)!; const slug = pageOf(lead.name);
       return { '@type': 'ListItem', position: i + 1, name: `${t(job.name)}: ${lead.name}`, ...(slug ? { url: `${url}${slug}/` } : { url: `${url}#job-${job.id}` }) }; }) } },
-  { '@context': 'https://schema.org', '@type': 'FAQPage', '@id': `${url}#faq`, inLanguage: meta.html, mainEntity: JOBS.map((job) => ({ '@type': 'Question', name: t('Which AI model is best for {job}?', { job: t.low(t(job.name)) }), acceptedAnswer: { '@type': 'Answer', text: answer(job) } })) },
   { '@context': 'https://schema.org', '@type': 'Dataset', '@id': `${url}#data`, name: t('AI models ranked by job, price and score'), description: t('{n} AI models ranked for {jobs} jobs, with price per job and the best value pick. Scores come from {sources}.', { n: MODELS.length, jobs: JOBS.length, sources: [...new Set(JOBS.map((j) => j.source))].join(', ') }), url, inLanguage: meta.html, dateModified: CHECKED, creator: { '@id': `${SITE.url}/#person` }, isAccessibleForFree: true,
     isBasedOn: [...new Set([...JOBS, ...BOARDS].map((j) => j.url))], license: `${SITE.url}${t.path('/models/method/')}#use`, variableMeasured: ['score', 'price per job', 'output speed', 'rank'] },
 ];
