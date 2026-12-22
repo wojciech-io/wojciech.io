@@ -1,5 +1,5 @@
 /* The note sent right after the confirming click (functions/api/confirm.ts): the reader is in, what comes next, the way out. */
-import { SITE, bleed, button, card, esc, footer, frame, marked, pair, plain, plainFooter, row, rule, table, text, tracked, unmarked, type Mail } from './frame.ts';
+import { SITE, bleed, button, card, esc, footer, frame, headPicture, plain, plainFooter, row, rule, table, text, tracked, type Mail } from './frame.ts';
 import { meetingCard, meetingPlain, podcastCard, podcastPlain } from './promo.ts';
 
 interface WelcomeEmailProps {
@@ -10,7 +10,7 @@ interface WelcomeEmailProps {
 }
 
 const CAMPAIGN = 'ai_espresso_welcome';
-const TITLE = 'You’re *in*';
+const TITLE = 'You’re in';
 const REASON = 'You get this because you confirmed your subscription to AI Espresso at wojciech.io.';
 const NEXT = [
   ['Three changes in AI', 'Models, agents and tools, picked for people who run GTM.'],
@@ -36,9 +36,8 @@ export function welcomeEmail({ email, unsubscribeUrl, preferencesUrl }: WelcomeE
     preheader,
     campaign: CAMPAIGN,
     cards: card(
-      bleed(pair({ src: 'hero-espresso.jpg', alt: '' }, { src: 'lime-check.jpg', alt: 'AI Espresso' }))
-      + row(text(marked(TITLE), { tag: 'h1', size: 36, lh: 40, weight: 500, track: '-0.035em', cls: 'h1' }), 28)
-      + row(text(esc(lead), { size: 18, lh: 27, tone: 'ink2', cls: 'ld' }), 12)
+      bleed(headPicture('head-welcome.jpg', TITLE))
+      + row(text(esc(lead), { size: 18, lh: 27, tone: 'ink2', cls: 'ld' }), 28)
       + rule(28)
       + NEXT.map(item).join('')
       + rule(18)
@@ -48,7 +47,7 @@ export function welcomeEmail({ email, unsubscribeUrl, preferencesUrl }: WelcomeE
     footer: footer(foot),
   });
   const body = plain([
-    'AI Espresso', '', unmarked(TITLE), '', lead, '',
+    'AI Espresso', '', TITLE, '', lead, '',
     ...NEXT.map(([head, line]) => `${head}. ${line}`), '',
     reply, '', `Recent issues: ${SITE}/newsletter/`, '',
     ...podcastPlain('en'), ...meetingPlain('en'),
