@@ -224,7 +224,7 @@ describe.each(TRANSLATED_LOCALES.filter((l) => i18n.tables[l.key]))('revolution 
     const file = built.files.find((f) => `/revolution/${f.path}` === config.ts);
     expect(file, `the page ships ${config.ts}`).toBeTruthy();
     expect(JSON.parse(file!.content)).toEqual(table);
-    expect(built.html).toContain(`<link rel="preload" href="${config.ts}" as="fetch" type="application/json" crossorigin>`);
+    expect(built.html).toContain(`<link rel="preload" href="${config.ts}" as="fetch" type="application/json" crossorigin fetchpriority="low">`);
     expect(config.pages).toEqual([...TRANSLATED_PAGES]);
     expect(config.langs.find((l) => l.key === locale.key)?.href).toBe(previewPath(locale.key, 'index.html'));
   });

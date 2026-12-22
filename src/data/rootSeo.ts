@@ -69,6 +69,18 @@ export const ROOT_DESCRIPTIONS: Record<string, Record<PreviewLocaleKey, string>>
  * missing here has a full title already.
  */
 export const ROOT_TITLES: Record<string, Record<PreviewLocaleKey, string>> = {
+  // The Home title starts with the name, so the sentence after it is shorter than the one in the hero.
+  'index.html': {
+    en: 'I build revenue systems. Then I run them.',
+    pl: 'Buduję i prowadzę systemy sprzedaży',
+    de: 'Ich baue und betreibe Vertriebssysteme',
+    es: 'Monto y llevo sistemas de ventas',
+    it: 'Creo e gestisco sistemi di vendita',
+    dk: 'Jeg bygger og bruger salgssystemer',
+    no: 'Jeg bygger og bruker salgssystemer',
+    jp: '売れる仕組みをつくる。自分で回す。',
+    ar: 'أبني أنظمة المبيعات والتسويق وأديرها بنفسي',
+  },
   'about.html': {
     en: 'About me: 20 years in growth and GTM',
     pl: 'O mnie: 20 lat w growth i GTM',
