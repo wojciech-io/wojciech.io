@@ -9,6 +9,7 @@ import { PROOFS } from './data/proofs';
 import { ProofPanel } from './proof-panel';
 import { AppUI } from './ui';
 import { Ph } from './ph';
+import { Closing } from './closing';
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ext = (h: string) => (/^https?:/.test(h) ? { target: '_blank', rel: 'noopener' } : {});
@@ -129,10 +130,7 @@ function ExtraBlock({ s }: { s: Solution }) {
 function Book({ slug }: { slug: string }) {
   return (
     <In className="wrap q-sec">
-      <div className="q-book">
-        <div><h2>Is there a system worth fixing?</h2><p>Thirty minutes on your pipeline. You get a written next step the same day.</p></div>
-        <span className="q-book__acts"><a className="q-btn q-btn--ink" href={bookHref(slug)} target="_blank" rel="noopener" {...track(slug)}>Book a call</a><a className="q-btn q-btn--ghost" href="contact.html">Write a brief</a></span>
-      </div>
+      <Closing h="Is there a system worth fixing?"><a className="q-btn q-btn--ink" href={bookHref(slug)} target="_blank" rel="noopener" {...track(slug)}>Book a call</a><a className="q-btn q-btn--ghost" href="contact.html">Write a brief</a></Closing>
     </In>
   );
 }
@@ -230,10 +228,7 @@ export function SolutionsIndex() {
           </li>))}</ol>
       </In>
       <In className="wrap q-sec">
-        <div className="q-book">
-          <div><h2>Not sure which one it is?</h2><p>Thirty minutes on your pipeline. You get a written next step the same day.</p></div>
-          <span className="q-book__acts"><a className="q-btn q-btn--ink" href="https://cal.com/wojciech-luszczynski/30-minutes" target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="solutions_index">Book a call</a><a className="q-btn q-btn--ghost" href="contact.html">Write a brief</a></span>
-        </div>
+        <Closing h="Not sure which one it is?"><a className="q-btn q-btn--ink" href="https://cal.com/wojciech-luszczynski/30-minutes" target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="solutions_index">Book a call</a><a className="q-btn q-btn--ghost" href="contact.html">Write a brief</a></Closing>
       </In>
     </main>
   );
