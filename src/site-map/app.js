@@ -39,7 +39,7 @@ const avg = (a,m) => a.length ? Math.round(a.reduce((s,r) => s + r[m].n, 0)/a.le
 const url = r => 'https://wojciech.io' + (r.l === 'en' ? '' : '/' + r.l) + r.p;
 const lost = (r,id) => ['seo','geo'].some(m => r[m].parts.some(x => x.c.id === id && !x.na && x.got < x.c.w));
 
-let R = [], P = [], LINKS = [], view = 'web', focus = '', near = null, orgOpen = ['services'], metric = 'geo', zoom = '', full = false, OWN = [], SEEN = {};
+let R = [], P = [], LINKS = [], view = 'web', near = null, orgOpen = ['services'], metric = 'geo', zoom = '', full = false, OWN = [], SEEN = {};
 const F0 = {q:'',b:'',l:'',x:'',c:'',s:'path'}; let F = {...F0};
 
 function boot({at,pages:rows,links}) {
@@ -101,7 +101,7 @@ const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = mat
 const HUB = {home:'Strona główna',services:'Usługi',solutions:'Rozwiązania','i-short':'Krótkie poradniki','i-vs':'Artykuły porównawcze','i-rest':'Pozostałe artykuły',work:'Case studies','m-hub':'Modele AI','m-pair':'Pary modeli',compare:'Porównania',apps:'Aplikacje',packs:'Paczki',resources:'Materiały',rest:'O mnie i pozostałe'};
 const BIG = ['m-hub','i-rest','work','i-vs','solutions','services'];
 const SIM = {simulationCluster:.9,simulationRepulsion:16,simulationGravity:.3,simulationLinkSpring:.08,simulationLinkDistance:20,simulationCollision:.6,simulationCollisionPadding:5,simulationDecay:250};
-let G = null, pos = null, NB = [], INN = [], GR = [], tall = null, wide = 0, fitK = 1, fitting = true, far = false, live = false, over = null, lblRaf = 0, noGL = false;
+let G = null, pos = null, NB = [], INN = [], GR = [], tall = null, wide = 0, fitK = 1, fitting = true, far = false, live = false, lblRaf = 0, noGL = false;
 const groupOf = r => { const s = r.pg.s?.id || r.pg.b.id; return s === 'm-one' ? 'm-' + r.l : s; };
 const rgb = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16)/255);
 const D = ms => calm ? 0 : ms;

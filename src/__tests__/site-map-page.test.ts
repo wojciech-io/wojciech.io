@@ -67,6 +67,7 @@ describe('the list of things to build', () => {
   it('takes only addresses on this site', () => {
     expect(parseItem({ title: 'a', path: 'https://example.com/a/' })).toBeNull();
     expect(parseItem({ title: 'a', path: '//example.com/a/' })).toBeNull();
+    expect(parseItem({ title: 'a', path: 'wojciech.io.example.com/a/' })?.path).toBe('/wojciech.io.example.com/a/');
     expect(parseItem({ title: '', path: '/a/' })).toBeNull();
     expect(parseItem({ title: 'a', path: 'wojciech.io/pl/a' })).toEqual({ title: 'a', path: '/pl/a/', text: '' });
   });

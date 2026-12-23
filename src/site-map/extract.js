@@ -11,6 +11,9 @@ const strip = s => text(s.replace(/<[^>]*>/g,' ')).replace(/\s+/g,' ').trim();
 const ATTR = /([^\s"'<>/=]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g;
 const attr = (tag,name) => { for (const m of tag.matchAll(ATTR)) if (m[1].toLowerCase() === name) return text(m[2] ?? m[3] ?? m[4]); return ''; };
 
+/* Do skutku: po wycięciu jednego komentarza z resztek może się złożyć następny. */
+const uncomment = s => { for (let was = ''; was !== s;) { was = s; s = s.replace(/<!--[\s\S]*?-->/g,''); } return s; };
+
 /** Adres strony rozbity na język i ścieżkę bez języka. */
 export function split(path) { const m = path.match(/^\/([a-z]{2})(\/.*)$/); return m && LANGS.includes(m[1]) ? {l:m[1],p:m[2]} : {l:'en',p:path}; }
 const slash = p => p.endsWith('/') || /\.[a-z\d]+$/i.test(p) ? p : p + '/';
@@ -18,7 +21,7 @@ export const locs = xml => [...xml.matchAll(/<loc>(.*?)<\/loc>/g)].map(m => text
 
 export function read(path, html) {
   const {l,p} = split(path), head = html.split(/<\/head>/i)[0];
-  const main = (html.match(/<main[\s>][\s\S]*<\/main>/i)?.[0] || '').replace(/<!--[\s\S]*?-->/g,'').replace(/<(script|style|svg|noscript|template)\b[\s\S]*?<\/\1>/gi,' ');
+  const main = uncomment(html.match(/<main[\s>][\s\S]*<\/main>/i)?.[0] || '').replace(/<(script|style|svg|noscript|template)\b[\s\S]*?<\/\1>/gi,' ');
   const desc = (head.match(/<meta\b[^>]*>/gi) || []).find(t => attr(t,'name') === 'description') || '';
   const title = strip(head.match(/<title[^>]*>([\s\S]*?)<\/title>/i)?.[1] || ''), hl = attr(html.match(/<html\b[^>]*>/i)?.[0] || '','lang');
   /* Dane osoby i firmy są takie same na każdej stronie (z aplikacjami osoby w środku), więc o rodzaju strony nic nie mówią. */

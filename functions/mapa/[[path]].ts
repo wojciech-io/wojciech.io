@@ -46,7 +46,7 @@ export function parseItem(body: unknown): { title: string; path: string; text: s
   const title = s(b.title, 160), text = s(b.text, 200), raw = s(b.path, 300);
   if (!title || !raw) return null;
   let u: URL;
-  try { u = new URL(raw.startsWith('wojciech.io') ? `https://${raw}` : raw, 'https://wojciech.io'); } catch { return null; }
+  try { u = new URL(/^wojciech\.io(\/|$)/.test(raw) ? `https://${raw}` : raw, 'https://wojciech.io'); } catch { return null; }
   if (u.origin !== 'https://wojciech.io') return null;
   return { title, text, path: /\/$|\.[a-z\d]+$/i.test(u.pathname) ? u.pathname : `${u.pathname}/` };
 }
