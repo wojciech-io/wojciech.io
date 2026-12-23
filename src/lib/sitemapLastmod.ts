@@ -12,6 +12,7 @@
  *   - the article lists: the newest article or note in that language;
  *   - the model pages: the day the prices and scores were last checked (models.json);
  *   - the comparison index: the newer of that day and the newest article in that language;
+ *   - the downloads under /resources/: `updated` in src/data/leadMagnets.ts;
  *   - everything else (home, services, apps, packs, legal): no `lastmod`. We do not track a change date
  *     for those, and an honest gap is better than a date that moves with every deploy.
  *
@@ -24,9 +25,14 @@ export interface LastmodSources {
   articles: ReadonlyMap<string, string>;
   /** Short notes of the new site, `insights/<slug>.html` to the day published. Same date in every language. */
   notes: Readonly<Record<string, string>>;
+  /** The downloads under /resources/, slug to the day the page or its files last changed. */
+  resources: Readonly<Record<string, string>>;
   /** The day the model prices and scores were last checked, YYYY-MM-DD. */
   modelsChecked: string;
 }
+
+/** Languages without articles of their own: their comparison index lists the English ones. */
+const ENGLISH_ARTICLES = new Set(['dk', 'no', 'jp', 'ar']);
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
 const LOCALE_PREFIX = /^\/(?:(pl|de|dk|no|jp|it|es|ar)\/)?/;
@@ -52,14 +58,17 @@ export function sitemapLastmod(pathname: string, src: LastmodSources): string | 
   const locale = path.match(LOCALE_PREFIX)?.[1] ?? 'en';
   const rest = path.replace(LOCALE_PREFIX, '/');
 
-  const newestInLocale = (): string | undefined =>
-    latest(...[...src.articles].filter(([key]) => key.startsWith(`${locale}:`)).map(([, day]) => day), ...Object.values(src.notes));
+  const newestIn = (l: string): string | undefined =>
+    latest(...[...src.articles].filter(([key]) => key.startsWith(`${l}:`)).map(([, day]) => day), ...Object.values(src.notes));
+  const newestInLocale = () => newestIn(locale);
 
   const article = rest.match(/^\/insights\/([^/]+)\/$/);
   if (article) return src.articles.get(`${locale}:${article[1]}`) ?? src.notes[`insights/${article[1]}.html`];
 
   if (rest === '/insights/') return newestInLocale();
   if (rest === '/models/' || rest.startsWith('/models/')) return latest(src.modelsChecked);
-  if (rest === '/compare/') return latest(src.modelsChecked, newestInLocale());
+  if (rest === '/compare/') return latest(src.modelsChecked, newestIn(ENGLISH_ARTICLES.has(locale) ? 'en' : locale));
+  const resource = rest.match(/^\/resources\/(?:([^/]+)\/)?$/);
+  if (resource) return resource[1] ? src.resources[resource[1]] : latest(...Object.values(src.resources));
   return undefined;
 }

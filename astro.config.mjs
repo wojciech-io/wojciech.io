@@ -12,6 +12,7 @@ import { cardsForAstroPages, mountedUrls, mountNewSite } from './src/lib/mountRo
 import { startTreeAfterStyles } from './src/lib/startAfterStyles.ts';
 import { buildPreviewLocales } from './src/lib/revolutionLocalePages.ts';
 import { NOTE_PUBLISHED } from './src/data/rootSeo.ts';
+import { LEAD_MAGNETS } from './src/data/leadMagnets.ts';
 import { articleChangedOn, sitemapLastmod } from './src/lib/sitemapLastmod.ts';
 
 const sentryAuthToken = process.env.SENTRY_AUTH_TOKEN;
@@ -117,6 +118,7 @@ function buildArticleDateMap() {
 const lastmodSources = {
   articles: buildArticleDateMap(),
   notes: NOTE_PUBLISHED,
+  resources: Object.fromEntries(LEAD_MAGNETS.map((m) => [m.slug, m.updated])),
   // The day the model prices and scores were last checked; the model pages and the comparison index change with it.
   modelsChecked: JSON.parse(readFileSync(new URL('./src/data/models.json', import.meta.url), 'utf-8')).checked,
 };

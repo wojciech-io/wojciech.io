@@ -2,7 +2,7 @@
 import Layout from '../../layouts/Layout.astro';
 import CTABand from '../../components/ui/CTABand.astro';
 import { englishPolishAlternates } from '../../data/localizedPages';
-import { breadcrumbSchema } from '../../data/siteSchema';
+import { appSchema, breadcrumbSchema } from '../../data/siteSchema';
 import SectionHeader from '../../components/ui/SectionHeader.astro';
 
 const ghDemo = 'https://gh.wojciech.io/demo/';
@@ -27,13 +27,18 @@ const features = [
     body: 'The public demo runs on synthetic data. Real data arrives once GA4 and Pipedrive are connected through D1.',
   },
 ];
+const app = {
+  type: 'WebApplication' as const, name: 'Weft', url: 'https://wojciech.io/apps/weft/', lang: 'en', category: 'BusinessApplication',
+  description: "A growth dashboard for B2B SaaS: metrics, pipeline, paid channels and ICP segments in one place. Open the demo without an account.",
+  more: { operatingSystem: 'Any', sameAs: ghDemo },
+};
 ---
 
 <Layout
   alternates={englishPolishAlternates('/apps/weft/')}
   title="Weft: a growth dashboard for B2B SaaS"
-  description="A growth dashboard for B2B SaaS: metrics, pipeline, paid channels and ICP segments in one place. Open the demo without an account."
-  schema={[breadcrumbSchema([{ name: 'wojciech.io', url: 'https://wojciech.io/' }, { name: 'Weft', url: 'https://wojciech.io/apps/weft/' }])]}
+  description={app.description}
+  schema={[breadcrumbSchema([{ name: 'wojciech.io', url: 'https://wojciech.io/' }, { name: 'Weft', url: 'https://wojciech.io/apps/weft/' }]), appSchema(app)]}
 >
   <section class="pg">
     <div class="wrap">
