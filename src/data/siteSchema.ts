@@ -73,3 +73,49 @@ export const breadcrumbSchema = (steps: ReadonlyArray<{ name: string; url: strin
   '@type': 'BreadcrumbList',
   itemListElement: steps.map((step, i) => ({ '@type': 'ListItem', position: i + 1, name: step.name, item: step.url })),
 });
+
+/** What a case study is: an article by the person every page describes, about the company it names, if it names one. */
+export const caseSchema = (c: { url: string; name: string; description: string; image: string; lang: string; author: string; company?: string }): Record<string, unknown> => ({
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  '@id': `${c.url}#case`,
+  url: c.url,
+  headline: c.name,
+  description: c.description,
+  image: c.image,
+  inLanguage: c.lang,
+  articleSection: 'Case studies',
+  author: { '@type': 'Person', '@id': `${SITE.url}/#person`, name: c.author, url: `${SITE.url}/` },
+  publisher: { '@id': `${SITE.url}/#person` },
+  mainEntityOfPage: { '@id': `${c.url}#webpage` },
+  isPartOf: { '@id': `${SITE.url}/#website` },
+  ...(c.company ? { about: { '@type': 'Organization', name: c.company } } : {}),
+});
+
+/** An app on its own page. `more` holds only what the page itself says: the system it runs on, the download, the demo. */
+export const appSchema = (a: { type: 'SoftwareApplication' | 'WebApplication'; url: string; name: string; description: string; category: string; lang: string; more?: Record<string, unknown> }): Record<string, unknown> => ({
+  '@context': 'https://schema.org',
+  '@type': a.type,
+  '@id': `${a.url}#app`,
+  url: a.url,
+  name: a.name,
+  description: a.description,
+  applicationCategory: a.category,
+  inLanguage: a.lang,
+  creator: { '@id': `${SITE.url}/#person` },
+  mainEntityOfPage: a.url,
+  ...a.more,
+});
+
+/** Lekto lives under /apps/ but is a programme of lessons, so it is a course. */
+export const courseSchema = (c: { url: string; name: string; description: string; lang: string }): Record<string, unknown> => ({
+  '@context': 'https://schema.org',
+  '@type': 'Course',
+  '@id': `${c.url}#course`,
+  url: c.url,
+  name: c.name,
+  description: c.description,
+  inLanguage: c.lang,
+  provider: { '@id': `${SITE.url}/#person` },
+  mainEntityOfPage: c.url,
+});

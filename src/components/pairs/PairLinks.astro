@@ -1,0 +1,18 @@
+---
+// Pairs of models, each with the picture of its page.
+import type { Pair } from '../../data/pairs';
+import type { T } from '../../lib/models-i18n';
+import PairArt from './PairArt.astro';
+import '../../styles/pair-links.css';
+
+interface Props { pairs: Pair[]; t: T; all?: boolean }
+const { pairs, t, all } = Astro.props; const id = all ? 'cx-pages' : 'vs-more';
+---
+
+<section class="vl" aria-labelledby={id}>
+  <h2 id={id}>{all ? t('Go straight to a pair') : t('More pairs')}</h2>
+  <ul>{pairs.map((p) => <li><a href={t.path(`/models/compare/${p.slug}/`)}>
+    <span class="vl__s"><PairArt pair={p} t={t} /></span>
+    <span class="vl__t">{p.a.model} <small>vs</small> {p.b.model}</span>
+  </a></li>)}</ul>
+</section>

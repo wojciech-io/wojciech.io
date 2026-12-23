@@ -230,7 +230,7 @@ export function tableFile(locale: PreviewLocaleKey, table: Table): { path: strin
 /**
  * What the React app of the page needs to know (apps/revolution-home/src/i18n.ts): the language, where the
  * other languages live, which pages exist in every language, and where the string table that translates what
- * React renders lives (`ts`). The head preloads the table, so it arrives with the bundle. Inserted last, so
+ * React renders lives (`ts`). The head preloads the table; startAfterStyles.ts moves that behind the stylesheet, next to the bundle. Inserted last, so
  * nothing else rewrites it.
  */
 function embedConfig(html: string, page: string, locale: PreviewLocaleKey, i18n: RevolutionI18n, tableSrc?: string): string {
@@ -243,7 +243,7 @@ function embedConfig(html: string, page: string, locale: PreviewLocaleKey, i18n:
   };
   const json = JSON.stringify(config).replace(/</g, '\\u003c');
   if (!html.includes('</head>')) throw new Error('revolutionLocalePages: no </head>');
-  const preload = tableSrc ? `<link rel="preload" href="${tableSrc}" as="fetch" type="application/json" crossorigin fetchpriority="low">\n` : '';
+  const preload = tableSrc ? `<link rel="preload" href="${tableSrc}" as="fetch" type="application/json" crossorigin>\n` : '';
   return html.replace('</head>', () => `${preload}<script type="application/json" id="rev-i18n">${json}</script>\n</head>`);
 }
 
