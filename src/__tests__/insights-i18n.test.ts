@@ -55,7 +55,15 @@ describe('localized insight articles', () => {
   });
 
   it.each(LOCALES)('%s articles do not keep the English summary, questions or title', (locale) => {
-    const block = (content: string, key: string) => content.match(new RegExp(`^${key}:.*\\n(?:[ \\t]+.*\\n)*`, 'm'))?.[0];
+    /** The lines of one frontmatter field: the key and everything indented under it. */
+    const block = (content: string, key: string) => {
+      const lines = content.split('\n');
+      const from = lines.findIndex((line) => line.startsWith(`${key}:`));
+      if (from < 0) return undefined;
+      const rest = lines.slice(from + 1);
+      const end = rest.findIndex((line) => !/^\s+\S/.test(line));
+      return [lines[from], ...rest.slice(0, end)].join('\n');
+    };
     const kept: string[] = [];
     for (const slug of slugsInLocale(locale)) {
       const source = join(ROOT.pathname, `${slug}.mdx`);
