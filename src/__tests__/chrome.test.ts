@@ -54,7 +54,7 @@ describe('menu and footer of the Astro pages', () => {
 
   it('keeps Tools and Now in the last row of the footer, their only link from every page', () => {
     const foot = readFileSync(resolve(src, 'components/layout/Footer.astro'), 'utf8');
-    for (const href of ["'/resources/'", "'/now/'"]) expect(foot).toContain(href);
+    for (const href of ["'/resources/'", '/${locale}/resources/', "'/now/'"]) expect(foot).toContain(href);
     expect(foot).not.toContain('pf__more');
   });
 

@@ -54,6 +54,29 @@ describe('localized insight articles', () => {
     }
   });
 
+  it.each(LOCALES)('%s articles do not keep the English summary, questions or title', (locale) => {
+    /** The lines of one frontmatter field: the key and everything indented under it. */
+    const block = (content: string, key: string) => {
+      const lines = content.split('\n');
+      const from = lines.findIndex((line) => line.startsWith(`${key}:`));
+      if (from < 0) return undefined;
+      const rest = lines.slice(from + 1);
+      const end = rest.findIndex((line) => !/^\s+\S/.test(line));
+      return [lines[from], ...rest.slice(0, end)].join('\n');
+    };
+    const kept: string[] = [];
+    for (const slug of slugsInLocale(locale)) {
+      const source = join(ROOT.pathname, `${slug}.mdx`);
+      if (!existsSync(source)) continue;
+      const english = readFileSync(source, 'utf8');
+      for (const key of ['title', 'description', 'tldr', 'faq']) {
+        const own = block(read(locale, slug), key);
+        if (own && own === block(english, key)) kept.push(`${slug}: ${key}`);
+      }
+    }
+    expect(kept).toEqual([]);
+  });
+
   it.each(LOCALES)('%s articles carry locale metadata and source slug', (locale) => {
     const slugs = slugsInLocale(locale);
     for (const slug of slugs) {
