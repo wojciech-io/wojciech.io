@@ -61,19 +61,46 @@
 .s-others b { font-size: var(--fs-body); }
 
 /* ---------- the index ---------- */
-/* the opening: a pipe that lost a piece, and the money that falls out (scripts/render-leaking-pipe.py). Grey from edge to edge,
-   because the page closes on lime; the pipe runs out of the window on the far side */
+/* the opening: six blocks, one a problem, and the one you look at breaks (six-blocks.tsx, scripts/render-broken-blocks.py). Grey from edge
+   to edge, because the page closes on lime; the blocks run out of the window on the far side and stand on the lower edge */
 .q-pg:has(> .s-ih) { padding-top: 60px; }
-.s-ih { position: relative; overflow: hidden; background: var(--paper-2); }
+.s-ih { position: relative; overflow: hidden; background: radial-gradient(60% 80% at 76% 0%, color-mix(in srgb, var(--lime) 20%, transparent) 0, transparent 70%) var(--paper-2); } [dir="rtl"] .s-ih { background-position: 0 0; } :root[data-theme="dark"] .s-ih { background: var(--paper-2); }
+:root[lang^="ar"] .s-ih h1 { line-height: 1.3; }
 .s-ih__tx { position: relative; padding-block: 28px 0; }
-.s-ih__pic { display: block; width: 100%; height: auto; margin: -7% 0 -8%; } [dir="rtl"] .s-ih__pic { scale: -1 1; }
-.s-ih { display: flex; flex-direction: column-reverse; }
 .s-ih .q-tabs button:not([aria-pressed="true"], [aria-selected="true"]) { background: var(--card); } :root[data-theme="dark"] .s-ih .q-tabs button:not([aria-pressed="true"]) { background: color-mix(in srgb, var(--ink) 12%, var(--paper-2)); }
+.s-brk { position: relative; aspect-ratio: 390 / 460; margin-top: 4px; }
+.s-brk__p, .s-brk__p img { position: absolute; inset: 0; display: block; width: 100%; height: 100%; }
+.s-brk__p { isolation: isolate; mask: linear-gradient(transparent, #000 14%); } [dir="rtl"] .s-brk__p { scale: -1 1; }
+.s-brk ol { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.s-brk a { position: absolute; left: calc(var(--i) * 100% / 6); top: var(--tm); bottom: 0; display: flex; align-items: center; gap: 8px; width: calc(100% / 6); padding: 12px 0 10px; writing-mode: vertical-rl; color: #0A0A0A; font: var(--w-ui) 14px/1.15 var(--font); letter-spacing: -.015em; text-decoration: none; }
+[dir="rtl"] .s-brk a { left: auto; right: calc(var(--i) * 100% / 6); }
+.s-brk a > span { opacity: .6; } .s-brk a > b { font: inherit; text-wrap: wrap; }
+.s-brk a.is-on { padding-top: calc(100cqw / 6 + 10px); color: #fff; }
+.s-brk a:focus-visible { outline: 2px solid currentColor; outline-offset: -6px; }
+.s-brk { container-type: inline-size; }
 @media (min-width: 900px) {
   .q-pg:has(> .s-ih) { padding-top: 64px; }
   .s-ih { display: grid; align-items: center; min-height: min(720px, calc(100svh - 64px)); }
-  .s-ih__pic { position: absolute; inset-block-start: 50%; inset-inline-end: 0; width: min(56vw, 880px); margin: 0; translate: 0 -50%; }
-  .s-ih__tx { padding-block: 48px; } .s-ih__tx > * { max-width: 600px; }
+  .s-ih__tx { z-index: 1; padding-block: 48px; pointer-events: none; } .s-ih__tx > * { max-width: min(600px, 47vw - 48px); pointer-events: auto; }
+  .s-brk { position: absolute; inset-inline-end: 0; bottom: 0; width: min(57vw, 820px); aspect-ratio: 820 / 720; margin: 0; }
+  .s-brk__p { mask: linear-gradient(90deg, transparent, #000 6.7%); }
+  .s-brk a { left: calc(6.707% + var(--i) * 15.549%); top: var(--t); width: 15.549%; } [dir="rtl"] .s-brk a { left: auto; right: calc(6.707% + var(--i) * 15.549%); }
+  .s-brk a.is-on { padding-top: calc(15.2cqw + 14px); }
+}
+@media (min-width: 1600px) { .s-ih__tx > h1 { max-width: 800px; } }
+/* wide enough for the names to stand upright on the blocks */
+@container (min-width: 640px) {
+  .s-brk a { writing-mode: horizontal-tb; flex-direction: column; align-items: flex-start; gap: 10px; padding: 18px 0 0; padding-inline: 1.95cqw 1cqw; font-size: 2.3cqw; line-height: 1.12; } .s-brk a > b { max-width: 100%; overflow-wrap: break-word; hyphens: auto; hyphenate-limit-chars: 12 4 4; }
+  :root:not([lang^="en"]) .s-brk a { font-size: 1.95cqw; }
+}
+/* the piece leaves its block and stays in the air; on the next pick it goes back into place first. Without motion the picture just changes */
+@media (prefers-reduced-motion: no-preference) {
+  .s-brk .is-base, .s-brk .is-rest { mix-blend-mode: plus-lighter; }
+  .s-brk .is-moved .is-piece { animation: six-out .55s cubic-bezier(.2, 1.1, .4, 1) both, six-fade .01s .75s reverse both; }
+  .s-brk .is-moved .is-rest { animation: six-fade .2s .55s linear both; } .s-brk .is-moved .is-base { animation: six-fade .2s .55s linear reverse both; }
+  .s-brk .is-back .is-piece { animation: six-out .34s cubic-bezier(.3, 0, .5, 1) reverse both; } .s-brk .is-back .is-rest { animation: none; opacity: 0; } .s-brk .is-back .is-base { animation: none; opacity: 1; }
+  @keyframes six-out { from { transform: translate(var(--dx), var(--dy)) rotate(var(--ro)); } }
+  @keyframes six-fade { from { opacity: 0; } }
 }
 .s-ih .s-pick { margin-top: 36px; }
 .s-list-sec { margin-top: 72px; }
