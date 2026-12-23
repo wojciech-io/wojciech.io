@@ -13,8 +13,6 @@ import { localizedHome } from '../../data/locales';
 import { SITE } from '../../data/site';
 import { breadcrumbSchema } from '../../data/siteSchema';
 import Icon from '../../components/ui/Icon.astro';
-import FAQ from '../../components/ui/FAQ.astro';
-import { AI_SYSTEMS_FAQ } from '../../data/aiSystemsFaq';
 
 export function getStaticPaths() {
   return localizedPages
@@ -40,7 +38,6 @@ const schema = [{
 }, breadcrumbSchema([{ name: 'wojciech.io', url: `${SITE.url}/${copy.locale}/` }, { name: copy.title, url: `${SITE.url}${canonical}` }])];
 
 const isContact = copy.slug === 'contact';
-const faq = copy.slug === 'ai-systems' ? AI_SYSTEMS_FAQ[copy.locale] : null;
 
 /* Contact form labels per locale */
 const contactLabels: Record<string, { name: string; email: string; message: string; messageHelp: string; send: string; alt: string; altSub: string; or: string; formIntro: string }> = {
@@ -270,13 +267,6 @@ const talk = talkLabels[copy.locale] || talkLabels['de'];
                 </span>
               </div>
             </a>
-          )}
-
-          {faq && (
-            <div class="mt-16">
-              <h2 class="t-h3 mb-6 text-[var(--color-text)]">{faq.heading}</h2>
-              <FAQ items={faq.items} />
-            </div>
           )}
 
           <div class="mt-10 rounded-[var(--radius-card)] border border-[var(--color-border)] bg-[var(--color-surface-2)] p-6 sm:flex sm:items-center sm:justify-between sm:gap-6">

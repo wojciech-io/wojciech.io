@@ -8,6 +8,7 @@
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import type { AiSystemsLang } from '../data/aiSystemsPage';
 import { translateSegments, type Table } from './revolutionI18n';
 
 const read = (path: string) => readFileSync(join(process.cwd(), path), 'utf8');
@@ -26,7 +27,7 @@ export function elementAt(html: string, open: string): string {
   throw new Error(`homeApps: ${open} is never closed`);
 }
 
-export function homeApps(lang: 'en' | 'ar'): string {
+export function homeApps(lang: AiSystemsLang): string {
   const own = elementAt(read('public/revolution/index.html'), '<div class="ax');
   // The Home links its pages by file name; on the main domain the page about an app is /app/?app=<name>.
   const linked = own.replaceAll('href="app.html?app=', `href="${lang === 'en' ? '' : `/${lang}`}/app/?app=`);

@@ -38,7 +38,7 @@ export const AI_SYSTEMS_FAQ: Record<LocaleKey | 'en' | 'ar', PageFaq> = {
     heading: 'Lo primero que me preguntan',
     items: [
       { question: '¿Esto va a sustituir a gente de mi equipo?', answer: 'No. Les quita el trabajo que no deberían estar haciendo. La ganancia viene de asignar leads, completar datos, redactar borradores y preparar informes, no de recortar plantilla.' },
-      { question: 'Probamos una herramienta de AI y no llegó a nada. ¿Por qué ahora sería distinto?', answer: 'Porque el problema no son las herramientas. La AI sobre un CRM roto solo produce disparates más rápido. Primero se arreglan los datos, después el workflow y al final entra el modelo.' },
+      { question: 'Probamos una herramienta de IA y no llegó a nada. ¿Por qué ahora sería distinto?', answer: 'Porque el problema no son las herramientas. La IA sobre un CRM roto solo produce disparates más rápido. Primero se arreglan los datos, después el workflow y al final entra el modelo.' },
       { question: '¿Cuánto cuesta mantenerlo en marcha?', answer: 'Menos de lo que espera la mayoría de los equipos, y te digo el coste de funcionamiento antes de construir. Si el workflow no se paga solo, no se construye.' },
       { question: '¿Están seguros nuestros datos?', answer: 'Ningún dato que identifique a un cliente entra en un modelo de terceros sin tu permiso. Si eso es una restricción, el workflow se diseña en torno a ella desde el principio.' },
     ],

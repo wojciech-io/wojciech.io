@@ -1,0 +1,52 @@
+---
+/* AI Systems in the seven languages of [locale]. Body: src/components/pages/AiSystemsContent.astro, copy:
+   src/data/aiSystemsPage.ts. English and Arabic have files of their own for their longer schemas. */
+import Layout from '../../layouts/Layout.astro';
+import AiSystemsContent from '../../components/pages/AiSystemsContent.astro';
+import FAQ from '../../components/ui/FAQ.astro';
+import { AI_SYSTEMS_FAQ } from '../../data/aiSystemsFaq';
+import { AI_SYSTEMS_PAGE } from '../../data/aiSystemsPage';
+import { htmlLangForLocale, localizedPageAlternates, ogLocaleForLocale } from '../../data/localizedPages';
+import { localizedHomeList, type LocaleKey } from '../../data/locales';
+import { SITE } from '../../data/site';
+import { breadcrumbSchema } from '../../data/siteSchema';
+
+export function getStaticPaths() {
+  return localizedHomeList.map(({ key }) => ({ params: { locale: key }, props: { lang: key } }));
+}
+
+const { lang } = Astro.props as { lang: LocaleKey };
+const copy = AI_SYSTEMS_PAGE[lang];
+const faq = AI_SYSTEMS_FAQ[lang];
+const canonical = `/${lang}/ai-systems/`;
+const url = `${SITE.url}${canonical}`;
+const schema = [{
+  '@context': 'https://schema.org',
+  '@type': 'WebPage',
+  name: copy.title,
+  description: copy.description,
+  inLanguage: htmlLangForLocale(lang),
+  url,
+  isPartOf: { '@id': `${SITE.url}/#website` },
+  about: { '@id': `${SITE.url}/#person` },
+}, breadcrumbSchema([{ name: 'wojciech.io', url: `${SITE.url}/${lang}/` }, { name: copy.title, url }])];
+---
+
+<Layout
+  htmlLang={htmlLangForLocale(lang)}
+  ogLocale={ogLocaleForLocale(lang)}
+  title={copy.title}
+  description={copy.description}
+  canonical={canonical}
+  alternates={localizedPageAlternates('ai-systems')}
+  schema={schema}
+>
+  <AiSystemsContent lang={lang} />
+
+  <section class="pg-sec">
+    <div class="wrap">
+      <h2 class="t-h3 mb-6">{faq.heading}</h2>
+      <FAQ items={faq.items} />
+    </div>
+  </section>
+</Layout>
