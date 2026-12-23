@@ -52,6 +52,12 @@ describe('menu and footer of the Astro pages', () => {
     expect(chromeHref('/wrapped/', 'en')).toBe('/wrapped/');
   });
 
+  it('keeps Tools and Now in the last row of the footer, their only link from every page', () => {
+    const foot = readFileSync(resolve(src, 'components/layout/Footer.astro'), 'utf8');
+    for (const href of ["'/resources/'", "'/now/'"]) expect(foot).toContain(href);
+    expect(foot).not.toContain('pf__more');
+  });
+
   it('translates', () => expect(chromeText('pl')('Read')).not.toBe('Read'));
 });
 
