@@ -29,7 +29,9 @@ const jobs = jobsOf(m.name); const arts = articlesFor(posts, [m.name], 6);
 /* a model its maker has retired is never recommended, so its page says that first and has no advice on when to use it */
 const gone = m.retired && t('{maker} retired it from its API on {day}.', { maker: makerName(m.maker), day: t.date(m.retired) });
 const text = about(m, t); if (gone) { text.good = ''; text.bad = ''; }
-const more = gone ? undefined : modelText(m, lang); const instead = more?.instead && MODELS.find((x) => x.name === more.instead!.model);
+const written = modelText(m, lang); const more = gone ? undefined : written; const instead = more?.instead && MODELS.find((x) => x.name === more.instead!.model);
+/* a retired model keeps its questions: they say that it is gone and what replaced it. The data carries exactly what the page shows. */
+const faq = written?.faq ?? [];
 const made = JOBS.filter((j) => j.output?.model === m.name);
 const links = MODEL_LINKS[m.name];
 /* its maker's other language models, then the image, video and voice models the maker has on the lists */
@@ -58,6 +60,7 @@ const schema = [
     about: { '@type': 'SoftwareApplication', name: m.name, applicationCategory: 'AI model', creator: { '@type': 'Organization', name: makerName(m.maker) },
       ...(m.priceIn !== undefined ? { offers: { '@type': 'Offer', price: m.priceIn, priceCurrency: 'USD', description: t('Price per million input tokens') } } : {}) },
     ...(jobs.length ? { mainEntity: { '@type': 'ItemList', name: t('{name}: place for each job', { name: m.name }), itemListElement: jobs.map((j, i) => ({ '@type': 'ListItem', position: i + 1, name: t('{job}: number {rank} of {of}', { job: t(j.job.name), rank: j.rank, of: j.of }) })) } } : {}) },
+  ...(faq.length ? [{ '@context': 'https://schema.org', '@type': 'FAQPage', '@id': `${url}#faq`, inLanguage: meta.html, mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) }] : []),
 ];
 ---
 
@@ -83,7 +86,7 @@ const schema = [
       <ul class="m-ranks">{jobs.map((j) => <li><a href={`${t.path('/models/')}#${j.job.id}`} class:list={[j.rank === 1 && 'is-1']}><b>{j.rank}</b><small>{t('of {n}', { n: j.of })}</small><span><JobIcon id={j.job.id} s={22} />{t(j.job.name)}</span></a></li>)}</ul></section>}
     {made.length > 0 && <section class="pg-sec"><h2 class="t-h2">{t('What it made from one brief')}</h2>
       <div class="m-wall">{made.map((j) => <figure><img src={`/models/${j.output!.src}.webp`} width="1600" height="1000" alt={t(j.output!.alt)} loading="lazy" decoding="async" /><figcaption><b>{t('{job}.', { job: t(j.name) })}</b> {t('{note}.', { note: t(j.output!.note) })}</figcaption></figure>)}</div></section>}
-    {more && more.faq.length > 0 && <section class="pg-sec"><h2 class="t-h2">{t('Questions people ask')}</h2><dl class="m-about">{more.faq.map((f) => <div><dt>{f.q}</dt><dd>{f.a}</dd></div>)}</dl></section>}
+    {faq.length > 0 && <section class="pg-sec"><h2 class="t-h2">{t('Questions people ask')}</h2><dl class="m-about">{faq.map((f) => <div><dt>{f.q}</dt><dd>{f.a}</dd></div>)}</dl></section>}
     {arts.length > 0 && <section class="pg-sec"><h2 class="t-h2" style="margin-bottom:32px">{t('Compared with others')}</h2><Articles items={arts} t={t} shown={shown} href={href} /></section>}
     {family.length > 0 && <section class="pg-sec"><h2 class="t-h3">{t('Also from {maker}', { maker: makerName(m.maker) })}</h2><div class="m-fam">{family.map((x) => <a class="btnx" href={t.path(`/models/${x.slug}/`)}>{x.name}</a>)}</div></section>}
     <section class="page-ask pg-sec"><div class="panel cmp-ask"><div><h2 class="t-h3">{t('Start with the job')}</h2><p class="pg-lede">{t('Say what you need to make and see who does it best.')}</p></div><a class="btnx btnx--ink" href={t.path('/models/')}>{t('Pick a job')}</a></div></section>
