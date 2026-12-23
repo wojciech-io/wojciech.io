@@ -16,7 +16,8 @@ const ticks = kind === 'dial' ? gaugeTicks(a.minutes!, b.minutes!) : [];
 /* the scored jobs lie in the middle of the board, those of the first model first; the rest of the keys are blank */
 const SPOTS = [24, 17, 25, 16, 31, 18, 23, 32, 10, 30, 26];
 const board = Array.from({ length: 49 }, (_, i) => list[SPOTS.indexOf(i)]);
-const coins = kind === 'coins' ? Math.round(taskRatio(pair)) : 0;
+/* the cheaper model is the small lime coin */
+const coins = kind === 'coins' ? [a, b].sort((x, y) => y.task! - x.task!) : [];
 ---
 
 <div class={`pa pa--${kind}`} dir="ltr" aria-hidden="true">
@@ -39,9 +40,6 @@ const coins = kind === 'coins' ? Math.round(taskRatio(pair)) : 0;
       <p class="pa__mid"><b>{Math.round(a.minutes!)}</b><span dir={dir}>{t('minutes, not {n}', { n: Math.round(b.minutes!) })}</span></p>
     </>}
     {kind === 'keys' && <div class="pa__kb">{board.map((d) => <i class:list={[d && (d.lead > 0 ? 'is-on' : 'is-off')]}>{d && <JobIcon id={d.job.id} s={48} />}</i>)}</div>}
-    {kind === 'coins' && <>
-      <div class="pa__coins" style={`--n:${coins}`}>{Array.from({ length: coins }, (_, i) => <i class:list={[i === 0 && 'is-on']}><svg viewBox="0 0 24 24"><use href={`#mk-${i ? b.maker : a.maker}`}></use></svg></i>)}</div>
-      <div class="pa__bill">{[a, b].map((m) => <p><b>{money(m.task!)}</b><span dir={dir}>{t('for one finished task')}</span></p>)}</div>
-    </>}
+    {coins.map((m, i) => <p class={`pa__c ${i ? 'is-a' : 'is-b'}`} style={i ? undefined : `--r:${Math.sqrt(taskRatio(pair)).toFixed(3)}`}><b>{money(m.task!)}</b><span dir={dir}>{t('for one finished task')}</span></p>)}
   </div>
 </div>
