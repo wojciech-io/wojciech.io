@@ -6,7 +6,7 @@ import type { LocaleKey } from './locales';
  */
 export interface PageFaq { heading: string; items: { question: string; answer: string }[] }
 
-export const AI_SYSTEMS_FAQ: Record<LocaleKey | 'en', PageFaq> = {
+export const AI_SYSTEMS_FAQ: Record<LocaleKey | 'en' | 'ar', PageFaq> = {
   en: {
     heading: 'Questions people ask first',
     items: [
