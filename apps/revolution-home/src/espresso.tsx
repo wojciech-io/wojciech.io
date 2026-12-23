@@ -1,5 +1,5 @@
 /* AI Espresso (Wojciech, 16.12.2026: "generyczna, nie widać zaszytych wydań, utraciła swój charakter i ideę"). The idea:
-   three AI stories with the first coffee. So the page opens on lime with the cup and the three stories of an issue around it, and the
+   three AI stories with the first coffee. So the page opens on lime with three espressos, each with a maker's mark in the foam, and the
    middle is the inbox itself: every June issue in the list, the open one beside it with its three stories, each shown on
    the page it came from. Data: data/espresso.ts. The sign-up form stays in pages3.tsx. */
 import './espresso.css';
@@ -98,12 +98,7 @@ export function NewsletterPage({ Mark }: { Mark: MarkT }) {
             <p className="q-small">Prefer Substack? <a href="https://substack.com/@wojciechluszczynski" target="_blank" rel="noopener">Read it there</a>.</p>
           </div>
           <a className="es-cup" href="#issues" aria-label="Read the June issues">
-            <img className="es-cup__i" src={pic('cup-3d.webp')} srcSet={`${pic('cup-3d-800.webp')} 800w, ${pic('cup-3d.webp')} 1400w`} sizes="(min-width: 900px) 52vw, 100vw" alt="" width="1400" height="1400" fetchPriority="high" />
-            {ISSUES[0].items.map((it, n) => (
-              <span className={`es-slip es-slip--${n + 1}`} key={it.shot} aria-hidden="true">
-                <img src={pic(`${it.shot}.webp`)} alt="" width="1200" height="675" />
-                <span><i className="num">{n + 1}</i><b>{it.h}</b></span>
-              </span>))}
+            <img src={pic('cups.webp')} srcSet={`${pic('cups-900.webp')} 900w, ${pic('cups.webp')} 1600w`} sizes="(min-width: 1436px) 890px, (min-width: 900px) 62vw, 114vw" alt="" width="1600" height="1600" fetchPriority="high" />
           </a>
         </div>
       </header>
@@ -122,7 +117,7 @@ export function NewsletterPage({ Mark }: { Mark: MarkT }) {
 
       <section className="wrap es-sec">
         <div className="q-book q-book--nl es-end">
-          <img className="es-end__i" src={pic('cup-3d-800.webp')} alt="" width="800" height="800" loading="lazy" decoding="async" />
+          <img className="es-end__i" src={pic('cup-lime.webp')} alt="" width="800" height="800" loading="lazy" decoding="async" />
           <div><h2>Wake up briefed.</h2><p>Three things that matter in AI. Under three minutes.</p></div>
           <SignUp id="nl-end" />
         </div>
