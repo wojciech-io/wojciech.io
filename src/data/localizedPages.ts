@@ -3,10 +3,12 @@ import { localizedHome, localizedHomeList, type LocaleKey } from './locales';
 export type CorePageSlug = 'about' | 'work' | 'ai-systems' | 'contact' | 'insights';
 export type LensPageSlug = 'gtm' | 'marketing' | 'growth';
 export type LocalizedPageSlug = CorePageSlug | LensPageSlug;
+/** AI Systems has a page and a copy file of its own: src/pages/[locale]/ai-systems.astro, src/data/aiSystemsPage.ts. */
+export type TemplatePageSlug = Exclude<LocalizedPageSlug, 'ai-systems'>;
 
 export interface LocalizedPageCopy {
   locale: LocaleKey;
-  slug: LocalizedPageSlug;
+  slug: TemplatePageSlug;
   title: string;
   description: string;
   eyebrow: string;
@@ -31,7 +33,9 @@ export const localizedPageSlugs: LocalizedPageSlug[] = [
   'insights',
 ];
 
-const pageCopy: Record<LocaleKey, Record<CorePageSlug, Omit<LocalizedPageCopy, 'locale' | 'slug'>>> = {
+export const templatePageSlugs = localizedPageSlugs.filter((slug): slug is TemplatePageSlug => slug !== 'ai-systems');
+
+const pageCopy: Record<LocaleKey, Record<Exclude<CorePageSlug, 'ai-systems'>, Omit<LocalizedPageCopy, 'locale' | 'slug'>>> = {
   de: {
     "about": {
       title: 'Über Wojciech · AI-native Revenue Operator',
@@ -73,27 +77,6 @@ const pageCopy: Record<LocaleKey, Record<CorePageSlug, Omit<LocalizedPageCopy, '
         { title: 'Revenue-Architektur', body: 'Pipeline, CRM, Attribution und GTM Motion werden als ein System behandelt. Das Ziel ist ein wiederholbarer Arbeitsrhythmus, nicht ein weiteres Dashboard.' },
         { title: 'AI-native Ausführung', body: 'Claude Code, MCP, Automatisierung und interne Apps werden dort eingesetzt, wo sie einen echten Nutzen bringen: Forschung, CRM-Hygiene, Content Ops, Sales Enablement und Reporting.' },
         { title: 'Produkte als Beweis', body: 'Die Produkte im Ökosystem zeigen, wie schnell operator-led Systeme gebaut, getestet und ausgeliefert werden können.' },
-      ],
-    },
-    "ai-systems": {
-      title: 'AI-Systeme · Workflows, Agents & Leverage',
-      description: 'AI-native Workflows, GTM-Agenten und Automatisierung für Marketing, Vertrieb und Betrieb.',
-      eyebrow: 'AI-Systeme',
-      h1: 'AI ist kein Add-on. Sie ist eine neue Betriebsebene.',
-      lead: 'Ich baue AI-Workflows so auf, dass sie im System verankert sind: Daten, Kontext, Regeln, Qualitätssicherung und eine klare Übergabe an Menschen.',
-      primaryCta: 'Insights lesen',
-      primaryHref: '/de/insights/',
-      secondaryCta: 'System besprechen',
-      secondaryHref: '/de/contact/',
-      stats: [
-        { value: 'Agents', label: 'Research & GTM' },
-        { value: 'MCP', label: 'Tool Orchestration' },
-        { value: 'QA', label: 'Human-in-the-loop' },
-      ],
-      sections: [
-        { title: 'Kontext zuerst', body: 'Gute AI-Systeme beginnen nicht mit Prompts. Sie beginnen mit sauberen Daten, klaren Rollen, Beschränkungen und messbarer Qualität.' },
-        { title: 'Operator-Workflows', body: 'Die besten Workflows sind klein genug, um zuverlässig zu laufen, und groß genug, um dem System echte Arbeit abzunehmen.' },
-        { title: 'Bei Bedarf bauen', body: 'Wenn SaaS-Tools nicht passen, baue ich interne Tools oder Agenten, die direkt mit CRM, Content Ops und Analytics verbunden sind.' },
       ],
     },
     "contact": {
@@ -182,27 +165,6 @@ const pageCopy: Record<LocaleKey, Record<CorePageSlug, Omit<LocalizedPageCopy, '
         { title: 'Produkter som bevis', body: 'Produkterne i økosystemet viser, hvor hurtigt operatørstyrede systemer kan bygges, testes og sendes ud.' },
       ],
     },
-    "ai-systems": {
-      title: 'AI-systemer - arbejdsgange, agenter og løftestangseffekt',
-      description: 'AI-native workflows, GTM-agenter og automatisering til marketing, salg og drift.',
-      eyebrow: 'AI-systemer',
-      h1: 'AI er ikke en tilføjelse. Det er et nyt driftslag.',
-      lead: 'Jeg bygger AI-arbejdsgange, hvor de er forankret i systemet: data, kontekst, regler, QA og en klar overdragelse til mennesker.',
-      primaryCta: 'Læs indsigt',
-      primaryHref: '/insights/',
-      secondaryCta: 'Diskuter systemet',
-      secondaryHref: '/dk/contact/',
-      stats: [
-        { value: 'Agents', label: 'Research & GTM' },
-        { value: 'MCP', label: 'Orkestrering af værktøjer' },
-        { value: 'QA', label: 'Mennesket i kredsløbet' },
-      ],
-      sections: [
-        { title: 'Kontekst først', body: 'Gode AI-systemer starter ikke med instruktioner. De starter med rene data, klare roller, begrænsninger og målbar kvalitet.' },
-        { title: 'Arbejdsgange for operatører', body: 'De bedste workflows er små nok til at køre pålideligt og store nok til at fjerne reelt arbejde fra systemet.' },
-        { title: 'Byg, når det er nødvendigt', body: 'Når SaaS-værktøjer ikke passer, bygger jeg interne værktøjer eller agenter, der forbinder direkte til CRM, content ops og analytics.' },
-      ],
-    },
     "contact": {
       title: 'Book et opkald - GTM & AI-systemer',
       description: '30 minutters opkald til GTM-audits, design af AI-arbejdsgange, CRM-arkitektur og produktscoping.',
@@ -287,27 +249,6 @@ const pageCopy: Record<LocaleKey, Record<CorePageSlug, Omit<LocalizedPageCopy, '
         { title: 'revenue-arkitektur', body: 'Pipeline, CRM, attribusjon og GTM motion behandles som ett system. Målet er en repeterbar driftsrytme, ikke et nytt dashbord.' },
         { title: 'AI-native utførelse', body: 'Claude Code, MCP, automatisering og interne apper brukes der de virkelig gir resultater: research, CRM-hygiene, innholdsoperasjoner, salgsaktivering og rapportering.' },
         { title: 'Produkter som bevis', body: 'Produktene i økosystemet viser hvor raskt operatørstyrte systemer kan bygges, testes og leveres.' },
-      ],
-    },
-    "ai-systems": {
-      title: 'AI-systemer - arbeidsflyter, agenter og utnyttelse',
-      description: 'AI-native arbeidsflyter, GTM-agenter og automatisering for markedsføring, salg og drift.',
-      eyebrow: 'AI-systemer',
-      h1: 'AI er ikke et tillegg. Det er et nytt driftslag.',
-      lead: 'Jeg bygger AI-arbeidsflyter der de er forankret i systemet: data, kontekst, regler, kvalitetssikring og en tydelig overlevering til mennesker.',
-      primaryCta: 'Les innsikt',
-      primaryHref: '/insights/',
-      secondaryCta: 'Diskuter systemet',
-      secondaryHref: '/no/contact/',
-      stats: [
-        { value: 'Agents', label: 'Research & GTM' },
-        { value: 'MCP', label: 'Orkestrering av verktøy' },
-        { value: 'QA', label: 'Mennesket i loopen' },
-      ],
-      sections: [
-        { title: 'Konteksten først', body: 'Gode AI-systemer starter ikke med instruksjoner. De starter med rene data, tydelige roller, begrensninger og målbar kvalitet.' },
-        { title: 'Arbeidsflyt for operatører', body: 'De beste arbeidsflytene er små nok til å kjøre pålitelig og store nok til å fjerne reelt arbeid fra systemet.' },
-        { title: 'Bygg når det trengs', body: 'Når SaaS-verktøy ikke passer, bygger jeg interne verktøy eller agenter som kobles direkte til CRM, innholdsoperasjoner og analyse.' },
       ],
     },
     "contact": {
@@ -396,27 +337,6 @@ const pageCopy: Record<LocaleKey, Record<CorePageSlug, Omit<LocalizedPageCopy, '
         { title: '裏付けとしてのプロダクト', body: 'エコシステムのプロダクトが、オペレーター主導のシステムをどれだけ速く作り、試し、リリースできるかを示します。' },
       ],
     },
-    "ai-systems": {
-      title: 'AIシステム - ワークフロー、エージェント、レバレッジ',
-      description: 'AIネイティブなワークフロー、GTMエージェント、マーケティング、セールス、オペレーションの自動化。',
-      eyebrow: 'AIシステム',
-      h1: 'AIはアドオンではない。新しいオペレーティングレイヤーだ。',
-      lead: 'AIワークフローは、システムに根を張る形で作ります。データ、コンテキスト、ルール、QA、そして人へのきれいな引き継ぎ。',
-      primaryCta: 'インサイトを読む',
-      primaryHref: '/insights/',
-      secondaryCta: 'システムについて話す',
-      secondaryHref: '/jp/contact/',
-      stats: [
-        { value: 'Agents', label: 'Research & GTM' },
-        { value: 'MCP', label: 'ツール・オーケストレーション' },
-        { value: 'QA', label: 'ヒューマン・イン・ザ・ループ' },
-      ],
-      sections: [
-        { title: 'コンテキストが先', body: '優れたAIシステムは、プロンプトから始まりません。クリーンなデータ、明確な役割、制約、そして測定できる品質から始まります。' },
-        { title: 'オペレーターのワークフロー', body: '最良のワークフローは、確実に回るほど小さく、それでいてシステムから実作業を引き取れるほど大きい。' },
-        { title: '必要なときに作る', body: 'SaaSツールが合わなければ、CRM、コンテンツ運用、アナリティクスに直接つながる社内ツールやエージェントを作ります。' },
-      ],
-    },
     "contact": {
       title: '相談を予約 · GTM & AIシステム',
       description: 'GTM監査、AIワークフロー設計、CRMアーキテクチャ、製品スコーピングのための30分の通話。',
@@ -503,27 +423,6 @@ const pageCopy: Record<LocaleKey, Record<CorePageSlug, Omit<LocalizedPageCopy, '
         { title: 'Prodotti come prova', body: 'I prodotti nell\'ecosistema dimostrano quanto velocemente possono essere costruiti, testati e consegnati sistemi guidati dall\'operatore.' },
       ],
     },
-    "ai-systems": {
-      title: 'Sistemi AI · Workflow, Agenti & Leva',
-      description: 'Workflow AI-native, agenti GTM e automazione per marketing, vendite e operations.',
-      eyebrow: 'Sistemi AI',
-      h1: 'L\'AI non è un componente aggiuntivo. È un nuovo livello operativo.',
-      lead: 'Costruisco workflow AI ancorati al sistema: dati, contesto, regole, controllo qualità e un passaggio chiaro agli esseri umani.',
-      primaryCta: 'Leggi gli insights',
-      primaryHref: '/it/insights/',
-      secondaryCta: 'Discuti il sistema',
-      secondaryHref: '/it/contact/',
-      stats: [
-        { value: 'Agenti', label: 'Ricerca & GTM' },
-        { value: 'MCP', label: 'Orchestrazione strumenti' },
-        { value: 'QA', label: 'Human-in-the-loop' },
-      ],
-      sections: [
-        { title: 'Il contesto prima di tutto', body: 'I buoni sistemi AI non iniziano dai prompt. Iniziano da dati puliti, ruoli chiari, vincoli e qualità misurabile.' },
-        { title: 'Workflow dell\'operatore', body: 'I migliori workflow sono abbastanza piccoli da funzionare in modo affidabile e abbastanza grandi da togliere al sistema lavoro reale.' },
-        { title: 'Costruire quando serve', body: 'Quando gli strumenti SaaS non si adattano, costruisco strumenti interni o agenti collegati direttamente a CRM, content ops e analytics.' },
-      ],
-    },
     "contact": {
       title: 'Prenota una call · GTM & Sistemi AI',
       description: 'Call di 30 minuti per audit GTM, progettazione di workflow AI, architettura CRM e scoping di prodotto.',
@@ -608,27 +507,6 @@ const pageCopy: Record<LocaleKey, Record<CorePageSlug, Omit<LocalizedPageCopy, '
         { title: 'Arquitectura revenue', body: 'Pipeline, CRM, atribución y GTM motion se tratan como un único sistema. El objetivo es un ritmo de trabajo repetible, no otro dashboard.' },
         { title: 'Ejecución AI-native', body: 'Claude Code, MCP, automatización y apps internas se usan donde aportan valor real: investigación, higiene CRM, content ops, sales enablement e informes.' },
         { title: 'Productos como prueba', body: 'Los productos del ecosistema demuestran la rapidez con la que se pueden construir, probar y entregar sistemas liderados por operadores.' },
-      ],
-    },
-    "ai-systems": {
-      title: 'Sistemas AI · Flujos, Agentes & Palanca',
-      description: 'Workflows AI-native, agentes GTM y automatización para marketing, ventas y operaciones.',
-      eyebrow: 'Sistemas AI',
-      h1: 'La AI no es un complemento. Es una nueva capa operativa.',
-      lead: 'Construyo workflows AI anclados al sistema: datos, contexto, reglas, control de calidad y un traspaso claro a los humanos.',
-      primaryCta: 'Leer insights',
-      primaryHref: '/es/insights/',
-      secondaryCta: 'Discutir el sistema',
-      secondaryHref: '/es/contact/',
-      stats: [
-        { value: 'Agentes', label: 'Investigación & GTM' },
-        { value: 'MCP', label: 'Orquestación de herramientas' },
-        { value: 'QA', label: 'Human-in-the-loop' },
-      ],
-      sections: [
-        { title: 'El contexto primero', body: 'Los buenos sistemas AI no empiezan con prompts. Empiezan con datos limpios, roles claros, restricciones y calidad medible.' },
-        { title: 'Workflows del operador', body: 'Los mejores workflows son lo suficientemente pequeños para funcionar de forma fiable y lo suficientemente grandes para quitarle al sistema trabajo real.' },
-        { title: 'Construir cuando hace falta', body: 'Cuando las herramientas SaaS no encajan, construyo herramientas internas o agentes conectados directamente a CRM, content ops y analytics.' },
       ],
     },
     "contact": {
@@ -750,45 +628,6 @@ const pageCopy: Record<LocaleKey, Record<CorePageSlug, Omit<LocalizedPageCopy, '
         {
           title: 'Produkty jako dowód',
           body: 'Produkty w ekosystemie pokazują, jak szybko można budować, testować i shipować systemy prowadzone przez operatora.'
-        }
-      ]
-    },
-    'ai-systems': {
-      title: 'Systemy AI: workflows, agenci i dźwignia',
-      description: 'AI-native workflows, agenci GTM i automatyzacja dla marketingu, sprzedaży i operacji.',
-      eyebrow: 'Systemy AI',
-      h1: 'AI to nie dodatek. To nowa warstwa operacyjna.',
-      lead: 'Buduję AI workflows zakotwiczone w systemie: dane, kontekst, reguły, QA i jasne handoffy do ludzi.',
-      primaryCta: 'Czytaj artykuły',
-      primaryHref: '/pl/insights/',
-      secondaryCta: 'Pogadajmy o systemie',
-      secondaryHref: '/pl/contact/',
-      stats: [
-        {
-          value: 'Agenci',
-          label: 'Research i GTM'
-        },
-        {
-          value: 'MCP',
-          label: 'Orkiestracja narzędzi'
-        },
-        {
-          value: 'QA',
-          label: 'Human-in-the-loop'
-        }
-      ],
-      sections: [
-        {
-          title: 'Najpierw kontekst',
-          body: 'Dobre systemy AI nie zaczynają od promptu. Zaczynają od czystych danych, jasnych ról, ograniczeń i mierzalnej jakości.'
-        },
-        {
-          title: 'Operator workflows',
-          body: 'Najlepsze workflows są wystarczająco małe, żeby chodzić niezawodnie, i wystarczająco duże, żeby robić realną robotę dla systemu.'
-        },
-        {
-          title: 'Build on demand',
-          body: 'Jeśli SaaS nie pasuje, buduję wewnętrzne narzędzia albo agentów wpiętych bezpośrednio w CRM, content ops i analitykę.'
         }
       ]
     },
@@ -952,17 +791,17 @@ const lensCopy = Object.fromEntries(
 
 const allCopy = Object.fromEntries(
   localizedHomeList.map((locale) => [locale.key, { ...pageCopy[locale.key], ...lensCopy[locale.key] }]),
-) as Record<LocaleKey, Record<LocalizedPageSlug, Omit<LocalizedPageCopy, 'locale' | 'slug'>>>;
+) as Record<LocaleKey, Record<TemplatePageSlug, Omit<LocalizedPageCopy, 'locale' | 'slug'>>>;
 
 export const localizedPages: LocalizedPageCopy[] = localizedHomeList.flatMap((locale) =>
-  localizedPageSlugs.map((slug) => ({
+  templatePageSlugs.map((slug) => ({
     locale: locale.key,
     slug,
     ...allCopy[locale.key][slug],
   })),
 );
 
-export function getLocalizedPage(locale: LocaleKey, slug: LocalizedPageSlug): LocalizedPageCopy {
+export function getLocalizedPage(locale: LocaleKey, slug: TemplatePageSlug): LocalizedPageCopy {
   return {
     locale,
     slug,

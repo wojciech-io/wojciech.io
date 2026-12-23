@@ -1,7 +1,7 @@
 import { expect, test } from '@playwright/test';
 
 test.describe('AI Systems', () => {
-  for (const path of ['/ai-systems/', '/ar/ai-systems/']) {
+  for (const path of ['/ai-systems/', '/ar/ai-systems/', '/pl/ai-systems/', '/jp/ai-systems/']) {
     test(`${path}: the tabs and the approve button work`, async ({ page }) => {
       await page.goto(path);
       const box = page.locator('.ax');
@@ -12,7 +12,7 @@ test.describe('AI Systems', () => {
       await expect(box.getByRole('tabpanel')).toHaveCount(1);
 
       const win = box.locator('.aw-ui.aw-on');
-      await expect(win.locator('.aw-num')).toContainText('€166');
+      await expect(win.locator('.aw-num')).toContainText('166');
       await win.locator('.aw-btn').click();
       await expect(win.locator('.aw-win')).toHaveClass(/is-ok/);
       await expect(win.locator('.aw-done button')).toBeFocused();

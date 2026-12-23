@@ -1,59 +1,19 @@
 ---
-/* /ai-systems/ and /ar/ai-systems/: one page, two languages. The picture and the film come from scripts/render-arches.py,
+/* /ai-systems/ in nine languages, copy in src/data/aiSystemsPage.ts. The picture and the film come from scripts/render-arches.py,
    the apps from the Home (src/lib/homeApps.ts). DESIGN.md, 2026-12-23. */
 import CTABand from '../ui/CTABand.astro';
+import { AI_SYSTEMS_PAGE, type AiSystemsLang } from '../../data/aiSystemsPage';
+import { QUOTES } from '../../data/chrome';
 import { homeApps } from '../../lib/homeApps';
 import '../../../apps/revolution-home/src/apps.css';
 import '../../styles/ai-systems.css';
 
-interface Props { lang?: 'en' | 'ar' }
+interface Props { lang?: AiSystemsLang }
 const { lang = 'en' } = Astro.props;
-
-const T = {
-  en: {
-    h: ['AI in the architecture.', 'Not bolted on.'],
-    lede: 'I build AI into the system that brings you revenue, not into single tasks.',
-    see: 'See what I built',
-    loop: ['AI does the work.', 'You decide.'],
-    steps: {
-      signals: ['Signals', 'Website, ads, CRM'],
-      enrich: ['Enrich', 'AI finds the company and the person'],
-      score: ['Score', 'AI rates the fit from 0 to 100'],
-      decide: ['You decide', 'Nothing goes out without your yes'],
-      act: ['Act', 'AI sends the email or changes the ad'],
-      measure: ['Measure', 'Results feed the next round'],
-    },
-    yes: 'Yes', no: 'Not now',
-    apps: ['Try', 'the tools'],
-    appsLede: 'They run on sample data. Approve something and see what changes.',
-    pack: 'Take my agent.',
-    packLede: 'A free Claude Code folder. It finds companies like your best customers and drafts the first email.',
-    packGo: 'Get the free pack', packHref: '/packs/gtm-agent/',
-    sheets: ['Find', 'Check', 'Write'],
-  },
-  ar: {
-    h: ['الذكاء الاصطناعي في صميم المعمارية.', 'لا مُضافًا في النهاية.'],
-    lede: 'أبني الذكاء الاصطناعي داخل النظام الذي يجلب لك الإيرادات، لا داخل مهام متفرّقة.',
-    see: 'شاهد ما بنيته',
-    loop: ['الذكاء الاصطناعي يُنجز العمل.', 'والقرار لك.'],
-    steps: {
-      signals: ['الإشارات', 'الموقع والإعلانات وCRM'],
-      enrich: ['الإثراء', 'الذكاء الاصطناعي يجد الشركة والشخص'],
-      score: ['التقييم', 'الذكاء الاصطناعي يقيّم الملاءمة من 0 إلى 100'],
-      decide: ['القرار لك', 'لا يخرج شيء من دون موافقتك'],
-      act: ['التنفيذ', 'الذكاء الاصطناعي يرسل البريد أو يغيّر الإعلان'],
-      measure: ['القياس', 'النتائج تغذّي الجولة التالية'],
-    },
-    yes: 'نعم', no: 'ليس الآن',
-    apps: ['جرّب', 'الأدوات'],
-    appsLede: 'تعمل ببيانات تجريبية. وافق على شيء وشاهد ما يتغيّر.',
-    pack: 'خذ وكيلي.',
-    packLede: 'مجلد مجاني لـ Claude Code. يجد شركات تشبه أفضل عملائك ويكتب مسودة أول بريد.',
-    packGo: 'احصل على الحزمة المجانية', packHref: '/ar/packs/gtm-agent/',
-    sheets: ['بحث', 'تحقّق', 'كتابة'],
-  },
-}[lang];
-const s = T.steps;
+const base = lang === 'en' ? '' : `/${lang}`;
+const T = AI_SYSTEMS_PAGE[lang];
+const FIRMS = ['Vintermark Supply', 'Ostrelle Wholesale', 'Dravic Foods'];
+const says = QUOTES[1];
 const PIC = '/revolution/h/ai-systems';
 ---
 
@@ -69,39 +29,49 @@ const PIC = '/revolution/h/ai-systems';
 </section>
 
 <section class="ais-sec wrap">
-  <h2 class="t-h2 ais-h2">{T.loop[0]}<br />{T.loop[1]}</h2>
-  <ol class="ais-loop">
-    <li>
-      <h3>{s.signals[0]}</h3>
-      <div class="ais-art ais-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
-      <p>{s.signals[1]}</p>
-    </li>
-    <li class="is-ai">
-      <h3>{s.enrich[0]}</h3>
-      <div class="ais-art ais-card" aria-hidden="true"><b>A</b><i></i><i></i><i></i></div>
-      <p>{s.enrich[1]}</p>
-    </li>
-    <li class="is-ai">
-      <h3>{s.score[0]}</h3>
-      <div class="ais-art ais-score" aria-hidden="true">82</div>
-      <p>{s.score[1]}</p>
-    </li>
-    <li class="is-you">
-      <h3>{s.decide[0]}</h3>
-      <div class="ais-art ais-yes" aria-hidden="true"><b>{T.yes}</b><i>{T.no}</i></div>
-      <p>{s.decide[1]}</p>
-    </li>
-    <li class="is-ai">
-      <h3>{s.act[0]}</h3>
-      <div class="ais-art" aria-hidden="true"><svg viewBox="0 0 88 64"><rect x="1" y="1" width="86" height="62" rx="6" fill="#0a0a0a" /><path d="M11 14l33 24 33-24" fill="none" stroke="#d2ff00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
-      <p>{s.act[1]}</p>
-    </li>
-    <li>
-      <h3>{s.measure[0]}</h3>
-      <div class="ais-art" aria-hidden="true"><svg viewBox="0 0 96 64"><path d="M4 58 30 38 50 46 92 6" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
-      <p>{s.measure[1]}</p>
-    </li>
-  </ol>
+  <div class="ais-top">
+    <h2 class="t-h2 ais-h2 ais-h2--s">{T.agent[0]} <span>{T.agent[1]}</span></h2>
+    <a href={`${base}/packs/gtm-agent/`} class="btnx btnx--ink" data-mp-cta={T.agentGo} data-mp-location="ai_systems_pack">{T.agentGo}</a>
+  </div>
+  <div class="ais-four">
+    <article>
+      <div class="ais-pic ais-find" aria-hidden="true">
+        {FIRMS.map((name, i) => <div class="ais-ui"><i>{name[0]}</i><b dir="ltr">{name}</b><small>{T.when[i]}</small><span>{T.signals[i]}</span></div>)}
+      </div>
+      <h3>{T.cards[0][0]}</h3>
+      <p>{T.cards[0][1]}</p>
+    </article>
+    <article>
+      <div class="ais-pic" aria-hidden="true">
+        <div class="ais-ui ais-fit">
+          <div><b dir="ltr">{FIRMS[0]}</b><strong dir="ltr">9 / 10</strong></div>
+          {T.facts.map((fact) => <div><svg viewBox="0 0 20 20" width="20" height="20"><path d="M4.5 10.5 8 14l7.5-8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" /></svg>{fact}</div>)}
+        </div>
+      </div>
+      <h3>{T.cards[1][0]}</h3>
+      <p>{T.cards[1][1]}</p>
+    </article>
+    <article>
+      <div class="ais-pic" aria-hidden="true">
+        <div class="ais-ui ais-draft">
+          <small>{T.draft[0]}</small>
+          <p>{T.draft[1]}</p>
+          <p><mark>{T.draft[2]}</mark>{T.draft[3]}</p>
+          <p>{T.draft[4]}<i></i></p>
+        </div>
+      </div>
+      <h3>{T.cards[2][0]}</h3>
+      <p>{T.cards[2][1]}</p>
+    </article>
+    <article>
+      <div class="ais-pic is-dark" aria-hidden="true">
+        <div class="ais-ui ais-gate"><small dir="ltr">{FIRMS[0]}</small><b>{T.gate[0]}</b><div><span>{T.gate[1]}</span><span>{T.gate[2]}</span></div></div>
+      </div>
+      <h3>{T.cards[3][0]}</h3>
+      <p>{T.cards[3][1]}</p>
+    </article>
+  </div>
+  <p class="ais-note">{T.note}</p>
 </section>
 
 <section class="ais-sec wrap" id="tools">
@@ -110,37 +80,17 @@ const PIC = '/revolution/h/ai-systems';
   <Fragment set:html={homeApps(lang)} />
 </section>
 
-<section class="ais-pack">
-  <div class="wrap">
-    <div class="ais-pack__t">
-      <h2 class="t-h2 ais-h2">{T.pack}</h2>
-      <p>{T.packLede}</p>
-      <a href={T.packHref} class="btnx btnx--ink" data-mp-cta={T.packGo} data-mp-location="ai_systems_pack">{T.packGo}</a>
+<section class="ais-sec wrap">
+  <figure class="ais-says">
+    <img src={says.pic} width="800" height="704" alt="" loading="lazy" decoding="async" />
+    <div>
+      <blockquote lang="en" dir="ltr">{says.q}</blockquote>
+      <figcaption><b>{says.who}</b>, {T.quoteRole}</figcaption>
     </div>
-    <div class="ais-folder" aria-hidden="true">
-      {T.sheets.map((t) => <div><b>{t}</b><i></i><i></i><i></i></div>)}
-      <span dir="ltr">gtm-agent</span>
-    </div>
-  </div>
+  </figure>
 </section>
 
-{lang === 'ar' ? (
-  <CTABand
-    picture="keys"
-    heading="أين يفيدك الذكاء الاصطناعي في مسار مبيعاتك؟"
-    subtext="ثلاثون دقيقة عن مسار المبيعات لديك. تصلك الخطوة التالية مكتوبة في اليوم نفسه."
-    cta="احجز مكالمة"
-    ctaHref="/ar/contact/"
-    ctaSecondary="اقرأ الرؤى"
-    ctaSecondaryHref="/ar/insights/"
-  />
-) : (
-  <CTABand
-    picture="keys"
-    heading="Where would AI pay off in your pipeline?"
-    subtext="Thirty minutes on your pipeline. You get a written next step the same day."
-  />
-)}
+<CTABand picture="keys" heading={T.ask} subtext={T.askLede} cta={T.call} ctaHref={`${base}/contact/`} ctaSecondary={T.read} ctaSecondaryHref={T.readHref} />
 
 <script>
   import { startHomeApps } from '../../lib/homeAppsClient';

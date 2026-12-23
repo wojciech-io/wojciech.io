@@ -6,6 +6,7 @@ import { localizedHome, localizedHomeList } from '../data/locales';
 import {
   localizedPages,
   localizedPageSlugs,
+  templatePageSlugs,
   getLocalizedPage,
   localizedPageAlternates,
   htmlLangForLocale,
@@ -116,7 +117,7 @@ describe('localizedPages', () => {
   });
 
   it('has one entry per locale × page combination', () => {
-    expect(localizedPages.length).toBe(EXPECTED_LOCALES.length * EXPECTED_SLUGS.length);
+    expect(localizedPages.length).toBe(EXPECTED_LOCALES.length * templatePageSlugs.length);
   });
 
   it('each entry has a non-empty locale, slug, title, description, h1, and lead', () => {
@@ -197,7 +198,7 @@ describe('localizedPages', () => {
 describe('localizedPages helper functions', () => {
   it('getLocalizedPage returns the correct entry for a locale/slug pair', () => {
     for (const locale of EXPECTED_LOCALES) {
-      for (const slug of EXPECTED_SLUGS) {
+      for (const slug of templatePageSlugs) {
         const page = getLocalizedPage(locale, slug);
         expect(page.locale).toBe(locale);
         expect(page.slug).toBe(slug);
