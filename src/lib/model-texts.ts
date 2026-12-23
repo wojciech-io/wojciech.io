@@ -24,7 +24,7 @@ const places = (m: Model) => jobsOf(m.name).map((j) => `${j.rank}/${j.of}`);
 function numbersOf(m: Model): string[] {
   const { what, good, bad } = about(m);
   const said = [m.priceIn !== undefined && money(m.priceIn), m.priceOut !== undefined && money(m.priceOut), m.context && tokens(m.context), m.speed, m.index, m.task && money(m.task),
-    m.minutes && Math.round(m.minutes), ...jobsOf(m.name).flatMap((j) => [j.rank, j.of]), what, good, bad];
+    m.minutes && Math.round(m.minutes), m.retired?.split('-').join(' '), ...jobsOf(m.name).flatMap((j) => [j.rank, j.of]), what, good, bad];
   return said.filter(Boolean).flatMap((x) => numbersIn(String(x)));
 }
 /** Whether a text still agrees with the data of the models it speaks about. */

@@ -1,4 +1,6 @@
 import { describe, it, expect, beforeAll } from 'vitest';
+import { MODELS } from '../../src/data/models';
+import { MEDIA } from '../../src/lib/media';
 import { html, jsonLd, requireDist } from './helpers';
 
 /**
@@ -70,5 +72,31 @@ describe.each(LOCALES)('the terms on %s/models/method/', (prefix) => {
     expect(doc).toMatch(/<a href="https:\/\/creativecommons\.org\/licenses\/by\/4\.0\/(deed\.[a-z]{2})?" rel="license noopener">/);
     expect(doc).toContain('wojciech.io/models, CC BY 4.0');
     expect(doc).toContain('href="#lists"');
+  });
+});
+
+/** The text of a piece of HTML, as a reader sees it. */
+const seen = (s: string) => s.replace(/<[^>]+>/g, '').replace(/&#(\d+);/g, (_, n: string) => String.fromCodePoint(Number(n))).replace(/&#x([0-9a-f]+);/gi, (_, n: string) => String.fromCodePoint(parseInt(n, 16)))
+  .replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+
+describe.each(LOCALES)('questions on the model pages under %s/models/', (prefix) => {
+  it('are in the data of every page, word for word as the page shows them', () => {
+    requireDist();
+    const wrong: string[] = [];
+    for (const { slug } of [...MODELS, ...MEDIA]) {
+      const path = `${prefix}/models/${slug}/`;
+      const doc = html(path);
+      const sets = nodes(doc).filter((n) => n['@type'] === 'FAQPage') as { '@id': string; mainEntity: { name: string; acceptedAnswer: { text: string } }[] }[];
+      if (sets.length !== 1) { wrong.push(`${path}: ${sets.length} FAQPage`); continue; }
+      if (sets[0]['@id'] !== `https://wojciech.io${path}#faq`) wrong.push(`${path}: ${sets[0]['@id']}`);
+      const shown = [...doc.matchAll(/<dt[^>]*>([\s\S]*?)<\/dt>\s*<dd[^>]*>([\s\S]*?)<\/dd>/g)].map((x) => `${seen(x[1])}|${seen(x[2])}`);
+      const asked = sets[0].mainEntity.map((q) => `${q.name}|${q.acceptedAnswer.text}`);
+      if (asked.length < 3) wrong.push(`${path}: ${asked.length} questions`);
+      for (const q of asked) {
+        if (!shown.includes(q)) wrong.push(`${path}: not on the page: ${q.slice(0, 80)}`);
+        if (/\{[^}]+\}|\d{4}-\d{2}-\d{2}/.test(q)) wrong.push(`${path}: a raw value: ${q}`);
+      }
+    }
+    expect(wrong).toEqual([]);
   });
 });
