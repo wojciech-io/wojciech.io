@@ -111,7 +111,7 @@ function spots(t) {
   R.forEach((r,i) => { const g = groupOf(r), [x0,y0] = SPOTS[g] || [2048,2048], k = n[g] = (n[g] ?? -1) + 1, a = k*2.39996, q = 11*Math.sqrt(k), x = x0+Math.cos(a)*q, y = y0+Math.sin(a)*q; out[2*i] = t ? y : x; out[2*i+1] = t ? 4096-x : y; });
   return out;
 }
-function relax() { live = true; $('#again').disabled = true; G.render(1); G.start(1); label(); $('#stat').textContent = 'Układam sieć: linki ściągają strony do siebie, a działy trzymają się razem.'; }
+function relax() { live = true; $('#again').disabled = true; G.render(1); G.start(1); label(); $('#stat').textContent = 'Układam sieć…'; }
 function web() {
   const el = $('#web'), W = el.clientWidth; if (!W) return;
   if (noGL) return;
@@ -177,7 +177,7 @@ function labels() {
 const short = r => r.pg.b.id === 'models' && r.h ? r.h : r.t.split(/ [·|] /)[0];
 const cut = l => l.length > 3 ? [l[0],l[1],l[2] + '…'] : l;
 const wrap = (t,n) => t.split(' ').reduce((a,w) => { const l = a[a.length-1]; if (l && (l + ' ' + w).length <= n) a[a.length-1] = l + ' ' + w; else a.push(w); return a; },[]);
-const hint = () => { $('#stat').textContent = touch ? 'Dotknij nazwy działu, żeby go przybliżyć, albo punktu, żeby zobaczyć stronę i jej linki.' : 'Kliknij nazwę działu, żeby go przybliżyć. Najedź na punkt, żeby zobaczyć jego linki, kliknij, żeby otworzyć szczegóły. Ctrl albo ⌘ i kółko myszy przybliża.'; $('#more').hidden = true; };
+const hint = () => { $('#stat').textContent = touch ? 'Dotknij działu albo punktu.' : 'Kliknij dział albo punkt. Ctrl lub ⌘ i kółko myszy przybliża.'; $('#more').hidden = true; };
 function find(x,y) { let best = null, d = touch ? 18 : 9; if (live) return null; for (let i = 0; i < R.length; i++) { const [a,b] = at(i), q = Math.hypot(a-x,b-y) - G.spaceToScreenRadius(G.getPointRadiusByIndex(i) || 4); if (q < d) { d = q; best = R[i]; } } return best; }
 function pick(r) {
   if (r === near) return; near = r; $('#gl').classList.toggle('hot',!!r); lines(); if (!r) return hint();
@@ -257,18 +257,18 @@ $('#metric').addEventListener('click', e => { const m = e.target.dataset.m; if (
 
 function fixes() {
   const L = [
-    {t:'Język w kodzie zgodny z adresem', d:'Adres mówi jedno, a kod strony podaje inny język.', set:{c:'lang'}},
-    {t:'Dane o rodzaju strony', d:'Google i AI powinny wiedzieć z danych, czym jest strona: artykułem, usługą, aplikacją albo listą.', set:{c:'kind'}},
-    {t:'Dane FAQPage na stronach modeli', d:'Pytania i odpowiedzi są w treści, brakuje ich zapisu w danych strukturalnych.', set:{b:'m-one',c:'faq'}},
-    {t:'Źródła w krótkich poradnikach', d:'Tekst linkuje do mniej niż dwóch cudzych źródeł.', set:{b:'i-short',c:'sources'}},
-    {t:'Źródła w artykułach porównawczych', d:'Teksty porównawcze podają liczby, więc potrzebują co najmniej dwóch źródeł.', set:{b:'i-vs',c:'sources'}},
-    {t:'Data aktualizacji w danych', d:'Dane strukturalne nie podają daty zmiany.', set:{c:'date'}},
-    {t:'Linki do strony', d:'Do strony linkują w treści mniej niż trzy inne strony.', set:{c:'inlinks'}},
-    {t:'Artykuły we wszystkich językach', d:'Tu brakuje wersji w co najmniej jednym języku. Najpierw warto tłumaczyć te, które mają ruch.', set:{b:'insights',x:'any'}, addr:true}
+    {t:'Język w kodzie zgodny z adresem', set:{c:'lang'}},
+    {t:'Rodzaj strony w danych strukturalnych', set:{c:'kind'}},
+    {t:'FAQPage na stronach modeli', set:{b:'m-one',c:'faq'}},
+    {t:'Dwa źródła w krótkich poradnikach', set:{b:'i-short',c:'sources'}},
+    {t:'Dwa źródła w artykułach porównawczych', set:{b:'i-vs',c:'sources'}},
+    {t:'Data aktualizacji w danych strukturalnych', set:{c:'date'}},
+    {t:'Linki z trzech innych stron', set:{c:'inlinks'}},
+    {t:'Artykuły w 9 językach', set:{b:'insights',x:'any'}, addr:true}
   ];
   const save = F;
   $('#fix ol').innerHTML = L.map((x,i) => { F = {...F0,...x.set}; const h = R.filter(hit), n = x.addr ? new Set(h.map(r => r.p)).size : h.length; x.n = n; return {n,i,x}; }).sort((a,b) => !a.n - !b.n).map(({n,i,x}) =>
-    `<li><b class="st ${n ? '' : 'yes'}">${n ? `Brakuje<small class="n">${(x.addr ? addrs : pages)(n)}</small>` : 'Jest'}</b><div><h3>${x.t}</h3>${n ? `<p>${x.d}</p>` : ''}</div>${n ? `<button class="btn" data-f="${i}">Pokaż strony</button>` : ''}</li>`).join('');
+    `<li><b class="st ${n ? '' : 'yes'}">${n ? `Brakuje<small class="n">${(x.addr ? addrs : pages)(n)}</small>` : 'Jest'}</b><div><h3>${x.t}</h3></div>${n ? `<button class="btn" data-f="${i}">Pokaż strony</button>` : ''}</li>`).join('');
   F = save;
   $('#fix ol').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { set({...F0,...L[b.dataset.f].set}); $('#pages').scrollIntoView({behavior:'auto'}); } };
 }
