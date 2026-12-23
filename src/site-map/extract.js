@@ -8,7 +8,8 @@ const NOT_SOURCE = /(^|\.)(cal\.com|threads\.net|reddit\.com|creativecommons\.or
 const ENT = {amp:'&',lt:'<',gt:'>',quot:'"',apos:"'",nbsp:'\u00a0'};
 const text = s => s.replace(/&(#x?[\da-f]+|[a-z]+);/gi, (m,e) => e[0] === '#' ? String.fromCodePoint(/^#x/i.test(e) ? parseInt(e.slice(2),16) : +e.slice(1)) : ENT[e.toLowerCase()] ?? m);
 const strip = s => text(s.replace(/<[^>]*>/g,' ')).replace(/\s+/g,' ').trim();
-const attr = (tag,name) => { const m = tag.match(new RegExp(`\\s${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`,'i')); return m ? text(m[1] ?? m[2] ?? m[3]) : ''; };
+const ATTR = /([^\s"'<>/=]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/g;
+const attr = (tag,name) => { for (const m of tag.matchAll(ATTR)) if (m[1].toLowerCase() === name) return text(m[2] ?? m[3] ?? m[4]); return ''; };
 
 /** Adres strony rozbity na język i ścieżkę bez języka. */
 export function split(path) { const m = path.match(/^\/([a-z]{2})(\/.*)$/); return m && LANGS.includes(m[1]) ? {l:m[1],p:m[2]} : {l:'en',p:path}; }
