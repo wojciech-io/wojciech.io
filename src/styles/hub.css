@@ -1,0 +1,69 @@
+/* The story on /models/: src/components/hub/Story.astro. Black rooms with a film that follows the scroll, and white pages with
+   the thing itself, in turn. One lime area, at the end. */
+.hs { --side: max(32px, calc(50% - 688px)); --top: 64px; --room: calc(100svh - var(--top)); --gap: clamp(88px, 11vw, 168px); margin-top: var(--gap); }
+.hs :is(h2, h3, p, ul, ol, figure) { margin: 0; padding: 0; } .hs :is(ul, ol) { list-style: none; } .hs a:not(.btnx) { color: inherit; text-decoration: none; }
+.hs-w { padding-inline: var(--side); }
+.hs-h { font: var(--w-head) clamp(2.5rem, 5.6vw, 5.5rem)/.98 var(--font); letter-spacing: -.05em; text-wrap: balance; }
+.hs-p { max-width: 34em; color: var(--ink-2); font: var(--w-text) var(--fs-h5)/1.45 var(--font); text-wrap: pretty; }
+.hs header { display: grid; justify-items: start; gap: 24px; }
+
+/* a black room: the film fills it, the words stand at the bottom */
+.hs-film { --paper: #050505; --ink: #fff; --ink-2: rgb(255 255 255 / .78); --line-strong: rgb(255 255 255 / .3); position: relative; height: 230svh; background: #050505; color: #fff; }
+.hs-film__s { position: sticky; top: var(--top); display: grid; align-items: end; height: var(--room); min-height: 480px; overflow: hidden; }
+.hs-film canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 0; background: 50% 0 / cover no-repeat; }
+.hs-film__s::after { content: ""; position: absolute; inset: 34% 0 0; background: linear-gradient(transparent, rgb(5 5 5 / .84) 46%, #050505); }
+.hs-film .hs-w { position: relative; z-index: 1; padding-bottom: clamp(32px, 6svh, 72px); }
+.hs-why { height: 420svh; }
+.hs-beats { display: grid; align-items: end; } .hs-beats p { grid-area: 1 / 1; max-width: 13em; opacity: 0; translate: 0 40px; transition: opacity .35s var(--ease-ui), translate .6s var(--ease-out); } .hs-beats .is-past { translate: 0 -40px; } .hs-beats .is-on { opacity: 1; translate: none; }
+.hs-say { display: grid; gap: 20px; } .hs-say .hs-h { max-width: 12em; } .hs-say .hs-p { max-width: 38em; } .hs-acts { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
+
+/* a name for each job: the line in the middle of the window is the bright one */
+.hs-jobs { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 8fr); gap: 48px clamp(40px, 6vw, 112px); padding-block: var(--gap); }
+.hs-jobs header { position: sticky; top: calc(var(--top) + 48px); align-self: start; } .hs-jobs .hs-h { font-size: clamp(2.5rem, 4.4vw, 4.25rem); }
+.hs-jobs li { border-top: 1px solid var(--line); } .hs-jobs li:last-child { border-bottom: 1px solid var(--line); }
+.hs-jobs li a { display: grid; grid-template-columns: 32px minmax(0, 1fr) minmax(0, 300px); align-items: center; gap: 20px; padding: 22px 0; } .hs-jobs li b { font: var(--w-head) clamp(1.75rem, 2.7vw, 2.625rem)/1.05 var(--font); letter-spacing: -.04em; }
+.hs-jobs li a > span { display: flex; align-items: center; gap: 16px; font: var(--w-ui) var(--fs-ui)/1.3 var(--font); } .hs-jobs small { display: block; margin-top: 3px; color: var(--ink-2); font: var(--w-text) 14px/1.3 var(--font); }
+.hs-all a:focus-visible, .hs-jobs li a:focus-visible, .hs-pairs a:focus-visible, .hs-pairs ul:focus-visible { outline: 2px solid currentColor; outline-offset: 4px; border-radius: var(--r-xs); }
+
+/* what the same money buys: one sheet, or a pile that opens while you scroll */
+.hs-bill { overflow: hidden; background: var(--paper-2); } .hs-bill > .hs-w { display: grid; gap: clamp(48px, 6vw, 88px); padding-block: var(--gap) 0; } .hs-bill .hs-h { max-width: 13em; } .hs-bill .hs-p { max-width: 40em; }
+.hs-bill__two { display: grid; grid-template-columns: 1fr 1.9fr; gap: 28px clamp(20px, 5vw, 88px); } .hs-bill figure { display: grid; grid-row: span 2; grid-template-rows: subgrid; align-content: start; } .hs-bill figcaption { order: -1; }
+.hs-bill figcaption { color: var(--ink-2); font: var(--w-text) var(--fs-h5)/1.3 var(--font); } .hs-bill figcaption b { display: block; margin-bottom: 8px; color: var(--ink); font: var(--w-head) clamp(2.5rem, 5.6vw, 5.5rem)/.9 var(--font); letter-spacing: -.055em; }
+.hs-pile { --w: clamp(120px, 23vw, 340px); position: relative; height: calc(var(--w) * .92); } .hs-pile i { position: absolute; inset-inline-start: calc(var(--i, 0) * (100% - var(--w)) / max(1, var(--many, 2) - 1) * var(--open, 1)); top: 0; display: grid; place-items: center; width: var(--w); aspect-ratio: 5 / 7; border-radius: var(--r-md); background: linear-gradient(165deg, #3b3f42, #141516 60%); color: #fff; box-shadow: 0 30px 60px -20px rgb(10 10 10 / .5); }
+.is-more .hs-pile i { background: linear-gradient(165deg, #f2ffad, #D2FF00 40%, #b7de00); color: #0a0a0a; box-shadow: -14px 0 30px -14px rgb(10 10 10 / .35), 0 30px 60px -20px rgb(10 10 10 / .4); } .hs-pile svg { width: 46%; height: auto; }
+
+/* two next to each other */
+.hs-pairs { overflow: hidden; background: #050505; color: #fff; padding-block: 24px clamp(64px, 8vw, 112px); }
+.hs-pairs ul { display: flex; gap: 20px; padding-inline: var(--side); overflow-x: auto; scroll-snap-type: x proximity; scroll-padding-inline: var(--side); scrollbar-width: none; } .hs-pairs li { flex: 0 0 clamp(280px, 33vw, 480px); scroll-snap-align: start; }
+.hs-pairs__a { position: relative; display: block; aspect-ratio: 8 / 5; overflow: hidden; border-radius: var(--r-md); } .hs-pairs a > b { display: block; margin-top: 16px; font: var(--w-head) var(--fs-h5)/1.25 var(--font); letter-spacing: -.02em; } .hs-pairs a > b small { color: rgb(255 255 255 / .6); font: inherit; }
+
+/* all of them, by name */
+.hs-all { display: grid; gap: clamp(56px, 7vw, 104px); padding-block: var(--gap); } .hs-all > div { display: grid; gap: 56px; }
+.hs-all__k { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 16px 32px; padding-top: 24px; border-top: 1px solid var(--line-strong); } .hs-all h3 { font: var(--w-head) var(--fs-h5)/1.3 var(--font); letter-spacing: -.02em; } .hs-all h3 span { color: var(--ink-3); }
+.hs-all__k ul { display: flex; flex-wrap: wrap; gap: 6px 32px; } .hs-all li a { display: inline-flex; align-items: center; gap: .36em; min-height: 44px; font: var(--w-head) clamp(1.375rem, 2.2vw, 2.125rem)/1.15 var(--font); letter-spacing: -.035em; } .hs-all li svg { flex: none; width: .82em; height: .82em; }
+
+/* the end: the one lime area, every job as a way back to the prompt */
+.hs-end { background: var(--lime); color: #0a0a0a; } .hs-end .hs-w { display: grid; gap: clamp(32px, 4vw, 56px); padding-block: clamp(72px, 9vw, 136px); } .hs-end ul { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); column-gap: clamp(20px, 3vw, 48px); border-bottom: 1px solid rgb(10 10 10 / .24); }
+/* sixteen lines in even columns: fifteen jobs and the table of all of them. No tiles: lime, ink and a hairline */
+.hs-end li { border-top: 1px solid rgb(10 10 10 / .24); } .hs-end li a { display: flex; align-items: center; gap: 14px; height: 100%; min-height: 84px; padding: 14px 0; font: var(--w-head) clamp(1.25rem, 1.75vw, 1.625rem)/1.12 var(--font); letter-spacing: -.03em; text-wrap: balance; } .hs-end li svg { flex: none; }
+.hs-end a:focus-visible { outline: 2px solid #0a0a0a; outline-offset: 3px; }
+
+@media (prefers-reduced-motion: no-preference) {
+  .is-live.hs .hs-jobs li a { opacity: .34; transition: opacity .3s var(--ease-ui); } .is-live.hs .hs-jobs li:is(.is-lit, :focus-within) a { opacity: 1; }
+  @supports (animation-timeline: view()) { .hs-all li { animation: hs-up both linear; animation-timeline: view(); animation-range: entry 0% entry 90%; } @keyframes hs-up { from { opacity: .15; translate: 0 26px; } } }
+}
+@media (prefers-reduced-motion: reduce) { .hs-beats p { transition: none; translate: none; } }
+@media (hover: hover) { .is-live.hs .hs-jobs li a:hover { opacity: 1; } .hs-all li a:hover, .hs-pairs a:hover b { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .16em; } .hs-end li a:hover span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: .16em; } .hs-film .btnx--lime:hover { background: #fff; color: #0a0a0a; } }
+.hs-h:lang(ar) { line-height: 1.24; letter-spacing: 0; } .hs :is(b, h3, li a):lang(ar) { letter-spacing: 0; } .hs-h:lang(jp), .hs-h:lang(ja) { line-height: 1.12; letter-spacing: -.02em; } .hs-h:lang(de) { hyphens: auto; }
+
+@media (max-width: 899px) {
+  .hs { --side: 20px; --top: 60px; }
+  .hs-film__s::after { inset: 30% 0 0; background: linear-gradient(transparent, rgb(5 5 5 / .9) 40%, #050505 70%); } .hs-film canvas { height: 66%; } .hs-film .hs-w { padding-bottom: 40px; } .hs-film .hs-beats { align-self: start; align-items: start; margin-top: calc(var(--room) * .56); }
+  .hs-beats p { font-size: clamp(1.875rem, 8.4vw, 3.5rem); line-height: 1.04; }
+  .hs-p { font-size: var(--fs-lead); } .hs-jobs { grid-template-columns: minmax(0, 1fr); } .hs-jobs header { position: static; }
+  .hs-jobs li a { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; padding: 16px 0; } .hs-jobs li b { font-size: clamp(1.25rem, 6.4vw, 2rem); hyphens: auto; } .hs-jobs li b:lang(de) { font-size: clamp(1.125rem, 5.2vw, 1.75rem); } .hs-jobs li a .ky { --kz: 38px !important; } .hs-jobs li a > svg { display: none; } .hs-jobs li a > span { flex-direction: row-reverse; text-align: end; gap: 12px; }
+  .hs-end ul { grid-template-columns: repeat(2, minmax(0, 1fr)); } .hs-end li a { gap: 12px; min-height: 68px; font-size: 1.125rem; letter-spacing: -.02em; hyphens: auto; } .hs-end li svg { width: 24px; height: 24px; } .hs-end li span { min-width: 0; }
+  .hs-bill__two { grid-template-columns: 1fr 2.1fr; } .hs-bill figcaption { font-size: 15px; text-wrap: balance; } .hs-all__k { grid-template-columns: minmax(0, 1fr); } .hs-all__k ul { gap: 0 20px; } .hs-all li a { font-size: 1.125rem; letter-spacing: -.02em; } .hs-pairs li { flex-basis: 82%; } .hs-pairs ul { gap: 14px; }
+}
+@media print { .hs-film { height: auto; background: none; color: #000; } .hs-film__s { position: static; height: auto; min-height: 0; } .hs-film canvas, .hs-film__s::after { display: none; } .hs-beats p { grid-area: auto; opacity: 1; translate: none; } }
+:root[lang^="ja"] .hs { word-break: auto-phrase; line-break: strict; }
