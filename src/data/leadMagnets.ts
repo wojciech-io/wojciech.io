@@ -32,6 +32,17 @@ export interface LeadMagnet {
   offer?: { heading: string; body: string };
   cta: { heading: string; button: string };
   meta: { title: string; description: string };
+  /** Id of its picture, see `drawnCover`. */
+  cover: string;
+  /** First published, and the last day the page or a file changed (YYYY-MM-DD). Shown on the page and in its data. */
+  published: string;
+  updated: string;
+  /** What the files are, for `learningResourceType`. */
+  kind: string;
+  /** Three points out of the files, word for word or shortened, so a visitor sees the quality before signing up. */
+  sample: { heading: string; items: { t: string; d: string }[] };
+  /** Pages on this site about the same problem. */
+  related: { kind: 'Case' | 'Problem' | 'Article' | 'Service'; title: string; href: string }[];
   /** Short label for the /resources/ card. */
   card: { description: string; tags: string[]; label: string };
 }
@@ -75,6 +86,23 @@ export const LEAD_MAGNETS: LeadMagnet[] = [
       description:
         'A 15-point checklist and test-submission sheet to check that a website form reaches your CRM with its source, owner and response clock.',
     },
+    cover: 'page-library',
+    published: '2026-11-20',
+    updated: '2026-12-22',
+    kind: 'Checklist',
+    sample: {
+      heading: 'Three of the four stop points',
+      items: [
+        { t: '7. One written routing rule decides the owner.', d: 'Pass if you can state the rule in one sentence per form and the CRM follows it. Fail looks like owners assigned by whoever sees the lead first.' },
+        { t: '8. A fallback owner catches the no-match case.', d: 'Pass if a submission that matches no rule goes to one person or a queue someone watches daily. Fail looks like an unassigned view nobody opens.' },
+        { t: '12. A repeat submission links to the existing person or company.', d: 'Pass if the same email submitting twice updates or links to one contact. Fail looks like two contacts, or a second request that silently overwrote the first.' },
+      ],
+    },
+    related: [
+      { kind: 'Case', title: 'Form-to-CRM handoff', href: '/work/form-to-crm-handoff/' },
+      { kind: 'Problem', title: 'Leads go cold after the first call', href: '/solutions/leads-go-cold/' },
+      { kind: 'Article', title: 'Your CRM is an expensive address book. Here is how to fix that.', href: '/insights/b2b-crm-revenue-operations-system-guide/' },
+    ],
     card: {
       description:
         'A 15-point checklist and a test-submission sheet that show whether a website enquiry reaches your CRM with its source, an owner and a response clock.',
@@ -132,6 +160,23 @@ export const LEAD_MAGNETS: LeadMagnet[] = [
       description:
         'Ten rules, a write-proposal schema and an evaluator prompt that put a person between an AI draft and a CRM update.',
     },
+    cover: 'claude-duet-consent-boundary',
+    published: '2026-11-20',
+    updated: '2026-12-22',
+    kind: 'Schema and rules',
+    sample: {
+      heading: 'Three of the ten rules',
+      items: [
+        { t: '2. One write boundary.', d: 'Exactly one function writes to the CRM. It accepts an approved proposal and nothing else.' },
+        { t: '4. Every value needs evidence.', d: 'Every populated field carries a verbatim excerpt from the source. If you cannot point to one, the field stays empty.' },
+        { t: '8. Approval binds to a revision and an action.', d: 'The reviewer approves revision N going to one destination. Any edit creates revision N+1 that needs a new approval.' },
+      ],
+    },
+    related: [
+      { kind: 'Article', title: 'Claude Duet: the consent boundary is the real product', href: '/insights/claude-duet-consent-boundary/' },
+      { kind: 'Problem', title: 'Fix the CRM without starting over', href: '/solutions/crm-is-a-mess/' },
+      { kind: 'Article', title: 'Why CRM-first beats prompt-first in AI adoption', href: '/insights/crm-first-ai-adoption/' },
+    ],
     card: {
       description:
         'Ten rules, a write-proposal schema and an evaluator prompt that keep an AI step from changing your CRM until a person has approved one version.',
@@ -183,6 +228,23 @@ export const LEAD_MAGNETS: LeadMagnet[] = [
       description:
         'A 30-question sheet, counting method and monthly log to check whether AI answers cite a correct page on your site.',
     },
+    cover: 'agentic-visibility-ai-agents-as-customers',
+    published: '2026-11-20',
+    updated: '2026-12-22',
+    kind: 'Test set',
+    sample: {
+      heading: 'How the kit counts an answer',
+      items: [
+        { t: 'Mention', d: 'The answer names your brand, product or domain in its text. A mention without a link is only a mention.' },
+        { t: 'Correct citation', d: 'The answer links to a working page on your domain, and the claim it attributes to that page is on it.' },
+        { t: 'Correct answer', d: 'The answer contains the facts you wrote down for that question and states nothing your page contradicts.' },
+      ],
+    },
+    related: [
+      { kind: 'Article', title: 'Agents are becoming customers. GEO only covers the first step', href: '/insights/agentic-visibility-ai-agents-as-customers/' },
+      { kind: 'Service', title: 'Marketing traced to pipeline', href: '/marketing/' },
+      { kind: 'Problem', title: 'Nobody trusts the number', href: '/solutions/nobody-trusts-the-number/' },
+    ],
     card: {
       description:
         'A sheet of 30 repeatable buyer questions and a counting method for AI citations and the visits they bring.',
@@ -224,6 +286,23 @@ export const LEAD_MAGNETS: LeadMagnet[] = [
       description:
         'A 20-point checklist and redirect map template for moving a company site off WordPress without losing search traffic, content or consent.',
     },
+    cover: 'enterprise-website-replatform-without-losing-pipeline',
+    published: '2026-12-20',
+    updated: '2026-12-22',
+    kind: 'Checklist',
+    sample: {
+      heading: 'Three of the twenty points',
+      items: [
+        { t: '1. Every old URL is in one list.', d: 'Pass if one sheet holds every URL the old site answers. Fail looks like a list built from the sitemap only, which misses most attachment and tag URLs.' },
+        { t: '3. Every URL has a decision.', d: 'Pass if each row says keep, move, merge or retire, with a reason. Fail looks like “we will redirect everything to the home page”.' },
+        { t: '6. Every redirect reaches a live page in one hop.', d: 'Pass if a test follows every rule and fails on a chain, a loop or a target that does not answer 200. Fail looks like a map checked by clicking ten links.' },
+      ],
+    },
+    related: [
+      { kind: 'Case', title: 'Website migration', href: '/work/website-migration/' },
+      { kind: 'Article', title: 'From WordPress to Astro with an editor the team can use', href: '/insights/wordpress-to-astro-workers-visual-editor/' },
+      { kind: 'Article', title: 'Replatforming a large B2B website without losing the pipeline', href: '/insights/enterprise-website-replatform-without-losing-pipeline/' },
+    ],
     card: {
       description:
         'A 20-point checklist and a redirect map template for moving a company site off WordPress without losing search traffic, content or consent.',
@@ -270,6 +349,23 @@ export const LEAD_MAGNETS: LeadMagnet[] = [
       description:
         'A spreadsheet template that turns every software tool into one monthly line, checked against the books, with the guesses counted.',
     },
+    cover: 'saas-tool-costs-ledger-growth-dashboard',
+    published: '2026-12-20',
+    updated: '2026-12-22',
+    kind: 'Spreadsheet template',
+    sample: {
+      heading: 'Three of the seven rules',
+      items: [
+        { t: '1. One row per tool, free ones too.', d: 'A free plan with a usage limit is a cost waiting to happen. If it is not on the list, nobody notices when it starts to charge.' },
+        { t: '3. Say how sure you are.', d: 'An unknown amount stays marked as unknown. Never type a zero to make the total look complete.' },
+        { t: '4. The books never overwrite the ledger.', d: 'Change the ledger only after a person has looked at the difference and knows the reason: more seats, a price change, a late invoice.' },
+      ],
+    },
+    related: [
+      { kind: 'Case', title: 'Tool cost ledger and growth dashboard', href: '/work/tool-cost-ledger/' },
+      { kind: 'Article', title: 'Know what your SaaS tools cost, and trust the growth numbers', href: '/insights/saas-tool-costs-ledger-growth-dashboard/' },
+      { kind: 'Problem', title: 'Nobody trusts the number', href: '/solutions/nobody-trusts-the-number/' },
+    ],
     card: {
       description:
         'A spreadsheet that turns every software tool you pay for into one monthly line and checks it against the books once a month.',

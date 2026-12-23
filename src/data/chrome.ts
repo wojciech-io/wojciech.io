@@ -36,7 +36,6 @@ export function chromeText(locale: UiLocale) {
 
 /** Languages with their own insights index. The others read the English one. */
 const INSIGHTS_IN = new Set<UiLocale>(['en', 'pl', 'de', 'es', 'it', 'ar']);
-const COMPARE_IN = new Set<UiLocale>(['en', 'pl', 'de', 'es', 'it']);
 /** AI Wrapped is in every language once src/pages/[locale]/wrapped.astro is there, and in English until then. The React
     half decides the same way, from the folders the build wrote (astroPages in src/lib/mountRoot.ts). */
 const WRAPPED_IN_EVERY_LANGUAGE = Object.keys(import.meta.glob('../pages/*/wrapped.astro')).length > 0;
@@ -49,7 +48,6 @@ export function chromeHref(path: string, locale: UiLocale): string {
   if (locale === 'pl' && APPS_IN_POLISH.includes(path)) return `/pl${path}`;
   if (!path.startsWith('/') || locale === 'en' || path.startsWith('/apps/')) return path;
   if (path.startsWith('/insights/') && !INSIGHTS_IN.has(locale)) return path;
-  if (path.startsWith('/compare/') && !COMPARE_IN.has(locale)) return path;
   if (path.startsWith('/wrapped/') && !WRAPPED_IN_EVERY_LANGUAGE) return path;
   return `/${locale}${path}`;
 }

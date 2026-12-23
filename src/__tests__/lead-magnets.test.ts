@@ -1,7 +1,9 @@
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LEAD_MAGNETS } from '../data/leadMagnets';
+import { RESOURCES, RESOURCES_AR } from '../data/resources';
+import { drawnCover } from '../lib/coverFiles';
 
 const PUBLIC_DIR = join(process.cwd(), 'public');
 
@@ -44,6 +46,25 @@ describe('lead magnets', () => {
   it('makes no outcome claims with percentages', () => {
     for (const magnet of LEAD_MAGNETS) {
       expect(JSON.stringify(magnet), magnet.slug).not.toMatch(/\d\s?%/);
+    }
+  });
+
+  it('shows sample points that are in the files, a picture and real dates', () => {
+    const plain = (x: string) => x.replace(/[*“”"]/g, '').replace(/\s+/g, ' ');
+    for (const magnet of LEAD_MAGNETS) {
+      const text = plain(magnet.files.filter((f) => f.href.endsWith('.md')).map((f) => readFileSync(join(PUBLIC_DIR, f.href), 'utf8')).join('\n'));
+      expect(magnet.sample.items, magnet.slug).toHaveLength(3);
+      for (const item of magnet.sample.items) expect(text, magnet.slug).toContain(plain(item.t));
+      expect(drawnCover(magnet.cover), magnet.slug).not.toBeNull();
+      expect(magnet.updated >= magnet.published, magnet.slug).toBe(true);
+      expect(magnet.updated <= new Date().toISOString().slice(0, 10), magnet.slug).toBe(true);
+    }
+  });
+
+  it('are all on both lists, each card with a picture', () => {
+    for (const list of [RESOURCES, RESOURCES_AR]) {
+      for (const magnet of LEAD_MAGNETS) expect(list.map((r) => r.href)).toContain(`/resources/${magnet.slug}/`);
+      for (const r of list) expect(drawnCover(r.cover), r.title).not.toBeNull();
     }
   });
 });

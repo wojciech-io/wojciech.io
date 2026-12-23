@@ -6,10 +6,9 @@
 // these two is cheaper", and thirty cover images nobody looks at. A row answers
 // it in one line and costs no image at all.
 //
-// `left`/`right`/`angle` are parsed from the article's own seoTitle in the page,
-// which already reads "A vs B: the angle" for every comparison. Nothing new to
-// author, and an article whose seoTitle does not have that shape simply stays
-// in the poster grid.
+// `left`/`right` are parsed from the article's own seoTitle ("A vs B: ...") and
+// `angle` is the finding its description opens with, so there is nothing new to
+// author. `angle` is empty where the articles are in another language.
 //
 // Keeps `js-article` and `data-category` so the existing category filter picks
 // these up with no change to its script.
@@ -30,6 +29,6 @@ const { href, left, right, angle, categoryKey = '', date, read, extra = false } 
 
 <a href={href} class:list={['js-article cmp-row', extra && 'comparison-extra hidden']} data-category={categoryKey}>
   <b>{left} <i>vs</i> {right}</b>
-  <span>{angle}</span>
+  {angle && <span>{angle}</span>}
   <small>{date} · {read}</small>
 </a>

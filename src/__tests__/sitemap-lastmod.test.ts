@@ -9,6 +9,7 @@ const src: LastmodSources = {
     ['de:old-post', '2026-10-01'],
   ]),
   notes: { 'insights/a-short-note.html': '2026-11-20' },
+  resources: { 'a-checklist': '2026-12-20', 'a-sheet': '2026-12-22' },
   modelsChecked: '2026-12-19',
 };
 
@@ -60,6 +61,16 @@ describe('sitemapLastmod', () => {
     for (const path of ['/models/', '/models/jobs/', '/models/claude-opus-5-5/', '/pl/models/', '/de/models/compare/']) {
       expect(sitemapLastmod(path, src), path).toBe('2026-12-19');
     }
+  });
+
+  it('gives a download page its own day and the list of downloads the newest one', () => {
+    expect(sitemapLastmod('/resources/a-checklist/', src)).toBe('2026-12-20');
+    expect(sitemapLastmod('/resources/', src)).toBe('2026-12-22');
+    expect(sitemapLastmod('/ar/resources/', src)).toBe('2026-12-22');
+  });
+
+  it('dates a comparison index that lists English articles by those articles', () => {
+    for (const l of ['dk', 'no', 'jp', 'ar']) expect(sitemapLastmod(`/${l}/compare/`, { ...src, modelsChecked: '2026-11-01' })).toBe('2026-12-05');
   });
 
   it('gives the comparison index the newer of the check day and its newest article', () => {

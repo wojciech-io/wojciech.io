@@ -6,33 +6,38 @@ import Title from '../ui/Title.astro';
 import InsightCard from './InsightCard.astro';
 import ComparisonRow from './ComparisonRow.astro';
 import { getLocaleFromPath } from '../../data/uiStrings';
-import { insightSlug, readTime, type InsightPost } from '../../lib/insights';
-import { comparisonPosts, groupEntries, modelGroups, VENDOR_ORDER } from '../../lib/compare';
+import { chromeHref } from '../../data/chrome';
+import { insightLocaleLabels, insightSlug, readTime, type InsightLocale, type InsightPost } from '../../lib/insights';
+import { comparisonOf } from '../../lib/insightIndex';
+import { COMPARE_SOURCES, countOf, finding, groupEntries, hubChangedOn, hubPosts, modelGroups, VENDOR_ORDER, type CompareLabels } from '../../lib/compare';
 
-interface Words {
-  eyebrow: string; h1: [string, string]; lead: string; count: (posts: number, models: number) => string;
-  byModel: string; byModelLead: string; past: string; pastLead: string; all: string; allLead: string;
-  unit: string; unitOne: string; pair: string; verdict: string; date: string; more: (hidden: number) => string;
-  askLead: string; askBody: string; askLink: string;
+interface Props {
+  /** The articles this page links to, all in one language. */
+  all: InsightPost[];
+  /** `/pl` when the articles have that language's address, empty when they are the English ones. */
+  base: string;
+  /** Locale of dates and counts. */
+  intl: string;
+  t: CompareLabels;
 }
-interface Props { all: InsightPost[]; base: string; htmlLang: string; w: Words }
-const { all, base, htmlLang, w } = Astro.props;
+const { all, base, intl, t } = Astro.props;
 const locale = getLocaleFromPath(Astro.url.pathname);
+// English articles behind a page in another language: titles are marked as English, and the English findings are left out.
+const lang = t.borrowed ? 'en' : undefined;
+const own = insightLocaleLabels[(t.borrowed ? 'en' : locale) as InsightLocale];
+const w = { pair: t.pair ?? own.colPair, verdict: own.colVerdict, date: t.date ?? own.colDate, more: t.more ?? own.showMore };
 
-const posts = comparisonPosts(all);
-const groups = modelGroups(all);
+const posts = hubPosts(all);
+const groups = modelGroups(posts);
 const latest = posts.slice(0, 3);
+const changed = hubChangedOn(posts);
 const href = (post: InsightPost) => `${base}/insights/${insightSlug(post)}/`;
+const minutes = (post: InsightPost) => (t.borrowed ? new Intl.NumberFormat(intl, { style: 'unit', unit: 'minute', unitDisplay: 'short' }).format(parseInt(readTime(post.body), 10)) : readTime(post.body, locale as InsightLocale));
 
-// "A vs B: the angle" comes from the article's own seoTitle.
-const COMPARISON_TITLE = /^(.+?)\s+vs\.?\s+(.+?):\s*(.+)$/;
-const rows = posts
-  .map((post) => {
-    const m = post.data.seoTitle?.match(COMPARISON_TITLE);
-    const models = post.data.models ?? [];
-    return { post, left: m?.[1] ?? models[0] ?? post.data.title, right: m?.[2] ?? models.slice(1).join(', '), angle: m?.[3] ?? post.data.description };
-  })
-  .filter((r) => r.right);
+const rows = posts.map((post) => {
+  const names = comparisonOf(post)!.names;
+  return { post, left: names[0], right: names.slice(1).join(', '), found: t.borrowed ? '' : finding(post.data.description) };
+});
 const ROWS_VISIBLE = 10;
 
 const vendorRank = (v: string) => {
@@ -43,34 +48,34 @@ const current = groups
   .filter((g) => g.current)
   .sort((a, b) => vendorRank(a.vendor) - vendorRank(b.vendor) || b.posts.length - a.posts.length);
 const past = groups.filter((g) => !g.current);
-const day = (d: Date) => d.toLocaleDateString(htmlLang, { day: '2-digit', month: 'short', year: 'numeric' });
+const day = (d: Date) => d.toLocaleDateString(intl, { day: '2-digit', month: 'short', year: 'numeric' });
 ---
 
 <div class="pg">
   <div class="wrap">
     <div class="pg-head">
-      <p class="kick">{w.eyebrow}</p>
-      <h1 class="t-h1">{w.h1[0]}<br class="hidden md:block" /> {w.h1[1]}</h1>
-      <p class="pg-lede">{w.lead}</p>
-      <p class="kick cmp-count">{w.count(posts.length, groups.length)}</p>
+      <p class="kick">{t.eyebrow}</p>
+      <h1 class="t-h1">{t.h1a}<br class="hidden md:block" /> {t.h1b}</h1>
+      <p class="pg-lede">{t.lead}</p>
+      <p class="kick cmp-count">{t.count(posts.length, groups.length)}{changed && <> {t.changed}: <time datetime={changed}>{day(new Date(changed))}</time>.</>}{t.borrowed && <> {t.borrowed}</>}</p>
     </div>
 
     {latest.length > 0 && (
       <div class="cmp-new">
-        {latest.map((post) => <InsightCard post={post} href={href(post)} locale={locale} read={readTime(post.body, locale)} date={day(post.data.publishedAt)} heading="h2" />)}
+        {latest.map((post) => <InsightCard post={post} href={href(post)} locale={locale} read={minutes(post)} date={day(post.data.publishedAt)} lang={lang} heading="h2" />)}
       </div>
     )}
 
     <section class="pg-sec" aria-labelledby="by-model-heading">
       <div class="cmp-h">
-        <h2 id="by-model-heading" class="t-h2">{w.byModel}</h2>
-        <p>{w.byModelLead}</p>
+        <h2 id="by-model-heading" class="t-h2">{t.byModel}</h2>
+        <p>{t.byModelLead}</p>
       </div>
       <div class="cmp-grid">
         {current.map((group) => (
           <div class="panel panel--pad">
             <h3>{group.model}</h3>
-            <p class="kick">{group.vendor} · {group.posts.length} {group.posts.length === 1 ? w.unitOne : w.unit}</p>
+            <p class="kick">{group.vendor} · {countOf(t, group.posts.length, intl)}</p>
             <ul>
               {groupEntries(group, day).map(({ post, label, note }) => (
                 <li><a href={href(post)}><i>vs</i> <span><Title text={label} />{note && <small> {note}</small>}</span></a></li>
@@ -84,8 +89,8 @@ const day = (d: Date) => d.toLocaleDateString(htmlLang, { day: '2-digit', month:
     {past.length > 0 && (
       <section class="pg-sec" aria-labelledby="past-models-heading">
         <div class="cmp-h">
-          <h2 id="past-models-heading" class="t-h3">{w.past}</h2>
-          <p>{w.pastLead}</p>
+          <h2 id="past-models-heading" class="t-h3">{t.past}</h2>
+          <p>{t.pastLead}</p>
         </div>
         <div class="cmp-past">
           {past.map((group) => (
@@ -106,28 +111,41 @@ const day = (d: Date) => d.toLocaleDateString(htmlLang, { day: '2-digit', month:
       <section class="pg-sec" aria-labelledby="all-comparisons-heading">
         <div class="cmp-h cmp-h--row">
           <div>
-            <h2 id="all-comparisons-heading" class="t-h3">{w.all}</h2>
-            <p>{w.allLead}</p>
+            <h2 id="all-comparisons-heading" class="t-h3">{t.all}</h2>
+            <p>{t.allLead}</p>
           </div>
-          <span class="kick">{rows.length} {w.unit}</span>
+          <span class="kick">{countOf(t, rows.length, intl)}</span>
         </div>
-        <div class="cmp-tab">
-          <div class="cmp-row cmp-row--h"><span>{w.pair}</span><span>{w.verdict}</span><span>{w.date}</span></div>
-          {rows.map(({ post, left, right, angle }, i) => (
-            <ComparisonRow extra={i >= ROWS_VISIBLE} href={href(post)} left={left} right={right} angle={angle} categoryKey={post.data.category ?? ''} date={day(post.data.publishedAt)} read={readTime(post.body, locale)} />
+        <div class:list={['cmp-tab', t.borrowed && 'cmp-tab--pair']}>
+          <div class="cmp-row cmp-row--h"><span>{w.pair}</span>{!t.borrowed && <span>{w.verdict}</span>}<span>{w.date}</span></div>
+          {rows.map(({ post, left, right, found }, i) => (
+            <ComparisonRow extra={i >= ROWS_VISIBLE} href={href(post)} left={left} right={right} angle={found} categoryKey={post.data.category ?? ''} date={day(post.data.publishedAt)} read={minutes(post)} />
           ))}
         </div>
-        {rows.length > ROWS_VISIBLE && <button type="button" id="compare-more" class="btnx cmp-more">{w.more(rows.length - ROWS_VISIBLE)}</button>}
+        {rows.length > ROWS_VISIBLE && <button type="button" id="compare-more" class="btnx cmp-more">{w.more}</button>}
       </section>
     )}
+
+    <section class="pg-sec" aria-labelledby="sources-heading">
+      <div class="cmp-h">
+        <h2 id="sources-heading" class="t-h3">{t.sources}</h2>
+        <p>{t.sourcesLead}</p>
+      </div>
+      <ul class="cmp-src">
+        {COMPARE_SOURCES.map((x) => <li><a href={x.href} rel="noopener" target="_blank">{x.name}</a><span>{t[x.what]}</span></li>)}
+      </ul>
+    </section>
 
     <div class="page-ask pg-sec">
       <div class="panel cmp-ask">
         <div>
-          <p class="t-h3">{w.askLead}</p>
-          <p class="pg-lede">{w.askBody}</p>
+          <h2 class="t-h3">{t.askLead}</h2>
+          <p class="pg-lede">{t.askBody}</p>
         </div>
-        <a href={`${base}/insights/`} class="btnx btnx--ink">{w.askLink}</a>
+        <div class="cmp-ask__go">
+          <a href={chromeHref('/models/', locale)} class="btnx btnx--ink">{t.pick}</a>
+          <a href={chromeHref('/solutions/', locale)} class="btnx btnx--ghost">{t.build}</a>
+        </div>
       </div>
     </div>
   </div>

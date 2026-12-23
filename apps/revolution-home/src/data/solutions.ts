@@ -60,7 +60,6 @@ export const BASE = '/revolution';
 export const INDEX = {
   title: 'Revenue problems I fix for B2B teams · Wojciech Luszczynski',
   description: 'Six problems B2B revenue teams bring to me, from leads that go cold to a CRM nobody trusts. Each page says what I build and what proves it.',
-  kick: 'Pick what is broken',
   h1: 'What is broken?',
   lede: 'Pick the problem that costs you the most. Each page shows what I build for it, a screen on sample data and the questions buyers ask before a call.',
   crumb: 'Solutions',

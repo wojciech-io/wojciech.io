@@ -1,4 +1,5 @@
 import type { CollectionEntry } from 'astro:content';
+import { comparisonOf } from './insightIndex';
 import { insightSlug } from './insights';
 
 type Post = CollectionEntry<'insights'>;
@@ -166,6 +167,32 @@ export function comparisonPosts(posts: Post[]): Post[] {
 }
 
 /**
+ * What `/compare/` lists: articles titled "A vs B". `models` is also set on an article that only names the models a
+ * product runs on (the Claude Duet piece), and the hub showed it as "Claude Opus 5.5 vs Claude Fable 5.2".
+ */
+export function hubPosts(posts: Post[]): Post[] {
+  return comparisonPosts(posts).filter((p) => comparisonOf(p));
+}
+
+/** The day the newest text on the hub changed, YYYY-MM-DD. */
+export function hubChangedOn(posts: Post[]): string | undefined {
+  return posts
+    .map((p) => new Date(Math.max(p.data.publishedAt.getTime(), p.data.updatedAt?.getTime() ?? 0)).toISOString().slice(0, 10))
+    .sort()
+    .at(-1);
+}
+
+/** What an article found, from its own description: whole sentences, until there is enough to say something. */
+export function finding(description: string): string {
+  let out = '';
+  for (const sentence of description.split(/(?<=[.!?])\s+(?=\p{Lu}|\p{Lo})/u)) {
+    out = out ? `${out} ${sentence}` : sentence;
+    if (out.length >= 60) break;
+  }
+  return out;
+}
+
+/**
  * One group per model, ordered so a reader scanning for a model they run finds
  * it near the top: current models first, then by how much has been written
  * about them, then alphabetically so the order does not shuffle between builds
@@ -198,13 +225,60 @@ export function modelGroups(posts: Post[]): ModelGroup[] {
 /** The other model in a pair, for a link label inside a model's own group. */
 export function opponents(post: Post, model: string): string {
   const others = (post.data.models ?? []).filter((m) => m !== model);
-  return others.length ? others.join(', ') : model;
+  if (!others.length) return model;
+  // An article on two models that also scores five more puts its own pair first; the rest is a count, not a paragraph.
+  return others.length > 3 ? `${others.slice(0, 2).join(', ')} +${others.length - 2}` : others.join(', ');
 }
 
 export function comparePath(post: Post, locale: string): string {
   return locale === 'en'
     ? `/insights/${insightSlug(post)}/`
     : `/${locale}/insights/${insightSlug(post)}/`;
+}
+
+export interface CompareLabels {
+  title: string;
+  description: string;
+  eyebrow: string;
+  h1a: string;
+  h1b: string;
+  lead: string;
+  count: (posts: number, models: number) => string;
+  byModel: string;
+  byModelLead: string;
+  past: string;
+  pastLead: string;
+  all: string;
+  allLead: string;
+  /** Counted noun. `unitFew` is the form Polish and Arabic use for small counts. */
+  unit: string;
+  unitOne: string;
+  unitFew?: string;
+  askLead: string;
+  askBody: string;
+  pick: string;
+  build: string;
+  changed: string;
+  sources: string;
+  sourcesLead: string;
+  sourceIndex: string;
+  sourcePrices: string;
+  menuInsights: string;
+  menuCompare: string;
+  /** Only for a language without articles; the others take these from insightLocaleLabels. */
+  pair?: string;
+  date?: string;
+  more?: string;
+  borrowed?: string;
+}
+
+/** "3 comparisons" in the language of the page. */
+export function countOf(t: CompareLabels, n: number, intl: string): string {
+  const form = new Intl.PluralRules(intl).select(n);
+  if (form === 'one') return intl.startsWith('ar') ? t.unitOne : `${n} ${t.unitOne}`;
+  if (form === 'two' && intl.startsWith('ar')) return 'مقارنتان';
+  const word = form === 'few' && t.unitFew ? t.unitFew : t.unit;
+  return `${n}${intl.startsWith('ja') ? '' : ' '}${word}`;
 }
 
 /**
@@ -220,24 +294,31 @@ export const compareLabels = {
     eyebrow: 'Model comparisons',
     h1a: 'Which model, and what it costs',
     h1b: 'to finish the job.',
-    lead: 'Every pair I have run, indexed by model. Published price, the independent score, and the number that decides it in practice: what one finished task cost, not what a million tokens list for.',
+    lead: 'Every pair I have compared, listed by model. The published price, the independent score, and what one finished task cost. The last number decides, because a cheap token price can still end in a bigger bill.',
     count: (n: number, m: number) =>
-      `${n} comparisons across ${m} models. Each one is rewritten when the numbers move, not left to rot.`,
+      `${n} comparisons, ${m} models. I rewrite a comparison when its numbers change.`,
     byModel: 'Pick the model you run',
-    byModelLead: 'Models you can buy today. Each one lists what I have measured it against.',
+    byModelLead: 'Models you can buy today, each with the models I compared it with.',
     past: 'Models that have been replaced',
     pastLead:
       'Still here, because people run what they already bought. Each article says what took its place.',
-    all: 'In the order I ran them',
-    allLead: 'Newest first, with the verdict on one line.',
+    all: 'Every comparison and what it found',
+    allLead: 'Newest first.',
     unit: 'comparisons',
     unitOne: 'comparison',
-    ctaLead: 'The systems behind these numbers are the actual work.',
-    ctaBody:
-      'Model choice is one decision inside a revenue system. The rest of what I build and run is in the field notes.',
     menuInsights: "Notes from the sales and AI systems I build.",
     menuCompare: "Price, independent score, and cost per finished task.",
-    ctaLink: 'Read the field notes',
+    askLead: 'Not sure which model fits the job?',
+    askBody:
+      'The model picker starts from the task. Choose a job and see which models do it best and what they cost.',
+    pick: 'Pick a model',
+    build: 'See what I build',
+    changed: 'Last change',
+    sources: 'Where the numbers come from',
+    sourcesLead:
+      'Prices and scores come from these pages, unless an article says I ran the test myself. Every article links the pages it used.',
+    sourceIndex: 'Intelligence Index, speed and the cost of one index task',
+    sourcePrices: 'token prices',
   },
   pl: {
     title: 'Porównania modeli AI: cena, wynik, koszt zadania',
@@ -245,25 +326,33 @@ export const compareLabels = {
       'Wszystkie porównania modeli, które przeprowadziłem. Cena z cennika, niezależny wynik Artificial Analysis i realny koszt ukończonego zadania.',
     eyebrow: 'Porównania modeli',
     h1a: 'Który model i ile kosztuje',
-    h1b: 'dowiezienie roboty.',
-    lead: 'Każda para, którą przeliczyłem, ułożona według modelu. Cena z cennika, niezależny wynik i liczba, która rozstrzyga w praktyce: ile kosztowało jedno ukończone zadanie, a nie ile na cenniku stoi milion tokenów.',
+    h1b: 'skończone zadanie.',
+    lead: 'Wszystkie pary, które porównałem, ułożone według modelu. Cena z cennika, niezależny wynik i koszt jednego ukończonego zadania. Rozstrzyga ta ostatnia liczba, bo tani token potrafi dać wyższy rachunek.',
     count: (n: number, m: number) =>
-      `${n} porównań na ${m} modelach. Każde poprawiam, kiedy liczby się zmienią, zamiast zostawiać je na zepsucie.`,
+      `Porównania: ${n}. Modele: ${m}. Kiedy liczby się zmieniają, poprawiam tekst.`,
     byModel: 'Wybierz model, na którym pracujesz',
-    byModelLead: 'Modele, które można dziś kupić. Przy każdym to, z czym go zmierzyłem.',
+    byModelLead: 'Modele, które można dziś kupić. Przy każdym te, z którymi go porównałem.',
     past: 'Modele, które zostały zastąpione',
     pastLead:
       'Zostają, bo ludzie pracują na tym, co już kupili. Każdy tekst mówi, co weszło na to miejsce.',
-    all: 'W kolejności, w jakiej je robiłem',
-    allLead: 'Od najnowszych, z rozstrzygnięciem w jednej linii.',
+    all: 'Wszystkie porównania i co z nich wyszło',
+    allLead: 'Od najnowszych.',
     unit: 'porównań',
     unitOne: 'porównanie',
-    ctaLead: 'Systemy stojące za tymi liczbami to jest właściwa robota.',
-    ctaBody:
-      'Wybór modelu to jedna decyzja wewnątrz systemu przychodowego. Reszta tego, co buduję i utrzymuję, jest w notatkach operatora.',
     menuInsights: "Notatki z systemów sprzedaży i AI, które buduję.",
     menuCompare: "Cena, niezależny wynik i koszt ukończonego zadania.",
-    ctaLink: 'Przeczytaj notatki operatora',
+    unitFew: 'porównania',
+    askLead: 'Nie wiesz, który model wybrać?',
+    askBody:
+      'Wyszukiwarka modeli zaczyna od zadania. Wybierz je i zobacz, które modele robią to najlepiej i ile kosztują.',
+    pick: 'Wybierz model',
+    build: 'Zobacz, co buduję',
+    changed: 'Ostatnia zmiana',
+    sources: 'Skąd są te liczby',
+    sourcesLead:
+      'Ceny i wyniki pochodzą z tych stron, chyba że artykuł mówi, że test zrobiłem sam. W każdym są linki do użytych źródeł.',
+    sourceIndex: 'Intelligence Index, szybkość i koszt jednego zadania z indeksu',
+    sourcePrices: 'ceny tokenów',
   },
   de: {
     title: 'KI-Modellvergleiche: Preis, Score, Kosten pro Aufgabe',
@@ -272,24 +361,31 @@ export const compareLabels = {
     eyebrow: 'Modellvergleiche',
     h1a: 'Welches Modell, und was es kostet,',
     h1b: 'die Arbeit fertigzustellen.',
-    lead: 'Jedes Paar, das ich gerechnet habe, nach Modell sortiert. Listenpreis, unabhängiger Score und die Zahl, die in der Praxis entscheidet: was eine fertige Aufgabe gekostet hat, nicht was eine Million Tokens auf der Preisliste kostet.',
+    lead: 'Alle Paare, die ich verglichen habe, nach Modell sortiert. Listenpreis, unabhängiger Score und die Kosten einer erledigten Aufgabe. Die letzte Zahl entscheidet, denn auch ein billiger Token kann zu einer höheren Rechnung führen.',
     count: (n: number, m: number) =>
-      `${n} Vergleiche über ${m} Modelle. Jeder wird überarbeitet, wenn sich die Zahlen bewegen.`,
-    byModel: 'Wähle das Modell, das du einsetzt',
-    byModelLead: 'Modelle, die heute erhältlich sind. Bei jedem steht, wogegen ich es gemessen habe.',
+      `${n} Vergleiche, ${m} Modelle. Ändern sich die Zahlen, überarbeite ich den Text.`,
+    byModel: 'Wählen Sie Ihr Modell',
+    byModelLead: 'Modelle, die heute erhältlich sind, jeweils mit denen, mit denen ich sie verglichen habe.',
     past: 'Modelle, die ersetzt wurden',
     pastLead:
       'Sie bleiben, weil Teams das betreiben, was sie schon gekauft haben. Jeder Artikel nennt den Nachfolger.',
-    all: 'In der Reihenfolge, in der ich sie gerechnet habe',
-    allLead: 'Neueste zuerst, mit dem Fazit in einer Zeile.',
+    all: 'Alle Vergleiche und ihr Ergebnis',
+    allLead: 'Neueste zuerst.',
     unit: 'Vergleiche',
     unitOne: 'Vergleich',
-    ctaLead: 'Die Systeme hinter diesen Zahlen sind die eigentliche Arbeit.',
-    ctaBody:
-      'Die Modellwahl ist eine Entscheidung innerhalb eines Revenue-Systems. Der Rest steht in den Feldnotizen.',
     menuInsights: "Notizen aus den Vertriebs- und KI-Systemen, die ich baue.",
     menuCompare: "Preis, unabhängiger Score und Kosten pro erledigter Aufgabe.",
-    ctaLink: 'Feldnotizen lesen',
+    askLead: 'Unsicher, welches Modell passt?',
+    askBody:
+      'Die Modellauswahl beginnt bei der Aufgabe. Wählen Sie eine aus und sehen Sie, welche Modelle sie am besten lösen und was sie kosten.',
+    pick: 'Modell auswählen',
+    build: 'Was ich baue',
+    changed: 'Letzte Änderung',
+    sources: 'Woher die Zahlen kommen',
+    sourcesLead:
+      'Preise und Scores stammen von diesen Seiten, außer ein Artikel sagt, dass ich selbst getestet habe. Jeder Artikel verlinkt seine Quellen.',
+    sourceIndex: 'Intelligence Index, Geschwindigkeit und Kosten pro Aufgabe im Index',
+    sourcePrices: 'Token-Preise',
   },
   es: {
     title: 'Comparativas de modelos de IA: precio, puntuación, coste',
@@ -298,24 +394,31 @@ export const compareLabels = {
     eyebrow: 'Comparativas de modelos',
     h1a: 'Qué modelo, y cuánto cuesta',
     h1b: 'terminar el trabajo.',
-    lead: 'Cada par que he medido, ordenado por modelo. Precio de lista, puntuación independiente y el número que decide en la práctica: lo que costó una tarea terminada, no lo que cuesta un millón de tokens.',
+    lead: 'Todos los pares que he comparado, ordenados por modelo. Precio de lista, puntuación independiente y lo que costó una tarea terminada. Decide el último número, porque un token barato puede acabar en una factura más alta.',
     count: (n: number, m: number) =>
-      `${n} comparativas sobre ${m} modelos. Cada una se reescribe cuando los números se mueven.`,
+      `${n} comparativas, ${m} modelos. Si cambian los números, reescribo el texto.`,
     byModel: 'Elige el modelo que usas',
-    byModelLead: 'Modelos que se pueden comprar hoy. En cada uno, contra qué lo he medido.',
+    byModelLead: 'Modelos que se pueden comprar hoy, cada uno con los que lo he comparado.',
     past: 'Modelos que han sido reemplazados',
     pastLead:
       'Siguen aquí porque la gente trabaja con lo que ya compró. Cada artículo dice qué ocupó su lugar.',
-    all: 'En el orden en que las hice',
-    allLead: 'Las más recientes primero, con el veredicto en una línea.',
+    all: 'Todas las comparativas y su resultado',
+    allLead: 'Las más recientes primero.',
     unit: 'comparativas',
     unitOne: 'comparativa',
-    ctaLead: 'Los sistemas detrás de estos números son el trabajo de verdad.',
-    ctaBody:
-      'Elegir modelo es una decisión dentro de un sistema de ingresos. El resto está en las notas de campo.',
     menuInsights: "Notas de los sistemas de ventas e IA que construyo.",
     menuCompare: "Precio, puntuación independiente y coste por tarea terminada.",
-    ctaLink: 'Leer las notas de campo',
+    askLead: '¿No sabes qué modelo elegir?',
+    askBody:
+      'El selector de modelos parte de la tarea. Elige una y mira qué modelos la hacen mejor y cuánto cuestan.',
+    pick: 'Elegir un modelo',
+    build: 'Ver lo que construyo',
+    changed: 'Último cambio',
+    sources: 'De dónde salen los números',
+    sourcesLead:
+      'Los precios y las puntuaciones vienen de estas páginas, salvo que el artículo diga que hice la prueba yo. Cada artículo enlaza sus fuentes.',
+    sourceIndex: 'Intelligence Index, velocidad y coste de una tarea del índice',
+    sourcePrices: 'precios por token',
   },
   it: {
     title: 'Confronti tra modelli AI: prezzo, punteggio, costo',
@@ -324,26 +427,185 @@ export const compareLabels = {
     eyebrow: 'Confronti tra modelli',
     h1a: 'Quale modello, e quanto costa',
     h1b: 'portare a termine il lavoro.',
-    lead: 'Ogni coppia che ho misurato, ordinata per modello. Prezzo di listino, punteggio indipendente e il numero che decide nella pratica: quanto è costata un attività completata, non quanto costa un milione di token.',
+    lead: 'Tutte le coppie che ho confrontato, ordinate per modello. Prezzo di listino, punteggio indipendente e quanto è costata un’attività completata. Decide l’ultimo numero, perché un token economico può portare a un conto più alto.',
     count: (n: number, m: number) =>
-      `${n} confronti su ${m} modelli. Ognuno viene riscritto quando i numeri cambiano.`,
+      `${n} confronti, ${m} modelli. Se i numeri cambiano, riscrivo il testo.`,
     byModel: 'Scegli il modello che usi',
-    byModelLead: 'Modelli acquistabili oggi. Per ognuno, contro cosa l ho misurato.',
+    byModelLead: 'Modelli acquistabili oggi, ognuno con quelli con cui l’ho confrontato.',
     past: 'Modelli che sono stati sostituiti',
     pastLead:
       'Restano qui perché si lavora con quello che si è già comprato. Ogni articolo dice cosa ha preso il suo posto.',
-    all: 'Nell ordine in cui li ho fatti',
-    allLead: 'Dai più recenti, con il verdetto in una riga.',
+    all: 'Tutti i confronti e il loro risultato',
+    allLead: 'Dai più recenti.',
     unit: 'confronti',
     unitOne: 'confronto',
-    ctaLead: 'I sistemi dietro questi numeri sono il lavoro vero.',
-    ctaBody:
-      'Scegliere il modello è una decisione dentro un sistema di ricavi. Il resto è nelle note operative.',
     menuInsights: "Appunti dai sistemi di vendita e AI che costruisco.",
     menuCompare: "Prezzo, punteggio indipendente e costo per attività completata.",
-    ctaLink: 'Leggi le note operative',
+    askLead: 'Non sai quale modello scegliere?',
+    askBody:
+      'Il selettore di modelli parte dall’attività. Scegline una e guarda quali modelli la fanno meglio e quanto costano.',
+    pick: 'Scegli un modello',
+    build: 'Guarda cosa costruisco',
+    changed: 'Ultima modifica',
+    sources: 'Da dove vengono i numeri',
+    sourcesLead:
+      'Prezzi e punteggi vengono da queste pagine, salvo quando un articolo dice che il test l’ho fatto io. Ogni articolo ha i link alle sue fonti.',
+    sourceIndex: 'Intelligence Index, velocità e costo di un’attività dell’indice',
+    sourcePrices: 'prezzi dei token',
   },
-} as const;
+  dk: {
+    title: 'Sammenligning af AI-modeller: pris, score, opgavepris',
+    description: 'Alle de AI-modeller, jeg har sammenlignet: listepris, uafhængig score fra Artificial Analysis og prisen for en løst opgave.',
+    eyebrow: 'Modelsammenligninger',
+    h1a: 'Hvilken model, og hvad koster',
+    h1b: 'en løst opgave?',
+    lead: 'Alle de par, jeg har sammenlignet, ordnet efter model. Listeprisen, den uafhængige score og prisen for én løst opgave. Det sidste tal afgør det, for et billigt token kan stadig ende i en større regning.',
+    count: (n: number, m: number) =>
+      `${n} sammenligninger, ${m} modeller. Når tallene ændrer sig, retter jeg teksten.`,
+    byModel: 'Vælg den model, du bruger',
+    byModelLead: 'Modeller, du kan købe i dag, hver med dem, jeg har sammenlignet den med.',
+    past: 'Modeller, der er blevet afløst',
+    pastLead: 'De bliver stående, fordi mange arbejder med det, de allerede har købt.',
+    all: 'Alle sammenligninger',
+    allLead: 'Nyeste først.',
+    unit: 'sammenligninger',
+    unitOne: 'sammenligning',
+    pair: 'Par',
+    date: 'Dato',
+    more: 'Vis flere',
+    borrowed: 'Siden er på dansk. Selve artiklerne er på engelsk.',
+    menuInsights: 'Noter fra de salgs- og AI-systemer, jeg bygger.',
+    menuCompare: 'Pris, uafhængig score og pris pr. løst opgave.',
+    askLead: 'I tvivl om, hvilken model der passer?',
+    askBody:
+      'Modelvælgeren tager udgangspunkt i opgaven. Vælg en opgave, og se, hvilke modeller der løser den bedst, og hvad de koster.',
+    pick: 'Vælg en model',
+    build: 'Se, hvad jeg bygger',
+    changed: 'Senest ændret',
+    sources: 'Hvor tallene kommer fra',
+    sourcesLead:
+      'Priser og score kommer fra disse sider, medmindre en artikel siger, at jeg selv har lavet testen. Hver artikel linker til sine kilder.',
+    sourceIndex: 'Intelligence Index, hastighed og pris for én opgave i indekset',
+    sourcePrices: 'tokenpriser',
+  },
+  no: {
+    title: 'Sammenligning av AI-modeller: pris, score, oppgavepris',
+    description: 'Alle AI-modellene jeg har sammenlignet: listepris, uavhengig score fra Artificial Analysis og prisen for en løst oppgave.',
+    eyebrow: 'Modellsammenligninger',
+    h1a: 'Hvilken modell, og hva koster',
+    h1b: 'en løst oppgave?',
+    lead: 'Alle parene jeg har sammenlignet, ordnet etter modell. Listeprisen, den uavhengige scoren og prisen for én løst oppgave. Det siste tallet avgjør, for et billig token kan likevel ende i en større regning.',
+    count: (n: number, m: number) =>
+      `${n} sammenligninger, ${m} modeller. Når tallene endrer seg, retter jeg teksten.`,
+    byModel: 'Velg modellen du bruker',
+    byModelLead: 'Modeller du kan kjøpe i dag, hver med dem jeg har sammenlignet den med.',
+    past: 'Modeller som er erstattet',
+    pastLead: 'De blir stående, fordi mange jobber med det de allerede har kjøpt.',
+    all: 'Alle sammenligninger',
+    allLead: 'Nyeste først.',
+    unit: 'sammenligninger',
+    unitOne: 'sammenligning',
+    pair: 'Par',
+    date: 'Dato',
+    more: 'Vis flere',
+    borrowed: 'Siden er på norsk. Selve artiklene er på engelsk.',
+    menuInsights: 'Notater fra salgs- og AI-systemene jeg bygger.',
+    menuCompare: 'Pris, uavhengig score og pris per løst oppgave.',
+    askLead: 'Usikker på hvilken modell som passer?',
+    askBody:
+      'Modellvelgeren tar utgangspunkt i oppgaven. Velg en oppgave og se hvilke modeller som løser den best, og hva de koster.',
+    pick: 'Velg en modell',
+    build: 'Se hva jeg bygger',
+    changed: 'Sist endret',
+    sources: 'Hvor tallene kommer fra',
+    sourcesLead:
+      'Priser og score kommer fra disse sidene, med mindre en artikkel sier at jeg har gjort testen selv. Hver artikkel lenker til kildene sine.',
+    sourceIndex: 'Intelligence Index, hastighet og pris for én oppgave i indeksen',
+    sourcePrices: 'tokenpriser',
+  },
+  jp: {
+    title: 'AIモデル比較：価格、スコア、1タスクの費用',
+    description: 'これまでに比較したAIモデルの一覧です。公開価格、Artificial Analysisの独立スコア、1タスクを終えるまでの費用をまとめています。',
+    eyebrow: 'モデル比較',
+    h1a: 'どのモデルを選び、',
+    h1b: '仕事1件にいくらかかるか。',
+    lead: 'これまでに比較した組み合わせを、モデルごとに並べました。公開価格、独立したスコア、そして1タスクを終えるまでの費用です。決め手は最後の数字です。トークンが安くても、請求額は高くなることがあります。',
+    count: (n: number, m: number) =>
+      `比較${n}件、モデル${m}種。数字が変われば記事を直します。`,
+    byModel: '使っているモデルを選ぶ',
+    byModelLead: 'いま購入できるモデルと、それぞれの比較相手です。',
+    past: '後継が出たモデル',
+    pastLead: '購入済みのモデルを使い続ける方も多いので、残しています。',
+    all: 'すべての比較',
+    allLead: '新しい順です。',
+    unit: '件の比較',
+    unitOne: '件の比較',
+    pair: '組み合わせ',
+    date: '日付',
+    more: 'もっと見る',
+    borrowed: 'このページは日本語ですが、記事は英語です。',
+    menuInsights: '営業とAIの仕組みづくりの記録です。',
+    menuCompare: '価格、独立スコア、1タスクの費用。',
+    askLead: 'どのモデルが合うか迷っていますか？',
+    askBody:
+      'モデル選びは、やりたい仕事から始められます。仕事を選ぶと、得意なモデルと費用がわかります。',
+    pick: 'モデルを選ぶ',
+    build: 'つくっているものを見る',
+    changed: '最終更新',
+    sources: '数字の出どころ',
+    sourcesLead:
+      '価格とスコアは以下のページの数字です。自分で試した場合は、記事にそう書いています。各記事に出典へのリンクがあります。',
+    sourceIndex: 'Intelligence Index、速度、インデックス1タスクあたりの費用',
+    sourcePrices: 'トークン価格',
+  },
+  ar: {
+    title: 'مقارنات نماذج الذكاء الاصطناعي: السعر والنتيجة والتكلفة',
+    description: 'كل نماذج الذكاء الاصطناعي التي قارنتها: السعر المعلن، والنتيجة المستقلة من Artificial Analysis، وتكلفة المهمة المنجزة.',
+    eyebrow: 'مقارنات النماذج',
+    h1a: 'أي نموذج تختار،',
+    h1b: 'وكم تكلّف المهمة المنجزة؟',
+    lead: 'كل الأزواج التي قارنتها، مرتبة حسب النموذج: السعر المعلن، والنتيجة المستقلة، وتكلفة مهمة واحدة منجزة. الرقم الأخير هو الحاسم، فالرمز الرخيص قد ينتهي بفاتورة أكبر.',
+    count: (n: number, m: number) =>
+      `المقارنات: ${n}. النماذج: ${m}. عندما تتغير الأرقام أعدّل النص.`,
+    byModel: 'اختر النموذج الذي تستخدمه',
+    byModelLead: 'نماذج يمكنك شراؤها اليوم، ومع كل منها النماذج التي قارنته بها.',
+    past: 'نماذج حلّ محلها غيرها',
+    pastLead: 'أبقيها هنا لأن كثيرين يعملون بما اشتروه من قبل.',
+    all: 'كل المقارنات',
+    allLead: 'الأحدث أولًا.',
+    unit: 'مقارنة',
+    unitOne: 'مقارنة واحدة',
+    pair: 'النموذجان',
+    date: 'التاريخ',
+    more: 'عرض المزيد',
+    borrowed: 'هذه الصفحة بالعربية، أما المقالات نفسها فبالإنجليزية.',
+    menuInsights: 'ملاحظات من أنظمة المبيعات والذكاء الاصطناعي التي أبنيها.',
+    menuCompare: 'السعر والنتيجة المستقلة وتكلفة المهمة المنجزة.',
+    unitFew: 'مقارنات',
+    askLead: 'لست متأكدًا أي نموذج يناسبك؟',
+    askBody:
+      'تبدأ صفحة اختيار النموذج من المهمة. اختر مهمة لترى أي النماذج ينجزها أفضل وكم تكلّف.',
+    pick: 'اختر نموذجًا',
+    build: 'شاهد ما أبنيه',
+    changed: 'آخر تغيير',
+    sources: 'من أين تأتي الأرقام',
+    sourcesLead:
+      'مصدر الأسعار والنتائج هذه الصفحات، إلا إذا ذكر المقال أنني أجريت الاختبار بنفسي. وفي كل مقال روابط إلى مصادره.',
+    sourceIndex: 'مؤشر Intelligence Index والسرعة وتكلفة مهمة واحدة من المؤشر',
+    sourcePrices: 'أسعار الرموز (tokens)',
+  },
+} as const satisfies Record<string, CompareLabels>;
+
+/** Languages that have the hub but no articles of their own: the page is theirs, the articles behind the links are English. */
+export const borrowedHubLocales = ['dk', 'no', 'jp', 'ar'] as const;
+
+/** Where the prices and scores in the articles come from. Read on 22 December 2026. */
+export const COMPARE_SOURCES = [
+  { name: 'Artificial Analysis', what: 'sourceIndex', href: 'https://artificialanalysis.ai/leaderboards/models' },
+  { name: 'Anthropic', what: 'sourcePrices', href: 'https://platform.claude.com/docs/en/about-claude/pricing' },
+  { name: 'OpenAI', what: 'sourcePrices', href: 'https://developers.openai.com/api/docs/pricing' },
+  { name: 'Google', what: 'sourcePrices', href: 'https://aistudio.google.com/docs/pricing' },
+] as const;
 
 export interface GroupEntry {
   post: Post;
