@@ -1,0 +1,2 @@
+// Gdzie na mapie stoi środek każdego działu. Wzięte z układu wybranego 22 grudnia 2026.
+export const SPOTS = {'home':[2408,1873],'rest':[2317,1993],'services':[2340,2129],'apps':[2473,2233],'compare':[2031,2324],'i-rest':[2260,2290],'i-short':[2347,2297],'i-vs':[2089,2203],'m-hub':[1743,1980],'m-pair':[1640,1990],'m-ar':[1686,2272],'m-de':[1812,2174],'m-dk':[1519,2080],'m-en':[1665,2107],'m-es':[1549,1892],'m-it':[1689,1835],'m-jp':[1751,1715],'m-no':[1904,1787],'m-pl':[1906,1967],'packs':[2274,1829],'resources':[2258,1928],'solutions':[2445,1736],'work':[2530,2042]};
