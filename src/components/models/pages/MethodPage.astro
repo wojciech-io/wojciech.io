@@ -242,7 +242,7 @@ const schema = [
                     {map.steps.map((s) => <span class="mm-map__y" style={`--y:${s.at * 100}%`}>{s.label}</span>)}
                     {map.ticks.map((k) => <span class="mm-map__x" style={`--x:${k.at * 100}%`}>{k.label}</span>)}
                     {map.spots.filter((s) => !s.role).map((s) => <i class="mm-map__dot" style={`--x:${s.x * 100}%;--y:${s.y * 100}%`}></i>)}
-                    {map.spots.filter((s) => s.role).map((s) => <span class:list={['mm-map__pick', side(s.x), s.y > 0.85 && 'is-low']} style={`--x:${s.x * 100}%;--y:${s.y * 100}%`}><Mark maker={s.maker} s={34} on={s.role === 'best'} /><small>{s.label}</small></span>)}
+                    {map.spots.filter((s) => s.role).map((s) => <span class:list={['mm-map__pick', map.spots.some((o) => o.role && o.x > s.x && o.x - s.x < 0.3 && o.y > 0.85 && s.y > 0.85) ? 'is-r' : side(s.x), s.y > 0.85 && 'is-low']} style={`--x:${s.x * 100}%;--y:${s.y * 100}%`}><Mark maker={s.maker} s={34} on={s.role === 'best'} /><small>{s.label}</small></span>)}
                   </div>
                 </div>
                 <figcaption class="mm-map__c"><span>{t('Points, up')}</span><span>{t('Price {unit}, cheaper to the left', { unit })}</span><span class="mm-map__lg"><i></i>{halfOf}</span><span class="mm-map__lg"><i></i>{t.n(map.points, 'Holds up from {n} point', 'Holds up from {n} points')}</span></figcaption>

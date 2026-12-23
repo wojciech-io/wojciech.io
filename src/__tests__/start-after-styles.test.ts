@@ -26,6 +26,17 @@ describe('startAfterStyles', () => {
     ]);
   });
 
+  it('holds the string table of a translated page back too, and asks for it the way fetch() will', () => {
+    const tag = '<link rel="preload" href="/revolution/assets/i18n/table.ar.0123456789.json" as="fetch" type="application/json" crossorigin>\n';
+    const out = startAfterStyles(page.replace('</head>', `${tag}</head>`));
+    expect(out).not.toContain('<link rel="preload"');
+    const added: Record<string, string>[] = [];
+    const place = { appendChild: (e: Record<string, string>) => added.push(e) };
+    new Function('document', /<script data-src="[^"]*">([\s\S]*?)<\/script>/.exec(out)![1])({ head: place, body: place, createElement: (t: string) => ({ tag: t }) });
+    expect(added).toContainEqual({ tag: 'link', rel: 'preload', as: 'fetch', type: 'application/json', crossOrigin: 'anonymous', href: '/revolution/assets/i18n/table.ar.0123456789.json' });
+    expect(startAfterStyles(out)).toBe(out);
+  });
+
   it('is idempotent and leaves other bundles alone', () => {
     const once = startAfterStyles(page);
     expect(startAfterStyles(once)).toBe(once);

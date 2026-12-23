@@ -35,16 +35,33 @@ test.describe('models by type', () => {
     await expect(page.locator('.m-one')).toContainText('no price per second');
   });
 
-  test('the picker shows every type, and each type lists only its own models', async ({ page }) => {
+  test('each type lists only its own models, a language model with its score and its price', async ({ page }) => {
+    await page.goto('/models/all/');
+    await expect(page.locator('section#image')).toContainText('Nano Banana 3');
+    await expect(page.locator('section#image')).not.toContainText('Eleven v4');
+    await expect(page.locator('section#language').getByRole('link', { name: /GPT-6\.3 Astra/ })).toHaveText(/\d+ points, \$[\d.]+ a task/);
+  });
+
+  test('the picker leaves the list and the comparison to their own pages', async ({ page }) => {
     await page.goto('/models/');
-    const types = page.locator('#types');
-    await types.getByRole('button', { name: /Voice/ }).click();
-    const voice = types.locator('[data-kind-panel="voice"]');
-    await expect(voice).toBeVisible(); await expect(types.locator('[data-kind-panel="language"]')).toBeHidden();
-    await expect(voice.getByRole('link', { name: /Eleven v4 ElevenLabs/ })).toHaveAttribute('href', '/models/eleven-v4/');
-    await types.getByRole('button', { name: /Image/ }).click();
-    await expect(types.locator('[data-kind-panel="image"]')).toContainText('Nano Banana 3');
-    await expect(types.locator('[data-kind-panel="image"]')).not.toContainText('Eleven v4');
+    await expect(page.locator('#types, [data-vs]')).toHaveCount(0);
+    const more = page.locator('.m-story');
+    for (const path of ['jobs', 'compare', 'all', 'method']) await expect(more.locator(`a[href="/models/${path}/"]`)).toBeVisible();
+    await noSideScroll(page);
+  });
+
+  test('the story changes its film with the page it speaks about, and holds still for less motion', async ({ page }) => {
+    const films = page.locator('[data-story] [data-scene]');
+    const show = (i: number) => page.locator('[data-step]').nth(i).evaluate((el) => window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - window.innerHeight * 0.4, behavior: 'instant' }));
+    const seen = () => films.evaluateAll((all) => all.map((f) => Number(getComputedStyle(f).opacity)));
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto('/models/');
+    for (const [i, want] of [[1, [1, 1, 0, 0]], [2, [1, 1, 1, 0]], [3, [1, 1, 1, 1]]] as const) { await show(i); await expect.poll(seen).toEqual(want); }
+    expect(await films.evaluateAll((all) => all.every((f) => (f as HTMLVideoElement).paused))).toBe(true);
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await page.reload();
+    await show(2);
+    await expect.poll(() => films.evaluateAll((all) => all.map((f) => !(f as HTMLVideoElement).paused))).toEqual([false, false, true, false]);
   });
 });
 
