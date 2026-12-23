@@ -124,9 +124,9 @@ describe('the AI Espresso bar', () => {
   const react = read(src, 'main.tsx');
   const astro = read(root, 'src', 'components', 'layout', 'FooterNewsletter.astro');
 
-  it('draws the whole cup, square, in both halves of the site', () => {
-    expect(react).toMatch(/<Obj n="cup" className="ob--night fnl__cup" \/>/);
-    expect(astro).toMatch(/<Obj n="cup" id="fnl-cup" class="ob--night fnl__cup" \/>/);
+  it('shows the rendered cup of the newsletter page in both halves of the site', () => {
+    expect(react).toMatch(/<img className="fnl__cup" src="\/revolution\/h\/espresso\/cup-3d-foot\.webp" alt=""/);
+    expect(astro).toMatch(/<img class="fnl__cup" src="\/revolution\/h\/espresso\/cup-3d-foot\.webp" alt=""/);
     expect(react).not.toMatch(/fnl[\s\S]{0,200}resource-newsletter-d-s/);
     expect(astro).not.toMatch(/resource-newsletter-d-s/);
   });
