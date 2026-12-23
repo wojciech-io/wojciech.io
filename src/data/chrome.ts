@@ -19,8 +19,6 @@ export const CHROME_INVARIANT = new Set(['GTM', 'RevOps', 'Lekto', 'AI Espresso'
 
 /** Words only the Astro pages show, so the shared tables do not carry them. All eight languages, or the test fails. */
 export const CHROME_OWN: Record<string, Partial<Record<UiLocale, string>>> = {
-  Articles: { pl: 'Artykuły', de: 'Artikel', es: 'Artículos', it: 'Articoli', dk: 'Artikler', no: 'Artikler', jp: '記事', ar: 'المقالات' },
-  More: { pl: 'Więcej', de: 'Mehr', es: 'Más', it: 'Altro', dk: 'Mere', no: 'Mer', jp: 'その他', ar: 'المزيد' },
   Terms: { pl: 'Regulamin', de: 'Nutzungsbedingungen', es: 'Términos', it: 'Termini', dk: 'Vilkår', no: 'Vilkår', jp: '利用規約', ar: 'الشروط' },
   updated: { pl: 'aktualizacja', de: 'aktualisiert', es: 'actualizado', it: 'aggiornato', dk: 'opdateret', no: 'oppdatert', jp: '更新', ar: 'آخر تحديث' },
   'Model pages': { pl: 'Strony modeli', de: 'Modellseiten', es: 'Páginas de los modelos', it: 'Pagine dei modelli', dk: 'Modelsider', no: 'Modellsider', jp: 'モデルのページ', ar: 'صفحات النماذج' },

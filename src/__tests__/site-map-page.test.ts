@@ -38,6 +38,11 @@ describe('/mapa/ is private', () => {
     env = { PACKS_ADMIN_PASSWORD: PASSWORD, LEADS_DB: { prepare: () => { throw new Error('down'); } } };
     expect((await call('/mapa/', PASSWORD)).status).toBe(503);
   });
+  it('opens only with its own password once that is set', async () => {
+    env = { ...env, MAPA_PASSWORD: 'test-own-password-not-real' };
+    expect((await call('/mapa/', 'test-own-password-not-real')).status).toBe(200);
+    expect((await call('/mapa/', PASSWORD)).status).toBe(401);
+  });
   it('closes after ten wrong passwords, for the right one too', async () => {
     for (let i = 0; i < 10; i++) expect((await call('/mapa/', 'wrong')).status).toBe(401);
     expect((await call('/mapa/', PASSWORD)).status).toBe(429);

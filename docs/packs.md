@@ -36,6 +36,7 @@ in a link, a log line or analytics.
 | `RESEND_API_KEY` | secret | `/api/pack` answers 503 `not_configured` |
 | `LEAD_FROM`, `LEAD_REPLY_TO` | variables, optional | the email comes from `hello@wojciech.io` |
 | `PACKS_ADMIN_PASSWORD` | secret | `/api/pack-log` answers 404 |
+| `MAPA_PASSWORD` | secret, optional | `/mapa/` opens with `PACKS_ADMIN_PASSWORD` instead |
 | `RATE_LIMIT` | KV binding, optional | limits per IP are kept in memory per isolate |
 
 ## Setting it up
