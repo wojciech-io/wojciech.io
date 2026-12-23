@@ -1,309 +1,180 @@
 ---
-import SectionHeader from '../ui/SectionHeader.astro';
-import ProofCard from '../ui/ProofCard.astro';
+/* /ai-systems/ and /ar/ai-systems/: one page, two languages. The picture and the film come from scripts/render-arches.py,
+   the apps from the Home (src/lib/homeApps.ts). DESIGN.md, 2026-12-23. */
 import CTABand from '../ui/CTABand.astro';
-import VideoLoop from '../ui/VideoLoop.astro';
-import Icon from '../ui/Icon.astro';
-import Obj from '../ui/Obj.astro';
+import { homeApps } from '../../lib/homeApps';
+import '../../../apps/revolution-home/src/apps.css';
+import '../../styles/ai-systems.css';
 
-const principles = [
-  {
-    pic: 'layers',
-    title: 'Fix the system first',
-    body: 'AI doesn\'t fix a broken GTM. If the pipeline leaks at qualification, AI-personalized sequences still go nowhere. I design the system first, then find where AI creates real leverage.',
-  },
-  {
-    pic: 'button',
-    title: 'Operator-grade, not demo-grade',
-    body: 'Generic AI wrappers don\'t survive contact with real work. I build tools that are instrumented, specific to the workflow, and used in production, not shown in a slide deck.',
-  },
-  {
-    pic: 'bars',
-    title: 'Compounding, not one-shots',
-    body: 'The goal is a workflow that gets faster and smarter over time. Not a prompt that impresses once, breaks on the second run, and gets abandoned after two weeks.',
-  },
-  {
-    pic: 'gauge',
-    title: 'Every loop is measured',
-    body: 'AI workflows without feedback loops don\'t improve. They drift. Every system I build has measurement baked in, so you know what\'s working, what\'s not, and what to change.',
-  },
-] as const;
+interface Props { lang?: 'en' | 'ar' }
+const { lang = 'en' } = Astro.props;
 
-const tools = [
-  {
-    title: 'Spendra',
-    description: 'One full ad lifecycle in AI: brief → generate → score → iterate → prepare variants for deployment. Built for GTM operators, not agency workflows.',
-    tags: ['Ads', 'LLMs', 'GTM'],
+const T = {
+  en: {
+    h: ['AI in the architecture.', 'Not bolted on.'],
+    lede: 'I build AI into the system that brings you revenue, not into single tasks.',
+    see: 'See what I built',
+    loop: ['AI does the work.', 'You decide.'],
+    steps: {
+      signals: ['Signals', 'Website, ads, CRM'],
+      enrich: ['Enrich', 'AI finds the company and the person'],
+      score: ['Score', 'AI rates the fit from 0 to 100'],
+      decide: ['You decide', 'Nothing goes out without your yes'],
+      act: ['Act', 'AI sends the email or changes the ad'],
+      measure: ['Measure', 'Results feed the next round'],
+    },
+    yes: 'Yes', no: 'Not now',
+    apps: ['Try', 'the tools'],
+    appsLede: 'They run on sample data. Approve something and see what changes.',
+    pack: 'Take my agent.',
+    packLede: 'A free Claude Code folder. It finds companies like your best customers and drafts the first email.',
+    packGo: 'Get the free pack', packHref: '/packs/gtm-agent/',
+    sheets: ['Find', 'Check', 'Write'],
   },
-  {
-    title: 'Claude Code GTM Agent Starter Pack',
-    description: 'A free folder for building a GTM agent with Claude Code: it finds companies like your best customers, checks each one and drafts the first email.',
-    tags: ['Claude Code', 'Agents', 'MIT licence'],
-    href: '/packs/gtm-agent/',
+  ar: {
+    h: ['الذكاء الاصطناعي في صميم المعمارية.', 'لا مُضافًا في النهاية.'],
+    lede: 'أبني الذكاء الاصطناعي داخل النظام الذي يجلب لك الإيرادات، لا داخل مهام متفرّقة.',
+    see: 'شاهد ما بنيته',
+    loop: ['الذكاء الاصطناعي يُنجز العمل.', 'والقرار لك.'],
+    steps: {
+      signals: ['الإشارات', 'الموقع والإعلانات وCRM'],
+      enrich: ['الإثراء', 'الذكاء الاصطناعي يجد الشركة والشخص'],
+      score: ['التقييم', 'الذكاء الاصطناعي يقيّم الملاءمة من 0 إلى 100'],
+      decide: ['القرار لك', 'لا يخرج شيء من دون موافقتك'],
+      act: ['التنفيذ', 'الذكاء الاصطناعي يرسل البريد أو يغيّر الإعلان'],
+      measure: ['القياس', 'النتائج تغذّي الجولة التالية'],
+    },
+    yes: 'نعم', no: 'ليس الآن',
+    apps: ['جرّب', 'الأدوات'],
+    appsLede: 'تعمل ببيانات تجريبية. وافق على شيء وشاهد ما يتغيّر.',
+    pack: 'خذ وكيلي.',
+    packLede: 'مجلد مجاني لـ Claude Code. يجد شركات تشبه أفضل عملائك ويكتب مسودة أول بريد.',
+    packGo: 'احصل على الحزمة المجانية', packHref: '/ar/packs/gtm-agent/',
+    sheets: ['بحث', 'تحقّق', 'كتابة'],
   },
-  {
-    title: 'Notch, native macOS app',
-    description: 'Built with Codex and Xcode. Proof that AI-assisted development covers native apps, not just web, extending the operator\'s reach beyond the browser.',
-    tags: ['macOS', 'Swift', 'Codex'],
-    href: '/apps/notchcue/',
-  },
-  {
-    title: 'AI Adoption playbook for B2B SaaS',
-    description: 'Internal framework for compounding AI adoption across a B2B SaaS company: from growth and marketing through to product and ops.',
-    tags: ['AI adoption', 'Framework', 'B2B SaaS'],
-  },
-  {
-    title: 'CRM + outbound AI workflows',
-    description: 'Prospecting, sequencing, scoring, and CRM enrichment, redesigned with AI in the loop to cut manual work and improve signal quality.',
-    tags: ['CRM', 'Outbound', 'AI'],
-  },
-  {
-    title: 'SEO + content AI workflows',
-    description: 'From keyword research and brief generation to programmatic content scoring. Built to scale content production without scaling headcount.',
-    tags: ['SEO', 'Content', 'AI'],
-  },
-];
-
-const stackItems = [
-  { label: 'Reasoning', tools: ['Claude Opus', 'GPT-4o', 'Gemini'] },
-  { label: 'Coding & agents', tools: ['Claude Code', 'Cursor', 'Codex'] },
-  { label: 'Automation', tools: ['Make', 'n8n', 'Zapier'] },
-  { label: 'Analytics', tools: ['Amplitude', 'Mixpanel', 'Looker'] },
-  { label: 'CRM', tools: ['HubSpot', 'Salesforce', 'Pipedrive'] },
-  { label: 'Enrichment', tools: ['Ahrefs', 'Brandwatch', 'SimilarWeb'] },
-];
+}[lang];
+const s = T.steps;
+const PIC = '/revolution/h/ai-systems';
 ---
 
-  <!-- Hero with terminal mockup -->
-  <section class="pg">
+<section class="ais-hero">
+  <div class="wrap">
+    <h1 transition:name="page-title-ai-systems">{T.h[0]} <span>{T.h[1]}</span></h1>
+    <p>{T.lede}</p>
+    <a href="#tools" class="btnx btnx--lime">{T.see}</a>
+  </div>
+  <div class="ais-hero__pic" data-arches>
+    <img src={`${PIC}/arches.webp`} srcset={`${PIC}/arches-1000.webp 1000w, ${PIC}/arches.webp 1800w`} sizes="(max-width: 899px) 122vw, 850px" width="1800" height="1560" alt="" fetchpriority="high" />
+  </div>
+</section>
 
-    <div class="wrap relative">
-      <div class="flex flex-col lg:flex-row gap-12 lg:gap-16 items-start lg:justify-between">
+<section class="ais-sec wrap">
+  <h2 class="t-h2 ais-h2">{T.loop[0]}<br />{T.loop[1]}</h2>
+  <ol class="ais-loop">
+    <li>
+      <h3>{s.signals[0]}</h3>
+      <div class="ais-art ais-bars" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <p>{s.signals[1]}</p>
+    </li>
+    <li class="is-ai">
+      <h3>{s.enrich[0]}</h3>
+      <div class="ais-art ais-card" aria-hidden="true"><b>A</b><i></i><i></i><i></i></div>
+      <p>{s.enrich[1]}</p>
+    </li>
+    <li class="is-ai">
+      <h3>{s.score[0]}</h3>
+      <div class="ais-art ais-score" aria-hidden="true">82</div>
+      <p>{s.score[1]}</p>
+    </li>
+    <li class="is-you">
+      <h3>{s.decide[0]}</h3>
+      <div class="ais-art ais-yes" aria-hidden="true"><b>{T.yes}</b><i>{T.no}</i></div>
+      <p>{s.decide[1]}</p>
+    </li>
+    <li class="is-ai">
+      <h3>{s.act[0]}</h3>
+      <div class="ais-art" aria-hidden="true"><svg viewBox="0 0 88 64"><rect x="1" y="1" width="86" height="62" rx="6" fill="#0a0a0a" /><path d="M11 14l33 24 33-24" fill="none" stroke="#d2ff00" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
+      <p>{s.act[1]}</p>
+    </li>
+    <li>
+      <h3>{s.measure[0]}</h3>
+      <div class="ais-art" aria-hidden="true"><svg viewBox="0 0 96 64"><path d="M4 58 30 38 50 46 92 6" fill="none" stroke="currentColor" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" /></svg></div>
+      <p>{s.measure[1]}</p>
+    </li>
+  </ol>
+</section>
 
-        <!-- Left: text -->
-        <div class="flex-1 max-w-xl">
-          <div class="reveal-up mb-4" data-reveal-index="0">
-        <span class="kick">AI Systems</span>
-          </div>
-          <h1 class="reveal-up t-h1 text-[var(--color-text)] mb-5" data-reveal-index="1" transition:name="page-title-ai-systems">
-            <span>AI in the architecture.</span><span class="md:hidden"> </span><br class="hidden md:block" />
-            <span class="text-[var(--color-text-muted)]">Not bolted on at the end.</span>
-          </h1>
-          <p class="t-lead reveal-up text-[var(--color-text-muted)] mb-8" data-reveal-index="2">
-            Most teams add AI to tasks. I add it to systems.
-            The difference is whether you get a faster copywriter or a different operating model: one that compounds, self-corrects, and runs without a human in every loop.
-          </p>
-          <div class="reveal-up flex flex-wrap gap-3" data-reveal-index="3">
-            <a href="#principles" class="btnx btnx--lime">
-              How I think about AI
-            </a>
-            <a href="#tools" class="btnx btnx--ghost">
-              What I've built
-            </a>
-          </div>
-        </div>
+<section class="ais-sec wrap" id="tools">
+  <h2 class="t-h2 ais-h2">{T.apps[0]} <mark>{T.apps[1]}</mark></h2>
+  <p class="ais-lede">{T.appsLede}</p>
+  <Fragment set:html={homeApps(lang)} />
+</section>
 
-        <!-- Right: terminal mockup -->
-        <div class="reveal-up w-full lg:w-[560px] shrink-0" data-reveal-index="2">
-          <div class="panel overflow-hidden">
-            <!-- Terminal title bar -->
-            <div class="px-5 py-3 border-b border-[var(--color-border)]">
-              <span class="t-data text-[var(--color-text-dim)]">gtm-agent · claude-code</span>
-            </div>
-            <!-- Terminal body -->
-            <div class="t-data p-5 space-y-2">
-              <p><span class="text-[var(--color-accent)]">$ </span><span class="text-[var(--color-text)]">claude run gtm-agent --client acme-saas</span></p>
-              <p class="text-[var(--color-text-dim)]">▸ Loading CLAUDE.md operator identity...</p>
-              <p class="text-[var(--color-text-dim)]">▸ Connecting MCP tools (Ahrefs, HubSpot, LinkedIn)...</p>
-              <p class="text-[var(--color-text-dim)]">▸ Reading client memory: <span class="text-[var(--color-text-muted)]">acme-saas.md</span></p>
-              <p class="text-[var(--color-text-dim)]">▸ Fetching ICP signal for 247 prospects...</p>
-              <p class="text-[var(--color-text-dim)]">▸ Scoring leads against ICP matrix...</p>
-              <p><span class="text-green-400/80">✓ </span><span class="text-[var(--color-text)]">12 high-fit leads enriched</span></p>
-              <p><span class="text-green-400/80">✓ </span><span class="text-[var(--color-text)]">Sequences drafted and staged in HubSpot</span></p>
-              <p><span class="text-green-400/80">✓ </span><span class="text-[var(--color-text)]">Memory file updated with new signals</span></p>
-              <p class="pt-1 border-t border-[var(--color-border)] text-[var(--color-text-dim)] mt-2">
-                Cost: <span class="text-[var(--color-accent)]">$3.40</span> · Time: <span class="text-[var(--color-accent)]">4m 12s</span>
-              </p>
-              <p><span class="text-[var(--color-accent)]">$ </span><span class="animate-pulse text-[var(--color-text)]">_</span></p>
-            </div>
-          </div>
-        </div>
-
-      </div>
+<section class="ais-pack">
+  <div class="wrap">
+    <div class="ais-pack__t">
+      <h2 class="t-h2 ais-h2">{T.pack}</h2>
+      <p>{T.packLede}</p>
+      <a href={T.packHref} class="btnx btnx--ink" data-mp-cta={T.packGo} data-mp-location="ai_systems_pack">{T.packGo}</a>
     </div>
-  </section>
-
-  <!-- Principles -->
-  <section id="principles" class="pg-sec scroll-mt-20">
-    <div class="wrap">
-      <SectionHeader
-        eyebrow="How I think about AI"
-        heading="Four principles."
-        class="mb-12"
-      />
-      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
-        {principles.map(({ pic, title, body }, i) => (
-          <div class="panel reveal-up relative overflow-hidden p-7 group" data-reveal-index={i}>
-            <Obj n={pic} id={`pr${i}`} class="pr-pic" />
-            <h3 class="t-body relative font-semibold text-[var(--color-text)] mb-2">{title}</h3>
-            <p class="t-small relative text-[var(--color-text-muted)]">{body}</p>
-          </div>
-        ))}
-      </div>
+    <div class="ais-folder" aria-hidden="true">
+      {T.sheets.map((t) => <div><b>{t}</b><i></i><i></i><i></i></div>)}
+      <span dir="ltr">gtm-agent</span>
     </div>
-  </section>
+  </div>
+</section>
 
-  <!-- Operating loop diagram -->
-  <section class="pg-sec">
-    <div class="wrap">
-      <SectionHeader
-        eyebrow="The operating loop"
-        heading="Where AI sits in the system."
-        lead="Not a task assistant bolted on at the end. AI runs the enrichment, scoring and execution; the operator owns the decision; every loop is measured and feeds the next."
-        class="mb-10"
-      />
-
-      <div
-        class="panel p-5 sm:p-8 overflow-x-auto focus:outline-none focus:ring-2 focus:ring-[var(--color-accent)]/45"
-        tabindex="0"
-        aria-label="Scrollable GTM operating loop diagram"
-      >
-        <svg viewBox="0 0 1000 300" role="img" class="w-full min-w-[760px] h-auto"
-          aria-label="GTM operating loop: signals, enrichment, ICP scoring, operator decision, execution, measurement, feeding back to signals">
-          <defs>
-            <marker id="ai-arrow" markerWidth="9" markerHeight="9" refX="7" refY="3.2" orient="auto">
-              <path d="M0,0 L7,3.2 L0,6.4 Z" fill="var(--color-text-dim)" />
-            </marker>
-          </defs>
-
-          {[
-            { x: 20,  en: 'Signals', pl: 'Sygnały', it: 'Segnali', sub: 'GA4 · intent · CRM', kind: 'data' },
-            { x: 180, en: 'Enrich', pl: 'Wzbogacanie', it: 'Arricchimento', sub: 'firmo · tech · people', kind: 'ai' },
-            { x: 340, en: 'Score · ICP', pl: 'Scoring · ICP', it: 'Scoring · ICP', sub: '0–100 fit', kind: 'ai' },
-            { x: 500, en: 'Decide', pl: 'Decyzja', it: 'Decisione', sub: 'operator owns this', kind: 'human' },
-            { x: 660, en: 'Act', pl: 'Działanie', it: 'Azione', sub: 'outbound · content · ads', kind: 'ai' },
-            { x: 820, en: 'Measure', pl: 'Pomiar', it: 'Misura', sub: 'dashboards · D1', kind: 'data' },
-          ].map((node, i) => (
-            <>
-              {i < 5 && (
-                <line x1={node.x + 160} y1="120" x2={node.x + 160 + 20} y2="120"
-                  stroke="var(--color-text-dim)" stroke-width="1.5" marker-end="url(#ai-arrow)" />
-              )}
-              <g>
-                <rect x={node.x} y="80" width="160" height="80" rx="8"
-                  fill="var(--color-surface-2)"
-                  stroke={node.kind === 'human' ? 'var(--color-accent)' : 'var(--color-border-2)'}
-                  stroke-width={node.kind === 'human' ? '2' : '1'} />
-                {node.kind === 'ai' && (
-                  <text x={node.x + 146} y="100" text-anchor="end" font-size="10" font-weight="500"
-                    fill="var(--color-accent)">AI</text>
-                )}
-                {node.kind === 'human' && (
-                  <text x={node.x + 150} y="100" text-anchor="end"
-                    font-size="10" font-weight="500" fill="var(--color-accent)">HUMAN</text>
-                )}
-                <text x={node.x + 14} y="128" font-family="var(--font-sans, system-ui)" font-size="16"
-                  font-weight="500" fill="var(--color-text)">{node.en}</text>
-                <text x={node.x + 14} y="146" font-size="10.5" fill="var(--color-text-dim)">{node.sub}</text>
-              </g>
-            </>
-          ))}
-
-          <!-- feedback loop: Measure -> Signals -->
-          <path d="M 900 160 L 900 250 L 100 250 L 100 160"
-            fill="none" stroke="var(--color-accent)" stroke-width="1.5"
-            stroke-dasharray="5 5" marker-end="url(#ai-arrow)" opacity="0.7" />
-          <text x="500" y="244" text-anchor="middle" font-size="11.5" font-weight="600"
-            fill="var(--color-accent)">Compounding loop: every cycle is measured and feeds the next</text>
-        </svg>
-      </div>
-    </div>
-  </section>
-
-  <!-- Stack -->
-  <section class="pg-sec">
-    <div class="wrap">
-      <SectionHeader
-        eyebrow="Tech stack"
-        heading="Tools I actually use."
-        class="mb-10"
-      />
-      <div class="grid sm:grid-cols-2 md:grid-cols-3 gap-4">
-        {stackItems.map(({ label, tools: t }) => (
-          <div class="panel p-5">
-            <p class="kick block mb-3">{label}</p>
-            <div class="flex flex-wrap gap-2">
-              {t.map((tool) => (
-                <span class="tag">{tool}</span>
-              ))}
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- Tools built -->
-  <section id="tools" class="pg-sec scroll-mt-20">
-    <div class="wrap">
-      <SectionHeader
-        eyebrow="What I've built"
-        heading="AI workflows and tools in production."
-        class="mb-12"
-      />
-      <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {tools.map(({ title, description, tags, href }, i) => (
-          <div class="reveal-up" data-reveal-index={i}>
-            <ProofCard
-              title={title}
-              description={description}
-              tags={tags}
-              href={href}
-            />
-          </div>
-        ))}
-      </div>
-    </div>
-  </section>
-
-  <!-- Live demo -->
-  <section class="pg-sec">
-    <div class="wrap">
-      <SectionHeader
-        eyebrow="Live demo"
-        heading="A shipped AI tool."
-        lead="Weft: a B2B SaaS growth dashboard with live funnel metrics, pipeline snapshots and ICP segment tracking. Synced nightly from Pipedrive."
-        class="mb-10"
-      />
-
-      <!-- Screen recording preview -->
-      <VideoLoop
-        src="/media/growthhub-demo"
-        poster="/media/growthhub-demo-poster.webp"
-        width={1200}
-        height={730}
-        alt="Weft dashboard screen recording"
-        class="rounded-[var(--radius-card)] shadow-[var(--shadow-card)] mb-6 reveal-up"
-      />
-
-      <div class="flex items-center gap-4 mt-2">
-        <a
-          href="https://gh.wojciech.io/demo/"
-          target="_blank"
-          rel="noopener noreferrer"
-          class="btnx btnx--lime"
-        >
-          Open live demo
-          <Icon name="external-link" class="h-4 w-4" />
-        </a>
-        <span class="t-caption text-[var(--color-text-dim)]">Live demo, no login needed</span>
-        <a href="/apps/weft/" class="t-caption inline-flex min-h-11 items-center text-[var(--color-text)] underline underline-offset-4">What Weft does</a>
-      </div>
-    </div>
-  </section>
-
+{lang === 'ar' ? (
   <CTABand
     picture="keys"
-    heading="Want AI in your GTM stack, done right?"
+    heading="أين يفيدك الذكاء الاصطناعي في مسار مبيعاتك؟"
+    subtext="ثلاثون دقيقة عن مسار المبيعات لديك. تصلك الخطوة التالية مكتوبة في اليوم نفسه."
+    cta="احجز مكالمة"
+    ctaHref="/ar/contact/"
+    ctaSecondary="اقرأ الرؤى"
+    ctaSecondaryHref="/ar/insights/"
+  />
+) : (
+  <CTABand
+    picture="keys"
+    heading="Where would AI pay off in your pipeline?"
     subtext="Thirty minutes on your pipeline. You get a written next step the same day."
   />
+)}
+
+<script>
+  import { startHomeApps } from '../../lib/homeAppsClient';
+
+  /* The still is the page. Where motion is welcome a short film lies over it: the front keystone lifts and falls back in,
+     so the first and the last frame are the still. Until it plays, or if a phone refuses it, nobody sees that it exists. */
+  function playArches(box: HTMLElement) {
+    if (box.dataset.live !== undefined) return;
+    box.dataset.live = '';
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const film = document.createElement('video');
+    film.muted = true;
+    film.playsInline = true;
+    film.preload = 'auto';
+    film.tabIndex = -1;
+    film.setAttribute('aria-hidden', 'true');
+    for (const type of ['webm', 'mp4']) {
+      const source = document.createElement('source');
+      source.src = `/revolution/h/ai-systems/arches.${type}`;
+      source.type = `video/${type}`;
+      film.append(source);
+    }
+    film.addEventListener('playing', () => film.classList.add('is-on'), { once: true });
+    film.addEventListener('ended', () => film.remove(), { once: true });
+    box.append(film);
+    film.play().catch(() => film.remove());
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    document.querySelectorAll<HTMLElement>('.ax').forEach(startHomeApps);
+    document.querySelectorAll<HTMLElement>('[data-arches]').forEach((box) => {
+      const img = box.querySelector('img');
+      if (img?.complete) playArches(box);
+      else img?.addEventListener('load', () => playArches(box), { once: true });
+    });
+  });
+</script>
