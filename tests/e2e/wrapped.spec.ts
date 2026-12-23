@@ -28,6 +28,14 @@ async function paste(page: Page, text: string) {
   }, text);
 }
 
+/* the first answer opens the story over the page */
+async function closeStory(page: Page) {
+  const story = page.locator('[data-w="show"]');
+  await expect(story).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(story).toBeHidden();
+}
+
 test.describe('AI Wrapped', () => {
   /* the analytics module is fetched only after consent; these tests decline it */
   let analytics: string[] = [];
@@ -45,9 +53,10 @@ test.describe('AI Wrapped', () => {
     await expect(tool).toHaveAttribute('data-state', 'example');
     await expect(page.getByRole('button', { name: 'Save the picture' })).toBeHidden();
 
-    /* no button to press: the paste alone makes the picture */
+    /* no button to press: the paste alone makes the picture, behind the story */
     await paste(page, ANSWER);
     await expect(tool).toHaveAttribute('data-state', 'mine');
+    await closeStory(page);
     await expect(picture).toHaveAccessibleName(/^Your 2026 with AI: Board decks 34%/);
     /* the description is not an attribute of the canvas, so a click on it never carries the answer into an error report */
     await expect(picture).not.toHaveAttribute('aria-label', /.*/);
@@ -77,8 +86,11 @@ test.describe('AI Wrapped', () => {
     await expect(page.locator('[data-wrapped][data-ready]')).toBeAttached();
     await paste(page, ANSWER.replaceAll('Board decks', `Board ${MARK}`).replace('Make it warmer', `${MARK} please`));
     await expect(page.locator('[data-wrapped]')).toHaveAttribute('data-state', 'mine');
-    await page.getByRole('button', { name: 'Skip' }).click();
+    await closeStory(page);
     await page.getByRole('img', { name: /Your 2026 with AI/ }).click();
+    await page.getByRole('radio', { name: 'Main topic' }).check();
+    await page.locator('[data-w="tell"]').click();
+    await closeStory(page);
     await page.getByRole('radio', { name: 'Story' }).check();
     await paste(page, 'not an answer at all');
     await page.waitForTimeout(1500);
@@ -97,6 +109,8 @@ test.describe('AI Wrapped', () => {
     await page.getByLabel('Paste the answer').focus();
     await page.keyboard.insertText(ANSWER);
     await expect(page.locator('[data-wrapped]')).toHaveAttribute('data-state', 'mine');
+    await closeStory(page);
+    await page.getByLabel('Paste the answer').focus();
     /* half a line typed is never called wrong; leaving the box says what is missing */
     await page.keyboard.insertText('not yet');
     await page.waitForTimeout(900);
@@ -113,10 +127,15 @@ test.describe('AI Wrapped', () => {
     await expect(page.getByRole('link', { name: 'Otwórz w Claude', exact: true })).toHaveAttribute('href', /^https:\/\/claude\.ai\/new\?q=/);
     await paste(page, POLISH);
     await expect(page.locator('[data-wrapped]')).toHaveAttribute('data-state', 'mine');
+    /* the persona named in Polish counts, and the story speaks Polish */
+    const story = page.locator('[data-w="show"]');
+    await expect(story).toBeVisible();
+    for (let i = 0; i < 6; i++) await page.keyboard.press('ArrowRight');
+    await expect(story).toHaveAttribute('data-step', 'persona');
+    await expect(story.locator('[data-s="said"]')).toContainText('Analityk');
+    await expect(story.locator('[data-s="small"]')).toHaveText('ChatGPT wybrał to na podstawie twojego roku.');
+    await closeStory(page);
     await expect(page.getByRole('img', { name: /Oferty dla klientów 40%/ })).toBeVisible();
-    /* the persona named in Polish counts, and the reveal speaks Polish */
-    await expect(page.locator('[data-w="who-name"]')).toHaveText('Analityk');
-    await expect(page.locator('[data-w="who-by"]')).toHaveText('ChatGPT wybrał to na podstawie twojego roku.');
     await expect(page.getByRole('img', { name: /Analityk, wiek AI \d+\./ })).toBeAttached();
   });
 
@@ -157,6 +176,7 @@ test.describe('AI Wrapped', () => {
     await page.evaluate((t) => navigator.clipboard.writeText(t), ANSWER);
     await page.getByRole('button', { name: 'Paste the answer' }).click();
     await expect(page.locator('[data-wrapped]')).toHaveAttribute('data-state', 'mine');
+    await closeStory(page);
     await page.evaluate(() => navigator.clipboard.writeText(' '));
     await page.getByRole('button', { name: 'Paste the answer' }).click();
     await expect(page.locator('#wr-error')).toHaveText(/clipboard is empty/);
@@ -181,60 +201,88 @@ test.describe('AI Wrapped', () => {
     await expect(page.getByRole('radio', { name: 'Map' })).toBeChecked();
   });
 
-  test('the reveal: the persona, then the AI age, then the picture', async ({ page }) => {
+  test('the story: a card for every fact, then the age, the persona and the fan to save from', async ({ page }) => {
     await open(page, '/wrapped/');
-    const deck = page.locator('[data-w="deck"]');
+    const story = page.locator('[data-w="show"]'), line = story.locator('[data-s="line"]');
     await paste(page, WITH_PERSONA);
-    await expect(deck).toBeVisible();
-    await expect(page.locator('[data-w="who-name"]')).toHaveText('The Fixer');
-    await expect(page.locator('[data-w="who-why"]')).toHaveText('You turned every broken script into a working one by Friday.');
-    await expect(page.locator('[data-w="who-by"]')).toHaveText('Claude picked this from your year.');
-    /* a tap moves on: the age, counted from the answer, with the line that says how */
-    await deck.click({ position: { x: 40, y: 200 } });
-    await expect(page.locator('[data-w="age"]')).toBeVisible();
-    await expect(page.locator('[data-w="age-n"]')).toHaveText(/^\d{2}$/);
-    await expect(page.locator('[data-w="age"]')).toContainText('not compared with anyone');
-    /* the slides move on by themselves, and the picture carries the persona and the age */
-    await expect(deck).toBeHidden({ timeout: 6000 });
-    const age = await page.locator('[data-w="age-n"]').textContent();
-    await expect(page.locator('#wr-about')).toContainText(`The Fixer, AI age ${age}.`);
-    /* a second answer adds to the year without a second reveal */
+    await expect(story).toBeVisible();
+    await expect(story).toHaveAttribute('data-step', 'theme');
+    /* it moves on by itself */
+    await expect(story).toHaveAttribute('data-step', 'thread', { timeout: 8000 });
+    /* and waits when it is told to */
+    await story.getByRole('button', { name: 'Pause' }).click();
+    await story.getByRole('button', { name: 'Previous' }).click();
+    await expect(story).toHaveAttribute('data-step', 'theme');
+    for (const step of ['thread', 'question', 'request', 'skill', 'age', 'persona']) {
+      await story.getByRole('button', { name: 'Next' }).click();
+      await expect(story).toHaveAttribute('data-step', step);
+      if (step === 'age') await expect(story.locator('[data-s="small"]')).toContainText('not compared with anyone');
+    }
+    await expect(line).toHaveText('You turned every broken script into a working one by Friday.');
+    await expect(story.locator('[data-s="small"]')).toHaveText('Claude picked this from your year.');
+    await expect(story.locator('[data-s="said"]')).toContainText('The Fixer');
+    await story.getByRole('button', { name: 'Next' }).click();
+    /* the fan: pick a card, save it */
+    await expect(story.locator('[data-card]:not([hidden])')).toHaveCount(6);
+    await story.locator('[data-card="theme"]').press('Enter');
+    await expect(story.locator('[data-card="theme"]')).toHaveAttribute('aria-pressed', 'true');
+    const [download] = await Promise.all([page.waitForEvent('download'), story.getByRole('button', { name: 'Save the card' }).click()]);
+    expect(download.suggestedFilename()).toBe('my-2026-with-ai-theme.png');
+    await expect(story.locator('[data-s="told"]')).toHaveText('Picture saved.');
+    await story.getByRole('button', { name: 'Close' }).click();
+    await expect(page.locator('#wr-about')).toContainText(/The Fixer, AI age \d{2}\./);
+    /* a second answer adds to the year without a second story */
     await paste(page, POLISH);
-    await expect(page.getByRole('img', { name: /Oferty/ })).toBeAttached();
-    await expect(deck).toBeHidden();
+    await expect(page.locator('#wr-about')).toContainText('Oferty');
+    await expect(story).toBeHidden();
   });
 
-  test('Skip ends the reveal, Escape too, and an answer without a persona still gets one', async ({ page }) => {
+  test('the story keeps its pace on a device that draws five frames a second', async ({ page }) => {
+    await page.addInitScript(() => { window.requestAnimationFrame = (run) => window.setTimeout(() => run(performance.now()), 200); window.cancelAnimationFrame = (id) => window.clearTimeout(id); });
     await open(page, '/wrapped/');
-    const deck = page.locator('[data-w="deck"]');
-    await paste(page, ANSWER);
-    await expect(deck).toBeVisible();
-    await expect(page.locator('[data-w="who-name"]')).toHaveText('The Analyst');
-    await expect(page.locator('[data-w="who-by"]')).toHaveText('Worked out in your browser from your topics and their shares.');
-    await page.getByRole('button', { name: 'Skip' }).click();
-    await expect(deck).toBeHidden();
-    await page.getByRole('button', { name: 'Start again' }).click();
-    await paste(page, WITH_PERSONA.replace('"fixer"', '"wizard"'));
-    await expect(deck).toBeVisible();
-    await expect(page.locator('[data-w="who-name"]')).toHaveText('The Analyst');
-    await page.getByRole('button', { name: 'Skip' }).focus();
-    await page.keyboard.press('Escape');
-    await expect(deck).toBeHidden();
+    await paste(page, WITH_PERSONA);
+    const story = page.locator('[data-w="show"]');
+    await expect(story).toHaveAttribute('data-step', 'theme');
+    await expect(story).toHaveAttribute('data-step', 'thread', { timeout: 8000 });
   });
 
-  test('with reduced motion the reveal still comes, and nothing in it moves', async ({ page }) => {
+  test('a card can stand in the frame, and leaves it when the next answer has nothing for it', async ({ page }) => {
+    await open(page, '/wrapped/');
+    await page.getByRole('radio', { name: 'New skill' }).check();
+    await expect(page.locator('#wr-about')).toHaveText('New skill: SQL');
+    await paste(page, ANSWER.replace(',"learned":"Python"', ''));
+    await closeStory(page);
+    await expect(page.locator('[data-w="card"][data-card="skill"]')).toBeHidden();
+    await expect(page.getByRole('radio', { name: 'Map' })).toBeChecked();
+    /* no persona in the answer: the page works one out */
+    await page.getByRole('radio', { name: 'Your AI persona' }).check();
+    await expect(page.locator('#wr-about')).toContainText('The Analyst');
+  });
+
+  test('the example plays too, and ends on making yours', async ({ page }) => {
+    await open(page, '/wrapped/');
+    const story = page.locator('[data-w="show"]');
+    await page.getByRole('button', { name: 'Play the story' }).click();
+    await expect(story).toBeVisible();
+    for (let i = 0; i < 7; i++) await page.keyboard.press('ArrowRight');
+    await expect(story.getByRole('button', { name: 'Save the card' })).toBeHidden();
+    await story.getByRole('button', { name: 'Make your picture' }).click();
+    await expect(story).toBeHidden();
+    await expect(page.locator('[data-wrapped]')).toHaveAttribute('data-state', 'example');
+  });
+
+  test('with reduced motion the story waits for the visitor, and nothing in it moves', async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await open(page, '/wrapped/');
     await paste(page, WITH_PERSONA);
-    const who = page.locator('[data-w="who"]');
-    await expect(who).toBeVisible();
-    expect(await who.evaluate((e) => [getComputedStyle(e).animationName, getComputedStyle(e.querySelector('.wr-slide__disc')!).animationName])).toEqual(['none', 'none']);
-    await page.locator('[data-w="deck"]').click({ position: { x: 40, y: 200 } });
-    /* the age is there at once, not counted up */
-    const n = await page.locator('[data-w="age-n"]').textContent();
-    expect(n).toMatch(/^\d{2}$/);
-    await page.waitForTimeout(300);
-    await expect(page.locator('[data-w="age-n"]')).toHaveText(n!);
+    const story = page.locator('[data-w="show"]');
+    await expect(story).toBeVisible();
+    await expect(story.getByRole('button', { name: 'Pause' })).toBeHidden();
+    expect(await story.locator('[data-card="theme"]').evaluate((e) => getComputedStyle(e).transitionProperty)).toBe('none');
+    await page.waitForTimeout(6500);
+    await expect(story).toHaveAttribute('data-step', 'theme');
+    await story.getByRole('button', { name: 'Next' }).click();
+    await expect(story).toHaveAttribute('data-step', 'thread');
   });
 
   for (const lang of ['de', 'dk', 'no', 'jp', 'it', 'es']) {

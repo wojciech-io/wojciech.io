@@ -7,7 +7,8 @@ import { LANG_META, wrappedAlternates, wrappedT, type Lang } from '../../lib/wra
 import { promptFor, templateValues } from '../../lib/wrapped/prompt';
 import { sampleYear } from '../../lib/wrapped/sample';
 import { listOf, pictureWords } from '../../lib/wrapped/words';
-import { PERSONA_MARK, aiAge } from '../../lib/wrapped/persona';
+import { aiAge } from '../../lib/wrapped/persona';
+import { MAKER_MARK } from '../../data/model-marks';
 import type { PageData } from '../../lib/wrapped/page';
 import '../../styles/wrapped.css';
 
@@ -56,6 +57,12 @@ const controls = [
   { legend: t('Theme'), items: pick('w-theme', [['light', t('Light')], ['dark', t('Dark')]], 'light') },
 ];
 
+/* The cards of the set, named by what they show and never by what the answer says. */
+const CARD_NAMES = [
+  ['theme', t('Main topic')], ['thread', t('Longest chat')], ['question', t('Best question')],
+  ['request', t('Typed most')], ['skill', t('New skill')], ['persona', t('Your AI persona')],
+];
+
 const prompt = promptFor(t);
 /* One button per assistant. ChatGPT and Claude take the prompt in the address and open with it in place (ChatGPT sends it
    at once); Gemini takes none, so the page copies the prompt and opens Gemini. The links are complete without the script. */
@@ -63,9 +70,9 @@ const q = encodeURIComponent(prompt);
 /* The heading is two short sentences, one to a line in every language (Japanese breaks after its comma). */
 const heading = t('A year of chats. One picture.').split(/(?<=[.!?。、])\s*/u).filter(Boolean);
 const ASK = [
-  { name: 'ChatGPT', href: `https://chatgpt.com/?q=${q}`, prefilled: true },
-  { name: 'Claude', href: `https://claude.ai/new?q=${q}`, prefilled: true },
-  { name: 'Gemini', href: 'https://gemini.google.com/app', prefilled: false },
+  { name: 'ChatGPT', mark: MAKER_MARK.openai, href: `https://chatgpt.com/?q=${q}`, prefilled: true },
+  { name: 'Claude', mark: MAKER_MARK.anthropic, href: `https://claude.ai/new?q=${q}`, prefilled: true },
+  { name: 'Gemini', mark: MAKER_MARK.google, href: 'https://gemini.google.com/app', prefilled: false },
 ];
 /* Everything the script says, and the example year, in this language. */
 const data: PageData = {
@@ -102,8 +109,22 @@ const data: PageData = {
     subject: t('My {year} with AI'),
     personaLine: t('{persona}, AI age {age}.'),
   },
-  /* The reveal before the picture: the persona, then the AI age. */
-  reveal: {
+  /* The story: one caption for every card. */
+  show: {
+    captions: {
+      theme: t('Where did your year go?'),
+      thread: t('You kept coming back to one chat.'),
+      question: t('Out of everything you asked, this one is worth keeping.'),
+      request: t('This is what you typed again and again.'),
+      skill: t('You could not do this in January.'),
+    },
+    end: t('That was your {year} with AI.'),
+    pick: t('Pick a card.'),
+    persona: t('Your AI persona'),
+    age: t('Your AI age'),
+    how: t('Worked out from your answer: deeper work and longer chats add years. Just for fun, and not compared with anyone.'),
+    pause: t('Pause'),
+    play: t('Play'),
     taglines: {
       architect: t('Your year went into things that now run without you.'),
       analyst: t('Every hunch you had this year had to show its numbers.'),
@@ -124,7 +145,6 @@ const data: PageData = {
     ],
     by: t('{tool} picked this from your year.'),
     derived: t('Worked out in your browser from your topics and their shares.'),
-    marks: PERSONA_MARK,
   },
 };
 const cli = t('There is also a <a>command line version</a> that reads your chat exports on your own computer.').replace('<a>', '<a class="wr-link" href="https://github.com/wojciechluszczynski/ai-wrapped-cli" rel="noopener">');
@@ -154,7 +174,7 @@ const cli = t('There is also a <a>command line version</a> that reads your chat 
           <p class="wr-step__p">{t('Pick yours. ChatGPT and Claude open with the prompt filled in. Gemini opens empty with the prompt copied, so paste it in.')}</p>
           <div class="wr-row wr-ask">
             {ASK.map((a) => (
-              <a class="btnx btnx--ink" href={a.href} target="_blank" rel="noopener" data-w="ask" data-tool={a.name} data-prefilled={a.prefilled ? '1' : undefined}><span class="wr-ask__full">{t('Open in {tool}', { tool: a.name })}</span><span class="wr-ask__name" aria-hidden="true">{a.name}</span></a>
+              <a class="btnx btnx--ink" href={a.href} target="_blank" rel="noopener" data-w="ask" data-tool={a.name} data-prefilled={a.prefilled ? '1' : undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d={a.mark} /></svg>{t('Open in {tool}', { tool: a.name })}</a>
             ))}
           </div>
           <p class="wr-hint" data-w="hint" aria-live="polite"></p>
@@ -197,27 +217,19 @@ const cli = t('There is also a <a>command line version</a> that reads your chat 
             <span class="wr-frame" data-w="frame">
               <span class="wr-story" data-w="story" aria-hidden="true"><i></i><i></i><i></i></span>
               <canvas data-w="canvas" role="img" width="1080" height="1350" aria-labelledby="wr-about"></canvas>
-              <span class="wr-deck" data-w="deck" hidden>
-                <span class="wr-story wr-deck__bars" aria-hidden="true"><i></i><i></i></span>
-                <span class="wr-slide wr-slide--who" data-w="who">
-                  <span class="wr-slide__disc" aria-hidden="true"><svg viewBox="0 0 24 24"><path data-w="who-mark" fill-rule="evenodd" d={PERSONA_MARK.analyst} /></svg></span>
-                  <span class="wr-slide__k">{t('Your AI persona')}</span>
-                  <span class="wr-slide__big" data-w="who-name"></span>
-                  <span class="wr-slide__p" data-w="who-why"></span>
-                  <span class="wr-slide__s" data-w="who-by"></span>
-                </span>
-                <span class="wr-slide wr-slide--age" data-w="age" hidden>
-                  <span class="wr-slide__k">{t('Your AI age')}</span>
-                  <span class="wr-slide__num" data-w="age-n"></span>
-                  <span class="wr-slide__p" data-w="age-why"></span>
-                  <span class="wr-slide__s">{t('Worked out from your answer: deeper work and longer chats add years. Just for fun, and not compared with anyone.')}</span>
-                </span>
-                <button type="button" class="wr-skip" data-w="skip">{t('Skip')}</button>
-              </span>
             </span>
             <p class="sr-only" id="wr-about" data-w="about">{t('Example {year} with AI: {themes}.', { year: 2026, themes: listOf(data.words, data.sample.themes.map((x) => `${x.name} ${x.share}%`)) })} {data.sample.persona ? t('{persona}, AI age {age}.', { persona: data.words.personas[data.sample.persona.id], age: aiAge(data.sample) }) : ''}</p>
             <figcaption class="wr-example">{t('Example year. Paste your answer to see yours.')}</figcaption>
           </figure>
+          <div class="wr-set">
+            <button type="button" class="btnx wr-tell" data-w="tell"><svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M7 4.5v15l12.5-7.5z" /></svg>{t('Play the story')}</button>
+            <fieldset class="wr-cards">
+              <legend class="sr-only">{t('Cards')}</legend>
+              {CARD_NAMES.map(([id, name]) => (
+                <label data-w="card" data-card={id}><input type="radio" name="w-variant" value={id} /><canvas width="190" height="264" aria-hidden="true"></canvas><span class="sr-only">{name}</span></label>
+              ))}
+            </fieldset>
+          </div>
         </div>
 
         <div class="wr-step">
@@ -238,6 +250,33 @@ const cli = t('There is also a <a>command line version</a> that reads your chat 
           </div>
         </div>
         <p class="sr-only" aria-live="polite" data-w="status"></p>
+        <dialog class="ws" data-w="show" tabindex="-1" aria-label={t('Your year as a story')}>
+          <div class="ws-top">
+            <span class="ws-bars" data-s="bars" aria-hidden="true"></span>
+            <button type="button" class="ws-icon" data-s="pause" aria-label={t('Pause')}><svg viewBox="0 0 24 24" aria-hidden="true"><path class="ws-icon__pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" /><path class="ws-icon__play" d="M7 4.5v15l12.5-7.5z" /></svg></button>
+            <button type="button" class="ws-icon" data-s="close" aria-label={t('Close')}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg></button>
+          </div>
+          <div class="ws-side">
+            <div class="ws-cap" data-s="caption" aria-hidden="true">
+              <p class="ws-k" data-s="kick"></p>
+              <p class="t-h2 ws-l" data-s="line"></p>
+              <p class="ws-m" data-s="small"></p>
+            </div>
+            <div class="ws-end" data-s="end" hidden>
+              <button type="button" class="btnx btnx--lime" data-w="card-share" hidden>{t('Share')}</button>
+              <button type="button" class="btnx btnx--lime" data-w="card-save" hidden>{t('Save the card')}</button>
+              <button type="button" class="btnx btnx--lime" data-w="card-mine" hidden>{t('Make your picture')}</button>
+              <button type="button" class="btnx ws-ghost" data-s="again">{t('Play again')}</button>
+              <p class="ws-m" data-s="told" role="status"></p>
+            </div>
+          </div>
+          <div class="ws-stage">
+            {CARD_NAMES.map(([id, name]) => <button type="button" class="ws-card" data-card={id} aria-label={name} disabled><canvas aria-hidden="true"></canvas></button>)}
+          </div>
+          <button type="button" class="ws-zone ws-zone--back" data-s="back" aria-label={t('Previous')}></button>
+          <button type="button" class="ws-zone ws-zone--next" data-s="next" aria-label={t('Next')}></button>
+          <p class="sr-only" aria-live="polite" data-s="said"></p>
+        </dialog>
         <script type="application/json" data-w="data" set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
       </div>
     </section>
@@ -255,7 +294,7 @@ const cli = t('There is also a <a>command line version</a> that reads your chat 
           </li>
         ))}
       </ol>
-      <p class="wr-also">{t('Every picture ends with four small facts: your best question, what you typed most, your longest chat and one new skill.')}</p>
+      <p class="wr-also">{t('Every picture ends with four small facts: your best question, what you typed most, your longest chat and one new skill.')} {t('The same answer also plays as a story and gives you a set of cards to save one by one.')}</p>
     </section>
 
     <section class="wrap wr-sec wr-faq" aria-labelledby="wr-faq">
