@@ -55,8 +55,8 @@ test.describe('models by type', () => {
     const room = page.locator('.hs-why'); const canvas = room.locator('canvas');
     const walk = (part: number) => room.evaluate((el, p) => window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top + (el.clientHeight - window.innerHeight) * p, behavior: 'instant' }), part);
     const frame = async () => Number(await canvas.getAttribute('data-frame'));
-    await walk(0.05); await expect(room.locator('.is-on')).toHaveText(/\d+\sAI models\. You need one\./); await expect(canvas).toHaveAttribute('data-frame', /\d+/); const first = await frame();
-    await walk(0.95); await expect(room.locator('.is-on')).toHaveText(/best for/); await expect.poll(frame).toBeGreaterThan(first + 30);
+    await walk(0.05); await expect(room.locator('.is-on')).toHaveText(/covers \d+\sAI models/); await expect(canvas).toHaveAttribute('data-frame', /\d+/); const first = await frame();
+    await walk(0.95); await expect(room.locator('.is-on')).toHaveText(/a price and the reason/); await expect.poll(frame).toBeGreaterThan(first + 30);
   });
 
   test('a phone that refuses to play a video gets the opening as pictures', async ({ page }) => {
@@ -64,6 +64,13 @@ test.describe('models by type', () => {
     await page.goto('/models/');
     const canvas = page.locator('canvas.m-hero__v'); await expect(canvas).toBeVisible(); await expect(canvas).toHaveAttribute('data-frame', /[1-9]\d*/);
     const now = await canvas.getAttribute('data-frame'); await expect(canvas).not.toHaveAttribute('data-frame', now!);
+  });
+
+  test('the prompt at the end is answered in the first one', async ({ page }) => {
+    await page.goto('/models/');
+    const again = page.locator('[data-again]'); await again.locator('input').fill('a pitch deck for investors'); await again.locator('.m-ask__send').click();
+    await expect(page.locator('[data-re]')).toBeVisible(); await expect(page.locator('#m-ask')).toHaveValue(/pitch deck/);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(900);
   });
 
   test('a job in the story opens its answer in the prompt', async ({ page }) => {

@@ -212,7 +212,17 @@ const [takeA, takeB] = t('Take {name}').split('{name}');
     });
 
     /* a job named further down the page opens in the prompt */
-    document.querySelectorAll<HTMLAnchorElement>('[data-job-link]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); pick(a.dataset.jobLink!); top(); }));
+    document.querySelectorAll<HTMLElement>('[data-job-link]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); pick(a.dataset.jobLink!); top(); }));
+
+    /* the prompt at the end of the page: the same question, answered in the first one. Empty, it asks for the example that stands in it. */
+    const again = document.querySelector<HTMLElement>('[data-again]'); const box = again?.querySelector('input'); const example = again?.querySelector<HTMLElement>('[data-ph]');
+    if (again && box && example) {
+      const ids = [...again.querySelectorAll<HTMLElement>('[data-job-link]')].map((b) => b.dataset.jobLink!); let turn = 0; let timer = 0; let now = ids[0];
+      const next = () => { now = ids[turn++ % ids.length]; const x = phrase(now); let k = 0; const step = () => { example.textContent = x.slice(0, k); timer = window.setTimeout(k++ < x.length ? step : next, k <= x.length ? 28 : 2200); }; step(); };
+      if (!still) new IntersectionObserver(([e]) => { clearTimeout(timer); if (e.isIntersecting) next(); }).observe(again);
+      box.addEventListener('input', () => again.classList.toggle('has-text', !!box.value));
+      again.querySelector('form')?.addEventListener('submit', (e) => { e.preventDefault(); const x = box.value.trim(); if (!x) pick(now); else { input.value = x; go(); } top(); });
+    }
 
     const pairs = JSON.parse(data.textContent ?? '{}');
     const ahead = (n: number) => t.n(n, 'Ahead in {n} job', 'Ahead in {n} jobs');

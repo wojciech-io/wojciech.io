@@ -4,8 +4,9 @@
 // The films are canvases that follow the scroll (src/lib/frames.ts), so they move on a phone that refuses to play a video.
 import { CHECKED, JOBS, MODELS } from '../../data/models';
 import { PAIRS } from '../../data/pairs';
-import { COUNT, LISTS, PUBLISHERS, WINNERS, bill, jobRows } from '../../lib/hub';
+import { COUNT, LISTS, PUBLISHERS, bill, jobRows } from '../../lib/hub';
 import { KINDS, ofKind, type MediaKind } from '../../lib/media';
+import { phraseOf } from '../../data/model-takes';
 import { EN, type T } from '../../lib/models-i18n';
 import { pairT } from '../../lib/pair-i18n';
 import PairArt from '../pairs/PairArt.astro';
@@ -17,10 +18,11 @@ interface Props { t?: T; articles: string }
 const { t = EN, articles } = Astro.props;
 const rows = jobRows(t); const { best, value, many } = bill(t);
 const kinds = KINDS.map((k) => ({ ...k, list: k.id === 'language' ? MODELS.map((m) => ({ name: m.name, slug: m.slug, maker: m.maker })) : ofKind(k.id as MediaKind) }));
+const ASKED = ['finance', 'images', 'video', 'copy', 'slides', 'frontend'];
 const beats = [
-  t.n(COUNT, '{n} AI model. You need one.', '{n} AI models. You need one.'),
-  t('No model wins everything. {n} different ones come first across {jobs} jobs.', { n: WINNERS, jobs: JOBS.length }),
-  t('So do not ask which AI is best. Ask what it is best for.'),
+  t.n(COUNT, 'This encyclopedia covers {n} AI model.', 'This encyclopedia covers {n} AI models.'),
+  t('For {n} jobs it names the best one, the best value and the cheapest.', { n: JOBS.length }),
+  t('Every answer comes with a price and the reason.'),
 ].map((b) => b.replace(/(\d) /g, '$1\u00a0')); /* a number never ends a line */
 ---
 
@@ -34,8 +36,8 @@ const beats = [
 
   <section class="hs-w hs-jobs" aria-labelledby="hs-jobs">
     <header>
-      <h2 class="t-h1 hs-h" id="hs-jobs">{t('Start with the job.')}</h2>
-      <p class="hs-p">{t('{n} jobs, and a name for each. Press one: you see the best result, the best value and the lowest price, and why.', { n: JOBS.length })}</p>
+      <h2 class="t-h1 hs-h" id="hs-jobs">{t('The best model for each job')}</h2>
+      <p class="hs-p">{t('Press a job to see the best result, the best value and the lowest price, and why.')}</p>
       <a class="btnx btnx--ink" href={t.path('/models/jobs/')}>{t('See all jobs in one table')}</a>
     </header>
     <ol>{rows.map(({ job, lead }) => (
@@ -49,7 +51,7 @@ const beats = [
   <section class="hs-bill" aria-labelledby="hs-bill" data-bill>
     <div class="hs-w">
       <header>
-        <h2 class="t-h1 hs-h" id="hs-bill">{t('The best one is not always the one to pay for.')}</h2>
+        <h2 class="t-h1 hs-h" id="hs-bill">{t('What one report costs')}</h2>
         <p class="hs-p">{t('A report from {best} costs {a}. {value} gets {n} points of 100 and costs {b}. The same money buys {many} of them.', { best: best.name, a: best.amount, value: value.name, n: value.pts, b: value.amount, many })}</p>
       </header>
       <div class="hs-bill__two" aria-hidden="true">
@@ -63,8 +65,8 @@ const beats = [
     <div class="hs-film__s">
       <canvas width="1200" height="675" style="background-image:url(/models/film/keys.webp)" aria-hidden="true"></canvas>
       <div class="hs-w hs-say">
-        <h2 class="t-h1 hs-h" id="hs-two">{t('Down to two? Put them side by side.')}</h2>
-        <p class="hs-p">{t('Pick two or three. You see who wins which job, what a finished task costs and how fast each one writes. Keep it as a PDF.')}</p>
+        <h2 class="t-h1 hs-h" id="hs-two">{t('Compare two or three models')}</h2>
+        <p class="hs-p">{t('You see who wins which job, what a finished task costs and how fast each one writes. Keep it as a PDF.')}</p>
         <p class="hs-acts"><a class="btnx btnx--lime" href={t.path('/models/compare/')}>{t('Compare models')}</a><a class="btnx btnx--ghost" href={articles}>{t('Read the comparisons')}</a></p>
       </div>
     </div>
@@ -75,7 +77,7 @@ const beats = [
 
   <section class="hs-w hs-all" aria-labelledby="hs-all">
     <header>
-      <h2 class="t-h1 hs-h" id="hs-all">{t('Every model has its own page.')}</h2>
+      <h2 class="t-h1 hs-h" id="hs-all">{t('A page for every model')}</h2>
       <p class="hs-p">{t('Where it stands on every list, what a task costs, and what to take instead.')}</p>
       <a class="btnx btnx--ink" href={t.path('/models/all/')}>{t('See all models')}</a>
     </header>
@@ -89,17 +91,26 @@ const beats = [
     <div class="hs-film__s">
       <canvas width="1120" height="630" style="background-image:url(/models/film/columns.webp)" aria-hidden="true"></canvas>
       <div class="hs-w hs-say">
-        <h2 class="t-h1 hs-h" id="hs-how">{t('Do not take my word for it.')}</h2>
-        <p class="hs-p">{t('The points come from {n} public lists: {who}. One rule turns them into picks, and nobody types a winner by hand. Checked {date}.', { n: LISTS, who: t.list(PUBLISHERS), date: t.date(CHECKED) })}</p>
+        <h2 class="t-h1 hs-h" id="hs-how">{t('Where the points come from')}</h2>
+        <p class="hs-p">{t('From {n} public lists: {who}. The same rule picks the winner for every job. Checked {date}.', { n: LISTS, who: t.list(PUBLISHERS), date: t.date(CHECKED) })}</p>
         <p class="hs-acts"><a class="btnx btnx--lime" href={t.path('/models/method/')}>{t('See how it is counted')}</a></p>
       </div>
     </div>
   </section>
 
-  <section class="hs-end" aria-labelledby="hs-end">
+  {/* The opening again, turned round: the hall is lime, one block is black, and the prompt works from here too (PickPage.astro). */}
+  <section class="hs-end" aria-labelledby="hs-end" data-reel="/models/film/lime.bin">
+    <canvas width="1200" height="675" style="background-image:url(/models/film/lime.webp)" aria-hidden="true"></canvas>
     <div class="hs-w">
-      <h2 class="t-h1 hs-h" id="hs-end">{t('What do you need today?')}</h2>
-      <ul>{rows.map(({ job }) => <li><a href={`#${job.id}`} data-job-link={job.id}><JobIcon id={job.id} s={28} /><span>{t(job.name)}</span></a></li>)}<li><a href={t.path('/models/jobs/')}><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16M9 3v18" /></svg><span>{t('See all jobs in one table')}</span></a></li></ul>
+      <h2 class="t-h1 hs-h" id="hs-end">{t('What do you need the model for?')}</h2>
+      <div class="m-ask" data-again>
+        <form class="m-ask__box" autocomplete="off">
+          <span class="m-ask__f"><label for="m-again">{t('I need')}</label>
+            <span class="m-ask__i"><input id="m-again" type="text" spellcheck="false" autocapitalize="off" autocomplete="off" enterkeyhint="go" maxlength="160" /><span class="m-ask__ph" aria-hidden="true"><span data-ph>{t(phraseOf(ASKED[0]))}</span><i></i></span></span></span>
+          <div class="m-ask__tips">{rows.filter(({ job }) => ASKED.includes(job.id)).map(({ job }) => <button type="button" data-job-link={job.id}><JobIcon id={job.id} s={16} />{t(job.name)}</button>)}</div>
+          <button class="m-ask__send" type="submit" aria-label={t('Find the model')}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5M5 12l7-7 7 7"></path></svg></button>
+        </form>
+      </div>
     </div>
   </section>
 </div>

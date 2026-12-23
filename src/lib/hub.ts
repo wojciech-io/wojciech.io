@@ -6,8 +6,6 @@ import { leadOf, picks, type Pick } from './models';
 import { EN, type T } from './models-i18n';
 
 export const COUNT = MODELS.length + MEDIA.length;
-/** How many different models come first in at least one job. */
-export const WINNERS = new Set(JOBS.map((j) => picks(j)[0].name)).size;
 export const LISTS = allLists().length;
 export const PUBLISHERS = publishers().map((p) => p.by);
 

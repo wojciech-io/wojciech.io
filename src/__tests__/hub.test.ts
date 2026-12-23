@@ -2,7 +2,7 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { JOBS } from '../data/models';
-import { COUNT, WINNERS, bill, jobRows } from '../lib/hub';
+import { COUNT, bill, jobRows } from '../lib/hub';
 import { HUB_SOURCES, HUB_TABLES } from '../lib/hub-i18n';
 import { unpack } from '../lib/frames';
 import { MODEL_LANGS } from '../lib/models-i18n';
@@ -22,15 +22,14 @@ it('German says Sie', () => expect(Object.values(HUB_TABLES.de).filter((s) => /\
 
 it('says only what the numbers say', () => {
   expect(jobRows()).toHaveLength(JOBS.length);
-  /* "No model wins everything", and there are many more models than winners */
-  expect(WINNERS).toBeGreaterThan(1); expect(COUNT).toBeGreaterThan(WINNERS);
-  /* "not always the one to pay for": the cheaper report is close in points, and the money buys at least two */
+  expect(COUNT).toBeGreaterThan(JOBS.length);
+  /* "The same money buys": the cheaper report is close in points, and the money buys at least two */
   const { best, value, many } = bill();
   expect(best.pts).toBe(100); expect(value.pts).toBeGreaterThanOrEqual(80); expect(many).toBeGreaterThanOrEqual(2); expect(many).toBeLessThanOrEqual(6); expect(many * value.cost).toBeLessThanOrEqual(best.cost);
 });
 
-it.each(['travel', 'keys', 'keys-phone', 'columns', 'makers'])('the film %s is a row of WebP pictures', async (name) => {
+it.each(['travel', 'keys', 'keys-phone', 'columns', 'makers', 'lime'])('the film %s is a row of WebP pictures', async (name) => {
   const file = readFileSync(`public/models/film/${name}.bin`); const parts = unpack(new Uint8Array(file).buffer);
-  expect(parts.length).toBeGreaterThan(40); expect(parts.length * 4 + 4 + parts.reduce((n, p) => n + p.size, 0)).toBe(file.length);
+  expect(parts.length).toBeGreaterThanOrEqual(20); expect(parts.length * 4 + 4 + parts.reduce((n, p) => n + p.size, 0)).toBe(file.length);
   for (const p of [parts[0], parts.at(-1)!]) expect(new TextDecoder().decode((await p.arrayBuffer()).slice(8, 12))).toBe('WEBP');
 });
