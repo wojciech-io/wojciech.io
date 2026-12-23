@@ -17,7 +17,8 @@ import { PREVIEW_LOCALES, TRANSLATED_PAGES, type PreviewLocale } from '../data/r
 import { hreflangToOgLocale } from '../data/locales';
 import { PINTEREST_DOMAIN_VERIFY, SITE as SITE_DATA, personName, titleWithSite } from '../data/site';
 import { espressoSchema } from '../data/espressoSchema';
-import { siteSchema } from '../data/siteSchema';
+import { appSchema, caseSchema, siteSchema } from '../data/siteSchema';
+import { COMPANIES } from '../../apps/revolution-home/src/data/companies';
 import { NOTE_SOURCES } from '../../apps/revolution-home/src/data/note-sources';
 import { ogArt, ogScene, renderOgImage, type OgArt } from './ogImage';
 import { astroScenes, PAGE_SCENES } from '../data/ogScenes';
@@ -201,6 +202,13 @@ export function mountPage(source: string, page: string, locale: PreviewLocale, o
     publisher: { '@id': `${SITE}/#person` }, mainEntityOfPage: { '@id': `${url}#webpage` }, isPartOf: { '@id': `${SITE}/#website` },
     ...(sources ? { citation: sources.map(([, name, url]) => ({ '@type': 'CreativeWork', name, url })) } : {}),
   } : null;
+  // A case study and an app say what they are (22.12): until then only the page itself was described.
+  const subject = { url, name: text.heading, description: text.description, lang: locale.htmlLang };
+  const thing = page.startsWith('work/')
+    ? [caseSchema({ ...subject, author: name, image: `${SITE}${image}`, company: COMPANIES.find((c) => page === `work/${c.slug}.html`)?.name })]
+    : page.startsWith('apps/')
+      ? [appSchema({ ...subject, type: 'WebApplication', category: 'BusinessApplication', more: { operatingSystem: 'Any', browserRequirements: 'Requires JavaScript', image: `${SITE}${image}` } })]
+      : [];
   // The newsletter page shows both forms of AI Espresso: the newsletter, which the Astro footer describes on its pages,
   // and the podcast in Polish on Spotify, which had no entity at all (audit of 17.12.2026).
   const espresso = page === 'newsletter.html' ? [
@@ -246,7 +254,7 @@ export function mountPage(source: string, page: string, locale: PreviewLocale, o
     `<meta name="twitter:image" content="${SITE}${image}">`,
     `<meta name="twitter:image:alt" content="${title}">`,
     ...(errorScript ? [`<script type="module" src="${errorScript}"></script>`] : []),
-    ...(index ? [...siteSchema(name), webPage, ...(article ? [article] : []), ...espresso, ...about].map((o) => `<script type="application/ld+json">${json(o)}</script>`) : []),
+    ...(index ? [...siteSchema(name), webPage, ...(article ? [article] : []), ...thing, ...espresso, ...about].map((o) => `<script type="application/ld+json">${json(o)}</script>`) : []),
   ].join('\n');
   html = html.replace(/<meta name="robots" content="noindex, nofollow">/, () => head);
 
