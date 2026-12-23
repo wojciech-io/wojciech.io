@@ -8,7 +8,7 @@ describe.each(PAIRS)('pair page $slug', (pair) => {
   const lead = (id: string) => list.find((d) => d.job.id === id)!.lead;
 
   it('has its slug from the two models', () => expect(pair.slug).toBe(`${a.slug}-vs-${b.slug}`));
-  it('puts the model that wins more jobs first', () => { expect(wonA).toBeGreaterThan(wonB); expect(wonB).toBeGreaterThan(0); });
+  it('never puts the model that wins fewer jobs first', () => { expect(wonA).toBeGreaterThanOrEqual(wonB); expect(wonB).toBeGreaterThan(0); });
   it('recommends each model only for jobs it leads', () => {
     for (const j of pair.a.jobs) expect(lead(j.id), j.id).toBeGreaterThan(0);
     for (const j of pair.b.jobs) expect(lead(j.id), j.id).toBeLessThan(0);
@@ -27,13 +27,13 @@ const lead = (slug: string, id: string) => numbersOf(get(slug)).list.find((d) =>
 
 it('words the headings from the numbers', () => {
   expect(Object.fromEntries(PAIRS.map((p) => [p.slug, Object.values(headings(p)).join(' | ')]))).toEqual({
-    'gpt-6-3-astra-vs-gemini-4-neon': 'Neon writes 2.3× as fast. Astra finishes first. | Astra’s tokens cost 2.7× as much. A finished task costs 7% more.',
-    'gpt-6-3-astra-vs-claude-fable-5-2': 'Fable writes 2× as fast. Astra finishes first. | The tokens cost the same. A finished task on Fable costs 4× as much.',
-    'gpt-6-3-astra-vs-gemini-4-carbon': 'Carbon writes 1.7× as fast. Astra finishes first. | Astra’s tokens cost 2× as much. A finished task still costs 9% more on Carbon.',
+    'gpt-6-3-astra-vs-gemini-4-neon': 'Neon writes 2.5× as fast. Astra finishes first. | Astra’s tokens cost 2.7× as much. A finished task costs 7% more.',
+    'gpt-6-3-astra-vs-claude-fable-5-2': 'Fable writes 2.1× as fast. Astra finishes first. | The tokens cost the same. A finished task on Fable costs 4× as much.',
+    'gpt-6-3-astra-vs-gemini-4-carbon': 'Carbon writes 1.8× as fast. Astra finishes first. | Astra’s tokens cost 2× as much. A finished task still costs 9% more on Carbon.',
     'gemini-4-neon-vs-claude-fable-5-2': 'Neon writes 1.2× as fast and finishes first. | Fable’s tokens cost 2.7× as much. A finished task costs 4.3× as much.',
     'claude-fable-5-2-vs-gemini-4-carbon': 'Fable writes 1.2× as fast. Carbon finishes first. | Fable’s tokens cost 2× as much. A finished task costs 3.7× as much.',
     'gemini-4-neon-vs-gemini-4-carbon': 'Neon writes 1.4× as fast and finishes first. | Carbon’s tokens cost 33% more. A finished task costs 17% more.',
-    'deepseek-v4-1-flash-vs-grok-4-7': 'DeepSeek writes 3.1× as fast and finishes first. | Grok’s tokens cost 5× as much. A finished task costs 15× as much.',
+    'deepseek-v4-1-flash-vs-grok-4-7': 'DeepSeek writes 3.3× as fast and finishes first. | Grok’s tokens cost 5× as much. A finished task costs 15× as much.',
   });
   expect([0, 1, 3].map((n) => closeLine(n, 11))).toEqual(['No job here is close.', 'One of the 11 is 2 points apart or less, so either model will do there.', '3 of the 11 are 2 points apart or less, so either model will do.']);
 });

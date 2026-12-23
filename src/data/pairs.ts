@@ -22,7 +22,6 @@ export const PAIRS: Pair[] = [
     b: { model: 'Gemini 4 Neon', short: 'Neon', when: _('when it runs without you'), jobs: [
       { id: 'research', why: _('Answers you will quote to somebody else.') },
       { id: 'automation', why: _('Steps across mail, sheets and the CRM.') },
-      { id: 'articles', why: _('Long drafts. Close to a tie, and the words come faster.') },
     ] },
   },
   {
