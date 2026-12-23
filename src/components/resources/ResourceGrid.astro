@@ -1,0 +1,41 @@
+---
+// The cards of /resources/ and /ar/resources/: picture, name, what it is, what the click does.
+import Cover from '../ui/Cover.astro';
+import { CARD_SIZES } from '../../lib/coverSources';
+import type { Resource } from '../../data/resources';
+
+interface Props { items: Resource[] }
+const { items } = Astro.props;
+---
+
+<ul class="rs-grid">
+  {items.map(({ title, titleLang, description, tags, href, label, download, cover }) => (
+    <li>
+      <a href={href} {...(download ? { download: true } : {})} class="panel group rs-card">
+        <Cover slug={cover} sizes={CARD_SIZES} />
+        <span class="rs-card__t">
+          <h2 class="t-h3 group-hover:underline group-focus-visible:underline decoration-1 underline-offset-4" lang={titleLang}>{title}</h2>
+          <span class="rs-card__d">{description}</span>
+          <span class="rs-card__tags" dir="ltr">{tags.map((tag) => <span class="tag">{tag}</span>)}</span>
+          <span class="rs-card__go">{label}</span>
+        </span>
+      </a>
+    </li>
+  ))}
+</ul>
+
+<style>
+  .rs-grid { display: grid; gap: 24px; margin: 0; padding: 0; list-style: none; }
+  @media (min-width: 768px) { .rs-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 1024px) { .rs-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .rs-grid > li { display: grid; }
+  .rs-card { display: flex; flex-direction: column; overflow: hidden; color: var(--ink); text-decoration: none; transition: background-color var(--d-1) var(--ease-ui); }
+  .rs-card:focus-visible { background: var(--paper-3); }
+  @media (hover: hover) { .rs-card:hover { background: var(--paper-3); } }
+  .rs-card__t { display: flex; flex: 1; flex-direction: column; gap: 12px; padding: 24px 28px 28px; }
+  .rs-card__t h2 { margin: 0; text-wrap: balance; }
+  .rs-card__d { flex: 1; color: var(--ink-2); font: var(--w-text) var(--fs-ui)/1.5 var(--font); text-wrap: pretty; }
+  .rs-card__tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  :global([dir='rtl']) .rs-card__tags { justify-content: flex-end; }
+  .rs-card__go { margin-top: 8px; font: var(--w-ui) var(--fs-ui)/1.4 var(--font); }
+</style>

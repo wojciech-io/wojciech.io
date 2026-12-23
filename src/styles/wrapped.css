@@ -85,14 +85,11 @@
 .wr-hint:empty { display: none; }
 .wr-also-ask { display: flex; flex-wrap: wrap; align-items: start; gap: 0 24px; margin-top: 10px; }
 .wr-paste { min-width: 220px; margin-bottom: 14px; font-size: var(--fs-body); }
-/* On a phone the three assistants share one row under their bare names; "Open in" stays in the name a screen reader hears. */
-.wr-ask__name { display: none; }
+/* One button per assistant, with its mark. On a phone they are three full rows for the thumb, and the paste button is the next one. */
+.wr-ask .btnx, .wr-tell { gap: 10px; } .wr-ask svg, .wr-tell svg { flex: none; width: 18px; height: 18px; }
 @media (max-width: 899px) {
-  .wr-row.wr-ask { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; }
-  .wr-ask .btnx { min-width: 0; padding: 0 8px; }
-  .wr-ask__name { display: inline; }
-  .wr-ask__full { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-  .wr-paste { width: 100%; }
+  .wr-row.wr-ask { display: grid; width: 100%; }
+  .wr-ask .btnx, .wr-paste { width: 100%; min-height: 60px; font-size: var(--fs-body); }
 }
 
 .wr-prompt { flex: 1 1 100%; order: 2; }
@@ -135,7 +132,7 @@
 @media (hover: hover) { .wr-seg input:not(:checked):hover + span { color: var(--ink); } }
 
 .wr-pic { display: grid; justify-items: center; gap: 14px; width: 100%; margin: 0; }
-.wr-pic canvas { display: block; width: auto; height: auto; max-width: min(100%, 560px); max-height: max(440px, calc(100svh - 230px)); border-radius: var(--r-md); box-shadow: 0 0 0 1px var(--line), 0 40px 70px -44px rgb(10 10 10 / .5); }
+.wr-pic canvas { display: block; }
 .wr-example { color: var(--ink-3); font: var(--w-text) var(--fs-small)/1.4 var(--font); }
 .wr-tool[data-state="mine"] .wr-example { display: none; }
 
@@ -161,7 +158,7 @@
 /* Motion. Every state below is complete at rest; the animations only run from a step before it, and none runs with reduced
    motion. The example plays once as a story, the picture changes with a short settle, the visitor's own picture arrives
    under one lime sweep, and two scroll moments: the land drifts as the hero leaves, the three pictures rise as they arrive. */
-.wr-frame { position: relative; display: block; --ar: .8; aspect-ratio: var(--ar); width: min(100%, 560px, calc(max(440px, 100svh - 230px) * var(--ar)));
+.wr-frame { position: relative; display: block; --ar: .8; aspect-ratio: var(--ar); width: min(100%, 560px, calc(max(420px, 100svh - 430px) * var(--ar)));
   border-radius: var(--r-md); box-shadow: 0 0 0 1px var(--line), 0 40px 70px -44px rgb(10 10 10 / .5); }
 .wr-tool[data-format="story"] .wr-frame { --ar: .5625; }
 .wr-pic .wr-frame canvas { width: 100%; height: 100%; max-width: none; max-height: none; border-radius: inherit; box-shadow: none; }
@@ -177,41 +174,84 @@
 .wr-story i.done::after { scale: 1 1; }
 :root[dir='rtl'] .wr-story i::after { transform-origin: right; }
 
-/* The reveal: two slides over the picture, sized by the frame so they read the same on a phone and on a laptop. The persona
-   on ink with its mark on a lime disc, the AI age on lime. Left edge, like the rest of the page. */
-.wr-frame { container-type: inline-size; }
-.wr-deck { position: absolute; z-index: 2; inset: 0; border-radius: inherit; overflow: hidden; cursor: pointer; -webkit-tap-highlight-color: transparent; }
-.wr-deck[hidden] { display: none; }
-.wr-deck__bars { display: flex; z-index: 3; }
-.wr-deck .wr-story i { background: rgb(255 255 255 / .24); }
-.wr-deck .wr-story i::after { background: #fff; }
-.wr-deck[data-slide="age"] .wr-story i { background: rgb(10 10 10 / .16); }
-.wr-deck[data-slide="age"] .wr-story i::after { background: #0a0a0a; }
-.wr-slide { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: flex-end; gap: 2.4cqi; padding: 9cqi 8cqi 10cqi; text-align: start; }
-.wr-slide[hidden] { display: none; }
-.wr-slide--who { background: radial-gradient(120% 70% at 85% 8%, rgb(210 255 0 / .2), transparent 60%), #0a0a0a; color: #fff; }
-.wr-slide--age { background: radial-gradient(120% 80% at 20% 0%, #f1ffab, transparent 70%), var(--lime); color: #0a0a0a; }
-.wr-slide__disc { display: grid; place-items: center; width: 36cqi; aspect-ratio: 1; margin-bottom: auto; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #efff9e, var(--lime) 70%); box-shadow: 0 2cqi 6cqi -2cqi rgb(210 255 0 / .45); }
-.wr-slide__disc svg { width: 56%; height: 56%; fill: #0a0a0a; }
-.wr-slide__k { font-size: max(12px, 3.2cqi); letter-spacing: .02em; opacity: .66; }
-.wr-slide__big { font-size: 14cqi; font-weight: 500; line-height: .95; letter-spacing: -.045em; text-wrap: balance; }
-.wr-slide__num { margin-bottom: auto; padding-top: 4cqi; font-size: 66cqi; font-weight: 500; line-height: .8; letter-spacing: -.07em; font-variant-numeric: tabular-nums; }
-.wr-slide__p { font-size: max(15px, 4.6cqi); line-height: 1.3; text-wrap: pretty; max-width: 30ch; }
-.wr-slide__s { font-size: max(12px, 2.9cqi); line-height: 1.4; opacity: .62; max-width: 46ch; }
-.wr-skip { position: absolute; z-index: 3; inset: 5cqi 4cqi auto auto; min-height: 36px; padding: 0 14px; border: 0; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 500; cursor: pointer;
-  background: rgb(255 255 255 / .14); color: #fff; }
-.wr-skip:hover { background: rgb(255 255 255 / .24); }
-.wr-deck[data-slide="age"] .wr-skip { background: rgb(10 10 10 / .1); color: #0a0a0a; }
-.wr-deck[data-slide="age"] .wr-skip:hover { background: rgb(10 10 10 / .18); }
-.wr-skip:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-:root[dir='rtl'] .wr-skip { inset: 5cqi auto auto 4cqi; }
-:root[dir='rtl'] .wr-slide__big, :root[dir='rtl'] .wr-slide__num { letter-spacing: 0; }
-.wr-tool[data-revealing] .wr-story:not(.wr-deck__bars) { display: none; }
 .wr-out:focus { outline: none; }
 
+/* The set of cards under the picture, and the button that plays them. */
+.wr-set { display: grid; justify-items: center; gap: 14px; width: min(100%, 560px); }
+.wr-tell { width: 100%; }
+.wr-cards { display: flex; justify-content: center; gap: 10px; width: 100%; min-width: 0; margin: 0; padding: 0; border: 0; }
+.wr-cards label { position: relative; flex: 0 1 72px; min-width: 0; }
+.wr-cards label[hidden] { display: none; }
+.wr-cards input { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.wr-cards canvas { display: block; width: 100%; height: auto; aspect-ratio: 864 / 1200; border-radius: 6.1% / 4.4%; box-shadow: 0 8px 16px -8px rgb(10 10 10 / .5); transition: translate var(--d-1) var(--ease-ui); }
+.wr-cards input:checked + canvas { outline: 2px solid var(--ink); outline-offset: 3px; }
+.wr-cards input:focus-visible + canvas { outline: 3px solid var(--ink); outline-offset: 4px; }
+@media (hover: hover) { .wr-cards input:hover + canvas { translate: 0 -4px; } }
+
+/* The story over the whole screen (show.ts). The words stand at the top on a phone and on the left on a wide screen; the
+   cards fall on one pile, and the pile opens into a fan at the end. The screen behind is never the colour of the card. */
+:root:has(.ws[open]) { overflow: hidden; }
+.ws { --cw: min(84vw, calc((100svh - 250px) * .72), 480px); --step: min(8.6vw, 56px); --small: .52;
+  position: fixed; inset: 0; width: 100vw; height: 100dvh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; overflow: hidden; color: #fff; background: #09090a; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.ws[open] { display: grid; grid-template-rows: auto auto minmax(0, 1fr); }
+.ws[data-tone="lime"] { background: var(--lime); color: #0a0a0a; }
+.ws[data-tone="silver"] { background: #dfe3e4; color: #0a0a0a; }
+.ws:focus { outline: none; }
+.ws::backdrop { background: #09090a; }
+.ws :focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.ws-top { position: relative; z-index: 4; display: flex; align-items: center; gap: 4px; padding-block: max(10px, env(safe-area-inset-top)) 0; padding-inline: 20px 10px; }
+.ws-bars { display: flex; flex: 1; gap: 5px; margin-inline-end: 8px; }
+.ws-bars i { flex: 1; height: 3px; overflow: hidden; border-radius: 2px; background: color-mix(in srgb, currentColor 24%, transparent); }
+.ws-bars b { display: block; height: 100%; background: currentColor; transform-origin: left; scale: 0 1; }
+:root[dir='rtl'] .ws-bars b { transform-origin: right; }
+.ws-icon { display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: var(--r-sm); background: none; color: inherit; cursor: pointer; }
+.ws-icon[hidden] { display: none; }
+.ws-icon svg { width: 24px; height: 24px; fill: currentColor; }
+.ws-icon__play, .ws-icon[data-on="1"] .ws-icon__pause { display: none; } .ws-icon[data-on="1"] .ws-icon__play { display: inline; }
+.ws-side { position: relative; z-index: 2; padding: 8px 20px 0; }
+.ws-cap { min-height: 124px; }
+.ws-k, .ws-l, .ws-m { margin: 0; }
+.ws-k { margin-bottom: 8px; font: var(--w-ui) var(--fs-small)/1.3 var(--font); }
+.ws-k:empty, .ws-m:empty { display: none; }
+.ws-l { max-width: 15em; color: inherit; font-size: clamp(26px, 7.4vw, 34px); text-wrap: balance; }
+.ws-m { max-width: 34em; margin-top: 10px; opacity: .78; font: var(--w-text) var(--fs-small)/1.45 var(--font); text-wrap: pretty; }
+.ws-stage { position: relative; min-height: 0; }
+.ws-card { position: absolute; inset: 0; width: var(--cw); height: calc(var(--cw) / .72); margin: auto; padding: 0; border: 0; background: none; cursor: pointer; --tilt: calc((mod(var(--i), 3) - 1) * 4deg + 1.5deg); }
+.ws-card[hidden] { display: none; }
+.ws-card:disabled { cursor: default; }
+.ws-card canvas { display: block; width: 100%; height: 100%; border-radius: 6.1% / 4.4%; box-shadow: 0 30px 60px -24px rgb(0 0 0 / .55), 0 4px 14px rgb(0 0 0 / .18); }
+.ws-card[data-at="next"] { translate: 0 calc(100svh); rotate: 14deg; visibility: hidden; }
+.ws-card[data-at="past"] { rotate: var(--tilt); scale: .96; }
+.ws-card[data-at="fan"] { translate: calc(var(--k) * var(--step)) calc(var(--k) * var(--k) * 5px); rotate: calc(var(--k) * 6deg); scale: var(--small); }
+.ws-card[data-at="fan"].is-picked { z-index: 3; translate: calc(var(--k) * var(--step) * .5) -6%; rotate: calc(var(--k) * 1.5deg); scale: calc(var(--small) * 1.24); }
+.ws-zone { position: absolute; z-index: 3; inset-block: 64px 0; padding: 0; border: 0; background: none; cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
+.ws-zone[hidden] { display: none; }
+.ws-zone--back { inset-inline: 0 auto; width: 32%; } .ws-zone--next { inset-inline: auto 0; width: 68%; }
+.ws :is(.ws-zone):focus-visible { outline-offset: -6px; }
+.ws-end { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.ws-end[hidden] { display: none; }
+.ws-end .btnx { flex: 1 1 auto; } .ws-end .btnx[hidden] { display: none; }
+.ws-end .ws-m { flex: 1 1 100%; margin: 0; }
+.wr-tool .ws .btnx.ws-ghost:not(.btnx--lime) { background: none; color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / .4); }
+:root[lang^='ja'] .ws-l { max-width: none; font-size: clamp(22px, 3.1vw, 48px); line-height: 1.35; word-break: auto-phrase; line-break: strict; }
+@media (max-width: 899px) { .ws[data-step="end"] .ws-cap { min-height: 0; margin-bottom: 18px; } }
+@media (min-width: 900px) {
+  .ws { --cw: min(calc((100svh - 150px) * .72), 40vw, 560px); --step: min(5.2vw, 88px); --small: .58; }
+  .ws[open] { grid-template: auto minmax(0, 1fr) / minmax(0, 5fr) minmax(0, 7fr); }
+  .ws-top { grid-column: 1 / -1; padding-block: 20px 0; padding-inline: var(--ws-edge) 28px; }
+  .ws { --ws-edge: max(40px, calc((100vw - 1240px) / 2)); }
+  .ws-side { align-self: center; padding-block: 0 64px; padding-inline: var(--ws-edge) 32px; }
+  .ws-cap { min-height: 0; } :root:not([lang^='ja']) .ws-l { font-size: clamp(40px, 4.4vw, 72px); } .ws-k { font-size: var(--fs-body); } .ws-m { margin-top: 20px; font-size: var(--fs-body); }
+  .ws-end { margin-top: 36px; } .ws-end .btnx { flex: 0 0 auto; }
+}
+
+@media (prefers-reduced-motion: reduce) { .ws, .ws .ws-card { transition: none; } }
 @media (prefers-reduced-motion: no-preference) {
-  .wr-slide.wr-in { animation: wr-enter 420ms var(--ease-out); }
-  .wr-slide--who.wr-in .wr-slide__disc { animation: wr-pop 700ms cubic-bezier(.2, 1.5, .4, 1) 80ms both; }
+  .ws { transition: background-color 420ms var(--ease-ui), color 420ms var(--ease-ui); }
+  .ws-card { transition: translate 760ms cubic-bezier(.2, .9, .25, 1), rotate 860ms cubic-bezier(.2, 1.2, .35, 1), scale 760ms cubic-bezier(.2, .9, .25, 1), visibility 760ms; }
+  .ws-card[data-at="now"] { transition-behavior: allow-discrete; }
+  .ws-cap.ws-in > * { animation: wr-enter 520ms var(--ease-out) backwards; } .ws-cap.ws-in > :nth-child(2) { animation-delay: 60ms; } .ws-cap.ws-in > :nth-child(3) { animation-delay: 120ms; }
+  .wr-tool[data-back] .wr-paste { animation: wr-here 900ms var(--ease-out) 2; }
   .wr-story i.now::after { animation: wr-bar var(--beat, 3200ms) linear forwards; }
   .wr-swap canvas { animation: wr-settle 560ms var(--ease-out); }
   .wr-reveal::after { animation: wr-sweep 1000ms cubic-bezier(.45, 0, .2, 1) 120ms both; }
@@ -228,5 +268,5 @@
 @keyframes wr-sweep { from { background-position: 100% 0; } to { background-position: 0 0; } }
 @keyframes wr-drift { to { opacity: .35; scale: 1.08; } }
 @keyframes wr-rise { from { translate: 0 72px; } }
-@keyframes wr-enter { from { opacity: .3; translate: 0 3%; } }
-@keyframes wr-pop { from { scale: .5; } }
+@keyframes wr-enter { from { opacity: 0; translate: 0 18px; } }
+@keyframes wr-here { from { box-shadow: 0 0 0 0 color-mix(in srgb, var(--ink) 45%, transparent); } to { box-shadow: 0 0 0 18px transparent; } }

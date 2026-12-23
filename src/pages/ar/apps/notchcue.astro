@@ -5,6 +5,7 @@
 import Layout from '../../../layouts/Layout.astro';
 import CTABand from '../../../components/ui/CTABand.astro';
 import { SITE } from '../../../data/site';
+import { appSchema } from '../../../data/siteSchema';
 import { englishArabicAlternates } from '../../../data/localizedPages';
 import Icon from '../../../components/ui/Icon.astro';
 
@@ -64,6 +65,11 @@ const breadcrumbSchema = {
     { '@type': 'ListItem', position: 2, name: 'NotchCue', item: SITE.url + '/ar/apps/notchcue/' },
   ],
 };
+const app = {
+  type: 'SoftwareApplication' as const, name: 'NotchCue', url: 'https://wojciech.io/ar/apps/notchcue/', lang: 'ar', category: 'UtilitiesApplication',
+  description: "مُلقّن نصوص لنظام macOS يجلس في نوتش MacBook. تبقى نقاط حديثك قريبة من الكاميرا فيبقى أداؤك طبيعيًا.",
+  more: { operatingSystem: 'macOS 14 or later', downloadUrl: 'https://wojciech.io/apps/notchcue/downloads/NotchCue.dmg', image: 'https://wojciech.io/apps/notchcue/assets/notchcue-og.jpg' },
+};
 ---
 
 <Layout
@@ -71,11 +77,11 @@ const breadcrumbSchema = {
   dir="rtl"
   ogLocale="ar_SA"
   title="NotchCue"
-  description="مُلقّن نصوص لنظام macOS يجلس في نوتش MacBook. تبقى نقاط حديثك قريبة من الكاميرا فيبقى أداؤك طبيعيًا."
+  description={app.description}
   canonical="/ar/apps/notchcue/"
   ogImage="/apps/notchcue/assets/notchcue-og.jpg"
   alternates={englishArabicAlternates('/apps/notchcue/')}
-  schema={[breadcrumbSchema]}
+  schema={[breadcrumbSchema, appSchema(app)]}
 >
 
   <!-- Hero -->

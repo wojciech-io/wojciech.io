@@ -1,9 +1,11 @@
 ---
 import ClosingPicture from '../../components/ui/ClosingPicture.astro';
 import Layout from '../../layouts/Layout.astro';
+import Cover from '../../components/ui/Cover.astro';
 import Icon from '../../components/ui/Icon.astro';
 import { SITE, CAL_BOOKING_LINK, personName } from '../../data/site';
 import { getLocaleFromPath } from '../../data/uiStrings';
+import '../../styles/insights.css';
 import { LEAD_MAGNETS, type LeadMagnet } from '../../data/leadMagnets';
 
 // One template for every lead magnet in src/data/leadMagnets.ts. English only:
@@ -27,40 +29,65 @@ const breadcrumbSchema = {
     { '@type': 'ListItem', position: 3, name: magnet.title, item: url },
   ],
 };
+const person = { '@id': `${SITE.url}/#person` };
 const pageSchema = {
   '@context': 'https://schema.org',
   '@type': 'WebPage',
+  '@id': `${url}#webpage`,
   name: magnet.title,
   description: magnet.meta.description,
   url,
-  isAccessibleForFree: true,
+  inLanguage: 'en',
+  datePublished: magnet.published,
+  dateModified: magnet.updated,
+  isPartOf: { '@id': `${SITE.url}/#website` },
+  mainEntity: { '@id': `${url}#resource` },
 };
+const resourceSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'LearningResource',
+  '@id': `${url}#resource`,
+  name: magnet.title,
+  description: magnet.inShort,
+  url,
+  inLanguage: 'en',
+  learningResourceType: magnet.kind,
+  isAccessibleForFree: true,
+  datePublished: magnet.published,
+  dateModified: magnet.updated,
+  author: person,
+  publisher: person,
+  // A gated file is named without its address: the page asks for the sign-up first.
+  hasPart: magnet.files.map((f) => ({ '@type': 'DigitalDocument', name: f.label, description: f.note, ...(magnet.gated ? {} : { url: SITE.url + f.href }) })),
+};
+const day = (d: string) => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+const related = [...magnet.related, { kind: 'All problems', title: 'The six revenue problems I fix', href: '/solutions/' }];
 const owner = personName(getLocaleFromPath(Astro.url.pathname));
 ---
 
 <Layout
   title={magnet.meta.title}
   description={magnet.meta.description}
-  schema={[breadcrumbSchema, pageSchema]}
+  schema={[breadcrumbSchema, pageSchema, resourceSchema]}
 >
   <section class="pg">
-    <div class="wrap relative">
-      <div class="flex items-center gap-3 mb-4">
-        <a href="/resources/" class="kick">Resources</a>
+    <div class="wrap magnet-top">
+      <div>
+        <p class="mb-4"><a href="/resources/" class="kick">Resources</a></p>
+        <h1 class="t-h1">{magnet.title}</h1>
+        <p class="pg-lede">{magnet.inShort}</p>
+        <p class="kick cmp-count">Free. Updated <time datetime={magnet.updated}>{day(magnet.updated)}</time>.</p>
       </div>
-      <h1 class="t-h1 text-[var(--color-text)] mb-5 max-w-3xl">{magnet.title}</h1>
-      <p class="t-lead text-[var(--color-text-muted)] max-w-2xl">
-        <strong class="text-[var(--color-text)]">In short.</strong> {magnet.inShort}
-      </p>
+      <Cover slug={magnet.cover} sizes="(min-width: 1024px) 480px, calc(100vw - 48px)" eager />
     </div>
   </section>
 
   <section class="pg-sec">
-    <div class="wrap grid gap-12 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)] lg:gap-16">
+    <div class="wrap magnet-main">
       <div>
-        <h2 class="t-h3 text-[var(--color-text)] mb-6">What you get</h2>
+        <h2 class="t-h3 mb-6">What you get</h2>
         <ul class="magnet-list">
-          {magnet.gets.map((item) => <li class="t-small text-[var(--color-text-muted)]">{item}</li>)}
+          {magnet.gets.map((item) => <li>{item}</li>)}
         </ul>
       </div>
 
@@ -122,6 +149,15 @@ const owner = personName(getLocaleFromPath(Astro.url.pathname));
     </div>
   </section>
 
+  <section class="pg-sec">
+    <div class="wrap">
+      <h2 class="t-h3">{magnet.sample.heading}</h2>
+      <ul class="magnet-sample">
+        {magnet.sample.items.map((x) => <li><h3>{x.t}</h3><p>{x.d}</p></li>)}
+      </ul>
+    </div>
+  </section>
+
   {magnet.offer && (
     <section class="pg-sec">
       <div class="wrap">
@@ -132,6 +168,15 @@ const owner = personName(getLocaleFromPath(Astro.url.pathname));
       </div>
     </section>
   )}
+
+  <section class="pg-sec">
+    <div class="wrap">
+      <h2 class="t-h3 mb-6">More on this problem</h2>
+      <ul class="cmp-src magnet-more">
+        {related.map((x) => <li><a href={x.href}>{x.title}</a><span>{x.kind}</span></li>)}
+      </ul>
+    </div>
+  </section>
 
   <!-- The one call to action on the page. Same booking behaviour as CTABand,
        without its secondary button. -->
@@ -227,8 +272,19 @@ const owner = personName(getLocaleFromPath(Astro.url.pathname));
 </script>
 
 <style>
-  .magnet-list { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
-  .magnet-list li { position: relative; max-width: 40rem; padding-left: 20px; }
+  .magnet-top, .magnet-main { display: grid; gap: 40px; }
+  @media (min-width: 1024px) {
+    .magnet-top, .magnet-main { grid-template-columns: minmax(0, 1fr) minmax(0, 30rem); gap: 64px; }
+    .magnet-top { align-items: center; }
+  }
+  .magnet-sample { display: grid; gap: 28px 32px; margin: 24px 0 0; padding: 0; list-style: none; }
+  @media (min-width: 768px) { .magnet-sample { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  .magnet-sample li { padding-top: 20px; border-top: 1px solid var(--line-strong); }
+  .magnet-sample h3 { margin: 0 0 8px; font: var(--w-head) var(--fs-body)/1.35 var(--font); text-wrap: balance; }
+  .magnet-sample p { margin: 0; color: var(--ink-2); font: var(--w-text) var(--fs-ui)/1.55 var(--font); text-wrap: pretty; }
+  .magnet-more li { grid-template-columns: minmax(0, 1fr) auto; }
+  .magnet-list { display: grid; gap: 18px; margin: 0; padding: 0; list-style: none; }
+  .magnet-list li { position: relative; max-width: 40rem; padding-left: 20px; color: var(--ink-2); font: var(--w-text) var(--fs-body)/1.55 var(--font); text-wrap: pretty; }
   .magnet-list li::before { content: ''; position: absolute; left: 0; top: 0.75em; width: 9px; height: 1px; background: var(--ink-3); }
   .magnet-panel { align-self: start; padding: 28px; border-radius: var(--r-md); background: var(--paper-2); }
   .magnet-form { display: grid; gap: 14px; }
@@ -245,5 +301,5 @@ const owner = personName(getLocaleFromPath(Astro.url.pathname));
   .magnet-file-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
   .magnet-file { display: flex; align-items: flex-start; gap: 14px; padding: 14px 16px; border-radius: var(--r-sm); background: var(--paper); text-decoration: none; transition: background-color var(--d-1) var(--ease-ui); }
   @media (hover: hover) { .magnet-file:hover { background: var(--paper-3); } }
-  .magnet-file-icon { display: inline-grid; flex: none; place-items: center; width: 36px; height: 36px; border-radius: var(--r-xs); background: var(--a-6); color: var(--ink); }
+  .magnet-file-icon { display: inline-grid; flex: none; margin-top: 2px; color: var(--ink); }
 </style>

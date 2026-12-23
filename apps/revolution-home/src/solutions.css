@@ -22,7 +22,14 @@
 
 /* proof cards carry one more line */
 .s-proofc span { font: var(--w-text) var(--fs-body)/1.45 var(--font); color: var(--mut); }
-.s-proof .q-p { margin-bottom: 28px; }
+.s-proof .q-p { margin: 20px 0 28px; }
+/* a last row that is not full is filled: two or four proofs stand in twos, five as three and two */
+@media (min-width: 600px) { .s-fill > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
+@media (min-width: 900px) {
+  .s-fill--1 { grid-template-columns: 1fr; } .s-fill--2, .s-fill--4 { grid-template-columns: repeat(2, 1fr); }
+  .s-fill--5 { grid-template-columns: repeat(6, 1fr); } .s-fill--5 > * { grid-column: span 2; } .s-fill--5 > :nth-child(n + 4) { grid-column: span 3; }
+  .s-fill--3 > :last-child:nth-child(odd) { grid-column: auto; } .s-fill--5 > :last-child:nth-child(odd) { grid-column: span 3; }
+}
 
 /* role switcher */
 .s-pick { display: grid; gap: 10px; margin-top: 28px; }
