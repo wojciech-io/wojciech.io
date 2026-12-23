@@ -1,48 +1,42 @@
-<section id="top" class="band">
-  <div class="toprow"><h1>Mapa wojciech.io</h1><div class="chk"><button class="btn go" id="check">Sprawdź teraz</button><p id="when" class="small mut" aria-live="polite"></p></div></div>
-  <p class="lead" id="lead"></p>
-  <div class="keys n" id="keys"><div>Wczytuję dane stron…</div></div>
-  <div class="bar">
-    <div class="seg" id="view" role="group" aria-label="Widok"><button data-v="web" aria-pressed="true">Sieć</button><button data-v="org" aria-pressed="false">Schemat</button><button data-v="grid" aria-pressed="false">Języki</button></div>
-    <div class="seg" id="metric" role="group" aria-label="Który wynik pokazują kolory"><button data-m="seo" aria-pressed="false">Wynik SEO</button><button data-m="geo" aria-pressed="true">Wynik GEO i AEO</button></div>
-    <div class="key" aria-label="Kolory"><span><i style="background:var(--s4)"></i>90 do 100</span><span><i style="background:var(--s3)"></i>75 do 89</span><span><i style="background:var(--s2)"></i>50 do 74</span><span><i style="background:var(--s1)"></i>poniżej 50</span><span><i class="no"></i>brak strony</span></div>
-  </div>
-  <div id="web"></div><div id="org" hidden></div>
-  <div id="map" hidden></div>
-  <div class="stat"><p id="stat" aria-live="polite"></p><button class="btn" id="more" hidden>Szczegóły</button></div>
-</section>
-
-<nav class="band" aria-label="Sekcje"><a href="#fix">Do zbudowania</a><a href="#pages">Tabela linków</a><a href="#langs">Tłumaczenia</a><a href="#how">Jak liczę wynik</a></nav>
+<header class="band head">
+  <div><h1>Mapa wojciech.io</h1><p id="when" class="small mut" aria-live="polite">Wczytuję dane…</p></div>
+  <nav aria-label="Sekcje"><a href="#fix">Do zbudowania</a><a href="#pages">Linki</a><a href="#top">Mapa</a></nav>
+  <button class="btn go" id="check">Sprawdź teraz</button>
+</header>
 
 <section id="fix" class="band"><h2>Do zbudowania</h2>
-  <p class="mut sub1">Twoje rzeczy sprawdza przycisk „Sprawdź teraz”: wchodzi na podany adres i szuka na nim podanego tekstu.</p>
-  <form id="add" class="add"><label>Co ma powstać<input name="title" required maxlength="160" autocomplete="off" placeholder="Case study nowego klienta"></label><label>Adres na stronie<input name="path" required maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="/work/nazwa/"></label><label>Tekst, który ma tam być (opcjonalnie)<input name="text" maxlength="200" autocomplete="off"></label><button class="btn">Dodaj</button></form>
+  <form id="add" class="add"><label>Co ma powstać<input name="title" required maxlength="160" autocomplete="off"></label><label>Adres<input name="path" required maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="/work/nazwa/"></label><label>Tekst na stronie (opcjonalnie)<input name="text" maxlength="200" autocomplete="off"></label><button class="btn">Dodaj</button></form>
   <p id="addmsg" class="small" role="status"></p>
   <ul id="mine" class="todo"></ul>
-  <h3 class="h3b">Braki znalezione na stronach</h3><ol class="todo"></ol></section>
+  <h3>Braki na stronach</h3><ol class="todo"></ol>
+</section>
 
-<section id="pages" class="band" style="padding-top:8px">
-  <h2>Tabela linków</h2>
+<section id="pages" class="band"><h2>Linki</h2>
   <div class="filters">
     <label class="find">Szukaj<input id="f-q" type="search" placeholder="Tytuł albo adres" autocomplete="off"></label>
-    <label>Gałąź<select id="f-b"></select></label>
+    <label>Dział<select id="f-b"></select></label>
     <label>Język<select id="f-l"></select></label>
     <label>Brakuje w języku<select id="f-x"></select></label>
-    <label>Wynik<select id="f-m"><option value="seo">SEO</option><option value="geo" selected>GEO i AEO</option></select></label>
-    <label>Zakres wyniku<select id="f-r"><option value="0-100">0 do 100</option><option value="0-49">Poniżej 50</option><option value="50-74">50 do 74</option><option value="75-89">75 do 89</option><option value="90-100">90 do 100</option></select></label>
-    <label class="wide">Traci punkty za<select id="f-c"></select></label>
-    <label class="last">Kolejność<select id="f-s"><option value="low">Najsłabsze najpierw</option><option value="path">Według adresu</option><option value="in">Najmniej linków do strony</option></select></label>
+    <label>Brakuje na stronie<select id="f-c"></select></label>
+    <label>Kolejność<select id="f-s"><option value="path">Według adresu</option><option value="geo">Najniższy GEO</option><option value="seo">Najniższy SEO</option><option value="in">Najmniej linków do strony</option></select></label>
   </div>
-  <div class="res"><p id="count" class="n" aria-live="polite"></p><div><button class="btn" id="clear" hidden>Wyczyść filtry</button></div></div>
+  <div class="res"><p id="count" class="n" aria-live="polite"></p><button class="btn" id="clear" hidden>Wyczyść filtry</button></div>
   <div id="tree"></div><button class="btn" id="rest" hidden></button>
 </section>
 
-<section id="langs" class="band"><h2>Co jest przetłumaczone</h2><p class="mut" style="max-width:46em;margin-top:10px">Liczba mówi, ile adresów z danej gałęzi ma stronę w tym języku. Strona może istnieć i nadal pokazywać angielskie tytuły artykułów. Jakości tłumaczenia tu nie oceniam.</p><div class="cov n"></div></section>
-
-<section id="how" class="band how-grey"><h2>Jak liczę wynik</h2>
-  <div class="note"><p>To nasza własna lista kontrolna. Nie jest to ocena Google ani żadnej wyszukiwarki AI. Pozycji w Google i prawdziwych cytowań w ChatGPT, Claude czy Perplexity nie mierzyłem.</p><p>Wynik to zdobyte punkty podzielone przez punkty możliwe na danej stronie. Kryterium, które strony nie dotyczy, wypada z rachunku. Strona główna i kontakt mają mało kryteriów GEO, więc łatwo im o 100.</p><p>Dane powstają przy każdym wdrożeniu strony. „Sprawdź teraz” czyta od nowa wszystkie adresy z mapy witryny na żywo.</p></div>
-  <div class="how"><div><h3 style="margin-bottom:12px">SEO, razem 100</h3><ul id="r-seo"></ul></div><div><h3 style="margin-bottom:12px">GEO i AEO, razem 100</h3><ul id="r-geo"></ul></div></div>
+<section id="top" class="band"><h2>Mapa</h2>
+  <div class="bar">
+    <div class="seg" id="view" role="group" aria-label="Widok"><button data-v="web" aria-pressed="true">Sieć</button><button data-v="org" aria-pressed="false">Schemat</button><button data-v="grid" aria-pressed="false">Języki</button></div>
+    <div class="seg" id="metric" role="group" aria-label="Który wynik pokazują kolory"><button data-m="seo" aria-pressed="false">SEO</button><button data-m="geo" aria-pressed="true">GEO</button></div>
+    <div class="key" aria-label="Kolory"><span><i style="background:var(--s4)"></i>90 do 100</span><span><i style="background:var(--s3)"></i>75 do 89</span><span><i style="background:var(--s2)"></i>50 do 74</span><span><i style="background:var(--s1)"></i>poniżej 50</span><span><i class="no"></i>brak strony</span></div>
+  </div>
+  <div class="stat"><p id="stat" aria-live="polite"></p><button class="btn" id="more" hidden>Szczegóły</button></div>
+  <div id="web"></div><div id="org" hidden></div><div id="map" hidden></div>
 </section>
 
-<dialog id="dlg" aria-labelledby="dt"><div class="dl"></div></dialog>
+<details class="band"><summary>Jak liczę SEO i GEO</summary>
+  <p class="mut">Własna lista kontrolna, bez pozycji w Google i cytowań w AI. Wynik to zdobyte punkty podzielone przez możliwe na danej stronie.</p>
+  <div class="how"><div><h3>SEO</h3><ul id="r-seo"></ul></div><div><h3>GEO</h3><ul id="r-geo"></ul></div></div>
+</details>
 
+<dialog id="dlg" aria-labelledby="dt"><div class="dl"></div></dialog>
