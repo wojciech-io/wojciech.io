@@ -45,23 +45,39 @@ test.describe('models by type', () => {
   test('the picker leaves the list and the comparison to their own pages', async ({ page }) => {
     await page.goto('/models/');
     await expect(page.locator('#types, [data-vs]')).toHaveCount(0);
-    const more = page.locator('.m-story');
-    for (const path of ['jobs', 'compare', 'all', 'method']) await expect(more.locator(`a[href="/models/${path}/"]`)).toBeVisible();
+    const more = page.locator('[data-hub]');
+    for (const path of ['jobs', 'compare', 'all', 'method']) await expect(more.locator(`a[href="/models/${path}/"]`).first()).toBeVisible();
     await noSideScroll(page);
   });
 
-  test('the story changes its film with the page it speaks about, and holds still for less motion', async ({ page }) => {
-    const films = page.locator('[data-story] [data-scene]');
-    const show = (i: number) => page.locator('[data-step]').nth(i).evaluate((el) => window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - window.innerHeight * 0.4, behavior: 'instant' }));
-    const seen = () => films.evaluateAll((all) => all.map((f) => Number(getComputedStyle(f).opacity)));
-    await page.emulateMedia({ reducedMotion: 'reduce' });
+  test('the story moves its film and its words with the scroll', async ({ page }) => {
     await page.goto('/models/');
-    for (const [i, want] of [[1, [1, 1, 0, 0]], [2, [1, 1, 1, 0]], [3, [1, 1, 1, 1]]] as const) { await show(i); await expect.poll(seen).toEqual(want); }
-    expect(await films.evaluateAll((all) => all.every((f) => (f as HTMLVideoElement).paused))).toBe(true);
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
-    await page.reload();
-    await show(2);
-    await expect.poll(() => films.evaluateAll((all) => all.map((f) => !(f as HTMLVideoElement).paused))).toEqual([false, false, true, false]);
+    const room = page.locator('.hs-why'); const canvas = room.locator('canvas');
+    const walk = (part: number) => room.evaluate((el, p) => window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top + (el.clientHeight - window.innerHeight) * p, behavior: 'instant' }), part);
+    const frame = async () => Number(await canvas.getAttribute('data-frame'));
+    await walk(0.05); await expect(room.locator('.is-on')).toHaveText(/covers \d+\sAI models/); await expect(canvas).toHaveAttribute('data-frame', /\d+/); const first = await frame();
+    await walk(0.95); await expect(room.locator('.is-on')).toHaveText(/a price and the reason/); await expect.poll(frame).toBeGreaterThan(first + 30);
+  });
+
+  test('a phone that refuses to play a video gets the opening as pictures', async ({ page }) => {
+    await page.addInitScript(() => { HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('Low power', 'NotAllowedError')); });
+    await page.goto('/models/');
+    const canvas = page.locator('canvas.m-hero__v'); await expect(canvas).toBeVisible(); await expect(canvas).toHaveAttribute('data-frame', /[1-9]\d*/);
+    const now = await canvas.getAttribute('data-frame'); await expect(canvas).not.toHaveAttribute('data-frame', now!);
+  });
+
+  test('the prompt at the end is answered in the first one', async ({ page }) => {
+    await page.goto('/models/');
+    const again = page.locator('[data-again]'); await again.locator('input').fill('a pitch deck for investors'); await again.locator('.m-ask__send').click();
+    await expect(page.locator('[data-re]')).toBeVisible(); await expect(page.locator('#m-ask')).toHaveValue(/pitch deck/);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(900);
+  });
+
+  test('a job in the story opens its answer in the prompt', async ({ page }) => {
+    await page.goto('/models/');
+    await page.locator('.hs-end [data-job-link="finance"]').click();
+    await expect(page.locator('#job-finance')).toBeVisible(); await expect(page).toHaveURL(/#finance$/);
+    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(900);
   });
 });
 
