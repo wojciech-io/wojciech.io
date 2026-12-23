@@ -1,293 +1,167 @@
-// Prywatna mapa strony (functions/mapa/). Buduje ją scripts/site-map.mjs.
-import { Graph } from '@cosmos.gl/graph';
+// Prywatna mapa strony (functions/mapa/): drzewo zagnieżdżeń z brakami i sieć linków. Buduje ją scripts/site-map.mjs.
 import BODY from './body.html';
-import { join, locs, read } from './extract.js';
-import { CRIT, HUBS, SHORT, isPair, num, score } from './score.js';
-import { SPOTS } from './spots.js';
+import { LANGS, join, locs, read } from './extract.js';
+import { net } from './net.js';
+import { GAPS, HUBS, SHORT, gaps, isPair, num } from './score.js';
 
 document.body.innerHTML = BODY;
 const $ = s => document.querySelector(s), esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const LANGS = ['en','pl','de','es','it','ar','jp','dk','no'];
 const LN = {en:'angielski',pl:'polski',de:'niemiecki',es:'hiszpański',it:'włoski',ar:'arabski',jp:'japoński',dk:'duński',no:'norweski'};
-const LOC = {en:'po angielsku',pl:'po polsku',de:'po niemiecku',es:'po hiszpańsku',it:'po włosku',ar:'po arabsku',jp:'po japońsku',dk:'po duńsku',no:'po norwesku'};
-const MN = {seo:'SEO',geo:'GEO'};
-const top1 = p => p.split('/')[1];
-// Kolejność ma znaczenie: strona trafia do pierwszej pasującej gałęzi.
-const BR = [
-  {id:'home', name:'Strona główna', path:'/', f:p => p === '/'},
-  {id:'services', name:'Usługi', path:'/gtm/, /marketing/, /growth/, /ai-systems/', f:p => ['gtm','marketing','growth','ai-systems'].includes(top1(p))},
-  {id:'solutions', name:'Rozwiązania', path:'/solutions/', f:p => top1(p) === 'solutions'},
-  {id:'insights', name:'Artykuły', path:'/insights/', f:p => top1(p) === 'insights', sub:[
-    {id:'i-short', name:'Krótkie poradniki', f:p => SHORT.includes(p)},
-    {id:'i-vs', name:'Porównania modeli i narzędzi', f:p => p.includes('-vs-')},
-    {id:'i-rest', name:'Lista artykułów i pozostałe teksty', f:() => true}]},
-  {id:'work', name:'Case studies', path:'/work/', f:p => top1(p) === 'work'},
-  {id:'models', name:'Modele AI', path:'/models/', f:p => top1(p) === 'models', sub:[
-    {id:'m-hub', name:'Strony zbiorcze i metoda', f:p => HUBS.includes(p)},
-    {id:'m-pair', name:'Pary modeli', f:isPair},
-    {id:'m-one', name:'Pojedyncze modele', f:() => true}]},
-  {id:'compare', name:'Porównania', path:'/compare/', f:p => top1(p) === 'compare'},
-  {id:'apps', name:'Aplikacje', path:'/apps/', f:p => top1(p) === 'apps'},
-  {id:'packs', name:'Paczki', path:'/packs/', f:p => top1(p) === 'packs'},
-  {id:'resources', name:'Materiały', path:'/resources/', f:p => top1(p) === 'resources'},
-  {id:'rest', name:'O mnie i pozostałe', path:'/about/, /contact/, /library/, /newsletter/, /now/, /stack/, /wrapped/', f:() => true}
-];
-const band = n => n >= 90 ? 4 : n >= 75 ? 3 : n >= 50 ? 2 : 1;
-const col = n => `var(--s${band(n)})`;
 const pages = n => num(n,'strona','strony','stron'), addrs = n => num(n,'adres','adresy','adresów');
-const avg = (a,m) => a.length ? Math.round(a.reduce((s,r) => s + r[m].n, 0)/a.length) : 0;
-const url = r => 'https://wojciech.io' + (r.l === 'en' ? '' : '/' + r.l) + r.p;
-const lost = (r,id) => ['seo','geo'].some(m => r[m].parts.some(x => x.c.id === id && !x.na && x.got < x.c.w));
+const url = r => (r.l === 'en' ? '' : '/' + r.l) + r.p;
+const top = p => p.split('/')[1];
 
-let R = [], P = [], LINKS = [], view = 'web', near = null, orgOpen = ['services'], metric = 'geo', zoom = '', OWN = [], SEEN = {};
-const F0 = {q:'',b:'',l:'',x:'',c:'',s:'path'}; let F = {...F0};
+/* Działy w kolejności na mapie. Strona trafia do pierwszego, który pasuje. */
+const SECTIONS = [
+  {id:'services',name:'Usługi',f:p => ['gtm','marketing','growth','ai-systems'].includes(top(p))},
+  {id:'solutions',name:'Rozwiązania',hub:'/solutions/'},
+  {id:'work',name:'Case studies',hub:'/work/'},
+  {id:'apps',name:'Aplikacje',hub:'/apps/'},
+  {id:'models',name:'Modele AI',hub:'/models/',sub:[
+    {id:'m-pair',name:'Pary modeli',hub:'/models/compare/',f:isPair},{id:'m-one',name:'Modele',f:p => !HUBS.includes(p) && !isPair(p)}]},
+  {id:'insights',name:'Artykuły',hub:'/insights/',sub:[
+    {id:'i-vs',name:'Porównania',f:p => p.includes('-vs-')},{id:'i-short',name:'Krótkie poradniki',f:p => SHORT.includes(p)},{id:'i-rest',name:'Pozostałe',f:p => p !== '/insights/'}]},
+  {id:'resources',name:'Materiały',hub:'/resources/'},
+  {id:'rest',name:'Pozostałe',f:() => true}
+];
+const under = (d,p) => d.f ? d.f(p) || p === d.hub : p.startsWith(d.hub);
 
-function boot({at,pages:rows,links}) {
-  R = rows; LINKS = links; near = null; zoom = ''; pos = null; tall = null; live = false; if (G) { G.destroy(); G = null; $('#web').innerHTML = ''; }
-  $('#when').textContent = `${pages(rows.length)}. Stan z ${new Date(at).toLocaleString('pl-PL',{day:'numeric',month:'long',hour:'2-digit',minute:'2-digit'})}`;
-  const by = new Map();
-  R.forEach((r,i) => { r.id = i; r.seo = score(r,'seo'); r.geo = score(r,'geo'); if (!by.has(r.p)) by.set(r.p,{p:r.p,v:{}}); by.get(r.p).v[r.l] = r; });
-  P = [...by.values()];
-  P.forEach(p => { p.b = BR.find(b => b.f(p.p)); p.s = p.b.sub?.find(s => s.f(p.p)); p.r = LANGS.map(l => p.v[l]).filter(Boolean); p.t = p.r[0].t; p.r.forEach(r => r.pg = p); });
-  const opt = (v,t) => `<option value="${v}">${t}</option>`;
-  $('#f-b').innerHTML = opt('','Wszystkie') + BR.map(b => opt(b.id,b.name) + (b.sub||[]).map(s => opt(s.id,'\u00a0\u00a0' + s.name)).join('')).join('');
-  $('#f-l').innerHTML = opt('','Wszystkie') + LANGS.map(l => opt(l,LN[l])).join('');
-  $('#f-x').innerHTML = opt('','Bez znaczenia') + opt('any','Dowolnym') + LANGS.map(l => opt(l,LN[l])).join('');
-  $('#f-c').innerHTML = opt('','Bez znaczenia') + ['seo','geo'].map(m => `<optgroup label="${MN[m]}">` + CRIT[m].map(c => opt(c.id,c.name)).join('') + '</optgroup>').join('');
-  for (const m of ['seo','geo']) $('#r-'+m).innerHTML = CRIT[m].map(c => `<li><b class="n">${c.w}</b><div><h3>${c.name}</h3><p>${c.rule}</p></div></li>`).join('');
-  fixes(); draw();
-}
-let w0 = 0; new ResizeObserver(() => { const w = $('#top').clientWidth; if (w !== w0) { w0 = w; picture(); } }).observe($('#top'));
+let R = [], LINKS = [], P = new Map(), ROOT = null, NODES = new Map(), PARENT = new Map(), OWN = [], SEEN = {};
+let open = new Set(['root']), shut = new Set(), sel = 'root', zoom = 1, view = 'tree', gap = '', lang = '', only = false, q = '', web = null;
 
-const inB = (p,id) => !id || p.b.id === id || p.s?.id === id;
-function hit(r) {
-  const p = r.pg;
-  return inB(p,F.b) && (!F.l || r.l === F.l) && (!F.x || (F.x === 'any' ? p.r.length < 9 : !p.v[F.x])) && (!F.c || lost(r,F.c)) && (!F.q || (r.t + ' ' + url(r)).toLowerCase().includes(F.q.toLowerCase()));
+function boot(data) {
+  R = data.pages; LINKS = data.links; P = new Map();
+  R.forEach((r,i) => { r.id = i; r.gaps = gaps(r); if (!P.has(r.p)) P.set(r.p,{p:r.p,v:{}}); const g = P.get(r.p); g.v[r.l] = r; r.pg = g; });
+  for (const g of P.values()) { g.r = LANGS.map(l => g.v[l]).filter(Boolean); g.t = ((g.p.startsWith('/models/') && g.r[0].h) || g.r[0].t.split(/ [·|] /)[0]).replace(/ \d+ of \d+ jobs won|, one tie/g,''); }
+  $('#when').textContent = `${pages(R.length)}, stan z ${new Date(data.at).toLocaleString('pl-PL',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}`;
+  web?.stop(); web = null; plant(); draw();
 }
-
-function map() {
-  const W = $('#map').clientWidth, one = !!zoom, big = W > 900;
-  const GR = one ? [BR.find(b => b.id === zoom)].map(b => ({name:b.name,ids:[b.id]})) :
-    [['models'],['work'],['services'],['home','compare','packs','rest'],['insights'],['solutions'],['apps'],['resources']].map(ids => ({ids,name:ids.length > 1 ? 'Pozostałe' : BR.find(b => b.id === ids[0]).name}));
-  const st = one ? Math.max(20, Math.min(34, Math.floor((W-30)/Math.max(12,P.filter(p => p.b.id === zoom).length)))) : W >= 1180 ? 11 : big ? Math.floor((W-145)/99) : 9;
-  const lab = one ? 28 : 0, per = Math.max(1,Math.floor((W-lab)/st));
-  $('#map').innerHTML = GR.map(g => {
-    const ps = g.ids.flatMap(id => P.filter(p => p.b.id === id).sort((a,b) => b.r.length - a.r.length || (a.p < b.p ? -1 : 1)));
-    let svg = '';
-    for (let k = 0; k < ps.length; k += per) {
-      const part = ps.slice(k,k+per);
-      svg += `<svg width="${lab+part.length*st}" height="${9*st}" role="img" aria-label="${esc(g.name)}, ${addrs(part.length)}. Te same dane są w tabeli niżej.">` +
-        (one ? LANGS.map((l,y) => `<text x="0" y="${y*st+st/2+4}">${l.toUpperCase()}</text>`).join('') : '') +
-        part.map((p,x) => LANGS.map((l,y) => { const r = p.v[l], w = st-(st > 14 ? 3 : 1.5), a = `x="${lab+x*st}" y="${y*st}" width="${w}" height="${w}" rx="${st > 14 ? 3 : 1}"`;
-          return r ? `<rect ${a} data-i="${r.id}" fill="${col(r[metric].n)}"${hit(r) ? '' : ' opacity=".16"'}/>` : `<rect ${a} data-p="${esc(p.p)}" data-l="${l}" fill="transparent" stroke="#4a4a4a" stroke-width=".8"/>`; }).join('')).join('') + '</svg>';
-    }
-    const target = g.ids.length > 1 ? '' : g.ids[0];
-    return `<figure><figcaption>${one ? `<button class="n" data-z="">Pokaż całą mapę</button> <span class="small">${g.name}, ${addrs(ps.length)}</span>` : target ? `<button class="n" data-z="${target}">${g.name}, ${ps.length}</button>` : `<span class="small n" style="display:block;padding:6px 0">${g.name}, ${ps.length}</span>`}</figcaption>${svg}</figure>`;
-  }).join('');
-  stat();
-}
-function picture() {
-  if (!P.length) return;
-  for (const [k,id] of [['web','#web'],['org','#org'],['grid','#map']]) $(id).hidden = view !== k;
-  $('#top .key span:last-child').hidden = view !== 'grid'; $('#more').hidden = true;
-  if (view === 'web') web(); else if (view === 'org') org(); else map();
-}
-$('#view').addEventListener('click', e => { const v = e.target.dataset.v; if (v) { view = v; document.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed', b === e.target)); picture(); } });
-
-/* Sieć: rysuje ją cosmos.gl na karcie graficznej. Każdy punkt to jedna strona, każda linia to prawdziwy link w treści. */
-const NEAR = {'/about/':'O mnie','/compare/':'Porównania','/contact/':'Kontakt','/library/':'Biblioteka','/newsletter/':'Newsletter','/now/':'Teraz','/packs/gtm-agent/':'Paczka GTM','/stack/':'Stack','/wrapped/':'Wrapped'};
-const nameOf = p => NEAR[p.p] || (p.b.id === 'models' ? p.r[0].h : p.t);
-const calm = matchMedia('(prefers-reduced-motion: reduce)').matches, touch = matchMedia('(hover:none)').matches;
-const HUB = {home:'Strona główna',services:'Usługi',solutions:'Rozwiązania','i-short':'Krótkie poradniki','i-vs':'Artykuły porównawcze','i-rest':'Pozostałe artykuły',work:'Case studies','m-hub':'Modele AI','m-pair':'Pary modeli',compare:'Porównania',apps:'Aplikacje',packs:'Paczki',resources:'Materiały',rest:'O mnie i pozostałe'};
-const BIG = ['m-hub','i-rest','work','i-vs','solutions','services'];
-const SIM = {simulationCluster:.9,simulationRepulsion:16,simulationGravity:.3,simulationLinkSpring:.08,simulationLinkDistance:20,simulationCollision:.6,simulationCollisionPadding:5,simulationDecay:250};
-let G = null, pos = null, NB = [], INN = [], GR = [], tall = null, wide = 0, fitK = 1, fitting = true, far = false, live = false, lblRaf = 0, noGL = false;
-const groupOf = r => { const s = r.pg.s?.id || r.pg.b.id; return s === 'm-one' ? 'm-' + r.l : s; };
-const rgb = h => [1,3,5].map(i => parseInt(h.slice(i,i+2),16)/255);
-const D = ms => calm ? 0 : ms;
-/* Początek układu: działy stoją w stałych miejscach, strony działu w spirali, a algorytm rozsuwa je po linkach. */
-function spots(t) {
-  const n = {}, out = new Float32Array(R.length*2);
-  R.forEach((r,i) => { const g = groupOf(r), [x0,y0] = SPOTS[g] || [2048,2048], k = n[g] = (n[g] ?? -1) + 1, a = k*2.39996, q = 11*Math.sqrt(k), x = x0+Math.cos(a)*q, y = y0+Math.sin(a)*q; out[2*i] = t ? y : x; out[2*i+1] = t ? 4096-x : y; });
-  return out;
-}
-function relax() { live = true; $('#again').disabled = true; G.render(1); G.start(1); label(); $('#stat').textContent = 'Układam sieć…'; }
-function web() {
-  const el = $('#web'), W = el.clientWidth; if (!W) return;
-  if (noGL) return;
-  if (!G) {
-    if (!document.createElement('canvas').getContext('webgl2')) { noGL = true; el.innerHTML = '<p style="padding:32px 0">Ta przeglądarka nie ma WebGL 2, więc sieci nie narysuję. Te same strony są w widoku Schemat.</p>'; return; }
-    el.innerHTML = `<div class="ctl"><button class="btn" id="back" hidden>Cała sieć</button><button class="btn" id="again">Ułóż od nowa</button><button class="btn" id="zo" aria-label="Oddal">−</button><button class="btn" id="zi" aria-label="Przybliż">+</button></div><div id="gl" role="img" aria-label="Sieć ${R.length} stron i ${LINKS.length} linków. Te same strony są w schemacie i w tabeli niżej."></div><canvas id="names" aria-hidden="true"></canvas><div id="lab"></div>`;
+const leaf = g => ({id:g.p,name:g.t,page:g,kids:[]});
+/** Drzewo z adresów. Rzeczy zaplanowane stoją w nim tam, gdzie mają powstać. */
+function plant() {
+  const left = new Map(P), take = f => { const out = [...left.values()].filter(g => f(g.p)).sort((a,b) => a.t.localeCompare(b.t)); out.forEach(g => left.delete(g.p)); return out; };
+  const home = left.get('/'); left.delete('/');
+  const make = d => { const mine = take(p => under(d,p)), hub = mine.find(g => g.p === d.hub), n = {id:d.id,name:d.name,page:hub,kids:[],d}; let rest = mine.filter(g => g !== hub);
+    for (const s of d.sub || []) { const k = rest.filter(g => under(s,g.p)); rest = rest.filter(g => !k.includes(g)); const h = k.find(g => g.p === s.hub); if (k.length) n.kids.push({id:s.id,name:s.name,page:h,kids:k.filter(g => g !== h).map(leaf),d:s}); }
+    n.kids.push(...rest.map(leaf)); return n; };
+  ROOT = {id:'root',name:'wojciech.io',page:home,kids:SECTIONS.map(make).filter(n => n.page || n.kids.length)};
+  for (const x of OWN) {
+    if (P.has(x.path)) continue; const p = x.path.replace(/^\/[a-z]{2}\//,m => LANGS.includes(m.slice(1,3)) ? '/' : m); let n = ROOT;
+    for (let k = n; k; k = n.kids.find(c => c.d && under(c.d,p) && c.d.id !== 'i-rest' && c.d.id !== 'm-one')) n = k;
+    n.kids.unshift({id:'x:' + x.id,name:x.title,plan:x,kids:[]});
   }
-  const t = W < 700; const H = Math.round(t ? W*1.4 : Math.min(W*.6,820)); for (const id of ['#gl','#names']) $(id).style.height = H + 'px'; $('#lab').style.bottom = H + 'px';
-  const flip = t !== tall; if (flip) { tall = t; pos = spots(t); }
-  const fresh = !G; if (fresh) start(); else if (flip) { G.setPointPositions(pos,true); G.setConfigPartial({pointSizeScale:t ? 1.5 : 1}); }
-  paintNet(); near = null; hint();
-  if (flip || wide !== W) { wide = W; requestAnimationFrame(() => home(0)); }
-  if (fresh) relax();
+  NODES = new Map(); PARENT = new Map(); (function walk(n,up) { NODES.set(n.id,n); PARENT.set(n.id,up); n.all = [...(n.page ? [n.page] : []),...n.kids.flatMap(k => walk(k,n))]; return n.all; })(ROOT,null);
+  if (!NODES.has(sel)) sel = 'root';
 }
-function start() {
-  NB = R.map(() => []); INN = R.map(() => 0); LINKS.forEach(([a,b],k) => { NB[a].push([b,k]); NB[b].push([a,k]); INN[b]++; });
-  const by = new Map(); R.forEach((r,i) => { const g = groupOf(r); if (!by.has(g)) by.set(g,[]); by.get(g).push(i); });
-  GR = [...by].map(([id,ix]) => ({id,ix,name:HUB[id] || LN[id.slice(2)]}));
-  $('#lab').innerHTML = GR.map((g,i) => `<button data-g="${i}" class="n"${LN[g.id.slice(2)] ? ` aria-label="Modele ${LOC[g.id.slice(2)]}, ${g.ix.length}"` : ""}><span>${g.name}</span> <small>${g.ix.length}</small></button>`).join('');
-  G = new Graph($('#gl'), {spaceSize:4096,rescalePositions:false,backgroundColor:'#0a0a0a',randomSeed:3,scalePointsOnZoom:true,pointSizeScale:tall ? 1.5 : 1,fitViewOnInit:false,enableDrag:false,renderHoveredPointRing:false,hoveredPointCursor:'pointer',pointGreyoutOpacity:.14,
-    linkDefaultWidth:.7,linkOpacity:1,linkGreyoutOpacity:.12,linkDefaultArrows:false,curvedLinks:true,outlinedPointRingColor:'#ffffff',attribution:'',enableZoom:!touch,...SIM,
-    onZoom:(e,user) => { const k = G.getZoomLevel(); if (user) fitting = false; if (fitting) fitK = k; far = !fitting && k > fitK*1.03; $('#back').hidden = !far; label(); },
-    onSimulationTick:() => { if (!live) return; G.getPointPositionsArray(pos); G.setZoomTransformByPointPositions(pos,0,undefined,.05); },
-    onSimulationEnd:() => { if (!live) return; live = false; G.getPointPositionsArray(pos); $('#again').disabled = false; home(0); hint(); }});
-  G.setPointPositions(pos,true); G.setPointSizes(new Float32Array(R.map((_,i) => 5 + Math.sqrt(INN[i])*1.7))); G.setLinks(new Float32Array(LINKS.flat()));
-  G.setPointClusters(R.map(r => GR.findIndex(g => g.id === groupOf(r)))); wire();
-}
-/* kolory z wyniku, a przy wskazanej stronie limonkowe linki */
-function paintNet() {
-  const cs = getComputedStyle($('#top')), C = [1,2,3,4].map(i => rgb(cs.getPropertyValue('--s'+i).trim())), c = new Float32Array(R.length*4);
-  R.forEach((r,i) => c.set([...C[band(r[metric].n)-1],1],i*4)); G.setPointColors(c); lines();
-}
-function lines() {
-  const c = new Float32Array(LINKS.length*4), mine = new Set(near ? NB[near.id].map(x => x[1]) : []), w = new Float32Array(LINKS.length);
-  const all = R.every(hit), ok = R.map(hit);
-  LINKS.forEach(([a,b],k) => { const on = mine.has(k); c.set(on ? [.83,1,0,.9] : [1,1,1,all || (ok[a] && ok[b]) ? .13 : .02],k*4); w[k] = on ? 1.5 : .7; });
-  G.setLinkColors(c); G.setLinkWidths(w);
-  G.setConfigPartial(near ? {linkVisibilityDistanceRange:[0,1e6],highlightedPointIndices:[near.id,...NB[near.id].map(x => x[0])],highlightedLinkIndices:[...mine],outlinedPointIndices:[near.id]} : {linkVisibilityDistanceRange:[50,150],highlightedPointIndices:all ? undefined : R.flatMap((_,i) => ok[i] ? [i] : []),highlightedLinkIndices:undefined,outlinedPointIndices:undefined});
-  G.render(live ? undefined : 0); label();
-}
-const at = i => G.spaceToScreenPosition([pos[2*i],pos[2*i+1]]);
-function home(ms = 500) { if (!G) return; fitting = true; G.setZoomTransformByPointPositions(pos,D(ms),undefined,tall ? .06 : .05); if (touch) lock(true); const f = () => { if (!fitting) return; fitK = G.getZoomLevel(); far = false; $('#back').hidden = true; label(); }; ms && !calm ? setTimeout(f,ms+60) : requestAnimationFrame(f); }
-/* na telefonie palec przewija stronę, dopóki nic nie jest przybliżone */
-function lock(on) { G.setConfigPartial({enableZoom:!on}); $('#web').classList.toggle('free',!on); }
-function into(ix) { if (touch) lock(false); fitting = false; far = true; $('#back').hidden = false; G.setZoomTransformByPointPositions(new Float32Array(ix.flatMap(i => [pos[2*i],pos[2*i+1]])),D(600),undefined,.14); }
-const label = () => { if (!lblRaf) lblRaf = requestAnimationFrame(() => { lblRaf = 0; labels(); }); };
-function labels() {
-  const cv = $('#names'), W = cv.clientWidth, H = cv.clientHeight, dpr = Math.min(2,devicePixelRatio || 1), c = cv.getContext('2d'); if (cv.width !== W*dpr || cv.height !== H*dpr) { cv.width = W*dpr; cv.height = H*dpr; }
-  c.setTransform(dpr,0,0,dpr,0,0); c.clearRect(0,0,W,H); const box = [], z = G.getZoomLevel()/fitK, free = b => b[0] > 0 && b[2] < W && b[1] > 0 && b[3] < H && !box.some(o => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
-  const bs = [...$('#lab').children];
-  const order = GR.map((g,i) => i).sort((a,b) => (BIG.includes(GR[b].id) - BIG.includes(GR[a].id)) || GR[b].ix.length - GR[a].ix.length);
-  for (const i of order) { const g = GR[i], b = bs[i]; b.classList.remove('on'); if (live) continue;
-    const xy = g.ix.map(at), x = xy.reduce((s,p) => s+p[0],0)/xy.length, y0 = Math.min(...xy.map(p => p[1])), y1 = Math.max(...xy.map(p => p[1])), w = b.offsetWidth, h = b.offsetHeight;
-    if (z > 3.4) continue;
-    for (const y of g.ix.length > 30 ? [(y0+y1-h)/2,(y0+y1-h)/2-h-2,(y0+y1-h)/2+h+2,y0-h-5] : [y0-h-5,y1+5,(y0+y1-h)/2]) { const cx = Math.max(w/2+2,Math.min(W-w/2-2,x)); if (Math.abs(cx-x) > w/2+20) break; const q = [cx-w/2,y,cx+w/2,y+h]; if (free(q)) { box.push(q); b.style.transform = `translate(${q[0].toFixed(1)}px,${y.toFixed(1)}px)`; b.classList.add('on'); break; } } }
-  if (live) return;
-  c.textAlign = 'center'; c.lineJoin = 'round'; c.strokeStyle = '#0a0a0a'; c.lineWidth = 4; const ff = getComputedStyle(document.body).fontFamily;
-  const put = (i,force) => { const r = R[i], [x,y] = at(i); if (x < 0 || x > W || y < 0 || y > H) return; const ls = cut(wrap(short(r),24)), rad = G.spaceToScreenRadius(G.getPointRadiusByIndex(i) || 4); c.font = '400 13px ' + ff; const w = Math.max(...ls.map(l => c.measureText(l).width)), t = y+rad+5, X = force ? Math.max(w/2+4,Math.min(W-w/2-4,x)) : x, q = [X-w/2-4,t-2,X+w/2+4,t+15*ls.length+15]; if (!force && !free(q)) return; box.push(q);
-    if (force) { c.fillStyle = '#0a0a0a'; c.fillRect(q[0],q[1],q[2]-q[0],q[3]-q[1]); }
-    c.font = '400 12px ' + ff; c.strokeText(r.l.toUpperCase(),X,t+10); c.fillStyle = '#adadad'; c.fillText(r.l.toUpperCase(),X,t+10); c.font = '400 13px ' + ff; ls.forEach((l,k) => { c.strokeText(l,X,t+25+k*15); c.fillStyle = '#f5f5f5'; c.fillText(l,X,t+25+k*15); }); };
-  if (near) put(near.id,1); else if (z > 3.4) for (const i of R.map((_,i) => i).sort((a,b) => INN[b]-INN[a])) if (hit(R[i])) put(i);
-}
-const short = r => r.pg.b.id === 'models' && r.h ? r.h : r.t.split(/ [·|] /)[0];
-const cut = l => l.length > 3 ? [l[0],l[1],l[2] + '…'] : l;
-const wrap = (t,n) => t.split(' ').reduce((a,w) => { const l = a[a.length-1]; if (l && (l + ' ' + w).length <= n) a[a.length-1] = l + ' ' + w; else a.push(w); return a; },[]);
-const hint = () => { $('#stat').textContent = touch ? 'Dotknij działu albo punktu.' : 'Kliknij dział albo punkt. Ctrl lub ⌘ i kółko myszy przybliża.'; $('#more').hidden = true; };
-function find(x,y) { let best = null, d = touch ? 18 : 9; if (live) return null; for (let i = 0; i < R.length; i++) { const [a,b] = at(i), q = Math.hypot(a-x,b-y) - G.spaceToScreenRadius(G.getPointRadiusByIndex(i) || 4); if (q < d) { d = q; best = R[i]; } } return best; }
-function pick(r) {
-  if (r === near) return; near = r; $('#gl').classList.toggle('hot',!!r); lines(); if (!r) return hint();
-  const out = NB[r.id].length - INN[r.id];
-  $('#stat').textContent = `${r.t} (${r.l.toUpperCase()}). SEO ${r.seo.n}, GEO ${r.geo.n}. Linkuje do ${num(out,'strony','stron','stron')}, a ${num(INN[r.id],'strona linkuje','strony linkują','stron linkuje')} tutaj.`; $('#more').hidden = !touch;
-}
-function wire() {
-  const el = $('#gl'), xy = e => { const s = el.getBoundingClientRect(); return [e.clientX-s.left,e.clientY-s.top]; }; let down = null, wait = 0;
-  el.addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) e.stopPropagation(); }, {capture:true,passive:true});
-  el.addEventListener('dblclick', e => e.stopPropagation(), true);
-  el.addEventListener('pointerdown', e => { down = xy(e); });
-  el.addEventListener('pointermove', e => { if (e.pointerType !== 'mouse' || e.buttons || wait) return; const p = xy(e); wait = requestAnimationFrame(() => { wait = 0; pick(find(...p)); }); });
-  el.addEventListener('pointerleave', e => { if (e.pointerType === 'mouse') pick(null); });
-  el.addEventListener('click', e => { const p = xy(e); if (down && Math.hypot(p[0]-down[0],p[1]-down[1]) > 6) return; const r = find(...p); if (touch || !r) return pick(r); show(r); });
-  $('#lab').addEventListener('click', e => { const b = e.target.closest('[data-g]'); if (b) { pick(null); into(GR[b.dataset.g].ix); } });
-  const zoomBy = f => { const k = G.getZoomLevel()*f; if (k <= fitK*1.03) return home(300); if (touch) lock(false); fitting = false; far = true; $('#back').hidden = false; G.setZoomLevel(k,D(250)); };
-  $('#web .ctl').addEventListener('click', e => { const i = e.target.id; if (i === 'back') { pick(null); home(); } if (i === 'zi') zoomBy(1.7); if (i === 'zo') zoomBy(1/1.7);
-    if (i === 'again') { pick(null); R.forEach((r,i) => { const a = Math.random()*6.283, q = Math.sqrt(Math.random())*900; pos[2*i] = 2048+Math.cos(a)*q; pos[2*i+1] = 2048+Math.sin(a)*q; }); G.setPointPositions(pos,true); relax(); } });
-}
-$('#more').onclick = () => near && show(near);
 
-/* Schemat organizacyjny */
-const mark = rs => { const n = avg(rs,metric); return `<small class="n"><i style="background:${col(n)}"></i>${n}</small>`; };
-function org() {
-  const W = $('#org').clientWidth, wide = matchMedia('(min-width:901px)').matches, home = P.find(p => p.p === '/'), bs = BR.filter(b => b.id !== 'home');
-  const mid = (i,n) => `${((i+.5)*(W-(n-1)*10)/n + i*10).toFixed(1)}px`;
-  const box = (b,ps,o) => `<button class="o-b" data-o="${b.id}" aria-expanded="${o}"><span>${b.id === 'rest' ? 'Pozostałe' : b.name}</span><span class="n"><small>${addrs(ps.length)}</small></span>${mark(ps.flatMap(p => p.r))}</button>`;
-  const leaves = (ps,x) => `<div class="o-leaves" style="--at:${x}">` + [...ps].sort((a,b) => avg(a.r,metric)-avg(b.r,metric)).map(p => `<button class="o-p" data-i="${p.r[0].id}"${p.r.some(hit) ? '' : ' style="opacity:.3"'}><span>${esc(nameOf(p))}</span><small class="n"><i style="background:${col(avg(p.r,metric))}"></i>${avg(p.r,metric)}, ${num(p.r.length,'język','języki','języków')}</small></button>`).join('') + '</div>';
-  const level = (list,depth,from,pick) => {
-    const o = list.findIndex(b => b.id === orgOpen[depth]), x = mid(o,list.length), b = list[o], kids = o < 0 ? '' : b.sub ? level(b.sub,depth+1,x,p => p.b === b) : leaves(P.filter(p => inB(p,b.id)),x);
-    const row = list.map((c,i) => box(c,P.filter(p => inB(p,c.id)),i === o) + (!wide && i === o ? `<div class="o-in">${kids}</div>` : '')).join('');
-    return `<div class="o-row" style="--n:${list.length};--at:${from}">${row}</div>` + (wide ? kids : '');
-  };
-  $('#org').innerHTML = `<button class="o-root" data-i="${home.r[0].id}">wojciech.io<small class="n">strona główna, ${avg(home.r,metric)}</small></button>` + level(bs,0,'50%');
-  $('#stat').textContent = 'Liczba przy kolorze to średni wynik. Kliknij stronę, żeby zobaczyć, za co traci punkty.';
+/* Filtry działają na całe drzewo: zostają strony, które pasują, i droga do nich. */
+const lacks = r => gap ? r.gaps.filter(x => x.id === gap) : lang ? [] : r.gaps;
+const isBad = g => g.r.some(r => lacks(r).length) || (lang ? !g.v[lang] : !gap && g.r.length < 9);
+const filtering = () => !!(gap || lang || only || q);
+const hit = g => (!(gap || lang || only) || isBad(g)) && (!q || (g.r.map(r => r.t).join(' ') + g.p).toLowerCase().includes(q));
+const shown = n => n.plan ? !gap && !lang && (!q || n.name.toLowerCase().includes(q)) : n.all.some(hit) || n.kids.some(k => k.plan && shown(k));
+
+const X = [0,190,455,730], W = [150,225,235,300], ROW = 46;
+const langs = g => '<span class="ls" aria-hidden="true">' + LANGS.map(l => { const r = g.v[l]; return `<i class="${r ? lacks(r).length ? 'bad' : 'ok' : 'no'}"></i>`; }).join('') + '</span>';
+function box(n) {
+  if (n.plan) return `<span class="nm">${esc(n.name)}</span><span class="mt">${STATE[SEEN[n.plan.id]] || 'do zbudowania'}</span>`;
+  if (!n.kids.length) return `<span class="nm">${esc(n.name)}</span>${langs(n.page)}`;
+  /* Pasek liczy wersje językowe tak samo jak kratki przy stronach: brak, nie ma strony, reszta w porządku. */
+  const ls = lang ? [lang] : LANGS, all = n.all.length*ls.length, bad = n.all.flatMap(g => ls.filter(l => g.v[l] && lacks(g.v[l]).length)).length, no = n.all.flatMap(g => ls.filter(l => !g.v[l])).length;
+  return `<span class="nm">${esc(n.name)}</span><span class="mt">${n.all.length}</span><span class="bar" aria-hidden="true"><i class="bad" style="width:${100*bad/all}%"></i><i class="gone" style="width:${100*no/all}%"></i></span><span class="tw" aria-hidden="true">${isOpen(n) ? '−' : '+'}</span>`;
 }
-$('#org').addEventListener('click', e => {
-  const i = e.target.closest('[data-i]'); if (i) return show(R[i.dataset.i]);
-  const b = e.target.closest('[data-o]'); if (!b) return;
-  const id = b.dataset.o, sub = BR.some(x => x.sub?.some(s => s.id === id)); orgOpen = sub ? (orgOpen[1] === id ? [orgOpen[0]] : [orgOpen[0],id]) : orgOpen[0] === id ? [] : [id];
-  org(); $(`[data-o="${id}"]`).focus({preventScroll:true});
-});
-function stat(t) { $('#stat').textContent = t || (zoom ? (touch ? 'Dotknij kwadratu, żeby zobaczyć stronę.' : 'Najedź na kwadrat, żeby zobaczyć stronę. Kliknij go, żeby otworzyć szczegóły.') : touch ? 'Dotknij nazwy grupy, żeby ją powiększyć. Potem dotknij kwadratu, żeby zobaczyć stronę.' : 'Najedź na kwadrat, żeby zobaczyć stronę. Kliknij nazwę grupy, żeby ją powiększyć.') + (zoom ? '' : ' Języki od góry: ' + LANGS.map(l => l.toUpperCase()).join(', ') + '.'); }
-$('#map').addEventListener('pointerover', e => { const d = e.target.dataset; if (d.i) { const r = R[d.i]; stat(`${r.t} (${r.l.toUpperCase()}). SEO ${r.seo.n}, GEO ${r.geo.n}.`); } else if (d.p) stat(`${d.p} nie ma strony ${LOC[d.l]}.`); else if (e.target.id === 'map') stat(); });
-$('#map').addEventListener('pointerleave', () => { if (!touch) stat(); });
-$('#map').addEventListener('click', e => {
-  const b = e.target.closest('[data-z]'); if (b) { zoom = b.dataset.z; map(); return; }
-  const g = e.target.closest('figure'); if (!g) return;
-  if (touch && !zoom) { const z = g.querySelector('[data-z]'); if (z) { zoom = z.dataset.z; map(); return; } }
-  if (e.target.dataset.i) show(R[e.target.dataset.i]);
-});
-
-const strip = (p,ok) => `<div class="lg">` + LANGS.map(l => { const r = p.v[l]; return r ? `<button data-i="${r.id}" class="${!ok || ok(r) ? '' : 'dim'}" style="background:${col(r[metric].n)}" aria-label="${LN[l]}, ${MN[metric]} ${r[metric].n}, pokaż szczegóły">${l.toUpperCase()}</button>` : `<span class="no" aria-label="${LN[l]}, brak strony">${l.toUpperCase()}</span>`; }).join('') + '</div>';
-
-/* Każdy język to link do tej wersji strony. */
-const vers = (p,ok) => '<div class="vs">' + LANGS.map(l => { const r = p.v[l]; return r ? `<a href="${esc(url(r))}" target="_blank" rel="noopener" class="${ok.has(r) ? '' : 'dim'}" aria-label="${LN[l]}">${l.toUpperCase()}</a>` : `<span aria-label="${LN[l]}, brak strony">${l.toUpperCase()}</span>`; }).join('') + '</div>';
-const GAP = {title:'tytuł',desc:'opis',inlinks:'mało linków do strony',text:'mało treści',outlinks:'mało linków ze strony',lang:'język w kodzie',crumbs:'okruszki',kind:'rodzaj strony',sources:'źródła',faq:'FAQ',date:'data',cite:'śródtytuły'};
-/* Czego brakuje w tych wersjach strony. Ułamek stoi tylko wtedy, gdy brak dotyczy części z nich. */
-const gaps = v => Object.keys(GAP).flatMap(id => { const n = v.filter(r => lost(r,id)).length; return n ? [{id,n,t:GAP[id] + (n < v.length ? ` ${n}/${v.length}` : '')}] : []; });
-let openB = new Set();
+const isOpen = n => n.kids.length > 0 && (n === ROOT || (filtering() ? !shut.has(n.id) && (open.has(n.id) || n.all.filter(hit).length < 40) : open.has(n.id)));
 function draw() {
-  const ok = new Set(R.filter(hit)), filtered = Object.keys(F).some(k => k !== 's' && F[k] !== F0[k]), path = (x,y) => x.p < y.p ? -1 : 1;
-  const rows = P.map(p => ({p,v:p.r.filter(r => ok.has(r))})).filter(x => x.v.length); rows.forEach(x => { x.g = gaps(x.v); x.n = x.g.reduce((s,g) => s + g.n,0); });
-  const line = ({p,v,g}) => { const r = v[0];
-    return `<tr><td class="ti"><a href="${esc(url(r))}" target="_blank" rel="noopener"${r.l === 'pl' ? '' : ` lang="${esc(r.hl)}"`}>${esc(r.t)}</a><span class="sub">${esc(url(r).slice(19))}</span></td><td class="jz">${vers(p,ok)}</td><td class="r n" data-h="Linki do niej">${r.i}</td><td class="r n" data-h="Linki z niej">${r.o}</td><td class="gp" data-h="Braki">${g.length ? `<button data-i="${(v.find(x => g.some(y => lost(x,y.id))) || r).id}" aria-label="Szczegóły braków: ${esc(r.t)}">${g.map(x => x.t).join(', ')}</button>` : '<span class="mut">bez braków</span>'}</td></tr>`; };
-  const group = b => { const x = rows.filter(y => y.p.b === b).sort((m,n) => path(m.p,n.p)); if (!x.length) return '';
-    const o = filtered || openB.has(b.id), bad = x.filter(y => y.g.length).length, miss = x.reduce((s,y) => s + 9 - y.p.r.length,0);
-    return `<tbody><tr class="gr"><th colspan="5" scope="rowgroup"><button data-b="${b.id}" aria-expanded="${o}"${filtered ? ' disabled' : ''}><span class="tw" aria-hidden="true">${o ? '−' : '+'}</span><b>${b.name}</b><span class="n">${addrs(x.length)}</span><span class="n">${miss ? `brakuje ${num(miss,'wersji językowej','wersji językowych','wersji językowych')}` : 'wszystkie języki'}</span><span class="n">${bad ? `z brakami: ${bad}` : 'bez braków'}</span></button></th></tr>${o ? x.map(line).join('') : ''}</tbody>`; };
-  const flat = F.s === 'path' ? '' : [...rows].sort(F.s === 'in' ? (x,y) => x.v[0].i - y.v[0].i || path(x.p,y.p) : (x,y) => y.n - x.n || path(x.p,y.p)).map(line).join('');
-  $('#tree').innerHTML = rows.length ? `<table><thead><tr><th>Strona</th><th>Języki</th><th class="r">Linki do niej</th><th class="r">Linki z niej</th><th class="gp">Braki, w ilu wersjach</th></tr></thead>${flat ? `<tbody>${flat}</tbody>` : BR.map(group).join('')}</table>` : '<p class="none-found">Żadna strona nie pasuje do tych filtrów.</p>';
-  $('#count').textContent = filtered ? `Pasuje ${pages(ok.size)} z ${R.length}, ${addrs(rows.length)}.` : `${pages(R.length)}, ${addrs(P.length)}.`;
-  $('#clear').hidden = !filtered; picture();
+  let y = 0, html = '', d = ''; const at = [];
+  /* Rodzic stoi na wysokości pierwszego dziecka, więc rozwinięcie nic nie przesuwa pod palcem. */
+  (function place(n,depth) {
+    const y0 = y, kids = isOpen(n) ? n.kids.filter(shown) : [], x = X[depth];
+    html += `<button class="nd d${depth}${n.plan ? ' plan' : ''}${n.kids.length ? ' has' : ''}" data-n="${esc(n.id)}" style="left:${x}px;top:${y0}px;width:${W[depth]}px"${n.kids.length && n !== ROOT ? ` aria-expanded="${isOpen(n)}"` : ''}${sel === n.id ? ' aria-current="true"' : ''}>${box(n)}</button>`;
+    at.push([x + W[depth],y0]);
+    if (!kids.length) { y += ROW; return; }
+    const x1 = x + W[depth], xm = X[depth+1], my = y0 + 19;
+    kids.forEach(k => { const ky = y + 19; d += ky === my ? `M${x1} ${my}H${xm}` : `M${x1} ${my}h${(xm-x1)/2-8}q8 0 8 8V${ky-8}q0 8 8 8H${xm}`; place(k,depth+1); });
+  })(ROOT,0);
+  const w = Math.max(...at.map(a => a[0])) + 24, h = y + 24;
+  $('#canvas').style.cssText = `width:${w}px;height:${h}px;zoom:${zoom}`;
+  $('#lines').setAttribute('viewBox',`0 0 ${w} ${h}`); $('#lines').innerHTML = `<path d="${d}"/>`; $('#nodes').innerHTML = html;
+  $('#fold').disabled = !ROOT.kids.some(isOpen); panel(); paint();
 }
-$('#tree').addEventListener('click', e => {
-  const i = e.target.closest('[data-i]'), b = e.target.closest('[data-b]'); if (i) return show(R[i.dataset.i]); if (!b) return;
-  const id = b.dataset.b; if (!openB.delete(id)) openB.add(id); draw(); $(`#tree [data-b="${id}"]`).focus({preventScroll:true});
+function paint() {
+  const t = view === 'tree'; $('#scroll').hidden = !t; $('#web').hidden = t; $('#fold').hidden = !t;
+  if (t) return; const state = r => !hit(r.pg) ? 'off' : lacks(r).length ? 'bad' : 'ok';
+  if (!web) web = net($('#web'),R,LINKS,{state,group,pick:r => { sel = r.pg.p === '/' ? 'root' : find(r.pg.p); reveal(); panel(); }}); else web.paint();
+}
+const group = r => { const n = NODES.get(find(r.p)), s = n === ROOT ? ROOT : n.d ? n : PARENT.get(n.id); return s.id === 'm-one' ? {id:'m-' + r.l,name:LN[r.l]} : {id:s === ROOT ? 'home' : s.id,name:s === ROOT ? 'Strona główna' : s.id === 'i-rest' ? 'Pozostałe artykuły' : s.id === 'i-vs' ? 'Artykuły porównawcze' : s.name}; };
+/** Id węzła, na którym stoi strona: własny albo działu, którego jest stroną główną. */
+const find = p => { for (const n of NODES.values()) if (n.page?.p === p) return n.id; return 'root'; };
+function reveal() { for (let n = PARENT.get(sel); n; n = PARENT.get(n.id)) { open.add(n.id); shut.delete(n.id); } }
+function go(id) { if (!NODES.has(id)) return; sel = id; reveal(); view = 'tree'; seg(); draw(); node(id)?.scrollIntoView({block:'center',inline:'center'}); node(id)?.focus({preventScroll:true}); }
+const node = id => document.querySelector(`#nodes [data-n="${CSS.escape(id)}"]`);
+const seg = () => document.querySelectorAll('[data-v]').forEach(b => b.setAttribute('aria-pressed',b.dataset.v === view));
+
+$('#nodes').addEventListener('click', e => {
+  const b = e.target.closest('[data-n]'); if (!b || moved) return; const id = b.dataset.n, n = NODES.get(id);
+  if (n.kids.length && n !== ROOT) { if (!isOpen(n)) { open.add(id); shut.delete(id); } else if (sel === id) { open.delete(id); shut.add(id); } } sel = id; draw();
+  const s = $('#scroll'), el = node(id); el.focus({preventScroll:true});
+  /* Po rozwinięciu podgrupa ma być widoczna, a nie schowana za krawędzią. */
+  if (isOpen(n) && n.kids.length && n !== ROOT) { const right = (el.offsetLeft + el.offsetWidth + 330)*zoom - s.clientWidth; if (right > s.scrollLeft) s.scrollTo({left:Math.min(right,el.offsetLeft*zoom - 16),behavior:calm ? 'auto' : 'smooth'}); }
 });
-const IDS = {q:'f-q',b:'f-b',l:'f-l',x:'f-x',c:'f-c',s:'f-s'};
-function set(n) { F = {...F,...n}; for (const k in IDS) $('#'+IDS[k]).value = F[k]; draw(); }
-for (const k in IDS) $('#'+IDS[k]).addEventListener('input', e => set({[k]:e.target.value}));
-$('#clear').onclick = () => { set({...F0,s:F.s}); };
-function paint(m) { metric = m; document.querySelectorAll('[data-m]').forEach(b => b.setAttribute('aria-pressed', b.dataset.m === m)); }
-$('#metric').addEventListener('click', e => { const m = e.target.dataset.m; if (m) { paint(m); picture(); } });
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let moved = false, drag = null;
+$('#scroll').addEventListener('pointerdown', e => { moved = false; if (e.pointerType === 'mouse' && !e.button) drag = [e.clientX,e.clientY,$('#scroll').scrollLeft,$('#scroll').scrollTop]; });
+addEventListener('pointermove', e => { if (!drag) return; const dx = e.clientX-drag[0], dy = e.clientY-drag[1]; if (!moved && Math.hypot(dx,dy) < 5) return; moved = true; $('#scroll').scrollTo(drag[2]-dx,drag[3]-dy); });
+addEventListener('pointerup', () => { drag = null; });
+function scale(k,cx,cy) { const s = $('#scroll'), z = Math.max(.35,Math.min(1.6,k)); cx ??= s.clientWidth/2; cy ??= s.clientHeight/2; const fx = (s.scrollLeft+cx)/zoom, fy = (s.scrollTop+cy)/zoom; zoom = z; $('#canvas').style.zoom = z; s.scrollTo(fx*z-cx,fy*z-cy); }
+$('#scroll').addEventListener('wheel', e => { if (!e.ctrlKey && !e.metaKey) return; e.preventDefault(); const b = $('#scroll').getBoundingClientRect(); scale(zoom*Math.exp(-e.deltaY/300),e.clientX-b.left,e.clientY-b.top); },{passive:false});
+$('#zi').onclick = () => view === 'tree' ? scale(zoom*1.25) : web.zoom(1.6); $('#zo').onclick = () => view === 'tree' ? scale(zoom/1.25) : web.zoom(1/1.6);
+$('#fold').onclick = () => { open = new Set(['root']); shut = new Set(ROOT.kids.map(n => n.id)); sel = 'root'; draw(); $('#scroll').scrollTo(0,0); };
+$('#view').onclick = e => { if (e.target.dataset.v) { view = e.target.dataset.v; seg(); draw(); } };
+$('#q').oninput = e => { q = e.target.value.trim().toLowerCase(); shut.clear(); draw(); $('#scroll').scrollTo(0,0); };
+$('#only').onclick = e => { only = !only; shut.clear(); e.target.setAttribute('aria-pressed',only); draw(); };
 
-function fixes() {
-  const L = [
-    {t:'Język w kodzie zgodny z adresem', set:{c:'lang'}},
-    {t:'Rodzaj strony w danych strukturalnych', set:{c:'kind'}},
-    {t:'FAQPage na stronach modeli', set:{b:'m-one',c:'faq'}},
-    {t:'Dwa źródła w krótkich poradnikach', set:{b:'i-short',c:'sources'}},
-    {t:'Dwa źródła w artykułach porównawczych', set:{b:'i-vs',c:'sources'}},
-    {t:'Data aktualizacji w danych strukturalnych', set:{c:'date'}},
-    {t:'Linki z trzech innych stron', set:{c:'inlinks'}},
-    {t:'Artykuły w 9 językach', set:{b:'insights',x:'any'}, addr:true}
-  ];
-  const save = F;
-  $('#fix ol').innerHTML = L.map((x,i) => { F = {...F0,...x.set}; const h = R.filter(hit), n = x.addr ? new Set(h.map(r => r.p)).size : h.length; x.n = n; return {n,i,x}; }).sort((a,b) => !a.n - !b.n).map(({n,i,x}) =>
-    `<li><b class="st ${n ? '' : 'yes'}">${n ? `Brakuje<small class="n">${(x.addr ? addrs : pages)(n)}</small>` : 'Jest'}</b><div><h3>${x.t}</h3></div>${n ? `<button class="btn" data-f="${i}">Pokaż strony</button>` : ''}</li>`).join('');
-  F = save;
-  $('#fix ol').onclick = e => { const b = e.target.closest('[data-f]'); if (b) { set({...F0,...L[b.dataset.f].set}); $('#pages').scrollIntoView({behavior:'auto'}); } };
+/* Panel: co wybrano na mapie, czego tam brakuje i co można z tym zrobić. */
+const STATE = {yes:'jest',no:'nie ma',part:'bez tekstu',err:'błąd'};
+const WHY = {yes:'Zbudowane.',no:'Pod tym adresem nie ma strony.',part:'Strona jest, ale nie ma na niej tego tekstu.',err:'Nie udało się wczytać strony.'};
+const chip = (k,v,on,t,n) => `<button class="chip" data-${k}="${v}" aria-pressed="${on}"><span>${t}</span><b>${n}</b></button>`;
+function panel() {
+  const n = NODES.get(sel), g = n.page, el = $('#panel'); let h = '';
+  if (n.plan) { const x = n.plan; h = `<h2>${esc(x.title)}</h2><p class="mut">${esc(x.path)}${x.text ? `<br>Tekst: „${esc(x.text)}”` : ''}</p><p>${WHY[SEEN[x.id]] || 'Jeszcze nie sprawdzone.'}</p><div class="acts"><button class="btn go" data-c="${esc(x.id)}">Sprawdź</button><button class="btn" data-x="${esc(x.id)}">Usuń</button></div>`; }
+  else {
+    h = `<h2>${esc(n.name)}</h2>`;
+    if (g) h += `<p><a href="${esc(g.p)}" target="_blank" rel="noopener">${esc(g.p)}</a></p>`;
+    if (n.kids.length) {
+      const mine = OWN.filter(x => n === ROOT || P.has(x.path) || n.kids.some(k => k.plan === x)).filter(x => n === ROOT || n.all.some(a => a.p === x.path) || n.kids.some(k => k.plan === x));
+      h += `<h3>Do zbudowania</h3>${mine.map(x => `<div class="own"><button data-go="${esc(NODES.has('x:' + x.id) ? 'x:' + x.id : find(x.path))}">${esc(x.title)}</button><span class="${SEEN[x.id] === 'yes' ? 'yes' : ''}">${STATE[SEEN[x.id]] || 'nie sprawdzone'}</span><button data-x="${esc(x.id)}" aria-label="Usuń: ${esc(x.title)}">Usuń</button></div>`).join('')}
+        <details><summary>Dodaj</summary><form id="add"><label>Co ma powstać<input name="title" required maxlength="160" autocomplete="off"></label><label>Adres<input name="path" required maxlength="300" autocomplete="off" autocapitalize="off" spellcheck="false" value="${esc(n.d?.hub || '/')}"></label><label>Tekst na stronie (opcjonalnie)<input name="text" maxlength="200" autocomplete="off"></label><button class="btn">Dodaj na mapę</button><p id="msg" role="status"></p></form></details>`;
+      const c = {}, m = {}; for (const a of n.all) { for (const id of new Set(a.r.flatMap(r => r.gaps.map(x => x.id)))) c[id] = (c[id] || 0) + 1; for (const l of LANGS) if (!a.v[l]) m[l] = (m[l] || 0) + 1; }
+      const by = o => Object.entries(o).sort((a,b) => b[1]-a[1]);
+      h += `<h3>Braki, na ${addrs(n.all.length)}</h3><div class="chips">${by(c).map(([id,k]) => chip('gap',id,gap === id,GAPS[id],k)).join('') || '<p class="mut">Nie ma.</p>'}</div>`;
+      if (by(m).length) h += `<h3>Nie ma wersji językowej</h3><div class="chips">${by(m).map(([l,k]) => chip('lang',l,lang === l,LN[l],k)).join('')}</div>`;
+    } else {
+      h += '<h3>Wersje i braki</h3><ul class="vers">' + LANGS.map(l => { const r = g.v[l]; return `<li><i class="${r ? r.gaps.length ? 'bad' : 'ok' : 'no'}"></i>${r ? `<a href="${esc(url(r))}" target="_blank" rel="noopener">${LN[l]}</a>` : `<span class="mut">${LN[l]}</span>`}<span class="mut">${r ? r.gaps.map(x => `${GAPS[x.id]}: ${esc(x.why)}`).join('<br>') : 'nie ma strony'}</span></li>`; }).join('') + '</ul>';
+      const r = g.r[0], end = (a,b) => [...new Set(LINKS.filter(k => k[a] === r.id).map(k => R[k[b]].pg))].sort((x,y) => x.t.localeCompare(y.t));
+      for (const [t,list] of [['Linkują tutaj',end(1,0)],['Linkuje do',end(0,1)]]) h += `<details><summary>${t}: ${list.length}</summary><ul class="to">${list.map(x => `<li><button data-go="${esc(find(x.p))}">${esc(x.t)}</button></li>`).join('')}</ul></details>`;
+    }
+  }
+  el.innerHTML = h; if (el.dataset.s !== sel) { el.scrollTop = 0; el.dataset.s = sel; }
 }
+$('#panel').addEventListener('click', async e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if (d.gap || d.lang) { if (d.gap) { gap = gap === d.gap ? '' : d.gap; lang = ''; } else { lang = lang === d.lang ? '' : d.lang; gap = ''; } shut.clear(); draw(); document.querySelector(d.gap ? `[data-gap="${d.gap}"]` : `[data-lang="${d.lang}"]`)?.focus(); }
+  if (d.go) go(d.go);
+  if (d.c) { b.disabled = true; await verify(OWN.filter(x => x.id === d.c)); }
+  if (d.x) { b.disabled = true; try { await api('?id=' + encodeURIComponent(d.x),{method:'DELETE'}); OWN = OWN.filter(x => x.id !== d.x); plant(); draw(); } catch { b.disabled = false; b.textContent = 'Nie udało się'; } }
+});
+$('#panel').addEventListener('submit', async e => {
+  e.preventDefault(); const f = e.target, b = f.querySelector('button'); b.disabled = true;
+  try { const {item} = await api('',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(f)))}); OWN.unshift(item); plant(); const id = 'x:' + item.id; go(NODES.has(id) ? id : find(item.path)); await verify([item]); }
+  catch (err) { $('#msg').textContent = err.message === '400' ? 'Podaj nazwę i adres na wojciech.io.' : 'Nie udało się zapisać. Spróbuj jeszcze raz.'; b.disabled = false; }
+});
 
-/* Własna lista: leży w bazie, a wynik ostatniego sprawdzenia w tej przeglądarce. */
+/* Sprawdzanie na życzenie. */
 const KEEP = 'mapa-sprawdzone';
 try { SEEN = JSON.parse(localStorage.getItem(KEEP)) || {}; } catch { SEEN = {}; }
-const STATE = {yes:'Jest',no:'Nie ma',part:'Bez tekstu',err:'Błąd',undefined:'Nie sprawdzone'};
-const WHY = {no:'Pod tym adresem nie ma strony.',part:'Strona jest, ale nie ma na niej tego tekstu.',err:'Nie udało się wczytać strony. Sprawdź jeszcze raz.'};
-function mine() {
-  $('#mine').innerHTML = OWN.map(x => { const s = SEEN[x.id]; return `<li><b class="st ${s === 'yes' ? 'yes' : ''}">${STATE[s]}</b><div><h3>${esc(x.title)}</h3><p><a href="${esc(x.path)}" target="_blank" rel="noopener">${esc(x.path)}</a>${x.text ? `, tekst: „${esc(x.text)}”` : ''}${WHY[s] ? `<br>${WHY[s]}` : ''}</p></div><div class="acts"><button class="btn" data-c="${esc(x.id)}" aria-label="Sprawdź: ${esc(x.title)}">Sprawdź</button><button class="btn" data-x="${esc(x.id)}" aria-label="Usuń: ${esc(x.title)}">Usuń</button></div></li>`; }).join('') || '<li class="none">Lista jest pusta.</li>';
-}
 const plain = s => s.replace(/\s+/g,' ').toLowerCase();
 async function look(x) {
   try {
@@ -297,47 +171,22 @@ async function look(x) {
     return plain(d.body.textContent).includes(plain(x.text)) ? 'yes' : 'part';
   } catch { return 'err'; }
 }
-async function verify(list) { await pool(list,4,async x => { SEEN[x.id] = await look(x); }); try { localStorage.setItem(KEEP,JSON.stringify(SEEN)); } catch { /* prywatne okno */ } mine(); }
-async function pool(list,n,f) { const q = [...list]; await Promise.all(Array.from({length:n}, async () => { while (q.length) await f(q.shift()); })); }
-const api = async (q,o) => { const r = await fetch('/mapa/todo' + q,o); if (!r.ok) throw Error(String(r.status)); return r.json(); };
-$('#mine').addEventListener('click', async e => {
-  const c = e.target.dataset.c, x = e.target.dataset.x; if (!c && !x) return; e.target.disabled = true;
-  if (c) return verify(OWN.filter(o => o.id === c));
-  try { await api('?id=' + encodeURIComponent(x),{method:'DELETE'}); OWN = OWN.filter(o => o.id !== x); $('#addmsg').textContent = ''; } catch { $('#addmsg').textContent = 'Nie udało się usunąć. Spróbuj jeszcze raz.'; }
-  mine();
-});
-$('#add').addEventListener('submit', async e => {
-  e.preventDefault(); const f = e.target, b = f.querySelector('button'); b.disabled = true;
-  try { const {item} = await api('',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(Object.fromEntries(new FormData(f)))}); OWN.unshift(item); f.reset(); $('#addmsg').textContent = ''; mine(); f.title.focus(); }
-  catch (err) { $('#addmsg').textContent = err.message === '400' ? 'Podaj nazwę i adres na wojciech.io, na przykład /work/nazwa/.' : 'Nie udało się zapisać. Spróbuj jeszcze raz.'; }
-  b.disabled = false;
-});
-
-/* Sprawdź teraz: czyta od nowa wszystkie strony z mapy witryny i własną listę. */
-$('#check').addEventListener('click', async e => {
+async function pool(list,n,f) { const w = [...list]; await Promise.all(Array.from({length:n}, async () => { while (w.length) await f(w.shift()); })); }
+async function verify(list) { await pool(list,4,async x => { SEEN[x.id] = await look(x); }); try { localStorage.setItem(KEEP,JSON.stringify(SEEN)); } catch { /* prywatne okno */ } draw(); }
+const api = async (s,o) => { const r = await fetch('/mapa/todo' + s,o); if (!r.ok) throw Error(String(r.status)); return r.json(); };
+$('#check').onclick = async e => {
   const b = e.target, say = t => { $('#when').textContent = t; }; b.disabled = true; say('Czytam mapę witryny…');
   const get = async u => { const r = await fetch(u,{cache:'no-cache'}); if (!r.ok) throw Error(`${r.status}`); return r.text(); };
   try {
     const maps = locs(await get('/sitemap-index.xml')), all = (await Promise.all(maps.map(u => get(new URL(u).pathname)))).flatMap(locs), paths = [...new Set(all.map(u => new URL(u).pathname))], rows = [], bad = []; let n = 0;
     await pool(paths,8,async p => { try { rows.push(read(p,await get(p))); } catch { bad.push(p); } if (++n % 20 === 0) say(`${n} z ${paths.length} stron`); });
     if (!rows.length) throw Error('0');
-    await verify(OWN); boot({at:new Date().toISOString(),...join(rows)});
+    boot({at:new Date().toISOString(),...join(rows)}); await verify(OWN);
     if (bad.length) $('#when').textContent += `. Nie wczytało się ${pages(bad.length)}: ${bad.slice(0,3).join(', ')}`;
-  } catch { say('Nie udało się sprawdzić. Dane na stronie są z ostatniego wdrożenia.'); }
+  } catch { say('Nie udało się sprawdzić. Widzisz stan z ostatniego wdrożenia.'); }
   b.disabled = false;
-});
+};
 
-function show(r) {
-  const part = m => { const s = r[m], na = s.parts.filter(x => x.na).map(x => x.c.name.toLowerCase());
-    const li = s.parts.filter(x => !x.na).sort((a,b) => (b.c.w-b.got)-(a.c.w-a.got)).map(x => `<li class="${x.got === x.c.w ? '' : x.got ? 'half' : 'bad'}"><b>${x.c.name}</b><b class="p n">${x.got === x.c.w ? '' : ''}${String(x.got).replace('.',',')} z ${x.c.w}</b><span>${esc(x.why)}</span></li>`).join('');
-    return `<h3>${MN[m]}<b class="n" style="border-color:${col(s.n)}">${s.n}</b></h3><p class="small mut n" style="margin-bottom:10px">${String(s.got).replace('.',',')} z ${s.max} możliwych punktów</p><ul>${li}</ul>${na.length ? `<p class="na">Nie dotyczy tej strony: ${na.join(', ')}.</p>` : ''}`; };
-  const miss = LANGS.filter(l => !r.pg.v[l]);
-  const rtl = r.l === 'ar' ? ' dir="auto"' : '', hl = ` lang="${esc(r.hl)}"`;
-  $('.dl').innerHTML = `<header><span class="small mut">${r.pg.b.name}, ${LN[r.l]}</span><button class="btn" id="x">Zamknij</button></header><h2 id="dt"${rtl}${hl}>${esc(r.t)}</h2><p class="url">${esc(url(r))}</p><a class="btn go" href="${esc(url(r))}" target="_blank" rel="noopener">Otwórz stronę</a>${strip(r.pg)}<p class="small mut">${miss.length ? 'Brakuje: ' + miss.map(l => LN[l]).join(', ') + '.' : 'Strona istnieje we wszystkich 9 językach.'}</p>${part('seo')}${part('geo')}<h3>Opis w wyszukiwarce</h3><p${rtl}${hl} style="font-size:15px">${esc(r.d)}</p>`;
-  $(`.dl [data-i="${r.id}"]`).setAttribute('aria-current','true');
-  const d = $('#dlg'); if (!d.open) d.showModal(); d.scrollTop = 0;
-}
-$('#dlg').addEventListener('click', e => { if (e.target.id === 'dlg' || e.target.id === 'x') $('#dlg').close(); const i = e.target.closest('[data-i]'); if (i) show(R[i.dataset.i]); });
-
-fetch('/mapa/data.json').then(r => { if (!r.ok) throw Error(r.status); return r.json(); }).then(boot).catch(e => { $('#when').textContent = 'Nie udało się wczytać danych. Odśwież stronę.'; console.error(e); });
-api('').then(r => { OWN = r.items; mine(); }).catch(() => { $('#mine').innerHTML = '<li class="none">Nie udało się wczytać listy. Odśwież stronę.</li>'; });
+Promise.all([fetch('/mapa/data.json').then(r => { if (!r.ok) throw Error(r.status); return r.json(); }),api('').then(r => r.items).catch(() => null)])
+  .then(([data,items]) => { OWN = items || []; boot(data); if (!items) $('#when').textContent += '. Lista do zbudowania się nie wczytała'; })
+  .catch(e => { $('#when').textContent = 'Nie udało się wczytać danych. Odśwież stronę.'; console.error(e); });
