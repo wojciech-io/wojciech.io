@@ -39,7 +39,7 @@ const avg = (a,m) => a.length ? Math.round(a.reduce((s,r) => s + r[m].n, 0)/a.le
 const url = r => 'https://wojciech.io' + (r.l === 'en' ? '' : '/' + r.l) + r.p;
 const lost = (r,id) => ['seo','geo'].some(m => r[m].parts.some(x => x.c.id === id && !x.na && x.got < x.c.w));
 
-let R = [], P = [], LINKS = [], view = 'web', near = null, orgOpen = ['services'], metric = 'geo', zoom = '', full = false, OWN = [], SEEN = {};
+let R = [], P = [], LINKS = [], view = 'web', near = null, orgOpen = ['services'], metric = 'geo', zoom = '', OWN = [], SEEN = {};
 const F0 = {q:'',b:'',l:'',x:'',c:'',s:'path'}; let F = {...F0};
 
 function boot({at,pages:rows,links}) {
@@ -234,20 +234,27 @@ const strip = (p,ok) => `<div class="lg">` + LANGS.map(l => { const r = p.v[l]; 
 
 /* Każdy język to link do tej wersji strony. */
 const vers = (p,ok) => '<div class="vs">' + LANGS.map(l => { const r = p.v[l]; return r ? `<a href="${esc(url(r))}" target="_blank" rel="noopener" class="${ok.has(r) ? '' : 'dim'}" aria-label="${LN[l]}">${l.toUpperCase()}</a>` : `<span aria-label="${LN[l]}, brak strony">${l.toUpperCase()}</span>`; }).join('') + '</div>';
-const TOP = 40;
+const GAP = {title:'tytuł',desc:'opis',inlinks:'mało linków do strony',text:'mało treści',outlinks:'mało linków ze strony',lang:'język w kodzie',crumbs:'okruszki',kind:'rodzaj strony',sources:'źródła',faq:'FAQ',date:'data',cite:'śródtytuły'};
+/* Czego brakuje w tych wersjach strony. Ułamek stoi tylko wtedy, gdy brak dotyczy części z nich. */
+const gaps = v => Object.keys(GAP).flatMap(id => { const n = v.filter(r => lost(r,id)).length; return n ? [{id,n,t:GAP[id] + (n < v.length ? ` ${n}/${v.length}` : '')}] : []; });
+let openB = new Set();
 function draw() {
-  const ok = new Set(R.filter(hit)), filtered = Object.keys(F).some(k => k !== 's' && F[k] !== F0[k]);
-  const rs = p => p.r.filter(r => ok.has(r)), PS = P.filter(p => rs(p).length), path = (x,y) => x.p < y.p ? -1 : 1;
-  PS.sort(F.s === 'path' ? path : F.s === 'in' ? (x,y) => rs(x)[0].i - rs(y)[0].i || path(x,y) : (x,y) => avg(rs(x),F.s) - avg(rs(y),F.s) || path(x,y));
-  const list = full ? PS : PS.slice(0,TOP);
-  $('#tree').innerHTML = PS.length ? `<table><thead><tr><th>Strona</th><th>Dział</th><th>Języki</th><th class="r">Linki do niej</th><th class="r">Linki z niej</th><th class="r">SEO</th><th class="r">GEO</th></tr></thead><tbody>` + list.map(p => { const v = rs(p), r = v[0];
-    return `<tr><td class="ti"><a href="${esc(url(r))}" target="_blank" rel="noopener"${r.l === 'pl' ? '' : ` lang="${esc(r.hl)}"`}>${esc(r.t)}</a><span class="sub">${esc(url(r).slice(19))}</span></td><td class="dz">${p.s?.name || p.b.name}</td><td class="jz">${vers(p,ok)}</td><td class="r n" data-h="Linki do niej">${r.i}</td><td class="r n" data-h="Linki z niej">${r.o}</td>${['seo','geo'].map(m => { const n = avg(v,m); return `<td class="r n" data-h="${m.toUpperCase()}"><button data-i="${r.id}" aria-label="${MN[m]} ${n}, pokaż szczegóły"><i style="background:${col(n)}"></i>${n}</button></td>`; }).join('')}</tr>`; }).join('') + '</tbody></table>' : '<p class="none-found">Żadna strona nie pasuje do tych filtrów.</p>';
-  $('#count').textContent = filtered ? `Pasuje ${pages(ok.size)} z ${R.length}, ${addrs(PS.length)}.` : `${pages(R.length)}, ${addrs(P.length)}.`;
-  $('#clear').hidden = !filtered; $('#rest').hidden = PS.length <= TOP; $('#rest').textContent = full ? 'Pokaż mniej' : `Pokaż wszystkie ${addrs(PS.length)}`;
-  picture();
+  const ok = new Set(R.filter(hit)), filtered = Object.keys(F).some(k => k !== 's' && F[k] !== F0[k]), path = (x,y) => x.p < y.p ? -1 : 1;
+  const rows = P.map(p => ({p,v:p.r.filter(r => ok.has(r))})).filter(x => x.v.length); rows.forEach(x => { x.g = gaps(x.v); x.n = x.g.reduce((s,g) => s + g.n,0); });
+  const line = ({p,v,g}) => { const r = v[0];
+    return `<tr><td class="ti"><a href="${esc(url(r))}" target="_blank" rel="noopener"${r.l === 'pl' ? '' : ` lang="${esc(r.hl)}"`}>${esc(r.t)}</a><span class="sub">${esc(url(r).slice(19))}</span></td><td class="jz">${vers(p,ok)}</td><td class="r n" data-h="Linki do niej">${r.i}</td><td class="r n" data-h="Linki z niej">${r.o}</td><td class="gp" data-h="Braki">${g.length ? `<button data-i="${(v.find(x => g.some(y => lost(x,y.id))) || r).id}" aria-label="Szczegóły braków: ${esc(r.t)}">${g.map(x => x.t).join(', ')}</button>` : '<span class="mut">bez braków</span>'}</td></tr>`; };
+  const group = b => { const x = rows.filter(y => y.p.b === b).sort((m,n) => path(m.p,n.p)); if (!x.length) return '';
+    const o = filtered || openB.has(b.id), bad = x.filter(y => y.g.length).length, miss = x.reduce((s,y) => s + 9 - y.p.r.length,0);
+    return `<tbody><tr class="gr"><th colspan="5" scope="rowgroup"><button data-b="${b.id}" aria-expanded="${o}"${filtered ? ' disabled' : ''}><span class="tw" aria-hidden="true">${o ? '−' : '+'}</span><b>${b.name}</b><span class="n">${addrs(x.length)}</span><span class="n">${miss ? `brakuje ${num(miss,'wersji językowej','wersji językowych','wersji językowych')}` : 'wszystkie języki'}</span><span class="n">${bad ? `z brakami: ${bad}` : 'bez braków'}</span></button></th></tr>${o ? x.map(line).join('') : ''}</tbody>`; };
+  const flat = F.s === 'path' ? '' : [...rows].sort(F.s === 'in' ? (x,y) => x.v[0].i - y.v[0].i || path(x.p,y.p) : (x,y) => y.n - x.n || path(x.p,y.p)).map(line).join('');
+  $('#tree').innerHTML = rows.length ? `<table><thead><tr><th>Strona</th><th>Języki</th><th class="r">Linki do niej</th><th class="r">Linki z niej</th><th class="gp">Braki, w ilu wersjach</th></tr></thead>${flat ? `<tbody>${flat}</tbody>` : BR.map(group).join('')}</table>` : '<p class="none-found">Żadna strona nie pasuje do tych filtrów.</p>';
+  $('#count').textContent = filtered ? `Pasuje ${pages(ok.size)} z ${R.length}, ${addrs(rows.length)}.` : `${pages(R.length)}, ${addrs(P.length)}.`;
+  $('#clear').hidden = !filtered; picture();
 }
-$('#tree').addEventListener('click', e => { const i = e.target.closest('[data-i]'); if (i) show(R[i.dataset.i]); });
-$('#rest').onclick = () => { full = !full; draw(); };
+$('#tree').addEventListener('click', e => {
+  const i = e.target.closest('[data-i]'), b = e.target.closest('[data-b]'); if (i) return show(R[i.dataset.i]); if (!b) return;
+  const id = b.dataset.b; if (!openB.delete(id)) openB.add(id); draw(); $(`#tree [data-b="${id}"]`).focus({preventScroll:true});
+});
 const IDS = {q:'f-q',b:'f-b',l:'f-l',x:'f-x',c:'f-c',s:'f-s'};
 function set(n) { F = {...F,...n}; for (const k in IDS) $('#'+IDS[k]).value = F[k]; draw(); }
 for (const k in IDS) $('#'+IDS[k]).addEventListener('input', e => set({[k]:e.target.value}));
