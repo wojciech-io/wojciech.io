@@ -1,7 +1,9 @@
-// The cards of /resources/ and /ar/resources/. The downloads come first; their pages, files and dates are in
-// leadMagnets.ts. The five download pages and all files are in English only: the Arabic index says so on the page.
+// The cards of /resources/ in every language. The downloads come first; their pages, files and dates are in
+// leadMagnets.ts. The five download pages and all files are in English only: the other languages say so on the page.
 import { LEAD_MAGNETS } from './leadMagnets';
 import { SITE } from './site';
+import type { LocaleKey } from './locale-codes';
+import { RESOURCES_COPY } from './resources-i18n';
 
 export interface Resource {
   title: string;
@@ -154,11 +156,28 @@ export const RESOURCES_AR: Resource[] = [
   },
 ];
 
+/** Where the seven cards after the downloads lead in a language. Only Polish has the two articles. */
+const restHref = (href: string, lang: LocaleKey) => {
+  if (href.startsWith('/bites/')) return href;
+  if (href.startsWith('/insights/') && lang !== 'pl') return href;
+  return `/${lang}${href}`;
+};
+
+/** The same cards in one of the seven languages of [locale]. */
+export function localizedResources(lang: LocaleKey): Resource[] {
+  const copy = RESOURCES_COPY[lang];
+  return RESOURCES.map((r, i): Resource => {
+    const magnet = LEAD_MAGNETS[i];
+    const [title, description, label] = magnet ? copy.magnets[magnet.slug] : copy.rest[i - LEAD_MAGNETS.length];
+    return { ...r, title, description, label, href: magnet ? r.href : restHref(r.href, lang) };
+  });
+}
+
 /** The day the index last changed: it lists the downloads, so the newest of them. */
 export const RESOURCES_CHANGED = LEAD_MAGNETS.map((m) => m.updated).sort().at(-1)!;
 
 /** Breadcrumbs and the list, as structured data. */
-export function resourcesSchema(o: { home: string; name: string; description: string; lang: string; base: '' | '/ar'; items: Resource[] }) {
+export function resourcesSchema(o: { home: string; name: string; description: string; lang: string; base: string; items: Resource[] }) {
   const url = `${SITE.url}${o.base}/resources/`;
   return [
     {

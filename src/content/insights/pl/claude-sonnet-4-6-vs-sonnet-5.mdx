@@ -1,0 +1,173 @@
+---
+title: "Sonnet 5 jest o 33% tańszy od Sonneta 4.6 za token. Za stronę tekstu bliżej 13%."
+seoTitle: "Claude Sonnet 4.6 vs Sonnet 5: prawdziwa cena i migracja"
+description: "Sonnet 5 kosztuje $2 / $10 wobec $3 / $15 Sonneta 4.6, ale z tego samego tekstu robi ok. 30% więcej tokenów. Ile naprawdę oszczędzasz i co się zepsuje."
+publishedAt: "2026-09-16"
+updatedAt: "2026-12-22"
+tags:
+  - AI
+  - Claude
+  - AI Systems
+models:
+  - "Claude Sonnet 4.6"
+  - "Claude Sonnet 5"
+category: "AI Systems"
+coverType: "chart"
+featured: false
+draft: false
+locale: "pl"
+translationOf: "claude-sonnet-4-6-vs-sonnet-5"
+sources:
+  - url: "https://platform.claude.com/docs/en/about-claude/pricing"
+    quote: "This tokenizer produces approximately 30% more tokens for the same text."
+    claim: "Claude 4.7 and later models tokenize the same text into about 30% more tokens than Sonnet 4.6"
+    checkedAt: "2026-09-16"
+  - url: "https://platform.claude.com/docs/en/about-claude/pricing"
+    quote: "Claude Sonnet 4.6 and earlier models use the previous tokenizer."
+    claim: "Sonnet 4.6 is on the old tokenizer and Sonnet 5 is on the new one"
+    checkedAt: "2026-09-16"
+  # The table footnotes on this page are rendered client-side and never reach
+  # the HTML the checker reads. The same page served as markdown carries them.
+  - url: "https://platform.claude.com/docs/en/about-claude/models/overview.md"
+    quote: "it is deprecated on Claude Opus 4.6 and Claude Sonnet 4.6 and not accepted on later models"
+    claim: "Extended thinking with budget_tokens does not carry over to Sonnet 5"
+    checkedAt: "2026-09-16"
+  - url: "https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v4-3"
+    claim: "Chart data on Artificial Analysis model pages for v4.3: Sonnet 5 (max) 38.36, Sonnet 4.6 (non-reasoning, high) 24.69"
+    checkedAt: "2026-09-16"
+tldr:
+  - "Sonnet 5 kosztuje $2 / $10 za milion tokenów, a Sonnet 4.6 $3 / $15. Wygląda to na obniżkę o 33% po obu stronach."
+  - "Cennik Anthropic mówi, że modele od Claude 4.7 mają nowszy tokenizer, który z tego samego tekstu robi ok. 30% więcej tokenów, a Sonnet 4.6 ma stary. Na stronie tekstu oszczędzasz więc bliżej 13%."
+  - "To i tak zmiana na lepsze w każdym punkcie, który umiem zmierzyć: taniej za stronę, około dwa razy szybciej, 79,5 wobec 40,4 tokena na sekundę, i wyżej w indeksie Artificial Analysis."
+  - "Psuje się myślenie. Extended thinking z budget_tokens jest w Sonnecie 4.6 oznaczone jako przestarzałe, a późniejsze modele go nie przyjmują. Popraw kod, który je ustawia, zanim zmienisz ID modelu."
+faq:
+  - q: "Czy Sonnet 5 jest tańszy od Sonneta 4.6?"
+    a: "Tak, ale mniej, niż sugeruje cennik. $2 / $10 wobec $3 / $15 to 33% mniej za token, tylko że tokenizer Sonneta 5 robi z tego samego tekstu ok. 30% więcej tokenów. Za stronę wychodzi bliżej 13% taniej."
+  - q: "Czy przejść z Claude Sonnet 4.6 na Sonneta 5?"
+    a: "Tak, prawie przy każdej pracy. Jest tańszy za stronę, około dwa razy szybszy i ma wyższy wynik w indeksie. Najpierw usuń z konfiguracji budget_tokens i przelicz prognozy, które zakładały 33%."
+  - q: "Dlaczego Sonnet 5 zużywa więcej tokenów niż Sonnet 4.6?"
+    a: "Bo zmienił się tokenizer. Claude 4.7 i późniejsze modele używają nowszego, który z tego samego tekstu robi ok. 30% więcej tokenów. Sonnet 4.6 działa na poprzednim."
+  - q: "Co się psuje przy przejściu z Sonneta 4.6 na Sonneta 5?"
+    a: "Konfiguracja myślenia. Rozszerzone myślenie z budget_tokens jest w Sonnecie 4.6 wygaszane, a późniejsze modele go nie przyjmują. Mają myślenie adaptacyjne z parametrem effort."
+coverImage: "/images/insights/claude-sonnet-4-6-vs-sonnet-5.webp"
+---
+
+<Callout type="note" title="Claude Sonnet 5.5 zastąpił Sonneta 5">
+  Anthropic wypuścił Claude Sonnet 5.5 28 września 2026 za te same $2 / $10 za milion tokenów, które kosztował Sonnet 5. Nowy model ma 56 punktów w Intelligence Index v4.3.2 wobec 38 Sonneta 5, a Sonnet 5 trafił na listę modeli legacy. Wszystko poniżej dotyczy Sonneta 5. 21 grudnia w tej samej cenie wyszedł Sonnet 5.6. Krok pośredni opisuje [Sonnet 5.5 kontra Sonnet 5](/pl/insights/claude-sonnet-5-5-vs-claude-sonnet-5/), a obecny model [Opus 5.6 kontra Sonnet 5.6](/pl/insights/claude-opus-5-6-vs-sonnet-5-6/).
+</Callout>
+
+Sonnet 5 kosztuje $2 / $10 za milion tokenów. Sonnet 4.6 kosztuje $3 / $15. Jedna trzecia mniej po obu stronach.
+
+Taką liczbę wpisuje się do zadania z migracją. Jest błędna, a powód stoi w samym cenniku, tylko drobnym drukiem.
+
+<DataTable
+  columns={[
+    { key: "row", label: "" },
+    { key: "old", label: "Claude Sonnet 4.6", align: "center", mono: true },
+    { key: "new", label: "Claude Sonnet 5", align: "center", mono: true }
+  ]}
+  rows={[
+    { row: "Wej. / wyj. za 1 mln tokenów", old: "$3 / $15", new: "$2 / $10" },
+    { row: "Tokenizer", old: "Poprzedni", new: "Nowszy, ~30% więcej tokenów" },
+    { row: "Wej. / wyj. w przeliczeniu na ten sam tekst", old: "$3 / $15", new: "~$2,60 / ~$13" },
+    { row: "Wsadowo, wej. / wyj. za 1 mln", old: "$1,50 / $7,50", new: "$1 / $5" },
+    { row: "Prędkość, tokeny/s", old: "40,4", new: "79,5" },
+    { row: "Intelligence Index v4.3", old: "24,69 (bez rozumowania)", new: "38,36 (max)" },
+    { row: "Myślenie", old: "Rozszerzone, wygaszane", new: "Adaptacyjne" }
+  ]}
+  highlight={[2]}
+  caption="Ceny, uwagi o tokenizerze i tryby myślenia z cennika i strony modeli Anthropic. Przeliczenie używa podanych przez Anthropic ok. 30% i zależy od treści. Prędkość i indeks z Artificial Analysis, stan na 16 września 2026."
+/>
+
+Najważniejszy jest wiersz z przeliczeniem. Reszta tekstu wynika z niego.
+
+## Tokenizer zjadł większość obniżki
+
+W cenniku Anthropic jest uwaga, do której mało kto przewija. Claude 4.7 i późniejsze modele używają nowszego tokenizera, który z tego samego tekstu robi około 30% więcej tokenów. W osobnym zdaniu stoi, że Sonnet 4.6 i starsze modele używają poprzedniego.
+
+Sonnet 5 jest więc na nowym tokenizerze, a Sonnet 4.6 na starym.
+
+Ten sam prompt wysłany do obu ma w Sonnecie 5 więcej tokenów. Po podstawieniu liczby Anthropic wychodzi:
+
+- Wejście: $2 × 1,3 = **$2,60** za ten sam tekst, wobec $3
+- Wyjście: $10 × 1,3 = **$13** za ten sam tekst, wobec $15
+
+To około 13% oszczędności, a nie 33%. Nadal oszczędzasz, tylko mniej niż połowę kwoty z zadania.
+
+<KeyPoint>
+  Ceny za token da się porównać tylko między modelami, które liczą tokeny tak samo. Gdy zmienia się tokenizer, porównuj koszt strony własnego tekstu zamiast dwóch liczb z cennika.
+</KeyPoint>
+
+30% to przybliżenie Anthropic, a ta sama strona zaznacza, że dokładny wzrost zależy od treści i rodzaju pracy. Jeśli oszczędność ma trafić do budżetu, policz własne prompty na obu modelach, zanim ktoś podpisze prognozę.
+
+## I tak warto przejść
+
+Sonnet 5 nie jest przez to gorszą ofertą. Wygrywa w każdej kategorii, którą umiem zmierzyć.
+
+**Jest tańszy za stronę** o mniej więcej 13%, na wejściu i na wyjściu.
+
+**Jest około dwa razy szybszy.** Artificial Analysis zmierzyło 79,5 tokena wyjściowego na sekundę w Sonnecie 5 i 40,4 w Sonnecie 4.6.
+
+**Ma wyższy wynik w indeksie**, z jednym zastrzeżeniem. Sonnet 5 na max ma 38,36 w Intelligence Index v4.3. Dla Sonneta 4.6 dostępny jest tylko wariant bez rozumowania, 24,69. To różne warianty, więc czytam tę parę jako kierunek. Przy 14 punktach różnicy kierunkowi bym zaufał.
+
+Nowej pracy nie zostawiałbym na Sonnecie 4.6. Ostrożność przy przejściu bierze się z formatu zapytań, a nie z modelu.
+
+## Co się zepsuje: myślenie
+
+Strona modeli Anthropic opisuje rozszerzone myślenie, czyli tryb z typem „enabled” i wartością `budget_tokens`. Podaje przy tym, że w Claude Opus 4.6 i Claude Sonnet 4.6 jest wygaszany, a późniejsze modele go nie przyjmują.
+
+Sonnet 5 ma myślenie adaptacyjne. Model sam decyduje, ile myśleć, a ty sterujesz parametrem effort, który domyślnie ma wartość high.
+
+Jeśli integracja wysyła `budget_tokens`, zmiana identyfikatora modelu nie wystarczy. Zapytanie jest zbudowane pod tryb, którego nowy model nie przyjmuje.
+
+<DataTable
+  columns={[
+    { key: "check", label: "Zanim przełączysz" },
+    { key: "why", label: "Dlaczego" }
+  ]}
+  rows={[
+    { check: "Poszukaj w kodzie budget_tokens", why: "Po generacji 4.6 rozszerzone myślenie nie jest przyjmowane. Przejdź na adaptacyjne z poziomem effort." },
+    { check: "Policz tokeny na prawdziwych promptach", why: "Nowszy tokenizer robi z tego samego tekstu ok. 30% więcej tokenów, więc budżety kontekstu i limity max_tokens w praktyce maleją." },
+    { check: "Przelicz prognozę kosztów", why: "Plan z oszczędnością 33% się nie spełni. Za stronę tekstu ceny dają bliżej 13%." },
+    { check: "Sprawdź sztywne limity tokenów", why: "Prompt, który w Sonnecie 4.6 mieścił się z zapasem, ma w Sonnecie 5 więcej tokenów, choć oba mają pełne okno 1 mln." }
+  ]}
+  caption="Cztery sprawdzenia w kolejności, w jakiej bym je robił. Pierwsze dotyczy zapytań, które przestaną działać, pozostałe prognoz."
+/>
+
+Zmiana tokenizera rusza też limity. Wartość `max_tokens` ustawiona pod Sonneta 4.6 obejmuje teraz mniej więcej o jedną czwartą mniej tekstu. Jeśli po przejściu odpowiedzi zaczną się urywać, zajrzyj najpierw tam.
+
+## Kto powinien zostać na Sonnecie 4.6
+
+Przy nowej pracy prawie nikt.
+
+Czekać warto w dwóch przypadkach: gdy masz dużą integrację zbudowaną na `budget_tokens`, której w tym kwartale nie zmienisz, albo gdy umowa wiąże koszty z liczbą tokenów Sonneta 4.6. W obu wpisz zmianę do kalendarza, zamiast jej unikać.
+
+Sonneta 5 na tle sąsiednich modeli opisują porównania z [Opusem 5](/pl/insights/claude-sonnet-5-vs-opus-5/), [GPT-5.6 Luną](/pl/insights/gpt-5-6-vs-claude-5/) i [GPT-5.6 Terrą](/pl/insights/claude-sonnet-5-vs-gpt-5-6-terra/).
+
+## Co zmieniłoby moje zdanie
+
+Liczba tokenów z prawdziwej, mieszanej pracy, wyraźnie inna niż 30%. Całe 13% opiera się na przybliżeniu Anthropic. Jeśli u ciebie wyjdzie 15% więcej tokenów, oszczędność rośnie do ok. 23%.
+
+Wynik tego samego wariantu w indeksie. Sonnet 4.6 z rozumowaniem w v4.3 pokazałby prawdziwą odległość.
+
+Data wycofania Sonneta 4.6. Wtedy „wpisz do kalendarza” zamieni się w termin.
+
+## Pytania, które padają
+
+### Czy Sonnet 5 jest tańszy od Sonneta 4.6?
+
+Tak, ale mniej, niż sugeruje cennik. $2 / $10 wobec $3 / $15 to 33% mniej za token, tylko że tokenizer Sonneta 5 robi z tego samego tekstu ok. 30% więcej tokenów. Za stronę wychodzi bliżej 13% taniej.
+
+### Czy przejść z Claude Sonnet 4.6 na Sonneta 5?
+
+Tak, prawie przy każdej pracy. Jest tańszy za stronę, około dwa razy szybszy i ma wyższy wynik w indeksie. Najpierw usuń z konfiguracji `budget_tokens` i przelicz prognozy, które zakładały 33%.
+
+### Dlaczego Sonnet 5 zużywa więcej tokenów niż Sonnet 4.6?
+
+Bo zmienił się tokenizer. Claude 4.7 i późniejsze modele używają nowszego, który z tego samego tekstu robi ok. 30% więcej tokenów. Sonnet 4.6 działa na poprzednim.
+
+### Co się psuje przy przejściu z Sonneta 4.6 na Sonneta 5?
+
+Konfiguracja myślenia. Rozszerzone myślenie z `budget_tokens` jest w Sonnecie 4.6 wygaszane, a późniejsze modele go nie przyjmują. Mają myślenie adaptacyjne z parametrem effort.
+
+Planujesz migrację w większym kodzie? Najszybciej złapiesz mnie przez [stronę kontaktu](/pl/contact/).

@@ -2,7 +2,8 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LEAD_MAGNETS } from '../data/leadMagnets';
-import { RESOURCES, RESOURCES_AR } from '../data/resources';
+import { RESOURCES, RESOURCES_AR, localizedResources } from '../data/resources';
+import { NON_EN_LOCALES } from '../data/locale-codes';
 import { drawnCover } from '../lib/coverFiles';
 
 const PUBLIC_DIR = join(process.cwd(), 'public');
@@ -61,8 +62,9 @@ describe('lead magnets', () => {
     }
   });
 
-  it('are all on both lists, each card with a picture', () => {
-    for (const list of [RESOURCES, RESOURCES_AR]) {
+  it('are all on the list of every language, each card with a picture', () => {
+    for (const list of [RESOURCES, RESOURCES_AR, ...NON_EN_LOCALES.map(localizedResources)]) {
+      expect(list).toHaveLength(RESOURCES.length);
       for (const magnet of LEAD_MAGNETS) expect(list.map((r) => r.href)).toContain(`/resources/${magnet.slug}/`);
       for (const r of list) expect(drawnCover(r.cover), r.title).not.toBeNull();
     }

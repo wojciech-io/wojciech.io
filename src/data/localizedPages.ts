@@ -824,8 +824,18 @@ export function localizedPageAlternates(slug: LocalizedPageSlug) {
   ];
 }
 
+/** hreflang for a page with a version in every language, such as /resources/. */
+export function everyLanguageAlternates(path: string) {
+  return [
+    { lang: 'x-default', href: `https://wojciech.io${path}` },
+    { lang: 'en', href: `https://wojciech.io${path}` },
+    ...localizedHomeList.map((locale) => ({ lang: locale.hreflang as string, href: `https://wojciech.io/${locale.path}${path}` })),
+    { lang: 'ar', href: `https://wojciech.io/ar${path}` },
+  ];
+}
+
 /**
- * The hreflang set of a page that exists in English and Arabic only (/now/, /resources/, /apps/notchcue/). Both
+ * The hreflang set of a page that exists in English and Arabic only (/now/, /apps/notchcue/). Both
  * versions give the same set; before 17.12.2026 only the Arabic one did, and a link that is not returned is ignored.
  */
 export function englishArabicAlternates(path: string) {
