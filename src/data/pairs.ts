@@ -5,7 +5,7 @@ import { _ } from '../lib/models-i18n';
 
 /** `short`: what the page calls the model after its full name was said once. */
 export interface PairSide { model: string; short: string; when: string; jobs: { id: string; why: string }[] }
-/** The picture of a pair, see PairArt.astro: the score on a seam, two prices, two scores, the minutes of a task, a key for every job, one maker cut in two, coins. */
+/** The picture of a pair, see PairArt.astro: the score on a seam, two prices, two scores, the minutes of a task, a key for every job, one maker cut in two, two coins as large as their prices. */
 export type Art = 'seam' | 'slabs' | 'score' | 'dial' | 'keys' | 'star' | 'coins';
 /** `a` is the model that wins more jobs. */
 export interface Pair { slug: string; art: Art; a: PairSide; b: PairSide; description: string }
