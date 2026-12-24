@@ -1,4 +1,5 @@
-// POST /api/lead: step 1 of the "Book a call" form.
+// POST /api/lead: the "Book a call" form, sent right before the browser books
+// the picked time with Cal.com.
 //
 // Request:  JSON { name, email, company, teamSize, problem?, role?, path?,
 //                  question?, newsletter?, consent: true, website (honeypot) }
@@ -107,7 +108,7 @@ export async function onRequestPost({ request, env, waitUntil }: Context): Promi
     return json({ error: 'unavailable' }, 503);
   }
 
-  // Both run after the answer: a mail problem never blocks the calendar.
+  // Both run after the answer: a mail problem never blocks the booking.
   const after: Promise<unknown>[] = [];
 
   if (saved.created && env.LEAD_ALERT_TO) {
