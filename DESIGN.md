@@ -73,6 +73,15 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
+- **2026-12-24, Book a call starts with the calendar, and the day is an object.** The old path asked for four fields first and
+  then opened Cal.com in a frame with its own type and greys. Now: the time, one form, the confirmation, all drawn by us
+  (`book.tsx`, `book-cal.ts`). The left side is black in both themes and holds the picked day as two rendered cubes in a lime
+  cradle (`scripts/render-booking-cubes.py`). Everything else is the rest of the site: `.q-btn`, the
+  field of the newsletter form, and one flat choice for days, hours and team sizes, the one of the brief on Contact: a line
+  around it, lime when picked. The booked screen gives the whole window to the cubes. A phone gets the whole screen with the
+  date as a strip on top. The owner turned down a first version without an object, cubes standing at an angle (they stand
+  straight, equal and level now), a version with the number of the day as large type, and raised keys for days and hours:
+  only the cubes have depth. Only the cubes of the picked day are loaded, after the window opens.
 - **2026-12-24, What is broken and Pick a way in, polish.** The scene window stands on the dark plate with no dark veil over
   the table: the veil read as a fault. No text in a scene is under 12px. Money is written the way the language of the page
   writes it. In Polish a one-letter word never ends a line (`holdShortWords`). The colour of a plan stays behind its tab.

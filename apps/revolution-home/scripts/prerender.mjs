@@ -56,10 +56,30 @@ const origin = 'http://revolution.test';
 /** SignUp (pages3.tsx) posts only on a wojciech.io host. This name does not exist and every request is answered here. */
 const signUpOrigin = 'http://revolution-tour.wojciech.io';
 let asks = 0;
-let leads = 0;
+/** How the stand-in for Cal.com answers the Book a call dialog, set by bookStates(). */
+const cal = { slots: 'week', booking: 'ok' };
+let leadDown = false;
+async function serveCal(route) {
+  const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };
+  const answer = (status, body) => route.fulfill({ status, headers, contentType: 'application/json', body: JSON.stringify(body) });
+  if (route.request().method() === 'OPTIONS') return route.fulfill({ status: 204, headers });
+  if (route.request().url().includes('/v2/slots')) {
+    if (cal.slots === 'slow') await new Promise((r) => setTimeout(r, 1500));
+    if (cal.slots === 'error') return answer(500, {});
+    const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
+    const list = cal.slots === 'none' ? [] : cal.slots === 'late' ? [40] : [1, 2, 3, 4, 5, 6, 7];
+    return answer(200, { data: Object.fromEntries(list.map((n) => [day(n), ['09:00', '14:00', '18:00'].map((t) => ({ start: `${day(n)}T${t}:00.000Z` }))])) });
+  }
+  if (cal.booking === 'slow') await new Promise((r) => setTimeout(r, 1500));
+  if (cal.booking === 'silent') return route.abort();
+  if (cal.booking === 'refused') return answer(400, { error: { message: 'no' } });
+  if (cal.booking === 'taken') return answer(409, {});
+  return answer(201, { status: 'success', data: { uid: 'tour' } });
+}
 let signUps = 0;
 async function serve(route) {
   const url = new URL(route.request().url());
+  if (url.hostname === 'api.cal.com') return serveCal(route);
   if (url.origin !== origin && url.origin !== signUpOrigin) return route.abort();
   const path = decodeURIComponent(url.pathname);
   if (path === '/api/ask') {
@@ -68,14 +88,7 @@ async function serve(route) {
     await new Promise((r) => setTimeout(r, 600));
     return asks === 1 ? route.fulfill({ status: 200, contentType: 'text/plain', body: 'https://cal.com/wojciech-luszczynski/30-minutes' }) : route.fulfill({ status: 503, body: '' });
   }
-  if (path === '/api/lead') {
-    // The Book a call form: too many tries, a server error, no connection, then the lead is stored (and stays so).
-    leads += 1;
-    if (leads === 1) return route.fulfill({ status: 429, contentType: 'application/json', body: '{}' });
-    if (leads === 2) return route.fulfill({ status: 500, contentType: 'application/json', body: '{}' });
-    if (leads === 3) return route.abort();
-    return route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"id":"00000000-0000-4000-8000-000000000000"}' });
-  }
+  if (path === '/api/lead') return leadDown ? route.abort() : route.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true,"id":"00000000-0000-4000-8000-000000000000"}' });
   // The newsletter form: one failure, then the confirmation mail is "sent".
   if (path === '/api/subscribe') return route.fulfill({ status: (signUps += 1) === 1 ? 500 : 200, contentType: 'application/json', body: '{"ok":true}' });
   let file = normalize(join(PUBLIC, path));
@@ -251,11 +264,6 @@ async function statesOf(tab) {
   return snaps;
 }
 
-/**
- * Cal.com stand-in for the Book a call tour: book.tsx uses a window.Cal that is already there, so the calendar's
- * events can be fired by hand and nothing reaches Cal.com.
- */
-const CAL_STUB = `(() => { window.__calOn = {}; const api = (cmd, o) => { if (cmd === 'on') window.__calOn[o.action] = o.callback; }; const Cal = (cmd, ns) => { if (cmd === 'init') Cal.ns[ns] = api; }; Cal.ns = {}; Cal.q = []; Cal.loaded = true; window.Cal = Cal; })()`;
 /** The keys of BOOK_PROBLEMS, BOOK_ROLES and BOOK_PATHS in src/book.tsx: every chip the dialog can show. */
 const BOOK_CHIPS = {
   problem: ['leads-go-cold', 'ad-budget-leaks', 'funnel-drops', 'nobody-trusts-the-number', 'crm-is-a-mess', 'internal-tool'],
@@ -263,48 +271,72 @@ const BOOK_CHIPS = {
   path: ['audit', 'build', 'fractional'],
 };
 
-/** Every string of the Book a call dialog (book-dialog.tsx), which draws nothing until it opens. */
+/** Every string of the Book a call dialog (book-dialog.tsx), which draws nothing until it opens. Nothing reaches Cal.com. */
 async function bookStates() {
-  const { ctx, tab } = await open('index.html?hero=a', 1440, 900, CAL_STUB);
+  const { ctx, tab } = await open('index.html?hero=a', 1440, 900);
   const snaps = new Set();
-  const snap = async () => snaps.add(await tab.evaluate(() => document.getElementById('root').innerHTML));
-  const book = (chips) => tab.evaluate((c) => {
-    const a = document.createElement('a');
-    a.href = '#book';
-    Object.assign(a.dataset, c);
-    document.getElementById('root').append(a);
-    a.click();
-    a.remove();
-  }, chips);
-  const close = () => tab.evaluate(() => document.querySelector('.bk-dialog .bk-close')?.click());
-  // every chip once
-  for (let i = 0; i < BOOK_CHIPS.problem.length; i += 1) {
-    await book({ bookProblem: BOOK_CHIPS.problem[i], bookRole: BOOK_CHIPS.role[i % 4], bookPath: BOOK_CHIPS.path[i % 3] });
-    await tab.waitForTimeout(200);
-    await snap();
-    await close();
-  }
-  // step 1: the errors, then the three failures, then step 2 and its fallback, then step 3
-  await book({});
-  await tab.waitForTimeout(200);
-  const submit = async () => {
-    await tab.click('.bk-dialog .bk-btn');
-    await tab.waitForTimeout(400);
+  // dates, times, cities and what the visitor typed are not strings to translate: book.tsx marks them with data-own
+  const snap = async () => snaps.add(await tab.evaluate(() => {
+    const d = document.querySelector('.bk-dialog').cloneNode(true);
+    d.querySelectorAll('[data-own]').forEach((e) => e.remove());
+    return d.outerHTML;
+  }));
+  const book = async (chips, answers = {}) => {
+    Object.assign(cal, { slots: 'week', booking: 'ok' }, answers);
+    await tab.evaluate((c) => {
+      document.querySelector('.bk-dialog .bk-close')?.click();
+      const a = document.createElement('a');
+      a.href = '#book';
+      Object.assign(a.dataset, c);
+      document.getElementById('root').append(a);
+      a.click();
+      a.remove();
+    }, chips);
+    await tab.waitForTimeout(300);
     await snap();
   };
-  await submit();
-  await tab.fill('.bk-dialog input[name="name"]', 'Ada');
-  await tab.fill('.bk-dialog input[name="email"]', 'ada@example.test');
-  await tab.fill('.bk-dialog input[name="company"]', 'Acme');
-  await tab.click('.bk-dialog .bk-opts label');
-  await tab.click('.bk-dialog .bk-check');
-  for (let i = 0; i < 4; i += 1) await submit();
-  await tab.evaluate(() => window.__calOn.linkFailed?.());
-  await tab.waitForTimeout(200);
-  await snap();
-  await tab.evaluate(() => window.__calOn.bookingSuccessfulV2?.());
-  await tab.waitForTimeout(200);
-  await snap();
+  const press = async (sel) => {
+    await tab.click(`.bk-dialog ${sel}`);
+    await tab.waitForTimeout(300);
+    await snap();
+  };
+  const fill = async () => {
+    await tab.fill('.bk-dialog input[name="name"]', 'Ada');
+    await tab.fill('.bk-dialog input[name="company"]', 'Acme');
+    await tab.fill('.bk-dialog input[name="email"]', 'ada@example.test');
+    await tab.check('.bk-dialog input[name="teamSize"]', { force: true });
+  };
+  // the calendar: no answer yet, no answer at all, nothing free, nothing free on this page
+  for (const slots of ['slow', 'error', 'none', 'late']) await book({}, { slots });
+  await press('.bk-nav button:not([disabled])');
+  // every chip once, on the form
+  for (let i = 0; i < BOOK_CHIPS.problem.length; i += 1) {
+    await book({ bookProblem: BOOK_CHIPS.problem[i], bookRole: BOOK_CHIPS.role[i % 4], bookPath: BOOK_CHIPS.path[i % 3] });
+    await press('[data-at]');
+  }
+  // the four errors, then each way a booking can fail
+  await press('.bk-foot .q-btn');
+  for (const booking of ['refused', 'silent', 'taken', 'slow']) {
+    await book({}, { booking });
+    await press('[data-at]');
+    await fill();
+    await press('.bk-foot .q-btn');
+  }
+  leadDown = true;
+  await book({}, { booking: 'silent' });
+  await press('[data-at]');
+  await fill();
+  await press('.bk-foot .q-btn');
+  leadDown = false;
+  // booked, once for every day of the week
+  for (let i = 0; i < 7; i += 1) {
+    await book({});
+    await tab.locator('.bk-dialog [data-day][aria-disabled="false"]').nth(i).click();
+    await press('[data-at]');
+    await fill();
+    await press('.bk-foot .q-btn');
+    if (!(await tab.locator('.bk-dialog .bk-done').count())) throw new Error('the booking tour did not reach the confirmation');
+  }
   await ctx.close();
   return snaps;
 }
