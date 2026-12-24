@@ -1,14 +1,15 @@
 import { test, expect, type Page } from '@playwright/test';
+import { stubCal, type CalStub } from './cal-stub';
 
 /**
  * The Book a call dialog of the React pages (apps/revolution-home/src/book-dialog.tsx, book.tsx).
  *
- * 1. A plain click on a Book a call link opens the two-step form in a dialog on every React page. The link
- *    keeps its Cal.com href, so a modifier click and a reader without JavaScript still reach Cal.com.
- * 2. The two steps reach PostHog and GA4 only after consent (consent-analytics.ts), without personal data.
+ * 1. A plain click on a Book a call link opens the window on every React page: the time, one form, the confirmation.
+ *    The link keeps its Cal.com href, so a modifier click and a reader without JavaScript still reach Cal.com.
+ * 2. The lead is stored before the call is booked, and every way Cal.com can fail leaves the visitor a way on.
+ * 3. The form and the booking reach PostHog and GA4 only after consent (consent-analytics.ts), without personal data.
  *
- * Nothing leaves the machine: /api/lead is answered here, Cal.com is a stand-in window.Cal whose events are
- * fired by hand (book.tsx uses a window.Cal that is already there), and every other host gets an empty answer.
+ * Nothing leaves the machine: /api/lead is answered here, Cal.com by cal-stub.ts, and every other host gets an empty answer.
  */
 
 type Call = [string, Record<string, unknown>?];
@@ -36,34 +37,12 @@ const RECORDER = `
   export const trackBookBooked = (p) => c.push(['trackBookBooked', p]);
 `;
 
-/** Cal.com stand-in: records the inline config and the event callbacks. */
-const CAL_STUB = () => {
-  const w = window as any;
-  w.__calOn = {};
-  const api = (cmd: string, o: any) => {
-    if (cmd === 'on') w.__calOn[o.action] = o.callback;
-    if (cmd === 'inline') w.__calInline = o;
-  };
-  const Cal: any = (cmd: string, ns: string) => {
-    if (cmd === 'init') Cal.ns[ns] = api;
-  };
-  Cal.ns = {};
-  Cal.q = [];
-  Cal.loaded = true;
-  w.Cal = Cal;
-};
-
-/** Reports a finished booking, once the calendar step has registered for it. */
-const finishBooking = async (page: Page) => {
-  await page.waitForFunction(() => typeof (window as any).__calOn?.bookingSuccessfulV2 === 'function');
-  await page.evaluate(() => (window as any).__calOn.bookingSuccessfulV2());
-};
-
 interface Wire {
   gtm: string[];
   thirdParty: string[];
   analyticsChunk: string[];
   leads: Record<string, unknown>[];
+  cal: CalStub;
 }
 
 /** No third party, /api/lead answered here, the analytics chunk replaced by a recorder. */
@@ -71,8 +50,7 @@ async function stubWire(page: Page): Promise<Wire> {
   // Tracking is switched off on every host but production (utils/measurement.ts). These tests stub every third party,
   // so they may measure on localhost.
   await page.addInitScript(() => localStorage.setItem('wio-measure-anywhere', '1'));
-  const wire: Wire = { gtm: [], thirdParty: [], analyticsChunk: [], leads: [] };
-  await page.addInitScript(CAL_STUB);
+  const wire = { gtm: [], thirdParty: [], analyticsChunk: [], leads: [] } as unknown as Wire;
   await page.route('**/*', (route) =>
     ['image', 'media', 'font'].includes(route.request().resourceType()) ? route.abort() : route.fallback(),
   );
@@ -93,6 +71,7 @@ async function stubWire(page: Page): Promise<Wire> {
     wire.leads.push(route.request().postDataJSON());
     return route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ ok: true, id: LEAD_ID }) });
   });
+  wire.cal = await stubCal(page);
   return wire;
 }
 
@@ -106,14 +85,24 @@ const bookCalls = async (page: Page) => (await calls(page)).filter((c) => c[0].s
 const gaEvents = (page: Page) =>
   page.evaluate(() => ((window as any).dataLayer ?? []).map((a: ArrayLike<unknown>) => Array.from(a)).filter((a: unknown[]) => a[0] === 'event'));
 
-async function fillStep1(page: Page) {
+/** Picks the first free time, which leads to the form. */
+async function pickTime(page: Page) {
+  await dialog(page).locator('[data-at]').first().click();
+  await expect(dialog(page).locator('.bk-form')).toBeVisible();
+}
+async function fillForm(page: Page) {
   const d = dialog(page);
   await d.locator('input[name="name"]').fill('Ada Tester');
   await d.locator('input[name="email"]').fill('ada@acme.example.test');
   await d.locator('input[name="company"]').fill('Acme');
-  await d.locator('.bk-opts label', { hasText: '20 to 100' }).click();
-  await d.locator('.bk-btn').click();
-  await expect(d.locator('.bk-cal')).toBeAttached();
+  await d.locator('.bk-size label', { hasText: '20–100' }).first().click();
+}
+const send = (page: Page) => dialog(page).getByRole('button', { name: 'Book the call' }).click();
+async function bookTheCall(page: Page) {
+  await pickTime(page);
+  await fillForm(page);
+  await send(page);
+  await expect(dialog(page).locator('.bk-done')).toBeVisible();
 }
 
 test.describe('Book a call dialog: every React page', () => {
@@ -129,10 +118,11 @@ test.describe('Book a call dialog: every React page', () => {
       const before = page.url();
       await link.click();
       await expect(dialog(page)).toHaveAttribute('open', '');
-      await expect(dialog(page).locator('h2')).toHaveText('Book a call');
+      await expect(page.getByRole('dialog', { name: 'Book a call' })).toBeVisible();
+      await expect(dialog(page).locator('[data-at]').first()).toBeVisible();
       expect(page.url()).toBe(before);
       expect(popups).toEqual([]);
-      expect(wire.thirdParty.filter((h) => h.endsWith('cal.com'))).toEqual([]);
+      expect(wire.thirdParty.filter((h) => h.endsWith('cal.com'))).toEqual([]); // no frame and no script of Cal.com
       // The link itself still goes to Cal.com.
       await expect(link).toHaveAttribute('href', new RegExp(BOOKING.replace(/\./g, '\\.')));
 
@@ -172,37 +162,201 @@ test.describe('Book a call dialog: every React page', () => {
     await stubWire(page);
     await page.goto('/?problem=leads-go-cold&role=sales#book');
     await expect(dialog(page)).toHaveAttribute('open', '');
+    await pickTime(page);
     await expect(dialog(page).locator('.bk-chips li')).toHaveText(['Problem: Leads go cold', 'I am: Sales']);
   });
 
-  test('step 1 stores the lead and step 2 hands Cal.com the lead id, never the real calendar', async ({ page }) => {
+  test('the form stores the lead, then books the picked time with the lead id', async ({ page }) => {
     const wire = await stubWire(page);
-    await page.goto('/');
-    await bookLink(page).scrollIntoViewIfNeeded();
-    await bookLink(page).click();
-    await fillStep1(page);
+    await page.goto('/?problem=leads-go-cold#book');
+    await bookTheCall(page);
     expect(wire.leads).toHaveLength(1);
-    expect(wire.leads[0]).toMatchObject({ name: 'Ada Tester', email: 'ada@acme.example.test', consent: true, teamSize: '20 to 100', newsletter: false });
-    const inline = await page.evaluate(() => (window as any).__calInline);
-    expect(inline.calLink).toBe('wojciech-luszczynski/30-minutes');
-    expect(inline.config['metadata[leadId]']).toBe(LEAD_ID);
+    expect(wire.leads[0]).toMatchObject({ name: 'Ada Tester', email: 'ada@acme.example.test', consent: true, teamSize: '20 to 100', problem: 'leads-go-cold', newsletter: false });
+    expect(wire.cal.bookings).toHaveLength(1);
+    expect(wire.cal.bookings[0]).toMatchObject({ start: wire.cal.free[0], attendee: { name: 'Ada Tester', language: 'en' }, metadata: { leadId: LEAD_ID } });
+    expect(wire.cal.bookings[0].bookingFieldsResponses.notes).toContain('Problem: Leads go cold');
+    await expect(dialog(page).locator('.bk-done')).toContainText('ada@acme.example.test');
+    await expect(dialog(page).getByRole('link', { name: 'Change or cancel' })).toHaveAttribute('href', 'https://cal.com/booking/stub-uid');
     expect(wire.thirdParty.filter((h) => h.endsWith('cal.com'))).toEqual([]);
   });
 
   test('the newsletter box starts empty, and a tick goes out with the lead', async ({ page }) => {
     const wire = await stubWire(page);
     await page.goto('/?problem=leads-go-cold#book');
+    await pickTime(page);
     const box = dialog(page).locator('.bk-check input');
     await expect(box).not.toBeChecked();
     await box.check();
-    await fillStep1(page);
+    await fillForm(page);
+    await send(page);
+    await expect(dialog(page).locator('.bk-done')).toBeVisible();
     expect(wire.leads).toHaveLength(1);
     expect(wire.leads[0]).toMatchObject({ email: 'ada@acme.example.test', newsletter: true });
+  });
+
+  test('an empty form names its four errors, takes the focus to the first and sends nothing', async ({ page }) => {
+    const wire = await stubWire(page);
+    await page.goto('/#book');
+    await pickTime(page);
+    await send(page);
+    await expect(dialog(page).locator('.bk-err')).toHaveText(['Add your name', 'Add the company name', 'Add an email I can reply to', 'Pick a team size']);
+    await expect(dialog(page).locator('input[name="name"]')).toBeFocused();
+    expect([wire.leads.length, wire.cal.bookings.length]).toEqual([0, 0]);
+  });
+
+  test('works with the keyboard alone: arrows walk the free days, Escape closes', async ({ page }) => {
+    test.skip(test.info().project.name === 'mobile-safari', 'a phone has no keyboard');
+    await stubWire(page);
+    await page.goto('/#book');
+    const picked = dialog(page).locator('[data-day][aria-pressed="true"]');
+    await expect(picked).toBeVisible();
+    const first = await picked.getAttribute('data-day');
+    await picked.focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(picked).not.toHaveAttribute('data-day', first!);
+    await expect(picked).toBeFocused();
+    await expect(picked).toHaveAttribute('aria-disabled', 'false');
+    await dialog(page).locator('[data-at]').first().focus();
+    await page.keyboard.press('ArrowRight');
+    await expect(dialog(page).locator('[data-at]').nth(1)).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(dialog(page).locator('input[name="name"]')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(dialog(page)).not.toHaveAttribute('open', '');
+  });
+});
+
+test.describe('Book a call dialog: when Cal.com does not play along', () => {
+  test('times that do not load leave a retry, Cal.com and the mail address', async ({ page }) => {
+    const wire = await stubWire(page);
+    wire.cal.slots = 'down';
+    await page.goto('/#book');
+    const alert = dialog(page).getByRole('alert');
+    await expect(alert).toContainText('The calendar did not load.');
+    await expect(alert.getByRole('link', { name: 'Book on Cal.com' })).toHaveAttribute('href', new RegExp(`^https://${BOOKING}`));
+    await expect(alert.getByRole('link', { name: 'hello@wojciech.io' })).toHaveAttribute('href', 'mailto:hello@wojciech.io');
+    wire.cal.slots = 'ok';
+    await alert.getByRole('button', { name: 'Try again' }).click();
+    await expect(dialog(page).locator('[data-at]').first()).toBeVisible();
+  });
+
+  test('with no free times there is the mail address', async ({ page }) => {
+    const wire = await stubWire(page);
+    wire.cal.slots = 'none';
+    await page.goto('/#book');
+    await expect(dialog(page).locator('.bk-none').getByRole('link', { name: 'hello@wojciech.io' })).toBeVisible();
+  });
+
+  test('a time taken in the meantime leads back to fresh times and keeps the form', async ({ page }) => {
+    const wire = await stubWire(page);
+    wire.cal.booking = 'taken';
+    await page.goto('/#book');
+    await pickTime(page);
+    await fillForm(page);
+    await send(page);
+    await expect(dialog(page).getByRole('alert')).toContainText('Someone just took that time.');
+    const gone = Date.parse(wire.cal.bookings[0].start);
+    await expect(dialog(page).locator(`[data-at="${gone}"]`)).toHaveCount(0);
+    await expect(dialog(page).locator('[data-at]').first()).toBeFocused();
+    wire.cal.booking = 'ok';
+    await pickTime(page);
+    await expect(dialog(page).locator('input[name="company"]')).toHaveValue('Acme');
+    await send(page);
+    await expect(dialog(page).locator('.bk-done')).toBeVisible();
+    expect(wire.cal.bookings).toHaveLength(2);
+  });
+
+  test('a refusal keeps the form and links to that day on Cal.com with the lead', async ({ page }) => {
+    const wire = await stubWire(page);
+    wire.cal.booking = 'refused';
+    await page.goto('/#book');
+    await pickTime(page);
+    await fillForm(page);
+    await send(page);
+    const alert = dialog(page).getByRole('alert');
+    await expect(alert).toContainText('The calendar did not take this booking.');
+    const to = new URL((await alert.getByRole('link', { name: 'Book on Cal.com' }).getAttribute('href'))!);
+    expect(to.searchParams.get('metadata[leadId]')).toBe(LEAD_ID);
+    expect(to.searchParams.get('date')).toMatch(/^\d{4}-\d\d-\d\d$/);
+    expect(to.href).not.toMatch(/tester|acme/i);
+    await expect(dialog(page).locator('input[name="name"]')).toHaveValue('Ada Tester');
+  });
+
+  test('no answer to a booking never says booked, and never says taken on the next try', async ({ page }) => {
+    const wire = await stubWire(page);
+    wire.cal.booking = 'silent';
+    await page.goto('/#book');
+    await pickTime(page);
+    await fillForm(page);
+    await send(page);
+    await expect(dialog(page).getByRole('alert')).toContainText('If an invitation is in your inbox, the call is booked.');
+    wire.cal.booking = 'taken';
+    await send(page);
+    await expect.poll(() => wire.cal.bookings.length).toBe(2);
+    await expect(dialog(page).getByRole('alert')).toContainText('If an invitation is in your inbox, the call is booked.');
+    await expect(dialog(page).locator('.bk-done')).toHaveCount(0);
+  });
+
+  test('a lead that cannot be stored does not stop the call, and the note says what the lead would have', async ({ page }) => {
+    const wire = await stubWire(page);
+    await page.route('**/api/lead', (route) => route.fulfill({ status: 503, contentType: 'application/json', body: '{}' }));
+    await page.goto('/#book');
+    await pickTime(page);
+    await fillForm(page);
+    await dialog(page).locator('.bk-check input').check();
+    await send(page);
+    await expect(dialog(page).locator('.bk-done')).toBeVisible();
+    expect(wire.cal.bookings[0]).not.toHaveProperty('metadata');
+    expect(wire.cal.bookings[0].bookingFieldsResponses.notes).toContain('Company: Acme');
+    expect(wire.cal.bookings[0].bookingFieldsResponses.notes).toContain('AI Espresso');
+  });
+});
+
+test.describe('Book a call dialog: languages and sizes', () => {
+  for (const [path, title, dir] of [['/pl/', 'Kiedy pasuje Ci rozmowa?', 'ltr'], ['/ar/', 'متى يناسبك الموعد؟', 'rtl']] as const) {
+    test(`${path} speaks its language and fits a 320 px phone`, async ({ page }) => {
+      await page.setViewportSize({ width: 320, height: 640 });
+      const wire = await stubWire(page);
+      await page.goto(`${path}#book`);
+      const fits = () => dialog(page).evaluate((d) => [...d.querySelectorAll('.bk, .bk-work, .bk-done')].every((e) => e.scrollWidth <= e.clientWidth + 1));
+      await expect(dialog(page).locator('.bk-h')).toHaveText(title);
+      await expect(page.locator('html')).toHaveAttribute('dir', dir);
+      await expect(dialog(page).locator('[data-at]').first()).toBeAttached();
+      expect(await fits()).toBe(true);
+      await pickTime(page);
+      await fillForm(page);
+      expect(await fits()).toBe(true);
+      await dialog(page).locator('.bk-foot button').click();
+      await expect(dialog(page).locator('.bk-done')).toBeVisible();
+      expect(await fits()).toBe(true);
+      expect(wire.cal.bookings[0].attendee.language).toBe(path.slice(1, 3));
+      expect(await dialog(page).innerText()).not.toMatch(/See you|invitation|calendar/);
+    });
+  }
+
+  test('a day of the week is never taken for an English word ("Do" is Thursday in German)', async ({ page }) => {
+    await stubWire(page);
+    await page.goto('/de/#book');
+    await expect(dialog(page).locator('.bk-h')).toHaveText('Wann passt es Ihnen?');
+    await expect(dialog(page).locator('.bk-wd')).toHaveText(['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']);
+  });
+
+  test('loads the picture of the picked day only, and only after the window opens', async ({ page }) => {
+    await stubWire(page);
+    const cubes: string[] = [];
+    page.on('request', (r) => { if (r.url().includes('/assets/book/')) cubes.push(new URL(r.url()).pathname.split('/').pop()!); });
+    await page.goto('/contact/');
+    await page.waitForLoadState('load');
+    expect(cubes).toEqual([]);
+    await page.goto('/contact/#book');
+    await page.reload();
+    const day = await dialog(page).locator('[data-day][aria-pressed="true"]').getAttribute('data-day');
+    await expect.poll(() => [...new Set(cubes)].sort()).toEqual([`${day!.slice(8)}.webp`, 'blank.webp'].sort());
   });
 });
 
 test.describe('Book a call dialog: measurement after consent', () => {
-  test('both steps reach PostHog and GA4 after consent, with no personal data', async ({ page }) => {
+  test('the form and the booking reach PostHog and GA4 after consent, with no personal data', async ({ page }) => {
     const wire = await stubWire(page);
     await page.addInitScript(() => localStorage.setItem('cookie-consent', 'accepted'));
     await page.goto('/?problem=funnel-drops');
@@ -212,15 +366,10 @@ test.describe('Book a call dialog: measurement after consent', () => {
     await footerBook(page).scrollIntoViewIfNeeded();
     await footerBook(page).click();
     await expect(dialog(page)).toHaveAttribute('open', '');
-    await fillStep1(page);
+    await bookTheCall(page);
 
     // The test of the three openings is off (hero-test.ts), so no step names a version.
     const props = { problem: 'funnel-drops', role: null, path: null, team_size: '20 to 100' };
-    await expect.poll(() => bookCalls(page)).toEqual([['trackBookStep1Submitted', props]]);
-    await expect.poll(async () => (await gaEvents(page)).filter((e: unknown[]) => String(e[1]).startsWith('book_'))).toEqual([['event', 'book_step1_submitted', props]]);
-
-    await finishBooking(page);
-    await expect(dialog(page).locator('.bk-done')).toBeVisible();
     await expect.poll(() => bookCalls(page)).toEqual([['trackBookStep1Submitted', props], ['trackBookBooked', props]]);
     await expect.poll(async () => (await gaEvents(page)).filter((e: unknown[]) => String(e[1]).startsWith('book_')).map((e: unknown[]) => e[1])).toEqual(['book_step1_submitted', 'book_booked']);
 
@@ -246,16 +395,14 @@ test.describe('Book a call dialog: measurement after consent', () => {
     expect(await counted()).toHaveLength(1);
   });
 
-  test('before consent both steps send nothing', async ({ page }) => {
+  test('before consent the form and the booking send nothing', async ({ page }) => {
     const wire = await stubWire(page);
     await page.goto('/');
     await page.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' })); // the consent bar waits while it would sit on the Home prompt
     await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'shown');
     await footerBook(page).scrollIntoViewIfNeeded();
     await footerBook(page).click();
-    await fillStep1(page);
-    await finishBooking(page);
-    await expect(dialog(page).locator('.bk-done')).toBeVisible();
+    await bookTheCall(page);
     await page.waitForTimeout(1000);
 
     expect(wire.leads).toHaveLength(1);
@@ -265,15 +412,14 @@ test.describe('Book a call dialog: measurement after consent', () => {
     expect(wire.gtm).toEqual([]);
   });
 
-  test('after the visitor declines both steps send nothing', async ({ page }) => {
+  test('after the visitor declines the form and the booking send nothing', async ({ page }) => {
     const wire = await stubWire(page);
     await page.goto('/');
     await page.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' })); // the consent bar waits while it would sit on the Home prompt
     await page.locator('#cookie-decline').click();
     await footerBook(page).scrollIntoViewIfNeeded();
     await footerBook(page).click();
-    await fillStep1(page);
-    await finishBooking(page);
+    await bookTheCall(page);
     await page.waitForTimeout(1000);
     expect(await calls(page)).toEqual([]);
     expect(wire.analyticsChunk).toEqual([]);

@@ -1,6 +1,6 @@
 # Lead pipeline: Book a call
 
-What happens after someone sends step 1 of the two-step Book a call form, and
+What happens after someone sends the Book a call form, and
 what has to be set in Cloudflare for it to work. No CRM: leads live in
 Cloudflare D1, the Google Sheet reads them, and only the confirmation email to
 the visitor is automatic, plus the newsletter confirmation when they tick that
@@ -10,13 +10,15 @@ box.
 
 | When | What | Code |
 |---|---|---|
-| Step 1 sent | Lead stored in D1, status `received`. Alert email to Wojciech. | `functions/api/lead.ts` |
-| Step 1 sent with the newsletter box ticked | The sign-up app sends its usual confirmation email. Nobody is on the AI Espresso list until they click the link in it. Sending the form again does not send a second one. | `functions/_utils/newsletter.ts`, `apps/subscribe` |
-| Step 2 booked | Cal.com webhook sets status `booked`, stores time and Meet link, sends the confirmation (mail 1) with the meeting time. | `functions/api/cal-webhook.ts` |
+| Time picked | Nothing is stored. The free times come from Cal.com's public API, read in the browser. | `apps/revolution-home/src/book-cal.ts` |
+| Form sent | Lead stored in D1, status `received`. Alert email to Wojciech. | `functions/api/lead.ts` |
+| Form sent with the newsletter box ticked | The sign-up app sends its usual confirmation email. Nobody is on the AI Espresso list until they click the link in it. Sending the form again does not send a second one. | `functions/_utils/newsletter.ts`, `apps/subscribe` |
+| Right after | The browser books the picked time with Cal.com, with the lead id in `metadata.leadId`. If the lead could not be stored, the call is booked without it and the answers travel in the booking note. | `apps/revolution-home/src/book.tsx` |
+| Booked | Cal.com webhook sets status `booked`, stores time and Meet link, sends the confirmation (mail 1) with the meeting time. | `functions/api/cal-webhook.ts` |
 | Minute 10 to 13 | If there is still no booking, the confirmation goes out without a time. The brief is written (model reads the form and the company homepage). | `functions/api/leads/run.ts`, called by `apps/lead-cron` every 3 minutes |
 | About minute 15 | Status `draft_ready`, "Draft ready" alert to Wojciech with the draft and a link to the draft page. | same |
 | When Wojciech decides | He sends the draft: from the draft page, or from his own mail app (mailto link), then marks it sent. Status `sent`, later `call_done`. | `functions/api/leads/draft.ts` |
-| 12 months after step 1 | The lead and its brief are deleted from D1, whatever the status. The sheet drops the row at its next refresh. Emails already sent and the Cal.com booking are not touched. | `functions/api/leads/run.ts`, `LEAD_RETENTION_MONTHS` in `functions/_utils/lead-core.ts` |
+| 12 months after the form | The lead and its brief are deleted from D1, whatever the status. The sheet drops the row at its next refresh. Emails already sent and the Cal.com booking are not touched. | `functions/api/leads/run.ts`, `LEAD_RETENTION_MONTHS` in `functions/_utils/lead-core.ts` |
 
 If the brief fails (site down, model error, output that breaks the rules
 twice), the status is `brief_failed` and Wojciech gets a "Brief failed" alert.
@@ -26,10 +28,23 @@ The one-pager is at `https://wojciech.io/brief/<token>` (`functions/brief/[token
 a 256-bit random token, `noindex`, never cached, linked from nowhere, valid for
 30 days.
 
-Why the confirmation waits for the booking: step 1 is sent before the
-calendar opens, so a mail sent at that moment could never name the meeting
-time and would tell someone looking at the calendar that they have not picked
-a time yet.
+Why the confirmation waits for the booking: the form is sent a moment before the
+booking exists, so a mail sent at that point could not name the meeting time and
+would be wrong when the time turns out to be taken.
+
+## When Cal.com says no
+
+The browser talks to `https://api.cal.com/v2` without a key: `GET /slots` and
+`POST /bookings`, 120 requests a minute per visitor. No secret is involved, and
+the address is allowed in the content security policy (`connect-src`).
+
+| What happens | What the visitor sees |
+|---|---|
+| The free times do not load | "The calendar did not load", try again, a link to Cal.com and hello@wojciech.io |
+| There are no free times | A mail link to hello@wojciech.io |
+| The time was taken in the meantime | Back to the fresh list of times. The form keeps what they typed |
+| Cal.com refuses for another reason | The form stays, with a link to Cal.com that carries the day and the lead id, and hello@wojciech.io |
+| No readable answer | "If an invitation is in your inbox, the call is booked", and the same two links. The booking may exist, so it is not sent again on its own |
 
 ## Model limits
 

@@ -243,7 +243,11 @@ function fixLink(el: Element, cfg: I18nConfig): void {
   setAttr(el, 'href', path + (m[2] ?? ''));
 }
 
+/** What a component wrote in the language of the page itself (dates, cities, book.tsx). "Do" is Thursday there, not a word to translate. */
+const OWN = '[data-own]';
+
 function walk(el: Element, cfg: I18nConfig): void {
+  if (el.matches(OWN)) return;
   const t = cfg.t ?? {};
   translateAttrs(el, t);
   fixLink(el, cfg);
@@ -313,7 +317,7 @@ export function translatePage(root: Element, cfg: I18nConfig): () => void {
         }
       }
     }
-    for (const el of todo) if (el.isConnected) walk(el, cfg);
+    for (const el of todo) if (el.isConnected && !el.closest(OWN)) walk(el, cfg);
     mo.takeRecords();
   });
   mo.observe(root, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: [...ATTRS, 'href'] });
