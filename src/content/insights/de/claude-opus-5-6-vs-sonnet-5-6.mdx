@@ -1,0 +1,196 @@
+---
+title: "Claude Opus 5.6 und Sonnet 5.6: bessere Werte zum gleichen Preis, und was Sie in der API prüfen sollten"
+seoTitle: "Claude Opus 5.6 vs Sonnet 5.6: Werte, Kosten, API"
+description: "Opus 5.6 erreicht 65 Punkte (#1 von 72) bei $11.56 pro Aufgabe, Sonnet 5.6 59 bei $7.89. Die Tokenpreise bleiben gleich, die API hat neue Grenzen."
+publishedAt: "2026-12-21"
+updatedAt: "2026-12-23"
+category: "AI Systems"
+coverType: "chart"
+featured: false
+draft: false
+tags:
+  - "AI"
+  - "Anthropic"
+  - "Claude"
+  - "AI Systems"
+models:
+  - "Claude Opus 5.6"
+  - "Claude Sonnet 5.6"
+  - "Claude Opus 5.5"
+  - "Claude Sonnet 5.5"
+  - "Claude Fable 5.2"
+  - "GPT-6.3 Astra"
+  - "Gemini 4 Neon"
+tldr:
+  - "Anthropic hat am 21. Dezember 2026 zwei Modelle veröffentlicht: Claude Opus 5.6 ($4 / $20 je Million Token) und Claude Sonnet 5.6 ($2 / $10). Die Tokenpreise sind dieselben wie bei 5.5. Sonnet 5.6 ist jetzt das Standardmodell im kostenlosen Tarif von claude.ai."
+  - "Opus 5.6 erreicht 65 Punkte im Artificial Analysis Intelligence Index v5.1, den höchsten Wert von 72 Modellen. Auf der Effort-Stufe Max kostet eine Aufgabe im Schnitt $11.56. Auf Xhigh kostet sie $3.48, und das Modell kommt immer noch auf 62."
+  - "Opus 5.6 liegt auch bei Fakten, Finanzen und Automatisierungen vorn. Bei schriftlichen Berichten schneiden die älteren Modelle Sonnet 5.5 und Opus 5.5 weiterhin besser ab."
+  - "Prüfen Sie drei Dinge, bevor Sie die Modell-ID ändern. Opus 5.6 verlangt eine Datenspeicherung von 30 Tagen, außer Ihre Organisation darf es mit Zero Data Retention nutzen. Bei Sonnet 5.6 lässt sich das Denken nicht abschalten. Neue Klassifikatoren leiten manche Prompts an ältere Modelle weiter."
+sources:
+  - url: "https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6"
+    checkedAt: "2026-12-21"
+  - url: "https://platform.claude.com/docs/en/about-claude/models/overview.md"
+    checkedAt: "2026-12-21"
+  - url: "https://platform.claude.com/docs/en/models/opus-5-6/whats-new-opus-5-6.md"
+    checkedAt: "2026-12-21"
+  - url: "https://platform.claude.com/docs/en/models/sonnet-5-6/whats-new-sonnet-5-6.md"
+    checkedAt: "2026-12-21"
+  - url: "https://artificialanalysis.ai/models/claude-opus-5-6"
+    checkedAt: "2026-12-23"
+  - url: "https://artificialanalysis.ai/models/claude-sonnet-5-6"
+    checkedAt: "2026-12-23"
+faq:
+  - q: "Hat Anthropic auch ein Claude Haiku 5.6 oder Claude Fable 5.6 veröffentlicht?"
+    a: "Nein. Am 21. Dezember 2026 erschienen nur Claude Opus 5.6 und Claude Sonnet 5.6. Claude Haiku 5.5 (ab $0.10 / $0.50 je Million Token) und Claude Fable 5.2 ($8 / $40) bleiben im Angebot."
+  - q: "Ist Claude Opus 5.6 besser als Claude Fable 5.2 und GPT-6.3 Astra?"
+    a: "Im Artificial Analysis Intelligence Index v5.1 ja. Auf Max erreicht Opus 5.6 65 Punkte bei $11.56 pro Aufgabe. Fable 5.2 erreicht 62 bei $32.63, GPT-6.3 Astra 61 bei $8.06. GPT-6.3 Astra ist günstiger als Opus 5.6 auf Max, aber Opus 5.6 auf Xhigh erreicht 62 bei $3.48."
+  - q: "Was geht beim Umstieg des API-Codes von Claude 5.5 auf Claude 5.6 kaputt?"
+    a: "Opus 5.6 gibt ohne 30-tägige Datenspeicherung einen 400-Fehler zurück, außer Ihre Organisation darf es mit Zero Data Retention nutzen. Sonnet 5.6 gibt einen 400-Fehler zurück, wenn Sie das Denken mit between_tools abschalten, und der Standard-Effort ist jetzt medium statt high. Beide Modelle lehnen geänderte frühere Nachrichten ab, wenn Sie Thinking-Blöcke zurückschicken, und beide lehnen nicht standardisierte JSON-Schema-Schlüsselwörter wie nullable ab."
+  - q: "Warum schneidet Claude 5.6 bei Berichten in AA Briefcase schlechter ab als Claude 5.5?"
+    a: "Das hat niemand erklärt. Sonnet 5.5 (1804 Elo) und Opus 5.5 (1789) liegen vor Opus 5.6 (1758) und Sonnet 5.6 (1732), und weder Artificial Analysis noch Anthropic nennt einen Grund. Anthropic schreibt allerdings, dass Opus 5.6 knapper formuliert als Opus 5.5 und für Detailarbeit wie juristische Prüfungen manchmal zu kurz ist. Wenn Sie Details brauchen, verlangen Sie sie im Prompt."
+locale: "de"
+translationOf: "claude-opus-5-6-vs-sonnet-5-6"
+---
+
+Anthropic hat am 21. Dezember 2026 [Claude Opus 5.6 und Claude Sonnet 5.6](https://www.anthropic.com/claude-opus-5-6-and-sonnet-5-6) veröffentlicht und die Tokenpreise beibehalten. Opus 5.6 kostet $4 je Million Eingabetoken und $20 je Million Ausgabetoken. Sonnet 5.6 kostet $2 und $10 und ist jetzt das Standardmodell im kostenlosen Tarif von `claude.ai`.
+
+Opus 5.6 erreicht **65** Punkte im [Artificial Analysis Intelligence Index v5.1](https://artificialanalysis.ai/models/claude-opus-5-6), den höchsten Wert von 72 Modellen. Claude Fable 5.2 kostet pro Token doppelt so viel und erreicht 62. Eine durchschnittliche Aufgabe kostet mit Opus 5.6 $11.56 und mit Fable 5.2 $32.63.
+
+## Opus 5.6 und Sonnet 5.6 im Vergleich mit anderen Modellen
+
+<DataTable
+  columns={[
+    { key: "metric", label: "" },
+    { key: "opus56", label: "Opus 5.6", align: "center", mono: true },
+    { key: "sonnet56", label: "Sonnet 5.6", align: "center", mono: true },
+    { key: "opus55", label: "Opus 5.5", align: "center", mono: true },
+    { key: "sonnet55", label: "Sonnet 5.5", align: "center", mono: true },
+    { key: "fable52", label: "Fable 5.2", align: "center", mono: true },
+    { key: "astra63", label: "GPT-6.3 Astra", align: "center", mono: true },
+    { key: "neon4", label: "Gemini 4 Neon", align: "center", mono: true }
+  ]}
+  rows={[
+    { metric: "Listenpreis, Eingabe / Ausgabe je 1M", opus56: "$4 / $20", sonnet56: "$2 / $10", opus55: "$4 / $20", sonnet55: "$2 / $10", fable52: "$8 / $40", astra63: "$8 / $40", neon4: "$3 / $15" },
+    { metric: "Lesen aus dem Cache je 1M", opus56: "$0.20 (5%)", sonnet56: "$0.10 (5%)", opus55: "$0.20 (5%)", sonnet55: "$0.10 (5%)", fable52: "$0.20 (2.5%)", astra63: "$0.40 (5%)", neon4: "$0.15 (5%)" },
+    { metric: "AA Intelligence Index v5.1 (Bestwert)", opus56: "65 (#1)", sonnet56: "59 (#6)", opus55: "55", sonnet55: "52", fable52: "62", astra63: "61", neon4: "59" },
+    { metric: "AA-Kosten pro Indexaufgabe (Bestwert)", opus56: "$11.56", sonnet56: "$7.89", opus55: "$12.22", sonnet55: "$12.25", fable52: "$32.63", astra63: "$8.06", neon4: "$7.52" },
+    { metric: "AA-Wert / Kosten bei Effort Medium", opus56: "59 / $1.62", sonnet56: "49 / $0.74", opus55: "45 (Anthropic)", sonnet55: "28 (Anthropic)", fable52: "54 / $4.61", astra63: "54 / $1.20", neon4: "51 / $2.18" },
+    { metric: "Fakten: AA Omniscience (Punkte / Kosten)", opus56: "68.8 ($0.05)", sonnet56: "61.8 ($0.02)", opus55: "48.1 ($0.19)", sonnet55: "30.5 ($0.15)", fable52: "66.8 ($0.22)", astra63: "43.2 ($0.21)", neon4: "54.8 ($0.39)" },
+    { metric: "Finanzen: AA Atlas Finance", opus56: "30.7% ($6.63)", sonnet56: "28.7% ($4.24)", opus55: "24.0% ($5.78)", sonnet55: "n/a", fable52: "24.7% ($14.09)", astra63: "29.3% ($5.31)", neon4: "23.3% ($5.20)" },
+    { metric: "Automatisierungen: AA AutomationBench", opus56: "91.8% ($0.68)", sonnet56: "83.4% ($0.28)", opus55: "64.7% ($0.55)", sonnet55: "69.3% ($0.38)", fable52: "81.3% ($1.77)", astra63: "82.4% ($0.48)", neon4: "89.3% ($0.78)" },
+    { metric: "Berichte / Folien: AA Briefcase Elo", opus56: "1758 / 1766", sonnet56: "1732 / 1686", opus55: "1789 / 1718", sonnet55: "1804 / 1722", fable52: "1776 / 1709", astra63: "1750 / 1803", neon4: "1692 / 1766" },
+    { metric: "FrontierCode 2.0 Main (Anthropic)", opus56: "57.6%", sonnet56: "52.1%", opus55: "47.3%", sonnet55: "42.2%", fable52: "50.2%", astra63: "44.1%", neon4: "46.2%" },
+    { metric: "Terminal-Bench 4.1 (Anthropic)", opus56: "73.0%", sonnet56: "67.9%", opus55: "69.2%", sonnet55: "68.8%", fable52: "68.0%", astra63: "67.3%", neon4: "65.2%" },
+    { metric: "Kontext / max. Ausgabe / Wissensstand", opus56: "1M / 128K / Okt. 26", sonnet56: "1M / 128K / Okt. 26", opus55: "1M / 128K / Juni 26", sonnet55: "1M / 128K / Juni 26", fable52: "1M / 128K / Juni 26", astra63: "1M / 128K", neon4: "1M" }
+  ]}
+  highlight={[2, 3, 4]}
+  caption="Gelesen am 21. Dezember 2026 auf den Live-Ranglisten von Artificial Analysis sowie in Anthropics Ankündigung und Plattformdokumentation. Kosten pro Indexaufgabe für 5.6 am 23. Dezember erneut gelesen. Ausgabetoken pro Sekunde und Minuten pro Aufgabe hatte Artificial Analysis für 5.6 am Starttag noch nicht veröffentlicht."
+/>
+
+## Max kostet dreimal so viel wie Xhigh
+
+Ranglisten zeigen das Ergebnis auf `Max`, der höchsten Effort-Stufe. Dort schreiben beide Modelle viel: 199k Ausgabetoken pro Aufgabe bei Opus 5.6 und 221k bei Sonnet 5.6, bei einem Median von 59.5k. Pro Aufgabe kosten sie trotzdem weniger als Opus 5.5 und Sonnet 5.5.
+
+Eine Stufe darunter verliert Opus 5.6 drei Punkte, und der Preis sinkt um 70%:
+
+<DataTable
+  columns={[
+    { key: "effort", label: "Effort-Stufe" },
+    { key: "o_score", label: "Wert Opus 5.6", align: "center", mono: true },
+    { key: "o_cost", label: "Kosten pro Aufgabe Opus 5.6", align: "center", mono: true },
+    { key: "s_score", label: "Wert Sonnet 5.6", align: "center", mono: true },
+    { key: "s_cost", label: "Kosten pro Aufgabe Sonnet 5.6", align: "center", mono: true }
+  ]}
+  rows={[
+    { effort: "Max (Wert der Rangliste)", o_score: "65 (64.8)", o_cost: "$11.56", s_score: "59 (59.1)", s_cost: "$7.89" },
+    { effort: "Xhigh", o_score: "62 (62.0)", o_cost: "$3.48", s_score: "57 (57.4)", s_cost: "$2.83" },
+    { effort: "High", o_score: "61 (61.2)", o_cost: "$2.20", s_score: "54 (54.2)", s_cost: "$1.42" },
+    { effort: "Medium (API-Standard)", o_score: "59 (58.9)", o_cost: "$1.62", s_score: "49 (49.1)", s_cost: "$0.74" },
+    { effort: "Low", o_score: "59 (58.7)", o_cost: "$1.44", s_score: "46 (45.9)", s_cost: "$0.56" }
+  ]}
+  highlight={[1, 3]}
+  caption="Zeilen des Artificial Analysis Intelligence Index v5.1 mit Default Fallback, gelesen am 23. Dezember 2026."
+/>
+
+<figure class="my-8">
+  <ContentImage src="/images/insights/figures/claude-5-6-effort-cost.svg" alt="Diagramm: Wert im Artificial Analysis Intelligence Index v5.1 im Verhältnis zu den durchschnittlichen Kosten pro Aufgabe über die Effort-Stufen. Claude Opus 5.6 steigt von 58.7 bei $1.44 (Low) auf 62.0 bei $3.48 (Xhigh) und 64.8 bei $11.56 (Max) und liegt damit vor Claude Fable 5.2 (61.6 bei $32.63) und GPT-6.3 Astra (61.5 bei $8.06). Claude Sonnet 5.6 steigt von 45.9 bei $0.56 (Low) auf 59.1 bei $7.89 (Max)." width={760} height={440} class="block h-auto w-full" loading="lazy" decoding="async" />
+  <figcaption class="t-caption text-[var(--color-text-dim)]">Eine Stufe tiefer, von Max auf Xhigh, erreicht Opus 5.6 62 statt 65 Punkte, und eine Aufgabe kostet $3.48 statt $11.56. <a href="https://artificialanalysis.ai/models/claude-opus-5-6">Artificial Analysis Opus 5.6</a> · <a href="https://artificialanalysis.ai/models/claude-sonnet-5-6">Sonnet 5.6</a></figcaption>
+</figure>
+
+Auf `Xhigh` erreicht Opus 5.6 62.0 Punkte für $3.48. Fable 5.2 auf `Max` erreicht 61.6 für $32.63 und GPT-6.3 Astra 61.5 für $8.06.
+
+Auf `Medium`, dem API-Standard, erreicht Opus 5.6 58.9 Punkte für $1.62. Das sind rund vier Punkte mehr, als Opus 5.5 auf `Max` schafft. Anthropics [Modellübersicht](https://platform.claude.com/docs/en/about-claude/models/overview.md) empfiehlt Opus 5.6 inzwischen für die meisten Aufgaben. Fable 5.2 bleibt für anspruchsvolles Denken, lange Agentenläufe und Fälle, in denen Opus 5.6 auch mit höherem Effort nicht reicht.
+
+In Claude Code kann Sonnet 5.6 Sie mehr kosten. Anthropic hat den Standard-Effort in der API von `high` auf `medium` gesenkt, gibt aber an, dass das Modell mit den Standardeinstellungen von Claude Code etwa **10% mehr** kostet als Sonnet 5.5, weil es öfter Werkzeuge nutzt, um seine Arbeit zu prüfen.
+
+## Opus 5.6 führt bei Fakten, Finanzen und Automatisierungen
+
+Diese Ergebnisse stammen von Artificial Analysis, derselben Quelle, die auch unsere [Modell-Ranglisten](/de/models/) nutzen:
+
+- **Fakten (Omniscience).** Opus 5.6 liegt mit 68.8 Punkten auf Platz eins, vor Fable 5.2 mit 66.8. Eine Frage kostet etwa $0.05 statt $0.22. Sonnet 5.6 stieg von 30.5 auf 61.8, doppelt so viel wie Sonnet 5.5.
+- **Finanzen (Atlas Finance).** Opus 5.6 ist Erster mit 30.7%, GPT-6.3 Astra Zweiter mit 29.3%, Sonnet 5.6 Dritter mit 28.7%. Selbst das beste Modell scheitert an rund sieben von zehn Aufgaben, prüfen Sie die Ergebnisse also.
+- **Automatisierungen (AutomationBench).** Opus 5.6 verbesserte sich von 64.7% auf 91.8% und überholte Gemini 4 Neon (89.3%). Im neueren AutomationBench 1.5 führt laut Anthropics eigener Tabelle weiterhin Gemini 4 Neon: 71.0% gegen 63.0% für Opus 5.6.
+
+Die Coding- und 3D-Tests hat Anthropic selbst durchgeführt. In FrontierCode 2.0 erreicht Opus 5.6 57.6% und Sonnet 5.6 52.1%, beide mehr als Fable 5.2 (50.2%). In BenchCAD 2.1, einem Test für 3D-Konstruktion, stieg Opus 5.6 von 65.3% auf 91.4%. Claude kann jetzt auch exportierbare 3D-Modelle bauen, in einem neuen Artefakttyp namens Claude 3D Builds.
+
+## Opus 5.5 und Sonnet 5.5 schreiben weiterhin bessere Berichte
+
+In AA Briefcase, einer Rangliste für Bürodokumente, hat Sonnet 5.5 1804 Elo und Opus 5.5 1789. Opus 5.6 hat 1758 und Sonnet 5.6 1732.
+
+Weder Artificial Analysis noch Anthropic erklärt den Rückgang. Laut Anthropics [Hinweisen zu Opus 5.6](https://platform.claude.com/docs/en/models/opus-5-6/whats-new-opus-5-6.md) formuliert das Modell knapper als Opus 5.5 und ist für Detailarbeit wie juristische Prüfungen manchmal zu kurz. Wenn Sie Claude für lange Berichte einsetzen, testen Sie Ihre eigenen Prompts mit beiden Versionen, bevor Sie wechseln.
+
+Auch in Terminal-Bench 4.1 liegt Sonnet 5.6 knapp unter Sonnet 5.5: 67.9% gegen 68.8%.
+
+## Was Sie prüfen sollten, bevor Sie die Modell-ID ändern
+
+### 1. Opus 5.6 verlangt eine Datenspeicherung von 30 Tagen
+
+Das betrifft Self-Service-Konten der Claude API. Für Opus 5.5 und Sonnet 5.6 gilt diese Anforderung nicht. Ohne zulässige Einstellung gibt die API einen Fehler `400` zurück. Sie haben drei Möglichkeiten:
+
+- Schalten Sie die 30-tägige Speicherung für einen Workspace ein.
+- Wenn Sie eine ältere Vereinbarung zu Zero Data Retention haben, [prüfen Sie, ob sie Opus 5.6 abdeckt](https://platform.claude.com/docs/en/manage-claude/api-and-data-retention#legacy-zdr-eligibility).
+- Wenn Sie die Voraussetzungen erfüllen, richten Sie [Enterprise Frontier Safeguards](https://platform.claude.com/docs/en/manage-claude/enterprise-frontier-safeguards/overview) ein. Die verschlüsselten Sicherheitsdaten bleiben dann in Ihrem eigenen Cloud-Konto. Anthropics HIPAA-Vereinbarung (BAA) deckt diese Option nicht ab, was wichtig ist, wenn Sie Gesundheitsdaten verarbeiten.
+
+In [Microsoft Foundry](https://platform.claude.com/docs/en/build-with-claude/claude-in-microsoft-foundry) läuft Opus 5.6 nur auf Anthropics Infrastruktur. Sonnet 5.6 kann auch auf Azure laufen.
+
+### 2. Manche Anfragen, die mit 5.5 liefen, geben jetzt einen Fehler zurück
+
+- **Denken bei Sonnet 5.6 abschalten.** `thinking: {"type": "between_tools"}` gibt einen `400` zurück. Verwenden Sie stattdessen Effort `low` und stellen Sie sicher, dass Ihr Parser `thinking`-Blöcke am Anfang einer Antwort akzeptiert.
+- **Gesprächsverlauf bearbeiten.** Wenn Sie Thinking-Blöcke zurückschicken, müssen frühere Nachrichten, System-Prompt und Werkzeugliste gleich bleiben. Sonst erhalten Sie standardmäßig einen `400`. Denselben Effekt hat eine Werkzeugliste, die sich auf einem MCP-Server mitten im Gespräch ändert.
+- **Modellwechsel mitten im Gespräch.** Thinking-Blöcke von Opus 5.6 lassen sich nicht an andere Modelle übergeben. Blöcke von Sonnet 5.6 lassen sich nur an Opus 5.6 übergeben.
+- **Nicht standardisiertes JSON Schema.** Schlüsselwörter wie `nullable` geben einen `400` zurück. Das gilt auch für MCP-Servernamen mit Doppelpunkt, etwa `localhost:8080`.
+- **Lange Batch-Antworten.** Der Header `output-300k-2026-03-24` funktioniert nicht mehr, die Grenze liegt also bei 128K Token.
+- **Striktes JSON.** Eine Antwort kann vorzeitig mit `schema_enforcement_failed` enden. Fangen Sie das im Code ab. Die Grenze für strikte Werkzeuge stieg von 20 auf 256 pro Anfrage.
+
+### 3. Manche Prompts gehen an ein älteres Modell oder werden abgelehnt
+
+Anthropic hat Klassifikatoren eingeführt, die Prompts in drei Bereichen prüfen. In den Claude-Apps sehen Sie einen Hinweis, wenn das Modell wechselt. In der API erhalten Sie `stop_reason: "refusal"` oder, wenn Sie den Beta-Fallback nutzen, eine Antwort von einem älteren Modell.
+
+- **Biologie.** Opus 5.6 fällt auf Opus 5 zurück, Sonnet 5.6 auf Sonnet 5.5. Organisationen, die im Life Sciences Verification Program verifiziert sind, sind ausgenommen.
+- **Kryptografie und verwandte Mathematik**, einschließlich Zahlentheorie und Quantenalgorithmen. Beide Modelle fallen auf ihre 5.5-Versionen zurück.
+- **Forschung zum Pretraining von LLMs, nur Opus 5.6.** Prompts gehen an Opus 5.5. Anthropic schätzt, dass weniger als 0.1% der Sitzungen betroffen sind, und erklärt, dass normales Programmieren, Fine-Tuning oder übliches maschinelles Lernen nicht blockiert werden sollen.
+
+## Welches Claude-Modell ich wofür nehmen würde
+
+1. **Sonnet 5.6 auf `medium` für die tägliche Arbeit.** Es erreicht 49 Punkte bei $0.74 pro Aufgabe und verlangt keine 30-tägige Speicherung.
+2. **Opus 5.6 auf `medium` bis `xhigh` für schwierige Arbeit:** komplexes Denken, Finanzmodelle und 3D-Code. Fable 5.2 würde ich nur dort nehmen, wo Ihre eigenen Tests zeigen, dass Opus 5.6 auf `max` nicht reicht.
+3. **Haiku 5.5 für Datenextraktion in großen Mengen,** ab $0.10 / $0.50 je Million Token.
+4. **Sonnet 5.5 oder Opus 5.5 für lange Berichte,** bis Ihr eigener Test zeigt, dass 5.6 sie genauso gut schreibt.
+
+## Fragen zu Claude 5.6
+
+### Hat Anthropic auch ein Claude Haiku 5.6 oder Claude Fable 5.6 veröffentlicht?
+
+Nein. Am 21. Dezember 2026 erschienen nur Claude Opus 5.6 und Claude Sonnet 5.6. Claude Haiku 5.5 (ab $0.10 / $0.50 je Million Token) und Claude Fable 5.2 ($8 / $40) bleiben im Angebot.
+
+### Ist Claude Opus 5.6 besser als Claude Fable 5.2 und GPT-6.3 Astra?
+
+Im Artificial Analysis Intelligence Index v5.1 ja. Auf Max erreicht Opus 5.6 65 Punkte bei $11.56 pro Aufgabe. Fable 5.2 erreicht 62 bei $32.63, GPT-6.3 Astra 61 bei $8.06. GPT-6.3 Astra ist günstiger als Opus 5.6 auf Max, aber Opus 5.6 auf Xhigh erreicht 62 bei $3.48.
+
+### Was geht beim Umstieg des API-Codes von Claude 5.5 auf Claude 5.6 kaputt?
+
+Opus 5.6 gibt ohne 30-tägige Datenspeicherung einen 400-Fehler zurück, außer Ihre Organisation darf es mit Zero Data Retention nutzen. Sonnet 5.6 gibt einen 400-Fehler zurück, wenn Sie das Denken mit between_tools abschalten, und der Standard-Effort ist jetzt medium statt high. Beide Modelle lehnen geänderte frühere Nachrichten ab, wenn Sie Thinking-Blöcke zurückschicken, und beide lehnen nicht standardisierte JSON-Schema-Schlüsselwörter wie nullable ab.
+
+### Warum schneidet Claude 5.6 bei Berichten in AA Briefcase schlechter ab als Claude 5.5?
+
+Das hat niemand erklärt. Sonnet 5.5 (1804 Elo) und Opus 5.5 (1789) liegen vor Opus 5.6 (1758) und Sonnet 5.6 (1732), und weder Artificial Analysis noch Anthropic nennt einen Grund. Anthropic schreibt allerdings, dass Opus 5.6 knapper formuliert als Opus 5.5 und für Detailarbeit wie juristische Prüfungen manchmal zu kurz ist. Wenn Sie Details brauchen, verlangen Sie sie im Prompt.

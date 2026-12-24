@@ -30,7 +30,10 @@ describe('the model comparison index', () => {
   it.each(['dk', 'no', 'jp', 'ar'])('/%s/compare/ marks the English articles as English', (l) => {
     const html = read(`${l}/compare`);
     expect(html).toContain('lang="en"');
-    expect(html).not.toContain(`href="/${l}/insights/claude-`);
+    // The menu above may link a translated article; the list on the page stays English.
+    const main = /<main[\s\S]*<\/main>/.exec(html)?.[0] ?? '';
+    expect(main).toContain('href="/insights/claude-');
+    expect(main).not.toContain(`href="/${l}/insights/claude-`);
   });
 });
 
