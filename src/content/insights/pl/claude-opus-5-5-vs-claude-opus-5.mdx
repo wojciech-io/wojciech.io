@@ -1,7 +1,7 @@
 ---
-title: "Anthropic ściął każdą cenę Claude Opus 5.5. Przy max effort rachunek wobec Opusa 5 i tak urósł."
+title: "Claude Opus 5.5 ma niższe ceny niż Opus 5, ale przy max effort zadanie kosztuje więcej"
 seoTitle: "Claude Opus 5.5 vs Opus 5: taniej, poza max effort"
-description: "Opus 5.5 tnie tokeny o 20%, a cache o 60%. Przy max effort zadanie kosztowało 2% więcej niż na Opusie 5, a przy domyślnych Anthropic podaje 78% mniej."
+description: "Tokeny tańsze o 20%, cache o 60%. Przy max effort zadanie kosztowało 2% więcej niż w Opusie 5, a przy domyślnym Anthropic podaje 78% mniej."
 publishedAt: "2026-09-23"
 updatedAt: "2026-12-22"
 tags:
@@ -47,19 +47,19 @@ sources:
     claim: "Opus 5 ma 51 przy $5,86 na zadanie i 140 mln wygenerowanych tokenów, i jest już oznaczony jako przestarzały"
     checkedAt: "2026-12-22"
 tldr:
-  - "Opus 5.5 kosztuje $4 / $20 wobec $5 / $25 Opusa 5, a odczyt cache spada z $0,50 do $0,20, bo Anthropic przestawił ten model na mnożnik 0,05x zamiast zwykłego 0,1x."
-  - "Artificial Analysis daje Opusowi 5.5 wynik 58, a Opusowi 5 51, pierwsze miejsce na 212 modeli wobec jedenastego. Koszt zadania prawie nie drgnął: $5,98 wobec $5,86, bo Opus 5.5 wypisał 260 mln tokenów wobec 140 mln."
+  - "Opus 5.5 kosztuje $4 / $20 wobec $5 / $25 Opusa 5, a odczyt cache spada z $0,50 do $0,20, bo Anthropic liczy go w tym modelu jako 0,05x ceny wejścia zamiast zwykłego 0,1x."
+  - "Artificial Analysis daje Opusowi 5.5 wynik 58, a Opusowi 5 51, pierwsze miejsce na 212 modeli wobec jedenastego. Koszt zadania prawie się nie zmienił: $5,98 wobec $5,86, bo Opus 5.5 napisał 260 mln tokenów wobec 140 mln."
   - "Ten pomiar był przy max effort. Przy ustawieniach domyślnych Anthropic podaje dziś 78% mniej na rozwiązane zadanie niż Opus 5 w benchmarku kodowania i 40% mniej przy typowej pracy. To liczby samego dostawcy."
-  - "Cztery łamiące zmiany uderzają w kod działający już na Opusie 5: myślenia nie da się wyłączyć, wymuszone użycie narzędzia zwraca 400, bloki myślenia są przypisane do modelu, a starsze narzędzie computer use jest odrzucane."
+  - "Cztery zmiany psują kod działający na Opusie 5: myślenia nie da się wyłączyć, wymuszone użycie narzędzia zwraca 400, bloki myślenia są przypisane do modelu, a starsze narzędzie computer use jest odrzucane."
 faq:
   - q: "Czy Claude Opus 5.5 jest tańszy od Claude Opus 5?"
-    a: "Za token tak, o 20%: $4 za milion tokenów wejściowych i $20 za wyjściowe wobec $5 i $25. Odczyt cache spada mocniej, z $0,50 do $0,20, bo Anthropic wycenia trafienia w cache na Opusie 5.5 jako 0,05x ceny wejścia zamiast zwykłego 0,1x. Na ukończone zadanie to już nie jest automatyczne. Artificial Analysis zmierzyło $5,98 na zadanie w indeksie na Opusie 5.5 i $5,86 na Opusie 5, bo nowszy model wypisał 260 mln tokenów wobec 140 mln starszego przy max effort."
+    a: "Za token tak, o 20%: $4 za milion tokenów wejściowych i $20 za wyjściowe wobec $5 i $25. Odczyt cache spada mocniej, z $0,50 do $0,20, bo Anthropic wycenia trafienia w cache na Opusie 5.5 jako 0,05x ceny wejścia zamiast zwykłego 0,1x. Ukończone zadanie nie zawsze jest tańsze. Artificial Analysis zmierzyło w indeksie $5,98 na zadanie w Opusie 5.5 i $5,86 w Opusie 5, bo przy max effort nowszy model napisał 260 mln tokenów, a starszy 140 mln."
   - q: "Czy Claude Opus 5.5 jest lepszy od Claude Opus 5?"
-    a: "Tak, o siedem punktów w niezależnym indeksie. Artificial Analysis daje Opusowi 5.5 wynik 58, a Opusowi 5 51 w Intelligence Index v4.3.2, co stawia Opusa 5.5 na pierwszym miejscu wśród 212 modeli, gdzie Opus 5 był jedenasty. We wrześniu Anthropic przestawił domyślną rekomendację na Opusa 5.5 (od 21 grudnia jest to Opus 5.6), a Artificial Analysis oznaczyło Opusa 5 jako przestarzałego."
+    a: "Tak, o siedem punktów w niezależnym indeksie. Artificial Analysis daje Opusowi 5.5 wynik 58, a Opusowi 5 51 w Intelligence Index v4.3.2, co stawia Opusa 5.5 na pierwszym miejscu wśród 212 modeli, gdzie Opus 5 był jedenasty. We wrześniu Anthropic zaczął domyślnie polecać Opusa 5.5 (od 21 grudnia jest to Opus 5.6), a Artificial Analysis oznaczyło Opusa 5 jako przestarzałego."
   - q: "Co się psuje przy przejściu z Claude Opus 5 na Opusa 5.5?"
-    a: "Cztery rzeczy, według własnych notatek migracyjnych Anthropica. Myślenia nie da się wyłączyć, więc zapytanie z thinking typu disabled albo z ręcznym budżetem tokenów zwraca 400. Wymuszone użycie narzędzia zniknęło, więc tool_choice ustawione na any albo na nazwane narzędzie zwraca 400. Bloki myślenia są przypisane do modelu, który je wyprodukował, więc rozmowy przenoszone między rodzinami modeli wymagają uwagi. I na Claude API oraz Google Cloud starsze narzędzie computer_20251124 nie jest akceptowane. Piąta zmiana jest cichsza: tekst między wywołaniami narzędzi trafia teraz do bloków myślenia, które przy domyślnym ustawieniu wyświetlania są puste, więc strumień postępu milknie, dopóki tego ustawienia nie zmienisz."
+    a: "Cztery rzeczy, według notatek migracyjnych Anthropica. Myślenia nie da się wyłączyć, więc zapytanie z thinking typu disabled albo z ręcznym budżetem tokenów zwraca 400. Wymuszone użycie narzędzia zniknęło, więc tool_choice ustawione na any albo na nazwane narzędzie zwraca 400. Bloki myślenia są przypisane do modelu, który je utworzył, więc uważaj przy przenoszeniu rozmów między rodzinami modeli. W Claude API i Google Cloud starsze narzędzie computer_20251124 nie jest akceptowane. Piąta zmiana nie zwraca błędu: tekst między wywołaniami narzędzi trafia teraz do bloków myślenia, które przy domyślnym ustawieniu wyświetlania są puste. Komunikaty o postępie znikają, dopóki tego ustawienia nie zmienisz."
   - q: "Przechodzić z Claude Opus 5 na Opusa 5.5?"
-    a: "Tak, ale zmierz zamiast zakładać oszczędność. Cena za token jest o 20% niższa, odczyt cache o 60% niższy, a model rozwiązuje więcej. Przy domyślnym effortcie Anthropic podaje 78% mniej na rozwiązane zadanie na podzbiorze SWE-bench Pro i 40% mniej przy typowej pracy, a niezależny przebieg indeksu przy max effort wyszedł 2% drożej. Zostań przy nowym domyślnym medium, chyba że twoje własne testy wymagają więcej."
+    a: "Tak, ale sprawdź, czy naprawdę oszczędzasz. Cena za token jest o 20% niższa, odczyt cache o 60% niższy, a model rozwiązuje więcej. Przy domyślnym poziomie effort Anthropic podaje 78% mniej na rozwiązane zadanie na podzbiorze SWE-bench Pro i 40% mniej przy typowej pracy, a w niezależnym teście przy max effort wyszło 2% drożej. Zostań przy domyślnym medium, chyba że twoje własne testy pokażą, że to za mało."
 coverImage: "/images/insights/claude-opus-5-5-vs-claude-opus-5.webp"
 ---
 
@@ -71,9 +71,9 @@ coverImage: "/images/insights/claude-opus-5-5-vs-claude-opus-5.webp"
   Wyniki poniżej pochodzą ze starszych wersji indeksu. W v4.3.2 Claude Opus 5.5 był pierwszy z ponad 200 modeli. W v5.1, czyli obecnej wersji, ma 55 przy $12,22 na zadanie indeksu, a prowadzi Claude Opus 5.6 z wynikiem 65. Przeczytaj [Modele AI w październiku 2026](/pl/insights/ai-models-october-2026-tldr/), zanim porównasz jakąkolwiek tutejszą liczbę z aktualną.
 </Callout>
 
-Anthropic ściął każdą cenę w linii Opus i wypuścił lepszy model. Wejście w dół o 20%, wyjście w dół o 20%, odczyt cache w dół o 60%, siedem punktów wyżej w niezależnym indeksie.
+Anthropic wypuścił lepszego Opusa i obniżył wszystkie ceny. Wejście i wyjście są tańsze o 20%, odczyt cache o 60%, a w niezależnym indeksie model ma siedem punktów więcej.
 
-Potem Artificial Analysis puściło swój benchmark na obu i nowszy model wyszedł drożej. Nie dużo, o 2%, ale drożej. Ta jedna liczba jest całym tym tekstem, bo to ją zobaczy twój dział finansowy, a podsumowanie z ogłoszenia jej nie zawiera.
+Potem Artificial Analysis sprawdziło oba modele w swoim benchmarku i nowszy wyszedł o 2% drożej. O tym jest ten tekst, bo na fakturze zobaczysz koszt całych zadań, a ogłoszenie o nim nie wspomina.
 
 <DataTable
   columns={[
@@ -97,35 +97,35 @@ Potem Artificial Analysis puściło swój benchmark na obu i nowszy model wyszed
   caption="Ceny ze strony cennika Anthropica. Wynik indeksu, koszt zadania, tokeny i prędkość z kart modeli Artificial Analysis, oba mierzone przy max effort. Odczyt 23 września 2026."
 />
 
-## Prawdziwą obniżką jest linia cache
+## Najwięcej daje tańszy cache
 
-Wszyscy będą cytować $5 na $4. To nie ta linia rusza rachunkiem za agenta.
+Wszyscy będą cytować obniżkę z $5 na $4. O rachunku za agenta decyduje jednak cache.
 
-Anthropic wycenia trafienia i odświeżenia cache na Opusie 5.5 jako 0,05x ceny wejścia, kiedy większość linii używa 0,1x. To zabiera odczyt cache z $0,50 na $0,20 za milion tokenów, czyli o 60%, na składniku, który dominuje w długich pętlach.
+Anthropic wycenia trafienia i odświeżenia cache na Opusie 5.5 jako 0,05x ceny wejścia, a w większości innych modeli jako 0,1x. Odczyt cache kosztuje więc $0,20 zamiast $0,50 za milion tokenów, czyli o 60% mniej. W długich pętlach to największa część rachunku.
 
-Własny poradnik kosztowy Anthropica podaje, że pętle agentowe czytają z cache medianę 84% wejścia przez cały dzień realnego ruchu. Jeśli to opisuje twoje obciążenie, wejściowa strona rachunku właśnie spadła o ponad połowę. Nagłówkowe 20% jest mniejszą połową tej historii.
+Poradnik kosztowy Anthropica podaje, że w ciągu całego dnia realnego ruchu pętle agentowe czytają z cache 84% wejścia (mediana). Jeśli u ciebie jest podobnie, za wejście zapłacisz ponad połowę mniej. To więcej niż 20% z ogłoszenia.
 
 <KeyPoint>
-  Opus 5.5 czyta teraz cache po $0,20 za milion, dokładnie tyle, ile bierze GPT-6 Sol, przy cenie wejścia dwa razy wyższej niż u Sola. Porównuj dostawców po tej linii, w którą faktycznie uderza twój ruch.
+  Opus 5.5 czyta teraz cache po $0,20 za milion, dokładnie tyle, ile bierze GPT-6 Sol, przy cenie wejścia dwa razy wyższej niż u Sola. Porównuj dostawców po tej stawce, z której naprawdę najwięcej korzystasz.
 </KeyPoint>
 
-## Siedem punktów w górę, i pierwsze miejsce
+## Siedem punktów więcej i pierwsze miejsce
 
 Artificial Analysis daje Opusowi 5.5 wynik **58**, a Opusowi 5 **51** w Intelligence Index v4.3.2. Opus 5.5 jest pierwszy wśród 212 modeli swojej klasy. Opus 5 był jedenasty.
 
-Ten sam serwis wstawił już na stronę Opusa 5 baner o przestarzałości, w którym informuje, że Anthropic wypuścił nowszy model i sugeruje rozważyć go zamiast tego. Strona modeli Anthropica też się przesunęła: linijka, która kiedyś kierowała niezdecydowanych na Opusa 5, dziś kieruje ich na Opusa 5.5.
+Na stronie Opusa 5 ten sam serwis informuje już, że Anthropic wypuścił nowszy model, i radzi go rozważyć. Zmieniła się też strona modeli Anthropica: niezdecydowanym polecała Opusa 5, a teraz poleca Opusa 5.5.
 
-## Dlaczego koszt zadania poszedł w złą stronę
+## Dlaczego zadanie kosztuje więcej
 
-Opus 5.5 wygenerował w indeksie **260 mln tokenów**. Opus 5 wygenerował 140 mln. Przy max effort nowszy model myśli prawie dwa razy dłużej, a 20-procentowa obniżka stawki nie pokrywa 86-procentowego wzrostu liczby wypisanych tokenów.
+Opus 5.5 wygenerował w indeksie **260 mln tokenów**. Opus 5 wygenerował 140 mln. Przy max effort nowszy model myśli prawie dwa razy dłużej. Pisze o 86% więcej tokenów, a niższa o 20% stawka tego nie wyrównuje.
 
-Przy ustawieniach domyślnych obraz się odwraca. Poradnik kosztowy Anthropica podaje dziś to przejście przy domyślnym effortcie, high na Opusie 5 i medium na Opusie 5.5. Na podzbiorze SWE-bench Pro Opus 5.5 rozwiązuje mniej więcej tyle samo zadań, 92,8% wobec 91,9%, za 78% mniej na rozwiązane zadanie. Po cenach Opusa 5 byłoby to nadal ok. 69% mniej, więc większość oszczędności to mniej tokenów, a nie obniżka cennika. Dla typowej pracy Anthropic podaje 40%. To liczby dostawcy, niezależnego przebiegu przy medium nie znalazłem.
+Przy ustawieniach domyślnych jest odwrotnie. Poradnik kosztowy Anthropica porównuje dziś oba modele przy domyślnym poziomie effort, czyli high w Opusie 5 i medium w Opusie 5.5. Na podzbiorze SWE-bench Pro Opus 5.5 rozwiązuje mniej więcej tyle samo zadań, 92,8% wobec 91,9%, za 78% mniej na rozwiązane zadanie. Po cenach Opusa 5 byłoby to nadal ok. 69% mniej, więc większość oszczędności bierze się z mniejszej liczby tokenów, a nie z obniżki cennika. Dla typowej pracy Anthropic podaje 40%. To liczby dostawcy, a niezależnego testu przy medium nie znalazłem.
 
-Przy max effort Opus 5.5 jest więc lepszy na zadanie i mniej więcej wyrównany na dolara, a przy ustawieniach domyślnych dużo tańszy. Jeśli wołasz Opusa 5 bez podanego effortu, podmiana identyfikatora modelu przenosi cię na medium i rachunek powinien spaść. Jeśli masz effort ustawiony na sztywno na max, nie wpisuj oszczędności w budżet, dopóki nie pokaże jej przebieg na twojej własnej pracy.
+Przy max effort Opus 5.5 jest więc lepszy i kosztuje mniej więcej tyle samo, a przy ustawieniach domyślnych jest dużo tańszy. Jeśli korzystasz z Opusa 5 bez podanego poziomu effort, po podmianie identyfikatora modelu przejdziesz na medium i rachunek powinien spaść. Jeśli masz na stałe ustawione max, nie wpisuj oszczędności do budżetu, dopóki nie zobaczysz jej na własnych zadaniach.
 
-## Cztery rzeczy, które wywrócą twój port
+## Cztery zmiany, które psują kod
 
-To jest część, której brakuje w każdym podsumowaniu, jakie przeczytałem w tym tygodniu. Anthropic dokumentuje cztery łamiące zmiany wobec kodu działającego już na Opusie 5.
+Nie znalazłem ich w żadnym podsumowaniu, które przeczytałem w tym tygodniu. Anthropic opisuje cztery zmiany, przez które kod działający na Opusie 5 przestanie działać.
 
 <DataTable
   columns={[
@@ -138,25 +138,25 @@ To jest część, której brakuje w każdym podsumowaniu, jakie przeczytałem w 
     { change: "Wymuszone użycie narzędzia zniknęło", what: "tool_choice ustawione na any albo na nazwane narzędzie zwraca 400. Liczenie tokenów waliduje tak samo.", fix: "Zostaw tool_choice auto ze strict tool use albo przenieś schemat do structured outputs." },
     { change: "Bloki myślenia przypisane do modelu", what: "Opus 5.5 czyta bloki z Opusa 5 i wcześniejszych Opusów, Sonnetów i Haiku, ale nie z Fable ani Mythos.", fix: "Wybieraj bloki treści po typie, nie po pozycji, i oddawaj bloki myślenia bez modyfikacji." },
     { change: "Starsze narzędzie computer use odrzucane", what: "Na Claude API i Google Cloud computer_20251124 nie jest akceptowane.", fix: "Przejdź na aktualny zestaw computer use przed podmianą identyfikatora modelu." },
-    { change: "Tekst między wywołaniami narzędzi (nie łamie)", what: "Trafia teraz do bloków myślenia pustych przy domyślnym ustawieniu wyświetlania, więc strumień postępu milknie.", fix: "Ustaw display tak, żeby zwracał tekst, jeśli użytkownicy patrzą na ten strumień." }
+    { change: "Tekst między wywołaniami narzędzi (nie psuje kodu)", what: "Trafia teraz do bloków myślenia, które przy domyślnym ustawieniu wyświetlania są puste, więc komunikaty o postępie znikają.", fix: "Ustaw display tak, żeby zwracał tekst, jeśli użytkownicy śledzą postęp." }
   ]}
   highlight={[0, 1]}
   caption="Ze strony Anthropica o nowościach w Opusie 5.5. Pierwsze trzy dotyczą też Claude Fable 5.1."
 />
 
-Piąty wiersz jest tym, który dotrze do twoich użytkowników zamiast do twoich logów. Aplikacja, która streamuje tekst między narzędziami jako aktualizacje postępu, nie rzuca błędem. Po prostu milknie między wywołaniami, a cisza wygląda jak zawieszenie.
+Piątą zmianę zauważą twoi użytkownicy, a w logach jej nie zobaczysz. Aplikacja, która pokazuje tekst między wywołaniami narzędzi jako postęp, nie zgłosi błędu. Po prostu przestanie go pokazywać i będzie wyglądać na zawieszoną.
 
-## Domyślna wartość się przesunęła, więc zachowanie też
+## Zmienił się domyślny poziom effort
 
-Na Opusie 5.5 adaptacyjne myślenie jest zawsze włączone, głębokością steruje effort, a domyślna wartość na tym modelu to medium, podczas gdy większość linii domyślnie idzie na high.
+Na Opusie 5.5 adaptacyjne myślenie jest zawsze włączone, głębokością steruje effort, a domyślnie jest to medium. W większości innych modeli Anthropica domyślne jest high.
 
-Dwie konsekwencje. Po pierwsze, prosty port wywołania z Opusa 5, które polegało na domyślnych ustawieniach, dostaje płytszy model niż miało, co wygląda jak regres jakości, a jest zmianą konfiguracji. Po drugie, niezależne liczby w tym tekście, łącznie z $5,98, są mierzone przy max effort. Nie opisują ustawień domyślnych.
+Wynikają z tego dwie rzeczy. Jeśli twój kod korzystał z domyślnych ustawień Opusa 5, po przejściu model będzie myślał krócej. Wygląda to na gorszą jakość, a jest tylko zmianą ustawienia. Poza tym niezależne liczby w tym tekście, łącznie z $5,98, zmierzono przy max effort, więc nie opisują ustawień domyślnych.
 
-Jeśli po porcie spada jakość, podnieś effort, zanim obwinisz model. Jeśli rośnie koszt, obniż go.
+Jeśli po przejściu spadnie jakość, najpierw podnieś effort. Jeśli rośnie koszt, obniż go.
 
-## Czego bym użył
+## Co bym wybrał
 
-Opus 5, szczerze mówiąc, nie ma już żadnego argumentu. Jest droższy w każdej linii, siedem punktów z tyłu, a Artificial Analysis oznaczyło go jako przestarzały. Decyzja nie brzmi, czy przejść, tylko jak.
+Za Opusem 5 nic już nie przemawia. Ma wyższe wszystkie stawki i siedem punktów mniej, a Artificial Analysis oznaczyło go jako przestarzały. Warto przejść, trzeba tylko zrobić to po kolei.
 
 <DataTable
   columns={[
@@ -165,39 +165,39 @@ Opus 5, szczerze mówiąc, nie ma już żadnego argumentu. Jest droższy w każd
     { key: "why", label: "Dlaczego" }
   ]}
   rows={[
-    { work: "Pętle agentowe oparte na cache, na Opusie 5", pick: "Przenoś teraz", why: "Odczyt cache spada o 60%. To największa pojedyncza pozycja w tym rachunku." },
-    { work: "Kod z wymuszonym narzędziem albo wyłączonym myśleniem", pick: "Najpierw popraw, potem przenoś", why: "Oba zwracają 400 na Opusie 5.5. Port wywala się głośno na pierwszym wywołaniu." },
-    { work: "Interfejs streamujący postęp między narzędziami", pick: "Ustaw display, potem przenoś", why: "Bez błędu, sama cisza. Gorzej niż awaria, bo nic cię o tym nie powiadomi." },
-    { work: "Koszt jest już ograniczeniem", pick: "Przenieś i zjedź z effortem", why: "Oszczędność bierze się z medium, czyli z ustawienia domyślnego: 78% mniej na rozwiązane zadanie w teście Anthropica. Przy max effort wyszło 2% drożej." },
-    { work: "Rozmowy przeskakujące na Fable albo Mythos", pick: "Sprawdź bloki myślenia", why: "Opus 5.5 nie czyta bloków myślenia z Fable ani Mythos." }
+    { work: "Pętle agentowe oparte na cache, na Opusie 5", pick: "Przenoś teraz", why: "Odczyt cache jest o 60% tańszy, a to największa pozycja w tym rachunku." },
+    { work: "Kod z wymuszonym narzędziem albo wyłączonym myśleniem", pick: "Najpierw popraw, potem przenoś", why: "Oba zwracają 400 w Opusie 5.5, już przy pierwszym wywołaniu." },
+    { work: "Interfejs, który pokazuje postęp między wywołaniami narzędzi", pick: "Ustaw display, potem przenoś", why: "Nie dostaniesz błędu, komunikaty po prostu znikną. To gorsze niż awaria, bo nic cię nie ostrzeże." },
+    { work: "Już teraz ogranicza cię koszt", pick: "Przenieś i obniż effort", why: "Oszczędność bierze się z medium, czyli z ustawienia domyślnego: 78% mniej na rozwiązane zadanie w teście Anthropica. Przy max effort wyszło 2% drożej." },
+    { work: "Rozmowy przełączane na Fable albo Mythos", pick: "Sprawdź bloki myślenia", why: "Opus 5.5 nie czyta bloków myślenia z Fable ani Mythos." }
   ]}
-  caption="Przejście warto zrobić. Zarezerwuj popołudnie na cztery łamiące zmiany zamiast traktować je jak podmianę stringa."
+  caption="Warto przejść, ale nie wystarczy podmienić nazwy modelu. Zarezerwuj popołudnie na cztery zmiany, które psują kod."
 />
 
-Wersję tej decyzji przez dwóch dostawców opisuje [GPT-6 Sol kontra Opus 5.5](/pl/insights/gpt-6-sol-vs-claude-opus-5-5/), z całą arytmetyką kosztu na zadanie.
+Porównanie z modelem OpenAI, razem z kosztem zadania, znajdziesz w artykule [GPT-6 Sol kontra Opus 5.5](/pl/insights/gpt-6-sol-vs-claude-opus-5-5/).
 
 ## Co zmieniłoby moje zdanie
 
-Niezależny przebieg przy effortcie medium. Kiedy to pisałem, zakładałem, że przy ustawieniach domyślnych różnica może się odwrócić. Test Anthropica mówi, że tak jest, i to o 78% na rozwiązane zadanie. Chciałbym zobaczyć, jak powtarza to ktoś inny.
+Niezależny test przy effort medium. Kiedy to pisałem, zakładałem, że przy ustawieniach domyślnych różnica może się odwrócić. Test Anthropica to potwierdza: 78% mniej na rozwiązane zadanie. Chciałbym, żeby sprawdził to ktoś inny.
 
-Oba pytania, którymi otwierała się ta sekcja, doczekały się odpowiedzi i obie wypadły na korzyść Opusa 5.5. Generuje w tempie ok. 95 tokenów wyjściowych na sekundę wobec 54 Opusa 5, a w Coding Agent Index Claude Code z Opusem 5.5 ma 66 przy $13,04 na zadanie wobec 60 przy $10,79 u Opusa 5. Sześć punktów za 21% wyższy koszt zadania to najmocniejszy argument za tym przejściem na tej stronie.
+Dwa pytania, które wcześniej były w tej sekcji, mają już odpowiedzi, obie na korzyść Opusa 5.5. Generuje w tempie ok. 95 tokenów wyjściowych na sekundę wobec 54 Opusa 5, a w Coding Agent Index Claude Code z Opusem 5.5 ma 66 przy $13,04 na zadanie wobec 60 przy $10,79 u Opusa 5. Sześć punktów więcej za zadanie droższe o 21% to dla mnie najmocniejszy argument za przejściem.
 
-## Pytania, które padają
+## Najczęstsze pytania
 
 ### Czy Claude Opus 5.5 jest tańszy od Claude Opus 5?
 
-Za token tak, o 20%: $4 za milion tokenów wejściowych i $20 za wyjściowe wobec $5 i $25. Odczyt cache spada mocniej, z $0,50 do $0,20, bo Anthropic wycenia trafienia w cache na Opusie 5.5 jako 0,05x ceny wejścia zamiast zwykłego 0,1x. Na ukończone zadanie to już nie jest automatyczne. Artificial Analysis zmierzyło $5,98 na zadanie w indeksie na Opusie 5.5 i $5,86 na Opusie 5, bo nowszy model wypisał 260 mln tokenów wobec 140 mln starszego przy max effort.
+Za token tak, o 20%: $4 za milion tokenów wejściowych i $20 za wyjściowe wobec $5 i $25. Odczyt cache spada mocniej, z $0,50 do $0,20, bo Anthropic wycenia trafienia w cache na Opusie 5.5 jako 0,05x ceny wejścia zamiast zwykłego 0,1x. Ukończone zadanie nie zawsze jest tańsze. Artificial Analysis zmierzyło w indeksie $5,98 na zadanie w Opusie 5.5 i $5,86 w Opusie 5, bo przy max effort nowszy model napisał 260 mln tokenów, a starszy 140 mln.
 
 ### Czy Claude Opus 5.5 jest lepszy od Claude Opus 5?
 
-Tak, o siedem punktów w niezależnym indeksie. Artificial Analysis daje Opusowi 5.5 wynik 58, a Opusowi 5 51 w Intelligence Index v4.3.2, co stawia Opusa 5.5 na pierwszym miejscu wśród 212 modeli, gdzie Opus 5 był jedenasty. We wrześniu Anthropic przestawił domyślną rekomendację na Opusa 5.5 (od 21 grudnia jest to Opus 5.6), a Artificial Analysis oznaczyło Opusa 5 jako przestarzałego.
+Tak, o siedem punktów w niezależnym indeksie. Artificial Analysis daje Opusowi 5.5 wynik 58, a Opusowi 5 51 w Intelligence Index v4.3.2, co stawia Opusa 5.5 na pierwszym miejscu wśród 212 modeli, gdzie Opus 5 był jedenasty. We wrześniu Anthropic zaczął domyślnie polecać Opusa 5.5 (od 21 grudnia jest to Opus 5.6), a Artificial Analysis oznaczyło Opusa 5 jako przestarzałego.
 
 ### Co się psuje przy przejściu z Claude Opus 5 na Opusa 5.5?
 
-Cztery rzeczy, według własnych notatek migracyjnych Anthropica. Myślenia nie da się wyłączyć, więc zapytanie z thinking typu disabled albo z ręcznym budżetem tokenów zwraca 400. Wymuszone użycie narzędzia zniknęło, więc tool_choice ustawione na any albo na nazwane narzędzie zwraca 400. Bloki myślenia są przypisane do modelu, który je wyprodukował, więc rozmowy przenoszone między rodzinami modeli wymagają uwagi. I na Claude API oraz Google Cloud starsze narzędzie computer_20251124 nie jest akceptowane. Piąta zmiana jest cichsza: tekst między wywołaniami narzędzi trafia teraz do bloków myślenia, które przy domyślnym ustawieniu wyświetlania są puste, więc strumień postępu milknie, dopóki tego ustawienia nie zmienisz.
+Cztery rzeczy, według notatek migracyjnych Anthropica. Myślenia nie da się wyłączyć, więc zapytanie z thinking typu disabled albo z ręcznym budżetem tokenów zwraca 400. Wymuszone użycie narzędzia zniknęło, więc tool_choice ustawione na any albo na nazwane narzędzie zwraca 400. Bloki myślenia są przypisane do modelu, który je utworzył, więc uważaj przy przenoszeniu rozmów między rodzinami modeli. W Claude API i Google Cloud starsze narzędzie computer_20251124 nie jest akceptowane. Piąta zmiana nie zwraca błędu: tekst między wywołaniami narzędzi trafia teraz do bloków myślenia, które przy domyślnym ustawieniu wyświetlania są puste. Komunikaty o postępie znikają, dopóki tego ustawienia nie zmienisz.
 
 ### Przechodzić z Claude Opus 5 na Opusa 5.5?
 
-Tak, ale zmierz zamiast zakładać oszczędność. Cena za token jest o 20% niższa, odczyt cache o 60% niższy, a model rozwiązuje więcej. Przy domyślnym effortcie Anthropic podaje 78% mniej na rozwiązane zadanie na podzbiorze SWE-bench Pro i 40% mniej przy typowej pracy, a niezależny przebieg indeksu przy max effort wyszedł 2% drożej. Zostań przy nowym domyślnym medium, chyba że twoje własne testy wymagają więcej.
+Tak, ale sprawdź, czy naprawdę oszczędzasz. Cena za token jest o 20% niższa, odczyt cache o 60% niższy, a model rozwiązuje więcej. Przy domyślnym poziomie effort Anthropic podaje 78% mniej na rozwiązane zadanie na podzbiorze SWE-bench Pro i 40% mniej przy typowej pracy, a w niezależnym teście przy max effort wyszło 2% drożej. Zostań przy domyślnym medium, chyba że twoje własne testy pokażą, że to za mało.
 
-Jeśli planujesz tę migrację na produkcyjnym stosie agentowym, [strona kontaktowa](/pl/contact/) to najszybsza droga do mnie.
+Jeśli planujesz takie przejście w działającym systemie z agentami, [napisz do mnie](/pl/contact/).

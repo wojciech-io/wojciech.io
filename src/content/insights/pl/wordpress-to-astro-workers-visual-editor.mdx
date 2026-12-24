@@ -18,24 +18,24 @@ locale: "pl"
 translationOf: "wordpress-to-astro-workers-visual-editor"
 tldr:
   - "Zespół zmienia teksty, zdjęcia i filmy na prywatnej kopii strony. Jedna osoba wydaje zatwierdzony stan na produkcję, a jeden krok go cofa"
-  - "Każdy stary adres dostał rok danych z analityki i wyszukiwarki oraz decyzję. Testy sprawdzają każdą regułę przekierowań i padają na łańcuchu albo pętli"
+  - "Każdy stary adres dostał rok danych z analityki i wyszukiwarki oraz decyzję. Testy sprawdzają każdą regułę przekierowań i nie przepuszczają łańcucha ani pętli"
   - "Szybkość jest mierzona tak samo przed przeprowadzką i po niej. Liczby w tym artykule są przykładowe, a nie wynikami firmy"
 faq:
   - q: "Po co przenosić stronę marketingową z WordPressa?"
-    a: "Tutaj z trzech powodów: każda zmiana tekstu czekała na programistę, strony wolno ładowały się na telefonach, a po latach wtyczek zostały przekierowania, których nikt nie umiał wyjaśnić. Statyczna strona załatwia szybkość. Edytor i proces wydań załatwiają czekanie."
+    a: "Tutaj z trzech powodów: każda zmiana tekstu czekała na programistę, strony wolno ładowały się na telefonach, a po latach wtyczek zostały przekierowania, których nikt nie umiał wyjaśnić. Statyczna strona rozwiązuje problem szybkości, a edytor i proces wydań kończą z czekaniem."
   - q: "Czy osoby, które nie programują, mogą edytować stronę w Astro?"
     a: "Tak, jeśli dostaną do tego edytor. Tutaj zmieniają teksty, zdjęcia i filmy na prywatnej kopii strony, a administrator wydaje zatwierdzony stan. Układ, ceny, formularze i linki zostają poza edytorem."
   - q: "Jak nie stracić ruchu z wyszukiwarki przy migracji?"
-    a: "Spisać każdy stary adres z rokiem danych z analityki i wyszukiwarki, podjąć decyzję dla każdego i przetestować każde przekierowanie przed przełączeniem. Test, który pada na łańcuchu, pętli albo brakującym celu, łapie to, czego nie złapie klikanie."
+    a: "Spisz każdy stary adres z rokiem danych z analityki i wyszukiwarki i podejmij decyzję dla każdego. Przed przełączeniem przetestuj każde przekierowanie. Test wyłapie łańcuch, pętlę albo brakujący cel, których nie znajdziesz, klikając ręcznie."
   - q: "Kto napisał kod?"
     a: "Większość napisały równoległe sesje Claude Code, którymi kierowałem, a ja przeglądałem to, co zbudowały."
   - q: "Czy edytor jest na stronie produkcyjnej?"
     a: "Nie. Build produkcyjny go nie zawiera, a test przerywa build, jeśli edytor się w nim pojawi."
 ---
 
-Firma programistyczna z wąskiego rynku B2B miała stronę na WordPressie. Każda zmiana tekstu czekała na programistę. Strony wolno ładowały się na telefonach. Po latach wtyczek zostały przekierowania, których nikt nie umiał wyjaśnić. A przeprowadzka nie mogła kosztować firmy ruchu z wyszukiwarki.
+Firma programistyczna z wąskiego rynku B2B miała stronę na WordPressie. Każda zmiana tekstu czekała na programistę. Strony wolno ładowały się na telefonach. Po latach wtyczek zostały przekierowania, których nikt nie umiał wyjaśnić. Przy przeprowadzce firma nie mogła stracić ruchu z wyszukiwarki.
 
-Prowadziłem przebudowę, od pierwszego commita do przełączenia domeny. To statyczne Astro na Cloudflare Workers, zespół edytuje ją bezpośrednio na stronie, a na produkcję trafia tylko stan, który ktoś zatwierdził.
+Prowadziłem przebudowę od pierwszego commita do przełączenia domeny. Nowa strona to statyczne Astro na Cloudflare Workers. Zespół zmienia treści bezpośrednio na stronie, a na produkcję trafia tylko to, co ktoś zatwierdził.
 
 Liczby niżej i dalej w tym artykule są przykładowe. Pokazują skalę pracy, a nie wyniki firmy.
 
@@ -48,9 +48,9 @@ Liczby niżej i dalej w tym artykule są przykładowe. Pokazują skalę pracy, a
 
 ## Dlaczego zespół dostał edytor wizualny
 
-Pierwszym pomysłem był headless CMS z formularzami. Drugim zwykły panel z tekstami. Oba odpadły z tego samego powodu: ludzie myślą stronami, a nie polami. Nikt nie chce szukać w formularzu pola „podtytuł hero, wariant B”. Chcą kliknąć zdanie, o które im chodzi, i je zmienić.
+Pierwszym pomysłem był headless CMS z formularzami. Drugim zwykły panel z tekstami. Oba odpadły z tego samego powodu. Ludzie patrzą na stronę i chcą kliknąć zdanie, o które im chodzi, i je zmienić. Nikt nie chce szukać w formularzu pola „podtytuł hero, wariant B”.
 
-Dlatego edytor działa na prywatnej kopii strony. Otwierasz stronę i piszesz po zdaniu, które chcesz zmienić. Nowe zdjęcie upuszczasz na stare, a komentarz przypinasz w miejscu, którego dotyczy. Każdy zapis to commit, więc każda zmiana ma autora, godzinę i drogę powrotu.
+Dlatego edytor działa na prywatnej kopii strony. Otwierasz stronę i piszesz po zdaniu, które chcesz zmienić. Nowe zdjęcie upuszczasz na stare, a komentarz przypinasz w miejscu, którego dotyczy. Każdy zapis to commit, więc widać autora i godzinę zmiany, a samą zmianę można cofnąć.
 
 <ThemePair
   light="/images/insights/wordpress-astro-release-editor-light.webp"
@@ -62,7 +62,7 @@ Dlatego edytor działa na prywatnej kopii strony. Otwierasz stronę i piszesz po
   caption="Edytor odtworzony na fikcyjnych danych. Trzy zmiany są zatwierdzone, jedna czeka, a wychodzą tylko zatwierdzone."
 />
 
-Edytor ma twarde granice. Pilnuje ich serwer, więc żadna sztuczka w przeglądarce ich nie obejdzie.
+Edytor ma sztywne granice. Pilnuje ich serwer, więc nie da się ich obejść w przeglądarce.
 
 <DataTable
   columns={[
@@ -90,15 +90,15 @@ Edytor ma twarde granice. Pilnuje ich serwer, więc żadna sztuczka w przegląda
   ]}
 />
 
-Co kilka minut zadanie sprawdza, czy prywatna kopia serwuje już commit, który ma wyjść, i dopiero wtedy przesuwa produkcję. Wydawać może jedna osoba. To ja.
+Co kilka minut zadanie sprawdza, czy prywatna kopia serwuje już commit, który ma wyjść, i dopiero wtedy przesuwa produkcję. Wydawać może tylko jedna osoba, czyli ja.
 
-Cofnięcie nigdy nie przepisuje historii. Zapisuje nowy commit z poprzednią treścią, a test pada, jeśli cokolwiek w ścieżce wydania próbuje wymuszonego pusha. W buildzie produkcyjnym nie ma edytora i to też sprawdza osobny test.
+Cofnięcie nigdy nie przepisuje historii. Zapisuje nowy commit z poprzednią treścią, a test nie przejdzie, jeśli cokolwiek w procesie wydania spróbuje wymuszonego pusha. Osobny test sprawdza, że w buildzie produkcyjnym nie ma edytora.
 
 ## Każdy stary adres dostał decyzję
 
 Spisałem każdy stary adres z mapy strony, crawla, roku danych o stronach wejścia z analityki i roku kliknięć z wyszukiwarki. Każdy wiersz dostał te dane i decyzję: zostaje, przenosi się, łączy z innym albo znika. W przykładowych liczbach wyżej 212 starych adresów daje 96 reguł. Strona wycofana bez następcy odpowiada, że jej już nie ma, zamiast wysyłać ludzi w przypadkowe miejsce.
 
-Przekierowania, które przez lata nazbierały wtyczki starej strony, trafiły do tej samej mapy, żeby stare przekierowanie nie przetrwało jako drugi skok. Testy sprawdzają każdą regułę w lokalnym Workerze i jeszcze raz na prywatnej kopii. Padają na łańcuchu, pętli albo celu, który nie odpowiada.
+Przekierowania, które przez lata nazbierały wtyczki starej strony, trafiły do tej samej mapy, żeby żadne nie zostało jako drugi skok. Testy sprawdzają każdą regułę w lokalnym Workerze i jeszcze raz na prywatnej kopii. Nie przechodzą, gdy trafią na łańcuch, pętlę albo cel, który nie odpowiada.
 
 <ThemePair
   light="/images/insights/wordpress-astro-redirect-tests-light.webp"
@@ -110,13 +110,13 @@ Przekierowania, które przez lata nazbierały wtyczki starej strony, trafiły do
   caption="Przebieg testu odtworzony na fikcyjnych danych. Najcenniejszy jest jeden błąd: połączona strona wskazywała cel, którego jeszcze nie było."
 />
 
-Treści przeniósł skrypt, nie ręce. Artykuły weszły słowo w słowo, a import zatrzymuje się na każdym zmienionym słowie. Zdjęcia zostały raz przekonwertowane do dwóch szerokości, więc biblioteka mocno schudła. Stare pliki mediów nadal odpowiadają pod starymi adresami, bo linkują do nich inne strony i stare newslettery. Stary WordPress zostaje tylko jako kopia zapasowa.
+Treści przeniósł skrypt. Artykuły weszły słowo w słowo, a import zatrzymuje się, jeśli zmieni się choć jedno słowo. Zdjęcia zostały raz przekonwertowane do dwóch szerokości, więc biblioteka mediów jest dużo lżejsza. Stare pliki mediów nadal odpowiadają pod starymi adresami, bo linkują do nich inne strony i stare newslettery. Stary WordPress zostaje tylko jako kopia zapasowa.
 
 ## Zgody bez płatnego narzędzia
 
 Własny baner zastąpił płatne narzędzie do zgód. Zasady są krótkie. Nic opcjonalnego nie ładuje się przed zgodą. Brak odpowiedzi to odmowa. Przyciski zgody i odmowy wyglądają tak samo. Odpowiedź jest zapisana razem z wersją polityki, a po zmianie polityki baner pyta ponownie.
 
-Test na produkcji ładuje stronę, zapisuje każde zapytanie sprzed odpowiedzi i pada, jeśli któreś idzie do domeny analityki albo reklam.
+Test na produkcji ładuje stronę, zapisuje każde zapytanie wysłane przed odpowiedzią na baner i nie przechodzi, jeśli któreś trafia do domeny analityki albo reklam.
 
 ## Szybkość i dostępność, mierzone dwa razy tak samo
 
@@ -133,28 +133,30 @@ Test na produkcji ładuje stronę, zapisuje każde zapytanie sprzed odpowiedzi i
   ]}
 />
 
-Liczby w tej tabeli są przykładowe. Przenosi się metoda: jedna wersja Lighthouse i te same strony na obu urządzeniach, zmierzone przed przeprowadzką i po niej i zapisane z datą i buildem. Liczby laboratoryjne z lokalnego buildu produkcyjnego to nie dane z prawdziwych wizyt, więc ich nie mieszam. Razem z nimi idzie skan axe w kilku szerokościach.
+Liczby w tej tabeli są przykładowe. U siebie możesz powtórzyć metodę: jedna wersja Lighthouse i te same strony na obu urządzeniach, zmierzone przed przeprowadzką i po niej, zapisane z datą i buildem. Pomiar z lokalnego buildu produkcyjnego to co innego niż dane z prawdziwych wizyt, więc ich nie mieszam. Do tego dochodzi skan axe w kilku szerokościach.
 
 ## Kto co zrobił
 
-Wybrałem stack i kierunek edytora, zdecydowałem o każdym przekierowaniu, ustawiłem hosting i DNS i trzymam przycisk wydania. Większość kodu pisały równoległe sesje Claude Code, którymi kierowałem, a ja przeglądałem to, co zbudowały. Osoba odpowiedzialna za treści prowadziła teksty i redakcję.
+Wybrałem stack i kierunek edytora, zdecydowałem o każdym przekierowaniu, ustawiłem hosting i DNS, a teraz wydaję zmiany na produkcję. Większość kodu pisały równoległe sesje Claude Code, którymi kierowałem, a ja przeglądałem to, co zbudowały. Osoba odpowiedzialna za treści prowadziła teksty i redakcję.
 
 <Callout type="tip" title="Weź checklistę">
-  Testy z tej przeprowadzki są w [checkliście migracji z WordPressa](/resources/wordpress-migration-checklist/) (po angielsku): 20 punktów z warunkiem zaliczenia każdego, pięć punktów stopu i szablon mapy przekierowań z przykładowymi wierszami. Cały projekt w skrócie jest na [stronie projektu](/pl/work/saas-website-rebuild/).
+  Testy z tej przeprowadzki są w [checkliście migracji z WordPressa](/resources/wordpress-migration-checklist/) (po angielsku): 20 punktów, każdy z warunkiem zaliczenia, pięć sytuacji, w których trzeba przerwać, i szablon mapy przekierowań z przykładowymi wierszami. Cały projekt w skrócie jest na [stronie projektu](/pl/work/saas-website-rebuild/).
 </Callout>
 
 ## Czego nie ma w tym artykule
 
-Liczb ruchu, rejestracji ani przychodu, ani zmierzonych wyników: każda liczba tutaj jest przykładowa. Od startu większość zmian na produkcji przeszła przez pull requesty, a nie przez przycisk wydania w edytorze. O taki podział mi chodziło: edytor służy do tekstów, zdjęć i artykułów, a wszystko, co zmienia strukturę, przechodzi przez code review.
+Nie podaję ruchu, rejestracji, przychodu ani zmierzonych wyników. Każda liczba tutaj jest przykładowa.
 
-## Pytania, które ludzie zadają
+Od startu większość zmian na produkcji przeszła przez pull requesty, a nie przez przycisk wydania w edytorze. O taki podział mi chodziło: edytor służy do tekstów, zdjęć i artykułów, a wszystko, co zmienia strukturę, przechodzi przez code review.
+
+## Najczęstsze pytania
 
 <FAQ
   schema={false}
   items={[
-    { question: "Po co przenosić stronę marketingową z WordPressa?", answer: "Tutaj z trzech powodów: każda zmiana tekstu czekała na programistę, strony wolno ładowały się na telefonach, a po latach wtyczek zostały przekierowania, których nikt nie umiał wyjaśnić. Statyczna strona załatwia szybkość. Edytor i proces wydań załatwiają czekanie." },
+    { question: "Po co przenosić stronę marketingową z WordPressa?", answer: "Tutaj z trzech powodów: każda zmiana tekstu czekała na programistę, strony wolno ładowały się na telefonach, a po latach wtyczek zostały przekierowania, których nikt nie umiał wyjaśnić. Statyczna strona rozwiązuje problem szybkości, a edytor i proces wydań kończą z czekaniem." },
     { question: "Czy osoby, które nie programują, mogą edytować stronę w Astro?", answer: "Tak, jeśli dostaną do tego edytor. Tutaj zmieniają teksty, zdjęcia i filmy na prywatnej kopii strony, a administrator wydaje zatwierdzony stan. Układ, ceny, formularze i linki zostają poza edytorem." },
-    { question: "Jak nie stracić ruchu z wyszukiwarki przy migracji?", answer: "Spisać każdy stary adres z rokiem danych z analityki i wyszukiwarki, podjąć decyzję dla każdego i przetestować każde przekierowanie przed przełączeniem. Test, który pada na łańcuchu, pętli albo brakującym celu, łapie to, czego nie złapie klikanie." },
+    { question: "Jak nie stracić ruchu z wyszukiwarki przy migracji?", answer: "Spisz każdy stary adres z rokiem danych z analityki i wyszukiwarki i podejmij decyzję dla każdego. Przed przełączeniem przetestuj każde przekierowanie. Test wyłapie łańcuch, pętlę albo brakujący cel, których nie znajdziesz, klikając ręcznie." },
     { question: "Kto napisał kod?", answer: "Większość napisały równoległe sesje Claude Code, którymi kierowałem, a ja przeglądałem to, co zbudowały." },
     { question: "Czy edytor jest na stronie produkcyjnej?", answer: "Nie. Build produkcyjny go nie zawiera, a test przerywa build, jeśli edytor się w nim pojawi." },
   ]}
