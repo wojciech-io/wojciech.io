@@ -6,7 +6,7 @@ import { DIST, requireDist } from './helpers';
 /**
  * Astro hands a widget whatever an article passes and renders what it can. A value of the wrong
  * shape does not fail the build: TwoUp printed "[object Object]" for the { title, items } form an
- * article passed, and EmbedDeck rendered an empty heading for every slide written with `title`.
+ * article passed, and a slide deck (since removed) rendered an empty heading for every slide written with `title`.
  * Both shipped. The prop-name test cannot see either, because the names were fine and the values
  * were not, so this reads the built pages for the symptoms.
  */
