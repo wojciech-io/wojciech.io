@@ -126,18 +126,17 @@ export const MENU: readonly MenuGroup[] = [
 /** The one plain link of the bar. */
 export const ABOUT: MenuItem = { t: 'About', href: '/about/' };
 
-/** What is hot on the site: one small link in the header bar of every page, both halves, with a lime `tag`. Set to null to take it
-    down. It asks the question Wrapped answers (how old you are with AI, your AI age) in three lengths: `t` on a wide screen, `short` where the bar has some
-    room (a phone included), and `xs`, the bare name, where it has little. `name` is the label of the click tracking (data-mp-cta)
-    and the name on the first screen of the phone menu. The permanent entries, such as the encyclopedia of models, live in the menu,
+/** What is hot on the site: one more item in the header bar of every page, both halves, set like the items beside it and followed by a
+    small lime `tag`. Set to null to take it down. `name` is what it says, the label of the click tracking (data-mp-cta) and the name on
+    the first screen of the phone menu; `xs` is the shorter name for a bar with little room. The permanent entries, such as the encyclopedia of models, live in the menu,
     not here. */
-export interface News { tag: string; name: string; t: string; short: string; xs: string; href: string }
-export const NEWS: News | null = { tag: 'Hot', name: 'AI Wrapped', t: 'AI Wrapped: how old are you with AI?', short: 'Your AI age?', xs: 'Wrapped', href: '/wrapped/' };
+export interface News { tag: string; name: string; xs: string; href: string }
+export const NEWS: News | null = { tag: 'Hot', name: 'AI Wrapped', xs: 'Wrapped', href: '/wrapped/' };
 
 /** Every word the menu shows, for the test that checks the translations. */
 export const MENU_WORDS: readonly string[] = [
   ...MENU.flatMap((g) => [g.label, g.main.h, g.side.h, g.main.all.t, ...[...g.main.items, ...g.side.items].flatMap((i) => (i.d ? [i.t, i.d] : [i.t]))]),
   ABOUT.t, 'Main', 'Menu', 'Close', 'Back', 'Search', 'Language', 'Book a call', 'Switch to dark mode', 'Switch to light mode', 'Wojciech Luszczynski, home',
-  ...(NEWS ? [NEWS.tag, NEWS.t, NEWS.short, NEWS.xs] : []),
+  ...(NEWS ? [NEWS.tag, NEWS.name, NEWS.xs] : []),
   ...MENU.flatMap((g) => [...g.main.items, ...g.side.items].flatMap((i) => (i.tag ? [i.tag] : []))),
 ];

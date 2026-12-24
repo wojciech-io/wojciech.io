@@ -48,11 +48,11 @@ function link(i: MenuItem, o: MenuOptions, at: string): string {
 const allLink = (i: MenuItem, o: MenuOptions): string => `<a class="nav__all" href="${esc(o.href(i.href))}"><span>${esc(o.t(i.t))}</span></a>`;
 const bookLink = (o: MenuOptions, at: string): string => `<a class="nav__cta" href="${esc(o.book.href)}" ${o.book.attrs} data-mp-cta="Book a call" data-mp-location="${at}">${esc(o.t('Book a call'))}</a>`;
 
-/** What is hot, in the bar: a lime tag and one line, shortened as the room shrinks. It sits in a cell that takes the room the other
+/** What is hot, in the bar: a name like the ones beside it and a small lime tag. The name shortens where the room shrinks. It sits in a cell that takes the room the other
     items leave, and menu.css shows it only when that room is enough, so no language can push the bar past the screen. */
 const newsPill = (o: MenuOptions): string => (NEWS
-  ? `<div class="nav__news-box"><a class="nav__news" href="${esc(o.href(NEWS.href))}" data-mp-cta="${esc(NEWS.name)}" data-mp-location="header_news"><b>${esc(o.t(NEWS.tag))}</b>`
-    + `<span class="nav__news-l">${esc(o.t(NEWS.t))}</span><span class="nav__news-s">${esc(o.t(NEWS.short))}</span><span class="nav__news-x">${esc(o.t(NEWS.xs))}</span></a></div>`
+  ? `<div class="nav__news-box"><a class="nav__news" href="${esc(o.href(NEWS.href))}" data-mp-cta="${esc(NEWS.name)}" data-mp-location="header_news"><span class="nav__news-l">${esc(o.t(NEWS.name))}</span>`
+    + `<span class="nav__news-x">${esc(o.t(NEWS.xs))}</span><b>${esc(o.t(NEWS.tag))}</b></a></div>`
   : '');
 
 /** The first screen of the phone menu holds two things the groups do not. Search, because it leaves the bar of a narrow phone (menu.css)
