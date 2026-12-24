@@ -36,7 +36,7 @@ translationOf: "ai-content-studio-approval-workflow"
 
 Mały zespół od oprogramowania, z którym pracuję, publikuje pod dwoma nazwiskami: firmy i założyciela. Szkice leżały w Google Docs, a styl w głowie założyciela. Gdy tekst wracał z komentarzami, nikt nie umiał mi powiedzieć, z jakich źródeł powstał ani kto go zatwierdził.
 
-Zbudowałem im więc studio. Wpisujesz jedno zdanie. Aplikacja pisze tekst odpowiednim głosem, ocenia go i przekazuje jedynej osobie, która może ten głos zatwierdzić. Pierwsza przetestowana wersja zajęła mi około trzech godzin. Potem doszło kilka dni dodatków i sporo pracy nad tym, żeby aplikacja odmawiała, kiedy powinna. Narzędzie, które pisze w imieniu założyciela, musi mówić „nie” równie pewnie, jak pisze.
+Zbudowałem im więc studio. Wpisujesz jedno zdanie. Aplikacja pisze tekst odpowiednim głosem, ocenia go i przekazuje jedynej osobie, która może ten głos zatwierdzić. Pierwsza przetestowana wersja zajęła mi około trzech godzin. Potem doszło kilka dni dodatków i sporo pracy nad tym, żeby aplikacja odmawiała, kiedy powinna. Skoro narzędzie pisze w imieniu założyciela, musi umieć też odmówić.
 
 <StatRow cols={4}>
   <Stat value="~3 h" label="do pierwszej przetestowanej wersji" sub="mój czas pracy, z logów sesji" />
@@ -59,7 +59,7 @@ Wpisujesz na przykład „post na LinkedIn o tym, jak skłonić klientów, żeby
   caption="Studio. Jedno pole, a głos, formaty i fraza są zaproponowane na podstawie tego, co wpiszesz."
 />
 
-Za tym polem aplikacja robi cztery kroki.
+Potem aplikacja robi cztery kroki.
 
 <ProcessFlow
   steps={[
@@ -84,7 +84,7 @@ Tekst otwiera się w edytorze z podglądem posta, takim jak zobaczy go czytelnik
   caption="Tekst na LinkedIn w głosie założyciela czeka na jego akceptację. Wszędzie jest 100, bo tekst demo napisano tak, żeby przeszedł."
 />
 
-Przy prawdziwym szkicu spodziewam się niższych liczb. O ile niższych, nie wiem, bo prawdziwy model żadnego jeszcze nie napisał. Wiem za to, że ocenia zwykły kod, z tymi samymi regułami w przeglądarce i na serwerze, więc edytor i bramka akceptacji nie mogą się różnić.
+Przy prawdziwym szkicu spodziewam się niższych liczb. O ile niższych, nie wiem, bo prawdziwy model żadnego jeszcze nie napisał. Wiem za to, że ocenia zwykły kod, z tymi samymi regułami w przeglądarce i na serwerze, więc edytor i akceptacja zawsze pokazują tę samą ocenę.
 
 SEO i GEO mają osobną zakładkę. System wypełnia główną frazę, frazy dodatkowe i intencję wyszukiwania, a ty możesz wszystko nadpisać.
 
@@ -97,7 +97,7 @@ SEO i GEO mają osobną zakładkę. System wypełnia główną frazę, frazy dod
   caption="Zakładka SEO przy zatwierdzonym tekście na blog. Pasek u góry pokazuje drogę każdego tekstu: napisany, czeka na akceptację, zatwierdzony, opublikowany."
 />
 
-## Nic nie idzie dalej bez nazwiska
+## Każdy tekst ktoś zatwierdza
 
 Przy każdym tekście stoi osoba, która musi go zatwierdzić. Zatwierdza dokładnie tę wersję albo odsyła ją z komentarzem. Jeśli ktoś coś potem zmieni, powstaje nowa wersja, a stara zachowuje swoje decyzje. Autor widzi odpowiedź od razu, bez odświeżania.
 
@@ -121,7 +121,7 @@ Jedna osoba zatwierdza głos marki, a inna głos założyciela. Ustawia się to 
   caption="Dostęp i prawo do zatwierdzania danego głosu ustawia się dla każdej osoby."
 />
 
-Wchodzi się przez logowanie Google, ograniczone do domeny Workspace firmy i do listy osób. Celowo zepsułem w nim pięć rzeczy: sprawdzanie domeny, nonce, state, sprawdzanie potwierdzonego adresu i wygasanie sesji. Za każdym razem któryś test zaświecił się na czerwono.
+Wchodzi się przez logowanie Google, ograniczone do domeny Workspace firmy i do listy osób. Celowo zepsułem w nim pięć rzeczy: sprawdzanie domeny, nonce, state, sprawdzanie potwierdzonego adresu i wygasanie sesji. Za każdym razem któryś test to wykrył.
 
 <Screenshot
   src="/images/insights/content-studio-login.webp"
@@ -160,7 +160,7 @@ Całość mieści się też w telefonie. Układ sprawdziłem przy 1440, 820, 390
 
 ## Model czyta tylko to, co mu pokażesz
 
-Strona Źródła to lista lektur modelu. Każdy głos ma źródła podstawowe, które zawsze do niego trafiają, a każde źródło ma w tym głosie swój udział. Jeśli źródło nie zawiera tekstu, aplikacja mówi, że go nie przeczytała, i nie może ono służyć za dowód.
+Na stronie Źródła jest lista tekstów, które czyta model. Każdy głos ma źródła podstawowe, które zawsze do niego trafiają, a każde źródło ma w tym głosie swój udział. Jeśli źródło nie zawiera tekstu, aplikacja mówi, że go nie przeczytała, i nie może ono służyć za dowód.
 
 <ThemePair
   light="/images/insights/content-studio-sources-light.webp"
@@ -174,7 +174,7 @@ Strona Źródła to lista lektur modelu. Każdy głos ma źródła podstawowe, k
 
 Zasady pisania są w skillu Claude: plik `SKILL.md` na około 630 słów i sześć plików pomocniczych. Zawierają kontekst i źródła, dwa profile głosu, oryginalny poradnik stylu założyciela (około 4400 słów), zasady SEO i GEO, format odpowiedzi jako JSON Schema i oznaczenie wersji. Skill działa w czterech trybach: research, szkic, redakcja i pakiet.
 
-W każdym z nich model musi rozdzielać fakt, opinię, przykład i planowaną funkcję, a przy każdej liczbie podać źródło albo oznaczyć ją jako przykład. Tekst ze źródła jest materiałem i nigdy nie jest poleceniem.
+W każdym z nich model musi rozdzielać fakt, opinię, przykład i planowaną funkcję, a przy każdej liczbie podać źródło albo oznaczyć ją jako przykład. Tekst ze źródła to dla modelu tylko materiał. Nie wykonuje poleceń, które się w nim znajdą.
 
 <KeyPoint
   type="warning"
@@ -192,9 +192,9 @@ Te same pliki działają w dwóch miejscach. W czacie Claude używa skilla i odd
 
 Skill sprawdziłem na siedmiu przypadkach, każdy uruchomiony raz. Wśród nich był research bez postów, jedna teza w dwóch głosach, funkcja bez potwierdzenia i nieczytelne źródło z ukrytym poleceniem. Sprawdzenia są mechaniczne (schemat, myślniki, etykiety, znaczniki). Nie zastąpią oceny tonu przez dwie osoby zatwierdzające, a ta jeszcze się nie odbyła.
 
-## Nie było żadnego roju agentów
+## Kto to zbudował
 
-Pracował jeden agent programista, sesja po sesji. W samym produkcie model pisze, a decyzje podejmują ludzie.
+Kod pisał jeden agent programista, sesja po sesji. W samym produkcie model pisze, a decyzje podejmują ludzie.
 
 <DataTable
   columns={[
@@ -246,9 +246,9 @@ Tempo wzięło się z pięciu decyzji, które podjąłem, zanim powstał pierwsz
 <Accordion
   items={[
     { title: "Najpierw format danych", body: "JSON Schema dla polecenia i dla odpowiedzi. Wszystko, co zwraca model, jest z nimi porównywane, niezależnie od tego, czy przyszło przez API, czy ktoś wkleił tekst napisany przez Claude w czacie." },
-    { title: "Nudny zestaw technologii", body: "Jeden proces Node, Express, SQLite na jednym dysku, React z Vite i Tailwind, a obok nic więcej. Przy kilkuset rekordach kopia zapasowa to kopia jednego wolumenu, a testy uruchamiają prawdziwy serwer na tymczasowej bazie w około sekundę. Na wielką skalę to nie pójdzie, ale przy takim zespole to bez znaczenia." },
+    { title: "Prosty zestaw technologii", body: "Jeden proces Node, Express, SQLite na jednym dysku, React z Vite i Tailwind, i nic więcej. Przy kilkuset rekordach kopia zapasowa to kopia jednego wolumenu, a testy uruchamiają prawdziwy serwer na tymczasowej bazie w około sekundę. Przy dużej skali to nie wystarczy, ale przy takim zespole nie ma to znaczenia." },
     { title: "Wspólna logika napisana raz", body: "Oceny oraz zasady dla linków, kanałów i stylu leżą w jednym folderze, z którego korzystają przeglądarka i serwer. Edytor pokazuje ocenę na żywo, a serwer uruchamia ten sam kod, zanim tekst pójdzie do akceptacji." },
-    { title: "Atrapa wszystkiego, co na zewnątrz", body: "Model, Dysk i Dokumenty Google oraz GitHub mają w testach atrapy. Testy nie potrzebują kluczy ani sieci. Cena jest taka, że prawdziwego modelu jeszcze nie uruchomiłem." },
+    { title: "Atrapa wszystkiego, co na zewnątrz", body: "Model, Dysk i Dokumenty Google oraz GitHub mają w testach atrapy. Testy nie potrzebują kluczy ani sieci. Minus: prawdziwego modelu jeszcze nie uruchomiłem." },
     { title: "Codzienna notatka z przekazaniem pracy", body: "Notatka w repozytorium, plik statusu, w którym każde wymaganie jest zrobione, sprawdzone albo otwarte, i lista pułapek, które już kosztowały czas." },
   ]}
 />
@@ -265,14 +265,14 @@ Tempo wzięło się z pięciu decyzji, które podjąłem, zanim powstał pierwsz
     { layer: "Przypadki odbiorowe", checks: "15 ponumerowanych przypadków z pakietu startowego: zapis, wersje, akceptacje, Google Docs przy sukcesie i błędzie, brak Google albo AI, import i eksport, obsługa klawiaturą i cztery szerokości ekranu", result: "Każdy oznaczony jako sprawdzony, do oceny albo do podłączenia" },
     { layer: "Testy integracyjne", checks: "Prawdziwy serwer i baza, atrapy modelu, Google i GitHuba", result: "338 przechodzi, około 18 sekund" },
     { layer: "Testy w przeglądarce", checks: "Układ przy 1440, 820, 390 i 320 px z pełną polityką bezpieczeństwa treści, obsługa klawiaturą, dostępność", result: "40 przechodzi, około 50 sekund" },
-    { layer: "Celowe awarie", checks: "Zabezpieczenia wyłączane po kolei: 10 pierwszego dnia, 5 w logowaniu Google (domena, nonce, state, potwierdzony adres, wygasanie sesji)", result: "Za każdym razem test świecił na czerwono" },
+    { layer: "Celowe awarie", checks: "Zabezpieczenia wyłączane po kolei: 10 pierwszego dnia, 5 w logowaniu Google (domena, nonce, state, potwierdzony adres, wygasanie sesji)", result: "Za każdym razem test to wykrył" },
     { layer: "Audyty", checks: "Lighthouse, axe w jasnym i ciemnym motywie, npm audit, szukanie sekretów w całej historii git, paczka sprawdzona pod kątem map źródeł i sekretów", result: "100 i 100 na każdej stronie, 0 naruszeń, 0 znalezisk" },
     { layer: "Próba produkcyjna", checks: "Kroki z Dockerfile odtworzone w czystym katalogu, start w trybie produkcyjnym", result: "Logowanie przekierowuje do Google z PKCE, nagłówki bezpieczeństwa ustawione, 401 bez sesji" },
   ]}
   caption="Każdy przebieg jest zapisany z datą w repozytorium: testy, raporty Lighthouse, dziennik celowych awarii i zrzuty ekranu."
 />
 
-Najbardziej ufam wierszowi z celowymi awariami. Zielone testy niewiele mówią, jeśli nigdy nie widziałeś ich na czerwono. Wyłączałem więc zabezpieczenia po jednym i sprawdzałem, czy coś padnie.
+Najbardziej ufam wierszowi z celowymi awariami. Zaliczone testy niewiele mówią, jeśli nie wiesz, czy potrafią wykryć błąd. Wyłączałem więc zabezpieczenia po jednym i sprawdzałem, czy któryś test to zauważy.
 
 <MetricRow
   items={[
@@ -289,8 +289,8 @@ Najbardziej ufam wierszowi z celowymi awariami. Zielone testy niewiele mówią, 
 <Accordion
   items={[
     { title: "Poprawka bezpieczeństwa zepsuła pięć testów w przeglądarce", body: "React Router 7.18 naprawia otwarte przekierowanie i zawija zmiany adresu w transition, więc widok aktualizował się o jedną klatkę za późno. Rozwiązaniem jest jedna właściwość i komentarz, po co tam jest." },
-    { title: "Przesunięcie układu 0,52 na telefonie", body: "Pierwszy przebieg Lighthouse wyłapał je na stronie Źródła, która rysowała się po kawałku z każdą odpowiedzią. Teraz czeka na wszystkie dane, a przesunięcie wynosi 0,02." },
-    { title: "Plik, który pominął program wczytujący", body: "Na świeżej bazie zabrakłoby postów założyciela, bo plik był starszy niż pusty rekord. Znalazłem to dopiero przy sprawdzaniu startu od zera. Naprawione, z testem." },
+    { title: "Przesunięcie układu 0,52 na telefonie", body: "Pierwszy przebieg Lighthouse wyłapał je na stronie Źródła, która wczytywała się po kawałku z każdą odpowiedzią serwera. Teraz czeka na wszystkie dane, a przesunięcie wynosi 0,02." },
+    { title: "Plik pominięty przy wczytywaniu", body: "Na świeżej bazie zabrakłoby postów założyciela, bo plik był starszy niż pusty rekord. Znalazłem to dopiero przy sprawdzaniu startu od zera. Naprawione, z testem." },
     { title: "Licznik wydatków, którego nikt nie potrzebował", body: "Zbudowałem go, zanim zrozumiałem problem. Zespół płaci kredytami z planu, a nie za wywołanie, więc przydaje się czytelny komunikat, gdy kredyty się skończą. Licznik zniknął, komunikat został." },
   ]}
 />
@@ -305,7 +305,7 @@ Najbardziej ufam wierszowi z celowymi awariami. Zielone testy niewiele mówią, 
 
 Gdy ruszy, dopiszę pierwsze prawdziwe liczby: ile tekstów wychodzi tygodniowo i jak często osoba zatwierdzająca coś odsyła.
 
-## Pytania, które padają
+## Najczęstsze pytania
 
 <FAQ
   schema={false}
