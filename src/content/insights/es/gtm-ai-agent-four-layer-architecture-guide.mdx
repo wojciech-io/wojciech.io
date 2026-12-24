@@ -1,0 +1,131 @@
+---
+title: "Cuatro capas que hacen que un agente de GTM funcione de verdad en producción"
+description: "Identidad, herramientas MCP, memoria del cliente y skills reutilizables: así es la arquitectura cuando el agente hace trabajo real de GTM y no una demo."
+publishedAt: "2026-03-08"
+tags:
+  - AI
+  - GTM
+  - Claude Code
+  - MCP
+  - Operator tooling
+category: "AI Systems"
+coverType: "terminal"
+coverImage: "/images/insights/gtm-ai-agent-four-layer-architecture-guide.webp"
+featured: false
+draft: false
+tldr:
+  - "Capa 1: CLAUDE.md define quién es el agente. Su papel, el contexto del cliente y las reglas del juego"
+  - "Capa 2: las herramientas MCP dan al agente capacidades reales: buscar en la web, escribir en el CRM, enviar correo"
+  - "Capa 3: los archivos de memoria del cliente guardan el ICP, el historial de cuentas y el contexto para personalizar"
+  - "Capa 4: las skills son programas de prompts reutilizables: investigar, enriquecer, redactar, actualizar"
+locale: "es"
+translationOf: "gtm-ai-agent-four-layer-architecture-guide"
+---
+
+El GTM Agent Starter Pack para [Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview) tiene una arquitectura de cuatro capas. Puedes descargar la plantilla base en [la página de herramientas](/es/resources/). Cada capa tiene un trabajo concreto. Si entiendes las capas, llevas un sistema. Si no, llevas un chatbot que lo olvida todo entre una sesión y otra.
+
+Esta es la vista por dentro: cómo funciona cada capa, por qué las mantengo separadas y qué se rompe cuando falta una. Me he saltado cada una al menos una vez, y cada vez falló de una forma distinta.
+
+<Diagram direction="column" caption="Cada capa se apoya en la anterior. La identidad se carga primero y pone límites a todo. Las skills van al final porque dan por hecho que las otras tres ya están.">
+  <Box variant="accent" label="Capa 1: CLAUDE.md" sub="Papel del agente, reglas del juego" />
+  <Arrow label="se carga primero, limita el resto" />
+  <Box label="Capa 2: herramientas MCP" sub="Búsqueda web, escritura en CRM, borradores" />
+  <Arrow label="actúa en sistemas reales" />
+  <Box label="Capa 3: /memory" sub="ICP, historial de cuentas, objeciones" />
+  <Arrow label="se conserva entre sesiones" />
+  <Box variant="outline" label="Capa 4: skills" sub="research · enrich · draft · score · update" />
+</Diagram>
+
+## Capa 1: CLAUDE.md, la identidad del agente
+
+CLAUDE.md es lo primero que lee Claude Code al empezar una sesión. Define quién es el agente, no lo que sabe hacer.
+
+En un agente de GTM, CLAUDE.md contiene:
+
+<CodeBlock
+  filename="CLAUDE.md"
+  lang="markdown"
+  code={`# Identidad
+Eres un operador de GTM con experiencia, integrado en el equipo de growth de [nombre del cliente].
+Tu trabajo es acelerar el pipeline outbound con investigación, enriquecimiento y ejecución de secuencias.
+
+# Reglas del juego
+- No envíes nunca un correo sin la aprobación de una persona
+- La definición del ICP está en /memory/icp.md: consúltala siempre antes de puntuar un lead
+- Las plantillas de secuencias están en /memory/sequences/: adáptalas, nunca empieces de cero
+- Registra cada acción terminada en /memory/activity-log.md`}
+/>
+
+El principio de diseño es que la identidad persiste. Claude Code lee CLAUDE.md al empezar cada sesión, así que el agente tiene siempre los mismos límites. No tienes que volver a explicarle el contexto cada vez.
+
+## Capa 2: herramientas MCP, capacidades reales
+
+Las herramientas de [MCP (Model Context Protocol)](https://modelcontextprotocol.io/) permiten al agente actuar en otros sistemas y no solo generar texto.
+
+El stack de GTM usa:
+
+- **Brave Search MCP**: investigación web sin riesgo de alucinaciones (lee páginas reales)
+- **HubSpot MCP** (o un webhook de Clay): lectura y escritura en el CRM
+- **Gmail MCP**: crear borradores (nunca enviar, solo redactar, según las reglas de CLAUDE.md)
+- **Notion MCP**: guardar los informes de investigación terminados en el espacio compartido
+
+Sin herramientas MCP tienes un modelo de lenguaje. Con ellas tienes un agente que en una sola sesión busca una empresa, mira si está en el CRM, redacta un correo personalizado y deja registrado el trabajo.
+
+## Capa 3: archivos de memoria del cliente, contexto que persiste
+
+El directorio `/memory/` guarda todo lo que el agente debe saber del cliente y que no cambia de una sesión a otra:
+
+```
+/memory/
+  icp.md         : definición del ICP: sector, tamaño, cargos, motivos de descarte
+  sequences/     : plantillas de correo por sector y por fase
+  accounts/      : informe de investigación por cuenta (generado automáticamente, revisado por una persona)
+  activity-log.md: registro de acciones terminadas
+  objections.md  : objeciones frecuentes y respuestas aprobadas
+```
+
+Es la capa que hace que el trabajo se acumule. Lo investigado el martes sigue ahí el jueves. La respuesta a una objeción aprobada el mes pasado aparece en todas las sesiones posteriores sin que nadie la pegue a mano.
+
+Nadie vuelve a poner al agente al día. Lee los archivos.
+
+## Capa 4: skills, programas de prompts reutilizables
+
+Una skill es un programa de prompts con una tarea. El starter pack trae cinco:
+
+**research**: a partir del nombre de una empresa, prepara un informe estructurado: perfil de la empresa, señales recientes, problemas probables y encaje con el ICP.
+
+**enrich**: con el nombre de un contacto y su empresa, encuentra el perfil de LinkedIn, el cargo y las prioridades probables, y los añade al archivo de memoria de la cuenta.
+
+**draft**: con un contacto y el informe de su cuenta, escribe un primer correo personalizado a partir de la plantilla de secuencia adecuada.
+
+**update**: cuando se termina una acción, la anota en el registro y actualiza la ficha de la cuenta en el CRM.
+
+**score**: puntúa un lote de leads según la definición del ICP y devuelve la lista ordenada por prioridad.
+
+Cada una declara sus entradas, el formato de salida y sus reglas, y luego la llamas por su nombre: `/research Acme Corp`. El agente lee la definición, la ejecuta y devuelve algo con una forma previsible, que es de lo que se trata. Una respuesta que tienes que reformatear a mano es una respuesta que has escrito tú.
+
+## Por qué importan las capas
+
+Casi todos los montajes de GTM hechos solo con prompts se caen por lo mismo. No guardan estado, así que cada conversación empieza de cero y pasas los primeros diez minutos rehaciendo un contexto que ya explicaste la semana pasada. Dejar de hacer eso me costó cuatro capas:
+
+<Accordion items={[
+  { title: "Capa 1: la identidad persiste", body: "CLAUDE.md se carga al empezar la sesión. El agente sabe quién es, qué reglas hay y qué límites no se negocian. Sin volver a explicarlo." },
+  { title: "Capa 2: las capacidades son reales", body: "Las herramientas MCP conectan con sistemas de verdad: CRM, búsqueda, correo, notas. El agente trabaja con los datos, no solo escribe sobre ellos." },
+  { title: "Capa 3: el contexto se acumula", body: "Los archivos de memoria se conservan entre sesiones. Lo del martes está el jueves. Las respuestas a objeciones aprobadas el mes pasado siguen valiendo." },
+  { title: "Capa 4: la ejecución es constante", body: "Las skills son programas de prompts definidos, con entradas y salidas estructuradas. La calidad es la misma siempre y no depende de cómo formules la petición." },
+]} />
+
+<StatRow>
+  <Stat value="$2-8" label="Coste por ciclo outbound completo" />
+  <Stat value="$200-500/mes" label="Stack comercial equivalente" />
+</StatRow>
+
+La diferencia no está en las capacidades. Está en la forma de trabajar.
+
+<KeyTakeaway title="Qué se rompe si te saltas una capa">
+Sin identidad, el agente vuelve a pedir contexto en cada sesión. Sin herramientas tienes a alguien que escribe, no a alguien que opera. Sin memoria, lo investigado el martes ha desaparecido el jueves. Sin skills, la calidad depende de cómo formulaste la petición esa mañana. Con las cuatro capas, un agente de GTM deja de ser un chatbot.
+</KeyTakeaway>
+
+---
+
+**Relacionado:** [Cómo construir un agente de IA de GTM para investigación outbound y enriquecimiento del CRM](/insights/how-to-build-gtm-ai-agent-outbound-crm/) (en inglés) · [Cuándo construir tu herramienta de GTM y cuándo comprarla sin más](/es/insights/gtm-tools-build-vs-buy-decision-framework/)
