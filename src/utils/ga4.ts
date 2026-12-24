@@ -43,7 +43,7 @@ export const ga4 = {
       ...(p.label ? { link_label: p.label } : {}),
     }),
 
-  /** The Book a call dialog: step 1 sent, or the booking confirmed by Cal.com. Choices only, no personal data. */
+  /** The Book a call dialog: the form sent, or the booking confirmed by Cal.com. Choices only, no personal data. */
   book: (name: 'book_step1_submitted' | 'book_booked', props: Params) => ga4Event(name, props),
 
   /** The form accepted an address (the confirmation click of the double opt-in comes later). */
