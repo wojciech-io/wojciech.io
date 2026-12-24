@@ -13,6 +13,7 @@
  *   - the model pages: the day the prices and scores were last checked (models.json);
  *   - the comparison index: the newer of that day and the newest article in that language;
  *   - the downloads under /resources/: `updated` in src/data/leadMagnets.ts;
+ *   - the Solutions pages: SOLUTIONS_CHANGED in src/data/rootSeo.ts;
  *   - everything else (home, services, apps, packs, legal): no `lastmod`. We do not track a change date
  *     for those, and an honest gap is better than a date that moves with every deploy.
  *
@@ -27,6 +28,8 @@ export interface LastmodSources {
   notes: Readonly<Record<string, string>>;
   /** The downloads under /resources/, slug to the day the page or its files last changed. */
   resources: Readonly<Record<string, string>>;
+  /** The day the Solutions pages last changed, the same in every language. */
+  solutionsChanged: string;
   /** The day the model prices and scores were last checked, YYYY-MM-DD. */
   modelsChecked: string;
 }
@@ -67,6 +70,7 @@ export function sitemapLastmod(pathname: string, src: LastmodSources): string | 
 
   if (rest === '/insights/') return newestInLocale();
   if (rest === '/models/' || rest.startsWith('/models/')) return latest(src.modelsChecked);
+  if (rest.startsWith('/solutions/')) return latest(src.solutionsChanged);
   if (rest === '/compare/') return latest(src.modelsChecked, newestIn(ENGLISH_ARTICLES.has(locale) ? 'en' : locale));
   const resource = rest.match(/^\/resources\/(?:([^/]+)\/)?$/);
   if (resource) return resource[1] ? src.resources[resource[1]] : latest(...Object.values(src.resources));

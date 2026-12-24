@@ -72,6 +72,7 @@ import {
   sortInsights,
 } from '../../../lib/insights';
 import { articleFaq } from '../../../lib/articleLinks';
+import { relatedArticles } from '../../../lib/relatedArticles';
 
 const mdxComponents = {
   // An article image written as plain HTML goes through this rather than a bare
@@ -101,24 +102,19 @@ export async function getStaticPaths() {
   for (const locale of localizedInsightLocales) {
     grouped.set(locale, posts.filter(isLocalePost(locale)).sort(sortInsights));
   }
+  const related = new Map([...grouped].map(([locale, sorted]) => [locale, relatedArticles(sorted)]));
 
   return posts.map((post) => {
     const locale = post.data.locale as LocaleKey;
     const sorted = grouped.get(locale) ?? [];
     const idx = sorted.findIndex((candidate) => candidate.id === post.id);
-    const others = sorted.filter((_, i) => i !== idx);
-    const sameTags = others.filter((candidate) =>
-      candidate.data.tags.some((tag) => post.data.tags.includes(tag))
-    );
-    const related = [...new Set([...sameTags, ...others])].slice(0, 3);
-
     return {
       params: { locale, slug: insightSlug(post) },
       props: {
         post,
         prevPost: sorted[idx + 1] ?? null,
         nextPost: sorted[idx - 1] ?? null,
-        related,
+        related: related.get(locale)?.get(post.id) ?? [],
       },
     };
   });

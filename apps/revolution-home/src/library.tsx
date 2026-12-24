@@ -45,6 +45,8 @@ function Cover({ i, dark }: { i: Item; dark: boolean }) {
   if (src) return <img className="lb-shot" src={src.startsWith('/') ? src : `/revolution/h/library/${src}`} alt="" loading="lazy" decoding="async" />;
   return <img className="lb-mark" src={`/revolution/h/screen/${i.app?.mark}-mark.svg`} alt="" loading="lazy" />;
 }
+/** Apps with a page of their own on the site; the card's button opens the demo or the download, the name opens the page. */
+const PAGE: Record<string, string> = { growthhub: '/apps/weft/', notchcue: '/apps/notchcue/' };
 function AppCard({ i, dark }: { i: Item; dark: boolean }) {
   const page = i.open?.kind === 'none' && KIT[i.slug] ? `/revolution/app.html?app=${APPS.find((a) => a.k === KIT[i.slug])?.q ?? KIT[i.slug]}` : undefined;
   const href = i.open?.kind === 'none' ? page : i.open?.href;
@@ -52,7 +54,7 @@ function AppCard({ i, dark }: { i: Item; dark: boolean }) {
     <article className={`lb-card${LARGE.includes(i.slug) ? ' lb-card--l' : ''}`}>
       <span className="lb-pic" aria-hidden="true"><Cover i={i} dark={dark} /></span>
       <div className="lb-say">
-        <h3>{i.title}</h3>
+        <h3>{PAGE[i.slug] ? <a href={PAGE[i.slug]}>{i.title}</a> : i.title}</h3>
         <p>{i.line}</p>
         <div className="lb-foot">
           {href ? <a href={href} {...ext(href)}>{page ? 'How it works' : i.open?.label}{/^https?:/.test(href) && <Ph n="arrow-up-right" s={15} />}</a> : <span>{i.open?.label}</span>}
