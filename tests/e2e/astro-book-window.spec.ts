@@ -91,6 +91,19 @@ test('the call is booked, and both steps are measured after consent without pers
   expect(JSON.stringify(await events())).not.toMatch(/Ada|ada@|Acme/);
 });
 
+// WebKit showed Cal.com's popup for a moment, then left for /pl/contact/: the old embed gave up after 3.5 s.
+for (const path of ['/pl/insights/', '/pl/models/', '/pl/wrapped/']) {
+  test(`${path}: the window stays open and the page stays put`, async ({ page }) => {
+    await stubWire(page);
+    await page.goto(path);
+    await openFrom(page, page.locator(`${TRIGGER} >> visible=true`).first());
+    await page.waitForTimeout(5_000);
+    await expect(dialog(page)).toBeVisible();
+    await expect(dialog(page).locator('[data-at]').first()).toBeAttached();
+    expect(new URL(page.url()).pathname).toBe(path);
+  });
+}
+
 test('a modifier click is left to the browser', async ({ page, context }) => {
   test.skip(test.info().project.name === 'mobile-safari', 'a phone has no modifier click');
   const wire = await stubWire(page);
