@@ -139,7 +139,7 @@ describe.each(BATCH_LOCALES)('insight articles translated so far: %s', (locale) 
       for (const line of own(slug).split('\n')) {
         // Source quotes and claims stay in the language of the source.
         if (/^\s+(- url|quote|claim|checkedAt):/.test(line)) continue;
-        const words = line.replace(/https?:\S+/g, '').match(/\b[a-z]{3,}\b/g) ?? [];
+        const words = line.replace(/https?:\S+|\/images\/\S+/g, '').match(/\b[a-z]{3,}\b/g) ?? [];
         if (words.length > 8 && source.has(line)) kept.push(`${slug}: ${line.trim().slice(0, 80)}`);
       }
     }

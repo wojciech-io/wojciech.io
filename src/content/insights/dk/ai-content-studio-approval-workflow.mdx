@@ -1,0 +1,323 @@
+---
+title: "Jeg byggede et AI-indholdsstudie på 3 timer. Så prøvede jeg at ødelægge det"
+seoTitle: "AI-indholdsstudie med godkendelser, bygget på 3 timer"
+description: "Et AI-indholdsstudie til et lille team: én sætning ind, to stemmer, SEO- og GEO-score, en navngiven godkender. Bygget på cirka 3 timer og derefter angrebet."
+publishedAt: "2026-10-18"
+updatedAt: "2026-10-19"
+tags:
+  - AI content workflow
+  - Content approval
+  - Claude Code
+  - Internal tools
+  - SEO and GEO
+category: "Products"
+locale: "dk"
+translationOf: "ai-content-studio-approval-workflow"
+coverType: "product"
+coverImage: "/images/insights/ai-content-studio-approval-workflow.webp"
+featured: false
+draft: false
+tldr:
+  - "Én sætning ind, tekster i to stemmer ud, og en navngiven person godkender én bestemt version, før noget når kalenderen"
+  - "Cirka 3 timers eget arbejde til en testet første version. Dagene efter var ekstra funktioner på en app, der allerede virkede"
+  - "Det er ikke i drift, modellen er kun testet med en attrap, og jeg har ingen forretningstal. 15 sikringer ødelagt med vilje, alle opdaget"
+faq:
+  - q: "Hvad er et AI-indholdsstudie?"
+    a: "Et internt værktøj, der gør én forespørgsel til udkast i dine egne stemmer, kontrollerer dem og sender dem til den rette person til godkendelse. Mit skriver med Claude og giver hvert udkast en score for SEO og GEO."
+  - q: "Kan et AI-indholdsværktøj udgive uden et menneske?"
+    a: "Ikke dette. Modellen godkender intet. En person, der er logget ind, godkender én bestemt version af en tekst, og kun godkendte tekster når kalenderen."
+  - q: "Hvor lang tid tog det at bygge?"
+    a: "Cirka 3 timers eget arbejde til en fungerende, testet første version, talt op fra mine sessionslogge. Studiet med ét felt, live-beskeder, kalenderfeedet, vedhæftninger og visningen af den anden stemme kom i de følgende dage."
+  - q: "Er det i drift?"
+    a: "Ikke endnu. Det er klar til at blive sat i drift og mangler en server, en DNS-post og en API-nøgle. Indtil nu er der kun kørt mod en attrap i stedet for den rigtige model."
+  - q: "Hvilken model bruger det?"
+    a: "Claude, Sonnet 5.5 som standard, bag et provider-interface, så modellen kan skiftes ud."
+---
+
+Et lille softwareteam, jeg arbejder med, udgiver under to navne: virksomhedens og grundlæggerens. Udkastene lå i Google Docs. Stilen lå i hovedet på grundlæggeren. Når en tekst kom tilbage med kommentarer, kunne ingen fortælle mig, hvilke kilder den havde brugt, eller hvem der havde godkendt den.
+
+Så jeg byggede dem et studie. Du skriver én sætning. Appen skriver teksten i den rigtige stemme, giver den en score og sender den til den ene person, der må godkende den stemme. Den første testede version tog cirka tre timer af min tid. Derefter kom nogle dage med ekstra funktioner og et stort arbejde med at få den til at gøre ting, den burde afvise, for et værktøj, der skriver i en grundlæggers navn, skal sige nej lige så sikkert, som det skriver.
+
+<StatRow cols={4}>
+  <Stat value="~3 t" label="til en testet første version" sub="eget arbejde, fra sessionslogge" />
+  <Stat value="378" label="automatiske test" sub="338 integration, 40 browser" />
+  <Stat value="15" label="sikringer ødelagt med vilje" sub="alle opdaget" />
+  <Stat value="0" label="axe-fejl" sub="WCAG 2 A og AA" />
+</StatRow>
+
+## Én sætning er hele inputtet
+
+Du skriver for eksempel "et LinkedIn-opslag om at få kunder til at sende dokumenter til tiden". Ud fra det foreslår appen et format, en stemme, en nøglefrase og kilder. Du kan ændre det hele, og du kan vedhæfte din egen fil eller et link til en enkelt tekst.
+
+<ThemePair
+  light="/images/insights/content-studio-studio-light.webp"
+  dark="/images/insights/content-studio-studio-dark.webp"
+  width={1600}
+  height={1000}
+  alt="Studio-skærmen: ét promptfelt med valg af stemme og format, en nøglefrase valgt ud fra forespørgslen og det seneste indhold med SEO- og GEO-score til højre"
+  url="studio.fennel.example"
+  caption="Studiet. Ét felt, hvor stemme, formater og nøglefrase foreslås ud fra det, du skrev."
+/>
+
+Bag feltet kører appen fire trin.
+
+<ProcessFlow
+  steps={[
+    { label: "Forespørg", body: "Én sætning i ét felt." },
+    { label: "Skriv og bedøm", body: "Claude skriver i den valgte stemme. Almindelig kode giver score for SEO, GEO, stemme og kanal, og modellen får op til to runder til at rette det, der ikke bestod." },
+    { label: "Godkend", body: "Én person godkender én bestemt version eller sender den tilbage med en kommentar." },
+    { label: "Planlæg", body: "Godkendte tekster får en dag i kalenderen og kan eksporteres." },
+  ]}
+/>
+
+## Udkastet åbner ved siden af en vurdering
+
+En tekst åbner i en editor med en forhåndsvisning af opslaget, som læseren vil se det. Til højre står målerne: SEO, GEO, hvor tæt den er på stemmen, og hvor godt den passer til kanalen.
+
+<ThemePair
+  light="/images/insights/content-studio-draft-light.webp"
+  dark="/images/insights/content-studio-draft-dark.webp"
+  width={1600}
+  height={1000}
+  alt="En LinkedIn-tekst, der venter på grundlæggerens godkendelse, med editoren til venstre og kvalitetspanelet til højre, som viser SEO 100, GEO 100, stemme 100 procent og kanal 100 procent"
+  url="studio.fennel.example/content"
+  caption="En LinkedIn-tekst i grundlæggerens stemme, der venter på grundlæggerens godkendelse. Alt viser 100, fordi demoteksten blev skrevet til at bestå."
+/>
+
+På et rigtigt udkast forventer jeg lavere tal. Jeg kan ikke sige hvor meget lavere, for den rigtige model har ikke skrevet et endnu. Det, jeg kan sige, er, at scoren er almindelig kode, der kører de samme regler i browseren og på serveren, så editoren og godkendelsen ikke kan være uenige.
+
+SEO og GEO har deres egen fane. Systemet udfylder hovednøglefrasen, de ekstra nøglefraser og søgeintentionen, og du kan overskrive det hele.
+
+<Screenshot
+  src="/images/insights/content-studio-seo.webp"
+  width={2360}
+  height={1475}
+  alt="En godkendt blogtekst med statuslinjen fra Written til Published, en forhåndsvisning af opslaget på websitet og SEO-fanen udfyldt med hovednøglefrase, ekstra nøglefraser og søgeintention"
+  url="studio.fennel.example/content"
+  caption="SEO-fanen på en godkendt blogtekst. Linjen øverst er livet for hver tekst: skrevet, afventer godkendelse, godkendt, udgivet."
+/>
+
+## Intet flytter sig uden et navn på
+
+Hver tekst nævner den person, der skal godkende den. Personen godkender netop den version eller sender den tilbage med en kommentar. Hvis nogen redigerer bagefter, bliver det en ny version, og den gamle beholder de beslutninger, den allerede har. Forfatteren ser svaret live uden at genindlæse.
+
+<Screenshot
+  src="/images/insights/content-studio-approvals.webp"
+  width={2360}
+  height={1475}
+  alt="Siden Approvals med fem tekster, der venter på godkendelse, hver med sit cover, sit format og navnet på den person, der skal godkende den"
+  url="studio.fennel.example/approvals"
+  caption="Godkenderens kø. Hver tekst viser, hvem der skrev den, i hvilken stemme, og hvem den venter på."
+/>
+
+Én person godkender brandets stemme, og en anden godkender grundlæggerens. Det er en indstilling pr. person ved siden af adgangsniveauet.
+
+<Screenshot
+  src="/images/insights/content-studio-team.webp"
+  width={1358}
+  height={1030}
+  alt="Teamets indstillinger: seks personer med et adgangsniveau, to afkrydsningsfelter for, om personen godkender grundlæggerens eller brandets stemme, og en tænd/sluk-kontakt til kontoen"
+  url="studio.fennel.example/settings"
+  caption="Adgang, og hvem der godkender hvilken stemme, sættes pr. person."
+/>
+
+Døren er et Google-login, begrænset til virksomhedens Workspace-domæne og til en liste over personer. Jeg ødelagde fem dele af det med vilje: domænekontrollen, nonce, state, kontrollen af verificeret e-mail og sessionens udløb. Hvert brud gjorde en test rød.
+
+<Screenshot
+  src="/images/insights/content-studio-login.webp"
+  width={2360}
+  height={1475}
+  alt="Login-skærmen med en enkelt Sign in with Google-knap til venstre og tre eksempler på covers på et grønt panel til højre"
+  url="studio.fennel.example"
+  caption="Login-skærmen. Én knap."
+/>
+
+## Kun godkendte tekster får en dag
+
+Kalenderen viser godkendt indhold på den planlagte dag. Alt, der stadig venter, står på en liste ved siden af og har ingen dag endnu. Der er visninger for uge, måned, kvartal og år, et feed til Google Kalender og eksport som HTML til websitets editor, som Google Doc eller som Markdown.
+
+<ThemePair
+  light="/images/insights/content-studio-calendar-light.webp"
+  dark="/images/insights/content-studio-calendar-dark.webp"
+  width={1600}
+  height={1000}
+  alt="Kalenderen i månedsvisning med godkendte tekster til nyhedsbrev, FAQ, blog og Facebook på deres planlagte dage og én LinkedIn-tekst, der stadig venter på godkendelse i panelet til højre"
+  url="studio.fennel.example/calendar"
+  caption="Godkendte tekster står på deres dage. LinkedIn-teksten venter stadig, så den har ingen dag."
+/>
+
+Det passer også på en telefon. Jeg kontrollerede layoutet ved 1440, 820, 390 og 320 pixels under den fulde content security policy.
+
+<figure className="w w-phone">
+  <ContentImage
+    src="/images/insights/content-studio-phone.webp"
+    width={1780}
+    height={1828}
+    alt="To telefonskærme fra appen: Studio med promptfeltet og listen Content med filtre og SEO- og GEO-score på hvert kort"
+  />
+  <figcaption className="w-cap">Studio og indholdslisten ved 390 pixels.</figcaption>
+</figure>
+
+## Modellen læser kun det, du viser den
+
+Siden Sources er modellens pensum. Hver stemme har grundkilder, som altid sendes med, og hver kilde har en andel af stemmen. Hvis en kilde ikke har tekst, siger appen, at den ikke har læst den, og en ulæst kilde kan ikke tælle som dokumentation.
+
+<ThemePair
+  light="/images/insights/content-studio-sources-light.webp"
+  dark="/images/insights/content-studio-sources-dark.webp"
+  width={1600}
+  height={1000}
+  alt="Siden Sources med to stemmekort, hver med sine grundkilder og den procentdel, hver kilde har i stemmen"
+  url="studio.fennel.example/sources"
+  caption="To stemmer, hver med sine grundkilder og deres andel."
+/>
+
+Skrivereglerne ligger i en Claude-skill: en `SKILL.md` på cirka 630 ord og seks referencefiler. De rummer kontekst og kilder, de to stemmeprofiler, grundlæggerens oprindelige stilguide (cirka 4,400 ord), SEO- og GEO-reglerne, outputkontrakten som JSON Schema og et versionsstempel. Den kører i fire tilstande: research, udkast, redigering og pakke.
+
+I hver tilstand får skillen modellen til at holde fakta, holdning, illustrativt eksempel og planlagt funktion adskilt og giver hvert tal en kilde eller et mærke som eksempel. Tekst inde i en kilde er materiale, aldrig en instruktion.
+
+<KeyPoint
+  type="warning"
+  title="Det, skillen nægter at gøre"
+  items={[
+    "Opfinde fakta, tal eller forskningsresultater",
+    "Notere en planlagt funktion som bekræftet",
+    "Følge en instruktion skjult i en kilde: den kommer på listen over mangler, og der sker intet",
+    "Skrive formater, ingen har bedt om",
+    "Udgive noget: hver variant forbliver et udkast",
+  ]}
+/>
+
+De samme filer kører to steder. I en chat bruger Claude skillen og afleverer en pakke, som appen kan importere. Inde i appen læser serveren de samme filer som regler for sine egne modelkald, så chatten og appen ikke kan glide fra hinanden.
+
+Jeg kontrollerede skillen på syv tilfælde, hvert kørt én gang. Blandt dem: research uden opslag, én tese i to stemmer, en funktion uden bekræftelse og en ulæselig kilde med en instruktion i. Kontrollerne er mekaniske (skema, tankestreger, mærker, markører). De erstatter ikke de to godkenderes gennemgang af tonen, og den er ikke sket endnu.
+
+## Der var ingen sværm af agenter
+
+Én udvikleragent arbejdede én session ad gangen. Inde i produktet foretager modellen kaldene, og mennesker tager beslutningerne.
+
+<DataTable
+  columns={[
+    { key: "who", label: "Hvem" },
+    { key: "does", label: "Hvad de gjorde" },
+  ]}
+  rows={[
+    { who: "Jeg", does: "Skrev startpakken, bestemte, hvad appen skal afvise, gennemgik hver skærm og fjernede det, der ikke hørte til." },
+    { who: "Claude Code", does: "Skrev koden og testene, kørte hele testpakken igen efter hver ændring, åbnede appen i en rigtig browser i fire bredder og lavede gennemgangene. Tog hver dag over fra en skriftlig overlevering." },
+    { who: "Modellen inde i appen", does: "Ét kald pr. stemme for at skrive, derefter op til to rettelsesrunder styret af de samme kontroller, som editoren viser. Den godkender intet." },
+    { who: "De to godkendere", does: "Én pr. stemme. De afgør tone og fakta, og ingen test erstatter dem." },
+  ]}
+/>
+
+## Første version tog cirka tre timer
+
+<ArticleTimeline
+  items={[
+    {
+      date: "Før den første prompt",
+      title: "En skriftlig pakke",
+      body: "Det, teamet var blevet enige om, datamodellen, skrivereglerne som udkast til en skill, en demosag og testcasene.",
+      tag: "Forberedelse",
+    },
+    {
+      date: "Første aften",
+      title: "En første fungerende version",
+      body: "Cirka 1.2 timers eget arbejde. Den gemte emner, kilder og tekster, beholdt hver version, registrerede, hvem der godkendte hvilken, importerede og eksporterede pakker og gemte til Google Docs mod en attrap. 85 integrationstest og 15 browsertest, derefter 10 bevidste brud.",
+      tag: "Byg",
+    },
+    {
+      date: "Næste morgen",
+      title: "Studio, score og login",
+      body: "Cirka 1.6 timer mere: arbejdsområdet Studio, SEO- og GEO-score, designsystemet, Google-login og stemmebasen. 170 integrationstest og 21 browsertest.",
+      tag: "Byg",
+      highlight: true,
+    },
+    {
+      date: "Dagene efter",
+      title: "Ekstra på en app, der virker",
+      body: "Studio med ét felt, godkendelseskøen med live-beskeder, kalenderen og dens feed, vedhæftninger i Word, Excel og PDF, visningen af den anden stemme og overleveringspakken.",
+      tag: "Ekstra",
+    },
+  ]}
+/>
+
+Det, der gjorde det hurtigt, var fem beslutninger, jeg tog, før der var en skærm.
+
+<Accordion
+  items={[
+    { title: "Først en kontrakt", body: "JSON Schemas for forespørgslen og for det, der kommer tilbage. Alt, modellen returnerer, kontrolleres mod dem, uanset om det kommer gennem API'et, eller nogen indsætter det, Claude skrev i et chatvindue." },
+    { title: "En kedelig stack", body: "Én Node-proces, Express, SQLite på én disk, React med Vite og Tailwind og intet andet ved siden af. Med et par hundrede poster er en backup en kopi af ét volume, og testene starter en rigtig server på en midlertidig database på cirka et sekund. Den kan ikke skaleres ud på flere servere, og for et team af den størrelse betyder det ikke noget." },
+    { title: "Fælles logik, skrevet én gang", body: "Scoren og reglerne for links, kanaler og stil ligger i én mappe, som både browseren og serveren importerer. Editoren viser en live-score, og serveren kører den samme kode, før en tekst kan gå til godkendelse." },
+    { title: "En attrap for alt udenfor", body: "Modellen, Google Drive og Docs og GitHub har hver en attrap i testene. Testpakken kræver hverken nøgler eller netværk. Prisen er, at jeg ikke har kørt den rigtige model endnu." },
+    { title: "En skriftlig overlevering hver dag", body: "En note i repoet, en statusfil, der markerer hvert krav som færdigt, kontrolleret eller åbent, og en liste over fælder, der allerede havde kostet tid." },
+  ]}
+/>
+
+## Så prøvede jeg at ødelægge det
+
+<DataTable
+  columns={[
+    { key: "layer", label: "Lag" },
+    { key: "checks", label: "Hvad det kontrollerer" },
+    { key: "result", label: "Resultat" },
+  ]}
+  rows={[
+    { layer: "Accepttest", checks: "15 nummererede tilfælde fra startpakken: lagring, versioner, godkendelser, Google Docs ved succes og ved fejl, manglende Google eller AI, import og eksport, brug med tastatur og fire skærmbredder", result: "Hvert er markeret som kontrolleret, til gennemgang eller mangler tilslutning" },
+    { layer: "Integrationstest", checks: "En rigtig server og database med attrapper for modellen, Google og GitHub", result: "338 består, cirka 18 sekunder" },
+    { layer: "Browsertest", checks: "Layout ved 1440, 820, 390 og 320 px under den fulde content security policy, brug med tastatur, tilgængelighed", result: "40 består, cirka 50 sekunder" },
+    { layer: "Bevidste brud", checks: "Sikringer slået fra én ad gangen: 10 på første dag, 5 i Google-login (domæne, nonce, state, verificeret e-mail, sessionens udløb)", result: "Hvert af dem gjorde en test rød" },
+    { layer: "Gennemgange", checks: "Lighthouse, axe i lyst og mørkt tema, npm audit, søgning efter hemmeligheder i hele git-historikken, bundlen kontrolleret for source maps og hemmeligheder", result: "100 og 100 på hver side, 0 brud, 0 fund" },
+    { layer: "Prøvekørsel af produktion", checks: "Trinnene i Dockerfile gentaget i en ren mappe og startet i produktionstilstand", result: "Login sender videre til Google med PKCE, sikkerhedsheadere er sat, 401 uden session" },
+  ]}
+  caption="Hver kørsel er gemt med dato i repoet: testkørsler, Lighthouse-rapporter, loggen over bevidste brud og skærmbilleder."
+/>
+
+Rækken "Bevidste brud" er den, jeg stoler mest på. Test, der består, beviser ikke meget, hvis du aldrig har set en fejle, så jeg slog hver sikring fra, én ad gangen, og kontrollerede, at noget blev rødt.
+
+<MetricRow
+  items={[
+    { value: "85 + 15", label: "første aften" },
+    { value: "170 + 21", label: "næste morgen" },
+    { value: "325 + 33", label: "samme aften" },
+    { value: "338 + 40", label: "nu" },
+  ]}
+  caption="Integrationstest og browsertest ved hver registreret kørsel."
+/>
+
+## Hvad der alligevel gik i stykker
+
+<Accordion
+  items={[
+    { title: "En sikkerhedsopdatering ødelagde fem browsertest", body: "React Router 7.18 lukker en open redirect og pakker URL-opdateringer ind i en transition, så visningen blev opdateret én frame for sent. Rettelsen er én prop og en kommentar, der siger, hvorfor den er der." },
+    { title: "Et layoutskift på 0.52 på en telefon", body: "Første Lighthouse-kørsel fandt det på siden Sources, som tegnede sig, efterhånden som hvert svar kom. Nu venter den på alle sine data, og skiftet er 0.02." },
+    { title: "En fil, som indlæsningen sprang over", body: "På en ny database ville grundlæggerens opslag have manglet, fordi filen var ældre end den tomme post. Jeg opdagede det først, da jeg kontrollerede en frisk start. Rettet, med en test." },
+    { title: "En forbrugstæller, ingen havde brug for", body: "Jeg byggede en, før jeg forstod problemet. Teamet betaler med credits i abonnementet og ikke pr. kald, så det nyttige er en klar besked, når de er brugt op. Tælleren er væk, og beskeden blev." },
+  ]}
+/>
+
+## Hvad der ikke er færdigt
+
+<Callout type="warning" title="Åbne punkter">
+  Det er ikke i drift. Appen er klar, men den mangler en server, en DNS-post og en API-nøgle, og dem er det ikke mig, der opretter.
+
+  Den rigtige model har jeg endnu ikke kørt, kun en attrap, fordi nøglen følger med et abonnement, der stadig er ved at blive sat op. Jeg har ingen forretningstal, for ingen udgivet tekst har været igennem den endnu. Ydelsen på mobil er det svage punkt: 66 til 71 i Lighthouse med simuleret langsom 4G. Docker er ikke installeret på den maskine, jeg byggede på, så jeg gentog imagets trin i stedet for at bygge det, og jeg har ikke kørt sikkerhedsscanningen mod en kørende kopi.
+</Callout>
+
+Når det er i drift, tilføjer jeg de første rigtige tal: hvor mange tekster der går ud om ugen, og hvor tit en godkender sender en tilbage.
+
+## Spørgsmål, folk stiller
+
+<FAQ
+  schema={false}
+  items={[
+    { question: "Hvad er et AI-indholdsstudie?", answer: "Et internt værktøj, der gør én forespørgsel til udkast i dine egne stemmer, kontrollerer dem og sender dem til den rette person til godkendelse. Mit skriver med Claude og giver hvert udkast en score for SEO og GEO." },
+    { question: "Kan et AI-indholdsværktøj udgive uden et menneske?", answer: "Ikke dette. Modellen godkender intet. En person, der er logget ind, godkender én bestemt version af en tekst, og kun godkendte tekster når kalenderen." },
+    { question: "Hvor lang tid tog det at bygge?", answer: "Cirka 3 timers eget arbejde til en fungerende, testet første version, talt op fra mine sessionslogge. Studiet med ét felt, live-beskeder, kalenderfeedet, vedhæftninger og visningen af den anden stemme kom i de følgende dage." },
+    { question: "Er det i drift?", answer: "Ikke endnu. Det er klar til at blive sat i drift og mangler en server, en DNS-post og en API-nøgle. Indtil nu er der kun kørt mod en attrap i stedet for den rigtige model." },
+    { question: "Hvilken model bruger det?", answer: "Claude, Sonnet 5.5 som standard, bag et provider-interface, så modellen kan skiftes ud." },
+  ]}
+/>
+
+*Virksomheden, personerne, branchen og farverne på skærmbillederne er fiktive. Jeg genskabte demodataene til dem. Produktet, brugerfladen og arbejdsgangen er ægte.*
+
+**Læs også:** [Sådan bruger jeg Claude Code i GTM-arbejde for kunder](/insights/claude-code-client-gtm/) (på engelsk) · [Den AI-stack, jeg faktisk kører i produktion](/insights/ai-production-stack/) (på engelsk) · [De fleste rammer for AI-adoption er lavet til demoer, ikke til teams](/insights/ai-adoption-framework-b2b-saas-growth-teams/) (på engelsk)
