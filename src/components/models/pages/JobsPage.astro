@@ -54,40 +54,17 @@ const schema = [
   <div class="pg wrap m-pg m-flat" data-jobs>
     <header class="m-head">
       <Sub at="jobs" t={t} />
-      <h1 class="t-h1" set:html={t('Every model, <mark>every job</mark>')} />
-      <p class="pg-lede">{t('One table. A check mark means the model is among the best for that job.')}</p>
+      <h1 class="t-h1">{t('Best AI model for each job')}</h1>
     </header>
 
-    <section class="pg-sec" aria-labelledby="table">
-      <h2 class="t-h2 sr-only" id="table">{t('The table')}</h2>
-      <div class="gx-tools">
-        <div class="m-own" role="group" aria-label={t('Show only these makers')}><span>{t('Show')}</span>
+    <section class="pg-sec jb" aria-labelledby="sheet">
+      <h2 class="t-h2 sr-only" id="sheet">{t('Every job at a glance')}</h2>
+      <div class="m-own" role="group" aria-label={t('Show only these makers')}><span>{t('Show')}</span>
           <button type="button" data-own="" aria-pressed="true">{t('Everything')}</button>
           {makers.map((id) => <button type="button" data-own={id} aria-pressed="false" class:list={[!PLANS.includes(id) && 'is-more']}><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><use href={`#mk-${id}`}></use></svg>{planName(id)}</button>)}
           <button type="button" data-open aria-pressed="false">{t('Open weights')}<small>{open}</small></button>
           <button type="button" class="m-own__more" data-own-more aria-expanded="false">{t('More makers')}</button>
-        </div>
       </div>
-      <div class="gx-stage">
-        <div class="gx-win" data-gx data-g={JOB_GROUPS[0]}>
-          <div class="gx-bar">
-            <div class="gx-seg gx-tabs" role="group" aria-label={t('Jobs shown')}>{JOB_GROUPS.map((g, i) => <button type="button" data-gx-g={g} aria-pressed={i === 0 ? 'true' : 'false'}>{t(g)}</button>)}</div>
-            <ul class="gx-key" aria-label={t('What the marks mean')}>{GRADES.map((g) => <li><Fragment set:html={markOf(g.id, g.id === 'best')} /><span><b>{g.name}</b> {g.range}</span></li>)}</ul>
-            <div class="gx-seg gx-sw"><button type="button" data-gx-pts aria-pressed="false">{t('Points')}</button></div>
-            <ul class="gx-names" aria-hidden="true">{TEXT_JOBS.map((j) => <li data-g={j.group}><svg viewBox="0 0 256 256"><use href={`#ji-${j.id}`}></use></svg>{t(j.name)}</li>)}</ul>
-          </div>
-          <table class="gx" data-grid set:html={`<caption class="sr-only">${t('Which AI model is good for which job. A model in every line, a job in every column.')}</caption>${table}`} />
-          <p class="gx-none" data-none hidden>{t('No model here from what you picked. Press Everything to see them all.')}</p>
-          <div class="gx-foot"><p data-gx-say>{t('Point at a mark to read its number. Tick two or three models to compare them.')}</p>
-            <div class="gx-go" data-go hidden><span data-go-n></span><a class="btnx btnx--lime" data-go-a href={t.path('/models/compare/')}>{t('Compare them')}</a></div></div>
-        </div>
-        <p class="gx-note">{scaleIn(t)} {sourceIn(t)} <a href={t.path('/models/method/')}>{t('How the marks are given')}</a></p>
-      </div>
-      <p class="m-miss">{t('A model is missing, or a number looks wrong?')} <a href={`mailto:${SITE.email}?subject=${encodeURIComponent('AI models: something is missing')}`}>{t('Tell me')}</a> {t('and it goes on the list.')}</p>
-    </section>
-
-    <section class="pg-sec" aria-labelledby="sheet">
-      <div class="m-sec"><h2 class="t-h2" id="sheet">{t('Every job at a glance')}</h2><p class="pg-lede">{t('Three picks for each job, from the makers picked above. Images, video and voice are here too.')}</p></div>
       <div class="m-sheet">
         <div class="m-row m-row--h" aria-hidden="true"><span>{t('Job')}</span><span>{t('Best result')}</span><span>{t('Best value')}</span><span>{t('Lowest price')}</span></div>
         {JOBS.map((job) => {
@@ -98,6 +75,26 @@ const schema = [
           );
         })}
       </div>
+    </section>
+
+    <section class="pg-sec" aria-labelledby="table">
+      <div class="m-sec"><h2 class="t-h2" id="table" set:html={t('Every model, <mark>every job</mark>')} /><p class="pg-lede">{t('One table. A check mark means the model is among the best for that job.')}</p></div>
+      <div class="gx-stage">
+        <div class="gx-win" data-gx data-g={JOB_GROUPS[0]} role="group" aria-label={t('The table')}>
+          <div class="gx-bar">
+            <div class="gx-seg gx-tabs" role="group" aria-label={t('Jobs shown')}>{JOB_GROUPS.map((g, i) => <button type="button" data-gx-g={g} aria-pressed={i === 0 ? 'true' : 'false'}>{t(g)}</button>)}</div>
+            <div class="gx-seg gx-sw"><button type="button" data-gx-pts aria-pressed="false">{t('Points')}</button></div>
+            <ul class="gx-names" aria-hidden="true">{TEXT_JOBS.map((j) => <li data-g={j.group}><svg viewBox="0 0 256 256"><use href={`#ji-${j.id}`}></use></svg>{t(j.name)}</li>)}</ul>
+          </div>
+          <table class="gx" data-grid set:html={`<caption class="sr-only">${t('Which AI model is good for which job. A model in every line, a job in every column.')}</caption>${table}`} />
+          <p class="gx-none" data-none hidden>{t('No model here from what you picked. Press Everything to see them all.')}</p>
+          <ul class="gx-key gx-key--u" aria-label={t('What the marks mean')}>{GRADES.map((g) => <li><Fragment set:html={markOf(g.id, g.id === 'best')} /><span><b>{g.name}</b> {g.range}</span></li>)}</ul>
+          <div class="gx-foot"><p data-gx-say>{t('Point at a mark to read its number. Tick two or three models to compare them.')}</p>
+            <div class="gx-go" data-go hidden><span data-go-n></span><a class="btnx btnx--lime" data-go-a href={t.path('/models/compare/')}>{t('Compare them')}</a></div></div>
+        </div>
+        <p class="gx-note">{scaleIn(t)} {sourceIn(t)} <a href={t.path('/models/method/')}>{t('How the marks are given')}</a></p>
+      </div>
+      <p class="m-miss">{t('A model is missing, or a number looks wrong?')} <a href={`mailto:${SITE.email}?subject=${encodeURIComponent('AI models: something is missing')}`}>{t('Tell me')}</a> {t('and it goes on the list.')}</p>
     </section>
 
     {guides.length > 0 && <section class="pg-sec"><h2 class="t-h2">{t('How to choose, job by job')}</h2>
