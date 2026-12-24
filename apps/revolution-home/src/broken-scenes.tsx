@@ -12,6 +12,8 @@ const part = (t: number, a: number, b: number) => Math.min(1, Math.max(0, (t - a
 const ease = (x: number) => (x < .5 ? 4 * x ** 3 : 1 - (-2 * x + 2) ** 3 / 2);
 const css = (o: Record<string, string | number>) => o as CSSProperties;
 const n0 = (v: number) => Math.round(v).toLocaleString('en-US');
+/** Money the way the language of the page writes it: €18,400, 18.400 €, 18 400 €. Always 0 to 9, also in Arabic. */
+const eur = (v: number) => new Intl.NumberFormat(document.documentElement.lang || 'en', { style: 'currency', currency: 'EUR', maximumFractionDigits: 0, numberingSystem: 'latn' }).format(Math.round(v));
 
 /** 0 to 1 and back, from wherever it stands. With reduced motion it lands at once. */
 function useProgress(on: boolean, ms = 1100) {
@@ -70,7 +72,7 @@ const LeadList = ({ t, num }: { t: number; num: number }) => (
         <div key={who} className={`la__tr${i === 0 ? ' is-sel' : ''}`}>
           <span className="la__who"><i translate="no">{ini(who)}</i><span><b translate="no">{who}</b><small translate="no">{co}</small></span></span>
           <span>{src}</span>
-          <span translate="no">€{n0(val)}</span>
+          <span translate="no">{eur(val)}</span>
           <span className="la__wait"><i><i style={css({ '--k': v / 33 })} /></i><b>{Math.round(v)} h</b><em className="la__pill"><span style={{ opacity: 1 - k }}>No reply</span><span className="is-ok" style={{ opacity: k }}>Replied</span></em></span>
           <span className="la__own" translate="no"><i>{own}</i></span>
         </div>); })}
@@ -88,7 +90,7 @@ const Ads = ({ t }: { t: number }) => {
     <div className="bs-flow" style={css({ '--h': `${g + c + br + GAP * 2}px` })}>
       <span className="bs-flow__src" style={css({ '--y': `${top}px`, '--s': `${g + c + br}px` })}>
         <i style={{ clipPath: `inset(${g * t}px 0 0 0)` }} />
-        <b>€{n0(mix(680, 490, t))}</b><small>a day</small>
+        <b translate="no">{eur(mix(680, 490, t))}</b><small>a day</small>
       </span>
       <svg viewBox={`0 0 100 ${g + c + br + GAP * 2}`} preserveAspectRatio="none" aria-hidden="true">
         <Flow a={top} b={0} h={g} cls="is-ghost" o={t} />
@@ -97,9 +99,9 @@ const Ads = ({ t }: { t: number }) => {
         <Flow a={top + g + c} b={g + c + GAP * 2} h={br} cls="" />
       </svg>
       <ul>
-        <li className={t > .5 ? 'is-out' : 'is-hot'} style={{ height: g }}><b translate="no">Generic software</b><span>€{n0(mix(190, 0, t))}</span></li>
-        <li style={{ height: c }}><b>Competitors</b><span>€280</span></li>
-        <li style={{ height: br }}><b>Brand</b><span>€210</span></li>
+        <li className={t > .5 ? 'is-out' : 'is-hot'} style={{ height: g }}><b translate="no">Generic software</b><span translate="no">{eur(mix(190, 0, t))}</span></li>
+        <li style={{ height: c }}><b>Competitors</b><span translate="no">{eur(280)}</span></li>
+        <li style={{ height: br }}><b>Brand</b><span translate="no">{eur(210)}</span></li>
       </ul>
     </div>
   );
@@ -142,7 +144,7 @@ const Reports = ({ t }: { t: number }) => (
       {[REPORTS[0], REPORTS[2], REPORTS[1]].map(([k, , vs]) => <path key={k} className={k === 'Sales' ? 'is-ink' : 'is-line'} d={line(vs.map((v, i) => mix(v, REPORTS[1][2][i], t)))} />)}
     </svg>
     <ul>{REPORTS.map(([k, v], i) => { const now = mix(v, 417, t); return (
-      <li key={k} className={k === 'Sales' ? 'is-key' : ''} style={css({ '--y': `${mix(y4(v), y4(417) + (i - 1) * 42, t)}px` })}><span>{k}</span><b>€{n0(now)},000</b></li>); })}</ul>
+      <li key={k} className={k === 'Sales' ? 'is-key' : ''} style={css({ '--y': `${mix(y4(v), y4(417) + (i - 1) * 42, t)}px` })}><span>{k}</span><b translate="no">{eur(Math.round(now) * 1000)}</b></li>); })}</ul>
   </div>
 );
 
@@ -180,12 +182,12 @@ const Visits = ({ t }: { t: number }) => (
   </div>
 );
 
-type Scene = { bar: string; from: number; to: number; pre?: string; unit?: string; suf?: string; cap: string; card: string; why: string; cta: string; done: string; art: (p: { t: number }) => ReactNode };
+type Scene = { bar: string; from: number; to: number; /** the number is money, in units of this many euros */ eur?: number; unit?: string; suf?: string; cap: string; card: string; why: string; cta: string; done: string; art: (p: { t: number }) => ReactNode };
 export const SCENES: Record<string, Scene> = {
   'leads-go-cold': { bar: 'New leads', from: 26, to: 1, unit: 'h', cap: 'Average wait for a first reply', card: 'Reply to Daniel Park', why: 'Hi Daniel, the new quote is attached.', cta: 'Approve and send', done: 'Sent', art: Leads },
-  'ad-budget-leaks': { bar: 'Google Ads', from: 190, to: 0, pre: '€', cap: 'Daily spend that brings no calls', card: 'Pause Generic software', why: 'No booked call in 30 days.', cta: 'Approve pause', done: 'Paused', art: Ads },
+  'ad-budget-leaks': { bar: 'Google Ads', from: 190, to: 0, eur: 1, cap: 'Daily spend that brings no calls', card: 'Pause Generic software', why: 'No booked call in 30 days.', cta: 'Approve pause', done: 'Paused', art: Ads },
   'funnel-drops': { bar: 'Demo requests', from: 88, to: 64, suf: '%', cap: 'Leave at the form', card: 'Test a shorter form', why: 'Four fields instead of nine.', cta: 'Start the test', done: 'Tested', art: Funnel },
-  'nobody-trusts-the-number': { bar: 'Pipeline this month', from: 121, to: 0, pre: '€', suf: ',000', cap: 'Gap between the highest and the lowest report', card: 'One definition of pipeline', why: 'Open CRM deals, each counted once.', cta: 'Approve', done: 'Approved', art: Reports },
+  'nobody-trusts-the-number': { bar: 'Pipeline this month', from: 121, to: 0, eur: 1000, cap: 'Gap between the highest and the lowest report', card: 'One definition of pipeline', why: 'Open CRM deals, each counted once.', cta: 'Approve', done: 'Approved', art: Reports },
   'crm-is-a-mess': { bar: 'Companies', from: 3, to: 1, cap: 'Records of one company', card: 'Merge into one record', why: 'Same phone number, same address.', cta: 'Approve merge', done: 'Merged', art: Crm },
   'internal-tool': { bar: 'Site visits', from: 1, to: 0, cap: 'Visits without a technician', card: 'Give it to Lena', why: 'She is free on Tuesday morning.', cta: 'Assign', done: 'Lena has it', art: Visits },
 };
@@ -238,7 +240,7 @@ export function BrokenScene({ slug, on }: { slug: string; on: boolean }) {
         <div className="bs__main">
           {slug === 'leads-go-cold' ? <LeadList t={t} num={num} /> : <>
             <div className="bs__bar"><b>{s.bar}</b><span>Sample data</span></div>
-            <div className="bs__num"><p><b>{s.pre}{n0(num)}{s.suf && !(s.suf === ',000' && num < .5) ? s.suf : ''}</b>{s.unit && <small>{s.unit}</small>}</p><span>{s.cap}</span></div>
+            <div className="bs__num"><p><b translate="no">{s.eur ? eur(Math.round(num) * s.eur) : `${n0(num)}${s.suf ?? ''}`}</b>{s.unit && <small>{s.unit}</small>}</p><span>{s.cap}</span></div>
             <div className="bs__art"><Art t={t} /></div>
           </>}
         </div>

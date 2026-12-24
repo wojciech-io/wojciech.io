@@ -109,3 +109,62 @@ describe('localized insight articles', () => {
     }
   });
 });
+
+/** Languages translated in batches: English articles without a translation yet are fine. */
+const BATCH_LOCALES = ['dk', 'no', 'jp', 'ar'] as const;
+
+describe.each(BATCH_LOCALES)('insight articles translated so far: %s', (locale) => {
+  const slugsIn = (dir: string) =>
+    readdirSync(join(ROOT.pathname, dir))
+      .filter((f) => f.endsWith('.mdx'))
+      .map((f) => f.replace(/\.mdx$/, ''));
+  const slugs = slugsIn(locale);
+  const own = (slug: string) => readFileSync(join(ROOT.pathname, locale, `${slug}.mdx`), 'utf8');
+  const english = (slug: string) => readFileSync(join(ROOT.pathname, `${slug}.mdx`), 'utf8');
+
+  it('has articles, each named after its English source', () => {
+    expect(slugs.length).toBeGreaterThan(0);
+    const sources = new Set(slugsIn('.'));
+    expect(slugs.filter((slug) => !sources.has(slug))).toEqual([]);
+    for (const slug of slugs) {
+      expect(frontmatterValue(own(slug), 'locale'), slug).toBe(locale);
+      expect(frontmatterValue(own(slug), 'translationOf'), slug).toBe(slug);
+    }
+  });
+
+  it('keeps no English prose: every long text line differs from the source', () => {
+    const kept: string[] = [];
+    for (const slug of slugs) {
+      const source = new Set(english(slug).split('\n'));
+      for (const line of own(slug).split('\n')) {
+        // Source quotes and claims stay in the language of the source.
+        if (/^\s+(- url|quote|claim|checkedAt):/.test(line)) continue;
+        const words = line.replace(/https?:\S+/g, '').match(/\b[a-z]{3,}\b/g) ?? [];
+        if (words.length > 8 && source.has(line)) kept.push(`${slug}: ${line.trim().slice(0, 80)}`);
+      }
+    }
+    expect(kept).toEqual([]);
+  });
+
+  it('keeps the price and percentage figures of the source', () => {
+    const figures = (text: string) => [...new Set(text.match(/\$\d[\d.,]*\d|\$\d|\d+\.\d+%/g) ?? [])].sort();
+    for (const slug of slugs) expect(figures(own(slug)), slug).toEqual(figures(english(slug)));
+  });
+
+  it('has no redirect left that would hide the article', () => {
+    const rules = readFileSync(new URL('../../public/_redirects', import.meta.url), 'utf8').split('\n').map((line) => line.split(/\s+/)[0]);
+    const pages = [`/${locale}/insights/`, ...slugs.map((slug) => `/${locale}/insights/${slug}/`)];
+    expect(pages.filter((page) => rules.includes(page) || rules.includes(page.slice(0, -1)))).toEqual([]);
+  });
+
+  it('links to its own language where the article exists, to English where it does not', () => {
+    const wrong: string[] = [];
+    for (const slug of slugs) {
+      for (const [, prefix, target] of own(slug).matchAll(/\]\((\/[a-z]{2})?\/insights\/([a-z0-9-]+)\//g)) {
+        const expected = slugs.includes(target) ? `/${locale}` : undefined;
+        if (prefix !== expected) wrong.push(`${slug}: ${prefix ?? ''}/insights/${target}/`);
+      }
+    }
+    expect(wrong).toEqual([]);
+  });
+});

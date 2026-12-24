@@ -26,7 +26,7 @@ const insights = defineCollection({
     // reads "Claude Fable 5 vs Opus 4.8 vs Sonnet 4.6" or just "Claude".
     models: z.array(z.string()).optional(),
     category: z.enum(['AI Systems', 'AI Marketing', 'GTM Architecture', 'Operator Playbooks', 'Products']).optional(),
-    locale: z.enum(ALL_LOCALES).default('en'),
+    locale: z.enum([...ALL_LOCALES, 'ar']).default('en'),
     translationOf: z.string().optional(),
     // External claims this article rests on, so scripts/check-sources.mjs can
     // re-read them on a schedule. A comparison post is true on the day it ships

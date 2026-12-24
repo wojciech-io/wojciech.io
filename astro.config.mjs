@@ -93,7 +93,7 @@ function mountNewSiteAtRoot() {
   };
 }
 
-const articleLocales = ALL_LOCALES;
+const articleLocales = [...ALL_LOCALES, 'ar'];
 /** @returns {Map<string, string>} locale:slug → the day the article last changed (YYYY-MM-DD): updatedAt, else publishedAt */
 function buildArticleDateMap() {
   const map = new Map();
@@ -146,7 +146,7 @@ const serializeSitemapItem = (/** @type {any} */ item) => {
   delete rest.lastmod;
   const lastmod = sitemapLastmod(path, lastmodSources);
   const withDay = (/** @type {Record<string, unknown>} */ extra) => ({ ...rest, ...extra, ...(lastmod ? { lastmod } : {}) });
-  if (/^\/(?:(?:de|dk|no|jp|it|es|pl)\/)?insights\/[^/]+\/$/.test(path)) return withDay({ changefreq: 'monthly', priority: 0.8 });
+  if (/^\/(?:(?:de|dk|no|jp|it|es|pl|ar)\/)?insights\/[^/]+\/$/.test(path)) return withDay({ changefreq: 'monthly', priority: 0.8 });
   if (path === '/') return withDay({ changefreq: 'weekly', priority: 1.0 });
   if (path === '/insights/') return withDay({ changefreq: 'weekly', priority: 0.9 });
   if (['/about/', '/work/', '/ai-systems/', '/contact/', '/now/', '/resources/'].includes(path)) return withDay({ changefreq: 'monthly', priority: 0.7 });

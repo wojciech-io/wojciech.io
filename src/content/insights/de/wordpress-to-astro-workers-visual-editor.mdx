@@ -1,0 +1,165 @@
+---
+title: "Von WordPress zu Astro mit einem Editor, den das Team nutzen kann"
+seoTitle: "WordPress zu Astro auf Workers, mit visuellem Editor"
+description: "Wie ich die WordPress-Website einer SaaS-Firma auf Astro und Cloudflare Workers umzog: Editor auf der Seite, freigegebene Releases, getestete Redirects."
+publishedAt: "2026-12-19"
+tags:
+  - Website migration
+  - Astro
+  - Cloudflare Workers
+  - Redirects
+  - Consent
+category: "Operator Playbooks"
+coverType: "product"
+coverImage: "/images/insights/wordpress-to-astro-workers-visual-editor.webp"
+featured: false
+draft: false
+tldr:
+  - "Das Team bearbeitet Texte, Bilder und Filme auf einer privaten Kopie der Website. Ein Admin gibt einen freigegebenen Stand für die Produktion frei, und ein Schritt nimmt ihn zurück"
+  - "Jede alte URL bekam ein Jahr an Analyse- und Suchdaten und eine Entscheidung. Tests prüfen jede Redirect-Regel und schlagen bei einer Kette oder Schleife fehl"
+  - "Die Geschwindigkeit wird vor und nach dem Umzug auf dieselbe Weise gemessen. Die Zahlen in diesem Artikel sind Beispielwerte und keine Ergebnisse der Firma"
+faq:
+  - q: "Warum eine Marketing-Website von WordPress wegziehen?"
+    a: "Hier aus drei Gründen: Jede Textänderung wartete auf einen Entwickler, die Seiten waren auf dem Handy langsam, und aus Jahren mit Plugins blieben Redirects, die niemand erklären konnte. Eine statische Website löst das Tempo. Editor und Release-Ablauf lösen das Warten."
+  - q: "Können Leute ohne Programmierkenntnisse eine Astro-Website bearbeiten?"
+    a: "Ja, mit einem dafür gebauten Editor. Hier bearbeiten sie Texte, Bilder und Filme auf einer privaten Kopie der Website, und der Admin veröffentlicht einen freigegebenen Stand. Layout, Preise, Formulare und Links bleiben außerhalb des Editors."
+  - q: "Wie behält man bei einer Migration den Suchtraffic?"
+    a: "Listen Sie jede alte URL mit einem Jahr an Analyse- und Suchdaten auf, entscheiden Sie über jede einzeln und testen Sie jeden Redirect vor der Umstellung. Ein Test, der bei einer Kette, einer Schleife oder einem fehlenden Ziel fehlschlägt, findet, was beim Durchklicken übersehen wird."
+  - q: "Wer hat den Code geschrieben?"
+    a: "Parallele Claude-Code-Sitzungen haben unter meiner Leitung das meiste geschrieben, und ich habe das Ergebnis geprüft."
+  - q: "Ist der Editor Teil der Produktionsseite?"
+    a: "Nein. Der Produktions-Build enthält ihn nicht, und ein Test lässt den Build scheitern, falls er auftaucht."
+locale: "de"
+translationOf: "wordpress-to-astro-workers-visual-editor"
+---
+
+Eine Softwarefirma in einem vertikalen B2B-Markt hatte eine WordPress-Website. Jede Textänderung wartete auf einen Entwickler. Auf dem Handy waren die Seiten langsam. Jahre voller Plugins hatten Redirects hinterlassen, die niemand erklären konnte. Und der Umzug durfte die Firma keinen Suchtraffic kosten.
+
+Ich habe den Neubau geleitet, vom ersten Commit bis zur Umstellung der Domain. Es ist statisches Astro auf Cloudflare Workers, das Team bearbeitet es direkt auf der Seite, und in die Produktion gelangt immer nur ein Stand, den jemand freigegeben hat.
+
+Die Zahlen unten und im weiteren Artikel sind Beispielwerte. Sie zeigen den Umfang der Arbeit und sind keine Ergebnisse der Firma.
+
+<StatRow cols={4}>
+  <Stat value="212" label="alte URLs mit einer Entscheidung" sub="Beispielwert" />
+  <Stat value="96" label="Redirect-Regeln" sub="Beispielwert" />
+  <Stat value="95" label="Lighthouse Performance, mobil" sub="Beispielwert, alte Website 60" />
+  <Stat value="0" label="optionale Anfragen vor der Einwilligung" sub="diese Regel prüft ein Test in der Produktion" />
+</StatRow>
+
+## Warum das Team einen visuellen Editor bekam
+
+Die erste Idee war ein Headless CMS mit Formularen. Die zweite war ein einfaches Textfeld. Beide verloren aus demselben Grund: Menschen denken in Seiten und nicht in Feldern. Niemand will in einem Formular nach „Hero-Untertitel, Variante B“ suchen. Man will den Satz anklicken, den man meint, und ihn ändern.
+
+Deshalb lebt der Editor auf einer privaten Kopie der Website. Sie öffnen eine Seite und überschreiben den Satz, den Sie meinen. Ein neues Bild ziehen Sie auf das alte, und ein Kommentar wird an die Stelle geheftet, um die es geht. Jedes Speichern ist ein Commit, jede Änderung hat also einen Autor, eine Uhrzeit und einen Weg zurück.
+
+<ThemePair
+  light="/images/insights/wordpress-astro-release-editor-light.webp"
+  dark="/images/insights/wordpress-astro-release-editor-dark.webp"
+  width={1600}
+  height={1000}
+  alt="Der Editor auf der privaten Kopie: eine Überschrift, die direkt auf der Seite bearbeitet wird, ein angehefteter Kommentar mit Annehmen und Antworten und ein Release-Bereich mit drei freigegebenen Änderungen, einer wartenden, den bestandenen Prüfungen und der Schaltfläche für die Veröffentlichung in der Produktion"
+  url="fernwood.example"
+  caption="Der Editor, nachgebaut mit fiktiven Daten. Drei Änderungen sind freigegeben, eine wartet, und nur die freigegebenen gehen hinaus."
+/>
+
+Der Editor hat feste Grenzen, und der Server setzt sie durch. Kein Trick im Browser kommt daran vorbei.
+
+<DataTable
+  columns={[
+    { key: "can", label: "Der Editor kann" },
+    { key: "cannot", label: "Der Editor kann nicht" },
+  ]}
+  rows={[
+    { can: "Text direkt auf der Seite ändern", cannot: "Layout oder Reihenfolge der Abschnitte ändern" },
+    { can: "Bilder, Filme und Icons ersetzen", cannot: "Farben, Buttons oder Links ändern" },
+    { can: "Kommentare anheften und annehmen", cannot: "Preise oder Formulare ändern" },
+    { can: "Verlauf zeigen, Vorschau und Wiederherstellung", cannot: "Menü oder Footer ändern" },
+    { can: "Eine Seite abschalten, mit Redirect auf eine Ersatzseite", cannot: "Ohne Release in die Produktion veröffentlichen" },
+    { can: "Einen neuen Artikel anlegen", cannot: "Im Produktions-Build existieren" },
+  ]}
+/>
+
+## Nur ein freigegebener Stand geht in die Produktion
+
+<ProcessFlow
+  steps={[
+    { label: "Bearbeiten", body: "Jemand ändert Text oder ein Bild auf der privaten Kopie. Das Speichern ist ein Commit in einen privaten Branch." },
+    { label: "Freigeben", body: "Kommentare werden an die Stelle geheftet und vor dem Release angenommen." },
+    { label: "Veröffentlichen", body: "Der Admin veröffentlicht einen Stand. Die private Kopie baut ihn und führt zuerst ihre Prüfungen aus." },
+    { label: "Zurücknehmen", body: "Ein Schritt bringt das vorherige Release zurück, als neuer Commit geschrieben." },
+  ]}
+/>
+
+Ein Job prüft alle paar Minuten und schiebt die Produktion nur weiter, wenn die private Kopie den Commit des Releases bereits ausliefert. Veröffentlichen kann nur eine Person. Das bin ich.
+
+Das Zurücknehmen schreibt den Verlauf nie um. Es erzeugt einen neuen Commit mit dem vorherigen Inhalt, und ein Test schlägt fehl, wenn irgendetwas im Release-Ablauf einen Force-Push versucht. Der Produktions-Build enthält keinen Editor, und auch das prüft ein Test.
+
+## Jede alte URL bekam eine Entscheidung
+
+Ich habe jede alte URL aus der Sitemap, einem Crawl, einem Jahr Landingpages aus der Webanalyse und einem Jahr Suchklicks aufgelistet. Jede Zeile bekam diese Belege und eine Entscheidung: behalten, verschieben, zusammenlegen oder stilllegen. In den Beispielwerten oben werden aus 212 alten URLs 96 Regeln. Eine stillgelegte Seite ohne Nachfolger antwortet, dass es sie nicht mehr gibt, statt Besucher zu etwas Unpassendem zu schicken.
+
+Die Redirects, die sich in den Plugins der alten Website angesammelt hatten, kamen in dieselbe Liste, damit kein alter Redirect als zweiter Sprung überlebt. Tests führen jede Regel in einem lokalen Worker aus und noch einmal auf der privaten Kopie. Sie schlagen bei einer Kette, einer Schleife oder einem Ziel fehl, das nicht antwortet.
+
+<ThemePair
+  light="/images/insights/wordpress-astro-redirect-tests-light.webp"
+  dark="/images/insights/wordpress-astro-redirect-tests-dark.webp"
+  width={1600}
+  height={1000}
+  alt="Ein Redirect-Testlauf: Übersichtskacheln für alte URLs mit Entscheidung, getestete Regeln, null Ketten, null Schleifen und einen Fehler sowie eine Tabelle alter URLs mit Status, Ziel, Sprüngen und Ergebnis, in der eine zusammengelegte Seite auf ein Ziel zeigt, das mit 404 antwortet"
+  url="fernwood.example"
+  caption="Ein Testlauf, nachgebaut mit fiktiven Daten. Der eine Fehler ist der nützliche Teil: Eine zusammengelegte Seite zeigte auf ein Ziel, das es noch nicht gab."
+/>
+
+Die Inhalte zogen per Skript um und nicht von Hand. Artikel wurden Wort für Wort importiert, und der Import stoppt bei jedem veränderten Wort. Bilder wurden einmal konvertiert, in zwei Breiten, wodurch die Mediathek viel leichter wurde. Alte Mediendateien antworten weiter unter ihren alten Pfaden, weil andere Websites und alte Newsletter darauf verlinken. Das alte WordPress bleibt nur als Backup.
+
+## Einwilligung ohne das bezahlte Tool
+
+Ein eigenes Banner ersetzte das bezahlte Consent-Tool. Die Regeln sind kurz. Vor der Einwilligung lädt nichts Optionales. Keine Antwort gilt als Nein. Annehmen und Ablehnen sehen gleich aus. Die Antwort wird mit der Version der Richtlinie gespeichert, und wenn sich die Richtlinie ändert, wird neu gefragt.
+
+Ein Test in der Produktion lädt die Seite, zeichnet jede Anfrage vor einer Antwort auf und schlägt fehl, wenn eine davon an eine Analyse- oder Werbedomain geht.
+
+## Tempo und Barrierefreiheit, zweimal gleich gemessen
+
+<DataTable
+  columns={[
+    { key: "page", label: "Seite und Gerät" },
+    { key: "perf", label: "Performance" },
+    { key: "rest", label: "Barrierefreiheit, SEO, Best Practices" },
+  ]}
+  rows={[
+    { page: "Neue Startseite, mobil", perf: "95", rest: "96, 100, 92" },
+    { page: "Neue Startseite, Desktop", perf: "100", rest: "96, 100, 92" },
+    { page: "Alte Startseite, mobil", perf: "60", rest: "nicht verglichen" },
+  ]}
+/>
+
+Die Zahlen in dieser Tabelle sind Beispielwerte. Übertragbar ist die Methode: eine Lighthouse-Version und dieselben Seiten auf beiden Geräten, gemessen vor und nach dem Umzug und mit Datum und Build notiert. Laborwerte aus einem lokalen Produktions-Build sind keine Felddaten von echten Besuchern, deshalb mische ich beides nicht. Ein axe-Scan in mehreren Breiten läuft mit.
+
+## Wer was gemacht hat
+
+Ich habe den Stack und die Richtung des Editors gewählt, über jeden Redirect entschieden, Hosting und DNS eingerichtet und halte den Release-Knopf. Parallele Claude-Code-Sitzungen haben unter meiner Leitung den größten Teil des Codes geschrieben, und ich habe das Ergebnis geprüft. Texte und Redaktion lagen bei der Content-Leitung.
+
+<Callout type="tip" title="Nehmen Sie die Checkliste">
+  Die Prüfungen aus diesem Umzug stehen in einer [Checkliste für die WordPress-Migration](/resources/wordpress-migration-checklist/) (auf Englisch): 20 Punkte mit je einer Bestehensbedingung, fünf Haltepunkte und eine Vorlage für die Redirect-Liste mit Beispielzeilen. Die Fallseite heißt [Website-Neubau mit visuellem Editor](/de/work/saas-website-rebuild/).
+</Callout>
+
+## Was in diesem Artikel fehlt
+
+Keine Zahlen zu Traffic, Anmeldungen oder Umsatz und keine gemessenen Ergebnisse: Jede Zahl hier ist ein Beispielwert. Seit dem Start liefen die meisten Änderungen an der Produktion über Pull Requests und nicht über den Release-Knopf des Editors. Diese Aufteilung wollte ich: Der Editor ist für Texte, Bilder und Artikel da, und alles Strukturelle geht durch ein Code-Review.
+
+## Häufige Fragen
+
+<FAQ
+  schema={false}
+  items={[
+    { question: "Warum eine Marketing-Website von WordPress wegziehen?", answer: "Hier aus drei Gründen: Jede Textänderung wartete auf einen Entwickler, die Seiten waren auf dem Handy langsam, und aus Jahren mit Plugins blieben Redirects, die niemand erklären konnte. Eine statische Website löst das Tempo. Editor und Release-Ablauf lösen das Warten." },
+    { question: "Können Leute ohne Programmierkenntnisse eine Astro-Website bearbeiten?", answer: "Ja, mit einem dafür gebauten Editor. Hier bearbeiten sie Texte, Bilder und Filme auf einer privaten Kopie der Website, und der Admin veröffentlicht einen freigegebenen Stand. Layout, Preise, Formulare und Links bleiben außerhalb des Editors." },
+    { question: "Wie behält man bei einer Migration den Suchtraffic?", answer: "Listen Sie jede alte URL mit einem Jahr an Analyse- und Suchdaten auf, entscheiden Sie über jede einzeln und testen Sie jeden Redirect vor der Umstellung. Ein Test, der bei einer Kette, einer Schleife oder einem fehlenden Ziel fehlschlägt, findet, was beim Durchklicken übersehen wird." },
+    { question: "Wer hat den Code geschrieben?", answer: "Parallele Claude-Code-Sitzungen haben unter meiner Leitung das meiste geschrieben, und ich habe das Ergebnis geprüft." },
+    { question: "Ist der Editor Teil der Produktionsseite?", answer: "Nein. Der Produktions-Build enthält ihn nicht, und ein Test lässt den Build scheitern, falls er auftaucht." },
+  ]}
+/>
+
+*Personen und Daten in den Screenshots sind fiktiv, und jede Zahl ist ein Beispielwert. Ich habe die Ansichten für diesen Artikel nachgebaut. Der Ablauf und die Prüfungen sind echt.*
+
+**Zum Weiterlesen:** [Eine große B2B-Website umziehen, ohne die Pipeline zu verlieren](/insights/enterprise-website-replatform-without-losing-pipeline/) (auf Englisch) · [Von Framer zu Astro: die Entscheidung zwischen Bauen und Kaufen hinter dieser Website](/insights/framer-to-astro-build-vs-buy-website-rebuild/) (auf Englisch) · [Was Ihre SaaS-Tools kosten und welchen Wachstumszahlen Sie trauen können](/de/insights/saas-tool-costs-ledger-growth-dashboard/)
