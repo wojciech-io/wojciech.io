@@ -49,6 +49,35 @@ const Leads = ({ t }: { t: number }) => (
   </div>
 );
 
+/* The leads scene is the list itself: nine people, where each came from, what the deal is worth and how long they have
+   waited. The nine waits average 26 h before and 1 h after, the number on top. */
+const LEADS: [string, string, string, number, number, string][] = [
+  ['Daniel Park', 'Northwind', 'Demo request', 18400, 31, 'MK'], ['Maya Chen', 'Lumen Labs', 'Pricing page', 9200, 21, 'MK'],
+  ['Tom Reed', 'Harbor & Co', 'Referral', 26000, 26, 'AS'], ['Priya Nair', 'Fieldstone', 'Demo request', 12700, 19, 'AS'],
+  ['Lukas Weber', 'Kettle', 'Webinar', 6300, 33, 'MK'], ['Sara Lindqvist', 'Orbit Freight', 'Pricing page', 14900, 26, 'JB'],
+  ['Ines Duarte', 'Pallet', 'Referral', 21500, 24, 'JB'], ['Jonas Meyer', 'Brightwell', 'Demo request', 8800, 28, 'AS'], ['Aiko Tanaka', 'Meridian', 'Webinar', 11200, 26, 'MK'],
+];
+const ini = (n: string) => n.split(' ').map((x) => x[0]).join('');
+const LeadList = ({ t, num }: { t: number; num: number }) => (
+  <>
+    <div className="la__top">
+      <p className="la__ttl"><b>New leads</b><span>Sample data</span></p>
+      <p className="la__kpi"><small>Average wait for a first reply</small><b>{n0(num)} h</b></p>
+    </div>
+    <div className="la__tb">
+      <div className="la__tr la__th"><span>Lead</span><span>Source</span><span>Value</span><span>First reply</span><span>Owner</span></div>
+      {LEADS.map(([who, co, src, val, h, own], i) => { const k = part(t, i * .07, .44 + i * .07), v = mix(h, 1, k); return (
+        <div key={who} className={`la__tr${i === 0 ? ' is-sel' : ''}`}>
+          <span className="la__who"><i translate="no">{ini(who)}</i><span><b translate="no">{who}</b><small translate="no">{co}</small></span></span>
+          <span>{src}</span>
+          <span translate="no">€{n0(val)}</span>
+          <span className="la__wait"><i><i style={css({ '--k': v / 33 })} /></i><b>{Math.round(v)} h</b><em className="la__pill"><span style={{ opacity: 1 - k }}>No reply</span><span className="is-ok" style={{ opacity: k }}>Replied</span></em></span>
+          <span className="la__own" translate="no"><i>{own}</i></span>
+        </div>); })}
+    </div>
+  </>
+);
+
 /* ---------- 2. Ads: where the money of one day goes ---------- */
 const PX = .265, GAP = 20;
 const Flow = ({ a, b, h, cls, o }: { a: number; b: number; h: number; cls: string; o?: number }) =>
@@ -161,24 +190,33 @@ export const SCENES: Record<string, Scene> = {
   'internal-tool': { bar: 'Site visits', from: 1, to: 0, cap: 'Visits without a technician', card: 'Give it to Lena', why: 'She is free on Tuesday morning.', cta: 'Assign', done: 'Lena has it', art: Visits },
 };
 
+const ICON: Record<string, Parameters<typeof Ph>[0]['n']> = { 'leads-go-cold': 'envelope-simple', 'ad-budget-leaks': 'megaphone', 'funnel-drops': 'funnel', 'nobody-trusts-the-number': 'chart-line-up', 'crm-is-a-mess': 'address-book', 'internal-tool': 'van' };
+
+/** How long the before state stands, once the decision card is on screen, before the scene presses its own button. */
+const WAIT = 2000;
+
 export function BrokenScene({ slug, on }: { slug: string; on: boolean }) {
   const s = SCENES[slug], Art = s.art;
-  const ref = useRef<HTMLDivElement>(null);
+  const card = useRef<HTMLDivElement>(null);
   const [done, setDone] = useState(false);
+  const [wait, setWait] = useState(false);
   const [press, setPress] = useState(false);
   const timers = useRef<number[]>([]);
-  const stop = () => { timers.current.forEach(clearTimeout); timers.current = []; setPress(false); };
-  // plays once every time the problem is opened, as soon as enough of it is on screen
+  const stop = () => { timers.current.forEach(clearTimeout); timers.current = []; setWait(false); setPress(false); };
+  // Plays once every time the problem is opened. It waits for the decision card, the lowest part of the scene, to be on
+  // screen: the press of the button is what explains the change, so it must not happen under the fold. While it waits
+  // a line runs along the button (WAIT ms, the same in broken.css), so the press does not come from nowhere.
   useEffect(() => {
-    if (!on || !ref.current) return;
+    if (!on || !card.current) return;
     setDone(false);
     if (calm()) { setDone(true); return; }
     const io = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       io.disconnect();
-      timers.current = [window.setTimeout(() => setPress(true), 1700), window.setTimeout(() => { setPress(false); setDone(true); }, 1880)];
-    }, { threshold: .55 });
-    io.observe(ref.current);
+      setWait(true);
+      timers.current = [window.setTimeout(() => { setWait(false); setPress(true); }, WAIT), window.setTimeout(() => { setPress(false); setDone(true); }, WAIT + 180)];
+    }, { threshold: .9 });
+    io.observe(card.current);
     return () => { io.disconnect(); stop(); };
   }, [on]);
   const decide = (v: boolean) => (e: MouseEvent<HTMLButtonElement>) => {
@@ -189,16 +227,26 @@ export function BrokenScene({ slug, on }: { slug: string; on: boolean }) {
   const t = useProgress(done);
   const num = mix(s.from, s.to, t);
   return (
-    <div className="bs" ref={ref} data-scene={slug}>
+    <div className="bs" data-scene={slug}>
+      <i className="bs__plate" />
       <div className="bs__win">
-        <div className="bs__bar"><b>{s.bar}</b><span>Sample data</span></div>
-        <div className="bs__num"><p><b>{s.pre}{n0(num)}{s.suf && !(s.suf === ',000' && num < .5) ? s.suf : ''}</b>{s.unit && <small>{s.unit}</small>}</p><span>{s.cap}</span></div>
-        <div className="bs__art"><Art t={t} /></div>
+        {/* the six problems are six views of one workspace: the open one is lit */}
+        <div className="bs__side" aria-hidden="true">
+          <p className="bs__ws" translate="no"><i>N</i><b>Northbeam</b><Ph n="caret-down" /></p>
+          <ul>{Object.entries(SCENES).map(([k, v]) => <li key={k} className={k === slug ? 'is-on' : undefined}><Ph n={ICON[k]} /><span>{v.bar}</span></li>)}</ul>
+        </div>
+        <div className="bs__main">
+          {slug === 'leads-go-cold' ? <LeadList t={t} num={num} /> : <>
+            <div className="bs__bar"><b>{s.bar}</b><span>Sample data</span></div>
+            <div className="bs__num"><p><b>{s.pre}{n0(num)}{s.suf && !(s.suf === ',000' && num < .5) ? s.suf : ''}</b>{s.unit && <small>{s.unit}</small>}</p><span>{s.cap}</span></div>
+            <div className="bs__art"><Art t={t} /></div>
+          </>}
+        </div>
       </div>
-      <div className={`bs__card${done ? ' is-done' : ''}`}>
+      <div ref={card} className={`bs__card${done ? ' is-done' : ''}`}>
         <b>{s.card}</b><p>{s.why}</p>
         <div className="bs__act">
-          <button type="button" className={`bs__yes${press ? ' is-press' : ''}`} disabled={done} aria-hidden={done} onClick={decide(true)}>{s.cta}</button>
+          <button type="button" className={`bs__yes${wait ? ' is-wait' : ''}${press ? ' is-press' : ''}`} disabled={done} aria-hidden={done} onClick={decide(true)}>{s.cta}</button>
           <span className="bs__ok" aria-hidden={!done}><Ph n="check" /><b>{s.done}</b></span>
           <button type="button" className="bs__undo" disabled={!done} aria-hidden={!done} onClick={decide(false)}>Undo</button>
         </div>
