@@ -6,7 +6,9 @@ import { BrokenScene } from './broken-scenes';
 /* Six problems as one list, one open at a time, each with a product scene that shows the fix at work.
    The role (?role=, kept in sessionStorage for /solutions) opens on that role's problem until you pick one yourself,
    and adds that role's line to the open problem. Wide: the scene stands in the right column and the section keeps its
-   height. Phone: the scene opens under the problem, and the row you tapped stays under your finger. */
+   height. Phone: the scene opens under the problem, and the row you tapped stays under your finger.
+   Wide, in view and untouched, the list walks through the problems by itself: a line runs along the open row
+   (broken.css, brk-run) and its end opens the next one. Any pick of yours stops the walk for good. */
 const KEY = 'ws-role';
 const isRole = (v: string | null): v is RoleId => !!v && ROLES.some((r) => r.id === v);
 const startRole = (): RoleId | null => {
@@ -24,20 +26,31 @@ export function Broken({ ask }: { ask?: ReactNode }) {
   const [role, setRole] = useState<RoleId | null>(startRole);
   const [at, setAt] = useState(() => startProblem(role));
   const touched = useRef(new URLSearchParams(location.search).has('problem'));
+  const [auto, setAuto] = useState(() => !touched.current);
+  const [seen, setSeen] = useState(false);
+  const root = useRef<HTMLElement>(null);
   const rows = useRef<(HTMLButtonElement | null)[]>([]);
   /* where the rows stood before a pick: wide screens slide them to their new place, phones keep the tapped one still */
   const was = useRef<{ tops: number[]; keep: number } | null>(null);
   const note = (keep: number) => { was.current = { tops: rows.current.map((b) => b!.getBoundingClientRect().top), keep }; };
   useEffect(() => { if (location.hash === '#broken') document.getElementById('broken')?.scrollIntoView(); }, []);
+  useEffect(() => {
+    if (!auto || !root.current) return;
+    const io = new IntersectionObserver(([e]) => setSeen(e.isIntersecting), { threshold: .35 });
+    io.observe(root.current);
+    return () => io.disconnect();
+  }, [auto]);
+  const walk = (i: number) => { if (auto && i === at) { note(-1); setAt((at + 1) % PROBLEMS.length); } };
   const pickRole = (id: RoleId) => {
     const next = role === id ? null : id;
+    setAuto(false);
     setRole(next);
     note(-1);
     if (next && !touched.current) setAt(ROLES.find((r) => r.id === next)!.def);
     try { next ? sessionStorage.setItem(KEY, next) : sessionStorage.removeItem(KEY); } catch {}
     const u = new URL(location.href); next ? u.searchParams.set('role', next) : u.searchParams.delete('role'); history.replaceState(history.state, '', u);
   };
-  const pick = (i: number, focus = false) => { touched.current = true; if (i !== at) { note(i); setAt(i); } if (focus) rows.current[i]?.focus({ preventScroll: true }); };
+  const pick = (i: number, focus = false) => { touched.current = true; setAuto(false); if (i !== at) { note(i); setAt(i); } if (focus) rows.current[i]?.focus({ preventScroll: true }); };
   useLayoutEffect(() => {
     const w = was.current; was.current = null;
     if (!w) return;
@@ -49,21 +62,22 @@ export function Broken({ ask }: { ask?: ReactNode }) {
   const keys = (e: KeyboardEvent) => {
     const d = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
     const from = rows.current.indexOf(document.activeElement as HTMLButtonElement);
-    if (d && from >= 0) { e.preventDefault(); rows.current[(from + d + PROBLEMS.length) % PROBLEMS.length]?.focus(); }
+    if (d && from >= 0) { e.preventDefault(); setAuto(false); rows.current[(from + d + PROBLEMS.length) % PROBLEMS.length]?.focus(); }
   };
   return (
-    <section className="brk wrap" id="broken" aria-labelledby="brk-h">
+    <section ref={root} className={`brk wrap${auto && seen ? ' is-run' : ''}`} id="broken" aria-labelledby="brk-h">
       <div className="brk__top">
         <h2 className="h2" id="brk-h">What is <mark>broken?</mark></h2>
         <div className="brk__role" role="group" aria-labelledby="brk-iam">
           <span id="brk-iam">I am</span>
-          {ROLES.map((r) => <button key={r.id} type="button" aria-pressed={role === r.id} onClick={() => pickRole(r.id)}>{r.t}</button>)}
+          {/* the same switch as the filter of the cases below, so it reads as something to press */}
+          <div className="hs-filter">{ROLES.map((r) => <button key={r.id} type="button" aria-pressed={role === r.id} onClick={() => pickRole(r.id)}>{r.t}</button>)}</div>
         </div>
       </div>
       <ol className="brk__body" onKeyDown={keys}>
         {PROBLEMS.map((p, i) => (
           <li key={p.slug} className={`brk__it${i === at ? ' is-on' : ''}`}>
-            <h3><button ref={(el) => { rows.current[i] = el; }} type="button" id={`brk-t-${p.slug}`} aria-expanded={i === at} aria-controls={`brk-p-${p.slug}`} onClick={() => pick(i)}>{p.t}</button></h3>
+            <h3><button ref={(el) => { rows.current[i] = el; }} type="button" id={`brk-t-${p.slug}`} aria-expanded={i === at} aria-controls={`brk-p-${p.slug}`} onClick={() => pick(i)} onAnimationEnd={(e) => { if (e.animationName === 'brk-run') walk(i); }}>{p.t}</button></h3>
             <div className="brk__open" id={`brk-p-${p.slug}`} role="region" aria-labelledby={`brk-t-${p.slug}`}>
               <div className="brk__txt">
                 <p>{p.build}</p>
