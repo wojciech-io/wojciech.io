@@ -36,7 +36,7 @@ export const PUBLIC_SECURITY_HEADERS: Record<string, string> = {
     // *.google-analytics.com, not just www: GA4 sends hits to a regional
     // endpoint (region1.google-analytics.com for EU traffic, other regionN
     // elsewhere). Listing only www silently blocked every hit at connect-src.
-    "connect-src 'self' https://*.google-analytics.com https://analytics.google.com https://cloudflareinsights.com https://o4511411558678528.ingest.de.sentry.io https://eu.i.posthog.com https://eu-assets.i.posthog.com https://app.cal.com https://subscribe.wojciech.io",
+    "connect-src 'self' https://*.google-analytics.com https://analytics.google.com https://cloudflareinsights.com https://o4511411558678528.ingest.de.sentry.io https://eu.i.posthog.com https://eu-assets.i.posthog.com https://app.cal.com https://api.cal.com https://subscribe.wojciech.io",
     "font-src 'self'",
     // worker-src: pagefind search uses web workers served from same origin
     "worker-src 'self'",

@@ -6,7 +6,7 @@ import { calSignature } from '../../functions/_utils/lead-core';
 import type { LeadRow } from '../../functions/_utils/lead-db';
 
 /**
- * POST /api/lead (step 1) and the Cal.com webhook (step 2). Real SQL on an
+ * POST /api/lead (the form) and the Cal.com webhook (the booking). Real SQL on an
  * in-memory database, Resend stubbed: the only addresses are on example.test
  * and the stub throws on any other.
  */
