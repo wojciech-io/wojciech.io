@@ -132,6 +132,13 @@ describe('public/_headers', () => {
       for (const rule of rules) expect(rule.path, rule.path).not.toMatch(/:\w/);
     });
 
+    it('keeps the string tables and the bare demos out of search results, and no page', () => {
+      const robots = (urlPath: string) => rules.filter((r) => matches(r.path, urlPath)).flatMap((r) => r.headers['x-robots-tag'] ?? []);
+      expect(robots('/revolution/assets/i18n/table.pl.0123456789.json')).toEqual(['noindex']);
+      expect(robots('/revolution/demos/relora/')).toEqual(['noindex, indexifembedded']);
+      for (const page of ['/', '/pl/', '/solutions/crm-is-a-mess/', '/pl/insights/x/', '/apps/weft/', '/revolution/assets/home/home.js']) expect(robots(page), page).toEqual([]);
+    });
+
     it('keeps hashed chunks for good and nothing else of the bundles', () => {
       expect(cacheControlFor('/revolution/assets/home/chunks/react-FrbPb9NH.js')).toEqual(['public, max-age=31536000, immutable']);
       expect(cacheControlFor('/revolution/assets/demos/chunks/stage-BXBDUO0j.js')).toEqual(['public, max-age=31536000, immutable']);
