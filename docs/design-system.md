@@ -593,7 +593,7 @@ Component docs list source path, public props, intended use, and a minimal examp
 
 ### Widget system v2 (article blocks)
 
-Every article block (Callout, ProTip, DataTable, Stat, StatRow, StatGrid, MetricRow, MetricBoard, MetricDelta, StatCallout, ResultCard, NumberTicker, KeyPoint, KeyTakeaway, TLDR, Steps, ProcessFlow, Flow, AgentFlow, StackLayer, ArticleTimeline, BeforeAfter, Compare, Comparison, DoDont, TwoUp, Grid, PullQuote, ThreadBlock, CaseStudyBlock, Accordion, Tabs, EmbedDeck, Benchmark, ToolCard, TechStack, CodeBlock, Terminal, Screenshot, ThemePair, ImageSlider, AnnotatedImage and the Diagram set) draws from one stylesheet: `packages/mdx-components/styles/widgets.css`. Components import it and carry no styles of their own.
+Every article block (Callout, ProTip, DataTable, Stat, StatRow, StatGrid, MetricRow, MetricBoard, MetricDelta, StatCallout, ResultCard, NumberTicker, KeyPoint, KeyTakeaway, TLDR, Steps, ProcessFlow, Flow, AgentFlow, StackLayer, ArticleTimeline, BeforeAfter, Compare, Comparison, DoDont, TwoUp, Grid, PullQuote, ThreadBlock, CaseStudyBlock, Accordion, Tabs, Benchmark, ToolCard, TechStack, CodeBlock, Terminal, Screenshot, ThemePair, ImageSlider, AnnotatedImage and the Diagram set) draws from one stylesheet: `packages/mdx-components/styles/widgets.css`. Components import it and carry no styles of their own.
 
 Rules the stylesheet follows, and new widgets should too:
 
@@ -605,7 +605,7 @@ Rules the stylesheet follows, and new widgets should too:
 - Inner selectors are written `.w .w-x` (0,2,0) so they beat the prose rules (`.prose-content :where(...)`) without `!important`.
 - Motion is optional: native `<details>` animation behind `@supports (interpolate-size)`, everything off under `prefers-reduced-motion`.
 - Shared parts: `.w-win` is the window frame (Screenshot, CodeBlock, Terminal), `.w-pill` the small fill-only label, `.w-head` the section header (ToolCard, TechStack, Grid). Reuse them before adding a class.
-- A block with a script (CodeBlock, ImageSlider, NumberTicker, EmbedDeck) starts it on `astro:page-load` and skips elements that already carry `data-ready`, so it also works after a client-side navigation. The markup has to read correctly before the script runs.
+- A block with a script (CodeBlock, ImageSlider, NumberTicker) starts it on `astro:page-load` and skips elements that already carry `data-ready`, so it also works after a client-side navigation. The markup has to read correctly before the script runs.
 - Text styles are budgeted: tests/e2e/typography-budget.spec.ts caps /insights/claude-code-vs-clay/ at 24 distinct styles. Take sizes from 11, 12, 14 and 16px, weights from 400 and 600, figures from 24, 40 and 48px at -0.02em, and mono at 13 and 14px.
 - Props and slots are a public contract: articles call them from MDX. Change the markup, not the props.
 
@@ -645,18 +645,6 @@ Client-side interactive components for rich article experiences. Each uses a sin
 **Props:** value (number), prefix? (string), suffix? (string), duration? (number), label? (string), decimals? (number)
 **Use:** Scroll-triggered animated counter. The page carries the final value; the script replays the count-up from zero when the element enters the viewport, and does nothing under reduced motion.
 **Example:** `<NumberTicker value={75} suffix="%" label="Pipeline growth" duration={1500} />`
-
-#### EmbedDeck
-**Path:** `packages/mdx-components/components/EmbedDeck.astro`
-**Props:** slides (Array<{heading?: string, title?: string, body: string, tag?: string}>), title? (string)
-**Use:** Inline mini presentation deck inside articles. A slide's heading is `heading` or `title`. Previous and next buttons plus a dot per slide; the deck is as tall as its tallest slide. Without script it shows the first slide.
-**Example:**
-```mdx
-<EmbedDeck slides={[
-  {title: 'Step 1', body: 'Research phase...'},
-  {title: 'Step 2', body: 'Design phase...'},
-]} title="Project timeline" />
-```
 
 #### CodeBlock
 **Path:** `packages/mdx-components/components/CodeBlock.astro`
