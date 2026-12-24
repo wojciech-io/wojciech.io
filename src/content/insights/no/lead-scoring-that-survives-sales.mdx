@@ -1,0 +1,117 @@
+---
+title: "Lead scoring som salg faktisk bruker"
+seoTitle: "Lead scoring-modeller som salg faktisk bruker"
+description: "Markedsføring bygger scoringsmodellen, salg ignorerer den. En bedre algoritme løser det ikke. Erfaringer fra modellen jeg bygde hos CodiLime."
+publishedAt: "2026-11-12"
+tags:
+  - RevOps
+  - Lead scoring
+  - CRM
+  - Pipeline
+  - GTM
+category: "GTM Architecture"
+locale: "no"
+translationOf: "lead-scoring-that-survives-sales"
+coverType: "chart"
+coverImage: "/images/insights/lead-scoring-that-survives-sales.webp"
+featured: false
+draft: false
+tldr:
+  - "Har ikke salg vært med på å bygge scoringsmodellen, kommer de ikke til å bruke den, uansett hvor god matematikken er"
+  - "Scor kontoen, ikke klikket. Stillingstittel og firmadata sier mer enn e-poståpninger om hvem som kan bli en reell salgsmulighet"
+  - "Scoren er bare halve systemet. Den andre halvdelen er det som skjer i CRM-et i det øyeblikket leadet passerer terskelen"
+  - "Vurder modellen ut fra pipeline og hvor godt overleveringen til salg fungerer, ikke ut fra hvor mange leads den kaller varme"
+faq:
+  - q: "Hvorfor mislykkes de fleste lead scoring-modeller?"
+    a: "Markedsføring bygger dem alene, vekter dem på åpninger og klikk og gir dem til salg som noe ferdig. Salg har ingen grunn til å stole på et tall de ikke har vært med på å definere, så de jobber med sin egen liste, og modellen blir pynt."
+  - q: "Hva bør en lead score egentlig måle?"
+    a: "Fit før atferd. Firmadata, kjøperens rolle og om kontoen ligner dem som allerede har blitt kunder, skal telle mer enn engasjement. Atferd sier noe om timing, ikke om leadet er kvalifisert."
+  - q: "Hvordan vet du at modellen fungerer?"
+    a: "Se på overleveringen til salg og konverteringen til salgsmulighet, ikke på hvor mange leads den kaller varme. Hvis høye scorer ikke konverterer bedre enn lave etter en full syklus, er vektene feil, og modellen må trenes på nytt mot resultatene."
+---
+
+De fleste lead scoring-modeller dør på samme måte. Markedsføring bygger en og vekter den på åpninger og klikk. Så settes det en terskel. Alle leads over den kalles salgsklare. Salg jobber med sin egen liste i stedet. Seks måneder senere står feltet fortsatt i CRM-et, og ingen ser på det.
+
+Det er ikke matematikken som svikter. Salg har ingen grunn til å stole på et tall de ikke har vært med på å definere.
+
+Jeg bygde en scoringsmodell og et traktdashboard som fractional GTM- og growth-ansvarlig hos [CodiLime](https://codilime.com), et B2B-selskap som selger sky- og nettverkssikkerhet til tekniske kjøpere. Det som gjorde at modellen ble tatt i bruk, hadde nesten ingenting med vektene å gjøre.
+
+<Callout type="warning" title="Testen som teller">
+En scoringsmodell fungerer når en selger starter morgenen med noe annet enn før på grunn av den. Alt annet er et dashboard ingen åpner.
+</Callout>
+
+## Scor kontoen, ikke klikket
+
+Engasjementsscoring virker grundig, men sier svært lite om hvem som kjøper. En som åpnet fire e-poster, kan være en student som skriver masteroppgave. En som ikke åpnet noe, kan være infrastruktursjef i akkurat den typen selskap som kjøper av deg, og ha fått lenken fra en kollega.
+
+Fit kommer først: Ligner denne kontoen på dem som allerede har blitt kunder, og har personen en rolle som kan starte en kjøpsprosess? Atferd hører hjemme i modellen, men som et signal om timing. Fit forteller deg om du skal jobbe med kontoen i det hele tatt. Atferd forteller deg om det er nå.
+
+<BeforeAfter
+  label="Hva scoren bygger på"
+  before={{
+    title: "Engasjement først",
+    body: "Poeng for åpninger, klikk, sidevisninger og utfylte skjemaer. De høye scorene samler seg rundt nyhetsbrevlesere og jobbsøkere. I løpet av et kvartal slutter salg å stole på feltet.",
+    caption: "Måler interessen for e-postene dine"
+  }}
+  after={{
+    title: "Fit først, atferd som timing",
+    body: "Firmadata og rolle veier tyngst. Engasjement hever prioriteten blant de kvalifiserte kontoene, men gjør ingen kvalifisert. Signaler fra tekniske kjøpere teller mer enn besøk på markedssider.",
+    caption: "Måler likheten med en avtale du har vunnet"
+  }}
+/>
+
+## Bygg den sammen med dem som skal bruke den
+
+Workshopen der modellen blir til, betyr mer enn selve modellen. Samle selgerne som jobber med kontoene i et rom, og be dem beskrive de fem siste avtalene de vant og de fem siste som kastet bort tiden deres. Skriv ned det de sier, og gjør det om til vekter.
+
+Du får vekter som bygger på det som faktisk ble solgt, ikke på det som er lett å måle. Du får også et salgsteam som på forhånd er enig i hvordan et godt lead ser ut. Da kan de ikke avfeie scoren som noe markedsføring har funnet på. De har definert den selv.
+
+## Scoren er bare halve systemet
+
+Et tall i et felt endrer ingenting alene. Det som endrer atferd, er det som skjer i CRM-et når et lead passerer terskelen. Leadet får en ansvarlig. Det havner øverst i køen til den personen, og klokken for første kontakt har allerede begynt å gå.
+
+Derfor ble scoringsmodellen lansert sammen med et traktdashboard, ikke alene. Scoren sier hvilke kontoer som skal prioriteres. Overleveringen handler om hvorvidt noen faktisk jobbet med den prioriterte kontoen, og hvor raskt. Det ene uten det andre er bare en rapport.
+
+1. **Definer fit sammen med salg, ikke for dem.** Workshopen er selve leveransen, regnearket er bare referatet.
+2. **La firmadata og rolle veie tyngre enn engasjement.** Atferd justerer prioriteten blant de kvalifiserte.
+3. **Sett terskelen ut fra kapasiteten, ikke ut fra et rundt tall.** Kan salg jobbe med førti kontoer i uken, skal grensen ligge der førti kontoer i uken passerer den.
+4. **Fordel leadet i det øyeblikket det passerer grensen.** En ansvarlig, øverste plass i køen og en klokke som teller mot første kontakt.
+5. **Mål overleveringen, ikke bare scoren.** Tid til første kontakt og konvertering til salgsmulighet, per scorenivå.
+6. **Tren modellen på nytt mot resultatene hvert kvartal.** Hvis de høye nivåene ikke konverterer bedre enn de lave etter en full syklus, er vektene feil.
+
+<DoDont
+  caption="Lead scoring: behold og dropp"
+  doLabel="Gjør"
+  dontLabel="Unngå å"
+  do={[
+    "Hent vektene fra de ti siste avtalene, både de du vant og de som var bortkastet tid",
+    "Ha dem som jobber med leadsene, i rommet mens du bygger modellen",
+    "Sett terskelen ut fra salgskapasiteten",
+    "Mål tid til første kontakt sammen med scoren",
+    "Tren på nytt hvert kvartal mot det som faktisk konverterte"
+  ]}
+  dont={[
+    "Vekte modellen på e-poståpninger og sidevisninger",
+    "Lansere en score uten en regel for hvem som får leadet",
+    "Velge en terskel fordi 75 høres ut som et fint tall",
+    "Vurdere modellen ut fra hvor mange leads den kaller varme",
+    "La vektene stå urørt etter første versjon"
+  ]}
+/>
+
+## Hva du bør følge med på
+
+<KeyTakeaway
+  title="Scoringsdashboardet"
+  items={[
+    "Konvertering til salgsmulighet per scorenivå, etter én full syklus",
+    "Tid fra terskelen passeres til første kontakt fra salg, i timer",
+    "Andel kontoer med høy score som salg faktisk jobbet med",
+    "Uenighet: leads salg prioriterte annerledes enn scoren",
+    "Endring i vektene: hvilke datapunkter som endret seg ved forrige trening, og hvorfor"
+  ]}
+/>
+
+Den fjerde er det mest nyttige tallet på listen, og det teamene hopper over. Hver gang en selger overstyrer scoren, får du vite noe modellen ikke vet ennå. Mye uenighet betyr ikke at salg er vanskelige. Det er gratis treningsdata.
+
+Hvis ingen bruker scoringsmodellen din, trenger du ikke bygge algoritmen på nytt. Be de tre personene som ignorerer den, om å beskrive de fem siste gode avtalene sine, og start der.

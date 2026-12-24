@@ -1,0 +1,165 @@
+---
+title: "Da WordPress ad Astro con un editor che il team può usare"
+seoTitle: "Da WordPress ad Astro su Workers, con editor visuale"
+description: "Come ho portato il sito WordPress di un'azienda SaaS su Astro e Cloudflare Workers: editor in pagina, rilasci approvati e una mappa di redirect con test."
+publishedAt: "2026-12-19"
+tags:
+  - Website migration
+  - Astro
+  - Cloudflare Workers
+  - Redirects
+  - Consent
+category: "Operator Playbooks"
+coverType: "product"
+coverImage: "/images/insights/wordpress-to-astro-workers-visual-editor.webp"
+featured: false
+draft: false
+tldr:
+  - "Il team modifica testi, immagini e filmati su una copia privata del sito. Un amministratore rilascia in produzione uno stato approvato, e un solo passaggio lo annulla"
+  - "Ogni vecchio URL ha avuto un anno di dati di analytics e ricerca e una decisione. I test eseguono ogni regola di redirect e falliscono su una catena o un ciclo"
+  - "La velocità si misura allo stesso modo prima e dopo il passaggio. Le cifre in questo articolo sono illustrative, non i risultati dell'azienda"
+faq:
+  - q: "Perché spostare un sito di marketing da WordPress?"
+    a: "In questo caso per tre motivi: ogni modifica ai testi aspettava uno sviluppatore, le pagine erano lente sul telefono e c'erano anni di redirect dei plugin che nessuno sapeva spiegare. Un sito statico risolve la velocità. L'editor e il flusso di rilascio risolvono l'attesa."
+  - q: "Chi non programma può modificare un sito Astro?"
+    a: "Sì, con un editor costruito apposta. Qui modificano testi, immagini e filmati su una copia privata del sito, e l'amministratore rilascia uno stato approvato. Layout, prezzi, moduli e link restano fuori dall'editor."
+  - q: "Come si mantiene il traffico di ricerca in una migrazione?"
+    a: "Elenca ogni vecchio URL con un anno di dati di analytics e ricerca, decidi per ognuno e testa ogni redirect prima del passaggio. Un test che fallisce su una catena, un ciclo o una destinazione mancante trova quello che cliccando in giro non si vede."
+  - q: "Chi ha scritto il codice?"
+    a: "Sessioni parallele di Claude Code ne hanno scritto la maggior parte sotto la mia direzione, e io ho rivisto ciò che hanno costruito."
+  - q: "L'editor è nel sito di produzione?"
+    a: "No. La build di produzione non lo contiene, e un test la fa fallire se compare."
+locale: "it"
+translationOf: "wordpress-to-astro-workers-visual-editor"
+---
+
+Un'azienda di software in un mercato B2B verticale aveva un sito WordPress. Ogni modifica ai testi aspettava uno sviluppatore. Le pagine erano lente sul telefono. Anni di plugin avevano lasciato redirect che nessuno sapeva spiegare. E il passaggio non poteva costare all'azienda il traffico di ricerca.
+
+Ho guidato la ricostruzione, dal primo commit al cambio di dominio. È Astro statico su Cloudflare Workers, il team lo modifica direttamente in pagina e in produzione arriva solo uno stato che qualcuno ha approvato.
+
+Le cifre qui sotto e nel resto dell'articolo sono illustrative. Mostrano la forma del lavoro, non i risultati dell'azienda.
+
+<StatRow cols={4}>
+  <Stat value="212" label="vecchi URL con una decisione" sub="cifra illustrativa" />
+  <Stat value="96" label="regole di redirect" sub="cifra illustrativa" />
+  <Stat value="95" label="performance Lighthouse, mobile" sub="cifra illustrativa, vecchio sito 60" />
+  <Stat value="0" label="richieste opzionali prima del consenso" sub="la regola che un test in produzione verifica" />
+</StatRow>
+
+## Perché il team ha avuto un editor visuale
+
+La prima idea era un CMS headless con moduli. La seconda un semplice pannello di testo. Hanno perso entrambe per lo stesso motivo: le persone pensano a pagine, non a campi. Nessuno vuole cercare «sottotitolo hero, variante B» in un modulo. Vuole cliccare la frase che ha in mente e cambiarla.
+
+Per questo l'editor vive su una copia privata del sito. Apri una pagina e scrivi sopra la frase che vuoi cambiare. Un'immagine nuova si trascina su quella vecchia, e un commento si fissa nel punto di cui parla. Ogni salvataggio è un commit, quindi ogni modifica ha un autore, un'ora e un modo per tornare indietro.
+
+<ThemePair
+  light="/images/insights/wordpress-astro-release-editor-light.webp"
+  dark="/images/insights/wordpress-astro-release-editor-dark.webp"
+  width={1600}
+  height={1000}
+  alt="L'editor sulla copia privata: un titolo modificato sul posto, un commento fissato con Accetta e Rispondi, e un pannello di rilascio con tre modifiche approvate, una in attesa, i controlli superati e un pulsante per rilasciare in produzione"
+  url="fernwood.example"
+  caption="L'editor, ricostruito con dati fittizi. Tre modifiche sono approvate, una aspetta, ed escono solo quelle approvate."
+/>
+
+L'editor ha limiti rigidi e li fa rispettare il server, quindi nessun trucco nel browser li aggira.
+
+<DataTable
+  columns={[
+    { key: "can", label: "L'editor può" },
+    { key: "cannot", label: "L'editor non può" },
+  ]}
+  rows={[
+    { can: "Modificare il testo sul posto", cannot: "Cambiare il layout o l'ordine delle sezioni" },
+    { can: "Sostituire immagini, filmati e icone", cannot: "Cambiare colori, pulsanti o link" },
+    { can: "Fissare commenti e accettarli", cannot: "Cambiare prezzi o moduli" },
+    { can: "Mostrare la cronologia, l'anteprima e ripristinare", cannot: "Cambiare il menu o il footer" },
+    { can: "Disattivare una pagina, con redirect a una di riserva", cannot: "Pubblicare in produzione senza un rilascio" },
+    { can: "Creare un nuovo articolo", cannot: "Esistere nella build di produzione" },
+  ]}
+/>
+
+## In produzione va uno stato approvato
+
+<ProcessFlow
+  steps={[
+    { label: "Modifica", body: "Una persona cambia un testo o un'immagine sulla copia privata. Il salvataggio è un commit su un branch privato." },
+    { label: "Approva", body: "I commenti si fissano nel punto e si accettano prima del rilascio." },
+    { label: "Rilascia", body: "L'amministratore rilascia uno stato. Prima la copia privata lo compila ed esegue i suoi controlli." },
+    { label: "Annulla", body: "Un passaggio riporta il rilascio precedente, scritto come nuovo commit." },
+  ]}
+/>
+
+Un job controlla ogni pochi minuti e porta avanti la produzione solo quando la copia privata serve già il commit da rilasciare. Può rilasciare una sola persona. Sono io.
+
+L'annullamento non riscrive mai la cronologia. Scrive un nuovo commit con il contenuto precedente, e un test fallisce se qualcosa nel percorso di rilascio tenta un push forzato. La build di produzione non contiene l'editor, e un altro test lo verifica.
+
+## Ogni vecchio URL ha avuto una decisione
+
+Ho elencato ogni vecchio URL da sitemap, una scansione, un anno di pagine di ingresso in analytics e un anno di clic dalla ricerca. Ogni riga ha avuto quei dati e una decisione: tenere, spostare, unire o ritirare. Nelle cifre illustrative qui sopra 212 vecchi URL diventano 96 regole. Una pagina ritirata senza erede risponde che non esiste più, invece di mandare le persone su qualcosa che non c'entra.
+
+I redirect raccolti dai plugin del vecchio sito sono finiti nella stessa mappa, così nessuno poteva sopravvivere come secondo salto. I test eseguono ogni regola in un Worker locale e di nuovo sulla copia privata. Falliscono su una catena, un ciclo o una destinazione che non risponde.
+
+<ThemePair
+  light="/images/insights/wordpress-astro-redirect-tests-light.webp"
+  dark="/images/insights/wordpress-astro-redirect-tests-dark.webp"
+  width={1600}
+  height={1000}
+  alt="Un'esecuzione dei test sui redirect: riquadri di riepilogo per vecchi URL con una decisione, regole testate, zero catene, zero cicli e un errore, e una tabella di vecchi URL con stato, destinazione, salti ed esito, dove una pagina unita punta a una destinazione che risponde 404"
+  url="fernwood.example"
+  caption="Un'esecuzione dei test, ricostruita con dati fittizi. L'unico errore è la parte utile: una pagina unita puntava a una destinazione che non esisteva ancora."
+/>
+
+I contenuti si sono spostati con uno script, non a mano. Gli articoli sono stati importati parola per parola, e l'importazione si ferma a ogni parola cambiata. Le immagini sono state convertite una volta, in due larghezze, e la libreria è diventata molto più leggera. I vecchi file multimediali rispondono ancora ai vecchi percorsi, perché altri siti e vecchie newsletter li linkano. Il vecchio WordPress resta solo come backup.
+
+## Consenso, senza lo strumento a pagamento
+
+Un banner nostro ha sostituito lo strumento di consenso a pagamento. Le regole sono brevi. Niente di opzionale si carica prima del consenso. Nessuna risposta vale come un no. Accetta e rifiuta hanno lo stesso aspetto. La risposta viene salvata con la versione della policy e la domanda torna quando la policy cambia.
+
+Un test in produzione carica la pagina, registra ogni richiesta prima di qualsiasi risposta e fallisce se una va a un dominio di analytics o pubblicità.
+
+## Velocità e accessibilità, misurate due volte allo stesso modo
+
+<DataTable
+  columns={[
+    { key: "page", label: "Pagina e dispositivo" },
+    { key: "perf", label: "Performance" },
+    { key: "rest", label: "Accessibilità, SEO, best practice" },
+  ]}
+  rows={[
+    { page: "Nuova home, mobile", perf: "95", rest: "96, 100, 92" },
+    { page: "Nuova home, desktop", perf: "100", rest: "96, 100, 92" },
+    { page: "Vecchia home, mobile", perf: "60", rest: "non confrontato" },
+  ]}
+/>
+
+Le cifre in questa tabella sono illustrative. Quello che si può riusare è il metodo: una sola versione di Lighthouse e le stesse pagine su entrambi i dispositivi, misurate prima e dopo il passaggio e annotate con data e build. I numeri di laboratorio di una build di produzione locale non sono dati reali dei visitatori, quindi non li mescolo. Insieme gira una scansione axe a varie larghezze.
+
+## Chi ha fatto cosa
+
+Ho scelto lo stack e la direzione dell'editor, deciso ogni redirect, configurato hosting e DNS, e ho io il pulsante di rilascio. Sessioni parallele di Claude Code hanno scritto gran parte del codice sotto la mia direzione, e io ho rivisto ciò che hanno costruito. Testi e redazione erano in mano a chi guida i contenuti.
+
+<Callout type="tip" title="Prendi la checklist">
+  I controlli di questo passaggio sono in una [checklist per la migrazione da WordPress](/resources/wordpress-migration-checklist/) (in inglese): 20 punti, ognuno con la sua condizione di superamento, cinque punti di stop e un modello di mappa dei redirect con righe di esempio. La pagina del caso è [Ricostruzione di un sito con editor visuale](/it/work/saas-website-rebuild/).
+</Callout>
+
+## Cosa non c'è in questo articolo
+
+Nessun numero su traffico, iscrizioni o ricavi, e nessun risultato misurato: ogni cifra qui è illustrativa. Dal lancio, la maggior parte delle modifiche in produzione è passata dalle pull request e non dal pulsante di rilascio dell'editor. È la divisione che volevo: l'editor serve per testi, immagini e articoli, e tutto ciò che è strutturale passa dalla revisione del codice.
+
+## Domande frequenti
+
+<FAQ
+  schema={false}
+  items={[
+    { question: "Perché spostare un sito di marketing da WordPress?", answer: "In questo caso per tre motivi: ogni modifica ai testi aspettava uno sviluppatore, le pagine erano lente sul telefono e c'erano anni di redirect dei plugin che nessuno sapeva spiegare. Un sito statico risolve la velocità. L'editor e il flusso di rilascio risolvono l'attesa." },
+    { question: "Chi non programma può modificare un sito Astro?", answer: "Sì, con un editor costruito apposta. Qui modificano testi, immagini e filmati su una copia privata del sito, e l'amministratore rilascia uno stato approvato. Layout, prezzi, moduli e link restano fuori dall'editor." },
+    { question: "Come si mantiene il traffico di ricerca in una migrazione?", answer: "Elenca ogni vecchio URL con un anno di dati di analytics e ricerca, decidi per ognuno e testa ogni redirect prima del passaggio. Un test che fallisce su una catena, un ciclo o una destinazione mancante trova quello che cliccando in giro non si vede." },
+    { question: "Chi ha scritto il codice?", answer: "Sessioni parallele di Claude Code ne hanno scritto la maggior parte sotto la mia direzione, e io ho rivisto ciò che hanno costruito." },
+    { question: "L'editor è nel sito di produzione?", answer: "No. La build di produzione non lo contiene, e un test la fa fallire se compare." },
+  ]}
+/>
+
+*Le persone e i dati negli screenshot sono fittizi, e ogni cifra è illustrativa. Ho ricostruito le schermate per questo articolo. Il processo e i controlli sono reali.*
+
+**Da leggere anche:** [Cambiare piattaforma a un grande sito B2B senza perdere la pipeline](/insights/enterprise-website-replatform-without-losing-pipeline/) (in inglese) · [Da Framer ad Astro: la scelta tra costruire e comprare dietro questo sito](/insights/framer-to-astro-build-vs-buy-website-rebuild/) (in inglese) · [Quanto costano i tuoi strumenti SaaS, e di quali numeri di crescita fidarti](/it/insights/saas-tool-costs-ledger-growth-dashboard/)

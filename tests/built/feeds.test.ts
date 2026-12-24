@@ -50,7 +50,7 @@ describe('text files for people and robots', () => {
 });
 
 describe('new pages announce the feed of their language', () => {
-  it.each([['revolution/index.html', '/rss.xml'], ['revolution/pl/index.html', '/pl/rss.xml'], ['revolution/de/about.html', '/de/rss.xml'], ['revolution/jp/insights.html', '/rss.xml']])('%s -> %s', (page, feed) => {
+  it.each([['revolution/index.html', '/rss.xml'], ['revolution/pl/index.html', '/pl/rss.xml'], ['revolution/de/about.html', '/de/rss.xml'], ['revolution/jp/insights.html', '/jp/rss.xml']])('%s -> %s', (page, feed) => {
     const rss = [...read(page).matchAll(/<link rel="alternate" type="application\/rss\+xml"[^>]*href="([^"]+)"/g)].map((m) => m[1]);
     expect(rss).toEqual([feed]);
     const visible = [...read(page).matchAll(/<a [^>]*href="([^"]*rss\.xml)"/g)].map((m) => m[1]);
