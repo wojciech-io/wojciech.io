@@ -17,42 +17,29 @@
 .nav__logo img { display: block; width: 32px; height: 32px; border-radius: var(--r-sm); }
 .nav__groups { display: flex; align-items: center; gap: 2px; margin-inline-end: auto; }
 .nav .nav__groups > * { display: flex; align-items: center; gap: 6px; height: 36px; padding-inline: 12px; font-weight: var(--w-ui); white-space: nowrap; }
-/* ---- what is hot: one pill in the bar (NEWS in data.ts) ---- */
+/* ---- what is hot: one more item in the bar (NEWS in data.ts) ---- */
 .nav__groups:has(+ .nav__news-box) { margin-inline-end: 0; }
-/* The pill lives in a cell that takes whatever room the other items of the bar leave, in any language, and it is shown only when the
-   cell is wide enough for it, so a long label in some language hides the pill instead of pushing the menu button off the screen.
-   The thresholds are measured in the widest language of each state, with the 16 px of margin before the pill (3 px on a phone):
-   the long label, the hook in an outlined pill, the hook without the outline, and the bare name. Each carries 6% on top, because Linux draws the same text up to
-   5% wider than macOS (the CI runner found a 1 px spill at 375 px that the Mac never showed). The gap belongs to the pill, so an
-   empty cell takes none. tests/e2e/header-fits.spec.ts checks all nine languages.
-   On a phone narrower than 560 px the bar holds the logo, this pill, the booking button and the menu button: Search moves to the
+/* The item lives in a cell that takes whatever room the other items of the bar leave, in any language, and it is shown only when the
+   cell is wide enough for it, so a long label in some language hides it instead of pushing the menu button off the screen.
+   On a phone narrower than 560 px the bar holds the logo, this item, the booking button and the menu button: Search moves to the
    first screen of the menu (further down), because the Spanish button alone is 158 px wide and left 56 px of the cell at 375 px. */
 .nav__news-box { container: news / inline-size; display: flex; flex: 1 1 0; min-width: 0; }
-.nav__news { display: none; flex: none; align-items: center; gap: 8px; height: 32px; margin-inline-start: 16px; padding: 0 12px 0 3px; border: 1px solid var(--ink); border-radius: 8px; color: var(--ink); font-size: var(--fs-ui); font-weight: var(--w-ui); white-space: nowrap; transition: color .2s var(--ease-out), border-color .2s var(--ease-out); }
-/* the tag is the one lime mark of the bar, in a pill of its own inside the first one */
-.nav__news b { display: inline-flex; align-items: center; height: 24px; padding: 0 10px; border-radius: 5px; background: var(--lime); color: #0A0A0A; font-size: var(--fs-small); font-weight: var(--w-ui); }
-.nav__news-l, .nav__news-x { display: none; }
-.nav__news:focus-visible { outline: 2px solid var(--focus-color, var(--ink)); outline-offset: 2px; }
-@media (hover: hover) { .nav__news:hover { background: var(--hover); } }
-/* From the widest: the long label, then the hook alone in an outlined pill, then the same words without the outline, then the bare
-   name "Wrapped", then nothing. The hook is the question Wrapped answers: how old are you with AI. Each threshold is the widest pill of
-   that state times 1.06 (Linux draws text up to 6% wider than macOS) plus the pill's margin before it: 16 px outlined, 3 px without. */
-@container news (min-width: 182px) { .nav__news { display: inline-flex; } }
-@container news (min-width: 386px) { .nav__news-l { display: inline; } .nav__news-s { display: none; } }
-/* A phone's cell: the tag in words, in the smallest text size there is, and no outline, so the lime tag and its words take 117 px at
-   the most (the outlined pill took 154). The Japanese tag is two wide characters, so it has less room around it. */
-@container news (min-width: 102px) and (max-width: 181.98px) {
-  .nav .nav__news { display: inline-flex; gap: 6px; margin-inline-start: 3px; padding: 0; border-color: transparent; font-size: var(--fs-micro); }
-  .nav .nav__news b { height: 24px; padding: 0 7px; font-size: var(--fs-micro); }
-  :root[lang^='ja'] .nav .nav__news { gap: 4px; }
-  :root[lang^='ja'] .nav .nav__news b { padding-inline: 4px; }
-  .nav__news-s { display: none; } .nav__news-x { display: inline; }
+.nav__news { display: none; flex: none; align-items: center; gap: 7px; height: 36px; margin-inline-start: 2px; padding-inline: 12px; color: var(--ink); font-size: var(--fs-ui); font-weight: var(--w-ui); white-space: nowrap; }
+/* the tag of the menu items (.nav__tag), a little tighter */
+.nav__news b { display: inline-flex; align-items: center; height: 20px; padding: 0 6px; border-radius: 5px; background: var(--lime); color: #0A0A0A; font-size: var(--fs-small); font-weight: var(--w-ui); line-height: 1; }
+.nav__news-x { display: none; }
+.nav__news:focus-visible { outline: 2px solid var(--focus-color, var(--ink)); outline-offset: -2px; border-radius: 8px; }
+/* "AI Wrapped", then "Wrapped" closer to the logo, then nothing. Each threshold is the widest language of that state times 1.06, because
+   Linux draws the same text up to 6% wider than macOS. tests/e2e/header-fits.spec.ts checks all nine languages. */
+@container news (min-width: 158px) { .nav__news { display: inline-flex; } }
+@container news (min-width: 102px) and (max-width: 157.98px) {
+  .nav .nav__news { display: inline-flex; gap: 5px; margin-inline-start: 0; padding-inline: 5px 0; font-size: var(--fs-small); }
+  .nav .nav__news b { padding-inline: 5px; font-size: var(--fs-micro); }
+  .nav__news-l { display: none; } .nav__news-x { display: inline; }
 }
-/* where the cell is wide enough for the hook, the bare name gives way to it */
-@container news (min-width: 128px) and (max-width: 181.98px) { .nav__news-s { display: inline; } .nav__news-x { display: none; } }
 .nav__groups svg { color: var(--ink-3); transition: rotate var(--d-2) var(--ease-out); }
 .nav__groups [aria-expanded='true'] svg { rotate: 180deg; }
-.nav.has-menu .nav__groups > :not([aria-expanded='true']) { color: var(--ink-3); }
+.nav.has-menu :is(.nav__groups > :not([aria-expanded='true']), .nav__news) { color: var(--ink-3); }
 :is(.nav, .msh, .srch) .nav__ic { position: relative; display: grid; place-items: center; flex: none; width: 36px; height: 36px; }
 :is(.nav, .msh) .nav__cta { display: inline-flex; align-items: center; justify-content: center; height: 36px; margin-inline-start: 10px; padding-inline: 14px; background: var(--lime); color: #0A0A0A; font-weight: var(--w-ui); white-space: nowrap; }
 .nav .nav__menu { display: none; }
@@ -130,7 +117,7 @@
 /* The item in view stays, the others step back. */
 .mpn__sec:has(li > a:focus-visible) li > a:not(:focus-visible) { opacity: .45; }
 @media (hover: hover) {
-  .nav .nav__groups > :hover { color: var(--ink) !important; }
+  .nav :is(.nav__groups > :hover, .nav__news:hover) { color: var(--ink) !important; }
   :is(.nav, .msh, .srch) .nav__ic:hover, :is(.lang__p, .msh__langs) a:hover { background: var(--hover); }
   :is(.nav, .msh) .nav__cta:hover { background: #C4EE00; }
   .mpn__sec:has(li > a:hover) li > a:not(:hover) { opacity: .45; }

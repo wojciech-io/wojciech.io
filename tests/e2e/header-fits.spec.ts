@@ -11,12 +11,11 @@ const LANGUAGES = ['en', 'pl', 'de', 'dk', 'no', 'jp', 'it', 'es', 'ar'] as cons
 const PAGES = ['', 'insights/'] as const; // the Home, then a page of the other half
 // Smallest phone, narrow and common phones, large phones, tablet, where the full bar starts, where the long label starts, wide screens.
 const WIDTHS = [320, 360, 375, 390, 412, 430, 768, 900, 1100, 1280, 1440] as const;
-// The cell of the pill, in px, from which menu.css shows each state of it (the container queries in menu.css): the bare name "Wrapped"
-// without an outline, the hook ("Your AI age?") without an outline, the hook in an outlined pill, the long label.
-const COMPACT = 102, HOOK = 128, OUTLINED = 182, LONG = 386;
-const stateAt = (cell: number) => (cell >= LONG ? 'nav__news-l' : cell >= HOOK ? 'nav__news-s' : 'nav__news-x');
+// The cell of the news item, in px, from which menu.css shows each name in it (the container queries in menu.css): "Wrapped", then "AI Wrapped".
+const COMPACT = 102, LONG = 158;
+const stateAt = (cell: number) => (cell >= LONG ? 'nav__news-l' : 'nav__news-x');
 // a cell within half a pixel of a threshold may land on either side of it
-const nearEdge = (cell: number) => [COMPACT, HOOK, OUTLINED, LONG].some((t) => Math.abs(cell - t) < 0.5);
+const nearEdge = (cell: number) => [COMPACT, LONG].some((t) => Math.abs(cell - t) < 0.5);
 
 const pathOf = (lang: string, page: string) => `${lang === 'en' ? '/' : `/${lang}/`}${page}`;
 const ready = (page: Page) => page.waitForFunction(() => !(window as unknown as { __wioEarly?: unknown }).__wioEarly); // React has taken over
@@ -62,12 +61,12 @@ for (const lang of LANGUAGES) {
           const cell = document.querySelector('#site-nav .nav__news-box')?.getBoundingClientRect();
           if (!el || !box || !cell || box.width === 0) return null;
           const tallest = Math.max(...[...el.children].map((c) => c.getBoundingClientRect().height));
-          const shown = ['l', 's', 'x'].find((k) => getComputedStyle(el.querySelector(`.nav__news-${k}`)!).display !== 'none');
+          const shown = ['l', 'x'].find((k) => getComputedStyle(el.querySelector(`.nav__news-${k}`)!).display !== 'none');
           return { spill: Math.max(cell.left - box.left, box.right - cell.right), height: box.height, tallest, cellWidth: cell.width, pillWidth: box.width, offset: box.left - cell.left, shown };
         });
         if (pill) {
           expect(pill.spill, `${path} at ${width} px: the news pill spills out of its cell (cell ${pill.cellWidth}, pill ${pill.pillWidth}, offset ${pill.offset}, label ${pill.shown})`).toBeLessThanOrEqual(0.5);
-          expect(pill.height, `${path} at ${width} px: the news pill wraps onto a second line`).toBeLessThanOrEqual(33);
+          expect(pill.height, `${path} at ${width} px: the news pill wraps onto a second line`).toBeLessThanOrEqual(36.5);
           expect(pill.tallest, `${path} at ${width} px: the words of the news pill wrap`).toBeLessThanOrEqual(24);
         }
       }
@@ -77,7 +76,7 @@ for (const lang of LANGUAGES) {
 
 // The other way round: the rule that hides the pill must not hide it where it fits.
 for (const lang of LANGUAGES) {
-  test(`${lang}: the news pill is in the header of a wide screen, tag and long label`, async ({ page }) => {
+  test(`${lang}: the news pill is in the header of a wide screen, name and tag`, async ({ page }) => {
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto(pathOf(lang, 'insights/'));
     await expect(page.locator('#site-nav .nav__news')).toBeVisible();
@@ -86,7 +85,7 @@ for (const lang of LANGUAGES) {
   });
 }
 
-// A phone gets the pill too, tag in words and the hook or the bare name "Wrapped", wherever its cell has the room it needs. Search is not in the
+// A phone gets the pill too, the name "AI Wrapped" or "Wrapped" and the tag, wherever its cell has the room it needs. Search is not in the
 // bar there, so from 390 px every language has that room, the Spanish one included (its button is the widest, 158 px). At 360 and
 // 375 px the Spanish cell is the one that falls short, and the pill gives way instead of running under the button; the row on the
 // first screen of the menu (below) is what every language has at every width.
@@ -108,20 +107,19 @@ for (const lang of LANGUAGES) {
         }
         await expect(page.locator('#site-nav .nav__news'), path).toBeVisible();
         await expect(page.locator('#site-nav .nav__news b'), path).toBeVisible();
-        // one label at a time: the long one, the hook, or the bare name, by the room the cell has
+        // one name at a time, by the room the cell has
         if (!nearEdge(cell)) {
           const shown = await page.locator('#site-nav .nav__news > span').evaluateAll((els) => els.filter((e) => getComputedStyle(e).display !== 'none').map((e) => e.className));
           expect(shown, `${path} at ${width} px, cell ${cell}: the label of the pill`).toEqual([stateAt(cell)]);
-          const outlined = await page.locator('#site-nav .nav__news').evaluate((el) => getComputedStyle(el).borderTopColor !== 'rgba(0, 0, 0, 0)');
-          expect(outlined, `${path} at ${width} px, cell ${cell}: the outline of the pill`).toBe(cell >= OUTLINED);
         }
         // the one lime mark of the pill is its tag: no outline, no second fill
         const look = await page.locator('#site-nav .nav__news').evaluate((el) => {
           const tag = el.querySelector('b')!, own = getComputedStyle(el);
-          return { tag: getComputedStyle(tag).backgroundColor, fill: own.backgroundColor };
+          return { tag: getComputedStyle(tag).backgroundColor, fill: own.backgroundColor, border: own.borderTopWidth };
         });
         expect(look.tag, `${path} at ${width} px: the tag is lime`).toBe('rgb(210, 255, 0)');
         expect(look.fill, `${path} at ${width} px: the pill has no fill of its own`).toBe('rgba(0, 0, 0, 0)');
+        expect(look.border, `${path} at ${width} px: the pill has no outline`).toBe('0px');
       }
     });
   }
