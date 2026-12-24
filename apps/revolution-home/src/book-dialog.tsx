@@ -1,6 +1,6 @@
 /* Book a call as a dialog over the Home (TRESC-HOME 5.6). Every "Book a call" link keeps its href to Cal.com, so the
    link still works with no script, in a new tab, or with a modifier key. A plain click on such a link, or on any
-   link to #book, opens the two-step form here instead. The click still reaches the analytics delegation on the
+   link to #book, opens the booking window here instead. The click still reaches the analytics delegation on the
    page (data-mp-cta), because the event is only prevented, never stopped.
 
    Chips come from the link: data-book-problem, data-book-role, data-book-path (or a data-mp-location of
@@ -64,10 +64,10 @@ export function BookDialog() {
         if (e.target === e.currentTarget) close();
       }}
     >
-      <button type="button" className="bk-close" onClick={close} aria-label="Close">
-        <svg className="ph" viewBox="0 0 256 256" width="1em" height="1em" fill="currentColor" aria-hidden="true" focusable="false"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z" /></svg>
-      </button>
       <BookCall key={opened.key} problem={opened.problem} role={opened.role} path={opened.path} question={opened.question} />
+      <button type="button" className="bk-close" onClick={close} aria-label="Close">
+        <svg viewBox="0 0 256 256" fill="currentColor" aria-hidden="true"><path d="M205.66,194.34a8,8,0,0,1-11.32,11.32L128,139.31,61.66,205.66a8,8,0,0,1-11.32-11.32L116.69,128,50.34,61.66A8,8,0,0,1,61.66,50.34L128,116.69l66.34-66.35a8,8,0,0,1,11.32,11.32L139.31,128Z" /></svg>
+      </button>
     </dialog>
   );
 }

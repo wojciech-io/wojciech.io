@@ -91,7 +91,7 @@ export function trackHeroViewed(props: { hero_variant: string }) {
 }
 
 /**
- * Book a call, the two-step form on the React Home (apps/revolution-home/src/book.tsx). Choices only:
+ * Book a call, the window on the React pages (apps/revolution-home/src/book.tsx). Choices only:
  * never the name, email or company the visitor typed.
  */
 export type BookProps = {
