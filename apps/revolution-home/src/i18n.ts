@@ -48,12 +48,18 @@ export function readConfig(): I18nConfig | null {
   }
 }
 
+/** Polish typography: a one-letter word (a, i, o, u, w, z) never ends a line, so it holds on to the word after it. */
+const SHORT = /(^|[\s(>])([aiouwz]) (?=[^\s<])/gi;
+export const holdShortWords = (s: string): string => s.replace(SHORT, '$1$2\u00a0').replace(SHORT, '$1$2\u00a0'); // twice: two in a row share a space
+
 /** Fetches the string table into the config. The head preloads the same address, so this usually finds it waiting. */
 export async function loadTable(cfg: I18nConfig | null): Promise<void> {
   if (!cfg?.ts || cfg.t) return;
   const r = await fetch(cfg.ts);
   if (!r.ok) throw new Error(`i18n: ${cfg.ts} answered ${r.status}`);
-  cfg.t = (await r.json()) as Record<string, string>;
+  const t = (await r.json()) as Record<string, string>;
+  if (cfg.lang === 'pl') for (const k in t) t[k] = holdShortWords(t[k]);
+  cfg.t = t;
 }
 
 /** The RSS feed of this page's language (src/lib/feeds.ts); languages without articles get the English one. */
