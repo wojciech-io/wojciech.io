@@ -1,0 +1,204 @@
+---
+title: "¿Qué detiene a tu agente? Claude, ChatGPT, Grok, Gemini y Hercules comparados en la parte que los anuncios se saltan"
+seoTitle: "Agentes de IA autónomos: Claude, ChatGPT, Grok, Gemini"
+description: "Portátil o nube, horario o evento, tope fijo o ninguno: qué hacen los agentes de Claude, ChatGPT, Grok, Gemini y Hercules cuando nadie mira."
+publishedAt: "2026-11-01"
+updatedAt: "2026-12-22"
+tags:
+  - AI
+  - AI Agents
+  - Claude Code
+  - Codex
+  - AI Systems
+category: "AI Systems"
+coverType: "system"
+featured: true
+draft: false
+tldr:
+  - "Todos los proveedores venden ya un agente que puedes dejar en marcha, y el bucle es el mismo en todos: despertar, actuar, comprobar, dormir. Cambia qué lo despierta, dónde se ejecuta, qué lo detiene y quién paga."
+  - "De los cinco, solo /loop de Claude Code caduca por sí mismo, a los 30 días. Hercules trae los límites de ejecución como campos en blanco. Grok Bot limita la velocidad a 300 ejecuciones por hora, no el gasto total."
+  - "Encontré un tope de gasto fijo en dos sitios: las sesiones de Claude Managed Agents y las ejecuciones de Hercules, y en Hercules tienes que rellenarlo tú. El presupuesto de tokens de Gemini se comprueba entre pasos, así que puede pasarse por uno."
+  - "Antes de que un agente funcione sin supervisión, responde tres preguntas: qué es lo peor que puede hacer una ejecución con las credenciales que tiene, qué termina una ejecución que has olvidado y quién ve el error de la segunda antes de la trigésima."
+faq:
+  - q: "¿Puede un agente de IA seguir trabajando con mi portátil apagado?"
+    a: "Sí, si se ejecuta en la nube del proveedor: las tareas programadas en la nube de Claude, las rutinas de Grok Bot, las tareas web de ChatGPT y los dots. No, si se ejecuta en tu equipo: Claude Code /loop, las tareas de Claude Code Desktop y las tareas de escritorio de ChatGPT que necesitan archivos locales."
+  - q: "¿Qué agente de IA tiene un tope de gasto fijo?"
+    a: "Claude Managed Agents tiene un presupuesto por sesión que es un tope fijo calculado a precios de lista, y Hercules tiene un límite de gasto por ejecución. En Hercules el campo viene vacío por defecto, es decir, sin límite. El max_total_tokens del agente Antigravity de Gemini se comprueba entre pasos del modelo, así que una ejecución puede pasarse hasta un paso completo."
+  - q: "¿Qué es Hercules?"
+    a: "Dos productos con un solo nombre: un creador de aplicaciones con IA y Hercules Agents, trabajadores de IA que configuras una vez y dejas en marcha. Agents está en beta privada, arranca con un horario, con eventos de aplicaciones conectadas o con un mensaje de Slack, y usa los mismos créditos de IA que el creador."
+  - q: "¿Qué es Grok Bot?"
+    a: "El agente de xAI que ejecuta skills y rutinas guardadas. Una rutina funciona en la nube con tu portátil cerrado, con un horario de al menos cinco minutos entre ejecuciones o a partir de eventos en Slack, GitHub, Linear, Sentry, PagerDuty, el correo o un webhook."
+  - q: "¿Merece la pena instalar Paperclip?"
+    a: "Es un plano de control con licencia MIT que pone presupuestos, aprobaciones y un registro de auditoría por encima de un equipo de agentes como Claude Code y Codex. Leí el README y no lo ejecuté. La telemetría viene activada, así que pruébalo en un contenedor desechable."
+sources:
+  - url: "https://code.claude.com/docs/en/scheduled-tasks.md"
+    checkedAt: "2026-12-22"
+  - url: "https://code.claude.com/docs/en/scheduled-tasks.md"
+    checkedAt: "2026-11-01"
+  - url: "https://code.claude.com/docs/en/routines.md"
+    checkedAt: "2026-11-01"
+  - url: "https://platform.claude.com/docs/en/release-notes/overview.md"
+    checkedAt: "2026-11-01"
+  - url: "https://learn.chatgpt.com/docs/automations.md"
+    checkedAt: "2026-11-01"
+  - url: "https://learn.chatgpt.com/docs/dots.md"
+    checkedAt: "2026-11-01"
+  - url: "https://docs.x.ai/grok-bot/skills-routines-and-automations"
+    checkedAt: "2026-11-01"
+  - url: "https://docs.grok.com/grok-bot/routine-triggers"
+    checkedAt: "2026-12-22"
+  - url: "https://ai.google.dev/gemini-api/docs/antigravity-agent.md.txt"
+    checkedAt: "2026-12-22"
+  - url: "https://hercules.app/docs/agents/what-are-agents.md"
+    checkedAt: "2026-11-01"
+  - url: "https://hercules.app/docs/agents/costs-and-limits.md"
+    checkedAt: "2026-11-01"
+  - url: "https://github.com/paperclipai/paperclip"
+    checkedAt: "2026-11-01"
+locale: "es"
+translationOf: "autonomous-ai-agents-compared"
+---
+
+Todos los grandes laboratorios te venden ya un agente que puedes dejar en marcha. Lee cinco documentaciones una al lado de la otra y el bucle es el mismo en todas: despertar, actuar, comprobar, volver a dormir.
+
+Cambia qué lo despierta, dónde se ejecuta, qué lo detiene y quién paga. Los anuncios cubren lo primero. Las otras tres cosas están más abajo en la documentación, y ahí es donde aparecen la factura y los daños.
+
+<Callout type="note" title="Qué es este artículo">
+  Aquí no hay ningún benchmark ejecutado. Es la documentación y el registro de cambios de cada proveedor, leídos en paralelo el 1 de noviembre de 2026, con la frase que fija cada límite guardada en las fuentes. Varios de estos productos están en preview o en beta privada, así que revisa la página antes de fiarte de una cifra.
+</Callout>
+
+<Callout type="note" title="Dos límites han cambiado, 22 de diciembre de 2026">
+  Claude Code termina ahora una tarea `/loop` olvidada a los 30 días. Cuando escribí esto eran 7. Google dice ahora hasta dónde puede pasarse el presupuesto de tokens de Antigravity: hasta un paso completo del modelo. Las dos cosas están corregidas abajo.
+</Callout>
+
+## Cinco productos, una tabla
+
+<DataTable
+  columns={[
+    { key: "p", label: "Producto" },
+    { key: "wakes", label: "Se despierta con" },
+    { key: "runs", label: "Se ejecuta en" },
+    { key: "laptop", label: "¿Portátil encendido?" },
+  ]}
+  rows={[
+    { p: "Claude Code /loop", wakes: "Un intervalo fijo, o una pausa que Claude elige entre 1 minuto y 1 hora", runs: "Tu equipo, en una sesión abierta", laptop: "Sí" },
+    { p: "Tareas programadas en la nube de Claude", wakes: "Un horario (mínimo 1 hora), una llamada a la API o un evento de GitHub", runs: "La nube de Anthropic", laptop: "No" },
+    { p: "Tareas programadas de ChatGPT", wakes: "Un horario, o eventos de Gmail, Slack y GitHub, nunca ambas cosas en una misma tarea", runs: "Escritorio: tu equipo. Web: la nube", laptop: "Escritorio sí, web no" },
+    { p: "ChatGPT dots", wakes: "Su propia decisión de parar y despertar, o una hora que tú indiques", runs: "Un ordenador en la nube con navegador por cada dot", laptop: "No" },
+    { p: "Rutinas de Grok Bot", wakes: "Un horario con al menos 5 minutos entre ejecuciones, o Slack, GitHub, Linear, Sentry, PagerDuty, correo, un webhook", runs: "La nube", laptop: "No" },
+    { p: "Agente Antigravity de Gemini", wakes: "Tu llamada a la API con background=True. No encontré programador ni disparador por eventos en la documentación", runs: "Un sandbox de Linux por llamada", laptop: "No" },
+    { p: "Hercules Agents", wakes: "Un horario, eventos de aplicaciones conectadas, un mensaje de Slack, una dirección web privada", runs: "No se indica en las páginas que leí", laptop: "No se indica" },
+  ]}
+  caption="Fuentes: documentación de Claude Code, ChatGPT, xAI, Gemini API y Hercules, consultada el 1 de noviembre de 2026."
+/>
+
+Una tarea de ChatGPT puede usar varios disparadores por eventos, pero no combinarlos con un horario, así que «cada mañana, y también cuando escriba el cliente» son dos tareas. Una tarea en la nube de Claude no ve tus archivos locales, porque parte de un clon limpio. Todo lo que necesite tu disco va en tu equipo, y tu equipo tiene que seguir encendido. Esos detalles deciden más que los logotipos.
+
+## Lo que lo detiene es lo que nadie pone en la página de lanzamiento
+
+Un agente olvidado es un coste y un riesgo. Por eso la columna útil es la que dice qué termina una ejecución en la que ya no piensas.
+
+<DataTable
+  columns={[
+    { key: "p", label: "Producto" },
+    { key: "stop", label: "Qué termina una ejecución olvidada" },
+    { key: "who", label: "Quién lo fija" },
+  ]}
+  rows={[
+    { p: "Claude Code /loop", stop: "La tarea caduca 30 días después de crearse, se ejecuta una última vez y se borra sola. Antes de la versión 2.1.330 eran 7 días", who: "Anthropic, de serie" },
+    { p: "Claude Managed Agents", stop: "Un presupuesto por sesión que es un tope fijo. Al alcanzarlo, la sesión se detiene con budget_reached", who: "Tú, en la API" },
+    { p: "Tareas en la nube de Claude", stop: "100 ejecuciones programadas por hora y cuenta. Un clasificador del modo automático permite o bloquea las acciones de riesgo y, tras varios bloqueos, un aviso espera a una persona", who: "Valores por defecto de Anthropic" },
+    { p: "Tareas programadas de ChatGPT", stop: "Ningún límite numérico en la documentación. Las ejecuciones van sin supervisión y, donde la política lo permite, usan approval_policy never", who: "Tú y tu administrador" },
+    { p: "ChatGPT dots", stop: "No se menciona tope. Detener una tarea no deshace las acciones que ya completó", who: "Tú" },
+    { p: "Rutinas de Grok Bot", stop: "300 ejecuciones por hora entre todas las rutinas, 200 para una sola. La documentación te dice que exijas aprobación para enviar, comprar, borrar y publicar", who: "Topes de xAI, tus aprobaciones" },
+    { p: "Agente Antigravity de Gemini", stop: "max_total_tokens, comprobado entre pasos del modelo, así que una ejecución puede pasarse un paso completo. Los tokens en caché no cuentan", who: "Tú" },
+    { p: "Hercules Agents", stop: "Límite de gasto y límite de tiempo, ambos en blanco por defecto. El límite de pasos es 200 por defecto", who: "Tú, si los rellenas" },
+  ]}
+  caption="Una ejecución que llega a un tope de Hercules aparece en el historial como Stopped at cost limit o Stopped at time limit. Los límites se comprueban entre pasos, así que una ejecución puede pasarse un poco."
+/>
+
+Lee dos veces la última fila. En Hercules el tope es un campo en blanco, y la documentación dice sin rodeos que dejarlo vacío significa sin límite. En Claude Code el bucle termina solo a los 30 días, y la documentación da el motivo: acota cuánto puede durar un bucle olvidado. Nadie más de este grupo ha hecho un freno que funcione sin que te acuerdes de configurarlo.
+
+La cifra de Grok merece un párrafo propio. 300 ejecuciones por hora es un límite de velocidad. Frena en minutos a un agente desbocado y no hace nada contra una fuga lenta: una rutina que se equivoca 200 veces por hora durante un día suma 4.800 ejecuciones erróneas dentro del límite.
+
+<StatRow cols={4}>
+  <Stat value="30 días" label="caducidad de /loop en Claude Code" sub="documentación de Claude Code, 22 dic 2026" />
+  <Stat value="300 / hora" label="rutinas de Grok Bot, todas juntas" sub="documentación de xAI, 1 nov 2026" />
+  <Stat value="200 pasos" label="límite de pasos por defecto en Hercules" sub="documentación de Hercules, 1 nov 2026" />
+  <Stat value="$0.25 a $3.25" label="Gemini Antigravity, lo típico por tarea" sub="documentación de la Gemini API, precios de preview" />
+</StatRow>
+
+## Quién paga cada ejecución
+
+En el dinero es donde más se separan los cinco, y donde la documentación es menos precisa.
+
+- **Las tareas en la nube de Claude** gastan uso de la suscripción igual que las sesiones interactivas. Con los créditos de uso activados pueden seguir, y el exceso se cobra según consumo. Sin ellos, las ejecuciones adicionales se rechazan hasta que se renueva la ventana.
+- **ChatGPT dots**: las conversaciones con tu dot no cuentan para los límites de uso de ChatGPT. Las tareas que inicia en Work o Codex sí.
+- **Grok Bot**: cada ejecución gasta uso, así que una rutina frecuente cuesta más que una esporádica, y hay un límite semanal y otro mensual para el consumo bajo demanda.
+- **Gemini**: pago por uso de tokens y herramientas. Google sitúa una tarea típica entre $0.25 y $3.25 y un flujo pesado entre 3 y 5 millones de tokens, unos $5. El cómputo del sandbox no se cobra durante la preview.
+- **Hercules**: créditos de IA, la misma bolsa que el creador de aplicaciones. Las comprobaciones de seguridad, la puntuación y Auto-improve también gastan de ella.
+
+## La correa, en tres preguntas
+
+<KeyPoint
+  type="warning"
+  title="Pregúntate esto antes de dejar algo sin supervisión"
+  items={[
+    "¿Qué es lo peor que puede hacer una ejecución con las credenciales que tiene? Si la respuesta incluye enviar, comprar, borrar o publicar, pon una aprobación delante.",
+    "¿Qué termina una ejecución que he olvidado? Si la respuesta es que me acordaré, pon ahora un tope o una caducidad.",
+    "¿Quién ve el error de la segunda ejecución antes de la trigésima? Un agente que se equivoca con horario se equivoca a gran escala.",
+  ]}
+/>
+
+La misma forma de pensar está detrás del estudio de contenidos que describí en [el artículo sobre el flujo de aprobación](/insights/ai-content-studio-approval-workflow/) (en inglés): el modelo no aprueba nada, y una persona aprueba una versión exacta. Es una correa diseñada antes que el agente, no atornillada tras el primer incidente.
+
+## Los modelos que hay debajo se movieron este mes
+
+El agente es tan barato como el modelo al que llama. Octubre cambió varios, y los repasé en [el resumen de octubre](/es/insights/ai-models-october-2026-tldr/). GPT-6.1 Terra llegó a ChatGPT Work y Codex el 26 de octubre, y no está en Chat. El agente Antigravity de Google se basa en Gemini 3.8 Flash, con un perfil de coste distinto al del Claude Haiku 5.5 que [comparé con Grok 4.7](/es/insights/claude-haiku-5-5-vs-grok-4-7/).
+
+Para las herramientas en sí, la pareja anterior sigue siendo la comparación más directa que tengo: [Claude Code frente a Codex](/insights/claude-code-vs-codex/) (en inglés).
+
+## Radar: Hercules, Grok Bot y un repositorio con 109.000 estrellas
+
+Son los que la gente comparte en los chats de grupo. Esto es lo que dice la documentación, sin el hilo.
+
+**Hercules** son dos productos. El App Builder se maneja por chat, y su agente puede leer y escribir una base de código, buscar en la web, generar imágenes y controlar un navegador para probar sus propios cambios. Hercules Agents es la otra mitad: trabajadores que describes una vez y dejas en marcha, en beta privada y activados por organización. Lo que destaca son las herramientas alrededor de cada ejecución. Todas quedan registradas, puedes marcarlas como buenas o malas, convertir una en caso de prueba, puntuarlas y dejar que Auto-improve lea el historial y sugiera arreglos con un tope de créditos. Es el único de los cinco cuya documentación describe un ciclo de evaluación incluido con el agente. También es el que por defecto no tiene límite de gasto.
+
+**Grok Bot** trata una tarea que salió bien como algo que se congela. Las skills son instrucciones guardadas y las rutinas dicen cuándo ejecutarlas. Los topes son generosos y los consejos de seguridad van en texto: deja las acciones de escritura detrás de una aprobación, usa disparadores acotados, prueba antes de activar. Todo eso son pautas que tienes que seguir tú, no un interruptor.
+
+**Paperclip** es un repositorio con licencia MIT que tenía más de 109.000 estrellas en GitHub cuando lo miré. Su README lo describe como un servidor Node.js con interfaz en React que coordina un equipo de agentes de IA para llevar un negocio, con organigramas, tareas, presupuestos y aprobaciones, y maneja entornos como Claude Code, Codex, Cursor y Gemini CLI. Los presupuestos se fijan por empresa, agente y proyecto, y el trabajo se detiene en el límite configurado. Es la correa convertida en producto, un nivel por encima de los proveedores. Leí el README y no lo ejecuté. La telemetría viene activada y hay que apagarla con una variable de entorno, así que pruébalo en un contenedor desechable, no en el equipo que guarda tus claves. Para una persona con tres trabajos programados es mucha empresa. Si usas Claude Code y Codex a la vez, merece la pena leerlo por el diseño de presupuestos y aprobaciones, aunque nunca lo instales.
+
+## Cuál usaría yo
+
+Si el trabajo solo lee, cualquiera. Si escribe, envía o gasta, empezaría por la correa, no por el logotipo.
+
+1. Ejecútalo como `/loop` durante una semana y luego bórralo tú. Caduca solo, pero a los 30 días, así que no dejes el plazo en manos del valor por defecto.
+2. Si el registro es aburrido después de una semana, pásalo a una tarea en la nube y deja las acciones de escritura detrás del modo de aprobación.
+3. Si funciona a través de la API, fija el presupuesto de sesión el primer día. Un tope fijo es el único freno que no depende de una persona.
+4. Si eliges Hercules, rellena los campos de gasto y tiempo antes de la primera ejecución y lee el historial después de las diez primeras.
+
+## Qué me haría cambiar de opinión
+
+Que Gemini saque un programador o disparadores por eventos lo pondría al nivel del resto. Que OpenAI publique límites numéricos para las tareas programadas arreglaría la columna en la que es más vaga. Que Hercules traiga un tope por defecto en lugar de un campo en blanco quitaría mi principal objeción. Esta documentación cambia cada mes, y reviso de forma periódica las líneas citadas en las páginas publicadas.
+
+## Preguntas frecuentes
+
+### ¿Puede un agente de IA seguir trabajando con mi portátil apagado?
+
+Sí, si se ejecuta en la nube del proveedor: las tareas programadas en la nube de Claude, las rutinas de Grok Bot, las tareas web de ChatGPT y los dots. No, si se ejecuta en tu equipo: Claude Code `/loop`, las tareas de Claude Code Desktop y las tareas de escritorio de ChatGPT que necesitan archivos locales.
+
+### ¿Qué agente de IA tiene un tope de gasto fijo?
+
+Claude Managed Agents tiene un presupuesto por sesión que es un tope fijo calculado a precios de lista, y Hercules tiene un límite de gasto por ejecución. En Hercules el campo viene vacío por defecto, es decir, sin límite. El `max_total_tokens` del agente Antigravity de Gemini se comprueba entre pasos del modelo, así que una ejecución puede pasarse hasta un paso completo.
+
+### ¿Qué es Hercules?
+
+Dos productos con un solo nombre: un creador de aplicaciones con IA y Hercules Agents, trabajadores de IA que configuras una vez y dejas en marcha. Agents está en beta privada, arranca con un horario, con eventos de aplicaciones conectadas o con un mensaje de Slack, y usa los mismos créditos de IA que el creador.
+
+### ¿Qué es Grok Bot?
+
+El agente de xAI que ejecuta skills y rutinas guardadas. Una rutina funciona en la nube con tu portátil cerrado, con un horario de al menos cinco minutos entre ejecuciones o a partir de eventos en Slack, GitHub, Linear, Sentry, PagerDuty, el correo o un webhook.
+
+### ¿Merece la pena instalar Paperclip?
+
+Es un plano de control con licencia MIT que pone presupuestos, aprobaciones y un registro de auditoría por encima de un equipo de agentes como Claude Code y Codex. Leí el README y no lo ejecuté. La telemetría viene activada, así que pruébalo en un contenedor desechable.
