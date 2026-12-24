@@ -1,0 +1,200 @@
+---
+title: "Un agente de GTM que hace outbound, enriquece el CRM y cuesta $2 por ejecución"
+seoTitle: "Un agente de GTM para outbound y CRM por $2 por ejecución"
+description: "Sin Clay, sin créditos de Apollo, sin n8n: un agente de Claude Code en cuatro capas que investiga, redacta secuencias y enriquece el CRM por sí solo."
+publishedAt: "2025-04-18"
+updatedAt: "2026-05-10"
+tags:
+  - AI
+  - GTM
+  - Claude Code
+  - MCP
+tldr:
+  - "El stack tiene 4 capas: el CLAUDE.md como briefing, las herramientas MCP, los archivos de memoria de cada cliente y 5 skills"
+  - "Ni Clay ni créditos de Apollo: Claude Code investiga, enriquece y redacta las secuencias por sí mismo"
+  - "Una ejecución completa de outbound cuesta entre $2 y $8. Un stack de herramientas equivalente, entre $200 y $500 al mes"
+  - "El sistema trabaja como un operador, no como un chatbot: resultados estructurados, memoria persistente, integraciones reales"
+  - "Se reutiliza con otros clientes: cambias el archivo de memoria y el resto del stack se queda igual"
+featured: false
+draft: false
+coverType: terminal
+coverImage: "/images/insights/how-to-build-gtm-ai-agent-outbound-crm.webp"
+locale: "es"
+translationOf: "how-to-build-gtm-ai-agent-outbound-crm"
+---
+
+Lo que se escribe sobre IA en GTM suele ser una de dos cosas: trucos de prompts para ChatGPT o comparativas de herramientas de $500 al mes con las que nadie puede hacer nada. Esto no es ninguna de las dos.
+
+Aquí desmonto un sistema que construí y he usado de verdad: un agente sobre [Claude Code](https://docs.anthropic.com/en/docs/claude-code) con cuatro capas que se encarga de la investigación outbound, los borradores de secuencias, el enriquecimiento del CRM y la puntuación del ICP. Sin [Clay](https://clay.com). Sin créditos de enriquecimiento de [Apollo](https://apollo.io). Sin flujos de [n8n](https://n8n.io) que se rompen cada tres semanas.
+
+Solo hacen falta Claude Code, unas pocas herramientas [MCP](https://modelcontextprotocol.io), un CLAUDE.md bien estructurado (aquí tienes la [plantilla inicial](/es/resources/)) y cinco skills conectadas entre sí.
+
+---
+
+## Por qué Claude Code y no Clay
+
+[Clay](https://www.clay.com/) hace muy bien lo suyo: enriquecimiento estructurado, con interfaz visual y créditos por fila. Lo he usado. Es útil de verdad para equipos que necesitan enriquecer a gran escala y no tienen ingenieros.
+
+Pero tiene límites que pesan en mi forma de trabajar:
+
+- Compras créditos de enriquecimiento, no inteligencia. Clay pasa los datos por terceros, como [Clearbit](https://clearbit.com/), [Apollo](https://www.apollo.io/) o scrapers de LinkedIn, y cobra por fila. La parte en la que el LLM razona es muy fina.
+- El flujo visual es potente pero frágil. La lógica compleja se vuelve difícil de revisar, versionar o traspasar.
+- No escribe. Puedes llevar un dato a una variable y meterlo en una plantilla, pero falta el razonamiento de verdad: *por qué esta persona importa en esta cuenta y en este momento*.
+
+Con Claude Code, en concreto con el bucle de agente del SDK y las herramientas MCP conectadas, puedo construir otra cosa: un sistema que **lee el contexto, razona sobre el encaje, escribe el texto y actualiza los registros**, todo en una pasada. El producto es la inteligencia, no la infraestructura.
+
+---
+
+## Las cuatro capas
+
+El sistema tiene cuatro piezas que trabajan juntas:
+
+### Capa 1: CLAUDE.md, el briefing
+
+Cada sesión de un agente de Claude Code empieza leyendo `CLAUDE.md`. No es documentación. Es el briefing: lo mismo que le darías a un SDR junior en su primer día, solo que el modelo lo lee en cada ejecución.
+
+El mío incluye:
+
+- La definición del ICP (datos de empresa, tecnología, señales de comportamiento)
+- El tono y el papel en los mensajes (directo, sin palabras de moda, de profesional a profesional)
+- Cómo es un lead cualificado y cómo es uno que hace perder el tiempo
+- Qué hacer en los casos raros (sin LinkedIn, mercados extranjeros, inbound u outbound)
+- Reglas fijas (nunca nombrar a competidores, nunca escribir «espero que este correo te encuentre bien»)
+
+El CLAUDE.md es el archivo más importante del sistema. Ahí queda escrito el criterio del operador para que el modelo no tenga que adivinar.
+
+### Capa 2: herramientas MCP, el acceso a los datos
+
+En el stack tengo cuatro servidores MCP:
+
+**Búsqueda web** (con Brave MCP o Exa MCP): investigación de empresas en tiempo real, noticias de financiación, ofertas de empleo, contenido reciente. Sustituye al enriquecimiento «en cascada» de Clay.
+
+**Automatización del navegador** (con Puppeteer MCP): para páginas que bloquean a los crawlers. Páginas de empresa en LinkedIn, algunas páginas de precios, señales de Glassdoor sobre el tamaño del equipo y el ritmo de gasto.
+
+**Memoria y sistema de archivos** (con el MCP filesystem de Claude): para leer y escribir los archivos del cliente, es decir, la exportación CSV del CRM, las plantillas de secuencias y el registro de cuentas contactadas.
+
+**MCP de puntuación propio** (hecho en un fin de semana con el MCP SDK): recibe un objeto JSON estructurado (datos de la empresa más criterios del ICP) y devuelve una nota de encaje razonada. Fue lo más difícil de construir y lo más valioso, porque el agente puntúa siempre con la misma vara.
+
+### Capa 3: archivos de memoria del cliente
+
+Cada cliente tiene una carpeta:
+
+<CodeBlock
+  filename="/clients/acme-corp/"
+  lang="text"
+  code={`icp.md           # a quién nos dirigimos y por qué
+contacted.csv    # registro de cuentas contactadas
+sequences/       # variantes de secuencia aprobadas
+research/        # notas de investigación por cuenta`}
+  caption="El agente los lee al empezar la sesión. Cada secuencia parte de una investigación real."
+/>
+
+### Capa 4: las cinco skills
+
+Las skills son subtareas con nombre que el agente puede invocar. Tengo cinco:
+
+<Accordion
+  items={[
+    { title: "/research [empresa]", content: "Hace un perfil completo de la empresa: datos básicos, noticias recientes, señales del stack tecnológico, tamaño del equipo, financiación, personas clave. Lo guarda en research/[empresa].md." },
+    { title: "/score [empresa]", content: "Lee el archivo de investigación y la definición del ICP y devuelve una nota de 1 a 10 con tres frases de razonamiento. Por debajo de 6 se descarta. A partir de 8 es prioritaria." },
+    { title: "/draft [empresa] [variante-de-secuencia]", content: "Lee la investigación, la nota y la plantilla, y escribe un primer correo personalizado y dos seguimientos. Nunca usa campos combinados. Siempre escribe desde cero a partir de la investigación real." },
+    { title: "/enrich [ruta-del-csv]", content: "Procesa por lotes un CSV de nombres de empresa, ejecuta /research y /score en cada una y devuelve un CSV enriquecido con notas y prioridades. Esto es lo que sustituye a Clay." },
+    { title: "/log [empresa] [estado]", content: "Anota en contacted.csv el estado de la cuenta y la hora. Mantiene limpio el registro sin teclear nada a mano." },
+  ]}
+  openFirst
+/>
+
+---
+
+## Una ejecución real, paso a paso
+
+Así es una sesión cuando trabajo una lista nueva de cuentas:
+
+1. Dejo un CSV con 50 nombres de empresa en `/clients/acme-corp/`
+2. Ejecuto: `claude /enrich clients/acme-corp/new-accounts.csv`
+3. El agente recorre cada cuenta: búsqueda web, navegador si hace falta, nota, archivo de investigación y una línea en el CSV enriquecido
+4. 20 minutos después: un CSV enriquecido con notas y prioridades, y un archivo de investigación por cada cuenta por encima de 6
+5. Para las 10 mejores: `claude /draft [company] v2`, de una en una, y reviso cada borrador antes de darlo por bueno
+6. Registro las secuencias enviadas con `/log`
+
+Tiempo total para 50 cuentas: unos 45 minutos de trabajo del agente sin supervisión y 30 minutos de revisión mía. Lo mismo con Clay más redacción lleva de 3 a 4 horas como mínimo, y la calidad del texto no se puede comparar.
+
+---
+
+## Cuánto cuesta
+
+El coste importa. Este es el desglose aproximado por ejecución de 50 cuentas:
+
+- API de Claude (claude-sonnet-4 al precio actual): entre $2 y $4 por ejecución completa, según la profundidad de la investigación
+- Llamadas a MCP: la API de Brave Search cuesta unos $0.003 por consulta. Puppeteer está en mi servidor, así que solo pago computación
+- MCP de puntuación propio: mínimo, solo entra y sale JSON estructurado
+
+Compáralo con Clay: de $800 a $2,400 al mes por un plan con créditos suficientes y filas de LLM. Con mi volumen y mi caso de uso, el agente cuesta más o menos entre el 5 y el 10% de eso, con mejor razonamiento y mejores textos.
+
+A cambio, hubo que construirlo: unas 20 horas entre el CLAUDE.md, la configuración de MCP, las skills y la herramienta de puntuación. Para un equipo sin ese margen, la respuesta es Clay. Para quien puede invertir esas horas, se recuperan pronto.
+
+---
+
+## Cómo estructuro el CLAUDE.md
+
+Es la pieza que más se reutiliza, así que esta es la plantilla con la que me he quedado:
+
+<CodeBlock
+  filename="Plantilla de CLAUDE.md"
+  lang="markdown"
+  code={`# Agente de GTM: CLAUDE.md
+
+## Quién eres
+Eres un agente de investigación y prospección para GTM B2B. Trabajas en nombre de [Cliente].
+Tu trabajo es investigar cuentas, puntuar el encaje y redactar secuencias outbound.
+
+## Definición del ICP
+**Datos de empresa:** Tamaño: [rango] | Sector: [lista] | Geografía: [regiones]
+**Tecnología:** Señales del stack que indican encaje o descarte
+**Comportamiento:** Señales de intención de compra y de momento
+
+## Tono y reglas
+- No usar nunca: «espero que este correo te encuentre bien», «sinergias»
+- Siempre: empezar con una observación concreta, no con un cumplido genérico
+- Longitud: primer correo, máximo 100 palabras. Seguimientos, máximo 60 palabras.
+
+## Límites estrictos
+Si una cuenta puntúa por debajo de 6, no redactes. Anota «Encaje bajo: descartar».
+Si no encuentras LinkedIn ni web, anota «Investigación bloqueada» y pasa a la siguiente.`}
+  caption="Rellena los corchetes con los datos del cliente. El modelo lo lee al empezar cada sesión."
+/>
+
+---
+
+## El paquete de inicio
+
+Publico la parte central como **Claude Code GTM Agent Starter Pack**: la plantilla del CLAUDE.md, las definiciones de las skills, la estructura de carpetas y el código del MCP de puntuación.
+
+Está en GitHub y es gratis. Lo he pensado para gente de GTM que prefiere construirlo a esperar a que un SaaS le cobre $400 al mes por envolverlo.
+
+El paquete da por hecho que:
+- Tienes una clave de API de Claude
+- Te manejas con Claude Code en el terminal
+- Conoces tu ICP lo bastante bien para rellenar un CLAUDE.md
+
+Si se cumplen las tres, puedes tener un agente de enriquecimiento y prospección funcionando en una tarde.
+
+---
+
+## Qué viene ahora
+
+Voy a añadir dos cosas al stack:
+
+**Sincronización con el CRM**: un conector MCP bidireccional con HubSpot que escribe los datos enriquecidos directamente en contactos y empresas, sin importar CSV a mano.
+
+**Vigilancia de señales**: un cron ligero que ejecuta `/score` cada semana sobre una lista de cuentas y avisa de motivos para volver a escribir (nueva financiación, cambio en la dirección, ofertas de empleo relevantes).
+
+Las dos están en marcha. Las documentaré aquí cuando sean estables.
+
+---
+
+Si estás construyendo algo parecido o quieres ver el paquete en marcha, [reserva una llamada](/es/contact/). Te explico la arquitectura encantado.
+
+---
+
+**Relacionado:** [Arquitectura de un agente de GTM: las cuatro capas](/es/insights/gtm-ai-agent-four-layer-architecture-guide/) · [El CRM B2B como sistema de ingresos: cómo rehacerlo bien](/es/insights/b2b-crm-revenue-operations-system-guide/)
