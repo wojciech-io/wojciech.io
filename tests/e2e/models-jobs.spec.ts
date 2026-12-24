@@ -5,7 +5,7 @@ test.describe('models by job', () => {
   const open = async (page: import('@playwright/test').Page) => { await page.goto('/models/jobs/'); await expect(page.locator('[data-jobs][data-ready]')).toBeAttached(); };
   const rows = (page: import('@playwright/test').Page) => page.locator('[data-grid] tbody tr:not([hidden])');
   // A phone folds the jobs into groups and the makers behind "More makers": open both where they show.
-  const unfold = async (page: import('@playwright/test').Page, name: string) => { const b = page.getByRole('button', { name, exact: true }); if (await b.isVisible()) await b.click(); };
+  const unfold = async (page: import('@playwright/test').Page, name: string) => { const b = page.locator('[data-jobs]').getByRole('button', { name, exact: true }); if (await b.isVisible()) await b.click(); };
 
   test('a pressed column sorts the models by that job', async ({ page }) => {
     await open(page); await unfold(page, 'Work'); await page.getByRole('button', { name: 'Slides', exact: true }).click();

@@ -1,0 +1,115 @@
+---
+// The top of /models/: fifteen jobs wired to the makers of the models that win them. Pressing a job rewrites the heading
+// and the two or three picks under the board. Everything it says is in the page as data, so its script needs no table.
+import { EN, type T } from '../../lib/models-i18n';
+import { headOf, makersOf, wires } from '../../lib/hub';
+import { makerName } from '../../lib/models';
+import Sub from '../models/Sub.astro';
+import Glyph from './Glyph.astro';
+
+interface Props { t?: T; first?: string }
+const { t = EN, first = 'slides' } = Astro.props;
+const all = wires(t); const makers = makersOf(all); const open = all.find((w) => w.id === first) ?? all[0];
+/* the board is 1300 wide and 200 high inside; the page stretches it to the column */
+const W = 1300; const H = 200;
+const jx = (i: number) => ((i + 0.5) / all.length) * W;
+const mx = (id: string) => W * (makers.length < 2 ? 0.5 : 0.13 + (0.74 * makers.indexOf(id)) / (makers.length - 1));
+const line = (i: number, maker: string) => `M${jx(i).toFixed(1)},0 C${jx(i).toFixed(1)},${H * 0.58} ${mx(maker).toFixed(1)},${H * 0.42} ${mx(maker).toFixed(1)},${H}`;
+const fan = (maker: string) => `M${W / 2},0 C${W / 2},70 ${mx(maker).toFixed(1)},40 ${mx(maker).toFixed(1)},110`;
+/* the heading is one sentence: the job, the words of the language, and the model marked in lime */
+const parts = headOf(t);
+const data = all.map((w) => ({ id: w.id, say: w.say, model: w.model, maker: w.maker, facts: w.facts }));
+---
+
+<section class="sw" data-switch data-first={open.id}>
+  <div class="wrap m-pg">
+    <Sub at="pick" t={t} />
+    <h1 class="t-h1 sw__h">{parts.map((part) => part === '{job}'
+      ? <button type="button" class="sw__w" data-next aria-label={t('Change the job')}><span data-say>{open.say}</span><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg></button>
+      : part === '{model}' ? <em data-model>{open.model}</em> : part)}</h1>
+
+    <div class="sw__b">
+      <div class="sw__jobs" role="tablist" aria-label={t('Pick a job')} data-jobs>
+        {all.map((w, i) => <button type="button" role="tab" id={`tab-${w.id}`} data-job={w.id} aria-selected={w.id === open.id ? 'true' : 'false'} tabindex={w.id === open.id ? 0 : -1} style={`--i:${i}`}><i><Glyph id={w.id} /></i><span>{w.name}</span></button>)}
+      </div>
+      <svg class="sw__net" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" aria-hidden="true">
+        {all.map((w, i) => <path class:list={[w.id === open.id && 'is-on']} data-job={w.id} data-maker={w.maker} d={line(i, w.maker)} />)}
+        <path class="sw__lit" data-lit d={line(all.indexOf(open), open.maker)} /><path class="sw__run" data-run d={line(all.indexOf(open), open.maker)} />
+      </svg>
+      <svg class="sw__fan" viewBox={`0 0 ${W} 110`} preserveAspectRatio="none" aria-hidden="true">
+        {makers.map((id) => <path class:list={[id === open.maker && 'is-on']} data-maker={id} d={fan(id)} />)}
+        <path class="sw__lit" data-lit d={fan(open.maker)} /><path class="sw__run" data-run d={fan(open.maker)} />
+      </svg>
+      <ul class="sw__mk">
+        {makers.map((id, i) => <li class:list={[id === open.maker && 'is-on']} data-maker={id} data-name={makerName(id)} style={`--x:${((mx(id) / W) * 100).toFixed(2)}%;--i:${i}`}><i><svg viewBox="0 0 24 24" aria-hidden="true"><use href={`#mk-${id}`}></use></svg></i><b>{id === open.maker ? open.model : makerName(id)}</b></li>)}
+      </ul>
+    </div>
+
+    <ul class="sw__f" data-facts role="tabpanel" aria-labelledby={`tab-${open.id}`}>
+      {open.facts.map((f, i) => <li class:list={[i === 0 && 'is-win']} style={`--i:${i}`}><span>{f.label}</span><b>{f.href ? <a href={f.href}>{f.name}</a> : f.name}</b><div><i style={`--s:${f.pts}`}></i><span>{f.said}</span><span>{f.price}</span></div></li>)}
+    </ul>
+  </div>
+  <script type="application/json" data-wires set:html={JSON.stringify(data).replace(/</g, '\\u003c')} />
+</section>
+
+<script>
+  interface Fact { label: string; name: string; maker: string; href?: string; pts: number; said: string; price: string }
+  interface Wire { id: string; say: string; model: string; maker: string; facts: Fact[] }
+
+  document.addEventListener('astro:page-load', () => {
+    const box = document.querySelector<HTMLElement>('[data-switch]'); const json = box?.querySelector('[data-wires]')?.textContent;
+    if (!box || !json || box.dataset.ready) return; box.dataset.ready = '1';
+    const all = JSON.parse(json) as Wire[]; const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const tabs = [...box.querySelectorAll<HTMLButtonElement>('[role=tab]')]; const strip = box.querySelector<HTMLElement>('[data-jobs]'); const facts = box.querySelector<HTMLElement>('[data-facts]');
+    const net = box.querySelector<SVGElement>('.sw__net'); const fan = box.querySelector<SVGElement>('.sw__fan'); const say = box.querySelector<HTMLElement>('[data-say]'); const name = box.querySelector<HTMLElement>('[data-model]');
+    if (!strip || !facts || !net || !fan || !say || !name) return;
+    const el = <K extends keyof HTMLElementTagNameMap>(tag: K, txt = '') => { const e = document.createElement(tag); if (txt) e.textContent = txt; return e; };
+    /* an animation of a class starts again when the class is put back */
+    const again = (e: Element, cls: string) => { e.classList.remove(cls); void e.getBoundingClientRect(); e.classList.add(cls); };
+    let now = box.dataset.first ?? all[0].id; let timer = 0;
+
+    const light = (svg: SVGElement, hit: (p: SVGPathElement) => boolean) => {
+      let d = '';
+      svg.querySelectorAll<SVGPathElement>('path[data-maker]').forEach((p) => { const on = hit(p); p.classList.toggle('is-on', on); if (on) d = p.getAttribute('d') ?? ''; });
+      svg.querySelectorAll<SVGPathElement>('[data-lit], [data-run]').forEach((p) => p.setAttribute('d', d)); again(svg, 'is-drawn');
+    };
+    const set = (id: string, quiet = false) => {
+      const w = all.find((x) => x.id === id); if (!w) return false;
+      now = id; say.textContent = w.say; name.textContent = w.model; again(name, 'is-new');
+      for (const tab of tabs) { const on = tab.dataset.job === id; tab.setAttribute('aria-selected', String(on)); tab.tabIndex = on ? 0 : -1; if (on && strip.scrollWidth > strip.clientWidth) strip.scrollTo({ left: tab.offsetLeft - (strip.clientWidth - tab.offsetWidth) / 2, behavior: quiet || still ? 'auto' : 'smooth' }); }
+      light(net, (p) => p.dataset.job === id); light(fan, (p) => p.dataset.maker === w.maker);
+      box.querySelectorAll<HTMLElement>('.sw__mk li').forEach((li) => { const on = li.dataset.maker === w.maker; li.classList.toggle('is-on', on); const b = li.querySelector('b'); if (b) b.textContent = on ? w.model : li.dataset.name ?? ''; if (on) again(li, 'is-hit'); });
+      facts.setAttribute('aria-labelledby', `tab-${id}`);
+      facts.replaceChildren(...w.facts.map((f, i) => {
+        const li = el('li'); if (!i) li.className = 'is-win'; li.style.setProperty('--i', String(i)); const b = el('b'); if (f.href) { const a = el('a', f.name); a.href = f.href; b.append(a); } else b.textContent = f.name;
+        const row = el('div'); const bar = el('i'); bar.style.setProperty('--s', String(f.pts)); row.append(bar, el('span', f.said), el('span', f.price)); li.append(el('span', f.label), b, row); return li;
+      }));
+      return true;
+    };
+    /* the board turns its jobs over by itself until somebody touches it */
+    const rest = () => { clearInterval(timer); timer = 0; };
+    const next = () => set(all[(all.findIndex((w) => w.id === now) + 1) % all.length].id);
+    const pick = (id: string) => { rest(); if (set(id)) history.replaceState(history.state, '', `#${id}`); };
+
+    tabs.forEach((tab, i) => {
+      tab.addEventListener('click', () => pick(tab.dataset.job!));
+      tab.addEventListener('keydown', (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); const to = tabs[(i + d + tabs.length) % tabs.length]; pick(to.dataset.job!); to.focus(); });
+      const path = net.querySelector(`path[data-job="${tab.dataset.job}"]`);
+      tab.addEventListener('pointerenter', () => path?.classList.add('is-near')); tab.addEventListener('pointerleave', () => path?.classList.remove('is-near'));
+    });
+    box.querySelectorAll<HTMLElement>('.sw__mk li').forEach((li) => {
+      const mine = [...net.querySelectorAll(`path[data-maker="${li.dataset.maker}"][data-job]`)];
+      li.addEventListener('pointerenter', () => mine.forEach((p) => p.classList.add('is-near'))); li.addEventListener('pointerleave', () => mine.forEach((p) => p.classList.remove('is-near')));
+    });
+    box.querySelector('[data-next]')?.addEventListener('click', () => { rest(); next(); history.replaceState(history.state, '', `#${now}`); });
+    /* a job named further down the page opens here */
+    document.querySelectorAll<HTMLElement>('[data-job-link]').forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); pick(a.dataset.jobLink!); scrollTo({ top: 0, behavior: still ? 'auto' : 'smooth' }); }));
+    for (const type of ['pointerdown', 'keydown', 'wheel', 'touchstart', 'focusin']) box.addEventListener(type, rest, { passive: true });
+
+    /* an address that names a job (/models/#slides, /models/#job-slides) opens it */
+    const start = location.hash.slice(1).replace('job-', '');
+    if (all.some((w) => w.id === start)) set(start, true);
+    else { set(now, true); if (!still) timer = window.setInterval(() => { if (!document.hidden && !box.matches(':hover')) next(); }, 3200); }
+    document.addEventListener('astro:before-swap', rest, { once: true });
+  });
+</script>

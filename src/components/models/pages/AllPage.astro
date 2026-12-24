@@ -5,7 +5,7 @@ import Layout from '../../../layouts/Layout.astro';
 import { CHECKED, MAKERS, MODELS } from '../../../data/models';
 import { SITE } from '../../../data/site';
 import { jobsOf, makerName, money } from '../../../lib/models';
-import { KINDS, KIND_LINE, countOf, kindBy, ofKind, spotsOf, type MediaKind } from '../../../lib/media';
+import { KINDS, KIND_LINE, countOf, kindBy, ofKind, priceLabel, spotsOf, type MediaKind } from '../../../lib/media';
 import { LANG_META, modelAlternates, type Lang } from '../../../lib/models-i18n';
 import { tFor } from '../../../lib/models-i18n-tables';
 import Marks from '../Marks.astro';
@@ -15,6 +15,7 @@ import Kinds from '../Kinds.astro';
 import '../../../../apps/revolution-home/src/keys.css';
 import '../../../styles/insights.css';
 import '../../../styles/models.css';
+import '../../../styles/models-flat.css';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -24,6 +25,13 @@ const makers = Object.keys(MAKERS);
 const language = makers.map((id) => ({ id, items: MODELS.filter((m) => m.maker === id).map((m) => ({ name: m.name, slug: m.slug, maker: m.maker, nums: numbers(m), line: line(m) })) })).filter((s) => s.items.length);
 const media = (kind: MediaKind) => makers.map((id) => ({ id, items: ofKind(kind).filter((m) => m.maker === id).map((m) => { const s = spotsOf(m, t)[0]; return { name: m.name, slug: m.slug, maker: m.maker, nums: '', line: s ? t('Number {rank} of {of}, {price}', { rank: s.rank, of: s.of, price: t('{amount} {unit}', { amount: money(s.cost), unit: t(s.job.unit) }) }) : t('Not on these lists') }; }) })).filter((s) => s.items.length);
 const shelves = { language, image: media('image'), video: media('video'), voice: media('voice') };
+/* the same models as one ranked list for each kind: the language models by their overall score, the others by their place on their own list */
+const top = Math.max(...MODELS.map((m) => m.index ?? 0));
+const ranked = {
+  language: [...MODELS].sort((x, y) => (y.index ?? -1) - (x.index ?? -1)).map((m) => ({ name: m.name, slug: m.slug, maker: m.maker, by: m.open ? t('{maker}, open weights', { maker: makerName(m.maker) }) : makerName(m.maker), bar: m.index === undefined ? undefined : (m.index / top) * 100, score: m.index === undefined ? '' : String(m.index), price: m.task === undefined ? '' : money(m.task), time: m.minutes === undefined ? '' : t('{n} min', { n: Math.round(m.minutes) }) })),
+  ...Object.fromEntries((['image', 'video', 'voice'] as MediaKind[]).map((kind) => [kind, ofKind(kind).map((m) => ({ m, s: spotsOf(m, t)[0] })).sort((x, y) => (x.s?.rank ?? 999) - (y.s?.rank ?? 999)).map(({ m, s }) => ({ name: m.name, slug: m.slug, maker: m.maker, by: makerName(m.maker), bar: s?.pts, score: s ? String(s.pts) : '', price: s ? money(s.cost) : '', time: '' }))])),
+} as Record<string, { name: string; slug: string; maker: string; by: string; bar?: number; score: string; price: string; time: string }[]>;
+const heads = (id: string) => (id === 'language' ? [t('Overall score'), t('One task'), t('Time')] : [t('Points'), t(priceLabel[id as MediaKind]), '']);
 const total = KINDS.reduce((n, k) => n + countOf(k.id), 0);
 const allMakers = new Set(Object.values(shelves).flatMap((s) => s.map((x) => x.id)));
 const title = t('All {n} AI models, by type and maker', { n: total });
@@ -45,23 +53,27 @@ function line(m: (typeof MODELS)[number]) { const best = jobsOf(m.name)[0]; cons
 
 <Layout title={title} description={description} canonical={t.path('/models/all/')} alternates={modelAlternates('/models/all/')} htmlLang={meta.html} dir={meta.dir} ogLocale={meta.og} ogImage="/og/pages/insights.png" schema={schema}>
   <Marks />
-  <div class="pg wrap m-pg">
+  <div class="pg wrap m-pg m-flat">
     <header class="m-head">
-      <h1 class="t-h1" set:html={t('All models, <mark>by type</mark>')} />
-      <p class="pg-lede">{t('{n} models from {makers} makers: language, image, video and voice. Each one has a page with its place and its price.', { n: total, makers: allMakers.size })}</p>
       <Sub at="all" t={t} />
+      <h1 class="t-h1" set:html={t('All models, <mark>by type</mark>')} />
     </header>
 
     <Kinds t={t} href={(id) => `#${id}`} label={t('Jump to a type')} />
 
     {KINDS.map((k) => (
       <section class="pg-sec m-kind" id={k.id} aria-labelledby={`h-${k.id}`}>
-        <div class="m-sec"><h2 class="t-h2" id={`h-${k.id}`}>{t(k.models)} <small>{countOf(k.id)}</small></h2><p class="pg-lede">{t(KIND_LINE[k.id])}</p></div>
-        <div class="m-shelf">
-          {shelves[k.id].map((s) => (
-            <div class="m-shelf__m"><h3><Mark maker={s.id} s={44} />{makerName(s.id)}</h3>
-              <ul>{s.items.map((x) => <li><a href={t.path(`/models/${x.slug}/`)}><b>{x.name}</b>{x.nums && <span>{x.nums}</span>}<span>{x.line}</span></a></li>)}</ul></div>
-          ))}
+        <div class="m-sec"><h2 class="t-h2" id={`h-${k.id}`}>{t(k.models)} <small>{countOf(k.id)}</small></h2></div>
+        <div class:list={['ml', k.id !== 'language' && 'ml--m']}>
+          <p class="ml__h" aria-hidden="true"><span></span><span></span><span>{t('Model')}</span>{heads(k.id).map((h) => <span>{h}</span>)}</p>
+          <ol>{ranked[k.id].map((x, i) => (
+            <li class:list={[i === 0 && 'is-top']}><a href={t.path(`/models/${x.slug}/`)}>
+              <span class="ml__r">{i + 1}</span><Mark maker={x.maker} s={40} on={i === 0} />
+              <span class="ml__n"><b>{x.name}</b><small>{x.by}</small></span>
+              <span class="ml__s">{x.bar !== undefined && <i style={`--s:${x.bar.toFixed(1)}`}></i>}<b>{x.score}</b></span>
+              <span class="ml__p">{x.price}</span><span class="ml__t">{x.time}</span>
+            </a></li>
+          ))}</ol>
         </div>
       </section>
     ))}

@@ -60,17 +60,19 @@ export function translator(lang: Lang, table: Table = {}): T {
   const and = new Intl.ListFormat(intl, { type: 'conjunction' });
   const or = new Intl.ListFormat(intl, { type: 'disjunction' });
   const one = (en: string): string | undefined => { const e = table[en]; return typeof e === 'string' ? e : e?.other; };
-  const t = ((en: string, vars?: Vars) => fill(one(en) ?? en, vars)) as T;
+  /* Polish does not leave a word of one letter at the end of a line: "w", "z", "i" keep to the word after them. */
+  const tie = lang === 'pl' ? (s: string) => s.replace(/(^|[\s(>])([aiouwzAIOUWZ]) (?=\S)/g, '$1$2\u00A0') : (s: string) => s;
+  const t = ((en: string, vars?: Vars) => tie(fill(one(en) ?? en, vars))) as T;
   t.n = (count, a, b, vars) => {
     const all = { n: count, ...vars }; const e = lang === 'en' ? undefined : table[b];
     if (e === undefined) return fill(count === 1 ? a : b, all);
-    return fill(typeof e === 'string' ? e : e[plural.select(count)] ?? e.other ?? b, all);
+    return tie(fill(typeof e === 'string' ? e : e[plural.select(count)] ?? e.other ?? b, all));
   };
   t.list = (items) => and.format(items);
   t.or = (items) => or.format(items);
   /* a name that starts with two capitals (API, GPT) keeps them */
   t.low = (s) => (LOWER.has(lang) && !/^\p{Lu}{2}/u.test(s) ? s.charAt(0).toLowerCase() + s.slice(1) : s);
-  t.date = (day) => new Date(`${day}T12:00:00Z`).toLocaleDateString(intl, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+  t.date = (day) => new Date(`${day}T12:00:00Z`).toLocaleDateString(intl, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).replace(/ /g, '\u00A0');
   t.num = (n, digits = 0) => Number(n.toFixed(digits)).toLocaleString(intl);
   t.path = (p) => (lang === 'en' || !p.startsWith('/') ? p : `/${lang}${p}`);
   t.lang = lang;
