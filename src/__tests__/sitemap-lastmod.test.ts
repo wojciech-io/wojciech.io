@@ -10,6 +10,7 @@ const src: LastmodSources = {
   ]),
   notes: { 'insights/a-short-note.html': '2026-11-20' },
   resources: { 'a-checklist': '2026-12-20', 'a-sheet': '2026-12-22' },
+  solutionsChanged: '2026-12-21',
   modelsChecked: '2026-12-19',
 };
 
@@ -38,6 +39,10 @@ describe('articleChangedOn', () => {
 });
 
 describe('sitemapLastmod', () => {
+  it('gives the Solutions pages their own day in every language', () => {
+    for (const path of ['/solutions/', '/solutions/crm-is-a-mess/', '/pl/solutions/', '/jp/solutions/internal-tool/']) expect(sitemapLastmod(path, src), path).toBe('2026-12-21');
+  });
+
   it('gives an article the day it last changed, per language', () => {
     expect(sitemapLastmod('/insights/old-post/', src)).toBe('2026-09-16');
     expect(sitemapLastmod('/insights/rewritten-post/', src)).toBe('2026-12-05');

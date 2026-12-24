@@ -68,6 +68,7 @@ import {
   sortInsights,
 } from '../../lib/insights';
 import { articleFaq } from '../../lib/articleLinks';
+import { relatedArticles } from '../../lib/relatedArticles';
 
 const mdxComponents = {
   // An article image written as plain HTML goes through this rather than a bare
@@ -94,20 +95,15 @@ const mdxComponents = {
 export async function getStaticPaths() {
   const posts = await getCollection('insights', isLocalePost('en'));
   const sorted = posts.sort(sortInsights);
+  const related = relatedArticles(sorted);
   return sorted.map((post, idx) => {
-    const others = sorted.filter((_, i) => i !== idx);
-    // Related: same tags first, then chronological; pick top 3
-    const sameTags = others.filter((p) =>
-      p.data.tags.some((t) => post.data.tags.includes(t))
-    );
-    const related = [...new Set([...sameTags, ...others])].slice(0, 3);
     return {
       params: { slug: insightSlug(post) },
       props: {
         post,
         prevPost: sorted[idx + 1] ?? null,
         nextPost: sorted[idx - 1] ?? null,
-        related,
+        related: related.get(post.id) ?? [],
       },
     };
   });

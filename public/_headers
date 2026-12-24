@@ -79,6 +79,17 @@
   ! Cache-Control
   Cache-Control: public, max-age=31536000, immutable
 
+# The string tables of the translated pages are data, not pages. Google fetched them while rendering and
+# listed 48 of them as "crawled, not indexed" (Search Console, 2026-12-24). They stay fetchable: a block in
+# robots.txt would stop Google from rendering the translated pages at all.
+/revolution/assets/i18n/*
+  X-Robots-Tag: noindex
+
+# The demos are shown in a frame inside a page. On their own they have no way back to the site and no text
+# around them, so they stay out of results; `indexifembedded` keeps their content for the page around them.
+/revolution/demos/*
+  X-Robots-Tag: noindex, indexifembedded
+
 # Pagefind search index (served from /search/, relocated from /pagefind/ to escape a
 # stale CF edge-cached worker that pinned an outdated CSP). Short edge TTL so header
 # changes (e.g. CSP) can never get stuck on the stable-named entry files again.
