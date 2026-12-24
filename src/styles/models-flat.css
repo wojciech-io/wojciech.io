@@ -1,0 +1,76 @@
+/* The flat layer of /models/jobs/, /models/compare/ and /models/all/, over models.css. The tools stay as they are; what
+   changes is the surface: marks on flat tiles, plain tabs, rules in place of grey boxes and shadows. Tokens only, so both
+   themes work. */
+
+/* a maker's mark: a flat tile, lime for the one that is picked */
+.m-flat .ky { border-radius: 24%; background: var(--paper-3); color: var(--ink); box-shadow: none; }
+.m-flat .ky.on { background: var(--lime); color: var(--dark); }
+.m-flat .ky > svg { width: 56%; height: 56%; }
+
+/* the four kinds of model: plain words with their count, a rule under the open one */
+.m-flat .m-kinds ul { display: flex; grid-template-columns: none; gap: 4px 36px; border-bottom: 1px solid var(--line-strong); }
+.m-flat .m-kinds :is(a, button) { width: auto; min-height: 52px; padding: 0; gap: 6px; border-radius: 0; background: none; color: var(--ink-2); font: var(--w-head) var(--fs-h5)/1 var(--font); letter-spacing: -.02em; box-shadow: inset 0 -2px transparent; transition: color .15s, box-shadow .15s; }
+.m-flat .m-kinds svg { display: none; } .m-flat .m-kinds b { font: inherit; }
+.m-flat .m-kinds small { margin: 0; align-self: flex-start; padding-top: 12px; color: var(--ink-2); font-size: var(--fs-small); letter-spacing: 0; }
+.m-flat .m-kinds [aria-pressed="true"] { background: none; color: var(--ink); box-shadow: inset 0 -2px var(--ink); } .m-flat .m-kinds [aria-pressed="true"] small { color: var(--ink-2); }
+@media (hover: hover) { .m-flat .m-kinds :is(a, button):not([aria-pressed="true"]):hover { background: none; color: var(--ink); } }
+@media (max-width: 767px) { .m-flat .m-kinds ul { flex-wrap: nowrap; gap: 24px; margin-inline: -20px; padding-inline: 20px; overflow-x: auto; scrollbar-width: none; } .m-flat .m-kinds ul::-webkit-scrollbar { display: none; } .m-flat .m-kinds :is(a, button) { min-height: 48px; padding: 0; font-size: 18px; white-space: nowrap; } }
+
+/* a ranked list: place, mark, name, a thin bar for the score, the price and the time */
+.ml { margin-top: 32px; font-variant-numeric: tabular-nums; }
+.ml ol { margin: 0; padding: 0; list-style: none; border-top: 2px solid var(--ink); } .ml li { border-bottom: 1px solid var(--line); }
+.ml a, .ml__h { display: grid; grid-template-columns: 28px 40px minmax(0, 5fr) minmax(0, 7fr) minmax(88px, 1.4fr) 72px; align-items: center; gap: 20px; }
+.ml--m :is(a, .ml__h) { grid-template-columns: 28px 40px minmax(0, 5fr) minmax(0, 7fr) minmax(120px, 2fr); } .ml--m :is(.ml__t, .ml__h span:last-child) { display: none; }
+.ml__h { margin: 0 0 10px; color: var(--ink-2); font: var(--w-text) var(--fs-ui)/1.2 var(--font); } .ml__h span:nth-child(n + 5), .ml__p, .ml__t { text-align: end; }
+.ml a { min-height: 68px; color: var(--ink); text-decoration: none; }
+.ml__r { color: var(--ink-2); font: var(--w-text) var(--fs-ui)/1 var(--font); }
+.ml__n b { display: block; width: max-content; max-width: 100%; font: var(--w-ui) 17px/1.25 var(--font); letter-spacing: -.01em; } .ml__n small { display: block; margin-top: 2px; color: var(--ink-2); font: var(--w-text) var(--fs-ui)/1.3 var(--font); }
+.ml .is-top .ml__n b { margin-inline-start: -.2em; padding: 0 .2em .04em; border-radius: .16em; background: var(--lime); color: var(--dark); }
+.ml__s { display: grid; grid-template-columns: minmax(0, 1fr) 2.4em; align-items: center; gap: 14px; } .ml__s b { font: var(--w-ui) 17px/1 var(--font); }
+.ml__s i { height: 6px; border-radius: var(--r-pill); background: linear-gradient(90deg, var(--ink) calc(var(--s) * 1%), var(--paper-3) 0); } [dir="rtl"] .ml__s i { scale: -1 1; }
+.ml__p { font: var(--w-ui) var(--fs-body)/1 var(--font); } .ml__t { color: var(--ink-2); font: var(--w-text) var(--fs-ui)/1 var(--font); }
+@media (hover: hover) { .ml a:hover .ml__n b { text-decoration: underline; text-underline-offset: 3px; } }
+@media (prefers-reduced-motion: no-preference) { @supports (animation-timeline: view()) {
+  .ml__s i { animation: ml-grow linear both; animation-timeline: view(); animation-range: entry 0% entry 90%; }
+  @keyframes ml-grow { from { clip-path: inset(0 100% 0 0 round 3px); } to { clip-path: inset(0 round 3px); } }
+} }
+@media (max-width: 767px) {
+  .ml__h { display: none; } .ml a { grid-template-columns: 20px 36px minmax(0, 1fr) auto; grid-template-areas: "r k n p" "r k s s"; gap: 6px 12px; padding: 12px 0; min-height: 0; }
+  .ml--m :is(a, .ml__h) { grid-template-columns: 20px 36px minmax(0, 1fr) auto; }
+  .ml__r { grid-area: r; } .ml .ky { grid-area: k; --kz: 36px !important; } .ml__n { grid-area: n; } .ml__p { grid-area: p; } .ml__s { grid-area: s; } .ml__t { display: none; }
+  .ml__n b { font-size: 16px; }
+}
+
+/* the tools stand on the page: no grey stage, no card with a shadow, a rule on top */
+.m-flat :is(.gx-stage, .cx-stage) { padding: 0; border-radius: 0; background: none; }
+.m-flat .gx-win { border-top: 2px solid var(--ink); border-radius: 0; background: none; box-shadow: none; }
+.m-flat .gx-bar { padding-inline: 0; } .m-flat .gx-foot { padding-inline: 0; }
+.m-flat .gx thead .gx__0 :is(button, .gx__h) { padding-inline-start: 0; }
+.m-flat .gx-seg [aria-pressed="true"] { background: var(--ink); color: var(--paper); box-shadow: none; }
+.m-flat .gx tbody tr.is-take > *, .m-flat .gx tbody tr.is-x > *, .m-flat .gx tbody td.is-x { background: var(--paper-2); }
+
+/* the comparison: the question is a line of words with three plain fields */
+.m-flat .cx-ask { max-width: none; margin-top: 40px; } .m-flat .cx-ask__box { padding: 0; border-radius: 0; background: none; box-shadow: none; } .m-flat .cx-ask__box::after { display: none; }
+.m-flat .cx-ask__f { justify-content: center; margin: 0; color: var(--ink-2); } .m-flat .cx-pick { flex: 0 1 280px; border-radius: var(--r-sm); background: var(--paper-2); color: var(--ink); box-shadow: none; }
+.m-flat .cx-sets { justify-content: center; }
+.m-flat .cx-ans { margin-top: 56px; padding-top: 40px; border-top: 2px solid var(--ink); } .m-flat .cx-out { margin: 0; } .m-flat .cx-cards { padding-inline: 0; } .m-flat .cx-keep { margin-inline: 0; }
+.m-flat .cx-c__j, .m-flat .cx-c.is-take .cx-c__j, :root[data-theme="dark"] .m-flat .cx-c.is-take .cx-c__j { border-radius: var(--r-md) var(--r-md) 0 0; background: var(--paper-2); box-shadow: none; }
+.m-flat .cx-c.is-take .cx-c__p { clip-path: none; }
+.m-flat .cx-card { box-shadow: none; border-top: 1px solid var(--line-strong); border-radius: 0; padding-inline: 0; }
+
+/* the makers to show: words with a mark, a rule under the ones that are on */
+.m-flat .m-own { gap: 2px 26px; } .m-flat .m-own > span { margin-inline-end: 0; }
+.m-flat .m-own button { min-height: 44px; padding: 0; border-radius: 0; background: none; color: var(--ink-2); font-size: var(--fs-ui); box-shadow: inset 0 -2px transparent; transition: color .15s, box-shadow .15s; }
+.m-flat .m-own [aria-pressed="true"] { background: none; color: var(--ink); box-shadow: inset 0 -2px var(--ink); }
+.m-flat .m-own:not(.is-all) .m-own__more { padding: 0; }
+@media (hover: hover) { .m-flat .m-own button:not([aria-pressed="true"]):hover { background: none; color: var(--ink); } }
+
+/* the map of all models: on the page, under a rule */
+.m-flat .cx-win { border-top: 2px solid var(--ink); border-radius: 0; background: none; box-shadow: none; }
+.m-flat .cx-win__h { padding-inline: 0; } .m-flat .cx-win__b { padding: 20px 0 0; gap: 32px; } .m-flat .cx-win figcaption { padding-inline: 0; }
+.m-flat .cx-plot { padding: 0; border-radius: 0; background: none; }
+.m-flat .cx-seg [aria-pressed="true"] { background: var(--ink); color: var(--paper); box-shadow: none; }
+
+/* the verdict is a heading of the page's own size, not a poster */
+.m-flat :is(.cx-say, .mx-say) h2 { font: var(--w-head) clamp(2rem, 4vw, 2.75rem)/1.05 var(--font); letter-spacing: -.04em; }
+.m-flat .m-head + .pg-sec { margin-top: 64px; }

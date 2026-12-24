@@ -2,7 +2,6 @@
 // /models/jobs/ in every language: every model against every job, and the three picks of each job.
 import Layout from '../../../layouts/Layout.astro';
 import { BOARDS, CHECKED, JOBS, MAKERS, MODELS } from '../../../data/models';
-import { JOB_ICON } from '../../../data/model-marks';
 import { SITE } from '../../../data/site';
 import { JOB_GROUPS, TEXT_JOBS, gradesOf, grid, markOf, strongIn } from '../../../lib/grid';
 import { PLANS, planName } from '../../../lib/guide';
@@ -11,7 +10,7 @@ import { scaleIn, sourceIn } from '../../../lib/versus';
 import { LANG_META, modelAlternates, type Lang } from '../../../lib/models-i18n';
 import { pageTable, tFor } from '../../../lib/models-i18n-tables';
 import Marks from '../Marks.astro';
-import JobIcon from '../JobIcon.astro';
+import JobSymbols from '../../hub/JobSymbols.astro';
 import PickCell from '../PickCell.astro';
 import Sub from '../Sub.astro';
 import Prompt from '../Prompt.astro';
@@ -19,6 +18,7 @@ import { jobText } from '../../../lib/model-texts';
 import '../../../../apps/revolution-home/src/keys.css';
 import '../../../styles/insights.css';
 import '../../../styles/models.css';
+import '../../../styles/models-flat.css';
 
 interface Props { lang: Lang }
 const { lang } = Astro.props;
@@ -50,12 +50,12 @@ const schema = [
 
 <Layout title={title} description={description} canonical={t.path('/models/jobs/')} alternates={modelAlternates('/models/jobs/')} htmlLang={meta.html} dir={meta.dir} ogLocale={meta.og} ogImage="/og/pages/insights.png" schema={schema}>
   <Marks />
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">{TEXT_JOBS.map((j) => <symbol id={`ji-${j.id}`} viewBox="0 0 256 256"><path d={JOB_ICON[j.id]} fill="currentColor" /></symbol>)}</svg>
-  <div class="pg wrap m-pg" data-jobs>
+  <JobSymbols />
+  <div class="pg wrap m-pg m-flat" data-jobs>
     <header class="m-head">
+      <Sub at="jobs" t={t} />
       <h1 class="t-h1" set:html={t('Every model, <mark>every job</mark>')} />
       <p class="pg-lede">{t('One table. A check mark means the model is among the best for that job.')}</p>
-      <Sub at="jobs" t={t} />
     </header>
 
     <section class="pg-sec" aria-labelledby="table">
@@ -93,7 +93,7 @@ const schema = [
         {JOBS.map((job) => {
           const p = picks(job, undefined, t); const by = (role: string) => p.find((x) => x.role === role); const cheap = by('cheap') ?? by('value') ?? p[0];
           return (
-            <a class="m-row m-line" href={`${t.path('/models/')}#job-${job.id}`} data-line={job.id}><span class="m-job"><JobIcon id={job.id} s={26} /><b>{t(job.name)}</b></span>
+            <a class="m-row m-line" href={`${t.path('/models/')}#job-${job.id}`} data-line={job.id}><span class="m-job"><svg class="m-gl" viewBox="0 0 256 256" width="26" height="26" aria-hidden="true"><use href={`#ji-${job.id}`}></use></svg><b>{t(job.name)}</b></span>
               <span data-role="best"><PickCell pick={p[0]} on /></span><span data-role="value"><PickCell pick={by('value') ?? p[0]} /></span><span data-role="cheap"><PickCell pick={cheap} /></span></a>
           );
         })}
@@ -101,7 +101,7 @@ const schema = [
     </section>
 
     {guides.length > 0 && <section class="pg-sec"><h2 class="t-h2">{t('How to choose, job by job')}</h2>
-      <div class="m-pick">{guides.map(({ job, text }, i) => <details id={`choose-${job.id}`} name="choose" open={i === 0}><summary><JobIcon id={job.id} s={24} /><span>{t(job.name)}</span></summary>
+      <div class="m-pick">{guides.map(({ job, text }, i) => <details id={`choose-${job.id}`} name="choose" open={i === 0}><summary><svg class="m-gl" viewBox="0 0 256 256" width="24" height="24" aria-hidden="true"><use href={`#ji-${job.id}`}></use></svg><span>{t(job.name)}</span></summary>
         <div class="m-pick__b"><p>{text.choose}</p><h3>{t('Check before you use the result')}</h3><ul>{text.checks.map((c) => <li>{c}</li>)}</ul>
           <h3>{t('Prompts to start with')}</h3><div class="m-pick__p">{text.prompts.map((x) => <Prompt text={x} t={t} />)}</div></div></details>)}</div></section>}
     <section class="page-ask pg-sec"><div class="panel cmp-ask"><div><h2 class="t-h3">{t('Down to two or three?')}</h2><p class="pg-lede">{t('Put them next to each other and keep the result as a PDF.')}</p></div><a class="btnx btnx--ink" href={t.path('/models/compare/')}>{t('Compare models')}</a></div></section>

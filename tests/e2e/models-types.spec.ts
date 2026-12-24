@@ -39,7 +39,7 @@ test.describe('models by type', () => {
     await page.goto('/models/all/');
     await expect(page.locator('section#image')).toContainText('Nano Banana 3');
     await expect(page.locator('section#image')).not.toContainText('Eleven v4');
-    await expect(page.locator('section#language').getByRole('link', { name: /GPT-6\.3 Astra/ })).toHaveText(/\d+ points, \$[\d.]+ a task/);
+    await expect(page.locator('section#language').getByRole('link', { name: /GPT-6\.3 Astra/ })).toHaveText(/GPT-6\.3 Astra\s*OpenAI\s*\d+\s*\$[\d.]+\s*\d+ min/);
   });
 
   test('the picker leaves the list and the comparison to their own pages', async ({ page }) => {
