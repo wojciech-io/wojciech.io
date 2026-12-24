@@ -15,11 +15,12 @@ import {
   sortInsights,
 } from '../../../lib/insights';
 
+// Arabic has its own template: src/pages/ar/insights/index.astro.
 export async function getStaticPaths() {
-  return localizedInsightLocales.map((locale) => ({ params: { locale } }));
+  return localizedInsightLocales.filter((locale) => locale !== 'ar').map((locale) => ({ params: { locale } }));
 }
 
-const locale = Astro.params.locale as (typeof localizedInsightLocales)[number];
+const locale = Astro.params.locale as Exclude<(typeof localizedInsightLocales)[number], 'ar'>;
 const localeCopy = localizedHome[locale];
 const pageCopy = getLocalizedPage(locale, 'insights');
 const labels = insightLocaleLabels[locale];
@@ -29,6 +30,9 @@ const empty = {
   de: { empty: 'Keine Artikel gefunden.', emptyHint: 'Wählen Sie eine andere Kategorie oder ein anderes Wort.' },
   es: { empty: 'No hay artículos.', emptyHint: 'Prueba otra categoría u otra palabra.' },
   it: { empty: 'Nessun articolo.', emptyHint: 'Prova un\'altra categoria o un\'altra parola.' },
+  dk: { empty: 'Ingen artikler.', emptyHint: 'Prøv en anden kategori eller et andet ord.' },
+  no: { empty: 'Ingen artikler.', emptyHint: 'Prøv en annen kategori eller et annet ord.' },
+  jp: { empty: '記事がありません。', emptyHint: '別のカテゴリーか、別の言葉でお試しください。' },
 }[locale];
 
 const formatDate = (date: Date) =>

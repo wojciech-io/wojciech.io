@@ -193,7 +193,7 @@ const pageCopy: Record<LocaleKey, Record<Exclude<CorePageSlug, 'ai-systems'>, Om
       h1: 'Noter fra de salgs- og AI-systemer, jeg bygger.',
       lead: 'Hvilken AI-model du skal vælge, hvad den koster, og hvordan du bruger den i salg.',
       primaryCta: 'Se alle artikler',
-      primaryHref: '/insights/',
+      primaryHref: '/dk/insights/',
       secondaryCta: 'Book et opkald',
       secondaryHref: '/dk/contact/',
       stats: [
@@ -279,7 +279,7 @@ const pageCopy: Record<LocaleKey, Record<Exclude<CorePageSlug, 'ai-systems'>, Om
       h1: 'Notater fra salgs- og AI-systemene jeg bygger.',
       lead: 'Hvilken AI-modell du bør velge, hva den koster, og hvordan du bruker den i salg.',
       primaryCta: 'Se alle artikler',
-      primaryHref: '/insights/',
+      primaryHref: '/no/insights/',
       secondaryCta: 'Bestill en samtale',
       secondaryHref: '/no/contact/',
       stats: [
@@ -365,7 +365,7 @@ const pageCopy: Record<LocaleKey, Record<Exclude<CorePageSlug, 'ai-systems'>, Om
       h1: '自分で作っている営業とAIの仕組みの記録',
       lead: 'どのAIモデルを選ぶか、いくらかかるか、営業でどう使うか。',
       primaryCta: 'すべての記事を見る',
-      primaryHref: '/insights/',
+      primaryHref: '/jp/insights/',
       secondaryCta: '相談を予約',
       secondaryHref: '/jp/contact/',
       stats: [

@@ -61,15 +61,16 @@ import MetricBoard from '../../../../packages/mdx-components/components/MetricBo
 import ThreadBlock from '../../../../packages/mdx-components/components/ThreadBlock.astro';
 import StackLayer from '../../../../packages/mdx-components/components/StackLayer.astro';
 import { SITE } from '../../../data/site';
-import { localizedHome, type LocaleKey } from '../../../data/locales';
+import { LANG_META } from '../../../lib/models-i18n';
 import {
-  insightLocaleLabels,
   insightSlug,
   isLocalePost,
   localizedInsightAlternates,
   insightAlternateLocales,
   localizedInsightLocales,
+  readMinutes as minutesOf,
   sortInsights,
+  type InsightLocale,
 } from '../../../lib/insights';
 import { articleFaq } from '../../../lib/articleLinks';
 import { relatedArticles } from '../../../lib/relatedArticles';
@@ -97,15 +98,15 @@ const mdxComponents = {
 };
 
 export async function getStaticPaths() {
-  const posts = await getCollection('insights', ({ data }) => localizedInsightLocales.includes(data.locale as LocaleKey) && !data.draft);
-  const grouped = new Map<LocaleKey, typeof posts>();
+  const posts = await getCollection('insights', ({ data }) => (localizedInsightLocales as readonly string[]).includes(data.locale) && !data.draft);
+  const grouped = new Map<InsightLocale, typeof posts>();
   for (const locale of localizedInsightLocales) {
     grouped.set(locale, posts.filter(isLocalePost(locale)).sort(sortInsights));
   }
   const related = new Map([...grouped].map(([locale, sorted]) => [locale, relatedArticles(sorted)]));
 
   return posts.map((post) => {
-    const locale = post.data.locale as LocaleKey;
+    const locale = post.data.locale as InsightLocale;
     const sorted = grouped.get(locale) ?? [];
     const idx = sorted.findIndex((candidate) => candidate.id === post.id);
     return {
@@ -121,10 +122,10 @@ export async function getStaticPaths() {
 }
 
 const { post, prevPost, nextPost, related } = Astro.props;
-const locale = post.data.locale as LocaleKey;
-const localeCopy = localizedHome[locale];
+const locale = post.data.locale as InsightLocale;
+const meta = LANG_META[locale];
 const { Content, headings } = await render(post);
-const readMinutes = Math.max(4, Math.ceil((post.body?.split(/\s+/).length ?? 0) / 220));
+const readMinutes = minutesOf(post.body, locale);
 const slug = insightSlug(post);
 const baseSlug = post.data.translationOf ?? slug;
 const allInsightPosts = await getCollection('insights');
@@ -154,7 +155,7 @@ const schema = [
     mainEntityOfPage: canonicalURL,
     url: canonicalURL,
     image: ogImageURL,
-    inLanguage: localeCopy.htmlLang,
+    inLanguage: meta.html,
     keywords: post.data.tags.join(', '),
     articleSection: post.data.category ?? 'Insights',
     author: authorSchema,
@@ -184,8 +185,9 @@ const schema = [
 ---
 
 <Layout
-  htmlLang={localeCopy.htmlLang}
-  ogLocale={localeCopy.ogLocale}
+  htmlLang={meta.html}
+  dir={meta.dir}
+  ogLocale={meta.og}
   title={post.data.seoTitle ?? post.data.title}
   description={post.data.description}
   canonical={canonicalPath}
@@ -197,7 +199,7 @@ const schema = [
   schema={schema}
 >
   <ArticlePage
-    locale={locale as keyof typeof insightLocaleLabels}
+    locale={locale}
     post={post}
     headings={headings}
     readMinutes={readMinutes}

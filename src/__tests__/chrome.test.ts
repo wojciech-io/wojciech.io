@@ -40,7 +40,7 @@ describe('menu and footer of the Astro pages', () => {
     expect(chromeHref('/work/', 'en')).toBe('/work/');
     expect(chromeHref('/solutions/funnel-drops/', 'de')).toBe('/de/solutions/funnel-drops/');
     expect(chromeHref('/apps/lekto/', 'de')).toBe('/apps/lekto/');
-    expect(chromeHref('/insights/', 'jp')).toBe('/insights/');
+    expect(chromeHref('/insights/', 'jp')).toBe('/jp/insights/');
     expect(chromeHref('https://open.spotify.com/', 'pl')).toBe('https://open.spotify.com/');
   });
 

@@ -1,0 +1,106 @@
+---
+title: "Claude Duet: Grænsen for, hvad den må gøre selv, er det egentlige produkt"
+seoTitle: "Claude Duet: regler for godkendelse i CRM og mail"
+description: "Claude Duet arbejder i baggrunden i Gmail, HubSpot og Stripe. Det vigtige er grænsen mellem det, den gør selv, og det, den spørger dig om først."
+publishedAt: "2026-12-19"
+category: "AI Systems"
+locale: "dk"
+translationOf: "claude-duet-consent-boundary"
+coverType: "system"
+featured: false
+draft: false
+models:
+  - "Claude Opus 5.5"
+  - "Claude Fable 5.2"
+tags:
+  - "AI"
+  - "Anthropic"
+  - "Claude Duet"
+  - "CRM"
+  - "Revenue Operations"
+tldr:
+  - "Claude Duet forlod research preview den 10. december 2026 på Pro, Max, Ultra og Team i 153 lande, dog ikke i EØS, Storbritannien og Schweiz."
+  - "Det, GTM-folk kan lære af den, er opdelingen: Forberedelse, der kan fortrydes, kører af sig selv, mens betalinger og de fleste udgående beskeder venter på et godkendelseskort uden for modellen. Værdipapirhandel og flytning af penge mellem bankkonti er spærret, også selv om du godkender det."
+  - "Før du lader en baggrundsagent læse Gmail og HubSpot, så tjek, om Duet blev slået til automatisk på din Team-plan den 17. december 2026, og tilføj forretningsregler, som privatlivsfiltre til forbrugere ikke kender."
+sources:
+  - url: "https://claude.com/blog/claude-duet"
+    quote: "Update, December 10, 2026: Claude Duet is now out of research preview. It’s included in Pro, Max, Ultra, and Team plans in supported countries, with no waitlist."
+    claim: "Research preview opened 21 October 2026 and ended 10 December 2026 on Pro, Max, Ultra, and Team plans"
+    checkedAt: "2026-12-19"
+  - url: "https://claude.com/resources/articles/claude-duet-waitlist-lifted"
+    claim: "Since 10 December 2026 Duet signs in with logins saved in 1Password and messages Claude Code sessions without a permission card each time, with auto mode checking each message"
+    checkedAt: "2026-12-19"
+  - url: "https://claude.com/product/claude-duet"
+    quote: "Claude Duet uses its own computer in the cloud to get work done."
+    claim: "Cloud virtual machine execution, surfaces, and default model framing"
+    checkedAt: "2026-12-19"
+  - url: "https://claude.com/resources/articles/claude-duet-safety-privacy-and-security"
+    quote: "Some actions stay off-limits even with your approval, like trading securities, banking actions such as moving money between accounts, and accessing someone else's account."
+    claim: "Three-tier consent rules, out-of-model approval check built on Claude Code auto mode classifier, outbound data tiers, red-team and external source-code pentest, HackerOne bug bounty"
+    checkedAt: "2026-12-19"
+  - url: "https://support.claude.com/en/articles/17631495-get-started-with-claude-duet"
+    quote: "Claude Duet is available in 153 countries. Whether you can use Claude Duet depends on the country your paid plan is billed in."
+    claim: "153 supported countries excluding EEA, UK, and Switzerland; Team default activation on 17 December 2026; Opus 5.5 and Fable 5.2 availability; weekly vs five-hour usage limits; Claude Code session controls"
+    checkedAt: "2026-12-19"
+faq:
+  - q: "Hvorfor kan man ikke bruge Claude Duet på europæiske betalingsplaner?"
+    a: "Anthropic styrer adgangen efter faktureringslandet på din betalingsplan. Duet er tilgængelig i 153 lande, dog ikke i EØS, Storbritannien og Schweiz, hvor betalende brugere kun kan skrive sig på venteliste."
+  - q: "Bruger Claude Duet af Claudes femtimersgrænse i baggrunden?"
+    a: "Nej. Morgenoverblik og løbende tjek tæller med i din ugentlige grænse, ikke i femtimersgrænsen for sessioner. Når den ugentlige grænse er brugt op, holder begge dele pause, til den nulstilles."
+---
+
+Anthropic tog [Claude Duet](https://claude.com/blog/claude-duet) ud af research preview den 10. december 2026, uden venteliste, efter at have åbnet den den 21. oktober 2026. I modsætning til en almindelig chat tager Duet selv ordet. Hver morgen sender den et overblik. Med få timers mellemrum tjekker den dine forbundne apps fra sin egen virtuelle maskine i skyen, også når appen er lukket, og den skriver kun, når noget kræver en beslutning.
+
+Duet er tilgængelig i 153 lande. Det afgørende er faktureringslandet på din betalingsplan, og en plan, der faktureres i EØS, Storbritannien eller Schweiz, kan endnu ikke slå den til. Læser man Anthropics sider om produkt, sikkerhed og administration side om side, kan man alligevel se, hvorfor folk med ansvar for omsætning bør studere den. Morgenoverblikket er salgsargumentet. Grænsen for samtykke er produktet.
+
+## Hvad kører selv, hvad spørger først, og hvad kører aldrig
+
+Duet er med uden ekstra betaling i Pro, Max, Ultra og Team på iOS, Android, Mac og på nettet på `claude.ai/duet`. Der er ingen Windows-app og ingen gratis udgave. Enterprise-kunder skal bede om adgang til en privat beta via salg. Som standard kører den på Claude Opus 5.5, mens Max, Ultra og de fleste Team Premium-pladser kan skifte til Claude Fable 5.2 i indstillingerne.
+
+Når en agent arbejder videre, efter at du har lukket din bærbare, er en prompt i chatten ikke længere en sikkerhedsspærre. Anthropic har delt handlingerne op i tydelige niveauer:
+
+<div role="region" aria-label="Tilladelsesniveauer i Claude Duet" tabIndex={0} class="max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2">
+
+| Niveau | Eksempler fra Anthropics dokumentation | Sådan virker spærren |
+| --- | --- | --- |
+| Handler uden at spørge | Morgenoverblik og løbende tjek af apps. Gemmer en mailkladde eller tilføjer en kalenderaftale uden gæster. Beskeder til dine Claude Code-sessioner, hver især kontrolleret af auto mode. | Kører automatisk under tjek, i rutiner eller efter faste regler, du tilføjer i indstillingerne. |
+| Spørger først | Sender en mail eller en følsom besked. Sletter noget eller opretter en konto. Køb i USA via Link by Stripe eller Shop Pay. | Stopper ved et godkendelseskort, der viser handlingen, destinationen, indholdet og alle modtagere. En rutine, du selv har planlagt, må sende uden at spørge. Betalinger spørger også inde i en rutine, ser bort fra regler om "spørg mig ikke igen" og bruger et engangskort op til det godkendte beløb. |
+| Forbudt område | Handel med værdipapirer eller flytning af penge mellem bankkonti. Adgang til en andens konto. | Spærret i produktets regler, også hvis du beder om det eller prøver at godkende det. |
+
+</div>
+
+[Sikkerhedsarkitekturen i Claude Duet](https://claude.com/resources/articles/claude-duet-safety-privacy-and-security) · [Opsætning og regler i Help Center](https://support.claude.com/en/articles/17631495-get-started-with-claude-duet)
+
+Opdelingen holder til fjendtligt input, fordi håndhævelsen ligger uden for modellen. Login-tokens kommer aldrig ind på den maskine, hvor agenten arbejder. Adgangskoder går gennem separate maskiner, som modellen ikke kan nå, uanset om du skriver dem i dens loginformular eller godkender dem i 1Password. Godkendelseskortet og et ekstra tjek, bygget på klassifikatoren bag auto mode i Claude Code, ligger også uden for modellen. Intet af det, agenten læser, kan svare på kortet. Skjult tekst på en side kan stadig prøve at påvirke det automatiske tjek, og Anthropic kalder det én beskyttelse blandt flere. Anthropic har testet grænsen med interne red teams, en ekstern pentest af kildekoden og sit bug bounty-program på HackerOne.
+
+## Hvor et mødeoplæg fra HubSpot og Gmail stadig kan lække
+
+Tag en helt almindelig salgsopgave: at samle et oplæg fra HubSpot og Gmail før et kundemøde.
+
+Når Duet læser og forbereder, holder den sig på den sikre side. Den læser de seneste Gmail-tråde sammen med dealen i HubSpot og skriver oplægget. Den gemmer kladder til opfølgning i Gmail uden at sende et ord til køberen. Duet kan også starte en Claude Code-session. Siden den 10. december kontrollerer auto mode hver besked, den sender til dine sessioner, i stedet for at vise et tilladelseskort hver gang. På Team-planer bestemmer organisationens ejer, om adgang til Claude Code er tilladt.
+
+Hullet ligger mellem privatlivsregler for forbrugere og konteksten i en B2B-handel. Før en besked forlader Duet, spærrer en klassifikator for loginoplysninger, fulde kort- og kontonumre og offentlige ID-numre, også hvis du beder om at få dem sendt. Data om helbred og privatøkonomi kræver udtrykkeligt samtykke. Filteret beskytter forbrugeres hemmeligheder, ikke din nedre rabatgrænse i B2B eller en intern note om avancen i HubSpot.
+
+Anthropic siger ærligt, hvor agenten rammer ved siden af. Duet tjekker konti med få timers mellemrum, så noget, der haster, kan komme til at vente. Den kan misforstå en tråd eller fejlvurdere, hvor meget noget haster, og private opgaver som billetkøb går dårligere. Læg en misforstået tråd sammen med en rutine, der sender uden at spørge, eller med godkendelser, du trykker igennem på telefonen mellem to møder, så bliver god CRM-forberedelse til et læk ud af huset.
+
+Administratorer af Team-workspaces har noget at tjekke med det samme. Den 17. december 2026 blev Duet slået til automatisk på Team-planer i understøttede lande, medmindre en ejer havde valgt `Keep disabled`. Eksisterende Claude-forbindelser følger med direkte ind i Duet, så en gammel HubSpot-forbindelse med skriveadgang giver straks agenten aktiv adgang i baggrunden.
+
+## Spærret i Europa og målt pr. uge
+
+Adgangen følger faktureringslandet på din betalingsplan i 153 lande. Et Team-workspace, der faktureres i USA, fik Duet slået til som standard den 17. december 2026, mens konti, der faktureres i EØS, Storbritannien eller Schweiz, kun kan skrive sig på venteliste.
+
+Hold også øje med forbruget. Duet deler kvote med resten af Claude. Morgenoverblik og tjek i baggrunden tæller med i din ugentlige grænse og ikke i femtimersgrænsen for sessioner, og Claude Fable 5.2 bruger den ugentlige grænse hurtigere op. Rammer du ugens loft, holder overblik og tjek pause, til den nulstilles.
+
+## Kopiér grænsen, før du får appen
+
+Du behøver ikke en amerikansk faktureringsadresse for at bruge Anthropics bedste beslutning. Hold loginoplysninger og godkendelser uden for modellen i Claude Code eller i dine egne CRM-agenter. Begræns kørsler uden opsyn til interne oplæg og kladder, der ikke er sendt. Føj prisgrænser og interne CRM-noter til din spærreliste for udgående beskeder, før en agent rører en rigtig indbakke.
+
+## Spørgsmål fra folk, der arbejder med det
+
+### Hvorfor kan man ikke bruge Claude Duet på europæiske betalingsplaner?
+
+Anthropic styrer adgangen efter faktureringslandet på din betalingsplan. Duet er tilgængelig i 153 lande, dog ikke i EØS, Storbritannien og Schweiz, hvor betalende brugere kun kan skrive sig på venteliste.
+
+### Bruger Claude Duet af Claudes femtimersgrænse i baggrunden?
+
+Nej. Morgenoverblik og løbende tjek tæller med i din ugentlige grænse, ikke i femtimersgrænsen for sessioner. Når den ugentlige grænse er brugt op, holder begge dele pause, til den nulstilles.
