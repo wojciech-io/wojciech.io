@@ -1,0 +1,142 @@
+---
+title: "Cuánto cuestan tus herramientas SaaS y en qué cifras de crecimiento confiar"
+seoTitle: "Registro de costes SaaS y un dashboard de crecimiento fiable"
+description: "Un registro que contrasta el coste del software de una empresa SaaS con la contabilidad mensual, y un dashboard de crecimiento donde cada cifra tiene fuente."
+publishedAt: "2026-12-19"
+tags:
+  - Internal tools
+  - SaaS costs
+  - Growth dashboard
+  - Data quality
+  - Cloudflare Workers
+category: "Operator Playbooks"
+coverType: "chart"
+coverImage: "/images/insights/saas-tool-costs-ledger-growth-dashboard.webp"
+featured: false
+draft: false
+tldr:
+  - "Cada herramienta es una línea mensual: los planes anuales divididos entre doce, los planes por usuario multiplicados por los usuarios, y las otras divisas al tipo del banco central"
+  - "La contabilidad del mes llega como un archivo y espera. Los importes solo cambian cuando una persona los compara y los aplica"
+  - "En el dashboard cada métrica tiene una fuente, una definición y una fórmula, y una ficha avisa cuando dos fuentes no coinciden"
+faq:
+  - q: "¿Qué es un registro de costes de herramientas SaaS?"
+    a: "Una lista de todas las herramientas de software que paga una empresa, con cada precio convertido en una cifra mensual en una sola moneda y contrastado con la contabilidad una vez al mes. Te dice el total mensual, qué parte es una estimación y qué líneas nadie sabe explicar."
+  - q: "¿Por qué no dejar que la contabilidad actualice el registro sola?"
+    a: "Porque una diferencia es información. Más usuarios, un cambio de precio, una factura que llega tarde o una herramienta que nadie dio de baja aparecen como una diferencia. Si la contabilidad sobrescribe el registro, nadie pregunta por qué."
+  - q: "¿Cómo se hace un dashboard de crecimiento en el que la gente confíe?"
+    a: "Da a cada cifra una definición escrita con su fuente y su fórmula, muestra cuándo se actualizó cada fuente por última vez, compara las fuentes que deberían coincidir y no enseñes un cambio en porcentaje cuando uno de los periodos está incompleto."
+  - q: "¿Guarda el dashboard datos personales?"
+    a: "No. Guarda totales diarios por fecha, canal y campaña. Los correos se convierten en hash en memoria para cruzar registros y nunca se guardan."
+  - q: "¿Puedo usar el registro sin crear una aplicación?"
+    a: "Sí. La plantilla de esta web es una hoja de cálculo con las mismas reglas: una línea mensual por herramienta, una columna para lo que dice la contabilidad y una columna de coincidencia que marca las líneas por explicar."
+locale: "es"
+translationOf: "saas-tool-costs-ledger-growth-dashboard"
+---
+
+En una empresa SaaS con la que trabajo, dos preguntas no tenían una respuesta única. ¿Cuánto cuesta nuestro software al mes? ¿Y qué cifra de crecimiento usamos cuando dos herramientas no coinciden? Las dos respuestas vivían en varios sitios a la vez: facturas, extractos de tarjeta, hojas de cálculo antiguas, cuentas de anuncios, analítica, facturación.
+
+Construí una herramienta interna para cada una. Un registro de costes de software, contrastado con la contabilidad mensual. Y un dashboard de crecimiento donde cada cifra lleva su fuente y su definición. Este artículo trata de las reglas que hay dentro, porque las reglas se pueden llevar a otra empresa aunque el código se quede.
+
+Las cifras de abajo son ilustrativas. Muestran la forma de las herramientas, no los datos de la empresa.
+
+<StatRow cols={4}>
+  <Stat value="3 días" label="del primer commit al dashboard en marcha" sub="cifra ilustrativa" />
+  <Stat value="25" label="métricas con definición escrita" sub="cifra ilustrativa" />
+  <Stat value="30 días" label="releídos en cada ejecución" sub="cifra ilustrativa" />
+  <Stat value="0" label="datos personales guardados" sub="correos con hash solo en memoria" />
+</StatRow>
+
+## El registro: una línea mensual por herramienta
+
+Cada herramienta tiene una fila, también las gratuitas, porque un plan gratis con límite es un coste que está por llegar. El precio se apunta tal como se paga: importe, moneda, periodo, tarifa plana o por usuario. El registro lo convierte en una cifra mensual. Los planes anuales se dividen entre doce, los planes por usuario se multiplican por los usuarios, un pago único cuenta como cero al mes y las otras divisas usan el tipo del banco central, que se actualiza cada pocas horas y se marca cuando está desfasado.
+
+Cada fila dice también hasta qué punto es segura. Fijo significa que hay una factura. Estimado significa que depende del uso o que alguien lo recuerda. Desconocido significa que nadie ha encontrado la factura todavía, y así se queda: nunca un cero que haga parecer cerrado el total. Cada herramienta tiene un responsable por puesto y un estado: mantener, revisar, quitar, construir o cancelada.
+
+<ThemePair
+  light="/images/insights/tool-costs-ledger-light.webp"
+  dark="/images/insights/tool-costs-ledger-dark.webp"
+  width={1600}
+  height={1000}
+  alt="El registro de costes: un aviso de que la contabilidad de noviembre ha llegado y no está aplicada, con los botones Comparar y Aplicar; un grupo de cuatro líneas por explicar con columnas de registro, contabilidad y diferencia; un grupo de siete líneas que coinciden; y un panel lateral con el coste mensual, la parte con factura, los tipos de cambio y dos duplicados"
+  url="ledger.fernwood.example"
+  caption="El registro, reconstruido con herramientas e importes ficticios. Cuatro líneas no coinciden con la contabilidad, y nada cambia hasta que alguien las aplica."
+/>
+
+## La contabilidad nunca sobrescribe el registro
+
+<ProcessFlow
+  steps={[
+    { label: "Llegar", body: "La contabilidad del mes llega en un solo archivo: subido a mano, enviado por un script con clave o desde la línea de comandos." },
+    { label: "Esperar", body: "Se queda junto al registro, marcada como no aplicada." },
+    { label: "Aplicar", body: "Una persona compara y aplica. Solo entonces cambian los importes." },
+    { label: "Decidir", body: "Las líneas que siguen sin coincidir van a su propio grupo hasta que alguien las explica." },
+  ]}
+/>
+
+Es la regla que conservaría si solo pudiera quedarme con una. Una diferencia entre el registro y la contabilidad es información: más usuarios que el mes pasado, un cambio de precio, una factura que llegó tarde, una herramienta que nadie dio de baja. Si la contabilidad sobrescribe el registro en silencio, nadie pregunta por qué. Por eso el registro agrupa sus líneas en tres: por explicar, coinciden y terminadas.
+
+Los mismos datos responden a otras preguntas en otras vistas. Un mapa muestra cada herramienta por área, con línea discontinua cuando no se conoce el importe. La vista de duplicados lista las herramientas que hacen el mismo trabajo, y la vista de quién usa qué muestra de qué depende cada equipo. Solo pueden entrar las cuentas de empresa de una lista autorizada. El servidor comprueba cada escritura y, cuando una comprobación no puede ejecutarse, la aplicación rechaza la petición.
+
+## El dashboard: cada cifra tiene una definición
+
+El dashboard de crecimiento lee anuncios, analítica web, facturación y la base de datos del producto en tablas diarias por fecha, canal y campaña. No guarda personas. Los correos se convierten en hash en memoria para cruzar registros y nunca se escriben en ningún sitio.
+
+Lo que hace que la gente confíe es la página de definiciones que hay detrás de los gráficos. Cada métrica tiene una fuente, una definición, una fórmula y una nota sobre con qué debería coincidir. Abre cualquier cifra y verás de dónde sale.
+
+<ThemePair
+  light="/images/insights/tool-costs-growth-dashboard-light.webp"
+  dark="/images/insights/tool-costs-growth-dashboard-dark.webp"
+  width={1600}
+  height={1000}
+  alt="El dashboard de crecimiento: fichas de altas de prueba, inversión en anuncios y coste por prueba; un gráfico de barras semanal con las semanas anteriores al inicio de una fuente rayadas; una definición abierta del coste por prueba con su fórmula y sus fuentes; una tabla por canal; un panel que compara fuentes que deberían coincidir; y una lista de fuentes con su última actualización, una marcada con retraso"
+  url="growth.fernwood.example"
+  caption="El dashboard, reconstruido con datos ficticios. La definición del coste por prueba está a un clic, y la fuente de facturación que llega tarde aparece marcada a la vista."
+/>
+
+Las reglas que contiene son pequeñas y cada una evita una cifra errónea concreta.
+
+<DataTable
+  columns={[
+    { key: "rule", label: "Regla" },
+    { key: "why", label: "La cifra errónea que evita" },
+  ]}
+  rows={[
+    { rule: "Cada ejecución vuelve a leer las últimas semanas", why: "Una fuente que envía correcciones una semana después y un dashboard que nunca se entera" },
+    { rule: "El cambio en porcentaje solo aparece cuando los dos periodos están completos", why: "Media semana comparada con una completa y presentada como una caída" },
+    { rule: "Los días anteriores al inicio de una fuente van rayados, no dibujados como cero", why: "Un canal que parece haber crecido de la nada" },
+    { rule: "Dos fuentes que deberían coincidir se comparan, con un margen fijado", why: "Dos cifras para lo mismo, y cada equipo citando la suya" },
+    { rule: "Una fuente se pone amarilla tras varias actualizaciones fallidas", why: "Un gráfico que parece al día mientras una entrada se paró hace un día" },
+    { rule: "Una ejecución fallida primero se reintenta y solo es un error si sigue fallando", why: "Alarmas que todos aprenden a ignorar" },
+  ]}
+/>
+
+Funciona con un plan gratuito, así que se diseñó alrededor de sus límites. Cada ejecución lee una fuente. Solo se escriben las filas que han cambiado. El histórico se rellena en porciones pequeñas a lo largo de varias ejecuciones. La primera versión salió pronto, y el trabajo posterior fue de definiciones y comprobaciones.
+
+## Quién hizo qué
+
+Yo diseñé las dos herramientas, fijé las reglas de arriba y revisé lo construido. Varias sesiones de Claude Code en paralelo escribieron la mayor parte del código bajo mi dirección.
+
+<Callout type="tip" title="Llévate la plantilla">
+  El registro también funciona como hoja de cálculo. El [registro de costes de herramientas SaaS](/resources/saas-tool-cost-ledger/) (en inglés) tiene la línea mensual por herramienta, una columna para la contabilidad, una columna de coincidencia y un resumen que cuenta las estimaciones, con doce herramientas ficticias de ejemplo. La página del caso es [Registro de costes y dashboard de crecimiento](/es/work/tool-cost-ledger/).
+</Callout>
+
+## Lo que no está en este artículo
+
+Ni costes, ni ingresos, ni altas, ni tasas de conversión de la empresa, ni resultados medidos: las cifras son ilustrativas. Todos los números de las capturas son inventados, y sus totales solo cuadran entre sí.
+
+## Preguntas frecuentes
+
+<FAQ
+  schema={false}
+  items={[
+    { question: "¿Qué es un registro de costes de herramientas SaaS?", answer: "Una lista de todas las herramientas de software que paga una empresa, con cada precio convertido en una cifra mensual en una sola moneda y contrastado con la contabilidad una vez al mes. Te dice el total mensual, qué parte es una estimación y qué líneas nadie sabe explicar." },
+    { question: "¿Por qué no dejar que la contabilidad actualice el registro sola?", answer: "Porque una diferencia es información. Más usuarios, un cambio de precio, una factura que llega tarde o una herramienta que nadie dio de baja aparecen como una diferencia. Si la contabilidad sobrescribe el registro, nadie pregunta por qué." },
+    { question: "¿Cómo se hace un dashboard de crecimiento en el que la gente confíe?", answer: "Da a cada cifra una definición escrita con su fuente y su fórmula, muestra cuándo se actualizó cada fuente por última vez, compara las fuentes que deberían coincidir y no enseñes un cambio en porcentaje cuando uno de los periodos está incompleto." },
+    { question: "¿Guarda el dashboard datos personales?", answer: "No. Guarda totales diarios por fecha, canal y campaña. Los correos se convierten en hash en memoria para cruzar registros y nunca se guardan." },
+    { question: "¿Puedo usar el registro sin crear una aplicación?", answer: "Sí. La plantilla de esta web es una hoja de cálculo con las mismas reglas: una línea mensual por herramienta, una columna para lo que dice la contabilidad y una columna de coincidencia que marca las líneas por explicar." },
+  ]}
+/>
+
+*Las herramientas, las personas y los datos de las capturas son ficticios, y todas las cifras son ilustrativas. Rehíce las pantallas para este artículo. Las reglas y la forma de trabajar de las herramientas son reales.*
+
+**Relacionado:** [Diseña dashboards para el día en que un dato llega tarde](/insights/dashboard-with-late-data/) (en inglés) · [De WordPress a Astro con un editor que el equipo puede usar](/es/insights/wordpress-to-astro-workers-visual-editor/) · [Cuándo construir tu herramienta de GTM y cuándo comprarla](/insights/gtm-tools-build-vs-buy-decision-framework/) (en inglés)
