@@ -1,0 +1,134 @@
+---
+title: "エージェントが顧客になりつつある。GEOは最初の一歩にすぎない"
+seoTitle: "エージェントからの見つけやすさ: GEOの先でAIエージェントに売る"
+description: "AIエージェントは、持ち主に代わって製品を探し、比べ、ときには支払いもします。発見は急速に進み、決済は進みませんでした。B2Bのチームが最初に作るべきものをまとめます。"
+publishedAt: "2026-11-12"
+tags:
+  - AI Agents
+  - GEO
+  - MCP
+  - Agentic commerce
+  - B2B SaaS
+category: "AI Marketing"
+locale: "jp"
+translationOf: "agentic-visibility-ai-agents-as-customers"
+coverType: "system"
+featured: false
+draft: false
+tldr:
+  - "エージェントは、人より先にあなたの製品を読みます。GEOで測れるのは名前が挙がるかどうかで、エージェントが確認し、比較し、購入できるかは分かりません"
+  - "エージェントによる発見は2026年に広がりました。決済はほとんど広がっていません。OpenAIは3月に決済を販売者に戻し、Cloudflare Walletsはまだ順番待ちです"
+  - "多くのB2B SaaSで最初にやるべきことは、決済プロトコルではありません。機械が読める料金と提供内容、そして説明の行き届いたツールの掲載情報です"
+  - "エージェントのトラフィックは別に測ってください。APIやMCPサーバーを呼び出すエージェントは、GA4には映りません"
+faq:
+  - q: "エージェントからの見つけやすさとは何ですか？"
+    a: "買い手に代わって動くAIエージェントが、あなたの製品を見つけ、何ができるかを確かめ、ほかの選択肢と比べ、次の段階まで進めるかどうかです。次の段階とは、トライアル、見積もり、購入などです。GEOが扱うのは、モデルが名前を挙げるかという最初の部分です。その先の道のりすべてが、ここでいう見つけやすさです。"
+  - q: "AIエージェントは、もう製品の支払いができますか？"
+    a: "限られた場面ではできます。GoogleのUniversal Commerce Protocolは、AI ModeとGeminiで、条件を満たす米国の小売業者での決済に対応しています。CloudflareのMonetization Gatewayは限定ベータで、条件を満たす米国の販売者がエージェントにリクエスト単位で課金できます。2026年3月、OpenAIは販売者が自社の決済を使えるようにし、ChatGPTの軸足を製品の発見に移しました。エージェントによる支払いが広く使える段階には、まだ来ていません。"
+  - q: "B2B SaaS企業は、どこから始めるべきですか？"
+    a: "料金とプランの上限を構造化データで公開すること、ツールの説明をモデル向けに書いたMCPサーバーかChatGPTプラグインを用意すること、エージェントのトラフィックを別に測ることです。決済プロトコルが大事になるのはその後で、主にリクエスト単位で売る製品の場合です。"
+sources:
+  - url: "https://openai.com/index/powering-product-discovery-in-chatgpt/"
+    claim: "OpenAI extended ACP to product discovery and let merchants use their own checkout"
+    checkedAt: "2026-11-12"
+  - url: "https://blog.cloudflare.com/wallets/"
+    claim: "Cloudflare Wallets announced August 4, 2026"
+    checkedAt: "2026-11-12"
+  - url: "https://blog.cloudflare.com/monetization-gateway-beta/"
+    claim: "Monetization Gateway closed beta, four production use cases"
+    checkedAt: "2026-11-12"
+  - url: "https://modelcontextprotocol.io/registry/about"
+    claim: "Official MCP Registry with namespace verification"
+    checkedAt: "2026-11-12"
+  - url: "https://help.openai.com/en/articles/11487775-connectors-in-chatgpt"
+    claim: "ChatGPT app directory migrated to the plugin directory on July 9, 2026"
+    checkedAt: "2026-11-12"
+---
+
+9月、Brand24の創業者Michał Sadowskiが、新しい種類のマーケティングがやって来ると[LinkedInに投稿しました](https://lnkd.in/p/ekzaWNv4)。その仕事は、顧客に代わって動くAIエージェントが、製品を簡単に見つけ、簡単に試せるようにすることです。モデルの回答にブランドがどう出てくるかを追うGEOは、その一部です。投稿では、ほかに3つ挙げられていました。エージェントが使うプロトコルに製品を載せること。MCPのマーケットプレイスや連携プラットフォームでのブランドの見え方を管理すること。エージェントが評価できる形で提供内容を公開することです。
+
+私はすべてに賛成です。ただ、2か月たって状況は動きました。そのため、私が始める場所も変わります。
+
+<Callout type="warning" title="決済より発見が先に進んだ">
+2026年、エージェントは製品を探して比べることを、支払うことよりずっと早く身に付けました。多くのチームは、今は前者に向けて作り、後者は様子を見るのがよいでしょう。
+</Callout>
+
+## 2026年に動いているもの、まだ順番待ちのもの
+
+一番大きく発表されたのは決済でした。一番使われていないのも決済です。
+
+OpenAIは2025年9月、StripeとともにAgentic Commerce Protocolを使ったInstant CheckoutをChatGPTで始めました。2026年3月には[方針を一歩戻しています](https://openai.com/index/powering-product-discovery-in-chatgpt/)。販売者は自社の決済を使えるようになり、ACPは今、ChatGPT内での発見に使う製品フィードを運んでいます。Googleは1月に逆の方向へ進み、Universal Commerce Protocolを出しました。AI ModeとGeminiアプリで、条件を満たす米国の小売業者での決済に対応しています。
+
+Cloudflareは2026年8月4日に[Cloudflare Wallets](https://blog.cloudflare.com/wallets/)を発表しました。Michałが例に挙げたのがこれです。持ち主はエージェントに、支出の上限、承認済みの販売者リスト、1回の取引の上限額を決めたウォレットを渡します。今日できるのは、名前の予約までです。入金とエージェント用のウォレットは、まだ「近日公開」のままです。売り手側はもっと進んでいます。Cloudflareの[Monetization Gateway](https://blog.cloudflare.com/monetization-gateway-beta/)は9月30日、条件を満たす米国の販売者向けに限定ベータを始めました。HTTP 402を使ってエージェントにリクエスト単位で課金し、支払いはBase上のUSDCで決済します。有料の推論、検索、市場シグナル、PDF生成では、すでに本番で動いています。
+
+量があるのは発見のほうです。OpenAIは2026年7月、[アプリのディレクトリをプラグインのディレクトリに移しました](https://help.openai.com/en/articles/11487775-connectors-in-chatgpt)。ChatGPTとCodexで共通です。[公式のMCP Registry](https://modelcontextprotocol.io/registry/about)は、あなたのドメインで公開されたサーバーが本当にあなたのものかを確認します。[Composio](https://composio.dev/)や[Pipedream](https://pipedream.com/)のような連携プラットフォームは、1つのエンドポイントの後ろに何千ものツールを並べています。エージェントは、説明を読んでその中から選びます。
+
+## 私ならこの順番で始める
+
+### 1. 機械が評価できる形で提供内容を公開する
+
+5つのツールを比べるエージェントは、まず料金ページを読みます。「Enterprise: お問い合わせください」は、人への誘いの言葉です。エージェントにとっては欠けたデータで、データが欠けていれば、比較はたいていそこで終わります。
+
+営業が個別に決める料金をやめる必要はありません。公開するのは構造です。プラン、それぞれに含まれるもの、上限、単価、個別見積もりが始まるところ。これを、料金ページの構造化データ、JavaScriptを動かさなくてもエージェントが読めるドキュメント、そしてその両方を指す[llms.txt](https://llmstxt.org/)に載せます。
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "Product",
+  "name": "Example SaaS, Business plan",
+  "offers": {
+    "@type": "Offer",
+    "price": "49.00",
+    "priceCurrency": "EUR",
+    "priceSpecification": {
+      "@type": "UnitPriceSpecification",
+      "price": "49.00",
+      "priceCurrency": "EUR",
+      "unitText": "per month, up to 10 users"
+    },
+    "url": "https://example.com/pricing#business"
+  }
+}
+```
+
+エージェントが、依頼者のリスクを抑えるために必要とする条件も加えてください。トライアルの長さ、解約、返金、データの保管場所です。エージェントは、想定外を避けるように指示されています。だから、条件が読めるベンダーが選ばれます。
+
+### 2. ツールの掲載情報を製品ページとして扱う
+
+プラグインの掲載ページ、レジストリの項目、連携プラットフォームのコネクタは、人が見る前にモデルが読みます。ツールの名前、その説明、各パラメータの説明によって、エージェントがあなたの連携の機能を理解し、競合のものより先に選ぶかどうかが決まります。
+
+これは、別の読み手に向けたコピーライティングです。「レコードを管理する」と書かれたツールは、「既存の顧客に請求書を作成し、PDFのリンクを返す」と書かれたツールに負けます。モデルは説明を読んでツールを選びます。すぐ呼ばれるツールと飛ばされるツールの差は、2つの文と、分かりやすい名前のパラメータだけかもしれません。試してみてください。自社のツールと競合のツールをエージェントに渡し、どちらを呼ぶかを記録します。
+
+### 3. 決済の仕組みに乗るのは、リクエスト単位で売る場合だけ
+
+製品がAPI、データセット、有料ツールなら、x402によるリクエスト単位の支払いは、今すぐ小さく試す価値があります。アカウント作成とAPIキーという手間が、エージェントの道筋から消えるからです。年間契約のライセンスを売っているなら、今年は決済プロトコルより、営業にメールしなくてもエージェントが始められるトライアルのほうが大事です。
+
+## 別に測らなければ、見えない
+
+GA4に映るのは、ブラウザを使う人です。APIやMCPサーバーを呼び出すエージェントは、そこには決して出てきません。何かを最適化する前に、サーバーでエージェントのリクエストを記録し、MCPのツール呼び出しをツール別に数えてください。リクエスト単位で課金するなら、402の応答と完了した支払いも追います。そうしないと、見えないチャネルを調整することになります。GEOでは、多くのチームがすでにその状態です。
+
+| 追うもの | どこにあるか |
+| --- | --- |
+| モデルの回答での言及と順位 | GEOのモニタリング |
+| プラグインとレジストリからの導入数、ツール別の呼び出し数 | 自社のMCPサーバーのログ |
+| 料金ページとドキュメントへのエージェントのリクエスト | サーバーまたはCDNのログ(ユーザーエージェント別) |
+| エージェントが始めたトライアル、有料のリクエスト | プロダクト分析と請求 |
+
+## 私がこれを書く理由
+
+私はB2B SaaSで、SEO、コンバージョン、パイプラインの仕事をしてきました。直近では、SymfoniaでHead of Growth & Web Development、CodiLimeでfractional GTM leadを務めました。CodiLimeでの仕事の多くは、技術系の買い手向けの資料づくりでした。買い手が製品にたどり着く道筋が変わると、私はまず売上でそれに気づきます。私自身のマーケティングは、MCPで自分のツールにつないだエージェントで動いています。このサイトはCloudflareで動いています。繰り返し実行できるタスクをもとにした[モデルの比較](/jp/compare/)も、ここで公開しています。だから私には、この問題が両側から見えます。買い手に向けて書く側と、エージェントが実際にどのツールを呼ぶかを見ている側です。
+
+Gartnerは、2028年までにB2B購買の90%をAIエージェントが仲介すると[予測しています](https://www.digitalcommerce360.com/2025/11/28/gartner-ai-agents-15-trillion-in-b2b-purchases-by-2028/)。私なら、この数字で予算は組みません。前提にするのは次のことです。製品の最初の評価は、ますますソフトウェアが行うようになっています。そしてソフトウェアは、人とは違うシグナルを読みます。
+
+<KeyTakeaway
+  title="最初の1か月でやること"
+  items={[
+    "プラン、上限、単価を、構造化データとllms.txtで公開する",
+    "MCPサーバーやプラグインのツールとパラメータの説明を、モデルが読む前提で書き直す",
+    "MCP Registryで自社の名前空間を取得し、ChatGPTのプラグインディレクトリでの掲載内容を確認する",
+    "営業にメールしなくても、トライアルを始められるようにする",
+    "ほかの何かを変える前に、エージェントのトラフィックを人のものと分けて記録する"
+  ]}
+/>
+
+自社の製品がエージェントにどう見えるかを、競合より先に確かめたいなら、[ミーティングを予約してください](/jp/contact/)。まず、上の5点を短く点検するところから始めます。
