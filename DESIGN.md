@@ -18,7 +18,7 @@ The point of this file is to stop the site drifting toward the average of everyt
 
 | Register | Reads like | Widgets | Type | Mark |
 |---|---|---|---|---|
-| **Content** (A) | an edited page | Callout, KeyPoint, KeyTakeaway, TLDR, Quote, PullQuote, Steps, Compare, Comparison, DoDont, BeforeAfter, Accordion, Tabs, TwoUp, ThreadBlock, CaseStudyBlock, EmbedDeck | wojciech-io 400/500 | rule segment, square diode |
+| **Content** (A) | an edited page | Callout, KeyPoint, KeyTakeaway, TLDR, Quote, PullQuote, Steps, Compare, Comparison, DoDont, BeforeAfter, Accordion, Tabs, TwoUp, ThreadBlock, CaseStudyBlock | wojciech-io 400/500 | rule segment, square diode |
 | **Numbers** (C) | an instrument | Stat, StatRow, StatGrid, MetricRow, MetricBoard, MetricDelta, StatCallout, ResultCard, NumberTicker, Benchmark, DataTable | wojciech-io 500 figures, 400 labels and source line | lime highlighter on one figure |
 | **Code and process** (B) | a log | CodeBlock, Terminal, AgentFlow, Flow, ProcessFlow, StackLayer, TechStack, ToolCard, Diagram, ArticleTimeline | code font for commands and identifiers only | status diode, index numbers |
 
