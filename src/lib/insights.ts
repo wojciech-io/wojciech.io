@@ -1,10 +1,10 @@
 import type { CollectionEntry } from 'astro:content';
-import type { LocaleKey } from '../data/locales';
+import type { UiLocale } from '../data/uiStrings';
 
 export type InsightPost = CollectionEntry<'insights'>;
-export type InsightLocale = 'en' | 'pl' | 'de' | 'es' | 'it';
+export type InsightLocale = 'en' | 'pl' | 'de' | 'es' | 'it' | 'dk' | 'no' | 'jp' | 'ar';
 
-export const localizedInsightLocales = ['pl', 'de', 'es', 'it'] as const satisfies readonly LocaleKey[];
+export const localizedInsightLocales = ['pl', 'de', 'es', 'it', 'dk', 'no', 'jp', 'ar'] as const satisfies readonly UiLocale[];
 
 export const insightLocaleLabels: Record<InsightLocale, {
   allInsights: string;
@@ -222,17 +222,159 @@ export const insightLocaleLabels: Record<InsightLocale, {
     colDate: 'Data',
     showMore: 'Mostra altri',
   },
+  dk: {
+    allInsights: 'Alle artikler',
+    article: 'Artikel',
+    articles: 'artikler',
+    bylineRole: 'AI-native revenue operator',
+    featured: 'Fremhævet',
+    newsletter: 'Nyhedsbrev',
+    newsletterHeading: 'Få den næste først.',
+    newsletterBody: 'Når jeg udgiver en ny artikel om AI-systemer, GTM-arkitektur eller vækst i praksis, får du besked som en af de første.',
+    readArticle: 'Læs artiklen',
+    readTimeSuffix: 'min. læsning',
+    tldrTitle: 'Kort fortalt · Det vigtigste',
+    subscribe: 'Tilmeld dig',
+    moreFromInsights: 'Flere artikler',
+    previous: 'Forrige',
+    next: 'Næste',
+    authorLabel: 'Om forfatteren',
+    authorBio: 'AI-native revenue operator. Jeg bygger salgssystemer for B2B SaaS- og teknologivirksomheder og arbejder derefter selv i dem: GTM, growth og værktøjerne bag. Jeg arbejder remote og rejser ud til kunder i hele Europa.',
+    share: 'Del',
+    shareArticle: 'Del artiklen',
+    copyLink: 'Kopiér link',
+    linkCopied: 'Linket er kopieret',
+    onThisPage: 'På denne side',
+    comparisonsHeading: 'Alle sammenligninger, jeg har lavet',
+    comparisonsLead: 'Pris, uafhængig score, og hvilken model jeg selv ville bruge.',
+    comparisonsUnit: 'sammenligninger',
+    playbooksHeading: 'Playbooks',
+    playbooksLead: 'Længere tekster om systemer, ikke om modeller.',
+    playbooksUnit: 'tekster',
+    agentsHeading: 'Agenter og kodeværktøjer',
+    agentsLead: 'Hvad der kører uden opsyn, hvad det koster, og hvad der stopper det.',
+    colPair: 'Par',
+    colVerdict: 'Hvad det handler om',
+    colDate: 'Dato',
+    showMore: 'Vis flere',
+  },
+  no: {
+    allInsights: 'Alle artikler',
+    article: 'Artikkel',
+    articles: 'artikler',
+    bylineRole: 'AI-native revenue operator',
+    featured: 'Fremhevet',
+    newsletter: 'Nyhetsbrev',
+    newsletterHeading: 'Få den neste først.',
+    newsletterBody: 'Når jeg publiserer en ny artikkel om AI-systemer, GTM-arkitektur eller vekst i praksis, er du blant de første som får vite det.',
+    readArticle: 'Les artikkelen',
+    readTimeSuffix: 'min lesing',
+    tldrTitle: 'Kort fortalt · Det viktigste',
+    subscribe: 'Meld deg på',
+    moreFromInsights: 'Flere artikler',
+    previous: 'Forrige',
+    next: 'Neste',
+    authorLabel: 'Om forfatteren',
+    authorBio: 'AI-native revenue operator. Jeg bygger salgssystemer for B2B SaaS- og teknologiselskaper og jobber deretter i dem selv: GTM, growth og verktøyene bak. Jeg jobber remote og reiser ut til kunder i hele Europa.',
+    share: 'Del',
+    shareArticle: 'Del artikkelen',
+    copyLink: 'Kopier lenke',
+    linkCopied: 'Lenken er kopiert',
+    onThisPage: 'På denne siden',
+    comparisonsHeading: 'Alle sammenligningene jeg har gjort',
+    comparisonsLead: 'Pris, uavhengig score og hvilken modell jeg selv ville brukt.',
+    comparisonsUnit: 'sammenligninger',
+    playbooksHeading: 'Playbooks',
+    playbooksLead: 'Lengre tekster om systemer, ikke om modeller.',
+    playbooksUnit: 'tekster',
+    agentsHeading: 'Agenter og kodeverktøy',
+    agentsLead: 'Hva som kjører uten tilsyn, hva det koster og hva som stopper det.',
+    colPair: 'Par',
+    colVerdict: 'Hva det koker ned til',
+    colDate: 'Dato',
+    showMore: 'Vis flere',
+  },
+  jp: {
+    allInsights: '記事をすべて見る',
+    article: '記事',
+    articles: '件の記事',
+    bylineRole: 'AI-native revenue operator',
+    featured: '注目',
+    newsletter: 'ニュースレター',
+    newsletterHeading: '次の記事をいち早く。',
+    newsletterBody: 'AIシステム、GTMアーキテクチャ、グロースの運用について新しい記事を公開したら、いち早くお知らせします。',
+    readArticle: '記事を読む',
+    readTimeSuffix: '分で読めます',
+    tldrTitle: '要点',
+    subscribe: '登録する',
+    moreFromInsights: 'ほかの記事',
+    previous: '前へ',
+    next: '次へ',
+    authorLabel: '著者について',
+    authorBio: 'AI-native revenue operator。B2B SaaS企業やテクノロジー企業のために売れる仕組みをつくり、運用も自分でやります。GTM、グロース、それを支えるツールまで担当します。リモートで働き、ヨーロッパ各地のお客様のもとへ伺います。',
+    share: '共有',
+    shareArticle: 'この記事を共有',
+    copyLink: 'リンクをコピー',
+    linkCopied: 'コピーしました',
+    onThisPage: 'このページの内容',
+    comparisonsHeading: 'これまでに行った比較',
+    comparisonsLead: '価格、独立したスコア、そして自分ならどれを使うか。',
+    comparisonsUnit: '件の比較',
+    playbooksHeading: 'プレイブック',
+    playbooksLead: 'モデルではなく、仕組みについての長めの記事です。',
+    playbooksUnit: '件',
+    agentsHeading: 'エージェントと開発ツール',
+    agentsLead: '人が見ていなくても動くもの、その費用、止める仕組み。',
+    colPair: '組み合わせ',
+    colVerdict: '結論',
+    colDate: '日付',
+    showMore: 'もっと見る',
+  },
+  ar: {
+    allInsights: 'كل المقالات',
+    article: 'مقال',
+    articles: 'مقالة',
+    bylineRole: 'AI-native revenue operator',
+    featured: 'مميّز',
+    newsletter: 'النشرة البريدية',
+    newsletterHeading: 'تريد أن تعرف أولًا؟',
+    newsletterBody: 'مقالات جديدة عن أنظمة الذكاء الاصطناعي ومعمارية GTM ونماذج تشغيل النمو، تصل فور نشرها.',
+    readArticle: 'اقرأ المقال',
+    readTimeSuffix: 'دقيقة قراءة',
+    tldrTitle: 'الخلاصة · أهم النقاط',
+    subscribe: 'اشترك',
+    moreFromInsights: 'مقالات أخرى',
+    previous: 'السابق',
+    next: 'التالي',
+    authorLabel: 'عن الكاتب',
+    authorBio: 'AI-native revenue operator. أبني أنظمة المبيعات لشركات B2B SaaS والشركات التقنية، ثم أديرها بنفسي: GTM والنمو والأدوات التي يقومان عليها. أعمل عن بُعد وأسافر إلى العملاء في أنحاء أوروبا.',
+    share: 'مشاركة',
+    shareArticle: 'شارك المقال',
+    copyLink: 'انسخ الرابط',
+    linkCopied: 'تم نسخ الرابط',
+    onThisPage: 'في هذه الصفحة',
+    comparisonsHeading: 'كل المقارنات التي أجريتها',
+    comparisonsLead: 'السعر، والنتيجة المستقلة، وأيّهما أختاره للعمل.',
+    comparisonsUnit: 'مقارنة',
+    playbooksHeading: 'أدلة عملية',
+    playbooksLead: 'مقالات أطول عن الأنظمة لا عن النماذج.',
+    playbooksUnit: 'مقالة',
+    agentsHeading: 'الوكلاء وأدوات البرمجة',
+    agentsLead: 'ما الذي يعمل بلا إشراف، وكم يكلّف، وما الذي يوقفه.',
+    colPair: 'النموذجان',
+    colVerdict: 'الخلاصة',
+    colDate: 'التاريخ',
+    showMore: 'عرض المزيد',
+  },
 };
 
 export function insightSlug(post: InsightPost) {
   return post.id.split('/').pop()?.replace(/\.mdx?$/, '') ?? post.id.replace(/\.mdx?$/, '');
 }
 
-/* The content schema accepts every site locale, but only these five have
- * articles and every caller here switches on the narrower union. Returning a
- * locale the callers do not handle would be a lie the type system used to
- * accept: an article in another locale reads as English instead. */
-const INSIGHT_LOCALES: ReadonlySet<string> = new Set<InsightLocale>(['en', 'pl', 'de', 'es', 'it']);
+/* The locales that have articles. An article in a locale missing here reads as
+ * English, so add the locale before its first article. */
+const INSIGHT_LOCALES: ReadonlySet<string> = new Set<InsightLocale>(['en', ...localizedInsightLocales]);
 
 export function insightLocale(post: InsightPost): InsightLocale {
   const locale = post.data.locale;
@@ -265,12 +407,16 @@ export function insightAlternateLocales(posts: InsightPost[], baseSlug: string):
   );
 }
 
+/** Our codes that are not language codes, as hreflang spells them. The others go out as they are. */
+const HREFLANG: Partial<Record<InsightLocale, string>> = { dk: 'da-DK', no: 'nb-NO', jp: 'ja-JP' };
+const hreflang = (locale: string) => HREFLANG[locale as InsightLocale] ?? locale;
+
 export function localizedInsightAlternates(slug: string, translatedLocales: readonly string[] = []) {
   return [
     { lang: 'x-default', href: `https://wojciech.io/insights/${slug}/` },
     { lang: 'en', href: `https://wojciech.io/insights/${slug}/` },
     ...translatedLocales.map((locale) => ({
-      lang: locale,
+      lang: hreflang(locale),
       href: `https://wojciech.io/${locale}/insights/${slug}/`,
     })),
   ];
@@ -281,11 +427,9 @@ export function localizedInsightIndexAlternates() {
     { lang: 'x-default', href: 'https://wojciech.io/insights/' },
     { lang: 'en', href: 'https://wojciech.io/insights/' },
     ...localizedInsightLocales.map((locale) => ({
-      lang: locale,
+      lang: hreflang(locale),
       href: `https://wojciech.io/${locale}/insights/`,
     })),
-    // The Arabic index lists the short notes in Arabic (src/pages/ar/insights/index.astro).
-    { lang: 'ar', href: 'https://wojciech.io/ar/insights/' },
   ];
 }
 
@@ -295,16 +439,23 @@ export function compareAlternates() {
     { lang: 'x-default', href: 'https://wojciech.io/compare/' },
     { lang: 'en', href: 'https://wojciech.io/compare/' },
     ...localizedInsightLocales.map((locale) => ({
-      lang: locale,
+      lang: hreflang(locale),
       href: `https://wojciech.io/${locale}/compare/`,
     })),
-    { lang: 'da-DK', href: 'https://wojciech.io/dk/compare/' },
-    { lang: 'nb-NO', href: 'https://wojciech.io/no/compare/' },
-    { lang: 'ja-JP', href: 'https://wojciech.io/jp/compare/' },
-    { lang: 'ar', href: 'https://wojciech.io/ar/compare/' },
   ];
 }
 
+const words = (text: string) => text.split(/\s+/).filter(Boolean).length;
+const JAPANESE = /[\u3040-\u30ff\u3400-\u9fff]/g;
+
+/** Minutes to read a text. Japanese has no spaces between words, so its own characters are counted, and names, prices and code as words. */
+export function readMinutes(body = '', locale: string = 'en') {
+  const pace = locale === 'jp'
+    ? (body.match(JAPANESE) ?? []).length / 600 + words(body.replace(JAPANESE, ' ')) / 220
+    : words(body) / 220;
+  return Math.max(4, Math.ceil(pace));
+}
+
 export function readTime(body = '', locale: InsightLocale = 'en') {
-  return `${Math.max(4, Math.ceil(body.split(/\s+/).filter(Boolean).length / 220))} ${insightLocaleLabels[locale].readTimeSuffix}`;
+  return `${readMinutes(body, locale)} ${insightLocaleLabels[locale].readTimeSuffix}`;
 }

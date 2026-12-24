@@ -1,17 +1,13 @@
 ---
-/* Arabic (RTL) insights index. The same component as /insights/, Arabic chrome, dir=rtl. The article catalogue is
-   English, so the cards keep their English titles and link to the English articles. */
+/* Arabic (RTL) insights index. The same component as /insights/, Arabic chrome, dir=rtl. It lists the articles
+   that are in Arabic, like the index of every other language. */
 import { getCollection } from 'astro:content';
 import InsightsIndex from '../../../components/insights/InsightsIndex.astro';
 import { SITE } from '../../../data/site';
 import Layout from '../../../layouts/Layout.astro';
-import { insightSlug, isLocalePost, localizedInsightIndexAlternates, sortInsights } from '../../../lib/insights';
+import { insightSlug, isLocalePost, localizedInsightIndexAlternates, readTime, sortInsights } from '../../../lib/insights';
 
-const allPosts = (await getCollection('insights', isLocalePost('en'))).sort(sortInsights);
-
-/* Read time, Arabic suffix (article bodies are English; word count is the same). */
-const readTimeAr = (body = '') =>
-  `${Math.max(4, Math.ceil(body.split(/\s+/).filter(Boolean).length / 220))} دقيقة قراءة`;
+const allPosts = (await getCollection('insights', isLocalePost('ar'))).sort(sortInsights);
 
 const breadcrumbSchema = {
   '@context': 'https://schema.org',
@@ -34,16 +30,16 @@ const articleListSchema = {
       '@type': 'BlogPosting',
       headline: p.data.title,
       description: p.data.description,
-      url: `${SITE.url}/insights/${slug}/`,
+      url: `${SITE.url}/ar/insights/${slug}/`,
       datePublished: p.data.publishedAt.toISOString(),
       keywords: p.data.tags.join(', '),
     };
   }),
 };
 
-/* Western numerals are kept site-wide on /ar/, so dates stay in en-GB form. */
+/* Western numerals are kept site-wide on /ar/. */
 const formatDate = (date: Date) =>
-  date.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' });
+  date.toLocaleDateString('ar-u-nu-latn', { day: '2-digit', month: 'short', year: 'numeric' });
 ---
 
 <Layout
@@ -59,10 +55,9 @@ const formatDate = (date: Date) =>
 >
   <InsightsIndex
     locale="ar"
-    lang="en"
     posts={allPosts}
-    hrefOf={(p) => `/insights/${insightSlug(p)}/`}
-    readOf={(p) => readTimeAr(p.body)}
+    hrefOf={(p) => `/ar/insights/${insightSlug(p)}/`}
+    readOf={(p) => readTime(p.body, 'ar')}
     dateOf={(p) => formatDate(p.data.publishedAt)}
     h1="ملاحظات من أنظمة المبيعات والذكاء الاصطناعي التي أبنيها."
     lead="أي نموذج ذكاء اصطناعي تختار، وكم يكلّف، وكيف تستخدمه في المبيعات."
