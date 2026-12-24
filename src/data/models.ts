@@ -28,7 +28,7 @@ export const MEDIA_MAKER: Record<string, string> = {
   'MAI-Image-2.7': 'microsoft', 'Muse Image 2': 'meta', 'Muse Video 2': 'meta', 'Nano Banana 3': 'google', 'Gemini Omni 1.2 Flash': 'google', 'Gemini 3.8 Flash TTS': 'google',
   'Grok Imagine 2.0': 'xai', 'Grok Imagine Video 1.5': 'xai', 'Reve 2.1': 'reve', 'Seedream 5.5': 'bytedance', 'Seedance 2.5': 'bytedance', 'Kling 4.0': 'kuaishou', 'Wan 3.0': 'alibaba',
   'SkyReels V4': 'skywork', 'FLUX 3 Video': 'bfl', 'MiniMax H3': 'minimax', 'Qwen Audio 3.1 TTS': 'alibaba', 'Eleven v4 Turbo': 'elevenlabs', 'Eleven v4': 'elevenlabs', 'Fish Audio S3 Pro': 'fishaudio',
-  'MOSS TTS 2.0 Pro': 'moss', 'StepAudio 3': 'stepfun', 'Simba 3.5': 'speechify', 'Sonic 3.6': 'cartesia', 'Voxtral 3 TTS': 'mistral',
+  'MOSS TTS 2.0 Pro': 'moss', 'StepAudio 3': 'stepfun', 'Simba 3.5': 'speechify', 'Sonic 3.6': 'cartesia', 'Voxtral 3.1 TTS': 'mistral',
 };
 
 export interface Output { src: string; alt: string; by: string; maker: string; model?: string; video?: string; note: string }
@@ -54,7 +54,7 @@ export const JOBS: Job[] = [
     output: { ...IDEOGRAM, src: 'ads', alt: _('Two lime posters for Slow Monday: Brewed for 18 hours. Gone by nine.'), note: _('Two takes, every word spelled right') } },
   { id: 'video', group: 'Make', name: _('Video'), ask: 'I need a short clip', kind: 'vote', unit: _('a clip'), source: 'Arena', url: arena('video/text-to-video'), test: _('People watch two clips made from the same prompt and pick one.'),
     output: { ...OPUS, src: 'video', video: '/models/video.mp4', alt: _('A lime level rises behind a clock that runs from Sunday 15:00 to Monday 09:00'), note: _('Seven seconds, drawn in code') } },
-  { id: 'voice', group: 'Make', name: _('Voice'), ask: 'I need a voice that reads my text', kind: 'vote', unit: _('per million characters'), source: 'Artificial Analysis', url: aa('text-to-speech/arena'), test: _('People hear two voices read the same line and pick one.') },
+  { id: 'voice', group: 'Make', name: _('Voice'), ask: 'I need a voice that reads my text', kind: 'vote', unit: _('per million characters'), source: 'Artificial Analysis', url: aa('text-to-speech/leaderboard/provider-voice'), test: _('People hear two voices read the same line and pick one.') },
   { id: 'copy', group: 'Write', name: _('Marketing copy'), ask: 'I need a headline, an email, a landing page', kind: 'vote', unit: _('an answer'), source: 'Arena', url: arena('chat/text/industry-business-and-management-and-financial-operations'), test: _('A blind vote on real business prompts. It covers marketing, sales and management, not copy alone.'),
     output: { ...OPUS, src: 'copy', alt: _('Poster, sticker and subject line for Slow Monday: We did the waiting. You do the meeting.'), note: _('A poster, a sticker, a subject line') } },
   { id: 'articles', group: 'Write', name: _('Articles'), ask: 'I need an article people finish', kind: 'vote', unit: _('an answer'), source: 'Arena', url: arena('chat/text/industry-writing-and-literature-and-language'), test: _('A blind vote on prompts from people who write and edit for a living.'),
