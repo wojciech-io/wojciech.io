@@ -3,15 +3,14 @@ import { expect, test } from '@playwright/test';
 
 // The model pages in other languages: the same tools, the words of the language, the PDF and the email in English.
 test.describe('the model pages in other languages', () => {
-  test('the Polish prompt leads to a model in Polish', async ({ page }) => {
-    await page.goto('/pl/models/'); await expect(page.locator('[data-ask][data-ready]')).toBeAttached();
+  test('the Polish board names a model in Polish words', async ({ page }) => {
+    await page.goto('/pl/models/'); const board = page.locator('[data-switch][data-ready]'); await expect(board).toBeAttached();
     await expect(page.locator('html')).toHaveAttribute('lang', 'pl');
-    const card = page.locator('[data-re]'); const slider = card.getByRole('slider');
-    await page.getByRole('tab', { name: 'Teksty marketingowe' }).click();
-    await expect(slider).toHaveAttribute('aria-valuetext', /^Najlepszy wynik: .+ na 100/);
-    await card.getByRole('button', { name: 'Dalej' }).click();
-    await card.getByRole('button', { name: /^Claude/ }).click();
-    await expect(card.locator('.m-re__a')).toHaveText(/^Weź Claude .+\.$/);
+    await board.getByRole('tab', { name: 'Teksty marketingowe' }).click();
+    await expect(board.locator('h1')).toContainText('Do tekstów marketingowych weź');
+    const facts = board.locator('[data-facts] li');
+    await expect(facts.first()).toContainText('Najlepszy wynik'); await expect(facts.first()).toContainText(/\d+ na 100/);
+    await expect(facts.first().locator('b a')).toHaveAttribute('href', /^\/pl\/models\/[a-z0-9-]+\/$/);
   });
 
   test('the Polish comparison says who wins and still gives an English PDF', async ({ page }) => {

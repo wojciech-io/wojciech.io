@@ -1,0 +1,19 @@
+// The solid drawings of the fifteen jobs on /models/, on a grid of 100. Each is the inside of an SVG mask: white is the
+// drawing and black is cut out of it, so one drawing takes any colour (src/components/hub/Glyphs.astro).
+export const JOB_GLYPH: Record<string, string> = {
+  images: '<rect x="10" y="18" width="80" height="64" rx="11" fill="#fff"/><circle cx="33" cy="40" r="9" fill="#000"/><path d="M22 72 L42 52 L54 63 L68 48 L80 62 V72Z" fill="#000" stroke="#000" stroke-width="5" stroke-linejoin="round"/><rect x="10" y="18" width="80" height="64" rx="11" fill="none" stroke="#fff" stroke-width="8"/>',
+  ads: '<path d="M14 40 H34 L68 20 V80 L34 60 H14Z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><rect x="24" y="58" width="16" height="30" rx="5" fill="#fff"/><rect x="78" y="38" width="12" height="24" rx="6" fill="#fff"/>',
+  video: '<rect x="8" y="22" width="84" height="56" rx="13" fill="#fff"/><path d="M42 36 L66 50 L42 64Z" fill="#000" stroke="#000" stroke-width="4" stroke-linejoin="round"/>',
+  voice: '<rect x="7.5" y="35" width="15" height="30" rx="7.5" fill="#fff"/><rect x="30.5" y="19" width="15" height="62" rx="7.5" fill="#fff"/><rect x="54.5" y="8" width="15" height="84" rx="7.5" fill="#fff"/><rect x="77.5" y="28" width="15" height="44" rx="7.5" fill="#fff"/>',
+  copy: '<path d="M62 12 L88 38 L40 86 H14 V60Z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><path d="M50 26 L74 50" stroke="#000" stroke-width="7"/>',
+  articles: '<rect x="18" y="8" width="64" height="84" rx="10" fill="#fff"/><rect x="31" y="27" width="38" height="8" rx="4" fill="#000"/><rect x="31" y="45" width="38" height="8" rx="4" fill="#000"/><rect x="31" y="63" width="24" height="8" rx="4" fill="#000"/>',
+  stories: '<path d="M10 22 L45 29 V84 L10 77Z M90 22 L55 29 V84 L90 77Z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/>',
+  research: '<circle cx="43" cy="43" r="25" fill="none" stroke="#fff" stroke-width="12"/><path d="M63 63 L85 85" stroke="#fff" stroke-width="13" stroke-linecap="round"/>',
+  slides: '<rect x="8" y="14" width="84" height="54" rx="8" fill="#fff"/><path d="M32 90 L50 70 L68 90" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><rect x="27" y="42" width="10" height="14" rx="2" fill="#000"/><rect x="45" y="33" width="10" height="23" rx="2" fill="#000"/><rect x="63" y="25" width="10" height="31" rx="2" fill="#000"/>',
+  finance: '<path d="M12 78 L36 52 L52 64 L76 34" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><path d="M60 18 H90 V48Z" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>',
+  reports: '<path d="M20 8 H58 L82 32 V92 H20Z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><path d="M58 8 V32 H82" fill="none" stroke="#000" stroke-width="5"/><rect x="33" y="62" width="9" height="16" rx="2" fill="#000"/><rect x="47" y="50" width="9" height="28" rx="2" fill="#000"/><rect x="61" y="56" width="9" height="22" rx="2" fill="#000"/>',
+  automation: '<circle cx="22" cy="72" r="14" fill="#fff"/><circle cx="78" cy="28" r="14" fill="#fff"/><path d="M34 70 C56 70 44 30 66 30" fill="none" stroke="#fff" stroke-width="10" stroke-linecap="round"/>',
+  quick: '<path d="M60 8 L20 56 H46 L40 92 L80 44 H54Z" fill="#fff" stroke="#fff" stroke-width="5" stroke-linejoin="round"/>',
+  frontend: '<rect x="8" y="14" width="84" height="72" rx="11" fill="#fff"/><rect x="8" y="35" width="84" height="6" fill="#000"/><circle cx="23" cy="25" r="4" fill="#000"/><circle cx="35" cy="25" r="4" fill="#000"/><circle cx="47" cy="25" r="4" fill="#000"/>',
+  backend: '<ellipse cx="50" cy="26" rx="34" ry="15" fill="#fff"/><rect x="16" y="26" width="68" height="48" fill="#fff"/><ellipse cx="50" cy="74" rx="34" ry="15" fill="#fff"/><path d="M16 27 A34 15 0 0 0 84 27 M16 50 A34 15 0 0 0 84 50" fill="none" stroke="#000" stroke-width="6"/>',
+};

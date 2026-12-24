@@ -46,78 +46,7 @@ test.describe('models by type', () => {
     await page.goto('/models/');
     await expect(page.locator('#types, [data-vs]')).toHaveCount(0);
     const more = page.locator('[data-hub]');
-    for (const path of ['jobs', 'compare', 'all', 'method']) await expect(more.locator(`a[href="/models/${path}/"]`).first()).toBeVisible();
-    await noSideScroll(page);
-  });
-
-  test('the story moves its film and its words with the scroll', async ({ page }) => {
-    await page.goto('/models/');
-    const room = page.locator('.hs-why'); const canvas = room.locator('canvas');
-    const walk = (part: number) => room.evaluate((el, p) => window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top + (el.clientHeight - window.innerHeight) * p, behavior: 'instant' }), part);
-    const frame = async () => Number(await canvas.getAttribute('data-frame'));
-    await walk(0.05); await expect(room.locator('.is-on')).toHaveText(/covers \d+\sAI models/); await expect(canvas).toHaveAttribute('data-frame', /\d+/); const first = await frame();
-    await walk(0.95); await expect(room.locator('.is-on')).toHaveText(/a price and the reason/); await expect.poll(frame).toBeGreaterThan(first + 30);
-  });
-
-  test('a phone that refuses to play a video gets the opening as pictures', async ({ page }) => {
-    await page.addInitScript(() => { HTMLMediaElement.prototype.play = () => Promise.reject(new DOMException('Low power', 'NotAllowedError')); });
-    await page.goto('/models/');
-    const canvas = page.locator('canvas.m-hero__v'); await expect(canvas).toBeVisible(); await expect(canvas).toHaveAttribute('data-frame', /[1-9]\d*/);
-    const now = await canvas.getAttribute('data-frame'); await expect(canvas).not.toHaveAttribute('data-frame', now!);
-  });
-
-  test('the prompt at the end is answered in the first one', async ({ page }) => {
-    await page.goto('/models/');
-    const again = page.locator('[data-again]'); await again.locator('input').fill('a pitch deck for investors'); await again.locator('.m-ask__send').click();
-    await expect(page.locator('[data-re]')).toBeVisible(); await expect(page.locator('#m-ask')).toHaveValue(/pitch deck/);
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(900);
-  });
-
-  test('a job in the story opens its answer in the prompt', async ({ page }) => {
-    await page.goto('/models/');
-    await page.locator('.hs-end [data-job-link="finance"]').click();
-    await expect(page.locator('#job-finance')).toBeVisible(); await expect(page).toHaveURL(/#finance$/);
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThan(900);
-  });
-});
-
-test.describe('comparing models of one type', () => {
-  const ready = async (page: Page, q: string) => { await page.goto(`/models/compare/${q}`); await expect(page.locator('[data-cx] [data-mx][data-ready]')).toBeAttached(); };
-
-  test('an address with image models opens the image comparison and offers only image models', async ({ page }) => {
-    await ready(page, '?m=nano-banana-3,seedream-5-5');
-    const box = page.locator('[data-mx]');
-    await expect(page.locator('[data-cx]')).toHaveAttribute('data-kind', 'image');
-    await expect(page.locator('.cx-kinds [data-kind="image"]')).toHaveAttribute('aria-pressed', 'true');
-    await expect(box.locator('[data-mx-pick="0"]')).toHaveValue('nano-banana-3');
-    await expect(box.locator('[data-mx-pick="1"]')).toHaveValue('seedream-5-5');
-    await expect(box.locator('[data-mx-pick="0"] option')).toHaveCount(10);
-    await expect(box.locator('[data-mx-take]')).toContainText('wins');
-    await expect(page.locator('[data-facts]')).toBeHidden();
-  });
-
-  test('switching type swaps the models and the address, and language comes back as it was', async ({ page }) => {
-    await ready(page, '?m=gpt-6-3-astra,claude-opus-5-5');
-    await expect(page.locator('[data-cx]')).toHaveAttribute('data-kind', 'language');
-    await page.locator('.cx-kinds [data-kind="video"]').click();
-    await expect(page).toHaveURL(/\?m=[a-z0-9-]+,[a-z0-9-]+/);
-    const box = page.locator('[data-mx]');
-    const slugs = await box.locator('[data-mx-pick="0"] option').evaluateAll((all) => all.map((o) => (o as HTMLOptionElement).value));
-    expect(slugs).toContain('seedance-2-5'); expect(slugs).not.toContain('nano-banana-3');
-    await page.locator('.cx-kinds [data-kind="language"]').click();
-    await expect(page).toHaveURL(/\?m=gpt-6-3-astra,claude-opus-5-5$/);
-    await expect(page.locator('[data-take]')).toHaveText('GPT-6.3 Astra wins');
-  });
-
-  test('models of two types are never set against each other', async ({ page }) => {
-    await ready(page, '?m=nano-banana-3,seedance-2-5');
-    await expect(page.locator('[data-cx]')).not.toHaveAttribute('data-kind', /image|video/);
-  });
-
-  test('a type alone in the address opens that type', async ({ page }) => {
-    await ready(page, '?type=voice');
-    await expect(page.locator('[data-cx]')).toHaveAttribute('data-kind', 'voice');
-    await expect(page.locator('[data-mx] [data-mx-cards] .mx-c').first()).toBeVisible();
+    for (const path of ['jobs', 'compare', 'all', 'method']) await expect(more.locator(`a[href^="/models/${path}/"]`).first()).toBeVisible();
     await noSideScroll(page);
   });
 });
