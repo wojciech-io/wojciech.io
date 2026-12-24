@@ -31,7 +31,7 @@ export const GET: APIRoute = async ({ site }) => {
   // that sentence has no reason to look for the other four.
   const localeNames: Record<string, string> = {
     pl: 'Polish', de: 'German', es: 'Spanish', it: 'Italian',
-    dk: 'Danish', no: 'Norwegian', jp: 'Japanese',
+    dk: 'Danish', no: 'Norwegian', jp: 'Japanese', ar: 'Arabic',
   };
   const translationCounts = new Map<string, number>();
   for (const post of published) {

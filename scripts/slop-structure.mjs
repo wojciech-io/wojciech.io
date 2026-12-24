@@ -98,7 +98,14 @@ const LANG = {
     and: ['og', 'eller'],
     antithesis: [new RegExp(`${B0}ikke\\s+[^.,;!?]{2,60},?\\s+men${B1}`, 'giu')],
   },
+  // Japanese puts no spaces between words and Arabic writes "and" as a prefix,
+  // so neither has a tricolon or antithesis pattern. They are listed for the
+  // first- and second-person count below.
+  jp: { and: ['と'], antithesis: [] },
+  ar: { and: ['أو'], antithesis: [] },
 };
+// The site keeps Danish under `dk`, the country code.
+LANG.dk = LANG.da;
 
 // Headings that announce a description instead of making a claim.
 //
@@ -156,7 +163,11 @@ const PERSON = {
   fr: words(['je', 'me', 'moi', 'mon', 'ma', 'mes', 'nous', 'notre', 'nos', 'tu', 'te', 'toi', 'ton', 'ta', 'tes', 'vous', 'votre', 'vos']),
   da: words(['jeg', 'mig', 'min', 'mit', 'mine', 'vi', 'os', 'vor', 'vores', 'du', 'dig', 'din', 'dit', 'dine', 'jer', 'jeres']),
   no: words(['jeg', 'meg', 'min', 'mitt', 'mine', 'vi', 'oss', 'vår', 'våre', 'du', 'deg', 'din', 'ditt', 'dine', 'dere']),
+  // Japanese leaves the pronoun out; the polite request and "let us" address the reader.
+  jp: '私|あなた|自分|自社|ください|ましょう',
+  ar: words(['أنا', 'نحن', 'أنت', 'كنت', 'لدينا', 'رأيي']),
 };
+PERSON.dk = PERSON.da;
 
 // English function words, used to spot a paragraph that was never translated.
 //
@@ -206,6 +217,11 @@ const PERSON_VERB = {
     pattern: `${B0}\\p{L}{3,}(?:iamo|abbiamo|siamo)${B1}`,
     notVerbs: new Set(),
   },
+  ar: {
+    // "Your" and "you" are the suffix "-ك": لديك, عملك, فريقك.
+    pattern: `${B0}\\p{L}+ك${B1}`,
+    notVerbs: new Set(['ذلك', 'لذلك', 'كذلك', 'وكذلك', 'وذلك', 'بذلك', 'تلك', 'هناك', 'وهناك', 'بنك', 'البنك', 'ولذلك', 'وتلك', 'السلوك', 'والسلوك', 'المستهلك', 'المشترك', 'الدنمارك', 'يشارك', 'يستهلك', 'تترك', 'يملك']),
+  },
 };
 
 // A claim that opens by denying something nobody said: "Not theory: architecture, stack choices", "Nie teoria: ...".
@@ -213,6 +229,7 @@ const PERSON_VERB = {
 const DENIAL = {
   en: 'Not|No', pl: 'Nie|Żadna|Żaden|Żadne|Bez', de: 'Nicht|Kein|Keine', es: 'No|Nada de', it: 'Non|Niente', da: 'Ikke|Ingen', no: 'Ikke|Ingen',
 };
+DENIAL.dk = DENIAL.da;
 
 // ── Compiled patterns ─────────────────────────────────────────────────────────
 //

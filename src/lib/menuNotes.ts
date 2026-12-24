@@ -1,6 +1,6 @@
 import { getCollection } from 'astro:content';
 import type { UiLocale } from '../data/uiStrings';
-import { insightLocale, insightSlug, type InsightPost } from './insights';
+import { insightLocale, insightSlug, readMinutes, type InsightPost } from './insights';
 import { MENU } from './menu/data';
 
 /** The articles the menu names (src/lib/menu/data.ts), read from there so the two never disagree. */
@@ -31,7 +31,7 @@ async function build(locale: UiLocale): Promise<MenuNote[]> {
       href: own ? `/${locale}/insights/${insightSlug(own)}/` : `/insights/${slug}/`,
       title: post.data.title,
       category: en.data.category ?? 'Insights',
-      minutes: Math.max(4, Math.ceil((post.body ?? '').split(/\s+/).filter(Boolean).length / 220)),
+      minutes: readMinutes(post.body, own ? locale : 'en'),
       image: post.data.coverImage,
       lang: own || locale === 'en' ? undefined : 'en',
     }];
