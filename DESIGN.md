@@ -73,6 +73,10 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
+- **2026-12-24, one booking window on both halves of the site.** The Astro pages opened Cal.com's own grey popup while the
+  React pages had ours. Both open the same window now (`CalEmbed.astro`, `book-astro.tsx`). An Astro page loads its code, its
+  styles and its words only on the click, and a window that does not load sends the visitor to Contact. What the window
+  inherits from an Astro page is evened out in `book-astro.css`; a test compares the two windows value by value.
 - **2026-12-24, Book a call starts with the calendar, and the day is an object.** The old path asked for four fields first and
   then opened Cal.com in a frame with its own type and greys. Now: the time, one form, the confirmation, all drawn by us
   (`book.tsx`, `book-cal.ts`). The left side is black in both themes and holds the picked day as two rendered cubes in a lime

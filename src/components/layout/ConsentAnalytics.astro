@@ -102,6 +102,21 @@
     });
   });
 
+  // The booking window (book.tsx) announces its two steps with wio:book, as on the React pages (consent-analytics.ts).
+  // Only the known fields are passed on, so nothing the form adds later leaks out by accident.
+  window.addEventListener('wio:book', (event) => {
+    const d = (event as CustomEvent<{ event?: string; problem?: string | null; role?: string | null; path?: string | null; teamSize?: string | null }>).detail;
+    if (d?.event !== 'book_step1_submitted' && d?.event !== 'book_booked') return;
+    const name = d.event;
+    const props = { problem: d.problem ?? null, role: d.role ?? null, path: d.path ?? null, team_size: d.teamSize ?? null };
+    loadAnalytics().then((analytics) => {
+      if (!analytics) return;
+      if (name === 'book_step1_submitted') analytics.trackBookStep1Submitted(props);
+      else analytics.trackBookBooked(props);
+      ga4.book(name, props);
+    });
+  });
+
   // A page that makes something (the AI Wrapped picture) reports it here, so the analytics module stays behind
   // consent and out of that page's own bundle. Only the number of answers goes along.
   window.addEventListener('wio:wrapped-made', (event) => {

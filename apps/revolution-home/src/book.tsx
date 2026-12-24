@@ -1,4 +1,5 @@
-/* Book a call: the time first, then one form, then the confirmation. book-dialog.tsx opens it over every React page.
+/* Book a call: the time first, then one form, then the confirmation. book-dialog.tsx opens it over every React page,
+   book-astro.tsx over every Astro page.
 
    The free times come from Cal.com's public API (book-cal.ts). The form first stores the lead through POST /api/lead, then
    books the time with Cal.com, tagged with the lead id so the booking webhook finds the lead. When the lead cannot be
@@ -11,6 +12,9 @@
    role, path, teamSize }. No personal data in it. consent-analytics.ts sends it to PostHog and GA4 after consent.
    book_step1_submitted means "the form is sent and the lead is stored", once per opening of the dialog.
 
+   Styles: book.css, listed in styles.ts for the React pages and taken in by book-astro.tsx for the Astro ones. It is not
+   imported here, because Astro would link it from every page.
+
    Translation: the text is translated in the browser by i18n.ts from the page tables, like the rest of the page.
    So every visible string is a fixed segment, never one combined with a date, a time or an address; <i> keeps two of them
    apart. Dates, times and cities are written by Intl and book-zones.ts in the language of the page and carry
@@ -20,7 +24,6 @@ import { site } from './data/site';
 import { readConfig } from './i18n';
 import { addDays, book, byDay, dayKey, loadTimes, mondayOf, noon, pageOf, PAGES, parts, WEEKS } from './book-cal';
 import { cityOf, zoneList } from './book-zones';
-import './book.css';
 
 export const BOOK_PROBLEMS: Record<string, string> = {
   'leads-go-cold': 'Leads go cold',
@@ -52,6 +55,8 @@ export interface BookProps {
   path?: string | null;
   /** The question typed into the End prompt, carried into the topic. */
   question?: string | null;
+  /** Language key of the page (en, pl, dk ...). Read from the page's own config when left out. */
+  lang?: string;
 }
 
 function fromUrl(key: string, allowed: Record<string, string>): string | null {
@@ -96,7 +101,7 @@ type Fail = 'refused' | 'unsure' | 'offline';
 export function BookCall(props: BookProps) {
   const uid = useId();
   const root = useRef<HTMLDivElement>(null);
-  const lang = readConfig()?.lang ?? 'en';
+  const lang = props.lang ?? readConfig()?.lang ?? 'en';
   const [locale, calLang] = LOCALES[lang] ?? [navigator.language?.startsWith('en') ? navigator.language : 'en-GB', 'en'];
 
   const [problem, setProblem] = useState<string | null>(() => (props.problem && props.problem in BOOK_PROBLEMS ? props.problem : fromUrl('problem', BOOK_PROBLEMS)));
