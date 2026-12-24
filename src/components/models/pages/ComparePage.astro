@@ -16,6 +16,7 @@ import Marks from '../Marks.astro';
 import Sub from '../Sub.astro';
 import Kinds from '../Kinds.astro';
 import JobSymbols from '../../hub/JobSymbols.astro';
+import Keys from '../Keys.astro';
 import { mainJob, mediaHtml, mediaSheet, ofKind, startOf } from '../../../lib/media';
 import { JOB_GROUPS, gradesOf, markOf } from '../../../lib/grid';
 import '../../../../apps/revolution-home/src/keys.css';
@@ -94,6 +95,8 @@ const schema = [
         <div class="m-ask__tips cx-sets" role="group" aria-label={t('Ready comparisons')}>{SETS.map((x, i) => <button type="button" data-set={x.models.map((m) => m.slug).join(',')} aria-pressed={i === 0 ? 'true' : 'false'}>{t(x.name)}</button>)}</div>
       </div>
     </div>
+
+    <Keys picks={start.map((m) => ({ maker: m.maker, name: m.name, lead: m.slug === rows.lead }))} />
 
     <section class="cx-stage cx-ans" aria-label={t('The answer')}>
       <div class="cx-out">
@@ -174,6 +177,7 @@ const schema = [
 </Layout>
 
 <script>
+  import { press } from '../../../lib/keys-ui';
   import { SETS, VIEWS, chosen, html, readout, sheet } from '../../../lib/versus';
   import { wire } from '../../../lib/grid-ui';
   import type { Pair } from '../../../lib/models';
@@ -200,7 +204,7 @@ const schema = [
       const models = chosen(slugs); if (models.length < 2) return; now = sheet(models, t); const r = html(now, icon, t);
       selects.forEach((s, i) => { s.value = models[i]?.slug ?? ''; marks[i]?.setAttribute('href', `#mk-${models[i]?.maker ?? 'any'}`); for (const o of s.options) o.disabled = !!o.value && models.some((m, k) => k !== i && m.slug === o.value); });
       root.classList.toggle('is-two', models.length === 2);
-      take.innerHTML = r.take; why.innerHTML = r.why; none.textContent = now.none; cards.innerHTML = r.cards; facts.innerHTML = r.facts; jobs.innerHTML = r.jobs;  map.innerHTML = r.map; legend.innerHTML = r.legend; home = r.lead; show(); off.textContent = r.off; root.dataset.on = String(r.on); say('');
+      take.innerHTML = r.take; why.innerHTML = r.why; none.textContent = now.none; cards.innerHTML = r.cards; facts.innerHTML = r.facts; jobs.innerHTML = r.jobs;  map.innerHTML = r.map; press(root, models.map((m) => ({ maker: m.maker, name: m.name, lead: m.slug === r.lead }))); legend.innerHTML = r.legend; home = r.lead; show(); off.textContent = r.off; root.dataset.on = String(r.on); say('');
       const set = models.map((m) => m.slug).join(','); sets.forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.set === set)));
       /* one article can cover several of the pairs: it is listed once */
       const found = [...new Map(models.flatMap((a, i) => models.slice(i + 1).flatMap((b) => pairs[[a.slug, b.slug].sort().join('|')] ?? [])).map((p) => [p.href, p])).values()]; reads.hidden = !found.length;

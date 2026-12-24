@@ -14,6 +14,13 @@ test.describe('comparing models', () => {
     await page.getByLabel('Third model').selectOption(''); await expect(price).toHaveCount(2);
   });
 
+  test('the keys of the compared models are down and the lit one is the winner', async ({ page }) => {
+    await open(page); const keys = page.locator('[data-keys]');
+    await expect(keys.locator('.m-keys__t')).toHaveCount(2); await expect(page.locator('[data-take]')).toContainText((await keys.locator('.is-on').textContent())!);
+    await page.getByLabel('Third model').selectOption({ label: 'Gemini 4 Neon' });
+    await expect(keys.locator('.m-keys__t')).toHaveCount(3); await expect(keys.locator('i.is-2')).toHaveCount(2);
+  });
+
   test('the PDF comes down with the names of the models', async ({ page }) => {
     await open(page); const [file] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: 'Save as PDF' }).click()]);
     expect(file.suggestedFilename()).toBe('gpt-6-3-astra-vs-claude-opus-5-5.pdf'); expect((await readFile(await file.path())).subarray(0, 8).toString()).toBe('%PDF-1.7');

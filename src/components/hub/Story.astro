@@ -4,7 +4,7 @@
 import { CHECKED, JOBS, MODELS } from '../../data/models';
 import { LISTS, PUBLISHERS, duel, jobRows } from '../../lib/hub';
 import { KINDS, MEDIA } from '../../lib/media';
-import { money } from '../../lib/models';
+import { makerName, money } from '../../lib/models';
 import { EN, type T } from '../../lib/models-i18n';
 import { compareUrl } from '../../lib/versus';
 import Glyph from './Glyph.astro';
@@ -15,21 +15,20 @@ const { t = EN } = Astro.props;
 /* one job of each kind of work, and one more */
 const SHOWN = ['images', 'articles', 'reports', 'finance', 'backend'];
 const rows = jobRows(t).filter(({ job }) => SHOWN.includes(job.id));
-const { a, b, won, even } = duel();
-const sides = [{ m: a, n: won[0] }, { m: b, n: won[1] }];
+const { a, b, won, jobs: bouts } = duel();
+const sides = [{ m: a, n: won[0], r: 1 }, { m: b, n: won[1], r: -1 }];
+const jobName = new Map(JOBS.map((j) => [j.id, j.name]));
 const mark = (maker: string) => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#mk-${maker}"></use></svg>`;
-/* every model as the mark of its maker, by kind, the language models with the best score first */
-const kinds = KINDS.map((k) => ({ name: k.models, id: k.id, makers: k.id === 'language' ? [...MODELS].sort((x, y) => (y.index ?? -1) - (x.index ?? -1)).map((m) => m.maker) : MEDIA.filter((m) => m.kind === k.id).map((m) => m.maker) }));
+/* how many models each maker has of each kind; the makers with the most models first */
+const of = (kind: string, maker: string) => (kind === 'language' ? MODELS.filter((m) => m.maker === maker).length : MEDIA.filter((m) => m.kind === kind && m.maker === maker).length);
+const makers = [...new Set([...MODELS, ...MEDIA].map((m) => m.maker))].map((id) => ({ id, n: KINDS.map((k) => of(k.id, id)) })).sort((x, y) => y.n.reduce((p, q) => p + q, 0) - x.n.reduce((p, q) => p + q, 0));
+const most = KINDS.map((_, i) => Math.max(...makers.map((m) => m.n[i]))); const total = KINDS.map((_, i) => makers.reduce((p, m) => p + m.n[i], 0));
 ---
 
 <div class="hs" data-hub>
   <section class="hs-b hs-b--g" aria-labelledby="hs-jobs">
-    <div class="wrap hs-two">
-      <header data-rise>
-        <h2 class="t-h2 hs-h" id="hs-jobs">{t('The best model for each job')}</h2>
-        <p class="hs-p">{t('For {n} jobs it names the best one, the best value and the cheapest.', { n: JOBS.length })}</p>
-        <a class="btnx btnx--ink" href={t.path('/models/jobs/')}>{t('See all jobs in one table')}</a>
-      </header>
+    <div class="wrap">
+      <header class="hs-hd" data-rise><h2 class="t-h2 hs-h" id="hs-jobs">{t('The best model for each job')}</h2><a class="btnx btnx--ink" href={t.path('/models/jobs/')}>{t('See all jobs in one table')}</a></header>
       <ol class="hs-rows">{rows.map(({ job, lead }) => (
         <li data-rise><a href={`#${job.id}`} data-job-link={job.id}>
           <i class="hs-ch"><Glyph id={job.id} /></i><span>{t(job.name)}</span>
@@ -40,32 +39,24 @@ const kinds = KINDS.map((k) => ({ name: k.models, id: k.id, makers: k.id === 'la
   </section>
 
   <section class="hs-b" aria-labelledby="hs-two">
-    <div class="wrap hs-two hs-two--flip">
-      <header data-rise>
-        <h2 class="t-h2 hs-h" id="hs-two">{t('Compare two or three models')}</h2>
-        <a class="btnx btnx--ink" href={compareUrl([a, b], t)}>{t('Compare models')}</a>
-      </header>
-      <figure class="hs-duel" data-rise>
-        <div class="hs-duel__r">
-          <i class="hs-t is-on" set:html={mark(a.maker)} />
-          <div class="hs-duel__b" aria-hidden="true"><i class="is-a" style={`flex:${won[0]}`}></i>{even > 0 && <i style={`flex:${even}`}></i>}<i class="is-b" style={`flex:${won[1]}`}></i></div>
-          <i class="hs-t is-ink" set:html={mark(b.maker)} />
-        </div>
-        <figcaption>{sides.map(({ m, n }) => <span><b>{m.name}</b>{t.n(n, 'Ahead in {n} job', 'Ahead in {n} jobs')}{m.task !== undefined && <small>{t('{price} a task', { price: money(m.task) })}</small>}</span>)}</figcaption>
-      </figure>
+    <div class="wrap">
+      <header class="hs-hd" data-rise><h2 class="t-h2 hs-h" id="hs-two">{t('Compare two or three models')}</h2><a class="btnx btnx--ink" href={compareUrl([a, b], t)}>{t('Compare models')}</a></header>
+      <div class="hs-m hs-m--duel" style={`--n:2;--k:${bouts.length}`} data-rise>
+        <div class="hs-m__g"><span class="hs-m__0"></span>{sides.map(({ m, n, r }) => <span class="hs-m__l"><i class:list={['hs-t', r > 0 ? 'is-on' : 'is-ink']} set:html={mark(m.maker)} /><span><b>{m.name}</b><small>{t.n(n, 'Ahead in {n} job', 'Ahead in {n} jobs')}{m.task !== undefined && `, ${t('{price} a task', { price: money(m.task) })}`}</small></span></span>)}</div>
+        {bouts.map((x) => <div class="hs-m__g"><span class="hs-m__h"><i class="hs-ch"><Glyph id={x.id} /></i><small>{t(jobName.get(x.id)!)}</small></span>
+          {sides.map(({ r }) => <span class="hs-m__c" aria-hidden="true"><i class:list={[x.r === r ? (r > 0 ? 'is-a' : 'is-b') : x.r === 0 ? 'is-even' : 'is-no']}></i></span>)}</div>)}
+      </div>
     </div>
   </section>
 
   <section class="hs-b hs-b--g" aria-labelledby="hs-all">
-    <div class="wrap hs-two">
-      <header data-rise>
-        <h2 class="t-h2 hs-h" id="hs-all">{t('All models')}</h2>
-        <a class="btnx btnx--ink" href={t.path('/models/all/')}>{t('See all models')}</a>
-      </header>
-      <dl class="hs-kinds">{kinds.map((k) => (
-        <div data-rise><dt><a href={`${t.path('/models/all/')}#${k.id}`}>{t(k.name)}</a> <span>{k.makers.length}</span></dt>
-          <dd aria-hidden="true">{k.makers.map((maker) => <i class="hs-t" set:html={mark(maker)} />)}</dd></div>
-      ))}</dl>
+    <div class="wrap">
+      <header class="hs-hd" data-rise><h2 class="t-h2 hs-h" id="hs-all">{t('All models')}</h2><a class="btnx btnx--ink" href={t.path('/models/all/')}>{t('See all models')}</a></header>
+      <div class="hs-m hs-m--all" style={`--n:${KINDS.length};--k:${makers.length}`} data-rise>
+        <div class="hs-m__g"><span class="hs-m__0"></span>{KINDS.map((k, i) => <a class="hs-m__l" href={`${t.path('/models/all/')}#${k.id}`}><span><b><span class="hs-m__w">{t(k.models)}</span><span class="hs-m__s">{t(k.name)}</span></b><small>{total[i]}</small></span></a>)}</div>
+        {makers.map((m) => <div class="hs-m__g"><span class="hs-m__h" title={makerName(m.id)}><i class="hs-t" set:html={mark(m.id)} /><small>{makerName(m.id)}</small></span>
+          {m.n.map((n, i) => <span class="hs-m__c"><i class:list={[n === 0 ? 'is-no' : n === most[i] && n > 1 ? 'is-top' : 'is-n']}>{n > 0 && n}</i></span>)}</div>)}
+      </div>
     </div>
   </section>
 

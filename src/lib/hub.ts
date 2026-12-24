@@ -60,12 +60,12 @@ export function makersOf(all: Wire[]): string[] {
 }
 
 /** The two to set side by side: the strongest model, and the strongest one of another maker. A gap of LEVEL points or less is nobody's job. */
-export function duel(): { a: Model; b: Model; won: [number, number]; even: number } {
+export function duel(): { a: Model; b: Model; won: [number, number]; even: number; jobs: { id: string; r: -1 | 0 | 1 }[] } {
   const ranked = MODELS.filter((m) => m.index !== undefined && !m.retired).sort((x, y) => y.index! - x.index!);
-  const a = ranked[0]; const b = ranked.find((m) => m.maker !== a.maker)!; const won: [number, number] = [0, 0]; let even = 0;
+  const a = ranked[0]; const b = ranked.find((m) => m.maker !== a.maker)!; const won: [number, number] = [0, 0]; let even = 0; const jobs: { id: string; r: -1 | 0 | 1 }[] = [];
   for (const job of TEXT_JOBS) {
     const board = ranking(job.id); const x = board.find((e) => e.name === a.name); const y = board.find((e) => e.name === b.name); if (!x || !y) continue;
-    const d = pts(job, x) - pts(job, y); if (d > LEVEL) won[0]++; else if (d < -LEVEL) won[1]++; else even++;
+    const d = pts(job, x) - pts(job, y); const r = d > LEVEL ? 1 : d < -LEVEL ? -1 : 0; if (r > 0) won[0]++; else if (r < 0) won[1]++; else even++; jobs.push({ id: job.id, r });
   }
-  return { a, b, won, even };
+  return { a, b, won, even, jobs };
 }
