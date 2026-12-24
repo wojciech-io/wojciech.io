@@ -1,0 +1,89 @@
+---
+title: "Ich habe die Google-Ads-Oberfläche durch ein Dashboard ersetzt, das mir sagt, was zu tun ist"
+seoTitle: "Mein eigenes Dashboard statt der Google-Ads-Oberfläche"
+description: "Google Ads ist auf Googles Umsatz ausgelegt, nicht auf Ihre Entscheidungen. Darum gibt es Spendra: Budget, ROAS, ICP und nächste Schritte auf einen Blick."
+publishedAt: "2026-03-22"
+tags:
+  - AI
+  - Ads
+  - GTM
+  - Operator tooling
+category: "AI Systems"
+coverType: "chart"
+coverImage: "/images/insights/google-ads-ai-management-dashboard-guide.webp"
+featured: false
+draft: false
+tldr:
+  - "Die Oberfläche von Google Ads ist auf Googles Umsatz ausgelegt, nicht auf Ihre Entscheidungen"
+  - "Spendra zeigt Budget, ROAS, ICP-Passung, Warnungen und nächste Schritte an einem Ort"
+  - "Gebaut mit React und einem schlanken Backend, das die Ads API für Sie abfragt"
+  - "Sie sehen, was zu pausieren, zu prüfen oder auszubauen ist, ohne in Berichten zu suchen"
+locale: "de"
+translationOf: "google-ads-ai-management-dashboard-guide"
+---
+
+Google Ads ist nicht zum Entscheiden gebaut, sondern zum Konfigurieren. Das ist ein Unterschied.
+
+Sie öffnen Ads, um zu sehen, wie es läuft. Dann klicken Sie sich durch fünf Tabs, vergleichen Zahlen in zwei Browserfenstern und machen sich ein Bild, das bis zum nächsten Mal wieder weg ist. Die eigentliche Frage „Was soll ich jetzt tun?“ bleibt unbeantwortet.
+
+Spendra ist mein Versuch, sie zu beantworten.
+
+<BeforeAfter
+  label="Was zwischen Daten und Entscheidung fehlt"
+  before={{ title: "Oberfläche von Google Ads", body: "Fünf Tabs, zwei Browserfenster, ein Bild im Kopf, das wieder verschwindet. Ausgelegt auf Googles Umsatz, nicht auf Ihre Entscheidungen.", caption: "Oberfläche zum Konfigurieren" }}
+  after={{ title: "Spendra", body: "Budget, ROAS, ICP-Passung, Warnungen und nächste Schritte an einem Ort. Ein Klick zum Handeln, einer zum Verschieben.", caption: "Oberfläche zum Entscheiden" }}
+/>
+
+## Das Problem mit Werbe-Dashboards
+
+Die meisten Werbe-Dashboards ([Supermetrics](https://supermetrics.com), [Looker Studio](https://lookerstudio.google.com)) zeigen mehr Daten in schöneren Diagrammen. Daran fehlt es nicht. Es fehlt der Schritt von „das ist Ihr ROAS pro Kampagne“ zu „das sollten Sie jetzt tun“.
+
+Die wichtigen Entscheidungen bei bezahlter Werbung wiederholen sich und folgen meistens einer Logik:
+
+- Welche Kampagnen verbrennen Budget ohne Besucher, die zum ICP passen?
+- Welche Keywords haben eine hohe CTR, aber wenig Conversions, und warum?
+- Wo lässt sich ausbauen, ohne dass der Ertrag nachlässt?
+- Was ist kaputt, ohne dass ich es bemerkt habe?
+
+Auf diese Fragen gibt es Antworten, und sie stecken in den Daten. Um sie zu bekommen, braucht es entweder jemanden mit Erfahrung in der Analyse, der täglich nachsieht, oder ein System, das es von selbst tut.
+
+## Wie Spendra aussieht
+
+Die Oberfläche hat drei Bereiche:
+
+<Tabs labels={["Entscheidungsliste", "Statusübersicht", "Warnleiste"]}>
+  <Fragment slot="0">Eine nach Priorität sortierte Liste: „Kampagne X pausieren, seit 7 Tagen unter dem ICP-Schwellenwert.“ „Budget für Kampagne Y um 20% erhöhen, ROAS 4.2, Spielraum bestätigt.“ Die passenden Daten stehen direkt dabei. Ein Klick zum Handeln, einer zum Verschieben.</Fragment>
+  <Fragment slot="1">Alle aktiven Kampagnen mit ihrem Status: gesund, schwach, pausiert, zu prüfen. Mit Farben markiert. Keine Diagramme, keine Trends, nur der aktuelle Stand. Ein Blick genügt, und Sie wissen, wo Sie hinsehen müssen.</Fragment>
+  <Fragment slot="2">Auffälliges Budget, plötzlich sinkende CTR, Ausgaben außerhalb des Plans. Also das, was man sonst nur mit einer täglichen Kontrolle bemerkt. Die Leiste zeigt es, bevor es zum Problem wird.</Fragment>
+</Tabs>
+
+## Die ICP-Schicht
+
+Am längsten hat der Abgleich mit dem ICP gedauert. Nicht jeder Besuch ist sein Geld wert, auch nicht bei gutem ROAS. Bei B2B-SaaS, Franchise in der Systemgastronomie oder überall sonst, wo es auf das Käuferprofil ankommt, führt die reine Zahl der Conversions in die Irre.
+
+Ich habe eine einfache ICP-Definition eingebaut: Branche, Firmengröße, Rolle. Das System gleicht Signale aus den Kampagnen (Suchbegriffe, Landingpage, Jobtitel der Conversions, soweit vorhanden) damit ab und markiert, was nicht passt. So fallen Kampagnen auf, die profitabel wirken, aber das falsche Segment anziehen.
+
+## Architektur
+
+<Steps items={[
+  { title: "Abfrage der Ads API", body: "Schlanker Node-Dienst, der nach Zeitplan abruft. Erneuert die OAuth-Zugänge für mehrere Konten." },
+  { title: "Verlauf in Postgres", body: "Kleine Instanz für Trenddaten. Kein Data Warehouse, kein Snowflake. Gerade genug Verlauf, um Brüche zu erkennen." },
+  { title: "Scoring nach Regeln", body: "Verletzte Schwellenwerte, Trendbrüche, fehlende ICP-Passung. Einfache Logik, die immer gleich angewendet wird, schlägt teure Modelle, die mal so und mal so laufen." },
+  { title: "Frontend in React", body: "Enger Datenvertrag. Jede Ansicht beantwortet genau eine Frage. Keine unnötigen Abstraktionen." },
+]} />
+
+Es gibt kein ML-Modell. Die „Intelligenz“ besteht aus festgeschriebenen Regeln. Das ist Absicht.
+
+## Was ich anders machen würde
+
+Am meisten unterschätzt habe ich die Anmeldung an der Ads API. OAuth-Zugänge für mehrere Konten zu erneuern ist wirklich lästig. Das würde ich früher kapseln.
+
+Außerdem würde ich mit der Warnleiste als MVP beginnen und nicht mit dem ganzen Cockpit. Am meisten bringt es, Schlechtes früh zu bemerken. Das Optimieren kommt danach.
+
+## Was bleibt
+
+Gute Werkzeuge für bezahlte Werbung müssen weder teuer noch kompliziert sein. Die Oberfläche von [Google Ads](https://ads.google.com) wird sich nicht ändern, denn Google hat keinen Grund, Ihnen beim Sparen zu helfen. Bauen Sie die Schicht, die Ihren Entscheidungen dient. Dazu passen meine Texte darüber, [wann man GTM-Tools baut und wann man sie kauft](/de/insights/gtm-tools-build-vs-buy-decision-framework/), und über die [Prinzipien für Revenue-Systeme](/de/insights/b2b-revenue-system-design-operator-framework/), denen dieser Ansatz folgt. Spendra selbst sehen Sie auf der [Seite mit meinen Projekten](/de/work/).
+
+---
+
+**Passend dazu:** [Revenue-Systeme im B2B entwerfen: wie Operatoren über Wachstum denken](/de/insights/b2b-revenue-system-design-operator-framework/) · [Einen GTM-Agenten für Outbound-Recherche und CRM-Anreicherung bauen](/de/insights/how-to-build-gtm-ai-agent-outbound-crm/)
