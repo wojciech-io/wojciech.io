@@ -1,0 +1,90 @@
+---
+title: "Teleprompter para el notch del MacBook: cómo hice una app nativa en Swift"
+description: "Cómo hice un teleprompter nativo para macOS que usa el notch del MacBook para tener las notas junto a la cámara sin perder el contacto visual."
+publishedAt: "2026-04-10"
+tags:
+  - macOS
+  - Swift
+  - Codex
+  - AI-built
+  - Products
+category: "Products"
+coverType: "product"
+coverImage: "/images/insights/macos-teleprompter-macbook-notch-native-app.webp"
+featured: false
+draft: false
+tldr:
+  - "App nativa de macOS hecha con Codex + Xcode, sin experiencia previa en Swift"
+  - "La idea: las notas flotan alrededor del notch de la cámara y el contacto visual sigue siendo natural"
+  - "Codex se encargó de la sintaxis de Swift; yo, de las decisiones de producto, la experiencia de uso y las iteraciones"
+  - "Sacar una app nativa con ayuda de la IA ya es un proyecto realista para una persona y un fin de semana"
+locale: "es"
+translationOf: "macos-teleprompter-macbook-notch-native-app"
+---
+
+El contacto visual en las videollamadas está resuelto en teoría y roto en la práctica. Tus notas están en otra pantalla, en Notion o, peor, en tu cabeza. En cuanto miras a la izquierda, se nota.
+
+Quería una utilidad que estuviera justo donde está la cámara. En un MacBook Pro, eso es la zona del notch, arriba en la pantalla. Un texto ahí queda visualmente pegado a la cámara, así que por primera vez se puede leer y mantener un contacto visual natural.
+
+## Por qué construir en lugar de comprar
+
+Miré las apps de teleprompter que ya había. Casi todas están pensadas para grabar vídeo: pasan un guion largo a velocidad fija. No era lo que necesitaba. Necesitaba:
+
+- Una ventana pequeña y permanente junto al notch
+- Puntos breves que pueda pasar a mano
+- Nada que ocupe toda la pantalla
+- Algo que se abra y desaparezca sin ceremonias
+
+En la App Store no había nada así. Así que lo hice yo.
+
+## El trabajo con Codex
+
+Llegué con un [Swift](https://developer.apple.com/swift/) mínimo y sin experiencia reciente en [AppKit](https://developer.apple.com/documentation/appkit). [Codex](https://openai.com/codex/) cambió lo que era posible.
+
+El proceso era este:
+
+<Steps
+  items={[
+    { title: "Describir la interfaz", meta: "1", body: "Contar con palabras normales lo que quería: posición de la ventana, comportamiento, atajos de teclado." },
+    { title: "Codex genera", meta: "2", body: "Estructura en Swift/AppKit, código repetitivo, marco de la ventana, configuración de NSPanel." },
+    { title: "Revisar y probar", meta: "3", body: "Ejecutar en el simulador, comparar el comportamiento con lo que tenía en mente, ajustar la descripción." },
+    { title: "Repetir", meta: "4", body: "Seguir hasta que el comportamiento encaje. Normalmente, 3-5 rondas por función." }
+  ]}
+/>
+
+Codex lleva bien el código repetitivo: marco de la ventana, atajos, iconos en la barra de menús, configuración de NSPanel. También cubre lo que no sabes: yo describía el comportamiento («quiero que esta ventana quede encima, que no salga en Mission Control y que no robe el foco») y me devolvía las opciones correctas de NSPanel.
+
+Lo que Codex no tiene es gusto. El primer tamaño de ventana estaba mal, los márgenes quedaban apretados y la tipografía no encajaba. Todas las decisiones de uso fueron mías. Codex ejecuta; yo decido.
+
+## Cómo está hecho por dentro
+
+NotchCue es una utilidad normal de macOS con algunas restricciones deliberadas:
+
+<DataTable
+  columns={[
+    { key: "choice", label: "Decisión", mono: true },
+    { key: "effect", label: "Qué aporta" },
+  ]}
+  rows={[
+    { choice: "NSPanel + .nonactivatingPanel", effect: "Nunca le roba el foco a la ventana de la reunión" },
+    { choice: "NSWindow.Level.floating", effect: "Siempre encima, por debajo de los avisos del sistema" },
+    { choice: "Avance manual", effect: "Las flechas del teclado recorren los puntos" },
+    { choice: "Posición según el notch", effect: "Desplazamiento Y correcto para cada modelo de MacBook" },
+  ]}
+/>
+
+Lo más interesante fue detectar el notch. Codex me llevó al 80%; el 20% restante (varias pantallas, la altura exacta del notch en cada MacBook) me obligó a rebuscar yo mismo en la documentación de Apple.
+
+## Qué demuestra esto
+
+Una sola persona con IA puede llegar más lejos en apps nativas de lo que casi todos creen. NotchCue pasó de idea a versión funcional en un fin de semana. Un año antes habría hecho falta saber Swift o contratar a alguien.
+
+El patrón se repite: describir la intención, revisar el resultado, ajustar con criterio y publicar. Desde entonces lo he usado en otras tres utilidades pequeñas para macOS.
+
+<Callout type="tip" title="El patrón se puede repetir">
+Describir la intención, revisar el resultado, ajustar con criterio y publicar. Vale para Swift, para Astro y para todo lo que tenga una sintaxis que se aprende y unas decisiones de producto que son tuyas. Empieza pequeño, quédate con las decisiones y deja la sintaxis al modelo.
+</Callout>
+
+---
+
+**Relacionado:** [Cómo crear micro-SaaS con IA: lecciones de más de 10 apps publicadas](/es/insights/how-to-build-micro-saas-with-ai-tools/) · [Cómo construir un motor de reservas: decisiones de producto para un nicho](/es/insights/how-to-build-booking-engine-product-architecture/)
