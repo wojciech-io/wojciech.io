@@ -1,8 +1,9 @@
 // POST /api/lead: the "Book a call" form, sent right before the browser books
 // the picked time with Cal.com.
 //
-// Request:  JSON { name, email, company, teamSize, problem?, role?, path?,
+// Request:  JSON { name, email, company?, teamSize?, problem?, role?, path?,
 //                  question?, newsletter?, consent: true, website (honeypot) }
+//           Without a company the domain of a work email stands for it, else the name.
 // Response: 200 { ok: true, id }       id goes to Cal.com as metadata[leadId]
 //           400 { error: 'invalid', fields: { name: 'Add your name', ... } }
 //           400 { error: 'consent' | 'bad_request' }, 403, 413, 415, 429, 503
