@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { expectCookieless } from './consent-state';
 
 /**
  * The Home hero (apps/revolution-home/src/hero-test.ts) as a visitor meets it. The A/B/C test is off: everybody gets a
@@ -10,7 +11,7 @@ const KEY = 'wio-hero';
 const SELECTOR: Record<string, string> = { a: '#root .hero, #root .mhero', b: '#root .hb', c: '#root .hc' };
 const CLAIM: Record<string, RegExp> = { a: /Your CRM knows who wants to buy\.\s*Your reps\s+don’t yet\./, b: /You open your CRM\.\s*You know who to call\./, c: /A customer asks\.\s*The reply is ready\./ };
 
-const NAMES = ['initAfterConsent', 'optOut', 'trackPageViewed', 'trackCtaClicked', 'trackHeroViewed', 'trackNewsletterCtaClicked', 'trackOutboundClicked', 'trackArticleViewed', 'trackArticleScrollDepth', 'trackBookStep1Submitted', 'trackBookBooked'];
+const NAMES = ['start', 'optOut', 'trackPageViewed', 'trackCtaClicked', 'trackHeroViewed', 'trackNewsletterCtaClicked', 'trackOutboundClicked', 'trackArticleViewed', 'trackArticleScrollDepth', 'trackBookStep1Submitted', 'trackBookBooked'];
 const RECORDER = `const c = (window.__calls = window.__calls || []);\n${NAMES.map((n) => `export const ${n} = (p) => c.push(['${n}', p]);`).join('\n')}`;
 
 test.setTimeout(60_000);
@@ -94,7 +95,7 @@ test.describe('the version a visitor sees', () => {
 });
 
 test.describe('what is stored and sent', () => {
-  test('before consent nothing is stored or sent; declining keeps it that way', async ({ page }) => {
+  test('before consent no version is stored or sent; declining keeps it that way', async ({ page }) => {
     await stubWire(page);
     await page.goto('/');
     await page.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' })); // the consent bar waits while it would sit on the Home prompt
@@ -103,8 +104,8 @@ test.describe('what is stored and sent', () => {
     await page.locator('#cookie-decline').click();
     await page.waitForTimeout(800);
     expect(await stored(page)).toBeNull();
-    expect(await calls(page)).toEqual([]);
-    expect(await ga(page)).toEqual([]);
+    expect(JSON.stringify([await calls(page), await ga(page)])).not.toContain('hero_v');
+    await expectCookieless(page);
   });
 
   test('after consent no event carries a version and none is stored', async ({ page }) => {

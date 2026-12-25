@@ -47,7 +47,7 @@ describe('Astro Home on `/`', () => {
     }
   });
 
-  it.skipIf(newHomeOnRoot)('has the consent bar and loads no analytics tag before consent', () => {
+  it.skipIf(newHomeOnRoot)('has the consent bar and no analytics tag in the HTML', () => {
     expect(page).toContain('id="cookie-banner"');
     expect(page).not.toMatch(
       /<script[^>]+src="https?:\/\/(?:www\.googletagmanager\.com|www\.google-analytics\.com|eu-assets\.i\.posthog\.com|static\.cloudflareinsights\.com)/i,
@@ -69,7 +69,7 @@ describe('new Home as `/`', () => {
     expect(blocks.find((b) => b['@type'] === 'WebSite')?.['@id']).toBe('https://wojciech.io/#website');
   });
 
-  it.skipIf(!newHomeOnRoot)('loads the bundle that asks for consent, and no analytics before it', () => {
+  it.skipIf(!newHomeOnRoot)('loads the bundle that asks for consent, with no analytics tag in the HTML', () => {
     // The banner and the gate are part of the React bundle (apps/revolution-home/src/consent.ts).
     // The entry and the chunks it imports before it runs.
     const root = join(DIST, 'revolution');

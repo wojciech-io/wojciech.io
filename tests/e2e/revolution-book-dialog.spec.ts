@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { expectCookieless } from './consent-state';
 import { stubCal, workdays, type CalStub } from './cal-stub';
 
 /**
@@ -24,7 +25,7 @@ const LEAD_ID = '00000000-0000-4000-8000-000000000001';
 
 const RECORDER = `
   const c = (window.__calls = window.__calls || []);
-  export const initAfterConsent = () => c.push(['initAfterConsent']);
+  export const start = (consented) => c.push(['start', consented]);
   export const optOut = () => c.push(['optOut']);
   export const trackPageViewed = (p) => c.push(['trackPageViewed', p]);
   export const trackCtaClicked = (p) => c.push(['trackCtaClicked', p]);
@@ -414,7 +415,7 @@ test.describe('Book a call dialog: measurement after consent', () => {
     expect(await counted()).toHaveLength(1);
   });
 
-  test('before consent the form and the booking send nothing', async ({ page }) => {
+  test('before consent the form and the booking are counted cookieless, with no personal data', async ({ page }) => {
     const wire = await stubWire(page);
     await page.goto('/');
     await page.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' })); // the consent bar waits while it would sit on the Home prompt
@@ -422,26 +423,22 @@ test.describe('Book a call dialog: measurement after consent', () => {
     await footerBook(page).scrollIntoViewIfNeeded();
     await footerBook(page).click();
     await bookTheCall(page);
-    await page.waitForTimeout(1000);
+    await expect.poll(async () => (await calls(page)).some((c) => c[0] === 'trackBookBooked')).toBe(true);
 
     expect(wire.leads).toHaveLength(1);
-    expect(await calls(page)).toEqual([]);
-    expect(await gaEvents(page)).toEqual([]);
-    expect(wire.analyticsChunk).toEqual([]);
-    expect(wire.gtm).toEqual([]);
+    expect(JSON.stringify([await calls(page), await gaEvents(page)])).not.toMatch(/ada|acme/i);
+    await expectCookieless(page);
   });
 
-  test('after the visitor declines the form and the booking send nothing', async ({ page }) => {
-    const wire = await stubWire(page);
+  test('after the visitor declines the form and the booking are counted cookieless', async ({ page }) => {
+    await stubWire(page);
     await page.goto('/');
     await page.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' })); // the consent bar waits while it would sit on the Home prompt
     await page.locator('#cookie-decline').click();
     await footerBook(page).scrollIntoViewIfNeeded();
     await footerBook(page).click();
     await bookTheCall(page);
-    await page.waitForTimeout(1000);
-    expect(await calls(page)).toEqual([]);
-    expect(wire.analyticsChunk).toEqual([]);
-    expect(wire.gtm).toEqual([]);
+    await expect.poll(async () => (await calls(page)).some((c) => c[0] === 'trackBookBooked')).toBe(true);
+    await expectCookieless(page);
   });
 });
