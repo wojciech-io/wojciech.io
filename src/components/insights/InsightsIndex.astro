@@ -2,7 +2,8 @@
 // The insights index in every language that has one. The layout of the React preview (InsightsPage in
 // apps/revolution-home/src/pages.tsx): title row, featured carousel, two promos, three cards per topic. Under them,
 // what the preview left out: the full list. Every article of the language is in it, so the index is a way into all
-// of them and not only into the newest. The category buttons and the search field work on that list.
+// of them and not only into the newest. The topic tabs work on that list;
+// to search, there is the magnifying glass in the site header.
 import '../../styles/insights.css';
 import { chromeHref, chromeText } from '../../data/chrome';
 import { personName } from '../../data/site';
@@ -88,10 +89,6 @@ const newsletterHref = chromeHref('/newsletter/', locale);
 <div class="z-index" data-insights>
   <header class="wrap z-top">
     <h1 class="t-h1" transition:name="page-title-insights">{h1}</h1>
-    <label class="z-find">
-      <Ph n="magnifying-glass" s={17} />
-      <input type="search" data-find placeholder={t('Search notes')} aria-label={t('Search notes')} autocomplete="off" />
-    </label>
   </header>
 
   <div class="wrap z-tabs" id="cat-nav" role="tablist" aria-label={t('Explore categories')}>
@@ -218,12 +215,11 @@ const newsletterHref = chromeHref('/newsletter/', locale);
     const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s);
     const $$ = <T extends HTMLElement>(s: string) => [...root.querySelectorAll<T>(s)];
 
-    /* ---- the full list: category and search ---- */
+    /* ---- the full list by topic ---- */
     const chips = $$<HTMLButtonElement>('.cat-btn');
     const rows = $$('.js-article');
     const home = $('[data-home]');
     const list = $('[data-list]');
-    const find = $<HTMLInputElement>('[data-find]');
     const title = $('[data-all-title]');
     const count = $('#article-count');
     const forms: Record<string, string> = JSON.parse(count?.dataset.forms ?? '{}');
@@ -234,12 +230,10 @@ const newsletterHref = chromeHref('/newsletter/', locale);
     let cat = 'All';
 
     const apply = (push = false) => {
-      const q = (find?.value ?? '').trim().toLowerCase();
-      const plain = cat === 'All' && !q;
+      const plain = cat === 'All';
       let n = 0;
       for (const row of rows) {
-        const inCat = cat === 'All' || row.dataset.category === cat || (row.dataset.groups ?? '').split(' ').includes(cat);
-        const hit = inCat && (!q || (row.textContent ?? '').toLowerCase().includes(q));
+        const hit = cat === 'All' || row.dataset.category === cat || (row.dataset.groups ?? '').split(' ').includes(cat);
         row.hidden = !hit;
         if (hit) n++;
       }
@@ -268,7 +262,6 @@ const newsletterHref = chromeHref('/newsletter/', locale);
     };
     const pick = (next: string, push: boolean) => {
       cat = next;
-      if (next === 'All' && find) find.value = '';
       apply(push);
     };
     chips.forEach((c) => c.addEventListener('click', () => pick(c.dataset.cat ?? 'All', true)));
@@ -276,7 +269,6 @@ const newsletterHref = chromeHref('/newsletter/', locale);
       pick(b.dataset.filterCat ?? 'All', true);
       scrollTo({ top: 0, behavior: 'instant' });
     }));
-    find?.addEventListener('input', () => apply());
     const wanted = new URL(location.href).searchParams.get('cat') ?? 'All';
     const known = wanted === 'All' || wanted === 'agents' || wanted === 'playbooks' || wanted in old || chips.some((c) => c.dataset.cat === wanted);
     pick(known ? wanted : 'All', false);
