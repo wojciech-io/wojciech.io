@@ -109,6 +109,10 @@ describe('the alerts', () => {
     }
     expect(all.alert.html).toContain('https://docs.google.com/spreadsheets/d/x');
   });
+  it('leave the question out when there is none', () => {
+    expect(all.alert.html).toContain('Question, verbatim');
+    expect(alertMail(lead({ question: null }), 'o@example.test').html).not.toMatch(/Question, verbatim|\(none\)/);
+  });
   it('the draft: its brief link works, and the full stop after a link stays out of it', () => {
     expect(all['draft ready'].html).toContain(`<a href="${brief}"`);
     expect(all['draft ready'].html).toContain('Check the name.');

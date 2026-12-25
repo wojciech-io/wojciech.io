@@ -67,7 +67,9 @@ async function serveCal(route) {
     if (cal.slots === 'slow') await new Promise((r) => setTimeout(r, 1500));
     if (cal.slots === 'error') return answer(500, {});
     const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
-    const list = cal.slots === 'none' ? [] : cal.slots === 'late' ? [40] : [1, 2, 3, 4, 5, 6, 7];
+    const weekend = (n) => new Date(`${day(n)}T12:00:00Z`).getUTCDay() % 6 === 0;
+    // the window offers a weekend only when nothing else is free
+    const list = cal.slots === 'none' ? [] : [1, 2, 3, 4, 5, 6, 7].filter((n) => weekend(n) === (cal.slots === 'weekend'));
     return answer(200, { data: Object.fromEntries(list.map((n) => [day(n), ['09:00', '14:00', '18:00'].map((t) => ({ start: `${day(n)}T${t}:00.000Z` }))])) });
   }
   if (cal.booking === 'slow') await new Promise((r) => setTimeout(r, 1500));
@@ -264,13 +266,6 @@ async function statesOf(tab) {
   return snaps;
 }
 
-/** The keys of BOOK_PROBLEMS, BOOK_ROLES and BOOK_PATHS in src/book.tsx: every chip the dialog can show. */
-const BOOK_CHIPS = {
-  problem: ['leads-go-cold', 'ad-budget-leaks', 'funnel-drops', 'nobody-trusts-the-number', 'crm-is-a-mess', 'internal-tool'],
-  role: ['founder', 'sales', 'marketing', 'revops'],
-  path: ['audit', 'build', 'fractional'],
-};
-
 /** Every string of the Book a call dialog (book-dialog.tsx), which draws nothing until it opens. Nothing reaches Cal.com. */
 async function bookStates() {
   const { ctx, tab } = await open('index.html?hero=a', 1440, 900);
@@ -281,17 +276,16 @@ async function bookStates() {
     d.querySelectorAll('[data-own]').forEach((e) => e.remove());
     return d.outerHTML;
   }));
-  const book = async (chips, answers = {}) => {
+  const book = async (answers = {}) => {
     Object.assign(cal, { slots: 'week', booking: 'ok' }, answers);
-    await tab.evaluate((c) => {
+    await tab.evaluate(() => {
       document.querySelector('.bk-dialog .bk-close')?.click();
       const a = document.createElement('a');
       a.href = '#book';
-      Object.assign(a.dataset, c);
       document.getElementById('root').append(a);
       a.click();
       a.remove();
-    }, chips);
+    });
     await tab.waitForTimeout(300);
     await snap();
   };
@@ -302,36 +296,30 @@ async function bookStates() {
   };
   const fill = async () => {
     await tab.fill('.bk-dialog input[name="name"]', 'Ada');
-    await tab.fill('.bk-dialog input[name="company"]', 'Acme');
     await tab.fill('.bk-dialog input[name="email"]', 'ada@example.test');
-    await tab.check('.bk-dialog input[name="teamSize"]', { force: true });
   };
-  // the calendar: no answer yet, no answer at all, nothing free, nothing free on this page
-  for (const slots of ['slow', 'error', 'none', 'late']) await book({}, { slots });
-  await press('.bk-nav button:not([disabled])');
-  // every chip once, on the form
-  for (let i = 0; i < BOOK_CHIPS.problem.length; i += 1) {
-    await book({ bookProblem: BOOK_CHIPS.problem[i], bookRole: BOOK_CHIPS.role[i % 4], bookPath: BOOK_CHIPS.path[i % 3] });
-    await press('[data-at]');
-  }
-  // the four errors, then each way a booking can fail
+  // the calendar: no answer yet, no answer at all, nothing free
+  for (const slots of ['slow', 'error', 'none']) await book({ slots });
+  await book();
+  await press('[data-at]');
+  // the two errors, then each way a booking can fail
   await press('.bk-foot .q-btn');
   for (const booking of ['refused', 'silent', 'taken', 'slow']) {
-    await book({}, { booking });
+    await book({ booking });
     await press('[data-at]');
     await fill();
     await press('.bk-foot .q-btn');
   }
   leadDown = true;
-  await book({}, { booking: 'silent' });
+  await book({ booking: 'silent' });
   await press('[data-at]');
   await fill();
   await press('.bk-foot .q-btn');
   leadDown = false;
   // booked, once for every day of the week
   for (let i = 0; i < 7; i += 1) {
-    await book({});
-    await tab.locator('.bk-dialog [data-day][aria-disabled="false"]').nth(i).click();
+    await book({ slots: i < 5 ? 'week' : 'weekend' });
+    await tab.locator('.bk-dialog [data-day]').nth(i % 5).click();
     await press('[data-at]');
     await fill();
     await press('.bk-foot .q-btn');

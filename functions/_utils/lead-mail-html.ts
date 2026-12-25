@@ -99,7 +99,10 @@ const alertTop = (kind: 'request' | 'draft' | 'failed', title: string, company: 
 const formRows = (lead: LeadRow, rows: [string, string][]) => rows.filter(([k]) => k !== (lead.company === lead.name ? 'Name' : 'Company'))
   .map(([k, v]) => [k, k === 'Email' ? `${link(lead.email, `mailto:${lead.email}`)}${esc(v.slice(lead.email.length))}` : esc(v)] as const);
 
-const question = (lead: LeadRow, top: number): string => row(segment(), top) + row(label('Question, verbatim') + typed(lead.question || '(none)', { size: 18, lh: 27, top: 6 }), 18);
+/** The person's own question, when they asked one, and the line under it. */
+const question = (lead: LeadRow, top: number): string => (lead.question
+  ? row(segment(), top) + row(label('Question, verbatim') + typed(lead.question, { size: 18, lh: 27, top: 6 }), 18)
+  : '') + rule(24);
 
 const alertFrame = (subject: string, preheader: string, cards: string): string =>
   frame({ lang: 'en', title: subject, preheader, campaign: 'call_alert', masthead: siteHead('call_alert'), cards, footer: alertFoot });
@@ -109,7 +112,6 @@ export function alertHtml(o: { subject: string; lead: LeadRow; rows: [string, st
   return alertFrame(o.subject, `${lead.name}: ${lead.question || o.problem}`, card(
     alertTop('request', 'New call request', lead.company, '')
     + question(lead, 20)
-    + rule(24)
     + row(facts(formRows(lead, o.rows)), 6)
     + (o.draftUrl ? row(button('Open the draft page', o.draftUrl, 'lime') + text('The brief lands here within 15 minutes.', { size: 14, lh: 20, tone: 'ink2', top: 10 }), 18) : '')
     + (o.sheetUrl ? row(text(link('Open the sheet', o.sheetUrl)), 16) : ''),
@@ -146,7 +148,6 @@ export function briefFailedHtml(o: { subject: string; lead: LeadRow; intro: stri
     + row(button(`Write to ${firstName(lead.name)}`, `mailto:${lead.email}`, 'lime'), 22)
     + (o.draftPage ? row(text(link('Open the draft page', o.draftPage)), 16) : '')
     + question(lead, 28)
-    + rule(24)
     + row(facts(formRows(lead, o.rows)), 6),
   ));
 }

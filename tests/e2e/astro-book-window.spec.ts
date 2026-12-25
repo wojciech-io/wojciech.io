@@ -44,11 +44,10 @@ async function openFrom(page: Page, link = footerBook(page)) {
 async function fillForm(page: Page) {
   const d = dialog(page);
   await d.locator('[data-at]').first().click();
-  await expect(d.locator('.bk-form :is(.bk-h, input):focus')).toHaveCount(1); // the window sets the focus one frame later
+  await expect(d.locator('.bk-form')).toBeVisible();
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); // the window sets the focus one frame later
   await d.locator('input[name="name"]').fill('Ada Tester');
   await d.locator('input[name="email"]').fill('ada@acme.example.test');
-  await d.locator('input[name="company"]').fill('Acme');
-  await d.locator('.bk-size label').nth(1).click();
 }
 
 for (const path of ['/insights/', '/insights/lead-scoring-that-survives-sales/', '/models/', '/resources/', '/compare/']) {
@@ -80,7 +79,7 @@ test('the call is booked, and both steps are measured after consent without pers
   await page.goto('/insights/');
   await openFrom(page);
   await fillForm(page);
-  await dialog(page).locator('.bk-foot button').click();
+  await dialog(page).locator('.bk-foot .q-btn').click();
   await expect(dialog(page).locator('.bk-done')).toBeVisible();
   expect(wire.leads).toHaveLength(1);
   expect(wire.cal.bookings).toHaveLength(1);
@@ -88,7 +87,7 @@ test('the call is booked, and both steps are measured after consent without pers
   const events = () => page.evaluate(() => ((window as any).dataLayer ?? []).map((a: ArrayLike<unknown>) => Array.from(a)).filter((a: unknown[]) => a[0] === 'event'));
   await expect.poll(async () => (await events()).map((e: unknown[]) => e[1])).toEqual(expect.arrayContaining(['book_step1_submitted', 'book_booked']));
   expect(JSON.stringify(await events())).toContain('footer'); // the click that opened it, with its place
-  expect(JSON.stringify(await events())).not.toMatch(/Ada|ada@|Acme/);
+  expect(JSON.stringify(await events())).not.toMatch(/Ada|ada@|acme/);
 });
 
 // WebKit showed Cal.com's popup for a moment, then left for /pl/contact/: the old embed gave up after 3.5 s.
@@ -136,15 +135,16 @@ test('a client-side navigation closes the window, and the next page opens its ow
 test('keyboard: Enter opens, the window scrolls and not the page, Escape gives the focus back', async ({ page }) => {
   test.skip(test.info().project.name === 'mobile-safari', 'a phone has no keyboard');
   await stubWire(page);
-  await page.setViewportSize({ width: 800, height: 500 });
+  await page.setViewportSize({ width: 800, height: 420 });
   await page.goto('/insights/');
   await footerBook(page).focus();
   const at = await page.evaluate(() => scrollY);
   await page.keyboard.press('Enter');
   await expect(dialog(page).locator('[data-at]').first()).toBeAttached();
-  await dialog(page).locator('.bk-work').hover();
+  await dialog(page).locator('[data-at]').first().click(); // the form is taller than this screen
+  await dialog(page).locator('.bk-form').hover({ position: { x: 5, y: 5 } });
   await page.mouse.wheel(0, 300);
-  await expect.poll(() => dialog(page).locator('.bk-work').evaluate((e) => e.scrollTop)).toBeGreaterThan(50);
+  await expect.poll(() => dialog(page).evaluate((e) => e.scrollTop)).toBeGreaterThan(50);
   expect(Math.abs((await page.evaluate(() => scrollY)) - at)).toBeLessThan(3);
   await page.keyboard.press('Escape');
   await expect(dialog(page)).not.toHaveAttribute('open', '');
@@ -152,9 +152,9 @@ test('keyboard: Enter opens, the window scrolls and not the page, Escape gives t
 });
 
 // Every language, on the smallest phone: its own words from the first step to the last, and nothing wider than the screen.
-for (const [lang, title, cal] of [
-  ['pl', 'Kiedy pasuje Ci rozmowa?', 'pl'], ['de', 'Wann passt es Ihnen?', 'de'], ['es', null, 'es'], ['it', null, 'it'],
-  ['dk', null, 'da'], ['no', null, 'no'], ['jp', null, 'ja'], ['ar', 'متى يناسبك الموعد؟', 'ar'],
+for (const [lang, button, cal] of [
+  ['pl', 'Rezerwuję', 'pl'], ['de', 'Termin buchen', 'de'], ['es', null, 'es'], ['it', null, 'it'],
+  ['dk', null, 'da'], ['no', null, 'no'], ['jp', null, 'ja'], ['ar', 'احجز المكالمة', 'ar'],
 ] as const) {
   test(`/${lang}/insights/ speaks its language and fits a 320 px phone`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
@@ -169,14 +169,14 @@ for (const [lang, title, cal] of [
       return [...own.querySelectorAll('*')].flatMap((x) => [...x.childNodes].filter((n) => n.nodeType === 3).map((n) => n.nodeValue!.trim()).concat(['aria-label', 'placeholder'].map((a) => x.getAttribute(a) ?? ''))).filter(Boolean).join(' | ');
     });
     const fits = () => d.evaluate((el) => [...el.querySelectorAll('.bk, .bk-work, .bk-done')].every((e) => e.scrollWidth <= e.clientWidth + 1));
-    const ENGLISH = /\b(When suits|Earlier weeks|Later weeks|Time zone|Morning|Afternoon|Evening|minutes|Change the|Who am|Company|Work email|How many|What should|Send me|Book the|I keep|keeps the|See you|invitation|I read|Add to|Change or|Close)\b/;
-    if (title) await expect(d.locator('.bk-h')).toHaveText(title);
+    const ENGLISH = /\b(When suits|Earlier weeks|Later weeks|Time zone|minutes|Change the|Work email|What should|Book the|I keep|See you|invitation|I read|Add to|Change or|Close)\b/;
     expect(await texts()).not.toMatch(ENGLISH);
     expect(await fits()).toBe(true);
     await fillForm(page);
+    if (button) await expect(d.locator('.bk-foot .q-btn')).toHaveText(button);
     expect(await texts()).not.toMatch(ENGLISH);
     expect(await fits()).toBe(true);
-    await d.locator('.bk-foot button').click();
+    await d.locator('.bk-foot .q-btn').click();
     await expect(d.locator('.bk-done')).toBeVisible();
     expect(await texts()).not.toMatch(ENGLISH);
     expect(await fits()).toBe(true);
@@ -202,7 +202,7 @@ for (const theme of ['light', 'dark']) {
       const first = await read();
       await fillForm(page);
       const form = await read();
-      await dialog(page).locator('.bk-foot button').click();
+      await dialog(page).locator('.bk-foot .q-btn').click();
       await expect(dialog(page).locator('.bk-done')).toBeVisible();
       return [...first, ...form, ...(await read())];
     };

@@ -4,7 +4,7 @@
  * hundred kilobytes, this one is about ten.
  *
  * Nothing is listed by hand. A key belongs to the window when it stands in the window's own source as a whole string
- * ('…' or "…") or as the whole text of an element (>…<). `{k}:` puts a colon after a label, so "Problem:" counts as well.
+ * ('…' or "…") or as the whole text of an element (>…<).
  */
 import { holdShortWords } from '../../apps/revolution-home/src/i18n';
 
@@ -20,7 +20,7 @@ const quoted = (source: string, s: string): boolean => {
 export function bookTable(source: string, table: Record<string, string>, lang: string): Record<string, string> {
   const out: Record<string, string> = {};
   for (const [en, translated] of Object.entries(table)) {
-    if (!quoted(source, en) && !(en.endsWith(':') && quoted(source, en.slice(0, -1)))) continue;
+    if (!quoted(source, en)) continue;
     out[en] = lang === 'pl' ? holdShortWords(translated) : translated;
   }
   return out;

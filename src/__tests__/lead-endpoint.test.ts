@@ -113,9 +113,9 @@ describe('POST /api/lead', () => {
   });
 
   it('answers 400 with the field texts, and stores nothing', async () => {
-    const res = await post(leadBody({ name: '', teamSize: '' }), { env: env() });
+    const res = await post(leadBody({ name: '' }), { env: env() });
     expect(res.status).toBe(400);
-    expect(await res.json()).toEqual({ error: 'invalid', fields: { name: 'Add your name', teamSize: 'Pick a team size' } });
+    expect(await res.json()).toEqual({ error: 'invalid', fields: { name: 'Add your name' } });
     expect(rows(db)).toHaveLength(0);
     expect(net.fn).not.toHaveBeenCalled();
   });
