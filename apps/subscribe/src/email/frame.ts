@@ -67,8 +67,8 @@ export function pic(o: { src: string; w: number; h: number; alt: string; fluid?:
 
 /** The head of a card with its title in the picture, so Gmail shows it in the site's typeface too. The title stays the
     heading for a screen reader, and it is what shows when a program blocks pictures. */
-export function headPicture(src: string, title: string): string {
-  return `<h1 style="margin:0;background-color:${C.ink};border-radius:8px 8px 0 0;color:#FFFFFF;font-family:${FONT};font-size:30px;line-height:40px;font-weight:500;">${pic({ src, w: 600, h: 300, alt: title, fluid: true, radius: '8px 8px 0 0' })}</h1>`;
+export function headPicture(src: string, title: string, h = 300): string {
+  return `<h1 style="margin:0;background-color:${C.ink};border-radius:8px 8px 0 0;color:#FFFFFF;font-family:${FONT};font-size:30px;line-height:40px;font-weight:500;">${pic({ src, w: 600, h, alt: title, fluid: true, radius: '8px 8px 0 0' })}</h1>`;
 }
 
 /** The lime button as a picture of itself, for the same reason. Blocked pictures leave its words on the lime cell. */
@@ -188,7 +188,9 @@ a{text-decoration-thickness:1px}
 /** What a template returns: everything one send needs. */
 export interface Mail { subject: string; preheader: string; html: string; text: string }
 
-export interface FrameInput { lang: Lang; title: string; preheader: string; campaign: string; date?: string; cards: string; footer: string }
+export interface FrameInput { lang: Lang; title: string; preheader: string; campaign: string; date?: string; cards: string; footer: string;
+  /** Another head than AI Espresso's, for a mail of the site itself (functions/_utils/lead-mail-html.ts). */
+  masthead?: string }
 
 /** The whole document: the page, the head, the cards made with card(), the foot. */
 export function frame(o: FrameInput): string {
@@ -209,7 +211,7 @@ export function frame(o: FrameInput): string {
 ${preheaderHtml(o.preheader)}
 ${table(`<tr><td class="out" align="center" style="padding:28px 12px 0;">
 <!--[if mso]><table role="presentation" width="600" align="center" cellpadding="0" cellspacing="0" border="0"><tr><td><![endif]-->
-${table(masthead({ campaign: o.campaign, right: o.date }) + o.cards + o.footer + '<tr><td style="height:40px;line-height:40px;font-size:0;">&nbsp;</td></tr>', ' style="max-width:600px;margin:0 auto;"')}
+${table((o.masthead ?? masthead({ campaign: o.campaign, right: o.date })) + o.cards + o.footer + '<tr><td style="height:40px;line-height:40px;font-size:0;">&nbsp;</td></tr>', ' style="max-width:600px;margin:0 auto;"')}
 <!--[if mso]></td></tr></table><![endif]-->
 </td></tr>`, ` class="pg" bgcolor="${C.page}" style="background-color:${C.page};"`)}
 </body>

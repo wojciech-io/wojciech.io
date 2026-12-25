@@ -1,4 +1,6 @@
-// Emails of the lead pipeline, as plain text, sent through Resend.
+// Emails of the lead pipeline, sent through Resend. The words live here, once, as
+// the plain part; lead-mail-html.ts sets the same words in the look of the site.
+// Mail 3 stays plain text: it is a personal letter that he edits and sends.
 //
 // Automatic: mail 1 (confirmation to the lead) and the alerts to Wojciech.
 // Mail 3 (the draft with the brief link) is only ever sent from Wojciech's
@@ -12,6 +14,7 @@
 
 import { CAL_URL, PATHS, PROBLEMS, ROLES, SITE, firstName, formatMeeting, type ProblemSlug } from './lead-core';
 import type { LeadRow } from './lead-db';
+import { alertHtml, briefFailedHtml, confirmationHtml, draftReadyHtml } from './lead-mail-html';
 
 export interface MailEnv {
   RESEND_API_KEY?: string;
@@ -93,42 +96,35 @@ function isBooked(lead: LeadRow): boolean {
 export function confirmationMail(lead: LeadRow): Mail {
   const name = firstName(lead.name);
   const p = problemName(lead.problem, lead.lang);
-  if (lead.lang === 'pl') {
-    const when = isBooked(lead)
-      ? `Rozmawiamy ${formatMeeting(lead.meeting_at!, lead.meeting_tz, 'pl')}. Link do Google Meet jest w zaproszeniu w kalendarzu.`
-      : `Nie masz jeszcze terminu. Mój kalendarz jest tutaj: ${calLinkFor(lead)}`;
-    return {
-      to: lead.email,
-      subject: 'Twoja prośba o rozmowę dotarła',
-      text: [
-        `Cześć ${name},`,
-        p ? `dzięki za wiadomość o tym, że ${p}. Każdą prośbę czytam sam przed rozmową.` : 'dzięki za wiadomość. Każdą prośbę czytam sam przed rozmową.',
-        when,
-        `Przed rozmową dostaniesz ode mnie jednostronicowy brief z tym, co sprawdziłbym najpierw w ${lead.company}.`,
-        'Wojciech Luszczynski\nwojciech.io',
-      ].join('\n\n'),
-    };
-  }
-  const when = isBooked(lead)
-    ? `We talk on ${formatMeeting(lead.meeting_at!, lead.meeting_tz)}. The Google Meet link is in the calendar invite.`
-    : `You have not picked a time yet. My calendar is here: ${calLinkFor(lead)}`;
+  const pl = lead.lang === 'pl';
+  const meeting = isBooked(lead) ? formatMeeting(lead.meeting_at!, lead.meeting_tz, lead.lang) : null;
+  const w = pl
+    ? {
+        hello: `Cześć ${name},`,
+        thanks: p ? `dzięki za wiadomość o tym, że ${p}. Każdą prośbę czytam sam przed rozmową.` : 'dzięki za wiadomość. Każdą prośbę czytam sam przed rozmową.',
+        when: meeting ? `Termin rozmowy: ${meeting}. Link do Google Meet jest w zaproszeniu w kalendarzu.` : `Nie masz jeszcze terminu. Mój kalendarz jest tutaj: ${calLinkFor(lead)}`,
+        brief: `Przed rozmową dostaniesz ode mnie jednostronicowy brief z tym, co sprawdziłbym najpierw w ${lead.company}.`,
+      }
+    : {
+        hello: `Hi ${name},`,
+        thanks: p ? `Thanks for the note about ${lower(p)}. I read every request myself before the call.` : 'Thanks for the note. I read every request myself before the call.',
+        when: meeting ? `We talk on ${meeting}. The Google Meet link is in the calendar invite.` : `You have not picked a time yet. My calendar is here: ${calLinkFor(lead)}`,
+        brief: `Before the call you will get a one-page brief from me with what I would check first at ${lead.company}.`,
+      };
+  const subject = pl ? 'Twoja prośba o rozmowę dotarła' : 'Your call request is in';
   return {
     to: lead.email,
-    subject: 'Your call request is in',
-    text: [
-      `Hi ${name},`,
-      p ? `Thanks for the note about ${lower(p)}. I read every request myself before the call.` : 'Thanks for the note. I read every request myself before the call.',
-      when,
-      `Before the call you will get a one-page brief from me with what I would check first at ${lead.company}.`,
-      'Wojciech Luszczynski\nwojciech.io',
-    ].join('\n\n'),
+    subject,
+    text: [w.hello, w.thanks, w.when, w.brief, 'Wojciech Luszczynski\nwojciech.io'].join('\n\n'),
+    html: confirmationHtml({ lang: lead.lang, subject, hello: w.hello, thanks: w.thanks, brief: w.brief, meeting, calLink: calLinkFor(lead) }),
   };
 }
 
 // ---------------------------------------------------------------------------
 // Mail 2: alert to Wojciech (automatic). Plain, readable on a phone.
 
-export function leadFacts(lead: LeadRow): string {
+/** What the form said, row by row, without the empty ones. */
+export function leadRows(lead: LeadRow): [string, string][] {
   const rows: [string, string | null][] = [
     ['Name', lead.name],
     ['Email', lead.email + (lead.free_email ? ' (free mail domain)' : '')],
@@ -141,7 +137,11 @@ export function leadFacts(lead: LeadRow): string {
     ['Newsletter', lead.newsletter ? 'yes, ticked AI Espresso' : 'no'],
     ['Meeting', lead.meeting_at ? formatMeeting(lead.meeting_at, lead.meeting_tz) : 'not booked yet'],
   ];
-  const lines = rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`);
+  return rows.filter((r): r is [string, string] => !!r[1]);
+}
+
+export function leadFacts(lead: LeadRow): string {
+  const lines = leadRows(lead).map(([k, v]) => `${k}: ${v}`);
   lines.push('', 'Question, verbatim:', lead.question || '(none)');
   return lines.join('\n');
 }
@@ -151,10 +151,12 @@ export function alertMail(lead: LeadRow, to: string, opts: { sheetUrl?: string; 
   const tail: string[] = [];
   if (opts.sheetUrl) tail.push(`Sheet: ${opts.sheetUrl}`);
   if (opts.draftUrl) tail.push(`Draft page (the brief lands here within 15 minutes): ${opts.draftUrl}`);
+  const subject = `New call request · ${lead.company} · ${p}`;
   return {
     to,
-    subject: `New call request · ${lead.company} · ${p}`,
+    subject,
     text: [leadFacts(lead), tail.join('\n')].filter(Boolean).join('\n\n'),
+    html: alertHtml({ subject, lead, rows: leadRows(lead), problem: p, ...opts }),
   };
 }
 
@@ -205,11 +207,14 @@ export function mailtoFor(mail: Mail): string {
 // Alerts after the brief run
 
 export function draftReadyMail(lead: LeadRow, to: string, draft: Mail, draftPage: string, flags: string[]): Mail {
+  const subject = `Draft ready · ${lead.company}`;
+  const intro = `The brief for ${lead.name} at ${lead.company} is ready. Read it, edit the draft and send it yourself.`;
   return {
     to,
-    subject: `Draft ready · ${lead.company}`,
+    subject,
+    html: draftReadyHtml({ subject, company: lead.company, intro, draft, draftPage, flags }),
     text: [
-      `The brief for ${lead.name} at ${lead.company} is ready. Read it, edit the draft and send it yourself.`,
+      intro,
       `Draft page (send, or mark as sent): ${draftPage}`,
       flags.length ? `Check before sending:\n${flags.map((f) => `- ${f}`).join('\n')}` : '',
       '--- draft ---',
@@ -219,11 +224,14 @@ export function draftReadyMail(lead: LeadRow, to: string, draft: Mail, draftPage
 }
 
 export function briefFailedMail(lead: LeadRow, to: string, reason: string, draftPage?: string): Mail {
+  const subject = `Brief failed · ${lead.company}`;
+  const intro = `The one-pager for this lead could not be prepared (${reason}). Nothing was sent to them. Write to them yourself.`;
   return {
     to,
-    subject: `Brief failed · ${lead.company}`,
+    subject,
+    html: briefFailedHtml({ subject, lead, intro, rows: leadRows(lead), draftPage }),
     text: [
-      `The one-pager for this lead could not be prepared (${reason}). Nothing was sent to them. Write to them yourself.`,
+      intro,
       leadFacts(lead),
       draftPage ? `Draft page: ${draftPage}` : '',
     ].filter(Boolean).join('\n\n'),

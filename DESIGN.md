@@ -73,6 +73,7 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
+- **2026-12-25, the Book a call mails look like the site.** The owner called the plain-text notifications ugly and generic. The visitor's confirmation and the three alerts now use the frame of the AI Espresso mails with the site's own head (`functions/_utils/lead-mail-html.ts`): the title is a picture in wojciech-io, a booked call shows its day of the month on lime beside it, the facts are a ruled table, and an alert puts the company and the person's own question first. A failed brief carries no lime mark in its title. The letter with the brief stays plain text, because it is a personal letter.
 - **2026-12-24, Book a call starts with the calendar, and the day is an object.** The old path asked for four fields first and
   then opened Cal.com in a frame with its own type and greys. Now: the time, one form, the confirmation, all drawn by us
   (`book.tsx`, `book-cal.ts`). The left side is black in both themes and holds the picked day as two rendered cubes in a lime
