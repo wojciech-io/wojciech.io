@@ -192,7 +192,7 @@ const share = { url: canonicalURL, title: post.data.title, copyLabel: labels.cop
 </section>
 
 <script>
-  import { analyticsAllowed } from '../../utils/consent-banner';
+  import { measurementMode } from '../../utils/consent-banner';
 
   // Wired on astro:page-load: the ClientRouter swaps the body, so listeners of the last article are dropped first.
   let off: AbortController | null = null;
@@ -206,10 +206,10 @@ const share = { url: canonicalURL, title: post.data.title, copyLabel: labels.cop
 
     let analyticsModule: Promise<typeof import('../../utils/analytics')> | null = null;
     const withAnalytics = async (send: (a: typeof import('../../utils/analytics')) => void) => {
-      if (article.dataset.track === undefined || !analyticsAllowed()) return;
+      if (article.dataset.track === undefined || measurementMode() === 'off') return;
       analyticsModule ??= import('../../utils/analytics');
       const analytics = await analyticsModule;
-      analytics.initAfterConsent();
+      analytics.start(measurementMode() === 'full');
       send(analytics);
     };
     const slug = article.dataset.slug ?? '';
