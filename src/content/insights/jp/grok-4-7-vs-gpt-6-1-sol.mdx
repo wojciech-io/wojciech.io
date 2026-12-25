@@ -1,0 +1,121 @@
+---
+title: "出力単価が安いのはGrok 4.7、指標の費用が安いのはGPT-6.1 Sol"
+seoTitle: "Grok 4.7 vs GPT-6.1 Sol: トークン単価とタスクの費用"
+description: "出力100万トークンあたり、Grok 4.7は$6、Solは$10です。ところがHighで指標を動かすと、費用は逆転します。X Searchで選択が変わる場面もまとめました。"
+publishedAt: 2026-11-10
+updatedAt: "2026-12-22"
+category: "AI Systems"
+locale: "jp"
+translationOf: "grok-4-7-vs-gpt-6-1-sol"
+coverType: "chart"
+coverImage: "/images/insights/grok-4-7-vs-gpt-6-1-sol.webp"
+draft: false
+tags: ["AI", "Grok", "OpenAI", "Model comparisons"]
+models: ["Grok 4.7", "GPT-6.1 Sol"]
+tldr:
+  - "Highでは、GPT-6.1 Solが50で指標1タスクあたり$0.59、Grok 4.7が35で$6.18です。"
+  - "AutomationBench-AAの差は、総合指標よりずっと小さくなります。この2つで差が大きいのは、ターミナル作業と推論です。"
+  - "Xの新しい投稿に頼るワークフローで、元の投稿まで確かめたいなら、Grokを別に試す価値があります。"
+sources:
+  - url: https://docs.x.ai/developers/models/grok-4.7
+    claim: "Grok context window and API pricing"
+    checkedAt: 2026-11-10
+  - url: https://x.ai/news/grok-4-7
+    claim: "Grok 4.7 availability and release details"
+    checkedAt: 2026-11-10
+  - url: https://docs.x.ai/developers/tools/x-search
+    claim: "X Search capabilities and post and profile retrieval charges"
+    checkedAt: 2026-11-10
+  - url: https://developers.openai.com/api/docs/models/gpt-6.1-sol
+    claim: "Sol API rates and context pricing"
+    checkedAt: 2026-11-10
+  - url: https://artificialanalysis.ai/models/grok-4-7
+    claim: "Independent scores and index cost by configuration"
+    checkedAt: 2026-11-10
+  - url: https://docs.x.ai/grok-bot/faq
+    claim: "Grok Bot is a separate product that routes tasks across models"
+    checkedAt: 2026-11-10
+faq:
+  - q: "Grok 4.7はGPT-6.1 Solより安いですか？"
+    a: "標準の出力トークンは安く、キャッシュの読み取りは高くなります。Artificial AnalysisのHighでの測定では、指標1タスクの費用はSolが$0.59、Grokが$6.18です。"
+  - q: "Grok BotはGrok 4.7と同じものですか？"
+    a: "いいえ。Grok 4.7はAPIのモデルです。Grok Botは、タスクごとにモデルを選ぶエージェント製品です。"
+ogImage: "/images/insights/share/grok-4-7-vs-gpt-6-1-sol.png"
+---
+
+<Callout type="note" title="Artificial Analysisの比較ページは公開終了">
+  以下のスコアと費用は、2026年11月10日に確認したIntelligence Index v5.0.1の数字です。その後、Artificial Analysisは比較ページを取り下げ、v5.1に移りました。そのため、ここのリンク先はGrok 4.7のモデルページで、より新しい数字が載っています。v5.1では、Grok 4.7は34で、指標1タスクあたり$14.89です。OpenAIの現在のSolはGPT-6.2で、54、$1.14です。
+</Callout>
+
+出力100万トークンの定価は、Grok 4.7が$6、GPT-6.1 Solが$10です。[Artificial Analysisの比較](https://artificialanalysis.ai/models/grok-4-7)では、HighのGrokは指標1タスクの試行に$6.18かかります。HighのSolは$0.59で、スコアは15ポイント上です。
+
+一般的な自動化なら、私はSolから始めます。Xの新しい投稿やスレッドを読むことが仕事の一部なら、Grokを別に試します。
+
+## 自動化とターミナルの結果
+
+<div role="region" aria-label="GrokとSolのベンチマークのスコアと費用" tabIndex={0} class="max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2">
+
+| モデルとeffort | スコア | USD / タスク | 自動化 | ターミナル |
+| --- | ---: | ---: | ---: | ---: |
+| GPT-6.1 Sol Xhigh | 52 | $0.76 | 66.6% | 54.0% |
+| GPT-6.1 Sol High | 50 | $0.59 | 64.5% | 51.5% |
+| Grok 4.7 Xhigh | 35 | $7.77 | 65.6% | 25.8% |
+| Grok 4.7 High | 35 | $6.18 | 63.5% | 24.7% |
+| GPT-6.1 Sol Low | 35 | $0.16 | 52.6% | 30.8% |
+
+</div>
+
+[Artificial Analysis Intelligence Index v5.0.1](https://artificialanalysis.ai/models/grok-4-7)、2026年11月10日に確認。費用は、試行したタスク1件あたりの加重推定値です。業務ワークフローのテストであるAutomationBench-AAでは、HighのGrokはHighのSolを1パーセントポイント下回るだけです。Terminal-Benchでは、差が26.8パーセントポイントに開きます。HighのGrokとLowのSolは、四捨五入した総合スコアが35で並びますが、中身はまったく違います。同点だからといって、個々のワークフローのことはほとんど分かりません。
+
+## キャッシュの読み取りで請求額が変わる
+
+<div role="region" aria-label="GrokとSolの価格とコンテキストの上限" tabIndex={0} class="max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2">
+
+| APIの仕様 | Grok 4.7 | GPT-6.1 Sol |
+| --- | ---: | ---: |
+| キャッシュなしの入力 / 1M | $2 | $2 |
+| キャッシュ済みの入力 / 1M | $0.50 | $0.10 |
+| 出力 / 1M | $6 | $10 |
+| APIのコンテキストウィンドウ | 500K | 1.05M |
+| 長いプロンプトの価格(入力 / キャッシュ済みの入力 / 出力) | 200K超: $4 / $1 / $12 | 272K超: $4 / $0.20 / $15 |
+
+</div>
+
+[GrokのAPI価格](https://docs.x.ai/developers/models/grok-4.7) · [SolのAPI価格](https://developers.openai.com/api/docs/models/gpt-6.1-sol)。上限を超えると、高いほうの価格がリクエスト全体にかかります。
+
+<figure class="my-8">
+  <ContentImage src="/images/insights/figures/grok-sol-cache-scenarios-jp.svg" alt="GrokとSolの費用は、キャッシュなしのプロンプトで$0.260と$0.300、キャッシュありで$0.175と$0.155、キャッシュありの長いプロンプトで$0.460と$0.282。どの例もトークン数は固定。" width={420} height={394} class="block h-auto w-full" loading="lazy" decoding="async" />
+  <figcaption class="t-caption text-[var(--color-text-dim)]">米ドルでの計算例。どのリクエストも、課金対象の出力は10Kトークン。ツールとキャッシュ書き込みは含みません。 <a href="https://docs.x.ai/developers/models/grok-4.7">Grokの価格</a> · <a href="https://developers.openai.com/api/docs/models/gpt-6.1-sol">OpenAIの価格</a></figcaption>
+</figure>
+
+<div role="region" aria-label="APIの請求額の3つの例" tabIndex={0} class="max-w-full overflow-x-auto focus-visible:outline-2 focus-visible:outline-offset-2">
+
+| 想定するリクエスト | Grok 4.7 | GPT-6.1 Sol |
+| --- | ---: | ---: |
+| 新規の入力100K、課金対象の出力10K | $0.260 | $0.300 |
+| キャッシュ済み150K + 新規の入力20K、課金対象の出力10K | $0.175 | $0.155 |
+| キャッシュ済み260K + 新規の入力20K、課金対象の出力10K | $0.460 | $0.282 |
+
+</div>
+
+この例ではトークン数を固定し、キャッシュ書き込みとツールは除いています。短いプロンプトの価格帯では、キャッシュの読み取りが100万トークンあたり$0.40高く、出力で浮く$4を食いつぶすことがあります。課金対象の出力1トークンに対して、キャッシュ済みの入力が10トークンになると、ちょうど釣り合います。毎回同じ資料を読み直しながら長く動くエージェントなら、この線はすぐに超えます。例から結論を出す前に、実際のキャッシュヒットと推論トークンを記録してください。
+
+## 私がGrokを試すとき
+
+まず、Xの新しい情報で判断が変わる仕事を1つ選びます。たとえば、自社が頼っているベンダーについて、最近報告された障害を5件探させます。元の投稿、日付、問題の範囲、あれば公式のステータスページへのリンクを返させます。同じ噂の繰り返しは1件と数えます。未確認のものには印を付けます。
+
+これを2回行います。1回目は、両方のモデルに同じ固定の資料を渡し、報告の出来を見ます。2回目は、Grokには[X Search](https://docs.x.ai/developers/tools/x-search)を使わせ、Solには今ある一番よい検索の仕組みを使わせます。2回目で測るのは、ワークフロー全体です。X Searchの定価は、トークンとは別に、取得した投稿1,000件あたり$5、プロフィール1,000件あたり$10です。この費用と、ツールで新たに見つかった確認済みの情報の件数を記録してください。
+
+これはAPIどうしの比較です。Grok Botは、ルーティンを実行し、利用者に代わってモデルを選びます。[ドキュメント](https://docs.x.ai/grok-bot/faq)によると、他社のモデルに回すこともあり、どのモデルを使ったかは示しません。この製品を評価するなら、届いた報告、アクセスできるデータ、それでも人に残る作業を測ってください。
+
+製品どうしの比較では、この確認項目を定期的なCRM報告に当てはめています。[Grok Bot vs ChatGPT Work](/jp/insights/grok-bot-vs-chatgpt-work/)
+
+## よくある質問
+
+### Grok 4.7はGPT-6.1 Solより安いですか？
+
+標準の出力トークンは安く、キャッシュの読み取りは高くなります。Artificial AnalysisのHighでの測定では、指標1タスクの費用はSolが$0.59、Grokが$6.18です。
+
+### Grok BotはGrok 4.7と同じものですか？
+
+いいえ。Grok 4.7はAPIのモデルです。Grok Botは、タスクごとにモデルを選ぶエージェント製品です。

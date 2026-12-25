@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { expectCookieless } from './consent-state';
 import { stubCal, workdays, type CalStub } from './cal-stub';
 
 /**
@@ -24,7 +25,7 @@ const LEAD_ID = '00000000-0000-4000-8000-000000000001';
 
 const RECORDER = `
   const c = (window.__calls = window.__calls || []);
-  export const initAfterConsent = () => c.push(['initAfterConsent']);
+  export const start = (consented) => c.push(['start', consented]);
   export const optOut = () => c.push(['optOut']);
   export const trackPageViewed = (p) => c.push(['trackPageViewed', p]);
   export const trackCtaClicked = (p) => c.push(['trackCtaClicked', p]);
@@ -333,7 +334,7 @@ test.describe('Book a call dialog: languages and sizes', () => {
       await expect(dialog(page).locator('.bk-done')).toBeVisible();
       expect(await fits()).toBe(true);
       expect(wire.cal.bookings[0].attendee.language).toBe(path.slice(1, 3));
-      expect(await dialog(page).innerText()).not.toMatch(/See you|invitation|calendar/);
+      expect(await dialog(page).innerText()).not.toMatch(/1:1 call|Guest|is booked|invitation|calendar/);
     });
   }
 
@@ -344,17 +345,33 @@ test.describe('Book a call dialog: languages and sizes', () => {
     await expect(dialog(page).locator('.bk-day small')).toHaveText(workdays(5).map((d) => names[new Date(d).getUTCDay()]));
   });
 
-  test('loads the picture of the picked day only, and only after the window opens', async ({ page }) => {
+  test('is one ticket from the first step to the last: the picked hour and the guest stand on it', async ({ page }) => {
     await stubWire(page);
-    const cubes: string[] = [];
-    page.on('request', (r) => { if (r.url().includes('/assets/book/')) cubes.push(new URL(r.url()).pathname.split('/').pop()!); });
+    await page.goto('/#book');
+    const top = dialog(page).locator('.bk-top');
+    await expect(top).toContainText('1:1 call');
+    await expect(top.locator('.bk-clock')).toHaveAttribute('aria-hidden', 'true'); // no hour yet, only its place
+    const at = await dialog(page).locator('[data-at]').first().innerText();
+    const digits = at.replace(/\s*[ap]m$/i, '');
+    await pickTime(page);
+    await expect(top.locator('.bk-clock.is-lit > span')).toHaveText(digits);
+    await fillForm(page);
+    await send(page);
+    await expect(dialog(page).locator('.bk-done')).toContainText('Ada Tester');
+    await expect(top.locator('.bk-clock.is-lit > span')).toHaveText(digits);
+    await expect(dialog(page).getByRole('heading', { name: 'Your call is booked' })).toBeFocused();
+  });
+
+  test('loads its picture only after the window opens', async ({ page }) => {
+    await stubWire(page);
+    const pics: string[] = [];
+    page.on('request', (r) => { if (r.url().includes('/assets/book/')) pics.push(new URL(r.url()).pathname.split('/').pop()!); });
     await page.goto('/contact/');
     await page.waitForLoadState('load');
-    expect(cubes).toEqual([]);
+    expect(pics).toEqual([]);
     await page.goto('/contact/#book');
     await page.reload();
-    const day = await dialog(page).locator('[data-day][aria-pressed="true"]').getAttribute('data-day');
-    await expect.poll(() => [...new Set(cubes)].sort()).toEqual([`${day!.slice(8)}.webp`, 'blank.webp'].sort());
+    await expect.poll(() => [...new Set(pics)]).toEqual(['host.webp']);
   });
 });
 
@@ -398,7 +415,7 @@ test.describe('Book a call dialog: measurement after consent', () => {
     expect(await counted()).toHaveLength(1);
   });
 
-  test('before consent the form and the booking send nothing', async ({ page }) => {
+  test('before consent the form and the booking are counted cookieless, with no personal data', async ({ page }) => {
     const wire = await stubWire(page);
     await page.goto('/');
     await page.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' })); // the consent bar waits while it would sit on the Home prompt
@@ -406,26 +423,22 @@ test.describe('Book a call dialog: measurement after consent', () => {
     await footerBook(page).scrollIntoViewIfNeeded();
     await footerBook(page).click();
     await bookTheCall(page);
-    await page.waitForTimeout(1000);
+    await expect.poll(async () => (await calls(page)).some((c) => c[0] === 'trackBookBooked')).toBe(true);
 
     expect(wire.leads).toHaveLength(1);
-    expect(await calls(page)).toEqual([]);
-    expect(await gaEvents(page)).toEqual([]);
-    expect(wire.analyticsChunk).toEqual([]);
-    expect(wire.gtm).toEqual([]);
+    expect(JSON.stringify([await calls(page), await gaEvents(page)])).not.toMatch(/ada|acme/i);
+    await expectCookieless(page);
   });
 
-  test('after the visitor declines the form and the booking send nothing', async ({ page }) => {
-    const wire = await stubWire(page);
+  test('after the visitor declines the form and the booking are counted cookieless', async ({ page }) => {
+    await stubWire(page);
     await page.goto('/');
     await page.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' })); // the consent bar waits while it would sit on the Home prompt
     await page.locator('#cookie-decline').click();
     await footerBook(page).scrollIntoViewIfNeeded();
     await footerBook(page).click();
     await bookTheCall(page);
-    await page.waitForTimeout(1000);
-    expect(await calls(page)).toEqual([]);
-    expect(wire.analyticsChunk).toEqual([]);
-    expect(wire.gtm).toEqual([]);
+    await expect.poll(async () => (await calls(page)).some((c) => c[0] === 'trackBookBooked')).toBe(true);
+    await expectCookieless(page);
   });
 });

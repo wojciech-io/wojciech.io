@@ -31,7 +31,7 @@ Do not change these, the reports depend on them.
 |---|---|---|---|---|
 | Share buttons on an article (`ArticleShare.astro`) | the network: `linkedin`, `x`, `threads`, `reddit` | `social` | `share` | none |
 | AI Espresso mails, links to wojciech.io and to the booking page (`apps/subscribe/src/email/frame.ts`, `tracked()`) | `ai_espresso` | `email` | `ai_espresso_<yyyy>_<mm>_<dd>`, or `ai_espresso_confirm` and `ai_espresso_welcome` | the slot: `lead`, `resource_1`, `book_call` |
-| Mails sent by the site, link back to wojciech.io (`functions/_utils/utm.ts`) | `site_mail` | `email` | `compare_result`, `pack_delivery`, `pack_followup` | `open`, `logo`, `footer` |
+| Mails sent by the site, link back to wojciech.io (`functions/_utils/utm.ts`) | `site_mail` | `email` | `compare_result`, `pack_delivery`, `pack_followup`, `call_confirmation`, `call_alert` | `open`, `logo`, `footer` |
 | A click on a link that leaves the site (`OutboundTelemetry.astro`, `outbound.ts`) | the host the click came from | `referral` | `outbound` | the link text, or `data-utm-content` |
 
 Links to other sites in the newsletter (the stories) carry no tags. They are not ours to mark.

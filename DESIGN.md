@@ -73,6 +73,22 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
+- **2026-12-25, the Book a call mails are tickets.** The owner turned down three HTML versions: a flat number on lime
+  beside the title, the date as rendered cubes over the full width, and small cubes beside the title. He picked this one.
+  Every mail opens with a black ticket (`functions/_utils/lead-mail-html.ts`): a head, one big thing, and under a dotted
+  tear line with two notches the facts. For the visitor it is the same ticket as in the booking window, so its head is the
+  owner's photo with "1:1 call", and the letter under it is signed without a second photo; an alert has the logo there.
+  The big thing is the hour for a visitor with a time, "Pick a time" for one without, and the person's name in an alert to
+  the owner, with what happened above it. A white card under it holds the letter or the form. Lime is only in the logo and
+  on the button. No cubes, no icons. The alerts are in Polish. The letter with the brief stays plain text, because it is a
+  personal letter.
+- **2026-12-25, Book a call is a ticket.** The owner chose a ticket for the mails after the call is booked and wanted the whole
+  path to read as one: a personal, one to one event. The window is the ticket now (`book.tsx`, `book.css`). Its black half
+  holds the host with his photo, the day and the hour in the largest type of the window, and stays through all three steps;
+  the hour is faint until it is picked. When the call is booked the lower half turns black, with the name of the guest, and
+  the mail shows the same ticket. The rendered cubes are gone from the window, and so are their pictures and their script.
+  No ticket numbers and no "two places left": it feels exclusive because it is personal, not because of a made-up shortage.
+  The buttons keep plain words. This replaces the refusal of large type below: then it was the number of the day.
 - **2026-12-25, Book a call asks for a time, a name and an email.** The owner found the window of 2026-12-24 too complicated: two
   halves, a month grid, twenty-four hours at once, seven fields. Now it is one narrow window, the same on a phone and on a
   computer: a black strip with the date in words and as cubes, under it five working days and the full hours of one of them, then

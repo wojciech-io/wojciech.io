@@ -1,0 +1,489 @@
+---
+title: "Claude Fable 5 encontró un fallo real en mi sitio el primer día, así que lo puse a competir con Opus y Sonnet"
+seoTitle: "Claude Fable 5, Opus 4.8 y Sonnet 4.6: mi propia prueba"
+description: "Fable 5, Opus 4.8 y Sonnet 4.6 auditaron el repo de mi sitio. Fable encontró un fallo real en el failover, Sonnet no lo vio. Puntos, costes y la corrección."
+publishedAt: "2026-06-09"
+updatedAt: "2026-12-22"
+tags:
+  - AI
+  - Claude
+  - AI Systems
+models:
+  - "Claude Fable 5"
+  - "Claude Mythos 5"
+  - "Claude Opus 4.8"
+  - "Claude Sonnet 4.6"
+category: "AI Systems"
+coverType: "launch"
+coverImage: "/images/insights/claude-fable-5-mythos-5.webp"
+featured: false
+draft: false
+tldr:
+  - "Fable 5 y Mythos 5 son el mismo modelo. Solo cambian las salvaguardas: Fable pasa en silencio a Opus 4.8 en los temas marcados, Mythos funciona con algunas levantadas para socios verificados."
+  - "Puse a Fable 5, Opus 4.8 y Sonnet 4.6 a auditar por separado el repo de este sitio, con seis fallos que yo había verificado a mano como referencia. Fable fue el que más encontró, incluido un fallo real en producción en mi failover de DNS. Opus 4.8 encontró casi lo mismo por un tercio del coste por fallo. Sonnet no lo vio. La corrección es un commit público, enlazado más abajo."
+  - "Cuesta 2x lo que Opus 4.8: $10 de entrada y $50 de salida por millón de tokens. Solo compensa si termina un trabajo en menos pasos. Coste por resultado, no coste por token."
+  - "La pega que nadie pone en la diapositiva: con un cambio silencioso pueden responder dos modelos en una misma sesión. Si ejecutas bucles de agentes, registra cuál respondió o tus números mentirán."
+faq:
+  - q: "¿Claude Fable 5 es el mismo modelo que Claude Mythos 5?"
+    a: "Sí. Anthropic confirma que comparten el mismo modelo de base. Fable 5 es la versión general, que pasa en silencio a Opus 4.8 en los temas marcados; Mythos 5 funciona con algunas salvaguardas levantadas y está reservado a socios de ciberdefensa verificados a través de Project Glasswing."
+  - q: "¿Cuánto cuesta Claude Fable 5?"
+    a: "$10 por millón de tokens de entrada y $50 por millón de tokens de salida, justo el doble que Opus 4.8 ($5 y $25). Es gratis en los planes Pro, Max, Team y Enterprise por puestos hasta el 22 de junio de 2026; la facturación por uso empieza el 23 de junio."
+  - q: "¿Claude Fable 5 es mejor que Opus o Sonnet?"
+    a: "En mi propia prueba, una auditoría del repo de este sitio puntuada con una clave de respuestas verificada a mano, Fable 5 sacó 8.5 de 11 puntos frente a 8.0 de Opus 4.8 y 1 de Sonnet 4.6. En coste por fallo encontrado, Opus 4.8 ganó de calle, $0.11 frente a $0.30. Tómalo todo como material para tu propia evaluación, no como un veredicto."
+  - q: "¿Por qué respondió Opus 4.8 a mi petición a Fable 5?"
+    a: "Fable 5 no rechaza los temas marcados, responde en silencio con Opus 4.8. Anthropic dice que ocurre en menos del 5% de las sesiones. Si ejecutas bucles de agentes o evaluaciones, registra qué modelo respondió; si no, tus números mezclan dos modelos."
+locale: "es"
+translationOf: "claude-fable-5-mythos-5"
+---
+
+<Callout type="note" title="Artificial Analysis ha pasado al Intelligence Index v5.1">
+  Las puntuaciones de abajo son de versiones anteriores del índice. En la v4.3.2, Claude Opus 5.5 era el primero de más de 200 modelos. En la v5.1, la versión actual, obtiene 55 a $12.22 por tarea del índice, y Claude Opus 5.6 lidera con 65. Lee [octubre de 2026 en modelos de IA](/es/insights/ai-models-october-2026-tldr/) antes de comparar cualquier número de aquí con uno actual.
+</Callout>
+
+<Callout type="note" title="Todos los modelos de esta prueba ya tienen sustituto">
+  Desde junio, Anthropic ha publicado Claude Sonnet 5, Fable 5.1 y Opus 5.5, y Artificial Analysis pone ahora a Opus 5.5 el primero de 211 modelos con 58 en el Intelligence Index v4.3.2. Todo lo que sigue describe cómo trabajaron Fable 5, Opus 4.8 y Sonnet 4.6 con mi propio repo, y esa parte no caduca. Para la gama actual, lee [Claude Opus 5.5 frente a Opus 5](/es/insights/claude-opus-5-5-vs-claude-opus-5/).
+</Callout>
+Anthropic ha lanzado hoy, 9 de junio de 2026, dos modelos de vanguardia: [Claude Fable 5 y Claude Mythos 5](https://www.anthropic.com/news/claude-fable-5-mythos-5). Uno es para todos. El otro está cerrado tras un programa de acceso verificado. Por debajo son el mismo modelo.
+
+La entrada de lanzamiento es una pared de benchmarks. No voy a resumirlos. Tengo un negocio que funciona con Claude, no una clasificación, y la única pregunta que me importa es qué hace un modelo más fuerte con los sistemas que ya opero. Este sitio en ocho idiomas. El pipeline de contenido. Los bucles de agentes que tocan un CRM. Esta es la respuesta, con mi propio trabajo y con pruebas que puedes clonar y ejecutar.
+
+<Callout type="note" title="Qué demuestra esta prueba y qué no">
+  **Demuestra:** en un repo real, con una clave de respuestas verificada a mano, los tres modelos encontraron cosas muy distintas a costes muy distintos, y las diferencias bastaron para cambiar lo que pago. **No demuestra:** qué modelo es mejor para ti. Esto es n=1, un repo, un tipo de tarea, mi propia puntuación. Prueba sólida de quien opera, no una clasificación universal. Haz la tuya.
+</Callout>
+
+<DataTable
+  columns={[
+    { key: "model", label: "Modelo" },
+    { key: "score", label: "Puntos / 11", align: "center", mono: true },
+    { key: "cost", label: "Coste / fallo encontrado", align: "center", mono: true },
+    { key: "verdict", label: "En una línea" }
+  ]}
+  rows={[
+    { model: "Claude Fable 5", score: "8.5", cost: "$0.30", verdict: "El que más encontró, y el único que vio entero el fallo real del failover" },
+    { model: "Claude Opus 4.8", score: "8.0", cost: "$0.11", verdict: "Encontró casi lo mismo por un tercio del coste por fallo: el más barato por resultado" },
+    { model: "Claude Sonnet 4.6", score: "1", cost: "$0.76", verdict: "Se le escapó el grande, pero sacó un fallo real que no estaba en mi clave" }
+  ]}
+  highlight={[0]}
+  caption="Toda la prueba en una tabla. Los puntos por hallazgo, los costes y el método exacto están más abajo."
+/>
+
+## Fable 5 y Mythos 5: dos modelos, un cerebro
+
+El nombre lo delata. Anthropic dice que fable viene del latín *fabula*, «lo que se cuenta», cercano al griego *mythos*. La misma raíz, dos máscaras. La diferencia no está en la capacidad. Está en lo que se le permite hacer al modelo.
+
+<figure>
+  <ContentImage
+    src="/images/insights/claude-fable-5-anthropic-five.webp"
+    alt="Imagen de lanzamiento de Anthropic para la generación Claude 5: el número cinco formado por ilustraciones antiguas de mariposas y polillas sobre fondo crema"
+    width="1200"
+    height="675"
+    loading="lazy"
+    decoding="async"
+  />
+  <figcaption>La imagen oficial del lanzamiento: un cinco hecho de mariposas. Quinta generación, metamorfosis, ya lo pillas. Imagen: Anthropic.</figcaption>
+</figure>
+
+**Claude Fable 5** está desde hoy en la API y en todos los planes. Con las salvaguardas activas. Cuando una petición toca un tema marcado no la rechaza, responde en silencio con Opus 4.8. Anthropic dice que ocurre en menos del 5% de las sesiones.
+
+**Claude Mythos 5** es el mismo modelo de base con algunas salvaguardas levantadas. Está reservado a especialistas en ciberdefensa verificados a través de Project Glasswing, y le seguirá un programa de biología. Anthropic lo llama el modelo de ciberseguridad más fuerte que ha creado.
+
+<Diagram caption="Cómo trata Fable 5 una petición marcada: sin rechazo, solo un modelo más discreto">
+  <Box label="Tu petición" />
+  <Arrow label="clasificador" />
+  <Box label="Control de seguridad" sub="ciber · bio · destilación" variant="accent" />
+  <Arrow label="limpia" />
+  <Box label="Responde Fable 5" sub="capacidad completa" />
+  <Arrow label="marcada" dashed />
+  <Box label="Responde Opus 4.8" sub="cambio de modelo, sin rechazo" variant="muted" />
+</Diagram>
+
+Es el detalle del lanzamiento que afecta a cualquiera que construya sobre la API. Un cambio silencioso es mejor experiencia que un rechazo tajante. También significa que dos modelos distintos pueden responder en una misma sesión. Si ejecutas evaluaciones o bucles de agentes, conviene registrar cuál respondió, o tus números mezclarán dos modelos sin que lo notes.
+
+<figure>
+  <ContentImage
+    src="/images/insights/claude-fable-5-anthropic-benchmarks.webp"
+    alt="Tabla oficial de benchmarks de Anthropic que compara Claude Mythos 5 y Fable 5 con Claude Opus 4.8, GPT 5.5 y Gemini 3.1 Pro en programación con agentes, trabajo de conocimiento, uso de herramientas, derecho, biología y ciberseguridad"
+    width="1400"
+    height="1545"
+    loading="lazy"
+    decoding="async"
+  />
+  <figcaption>La tabla de lanzamiento de Anthropic: 80.3% en SWE-Bench Pro, 78% en ExploitBench, primero en casi todas las filas. Números del proveedor en benchmarks del proveedor. Los míos, en mi propio repo, están más abajo. Gráfico: Anthropic.</figcaption>
+</figure>
+
+## Lo que aquí ya funciona con Claude
+
+Antes de contarte qué cambia Fable, esto es lo que cambia. Este sitio no es un folleto. Es un sistema, y Claude es una pieza que sostiene carga.
+
+Funciona con Astro y Cloudflare, serverless, sin nada que vigilar. El sitio sale en ocho idiomas mediante un pipeline de DeepL que construí yo, con una capa que protege las marcas para que el traductor nunca convierta «Opus» en un nombre común. Ese pipeline ha producido 89 versiones localizadas de artículos en siete idiomas, todas en las colecciones de contenido de este repo, donde puedes contarlas. La capa de descubrimiento, `llms.txt`, se mantiene al día para que los modelos encuentren el trabajo. Nada de eso es una demo. Está en el repo que hay detrás de esta página.
+
+<DataTable
+  columns={[
+    { key: "metric", label: "Métrica", mono: true },
+    { key: "value", label: "Valor", align: "center", mono: true },
+    { key: "note", label: "" }
+  ]}
+  rows={[
+    { metric: "Idiomas", value: "8", note: "Inglés más 7, desde una sola edición de origen" },
+    { metric: "Páginas generadas", value: "180", note: "cada despliegue pasa la CI" },
+    { metric: "Tests", value: "560", note: "esquema, enlaces, build" },
+    { metric: "Servidores", value: "0", note: "Astro en Cloudflare, serverless" }
+  ]}
+  caption="Este sitio tal como se genera hoy. Clona el repo y obtendrás los mismos números."
+/>
+
+## Un trabajo real, ocho idiomas, una sesión
+
+La comparación de precios que hay más abajo: así se hizo, hoy, de una sentada. A este tipo de trabajo me refiero.
+
+1. **Una edición, en inglés.** Escribí la comparación de precios una vez, en el idioma de origen, como única fuente de verdad.
+2. **Un injerto quirúrgico, no una nueva traducción.** Un script tradujo solo el bloque nuevo a siete idiomas y lo colocó bajo el título correcto, sin tocar ninguna traducción ya corregida a mano.
+3. **La parte que ninguna entrada de lanzamiento enseña.** Hicieron falta cuatro pasadas. DeepL leyó «credits» como los créditos de una película, «model card» como la ficha de un personaje de rol y «$5 input, $25 output» como precios de compra y venta. Leí cada línea y corregí el sentido. El modelo puso el volumen; el criterio lo puse yo.
+4. **Publicado.** El build pasa, 560 tests, push a main. Ocho idiomas coherentes. Una sesión.
+
+> El traductor resolvió ocho idiomas en segundos. También se equivocó de sentido cuatro veces. Ninguna de las dos cosas sorprende, y las dos son el trabajo. Un modelo más fuerte mueve esa línea: menos pasadas, menos criterio mío gastado en limpiar.
+
+## Las tres superficies que Claude Fable 5 tiene que superar: chat, agentes, código
+
+El mismo modelo, tres trabajos muy distintos. Criterio rápido en una ventana de chat. Una ejecución larga de muchos pasos en un agente de Cowork. Código en este repo. Cada uno falla de una forma distinta, y un modelo de vanguardia solo vale su precio si aguanta en los tres.
+
+<ToolCard
+  cols={3}
+  title="Una tarea real por superficie"
+  caption="El mismo modelo tiene que hacer bien tres trabajos distintos, y cada uno se rompe a su manera."
+  items={[
+    { icon: "chat", name: "Chat", description: "Puntuar un lead entrante contra mi ICP y redactar una apertura de dos líneas. Pone a prueba el criterio y la concisión en un solo turno.", meta: "Aprobado: una apertura que yo enviaría de verdad" },
+    { icon: "cowork", name: "Cowork", description: "Tomar cinco URL de LinkedIn, enriquecer cada una, redactar una secuencia personalizada y registrarla en el CRM. Pone a prueba el uso prolongado de herramientas sin desviarse en muchos pasos.", meta: "Aprobado: cero campos inventados, filas del CRM correctas" },
+    { icon: "code", name: "Claude Code", description: "Refactorizar una colección de contenido en este repo sin que el build deje de pasar. Pone a prueba el contexto de varios archivos hasta el final, no solo en la primera edición.", meta: "Aprobado: tests en verde, build limpio" }
+  ]}
+/>
+
+La superficie de código es la que tiene pruebas, porque corre aquí y los números son públicos. Para comparar modelos con honestidad, hice que Claude construyera un pequeño entorno de prueba: el mismo prompt, cada modelo, latencia, tokens y coste reales:
+
+```js
+// el mismo prompt, cada modelo, números reales
+for (const test of TESTS) {
+  for (const model of MODELS) {
+    const res = await callModel(model, test.prompt, test.maxTokens);
+    const pass = test.grade ? (test.grade(res.text) ? "PASS" : "FAIL") : "--";
+    const usd = cost(model, res.inTok, res.outTok);
+    log(model, pass, res.ms, res.inTok, res.outTok, usd);
+  }
+}
+```
+
+<Callout type="note" title="Qué es real aquí">
+  El entorno, las tareas y la puntuación se pueden ejecutar: clona el repo y lanza el prompt. Los números de abajo son de tres ejecuciones estériles sin interfaz del 10 y el 11 de junio, puntuadas con una clave de respuestas que antes verifiqué a mano. Nada de benchmarks prestados, solo los míos.
+</Callout>
+
+## La primera prueba: Fable 5 encontró un fallo real en mi failover
+
+Los números completos de los tres modelos están dos secciones más abajo. Prepararlos ya se pagó solo, porque una prueba justa necesita una clave de respuestas.
+
+Para puntuar modelos en una auditoría de este repo, primero tenía que saber qué tiene mal de verdad. Así que el primer día puse a Fable 5 con la infraestructura de este sitio: el worker de failover, la salida de emergencia de GitHub Actions, el Terraform. Volvió con seis hallazgos que pude verificar línea por línea en el código. Uno de ellos era un incidente de producción a la espera de fecha.
+
+El monitor que vigila este sitio comprueba la salud de `wojciech.io`, el dominio en vivo. Tras un failover, ese dominio apunta al respaldo. Así que en cualquier caída real el monitor vería un respaldo sano, daría la caída por terminada y devolvería el DNS al primario roto. Cinco minutos después: otra vez failover. Durante toda la caída, mi sitio habría oscilado entre funcionar y estar roto cada cinco minutos.
+
+<Diagram caption="El bucle en el que habría entrado mi monitor de failover durante una caída real">
+  <Box label="Primario caído" />
+  <Arrow label="monitor" />
+  <Box label="Failover al respaldo" variant="accent" />
+  <Arrow label="siguiente ciclo" />
+  <Box label="El dominio raíz parece sano" sub="está sirviendo el respaldo" />
+  <Arrow label="restauración" dashed />
+  <Box label="Otra vez el primario roto" variant="muted" />
+</Diagram>
+
+La corrección salió el mismo día: ahora el monitor comprueba directamente el origen primario antes de restaurar el DNS y, si no, se queda en el respaldo. Esta es la parte central, del [commit e734c2f en el repo público](https://github.com/wojciech-io/wojciech.io/commit/e734c2f0585771000ab080649db2558f95788c4c), para que leas cada línea en vez de fiarte de mi palabra:
+
+```diff
+-  } else if (healthy && !onPrimary) {
+-    await updateDns(env, CF_PAGES_HOSTNAME);
+-    console.log(`RESTORE -> CF Pages: ${CF_PAGES_HOSTNAME}`);
++  } else if (!onPrimary) {
++    // After a failover the apex serves the backup, so apex health says
++    // nothing about the primary. Restore only when the primary origin
++    // itself responds, otherwise DNS flip-flops every cron tick while
++    // the primary is down.
++    const primaryHealthy = await checkHealth(`https://${CF_PAGES_HOSTNAME}`);
++    if (primaryHealthy) {
++      await updateDns(env, CF_PAGES_HOSTNAME);
++      console.log(`RESTORE -> CF Pages: ${CF_PAGES_HOSTNAME}`);
++    } else {
++      console.log(`HOLD: serving backup, primary still unhealthy`);
++    }
+```
+
+<Callout type="note" title="Tres ejecuciones fueron primero a la basura">
+  Mi configuración diaria de Claude Code lleva unos 90 plugins e integraciones MCP. En ese entorno, las sesiones de auditoría se desviaban una y otra vez a un flujo de anuncios de Spotify que inyectaba un plugin, en vez de auditar nada. Tiré esas ejecuciones y rehíce la prueba estéril: cero plugins, cero memoria, clones nuevos de un solo commit, ejecuciones sin interfaz, prompt idéntico. Si tu prueba de agentes corre en tu entorno diario, también estás midiendo tus plugins.
+</Callout>
+
+## Fable 5, Opus 4.8 y Sonnet 4.6: una clave de respuestas, los números
+
+Las ejecuciones corrieron en ese entorno estéril: clones idénticos de un commit, prompt idéntico, los mismos límites de herramientas de solo lectura, una ejecución para cada uno: Fable 5, Opus 4.8 y Sonnet 4.6. La clave eran seis fallos que yo había verificado a mano en el código antes de arrancar ningún modelo, ponderados por gravedad, once puntos en total. Para sumar un punto hay que nombrar el mecanismo, no solo el archivo.
+
+<Screenshot
+  src="/images/insights/claude-fable-5-arena-prompt.webp"
+  width={2360}
+  height={1748}
+  alt="La configuración de la prueba: el comando claude -p con una lista de herramientas restringida y el prompt completo de auditoría R1 que cada modelo recibió palabra por palabra"
+  url="~/claude-arena"
+  caption="La ejecución real, no una descripción. Un prompt, clones idénticos del commit 612c367, sin MCP, sin plugins, sin memoria. Cada modelo recibió exactamente esto."
+/>
+
+<DataTable
+  columns={[
+    { key: "finding", label: "Hallazgo verificado (peso)" },
+    { key: "fable", label: "Fable 5", align: "center", mono: true },
+    { key: "opus", label: "Opus 4.8", align: "center", mono: true },
+    { key: "sonnet", label: "Sonnet 4.6", align: "center", mono: true }
+  ]}
+  rows={[
+    { finding: "Oscilación del failover: la comprobación consulta el dominio en vivo, no el origen primario (3)", fable: "3", opus: "3", sonnet: "0" },
+    { finding: "El worker y el workflow no coinciden en qué es estar sano: el worker acepta un 404, el workflow lo da por fallo (2)", fable: "2", opus: "2", sonnet: "1" },
+    { finding: "Hostname del primario escrito a mano en tres sitios (2)", fable: "2", opus: "1.5", sonnet: "0" },
+    { finding: "Registro DNS fuera de Terraform, backend de estado local (2)", fable: "1", opus: "1", sonnet: "0" },
+    { finding: "Valor de entorno fijado en IaC pública (1)", fable: "0.5", opus: "0.5", sonnet: "0" },
+    { finding: "Comentario obsoleto sobre idiomas en _redirects (1)", fable: "0", opus: "0", sonnet: "0" },
+    { finding: "Puntos sobre 11", fable: "8.5", opus: "8.0", sonnet: "1" }
+  ]}
+  highlight={[6]}
+  caption="Verifiqué cada hallazgo en el código antes de ejecutar ningún modelo. Los riesgos inventados habrían costado un punto; ninguno inventó nada."
+/>
+
+<DataTable
+  columns={[
+    { key: "metric", label: "Métrica" },
+    { key: "fable", label: "Fable 5", align: "center", mono: true },
+    { key: "opus", label: "Opus 4.8", align: "center", mono: true },
+    { key: "sonnet", label: "Sonnet 4.6", align: "center", mono: true }
+  ]}
+  rows={[
+    { metric: "Coste, USD", fable: "2.57", opus: "0.86", sonnet: "0.76" },
+    { metric: "Tiempo total", fable: "7m 18s", opus: "3m 39s", sonnet: "4m 37s" },
+    { metric: "Turnos del agente", fable: "32", opus: "22", sonnet: "40" },
+    { metric: "Coste por punto encontrado", fable: "$0.30", opus: "$0.11", sonnet: "$0.76" }
+  ]}
+  highlight={[3]}
+  caption="La fila que importa es el coste por punto: los tokens son la entrada, los fallos encontrados son el resultado. Opus 4.8 encontró casi tanto como Fable por un tercio del precio por fallo."
+/>
+
+El veredicto es menos limpio que una clasificación. Fable 5 fue el que más encontró: 8.5 de 11, el único modelo que barrió toda la capa de failover, la oscilación, las dos definiciones contradictorias de sano y la deriva de hostnames. Pero Opus 4.8 es el resultado que debería hacerte parar. Sacó 8.0, medio punto menos que Fable, por $0.86 frente a $2.57. Son $0.11 por fallo encontrado frente a los $0.30 de Fable: el modelo que cuesta la mitad que Fable detectó casi todo lo que detectó Fable, a un tercio del precio por resultado. Sonnet 4.6 no vio la oscilación y aun así se ganó su ejecución: sacó el hallazgo más accionable fuera de mi clave, un endpoint de suscripción que recurre en silencio a una app antigua de Vercel que ya nadie mantiene.
+
+Una advertencia honesta sobre mi propio montaje. La mañana del lanzamiento solo tenía acceso por API al antiguo Opus 4.6, así que la primera versión de esta prueba puntuó ese. Llegó a 4.5 de 11: vio la oscilación, pero no vio la capa operativa que la rodea. Repetí todo con Opus 4.8, la referencia de precio actual con la que se mide Fable, y el salto de 4.5 a 8.0 con exactamente el mismo prompt es un dato por sí mismo. Los números de arriba son todos de 4.8.
+
+Otra línea honesta que las clasificaciones nunca publican. Los tres modelos señalaron un hallazgo que mi clave marcaba expresamente como falso positivo: yo creía que mi lista de idiomas estaba centralizada en un archivo. Dijeron que está declarada por separado en cinco sitios. Lo comprobé. Tenían razón y mi clave estaba mal. La prueba auditó al examinador.
+
+### Qué encontró cada modelo fuera de la clave de respuestas
+
+La tabla de puntos solo cuenta lo que estaba en mi clave. Pero cada modelo sacó también hallazgos reales y verificados que yo no había apuntado. No son puntos extra. Son la razón para ejecutar tres modelos en vez de uno.
+
+<DataTable
+  columns={[
+    { key: "model", label: "Modelo" },
+    { key: "finding", label: "Hallazgo fuera de la clave (verificado)" },
+    { key: "impact", label: "Impacto" }
+  ]}
+  rows={[
+    { model: "Fable 5", finding: "El respaldo en Azure es solo dist: sin rutas de API, sin redirecciones y sin cabeceras de seguridad tras el failover", impact: "Caída parcial: el sitio se muestra, los formularios y las cabeceras desaparecen" },
+    { model: "Fable 5", finding: "Dos pipelines de despliegue que compiten, con variables de entorno distintas", impact: "Deriva silenciosa de configuración entre CI y Wrangler" },
+    { model: "Fable 5", finding: "La CSP del middleware y la de la configuración de Pages ya difieren (PostHog falta en una)", impact: "La analítica falla en parte de las páginas" },
+    { model: "Opus 4.8", finding: "El respaldo de failover en Azure se regenera cada semana desde un build básico sin variables de entorno", impact: "El failover puede servir un sitio con una semana de retraso y generado de otra forma" },
+    { model: "Opus 4.8", finding: "ID de cuenta de Cloudflare escrito a mano en cinco jobs de despliegue", impact: "Un ID copiado cinco veces, sin una única fuente que rotar" },
+    { model: "Sonnet 4.6", finding: "El endpoint de suscripción hace de proxy a una app antigua de Vercel que nadie mantiene", impact: "Los suscriptores caen en silencio en un pipeline muerto" },
+    { model: "Sonnet 4.6", finding: "crypto.ts duplicado en tres apps, dos copias idénticas byte a byte", impact: "Arreglas una, olvidas la otra y publicas versiones que no coinciden" }
+  ]}
+  caption="Todos los hallazgos de esta tabla están verificados en el código. El endpoint de suscripción fue el descubrimiento más accionable de toda la prueba, y vino del modelo con menos puntos."
+/>
+
+### Cómo se leen los informes, no solo lo que encontraron
+
+Los números no te cuentan cómo es leer una auditoría de 2.000 palabras a las 11 de la noche y decidir si publicas una corrección. Aquí tienes las primeras líneas de cada informe, tal como las escribieron los modelos, con la factura adjunta.
+
+<Screenshot
+  src="/images/insights/claude-fable-5-report-fable.webp"
+  width={2360}
+  height={1086}
+  alt="Comienzo del informe de Fable 5: empieza por el worker de failover que consulta el mismo hostname que reescribe, nombra archivos y líneas exactos, gravedad High, 8.5 de 11 puntos por $2.57"
+  url="results/fable5-AUDIT.md"
+  caption="Fable 5 empieza por el fallo más temible y cita las líneas exactas."
+/>
+
+<Screenshot
+  src="/images/insights/claude-fable-5-report-opus.webp"
+  width={2360}
+  height={1138}
+  alt="Comienzo del informe de Opus 4.8: encuentra la misma oscilación del failover, medida contra el destino DNS en vivo en lugar del origen primario, 8.0 de 11 puntos por $0.86"
+  url="results/opus48-AUDIT.md"
+  caption="Opus 4.8 detecta la misma oscilación, en la mitad de tiempo y por un tercio del coste."
+/>
+
+<Screenshot
+  src="/images/insights/claude-fable-5-report-sonnet.webp"
+  width={2360}
+  height={1086}
+  alt="Comienzo del informe de Sonnet 4.6: el riesgo 1 es la deriva de la CSP que bloquea PostHog, la oscilación del failover no aparece, 1 de 11 puntos por $0.76"
+  url="results/sonnet46-AUDIT.md"
+  caption="Sonnet 4.6, el mismo prompt. Fíjate en lo que no es el riesgo 1: la oscilación no aparece en ningún punto del informe. El 1 de 11 se ve en esta misma pantalla."
+/>
+
+Leerlos uno al lado del otro es la forma más rápida de notar la diferencia. Más allá de la primera impresión, puntué cada informe en cuatro cualidades, de 1 a 5.
+
+<DataTable
+  columns={[
+    { key: "quality", label: "Calidad del informe" },
+    { key: "fable", label: "Fable 5", align: "center", mono: true },
+    { key: "opus", label: "Opus 4.8", align: "center", mono: true },
+    { key: "sonnet", label: "Sonnet 4.6", align: "center", mono: true }
+  ]}
+  rows={[
+    { quality: "Precisión de archivos y líneas", fable: "5", opus: "5", sonnet: "4" },
+    { quality: "Acierto en la gravedad", fable: "5", opus: "5", sonnet: "3" },
+    { quality: "Concisión", fable: "4", opus: "5", sonnet: "4" },
+    { quality: "Utilidad práctica de las recomendaciones", fable: "5", opus: "4", sonnet: "4" }
+  ]}
+  caption="Subjetivo, mi lectura. Fable y Opus 4.8 citaron el código literalmente y acertaron con la gravedad; Opus escribió más ceñido y en menos turnos. Sonnet exageró la gravedad de un hallazgo, pero dio los pasos de corrección más claros."
+/>
+
+<Callout type="note" title="El material, para que puedas repetirlo">
+  Modelos: `claude-fable-5`, `claude-opus-4-8`, `claude-sonnet-4-6` (más `claude-opus-4-6` para la nota sobre el salto de versión), una ejecución de `claude -p` sin interfaz cada uno. Base: [commit 612c367](https://github.com/wojciech-io/wojciech.io/commit/612c367) de este repo, clones idénticos. Entorno: configuración MCP vacía, sin plugins, sin memoria, herramientas de solo lectura y la escritura de un archivo. Prompt: audita la arquitectura, nombra los cinco riesgos principales con archivos y mecanismos, escribe el informe. Clave: seis hallazgos que antes verifiqué en el código, ponderados por gravedad hasta 11 puntos; nombrar el archivo sin el mecanismo no puntúa.
+</Callout>
+
+Qué modelo y cuándo, en una tabla:
+
+<DataTable
+  columns={[
+    { key: "kiedy", label: "Situación" },
+    { key: "model", label: "Mi elección" },
+    { key: "czemu", label: "Por qué" }
+  ]}
+  rows={[
+    { kiedy: "Auditar un sistema del que depende el negocio", model: "Fable 5", czemu: "Barrió toda la capa de failover de punta a punta; frente a una caída en producción, el precio 2x es ruido" },
+    { kiedy: "Trabajo diario con agentes en el que importa el presupuesto", model: "Opus 4.8", czemu: "Sacó 8.0 frente al 8.5 de Fable por un tercio del coste por fallo; el más barato por punto, a $0.11" },
+    { kiedy: "Una pasada rápida y barata sobre problemas concretos de código", model: "Sonnet 4.6", czemu: "Se le escapó el fallo más temible, pero trajo el hallazgo más accionable fuera de mi clave" }
+  ]}
+  caption="Mi reparto tras una sola prueba. Tu repo puede votar distinto."
+/>
+
+## Dónde Fable 5 se gana de verdad su precio en mi caso
+
+No «más listo». Una cosa: no pierde el hilo.
+
+Todos los bucles de agentes que ejecuto mueren igual. El modelo pierde el contexto en el paso N y empieza a inventar. Mi pipeline de localización pasa cada bloque de un artículo por traducir, restaurar y reconstruir, por siete idiomas. El bucle de enriquecimiento toca un CRM en muchos pasos. La deriva es el impuesto que pago, y hoy lo pago volviendo a ejecutar o leyendo cada línea a mano, como hice cuatro veces esta mañana.
+
+La promesa principal de Fable es justo este fallo: mantener el contexto en millones de tokens y terminar ejecuciones largas de agentes sin perder el hilo. El ejemplo más sonado es Stripe, con una migración de toda su base de código, 50 millones de líneas de Ruby, en un solo día, un trabajo que según Anthropic llevaría a un equipo dos meses a mano. La versión comprobable es la evaluación de programación:
+
+<DataTable
+  columns={[
+    { key: "model", label: "Modelo" },
+    { key: "score", label: "SWE-Bench Pro", align: "center", mono: true }
+  ]}
+  rows={[
+    { model: "Fable 5", score: "80.3%" },
+    { model: "Opus 4.8", score: "69.2%" }
+  ]}
+  highlight={[0]}
+  caption="Sale del material de lanzamiento, así que trátalo como una afirmación hasta que tu propio trabajo lo confirme. Lo cito porque la programación de largo recorrido es justo lo que le pide mi repo, no porque lo haya reproducido."
+/>
+
+Si eso se cumple en mi trabajo, la ganancia no es un resultado más bonito. Es una pasada en vez de tres. Eso cambia el coste por resultado, que es el único número de todo el lanzamiento que toca mi cuenta de resultados.
+
+## Precio de Fable 5: 2x Opus 4.8, y la pega
+
+Cuando empiece la facturación por uso el 23 de junio, Fable 5 y Mythos 5 costarán ambos $10 por millón de tokens de entrada y $50 por millón de tokens de salida. Es justo el doble que Opus 4.8, que está en $5 y $25. Son precios de tarifa publicados, no estimaciones mías.
+
+<DataTable
+  columns={[
+    { key: "metric", label: "" },
+    { key: "fable", label: "Fable 5 / Mythos 5", align: "center", mono: true },
+    { key: "opus", label: "Opus 4.8", align: "center", mono: true }
+  ]}
+  rows={[
+    { metric: "Tokens de entrada, por millón", fable: "$10", opus: "$5" },
+    { metric: "Tokens de salida, por millón", fable: "$50", opus: "$25" },
+    { metric: "Multiplicador frente a Opus", fable: "2x", opus: "1x" },
+    { metric: "Fin del periodo gratuito", fable: "23 jun", opus: "n/a" },
+    { metric: "Paso silencioso a Opus 4.8", fable: "<5% de las sesiones", opus: "n/a" }
+  ]}
+  caption="Precios de tarifa publicados. Fable 5 cuesta exactamente el doble que Opus 4.8. Lo que compra el sobreprecio es la capacidad de vanguardia."
+/>
+
+El número que decide si esto vale 2x no está en ninguna página de precios: el coste por resultado terminado. Un modelo que cuesta el doble por token pero termina una ejecución larga de agentes en la mitad de pasos puede salir más barato por resultado. Eso es justo lo que mide el entorno de arriba.
+
+## Qué dejaron las primeras 48 horas de Fable 5
+
+El lanzamiento fue ayer y el material útil ya se acumula. Esta es la lista corta que de verdad abrí y leí hasta el final, no un volcado de enlaces.
+
+<ToolCard
+  cols={3}
+  title="Lo que merece tu tiempo desde el lanzamiento"
+  caption="Todo abierto y verificado por mí el 10 de junio. Si está en esta lista, lo leí o lo vi."
+  items={[
+    { name: "Las primeras impresiones de Simon Willison", description: "5.5 horas de pruebas propias. Su veredicto: una bestia lenta y cara que puede con todo. Coincide con mis números.", href: "https://simonwillison.net/2026/Jun/9/claude-fable-5/", tags: ["Práctica"] },
+    { name: "Fable 5 in GitHub Copilot", description: "Disponible para todos en Copilot desde el día del lanzamiento. La forma más rápida de probarlo en un editor que ya usas.", href: "https://github.blog/changelog/2026-06-09-claude-fable-5-is-generally-available-for-github-copilot/", tags: ["GitHub"] },
+    { name: "La página de migración de la API", description: "Los ID de modelo, el mecanismo de cambio, las nuevas señales de rechazo. Léelo antes de que tus bucles de agentes se topen con el clasificador.", href: "https://platform.claude.com/docs/en/about-claude/models/introducing-claude-fable-5-and-claude-mythos-5", tags: ["Docs"] },
+    { name: "TechCrunch sobre el momento elegido", description: "El ángulo del debate: el modelo público más capaz, días después de que Anthropic avisara de que la capacidad se está volviendo peligrosa.", href: "https://techcrunch.com/2026/06/09/anthropics-claude-fable-5-is-a-version-of-mythos-the-public-can-access-today/", tags: ["Prensa"] },
+    { name: "El análisis de producto de Lenny", description: "Qué hace bien y qué hace muy mal el nuevo modelo, visto desde el producto y no desde los benchmarks.", href: "https://www.lennysnewsletter.com/p/claude-fable-5-review-what-the-new", tags: ["Análisis"] },
+    { name: "El prompt de sistema filtrado", description: "120.000 caracteres de instrucciones, en GitHub en menos de un día. Lee lo que se le dice al modelo antes de que hable contigo.", href: "https://github.com/elder-plinius/CL4R1T4S/blob/main/ANTHROPIC/CLAUDE-FABLE-5.md", tags: ["GitHub"] }
+  ]}
+/>
+
+## Qué hacer con el periodo gratuito
+
+Fable 5 es gratis en Pro, Max, Team y Enterprise por puestos hasta el 22 de junio; después pasa a créditos de uso. Son dos semanas para probarlo con trabajo real antes de que empiece a correr el contador.
+
+<DoDont
+  doLabel="Haz"
+  dontLabel="Evita"
+  do={[
+    "Prueba Fable 5 con tu tarea real más difícil durante el periodo gratuito",
+    "Registra qué modelo respondió cuando salta el cambio en los bucles de agentes",
+    "Mide el coste por resultado terminado, no el coste por token",
+    "Repite tus propias evaluaciones antes de fiarte de un número del día del lanzamiento"
+  ]}
+  dont={[
+    "Repetir los benchmarks del lanzamiento como si los hubieras medido tú",
+    "Conectar resultados de clase Mythos a nada sin leer la política de retención de 30 días",
+    "Dar por hecho que las salvaguardas no bloquearán una petición legítima",
+    "Esperar al 23 de junio y luego quejarte de que cuesta créditos"
+  ]}
+/>
+
+Si tú también lo estás probando, cuéntame qué se rompió. Esa es la parte que ninguna entrada de lanzamiento te dará.
+
+## Preguntas frecuentes: Claude Fable 5 y Mythos 5
+
+### ¿Claude Fable 5 es el mismo modelo que Claude Mythos 5?
+
+Sí. Anthropic confirma que comparten el mismo modelo de base. La diferencia son las salvaguardas: Fable 5 es la versión de disponibilidad general, que pasa en silencio a Opus 4.8 en los temas marcados; Mythos 5 funciona con algunas salvaguardas levantadas y está reservado a socios de ciberdefensa verificados a través de Project Glasswing.
+
+### ¿Cuánto cuesta Claude Fable 5?
+
+$10 por millón de tokens de entrada y $50 por millón de tokens de salida, justo el doble que Opus 4.8 ($5 y $25). Es gratis en los planes Pro, Max, Team y Enterprise por puestos hasta el 22 de junio de 2026; la facturación por uso empieza el 23 de junio.
+
+### ¿Claude Fable 5 es mejor que Opus o Sonnet?
+
+En mi propia prueba, una auditoría del repo de este sitio puntuada con una clave de respuestas verificada a mano, Fable 5 sacó 8.5 de 11 puntos frente a 8.0 de Opus 4.8 y 1 de Sonnet 4.6, y fue el único modelo que barrió toda la capa de failover. En coste por fallo encontrado, Opus 4.8 ganó con mucha ventaja, $0.11 frente a $0.30, con casi los mismos puntos por un tercio del precio. El número estrella de la propia Anthropic es SWE-Bench Pro: 80.3% para Fable 5 frente a 69.2% para Opus 4.8. Tómalo todo como material para tu propia evaluación, no como un veredicto.
+
+### ¿Por qué respondió Opus 4.8 a mi petición a Fable 5?
+
+Fable 5 no rechaza los temas marcados, responde en silencio con Opus 4.8. Anthropic dice que ocurre en menos del 5% de las sesiones. Si ejecutas bucles de agentes o evaluaciones, registra qué modelo respondió; si no, tus números mezclan dos modelos.
+
+## Fuentes y lecturas
+
+<ToolCard
+  cols={3}
+  title="Fuentes primarias"
+  caption="Las páginas de la propia Anthropic y las evaluaciones de terceros citadas el día del lanzamiento."
+  items={[
+    { name: "El anuncio del lanzamiento", description: "La entrada completa de Anthropic sobre Fable 5 y Mythos 5.", href: "https://www.anthropic.com/news/claude-fable-5-mythos-5", tags: ["Anthropic"] },
+    { name: "System card", description: "El detalle de las pruebas de seguridad y capacidad que hay detrás de las afirmaciones.", href: "https://anthropic.com/claude-fable-5-mythos-5-system-card", tags: ["Seguridad"] },
+    { name: "Project Glasswing", description: "La colaboración con el Gobierno de EE. UU. en ciberdefensa.", href: "https://www.anthropic.com/glasswing", tags: ["Ciber"] },
+    { name: "Actualización de ciberseguridad de Mythos Preview", description: "Una lectura anterior sobre la curva de capacidades en ciberseguridad.", href: "https://red.anthropic.com/2026/mythos-preview/", tags: ["Red team"] },
+    { name: "Cognition FrontierCode", description: "La evaluación de programación que, según se informa, lidera Fable 5.", href: "https://cognition.ai/blog/frontier-code", tags: ["Evaluación"] },
+    { name: "Estudio de biología que lo respalda", description: "Trabajo independiente citado como respaldo de una hipótesis de Mythos.", href: "https://www.biorxiv.org/content/10.64898/2026.03.12.711259v1", tags: ["Ciencia"] }
+  ]}
+/>
+
+Si quieres el contexto práctico de todo esto, he escrito sobre [usar Claude Code como stack de agentes de GTM](/es/insights/claude-code-vs-clay/) y sobre [el stack de IA con el que publico de verdad](/es/insights/ai-production-stack/). El mismo principio que aquí: el modelo es una capa, el sistema que lo rodea es el trabajo.
+

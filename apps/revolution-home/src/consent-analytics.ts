@@ -1,5 +1,5 @@
 /**
- * Consent-gated analytics of the React pages: GA4 and PostHog load only after the visitor accepts, plus
+ * Analytics of the React pages: GA4 and PostHog, cookieless until the visitor accepts, plus
  * the delegated click tracking for [data-mp-cta] links and outbound links.
  *
  * This is a copy of the logic in src/components/layout/ConsentAnalytics.astro, kept apart on purpose:
@@ -10,14 +10,12 @@
  * one of them. The data-mp-* attributes are live: do not remove them.
  */
 
-import { analyticsAllowed } from '../../../src/utils/consent-banner';
+import { measurementMode } from '../../../src/utils/consent-banner';
 import { ga4 } from '../../../src/utils/ga4';
+import { startGoogleAnalytics } from '../../../src/utils/gtag';
 import { silenceGoogleAnalytics } from '../../../src/utils/measurement';
 import { countedHero, keepHero } from './hero-test';
 
-const GA_ID = 'G-4ED804XJLP';
-/** Consent, and a visit that counts: production host, not an internal browser, not automation (utils/measurement.ts). */
-const hasAnalyticsConsent = analyticsAllowed;
 
 type Analytics = typeof import('../../../src/utils/analytics');
 
@@ -38,38 +36,14 @@ export function initConsentAnalytics(): void {
   silenceGoogleAnalytics();
 
   let analyticsModule: Promise<Analytics> | null = null;
-  let googleAnalyticsLoaded = false;
-
-  const initGoogleAnalytics = () => {
-    if (googleAnalyticsLoaded) return;
-    googleAnalyticsLoaded = true;
-
-    const script = document.createElement('script');
-    script.async = true;
-    script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
-    document.head.appendChild(script);
-
-    w.dataLayer = w.dataLayer || [];
-    // gtag.js reads each dataLayer entry as an `arguments` object, not an
-    // array. An arrow function spreading into push() looks equivalent but
-    // leaves GA4 uninitialised: the tag loads, no _ga cookie is written and
-    // no hit is ever sent. Google's snippet uses `function` + `arguments`
-    // for exactly this reason, so keep it verbatim.
-    function gtag() {
-      // eslint-disable-next-line prefer-rest-params
-      w.dataLayer!.push(arguments);
-    }
-    w.gtag = gtag as unknown as (...args: unknown[]) => void;
-    gtag('js', new Date());
-    gtag('config', GA_ID);
-  };
 
   const loadAnalytics = async () => {
-    if (!hasAnalyticsConsent()) return null;
-    initGoogleAnalytics();
+    const mode = measurementMode();
+    if (mode === 'off') return null;
+    startGoogleAnalytics(mode === 'full');
     analyticsModule ??= import('../../../src/utils/analytics');
     const analytics = await analyticsModule;
-    analytics.initAfterConsent();
+    analytics.start(measurementMode() === 'full');
     return analytics;
   };
 
@@ -99,7 +73,12 @@ export function initConsentAnalytics(): void {
   };
 
   setTimeout(trackCurrentPage, 300);
-  window.addEventListener('analytics-consent-accepted', trackCurrentPage, { once: true });
+  // The page view is already counted, cookieless: an accept only switches the tools over.
+  window.addEventListener('analytics-consent-accepted', () => {
+    loadAnalytics().then((analytics) => {
+      if (analytics) trackHero(analytics);
+    });
+  }, { once: true });
 
   window.addEventListener('wio:outbound-clicked', (event) => {
     const detail = (event as CustomEvent<{
