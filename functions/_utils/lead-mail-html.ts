@@ -50,13 +50,14 @@ function parts(meeting: string): { day: string; time: string; date: number } {
   return { day: day.charAt(0).toUpperCase() + day.slice(1), time, date: Number(day.match(/\d+/)?.[0]) };
 }
 
-const cubes = (meeting: string | null, w: number, h: number): string => {
+/** The strip of the booking window: the title on the left, the cubes of the day on the right, on a phone too. */
+function strip(file: string, title: string, meeting: string | null): string {
   const date = meeting ? parts(meeting).date : null;
-  return pic({ src: `${PICS}/cubes-${date || 'blank'}.jpg`, w, h, alt: date ? String(date) : '', fluid: true });
-};
-
-const heading = (file: string, words: string, w: number, h: number): string =>
-  `<h1 style="margin:0;color:${LIGHT};font-family:${FONT};font-size:30px;line-height:38px;font-weight:500;">${pic({ src: `${PICS}/title-${file}.png`, w, h, alt: words, fluid: true, radius: w === 600 ? '8px 8px 0 0' : '8px 0 0 0' })}</h1>`;
+  const half = (inner: string, top: number): string => `<td width="50%" valign="top" style="width:50%;padding-top:${top}px;">${inner}</td>`;
+  return bleed(table(`<tr>${
+    half(`<h1 style="margin:0;color:${LIGHT};font-family:${FONT};font-size:30px;line-height:38px;font-weight:500;">${pic({ src: `${PICS}/title-${file}.png`, w: 300, h: 186, alt: title, fluid: true, radius: '8px 0 0 0' })}</h1>`, 0)
+  }${half(pic({ src: `${PICS}/cubes-${date || 'blank'}.jpg`, w: 300, h: 186, alt: date ? String(date) : '', fluid: true }), 14)}</tr>`));
+}
 
 /** The head on the page: the site's mark and its name. */
 function siteHead(campaign: string): string {
@@ -83,8 +84,7 @@ export function confirmationHtml(o: ConfirmationInput): string {
   const campaign = 'call_confirmation';
   const m = o.meeting ? parts(o.meeting) : null;
   const top = black(
-    bleed(heading(m ? `booked-${o.lang}` : `pick-${o.lang}`, m ? t.booked : t.pick, 600, 176))
-    + bleed(`<div style="max-width:520px;margin:0 auto;padding-top:14px;">${cubes(o.meeting, 520, 322)}</div>`)
+    strip(m ? `booked-${o.lang}` : `pick-${o.lang}`, m ? t.booked : t.pick, o.meeting)
     + (m
       ? row(on(`${esc(m.day)} ${lime(esc(m.time).replace(/ /g, '&nbsp;'))}`, { size: 26, lh: 38, weight: 500, track: '-0.02em' }) + on(esc(t.how), { color: SOFT, top: 8 }), 12)
       : row(on(esc(t.none), { color: SOFT }), 12) + row(buttonPicture(`${PICS}/button-${o.lang}.png`, t.button, o.calLink, t.buttonW, 48), 22)),
@@ -105,13 +105,13 @@ export function confirmationHtml(o: ConfirmationInput): string {
 // ---------------------------------------------------------------------------
 // The alerts
 
-/** The strip of the booking window: the title on the left, the cubes on the right, then who it is about. */
+/** The strip, then who it is about. */
 function alertTop(o: { file: string; title: string; lead: LeadRow; meeting: string | null; say: string; action: string }): string {
   const { lead } = o;
   const m = o.meeting ? parts(o.meeting) : null;
   const company = lead.company !== lead.name ? lead.company : '';
   return black(
-    bleed(table(`<tr><td width="50%" valign="top" style="width:50%;">${heading(o.file, o.title, 300, 186)}</td><td width="50%" valign="top" style="width:50%;padding-top:14px;">${cubes(o.meeting, 300, 186)}</td></tr>`))
+    strip(o.file, o.title, o.meeting)
     + row(on(esc(lead.name), { tag: 'h2', size: 28, lh: 34, weight: 500, track: '-0.025em' }) + (company ? on(esc(company), { size: 18, lh: 26, color: SOFT, top: 2 }) : ''), 18)
     + (m ? row(on(`${esc(m.day)} ${lime(esc(m.time).replace(/ /g, '&nbsp;'))}`, { size: 18, lh: 28, weight: 500 }), 14) : '')
     + row(on(o.say, { color: SOFT }), 14)

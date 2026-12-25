@@ -75,10 +75,10 @@ Newest first. Add to this list when you reject something, so the next session do
 
 - **2026-12-25, the Book a call mails look like the booking window.** The owner called the plain-text notifications ugly and
   generic, and then a first HTML version (a flat number on lime beside the title, a ruled table of facts, a centred
-  signature) ugly and unfinished. Now the mail is the booked screen of the window (`functions/_utils/lead-mail-html.ts`): a
-  flat black card with the title, the day as the same rendered cubes and the time marked in lime, then a white card with a
-  short letter and his photo. An alert is the strip of the window: title left, cubes right, the person, one button; the form
-  below in regular weight. Empty cubes mean no time yet. A failed brief carries no lime mark. No drawn icons and no gradient
+  signature) ugly and unfinished. He turned down cubes over the full width of the mail too: the date must not fill the
+  screen of a phone. Now every mail opens with the strip of the window (`functions/_utils/lead-mail-html.ts`): flat black, the
+  title left, the day as the same rendered cubes right. Under it the visitor gets the day with the time marked in lime and a
+  short letter with his photo, an alert the person, one button and the form in regular weight. Empty cubes mean no time yet. A failed brief carries no lime mark. No drawn icons and no gradient
   behind the title. The letter with the brief stays plain text, because it is a personal letter.
 - **2026-12-25, Book a call asks for a time, a name and an email.** The owner found the window of 2026-12-24 too complicated: two
   halves, a month grid, twenty-four hours at once, seven fields. Now it is one narrow window, the same on a phone and on a
