@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { expectCookieless } from './consent-state';
 
 /**
  * Who is measured, and what GA4 receives (src/utils/measurement.ts, src/utils/ga4.ts, docs/analytics.md).
@@ -22,7 +23,7 @@ test.beforeEach(async ({ page }) => {
 const RECORDER = `
   const c = (window.__calls = window.__calls || []);
   const rec = (n) => (p) => c.push([n, p]);
-  export const initAfterConsent = () => c.push(['initAfterConsent']);
+  export const start = (consented) => c.push(['start', consented]);
   export const optOut = () => c.push(['optOut']);
   export const trackPageViewed = rec('trackPageViewed');
   export const trackCtaClicked = rec('trackCtaClicked');
@@ -200,18 +201,31 @@ test.describe('what GA4 receives', () => {
     expect(JSON.stringify([await calls(page), await gaEvents(page)])).not.toContain('ada@');
   });
 
-  test('before consent a sign-up sends nothing to GA4 or PostHog', async ({ page }) => {
-    const wire = await stubWire(page, { measureHere: true });
+  test('before consent a sign-up is counted cookieless, without the address', async ({ page }) => {
+    await stubWire(page, { measureHere: true });
     await page.goto('/newsletter/');
     const form = page.locator('form.q-nlf').first();
     await form.locator('input[type="email"]').fill('ada@acme.example.test');
     await form.locator('input[type="checkbox"]').check();
     await form.locator('button[type="submit"]').click();
     await expect(page.locator('.q-nlok').first()).toBeVisible();
-    await page.waitForTimeout(800);
 
-    expect(wire.gtm).toEqual([]);
-    expect(await calls(page)).toEqual([]);
-    expect(await queue(page)).toEqual([]);
+    await expect.poll(() => gaEvents(page)).toContainEqual(['newsletter_signup', { signup_location: 'nl-top' }]);
+    expect(JSON.stringify([await calls(page), await gaEvents(page)])).not.toContain('ada@');
+    await expectCookieless(page);
   });
+
+  for (const signal of ['doNotTrack', 'globalPrivacyControl'] as const) {
+    test(`${signal} without an accept loads nothing`, async ({ page }) => {
+      const wire = await stubWire(page, { measureHere: true });
+      await page.addInitScript((name) => {
+        Object.defineProperty(Navigator.prototype, name, { get: () => (name === 'doNotTrack' ? '1' : true), configurable: true });
+      }, signal);
+      await page.goto('/about/');
+      await page.waitForTimeout(1500);
+      expect(wire.gtm).toEqual([]);
+      expect(await calls(page)).toEqual([]);
+      expect(await queue(page)).toEqual([]);
+    });
+  }
 });

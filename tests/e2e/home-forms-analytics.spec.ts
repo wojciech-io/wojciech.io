@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { expectCookieless } from './consent-state';
 
 /**
  * Measurement and the CTAs have to work on every page, and neither shows in a green build.
@@ -25,7 +26,7 @@ test.setTimeout(60_000);
 
 const RECORDER = `
   const c = (window.__calls = window.__calls || []);
-  export const initAfterConsent = () => c.push(['initAfterConsent']);
+  export const start = (consented) => c.push(['start', consented]);
   export const optOut = () => c.push(['optOut']);
   export const trackPageViewed = (p) => c.push(['trackPageViewed', p]);
   export const trackCtaClicked = (p) => c.push(['trackCtaClicked', p]);
@@ -115,25 +116,26 @@ for (const { path, least } of PAGES) test.describe(`${path}: click tracking and 
     }
   });
 
-  test('before consent nothing is requested, and declining keeps it that way', async ({ page }) => {
+  test('before consent the visit is counted cookieless, and declining keeps it that way', async ({ page }) => {
     const wire = await stubThirdParties(page);
     await page.goto(path);
     await page.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' })); // the consent bar waits while it would sit on the Home prompt
     await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'shown');
-    await page.waitForTimeout(1500);
-    expect(wire.gtm, 'gtag requested before consent').toEqual([]);
-    expect(wire.thirdParty.filter((h) => /google|posthog/.test(h))).toEqual([]);
+    await expect.poll(async () => (await calls(page)).some((c) => c[0] === 'trackPageViewed')).toBe(true);
+    expect(wire.gtm).toEqual(['/gtag/js?id=G-4ED804XJLP']);
+    await expectCookieless(page);
 
     await page.locator('#cookie-decline').click();
-    await page.waitForTimeout(1500);
-    expect(wire.gtm).toEqual([]);
-    expect(wire.thirdParty.filter((h) => /google|posthog/.test(h))).toEqual([]);
+    await page.waitForTimeout(800);
+    await expectCookieless(page);
+    expect((await calls(page)).filter((c) => c[0] === 'trackPageViewed')).toHaveLength(1);
   });
 
   test('accepting loads GA4 with the configured id and sends the page view', async ({ page }) => {
     const wire = await stubThirdParties(page);
     await page.goto(path);
     await page.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' })); // the consent bar waits while it would sit on the Home prompt
+    await expect.poll(() => wire.gtm).toEqual(['/gtag/js?id=G-4ED804XJLP']);
     await page.locator('#cookie-accept').click();
 
     await expect.poll(() => wire.gtm).toEqual(['/gtag/js?id=G-4ED804XJLP']);
@@ -142,8 +144,10 @@ for (const { path, least } of PAGES) test.describe(`${path}: click tracking and 
       ((window as any).dataLayer ?? []).map((e: any) => [Object.prototype.toString.call(e), e[0], e[1] instanceof Date ? 'Date' : e[1]]),
     );
     expect(layer).toEqual([
+      ['[object Arguments]', 'consent', 'default'],
       ['[object Arguments]', 'js', 'Date'],
       ['[object Arguments]', 'config', 'G-4ED804XJLP'],
+      ['[object Arguments]', 'consent', 'update'],
     ]);
     await expect.poll(async () => (await calls(page)).some((c) => c[0] === 'trackPageViewed')).toBe(true);
   });
