@@ -1,7 +1,7 @@
 ---
-title: "Google Ads AI Management Dashboard: zastąpienie natywnego interfejsu kokpitem decyzyjnym"
+title: "Własny panel do Google Ads, który mówi, co zrobić teraz"
 seoTitle: "Własny panel zamiast interfejsu Google Ads"
-description: "Dlaczego zamiast korzystać z natywnego UI zbudowałem dashboard do zarządzania Google Ads oparty na AI i jak wygląda jego architektura od środka."
+description: "Zbudowałem własny panel do Google Ads. Pokazuje, którą kampanię zatrzymać, którą sprawdzić, a którą skalować. Opisuję, jak działa i co zrobiłbym inaczej."
 publishedAt: "2026-03-22"
 tags:
   - AI
@@ -15,63 +15,63 @@ draft: false
 locale: "pl"
 translationOf: "google-ads-ai-management-dashboard-guide"
 tldr:
-  - "Interfejs Google Ads jest zoptymalizowany pod przychody Google, nie pod decyzje operatora"
-  - "Spendra zbiera budżet, ROAS, dopasowanie do ICP, alerty i kolejne kroki w jednym miejscu"
-  - "Zbudowany w React z lekkim backendem odpytującym Ads API w tle"
-  - "Operator widzi co zatrzymać, co przeanalizować, co skalować. Bez szukania po raportach"
+  - "Interfejs Google Ads powstał po to, żeby zarabiało Google, a nie po to, żeby ułatwić ci decyzje"
+  - "Spendra zbiera w jednym miejscu budżet, ROAS, dopasowanie do ICP, alerty i następne kroki"
+  - "Działa na Reakcie i małym backendzie, który w tle pobiera dane z Ads API"
+  - "Od razu widzisz, co zatrzymać, co sprawdzić i co skalować, bez szukania po raportach"
 ---
 
-Interfejs Google Ads nie jest zbudowany do podejmowania decyzji. Jest zbudowany do konfiguracji. To różnica, która ma znaczenie.
+W interfejsie Google Ads wygodnie się konfiguruje, ale trudno podjąć decyzję.
 
-Wchodzisz do Ads żeby sprawdzić wyniki. Kończy się na klikaniu przez pięć zakładek, porównywaniu liczb w dwóch oknach przeglądarki i budowaniu modelu mentalnego, który wyparowuje do następnej sesji. Kluczowe pytanie: "co powinienem teraz zrobić?", nigdy nie dostaje odpowiedzi.
+Wchodzisz, żeby sprawdzić wyniki. Klikasz przez pięć zakładek, porównujesz liczby w dwóch oknach przeglądarki i układasz sobie w głowie obraz, którego przy następnym logowaniu już nie pamiętasz. Na pytanie „co mam teraz zrobić?” dalej nie masz odpowiedzi.
 
-Spendra to moja próba odpowiedzi na nie.
+Dlatego zbudowałem Spendrę.
 
-## Problem z dashboardami reklamowymi
+## Czego brakuje zwykłym dashboardom
 
-Większość dashboardów (Supermetrics, Looker, Data Studio) daje ci więcej danych w ładniejszych wykresach. To nie jest ten problem. Problem leży w przepaści między "tu masz ROAS według kampanii" a "tu masz co z tym zrobić".
+Większość dashboardów (Supermetrics, Looker, Data Studio) pokazuje więcej danych na ładniejszych wykresach. Widzisz ROAS każdej kampanii, ale nadal nie wiesz, co z nim zrobić.
 
-Decyzje, które mają znaczenie w płatnych kampaniach, są powtarzalne i w większości logiczne:
+Tymczasem ważne decyzje w płatnych kampaniach powtarzają się i zwykle da się je podjąć logicznie:
 
-- Które kampanie spalają budżet bez ruchu dopasowanego do ICP?
-- Które słowa kluczowe mają wysoki CTR, ale niską konwersję i dlaczego?
-- Gdzie jest przestrzeń do skalowania bez malejących zwrotów?
-- Co jest zepsute, a jeszcze tego nie zauważyłem?
+- Które kampanie wydają budżet na ruch spoza ICP?
+- Które słowa kluczowe mają wysoki CTR i niską konwersję, i dlaczego?
+- Gdzie można zwiększyć budżet bez spadku zwrotu?
+- Co się zepsuło, a jeszcze tego nie widzę?
 
-Te pytania mają odpowiedzi. Odpowiedzi są w danych. Żeby je dostać, potrzebny jest albo dobry analityk robiący codzienne przeglądy, albo system, który robi to automatycznie.
+Odpowiedzi są w danych. Codziennie może ich szukać dobry analityk albo może to robić system.
 
 ## Jak wygląda Spendra
 
-Interfejs ma trzy sekcje:
+Panel ma trzy części:
 
-**Kolejka decyzji**: priorytetyzowana lista działań: "Zatrzymaj [Kampanię X], poniżej progu ICP przez 7 dni." "Zwiększ budżet [Kampanii Y] o 20%, ROAS 4.2, headroom potwierdzony." Każda pozycja ma dane wspierające inline. Jeden klik żeby działać, jeden żeby odłożyć.
+**Kolejka decyzji**: lista działań od najważniejszego. „Zatrzymaj [Kampanię X], od 7 dni poniżej progu ICP”. „Zwiększ budżet [Kampanii Y] o 20%, ROAS 4,2, jest miejsce na wzrost”. Przy każdej pozycji są dane, na których się opiera. Jednym kliknięciem ją wykonujesz, jednym odkładasz.
 
-**Tablica statusu kampanii**: wszystkie aktywne kampanie ze wskaźnikami stanu: zdrowa, poniżej oczekiwań, wstrzymana, wymaga przeglądu. Kodowane kolorami. Bez wykresów, bez trendów: tylko bieżący stan.
+**Stan kampanii**: wszystkie aktywne kampanie z oznaczeniem kolorem: w porządku, poniżej oczekiwań, wstrzymana, do sprawdzenia. Nie ma tu wykresów ani trendów, tylko to, co jest teraz.
 
-**Szyna alertów**: anomalie budżetowe, nagłe spadki CTR, problemy z tempem wydatków. Rzeczy, których złapanie normalnie wymaga codziennego przeglądu.
+**Alerty**: nietypowe wydatki, nagłe spadki CTR, zbyt szybkie albo zbyt wolne wydawanie budżetu. Żeby wyłapać to ręcznie, trzeba by sprawdzać konto codziennie.
 
-## Warstwa ICP
+## Dopasowanie do ICP
 
-Część, która zabrała najwięcej czasu, to dopasowanie ICP. Nie każdy ruch warto kupować nawet przy rentownym ROAS. Jeśli działasz w B2B SaaS, franczyzie QSR lub jakimkolwiek segmencie, gdzie profil kupującego ma znaczenie, surowy wolumen konwersji to mylący sygnał.
+Najdłużej budowałem dopasowanie do ICP. Nie każdy ruch warto kupować, nawet przy dobrym ROAS. W B2B SaaS, w sieci franczyzowej QSR i wszędzie, gdzie liczy się to, kto kupuje, sama liczba konwersji wprowadza w błąd.
 
-Dodałem prostą warstwę definicji ICP: branża, wielkość firmy, rola. System krzyżuje sygnały z poziomu kampanii (frazy wyszukiwania, strona docelowa, stanowiska konwertujących tam gdzie dostępne) z definicją ICP i flaguje rozbieżności. To wyłapuje kampanie, które wyglądają rentownie, ale przyciągają zły segment.
+Dodałem więc prostą definicję ICP: branża, wielkość firmy, rola. System porównuje z nią dane z kampanii, czyli wyszukiwane frazy, stronę docelową i, jeśli są dostępne, stanowiska osób, które skonwertowały. Oznacza to, co nie pasuje. Tak wychodzą na jaw kampanie, które wyglądają na rentowne, ale przyciągają nie tych klientów.
 
-## Architektura
+## Jak to jest zbudowane
 
-Backend jest minimalny: lekki serwis Node ze schedulowanym odpytywaniem Ads API, mała instancja Postgres na historię i zestaw funkcji scoringowych opartych na regułach. Żadnego modelu ML. "Inteligencja" to zakodowane reguły: naruszenia progów, przełamania trendów, sygnały niedopasowania ICP. Prosta logika stosowana konsekwentnie bije drogie modele stosowane niekonsekwentnie.
+Backend jest mały: serwis w Node, który według harmonogramu pobiera dane z Ads API, niewielka baza Postgres na historię i zestaw reguł oceny. Nie ma tu modelu ML. System sprawdza przekroczone progi, załamania trendów i ruch, który nie pasuje do ICP. Proste reguły stosowane codziennie dają więcej niż drogi model używany od czasu do czasu.
 
-Frontend to React z ciasnym kontraktem danych. Bez zbędnych abstrakcji: każdy widok odpowiada na konkretne pytanie operatora.
+Frontend jest w Reakcie i dostaje tylko te dane, których potrzebuje. Każdy widok odpowiada na jedno konkretne pytanie.
 
-## Co bym zrobił inaczej
+## Co zrobiłbym inaczej
 
-Największa rzecz, której nie doceniłem, to złożoność autoryzacji w Ads API. Obsługa odświeżania OAuth dla wielu kont jest naprawdę irytująca. Odseparowałbym to wcześniej.
+Najbardziej nie doceniłem logowania do Ads API. Odświeżanie OAuth dla wielu kont jest naprawdę uciążliwe i powinienem był wcześniej wydzielić je do osobnego modułu.
 
-Zacząłbym też od szyny alertów jako MVP, nie od pełnego kokpitu. Najwyżej wyceniane działanie to wczesne wykrywanie problemów. Kolejka optymalizacji przychodzi na drugim miejscu.
+Zacząłbym też od samych alertów, a resztę panelu zbudował później. Najwięcej daje szybkie wykrycie problemu, a dopiero potem lista usprawnień.
 
-## Wniosek
+## Czy warto
 
-Narzędzia klasy operatorskiej dla płatnych kampanii nie muszą być drogie ani skomplikowane. Interfejs Google Ads się nie zmieni: nie mają żadnego powodu, żeby pomagać ci wydawać mniej efektywnie. Zbuduj warstwę, która służy twoim decyzjom, nie ich interfejsowi.
+Własne narzędzie do płatnych kampanii nie musi być drogie ani skomplikowane. Google nie zmieni swojego interfejsu, bo nie ma powodu pomagać ci wydawać mniej. Możesz za to zbudować panel, który pomaga tobie.
 
 ---
 
-**Powiązane:** [B2B Revenue System Design: jak operatorzy myślą o wzroście inaczej](/pl/insights/b2b-revenue-system-design-operator-framework/)
+**Powiązane:** [Kampania kończy się razem z siłami zespołu, system działa dalej](/pl/insights/b2b-revenue-system-design-operator-framework/)
