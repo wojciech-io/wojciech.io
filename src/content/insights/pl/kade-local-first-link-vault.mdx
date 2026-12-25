@@ -1,6 +1,6 @@
 ---
 title: "Zakładka w przeglądarce to zły punkt wyjścia"
-description: "Dlaczego zbudowałem Kade jako lokalny sejf na linki: prywatną kolejkę dla adresów, które potrzebują kontekstu, zanim otworzysz je ponownie."
+description: "Kade to lokalny sejf na linki. Przy każdym adresie trzyma notatkę, ocenę i podgląd, więc po tygodniu nadal wiesz, po co go zapisałeś."
 publishedAt: "2026-05-30"
 tags:
   - Products
@@ -15,101 +15,101 @@ coverImage: "/images/insights/kade-local-first-link-vault.webp"
 locale: "pl"
 translationOf: "kade-local-first-link-vault"
 tldr:
-  - "Zakładki pamiętają URL. Rzadko pamiętają, dlaczego ten URL miał znaczenie."
-  - "Kade traktuje zapisane linki jako kolejkę z notatkami, ocenami, kategoriami, podglądami i historią wizyt."
-  - "Publiczna strona produktu jest czysta; prywatny sejf i wygenerowane dane o linkach zostają lokalnie."
+  - "Zakładka zapisuje adres strony. Nie zapisuje, dlaczego była ci potrzebna."
+  - "Kade układa zapisane linki w kolejkę z notatkami, ocenami, kategoriami, podglądami i historią wizyt."
+  - "Na publicznej stronie produktu nie ma żadnych prywatnych danych. Sejf i wszystko, co Kade wygeneruje o linkach, zostaje na twoim komputerze."
 ---
 
-Większość produktów do zakładek rozwiązuje łatwą część: trzymaj URL gdzieś pod ręką. [Raindrop](https://raindrop.io/), [Pocket](https://getpocket.com/), zakładki przeglądarki: wszystkie przechowują link. Żaden z nich nie przechowuje powodu.
+Większość aplikacji do zakładek robi łatwą część: trzyma adres pod ręką. [Raindrop](https://raindrop.io/), [Pocket](https://getpocket.com/) i zakładki przeglądarki zapisują link. Powodu, dla którego go zapisałeś, nie zapisuje żadna z nich.
 
-To wystarcza, dopóki lista nie staje się researchem, sourcingiem, porównaniem, prywatnym materiałem referencyjnym albo czymkolwiek, co wymaga oceny kilka dni później. Wtedy przeglądarka ma jedną rzecz, którą łatwo odzyskać, a brakuje tej, która jest kosztowna: kontekstu.
+To wystarcza, dopóki lista nie zamieni się w research, szukanie dostawców, porównanie albo prywatne materiały, do których wracasz po kilku dniach, żeby coś ocenić. Adres wtedy masz. Brakuje kontekstu, a jego odtworzenie zajmuje najwięcej czasu.
 
-Kade powstało z tej luki.
+Dlatego zbudowałem Kade.
 
-To lokalny sejf na linki, które potrzebują powodu dołączonego do siebie. Nie publiczny feed do czytania później. Nie chmurowy menedżer haseł. Prywatna kolejka, w której link może nieść rzeczy, które czynią go użytecznym potem: kategorię, miesięczny drop, notatkę, ocenę, najlepsze fragmenty, podgląd i historię wizyt.
+To lokalny sejf na linki, przy których trzeba zapisać powód. Nie służy do publicznego odkładania artykułów na później ani do trzymania haseł w chmurze. Jest prywatną kolejką, w której link ma przy sobie to, co przyda się potem: kategorię, miesiąc, notatkę, ocenę, najlepsze fragmenty, podgląd i historię wizyt.
 
 <PullQuote>
-URL to nie pamięć. Pamięcią jest powód, dla którego go zapisałeś.
+Sam adres niewiele ci przypomni. Zapisz też powód, dla którego go zachowałeś.
 </PullQuote>
 
 ## Problem z zakładkami
 
-Zakładki przeglądarki są dobre dla stabilnych destynacji: logowanie do banku, strona dokumentacji, narzędzie otwierane co tydzień.
+Zakładki przeglądarki sprawdzają się przy stałych adresach: logowaniu do banku, dokumentacji, narzędziu, które otwierasz co tydzień.
 
-Są znacznie słabsze dla linków, które są częścią myślenia. Link zapisany w trakcie researchu ma więcej stanu niż przeglądarka przechowuje.
+Gorzej radzą sobie z linkami, nad którymi jeszcze myślisz. Przy linku z researchu masz w głowie dużo więcej, niż przeglądarka potrafi zapisać.
 
 <BeforeAfter
   label="Czego nie zapamiętuje zakładka"
-  before={{ title: "Zakładka w przeglądarce", body: "Zapisuje adres. Gubi powód, dla którego go zapisałeś, z czym się wiąże, czy już go przeczytałeś i jak bardzo był ważny.", caption: "Wystarczy do logowania. Za mało do researchu." }}
-  after={{ title: "Wpis w skarbcu Kade", body: "Adres, kategoria, koszyk miesięczny, notatka, ocena, podgląd, historia wejść, status źródła. Link niesie kontekst, dzięki któremu przyda się później.", caption: "Przypomnienie, nie przechowywanie." }}
+  before={{ title: "Zakładka w przeglądarce", body: "Zapisuje adres. Nie wiesz potem, po co go zapisałeś, z czym się wiąże, czy już go czytałeś i czy był ważny.", caption: "Wystarczy do logowania. Za mało do researchu." }}
+  after={{ title: "Wpis w sejfie Kade", body: "Adres, kategoria, miesiąc, notatka, ocena, podgląd, historia wejść i status źródła. Po tygodniu nadal wiesz, do czego był ci potrzebny.", caption: "Przypomina, po co zapisałeś link." }}
 />
 
-Gdy ten kontekst znika, link znów staje się pracą. Otwierasz go, skanujesz, przypominasz sobie połowę pierwotnego powodu, potem decydujesz, czy nadal ma znaczenie.
+Bez tego kontekstu każdy link to znowu praca. Otwierasz go, przeglądasz, przypominasz sobie połowę powodu i dopiero wtedy decydujesz, czy nadal jest ci potrzebny.
 
-To jest marnotrawstwo, które Kade ma eliminować.
+Kade ma ci tę pracę oszczędzić.
 
-## Kade traktuje linki jako obiekty operacyjne
+## Kade zaczyna od tego, czym trzeba się zająć
 
-Produkt otwiera się na dashboardzie, bo pierwsze pytanie nie brzmi "co zapisałem?"
+Po uruchomieniu widzisz dashboard, a nie listę wszystkiego, co zapisałeś.
 
-Lepsze pierwsze pytanie: "co wymaga uwagi teraz?"
+Od razu wiesz, które linki czekają na ciebie teraz.
 
-To zmienia interfejs. Dashboard pokazuje kondycję kolejki, kategorie i zaległą pracę. Widok linka niesie cięższą powierzchnię: podglądy, komentarze, oceny, status źródła i najlepsze fragmenty. Otwarte linki przesuwają się w dół zamiast znikać, więc sejf zachowuje pamięć bez udawania, że każdy link jest równie pilny.
+Dashboard pokazuje stan kolejki, kategorie i zaległości. W widoku linka jest cała reszta: podgląd, komentarze, ocena, status źródła i najlepsze fragmenty. Otwarte linki spadają niżej, ale nie znikają, więc nadal je znajdziesz, a nie zasłaniają tych pilniejszych.
 
-Model pracy jest prosty:
+Praca z linkiem wygląda tak:
 
 <Steps items={[
   { title: "Wrzuć link albo zaimportuj paczkę", body: "Pojedynczy adres, wklejenie ze schowka albo import CSV. Linki od razu trafiają do kolejki." },
-  { title: "Nadaj kategorię, koszyk miesięczny i status źródła", body: "Każdy link dostaje tagi przy wejściu. Żadnych sierot dryfujących po płaskiej liście." },
-  { title: "Dorzuć krótką notatkę, ocenę i podpowiedzi", body: "Kontekst, dzięki któremu link przyda się za tydzień, a nie tylko da się go znaleźć." },
-  { title: "Wygeneruj podglądy lokalnie", body: "Miniatura i metadane wyciągane na urządzeniu. Bez chmury, bez scrapowania przez kogoś trzeciego." },
-  { title: "Śledź wejścia i spychaj otwarte niżej", body: "Przeczytane linki opadają. Świeże zostają na wierzchu. Kolejka porządkuje się sama." },
+  { title: "Nadaj kategorię, miesiąc i status źródła", body: "Każdy link opisujesz od razu, więc nic nie ginie na jednej długiej liście." },
+  { title: "Dorzuć krótką notatkę, ocenę i podpowiedzi", body: "Za tydzień będziesz wiedzieć, co z tym linkiem zrobić." },
+  { title: "Wygeneruj podglądy lokalnie", body: "Miniatura i metadane powstają na twoim urządzeniu. Żadna chmura ani zewnętrzna usługa nie czyta za ciebie tych stron." },
+  { title: "Otwarte linki spadają niżej", body: "Kade zapisuje wejścia. Przeczytane linki schodzą w dół, nowe zostają na górze, a ty niczego nie układasz ręcznie." },
 ]} />
 
-To bliżej małego systemu operacyjnego niż folderu z zakładkami.
+Folder z zakładkami tego nie potrafi.
 
 ## Dlaczego local-first
 
-Sejf na linki może być wrażliwy nawet wtedy, gdy nie przechowuje haseł.
+Lista linków bywa poufna, nawet jeśli nie ma w niej haseł.
 
-Kształt zapisanej listy linków może ujawnić projekty, intencje komercyjne, nawyki, timing i prywatne zainteresowania. To sprawia, że model przechowywania jest decyzją produktową, nie detalem implementacyjnym.
+Można z niej wyczytać, nad czym pracujesz, co chcesz kupić, jakie masz nawyki i czym interesujesz się prywatnie. Dlatego o tym, gdzie trzymać dane, zdecydowałem na samym początku, razem z tym, co aplikacja ma robić.
 
-Kade trzyma roboczy sejf lokalnie i szyfruje go. Publiczna strona nie zawiera zawartości sejfu, importów zakładek, wygenerowanych manifestów miniatur, prywatnych seedów ani lokalnych danych odzyskiwania. Strona marketingowa wyjaśnia produkt; nie publikuje grafu linków użytkownika przez przypadek.
+Kade trzyma sejf na twoim komputerze i go szyfruje. Na publicznej stronie nie ma zawartości sejfu, importów zakładek, list wygenerowanych miniatur, prywatnych danych startowych ani lokalnych danych do odzyskiwania. Strona tylko opisuje produkt i nie ujawnia przypadkiem niczyich linków.
 
-Ta granica ma znaczenie.
+Pilnuję, żeby tak zostało.
 
-## Wersja na Maca to właściwa ścieżka bezpieczeństwa
+## Dlaczego bezpieczeństwo oprę na wersji na Maca
 
-Wersja webowa jest przydatna do iteracji workflow. Szybko potwierdza model: dashboard na pierwszym planie, skategoryzowane linki, zaszyfrowany lokalny rekord, podglądy we właściwym miejscu, historia wizyt i eksport/import.
+W wersji webowej szybko sprawdzam, jak się z tego korzysta. Pomysł już się w niej potwierdził: dashboard na początku, linki w kategoriach, zaszyfrowany lokalny zapis, podglądy na swoim miejscu, historia wizyt oraz eksport i import.
 
-Ale poważny model odblokowywania należy do natywnej aplikacji.
+Porządne odblokowywanie sejfu wymaga jednak aplikacji natywnej.
 
-Na macOS Kade może używać [Touch ID](https://developer.apple.com/documentation/localauthentication), kluczy chronionych Keychain, procesu synchronizacji w tle i lokalnego pipeline'u metadanych, nie obciążając JavaScriptu w przeglądarce większą odpowiedzialnością, niż powinien mieć. To właściwy podział: web do szybkiego kształtowania produktu, natywny macOS do trwałego bezpieczeństwa i pracy w tle.
+Na macOS Kade może używać [Touch ID](https://developer.apple.com/documentation/localauthentication), kluczy chronionych w Keychain, synchronizacji w tle i lokalnego pobierania metadanych. JavaScript w przeglądarce nie powinien za to odpowiadać. W wersji webowej sprawdzam więc pomysły, a bezpieczeństwo i praca w tle należą do aplikacji na Maca.
 
-## Zasada projektowa
+## Jak projektuję Kade
 
-Kade powinno dawać poczucie prywatności, zanim zacznie robić wrażenie.
+Kade ma przede wszystkim dawać poczucie prywatności. Efektowny wygląd jest na drugim miejscu.
 
-To oznacza oszczędny ekran blokady, spokojny język produktu, nawigację z dashboardem na pierwszym miejscu i podglądy tylko tam, gdzie pomagają w rozpoznawaniu. Aplikacja nie powinna ogłaszać każdego detalu bezpieczeństwa na ekranie logowania. Powinna użyć wystarczająco tekstu, by wyznaczyć granicę, a potem zejść z drogi.
+Ekran blokady jest więc oszczędny, teksty spokojne, na początku jest dashboard, a podglądy są tylko tam, gdzie pomagają rozpoznać link. Ekran logowania nie wylicza wszystkich zabezpieczeń. Mówi w kilku słowach, że to prywatne miejsce, i wpuszcza cię dalej.
 
-Ta sama zasada dotyczy strony publicznej: pokaż produkt, wyjaśnij model działania, trzymaj prywatne dane na zewnątrz.
+Tak samo zrobiłem publiczną stronę: pokazuje produkt, wyjaśnia, jak działa, i nie zawiera prywatnych danych.
 
 ## Aktualny status
 
 <Tabs tabs={[
-  { label: "Wydane", content: "Lokalny skarbiec webowy, natywny prototyp na macOS, zestaw ikon produktu, czysty publiczny landing, szyfrowany eksport i import, ścieżka odzyskiwania i resetu, dokumentacja bezpieczeństwa." },
-  { label: "Następne", content: "Natywne podpisywanie i pakowanie, mocniejsze odblokowanie przez Touch ID i Keychain, szyfrowana synchronizacja między urządzeniami, lepszy worker podglądów z lokalnym generowaniem miniatur." },
-  { label: "Poza planem", content: "Synchronizacja do cudzych serwerów, funkcje społecznościowe, wtyczka do przeglądarki (to przeglądarka jest problemem, a nie rozwiązaniem)." },
+  { label: "Wydane", content: "Lokalny sejf w wersji webowej, natywny prototyp na macOS, zestaw ikon, publiczna strona bez prywatnych danych, szyfrowany eksport i import, odzyskiwanie i reset, dokumentacja bezpieczeństwa." },
+  { label: "Następne", content: "Podpisywanie i pakowanie aplikacji na Maca, mocniejsze odblokowanie przez Touch ID i Keychain, szyfrowana synchronizacja między urządzeniami, lepsze podglądy z miniaturami robionymi lokalnie." },
+  { label: "Poza planem", content: "Synchronizacja do cudzych serwerów, funkcje społecznościowe, wtyczka do przeglądarki (to od przeglądarki chciałem uciec)." },
 ]} />
 
-Następna użyteczna praca to natywna: podpisywanie, pakowanie, silniejszy unlock przez Touch ID/Keychain, szyfrowana synchronizacja i lepszy worker podglądów.
+Teraz pracuję nad wersją na Maca: podpisywaniem, pakowaniem, mocniejszym odblokowaniem przez Touch ID i Keychain, szyfrowaną synchronizacją i lepszymi podglądami.
 
-Do tego czasu kierunek produktu jest jasny: zakładki jako przypominanie, nie przechowywanie. Stronę produktu znajdziesz pod [/apps/kade/](/apps/kade/), a historię budowy NotchCue (innej natywnej aplikacji macOS z tego samego warsztatu) w [artykule o teleprompterze](/pl/insights/macos-teleprompter-macbook-notch-native-app/).
+Zakładka ma przypominać, po co ją zapisałeś, i tego się trzymam. Stronę produktu znajdziesz pod [/apps/kade/](/apps/kade/), a historię NotchCue, mojej drugiej aplikacji na Maca, w [artykule o teleprompterze](/pl/insights/macos-teleprompter-macbook-notch-native-app/).
 
 <CTABand
   kicker="Następny krok"
   heading="Kade to prywatny sejf na linki."
-  subtext="Local-first przestrzeń na linki, które potrzebują kontekstu, zanim znów je otworzysz."
+  subtext="Linki trzymasz lokalnie, razem z notatką, po co je zapisałeś."
   cta="Zobacz Kade"
   ctaHref="/apps/kade/"
   ctaSecondary="Zobacz wszystkie aplikacje"
