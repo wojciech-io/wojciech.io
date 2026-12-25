@@ -1,0 +1,166 @@
+---
+title: "Sonnet 5 ist pro Token 33% günstiger als Sonnet 4.6. Pro Textseite sind es eher 13%."
+seoTitle: "Claude Sonnet 4.6 und Sonnet 5: echter Preis, Umstieg?"
+description: "Sonnet 5 kostet $2 / $10 statt $3 / $15, aber sein Tokenizer erzeugt für denselben Text etwa 30% mehr Token. Die echte Ersparnis und was beim Umstieg bricht."
+publishedAt: "2026-09-16"
+updatedAt: "2026-12-22"
+tags:
+  - AI
+  - Claude
+  - AI Systems
+models:
+  - "Claude Sonnet 4.6"
+  - "Claude Sonnet 5"
+category: "AI Systems"
+coverType: "chart"
+featured: false
+draft: false
+sources:
+  - url: "https://platform.claude.com/docs/en/about-claude/pricing"
+    checkedAt: "2026-09-16"
+  - url: "https://platform.claude.com/docs/en/about-claude/pricing"
+    checkedAt: "2026-09-16"
+  # The table footnotes on this page are rendered client-side and never reach
+  # the HTML the checker reads. The same page served as markdown carries them.
+  - url: "https://platform.claude.com/docs/en/about-claude/models/overview.md"
+    checkedAt: "2026-09-16"
+  - url: "https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v4-3"
+    checkedAt: "2026-09-16"
+tldr:
+  - "Sonnet 5 kostet laut Liste $2 / $10 pro Million Token, Sonnet 4.6 $3 / $15. Das liest sich wie 33% weniger auf beiden Seiten."
+  - "Laut Anthropics Preisseite nutzen Modelle ab Claude 4.7 einen neueren Tokenizer, der für denselben Text etwa 30% mehr Token erzeugt. Sonnet 4.6 nutzt den alten. Pro Textseite beträgt die Ersparnis eher 13%."
+  - "Ein Upgrade ist es trotzdem in allem, was ich messen kann: günstiger pro Seite, etwa doppelt so schnell mit 79.5 gegen 40.4 Token pro Sekunde und höher im Index von Artificial Analysis."
+  - "Was bricht, ist das Thinking. Erweitertes Thinking mit budget_tokens ist bei Sonnet 4.6 veraltet und wird von späteren Modellen nicht akzeptiert. Code, der es setzt, muss vor der Modell-ID geändert werden."
+faq:
+  - q: "Ist Sonnet 5 günstiger als Sonnet 4.6?"
+    a: "Ja, aber weniger, als die Preisliste vermuten lässt. Sonnet 5 kostet $2 pro Million Input-Token und $10 Output gegen $3 und $15 bei Sonnet 4.6, also 33% weniger. Sonnet 5 nutzt aber den neueren Tokenizer, der mit Claude Opus 4.7 kam und für denselben Text etwa 30% mehr Token erzeugt. Pro Textseite sind $2 mal 1.3 gleich $2.60 gegen $3 beim Input und $10 mal 1.3 gleich $13 gegen $15 beim Output, eine Ersparnis von etwa 13%. Der genaue Wert hängt von Ihren Inhalten ab."
+  - q: "Soll ich von Claude Sonnet 4.6 auf Sonnet 5 umsteigen?"
+    a: "Ja, für fast jede Arbeit. Es ist pro Textseite günstiger, in der Messung von Artificial Analysis etwa doppelt so schnell und liegt im dortigen Index höher. Entfernen Sie vor dem Wechsel der Modell-ID jede Konfiguration für erweitertes Thinking mit budget_tokens, denn Modelle nach der Generation 4.6 akzeptieren sie nicht. Und prüfen Sie jede Kostenprognose neu, die mit 33% Ersparnis gerechnet hat."
+  - q: "Warum verbraucht Sonnet 5 mehr Token als Sonnet 4.6?"
+    a: "Weil sich der Tokenizer geändert hat. Laut Anthropics Preisseite nutzen Claude 4.7 und spätere Modelle einen neueren Tokenizer, der für denselben Text etwa 30% mehr Token erzeugt, während Sonnet 4.6 und frühere den bisherigen verwenden. Derselbe Prompt und dieselbe Antwort werden als mehr Token gezählt. Ein Vergleich pro Token überschätzt deshalb die Ersparnis."
+  - q: "Was bricht beim Wechsel von Sonnet 4.6 zu Sonnet 5?"
+    a: "Prüfen Sie die Thinking-Konfiguration. Erweitertes Thinking mit dem Typ enabled und einem Wert für budget_tokens ist bei Sonnet 4.6 veraltet und wird von späteren Modellen nicht akzeptiert. Sie nutzen adaptives Thinking, gesteuert über einen Effort-Parameter. Jede Anfrage, die noch budget_tokens sendet, muss vor dem Wechsel angepasst werden."
+coverImage: "/images/insights/claude-sonnet-4-6-vs-sonnet-5.webp"
+locale: "de"
+translationOf: "claude-sonnet-4-6-vs-sonnet-5"
+---
+
+<Callout type="note" title="Claude Sonnet 5.5 hat Sonnet 5 abgelöst">
+  Anthropic hat Claude Sonnet 5.5 am 28. September 2026 zum selben Preis wie Sonnet 5 veröffentlicht, $2 / $10 pro Million Token. Im Intelligence Index v4.3.2 erreicht es 56 gegen 38 bei Sonnet 5. Sonnet 5 steht jetzt auf Anthropics Liste älterer Modelle. Alles Folgende beschreibt weiterhin Sonnet 5. Sonnet 5.6 folgte am 21. Dezember zum selben Preis. Der Schritt dazwischen steht in [Sonnet 5.5 gegen Sonnet 5](/de/insights/claude-sonnet-5-5-vs-claude-sonnet-5/), das aktuelle Modell in [Opus 5.6 gegen Sonnet 5.6](/de/insights/claude-opus-5-6-vs-sonnet-5-6/).
+</Callout>
+
+Sonnet 5 kostet $2 / $10 pro Million Token. Sonnet 4.6 kostet $3 / $15. Ein Drittel weniger auf beiden Seiten.
+
+Diese Zahl landet im Ticket für die Umstellung, und sie ist falsch. Warum, erklärt die Preisseite ganz unauffällig.
+
+<DataTable
+  columns={[
+    { key: "row", label: "" },
+    { key: "old", label: "Claude Sonnet 4.6", align: "center", mono: true },
+    { key: "new", label: "Claude Sonnet 5", align: "center", mono: true }
+  ]}
+  rows={[
+    { row: "Input / Output pro 1M Token", old: "$3 / $15", new: "$2 / $10" },
+    { row: "Tokenizer", old: "Bisheriger", new: "Neuerer, ~30% mehr Token" },
+    { row: "Effektiv pro Seite, Input / Output", old: "$3 / $15", new: "~$2.60 / ~$13" },
+    { row: "Batch, Input / Output pro 1M", old: "$1.50 / $7.50", new: "$1 / $5" },
+    { row: "Ausgabetempo, Token/s", old: "40.4", new: "79.5" },
+    { row: "Intelligence Index v4.3", old: "24.69 (ohne Reasoning)", new: "38.36 (max. Effort)" },
+    { row: "Thinking", old: "Erweitert, veraltet", new: "Adaptiv" }
+  ]}
+  highlight={[2]}
+  caption="Listenpreise, Hinweise zum Tokenizer und Thinking-Modi von Anthropics Preis- und Modellseiten. Die effektive Zeile rechnet mit Anthropics eigener Angabe von etwa 30% und schwankt je nach Inhalt. Tempo und Index von Artificial Analysis, abgerufen am 16. September 2026."
+/>
+
+Lesen Sie die mittlere Zeile. Alles Weitere in diesem Artikel folgt daraus.
+
+## Der Tokenizer frisst den größten Teil der Preissenkung
+
+Auf Anthropics Preisseite steht ein Hinweis, bis zu dem die meisten nie scrollen. Claude 4.7 und spätere Modelle nutzen einen neueren Tokenizer, der für denselben Text etwa 30% mehr Token erzeugt. In einem eigenen Satz steht dann, dass Sonnet 4.6 und frühere Modelle den bisherigen verwenden.
+
+Sonnet 5 nutzt den neuen. Sonnet 4.6 nutzt den alten.
+
+Derselbe Prompt zählt bei Sonnet 5 also als mehr Token. Mit Anthropics eigener Zahl sieht die Rechnung pro Seite so aus:
+
+- Input: $2 × 1.3 = **$2.60** pro vergleichbarer Seite, gegen $3
+- Output: $10 × 1.3 = **$13** pro vergleichbarer Seite, gegen $15
+
+Das sind etwa 13% Ersparnis, nicht 33%. Immer noch eine Ersparnis. Weniger als die Hälfte der im Ticket.
+
+<KeyPoint title="Das Wichtigste">
+  Preise pro Token lassen sich nur zwischen Modellen vergleichen, die Token gleich zählen. Ändert sich der Tokenizer, vergleichen Sie die Kosten pro Seite Ihres eigenen Textes, nie die beiden Zahlen in der Preisliste.
+</KeyPoint>
+
+Die 30% sind Anthropics Näherungswert, und auf derselben Seite steht, dass der genaue Zuwachs vom Inhalt und der Art der Arbeit abhängt. Zählt die Ersparnis in einem Budget, dann zählen Sie Ihre eigenen Prompts mit beiden Modellen, bevor jemand die Prognose unterschreibt.
+
+## Ein Upgrade ist es trotzdem
+
+Schlechter wird Sonnet 5 dadurch nicht. In allem, was ich messen kann, liegt es vorn.
+
+**Günstiger pro Seite**, um rund 13% beim Input wie beim Output.
+
+**Etwa doppelt so schnell.** Artificial Analysis maß Sonnet 5 mit 79.5 Output-Token pro Sekunde und Sonnet 4.6 mit 40.4.
+
+**Höher im Index**, mit einem Vorbehalt. Sonnet 5 erreicht bei maximalem Effort 38.36 im Intelligence Index v4.3. Der Wert für Sonnet 4.6, 24.69, gilt für die Variante ohne Reasoning. Das ist kein Vergleich unter gleichen Bedingungen, deshalb lese ich ihn als Richtung und nicht als Entfernung. Bei 14 Punkten Abstand vertraue ich der Richtung.
+
+Neue Arbeit würde ich nicht auf Sonnet 4.6 lassen. Vorsicht ist beim Wechsel nicht wegen des Modells geboten, sondern wegen des Anfrageformats.
+
+## Was bricht: das Thinking
+
+Anthropics Modellseite beschreibt erweitertes Thinking als den Modus mit dem Thinking-Typ enabled und einem Wert für `budget_tokens`. Dann heißt es, dieser Modus sei bei Claude Opus 4.6 und Claude Sonnet 4.6 veraltet und werde von späteren Modellen nicht akzeptiert.
+
+Sonnet 5 nutzt stattdessen adaptives Thinking. Das Modell entscheidet selbst, wie viel es nachdenkt, und Sie steuern es über einen Effort-Parameter, der standardmäßig auf high steht.
+
+Sendet Ihre Integration `budget_tokens`, ist der Wechsel der Modell-ID keine Änderung in einer Zeile. Die Anfrage ist für einen Modus gebaut, den das neue Modell nicht annimmt.
+
+<DataTable
+  columns={[
+    { key: "check", label: "Vor dem Wechsel" },
+    { key: "why", label: "Warum" }
+  ]}
+  rows={[
+    { check: "Suchen Sie im Code nach budget_tokens", why: "Nach der Generation 4.6 wird erweitertes Thinking nicht akzeptiert. Wechseln Sie zu adaptivem Thinking mit einer Effort-Stufe." },
+    { check: "Zählen Sie die Token an echten Prompts neu", why: "Der neuere Tokenizer erzeugt für denselben Text etwa 30% mehr Token. Kontextbudgets und Grenzen für max_tokens schrumpfen dadurch in der Praxis." },
+    { check: "Rechnen Sie die Kostenprognose neu", why: "Ein Plan mit 33% Ersparnis geht nicht auf. Pro Seite ergeben die Listenpreise eher 13%." },
+    { check: "Prüfen Sie feste Token-Grenzen", why: "Ein Prompt, der bei Sonnet 4.6 bequem passte, zählt bei Sonnet 5 als mehr Token, auch wenn beide das volle Kontextfenster von 1M haben." }
+  ]}
+  caption="Vier Prüfungen in der Reihenfolge, in der ich sie machen würde. Beim ersten Punkt scheitern Anfragen, bei den anderen drei Prognosen."
+/>
+
+Der neue Tokenizer trifft nicht nur Rechnungen, sondern auch Grenzen. Ein Wert für `max_tokens`, der auf den Output von Sonnet 4.6 abgestimmt war, deckt jetzt rund ein Viertel weniger Text ab. Bricht eine Antwort nach dem Wechsel plötzlich ab, sehen Sie zuerst dort nach.
+
+## Wer bei Sonnet 4.6 bleiben sollte
+
+Bei neuer Arbeit fast niemand.
+
+Für das Warten gibt es nur zwei Gründe: eine große Integration rund um `budget_tokens`, die Sie in diesem Quartal nicht ändern können, oder ein Kostenmodell, das vertraglich an die Tokenzählung von Sonnet 4.6 gebunden ist. In beiden Fällen planen Sie die Änderung ein, statt sie zu vermeiden.
+
+Für die Wahl zwischen Sonnet 5 und den Stufen daneben habe ich es mit [Opus 5](/de/insights/claude-sonnet-5-vs-opus-5/), [GPT-5.6 Luna](/de/insights/gpt-5-6-vs-claude-5/) und [GPT-5.6 Terra](/de/insights/claude-sonnet-5-vs-gpt-5-6-terra/) verglichen.
+
+## Was meine Meinung ändern würde
+
+Eine gemessene Tokenzahl aus echter, gemischter Arbeit, die weit von 30% entfernt liegt. Die 13% beruhen ganz auf Anthropics Näherungswert. Kommen Ihre Prompts nur auf 15% mehr Token, steigt die Ersparnis auf etwa 23%.
+
+Ein Indexwert unter gleichen Bedingungen. Eine Variante von Sonnet 4.6 mit Reasoning in v4.3 würde aus der Richtung eine Entfernung machen.
+
+Ein Abschalttermin für Sonnet 4.6. Aus „Planen Sie die Änderung ein“ würde dann eine Frist.
+
+## Häufige Fragen
+
+### Ist Sonnet 5 günstiger als Sonnet 4.6?
+
+Ja, aber weniger, als die Preisliste vermuten lässt. $2 / $10 gegen $3 / $15 sind 33% weniger pro Token, doch der Tokenizer von Sonnet 5 erzeugt für denselben Text etwa 30% mehr Token. Pro Seite bleiben eher 13%.
+
+### Soll ich von Claude Sonnet 4.6 auf Sonnet 5 umsteigen?
+
+Ja, für fast jede Arbeit. Es ist günstiger pro Seite, etwa doppelt so schnell und liegt im Index höher. Entfernen Sie zuerst jede Konfiguration mit `budget_tokens` und rechnen Sie Prognosen neu, die von 33% ausgingen.
+
+### Warum verbraucht Sonnet 5 mehr Token als Sonnet 4.6?
+
+Weil sich der Tokenizer geändert hat. Claude 4.7 und spätere Modelle nutzen einen neueren, der für denselben Text etwa 30% mehr Token erzeugt, Sonnet 4.6 nutzt den bisherigen.
+
+### Was bricht beim Wechsel von Sonnet 4.6 zu Sonnet 5?
+
+Die Thinking-Konfiguration. Erweitertes Thinking mit `budget_tokens` ist bei Sonnet 4.6 veraltet und wird von späteren Modellen nicht akzeptiert. Sie nutzen adaptives Thinking mit einem Effort-Parameter.
+
+Wenn Sie eine Umstellung in einer größeren Codebasis planen, erreichen Sie mich am schnellsten über [die Kontaktseite](/de/contact/).
