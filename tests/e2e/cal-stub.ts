@@ -16,12 +16,19 @@ export interface CalStub {
   free: string[];
 }
 
-const day = (n: number) => new Date(Date.now() + n * 86_400_000).toISOString().slice(0, 10);
+/** The next `n` working days, from the day after tomorrow: the window hides weekends while there is anything else. */
+export function workdays(n: number): string[] {
+  const out: string[] = [];
+  for (let at = Date.now() + 2 * 86_400_000; out.length < n; at += 86_400_000) {
+    if (new Date(at).getUTCDay() % 6) out.push(new Date(at).toISOString().slice(0, 10));
+  }
+  return out;
+}
 
 export async function stubCal(page: Page): Promise<CalStub> {
   const cal: CalStub = {
     bookings: [], slotReads: 0, slots: 'ok', booking: 'ok',
-    free: [2, 3, 6, 9].flatMap((n) => ['08:00', '09:30', '13:00', '16:30'].map((t) => `${day(n)}T${t}:00.000Z`)),
+    free: workdays(7).flatMap((d) => ['08:00', '09:30', '13:00', '16:00'].map((t) => `${d}T${t}:00.000Z`)),
   };
   await page.route('https://api.cal.com/**', async (route) => {
     const headers = { 'access-control-allow-origin': '*', 'access-control-allow-headers': '*' };

@@ -87,6 +87,9 @@ function isBooked(lead: LeadRow): boolean {
   return !!lead.meeting_at && Date.parse(lead.meeting_at) > Date.now();
 }
 
+/** The company to write about, or null when only a private address is known: then `company` holds the person's name. */
+const companyOf = (lead: LeadRow): string | null => (lead.company && lead.company !== lead.name ? lead.company : null);
+
 // ---------------------------------------------------------------------------
 // Mail 1: confirmation to the lead (automatic)
 
@@ -104,7 +107,7 @@ export function confirmationMail(lead: LeadRow): Mail {
         `Cześć ${name},`,
         p ? `dzięki za wiadomość o tym, że ${p}. Każdą prośbę czytam sam przed rozmową.` : 'dzięki za wiadomość. Każdą prośbę czytam sam przed rozmową.',
         when,
-        `Przed rozmową dostaniesz ode mnie jednostronicowy brief z tym, co sprawdziłbym najpierw w ${lead.company}.`,
+        `Przed rozmową dostaniesz ode mnie jednostronicowy brief z tym, co sprawdziłbym najpierw${companyOf(lead) ? ` w ${lead.company}` : ''}.`,
         'Wojciech Luszczynski\nwojciech.io',
       ].join('\n\n'),
     };
@@ -119,7 +122,7 @@ export function confirmationMail(lead: LeadRow): Mail {
       `Hi ${name},`,
       p ? `Thanks for the note about ${lower(p)}. I read every request myself before the call.` : 'Thanks for the note. I read every request myself before the call.',
       when,
-      `Before the call you will get a one-page brief from me with what I would check first at ${lead.company}.`,
+      `Before the call you will get a one-page brief from me with what I would check first${companyOf(lead) ? ` at ${lead.company}` : ''}.`,
       'Wojciech Luszczynski\nwojciech.io',
     ].join('\n\n'),
   };
@@ -132,7 +135,7 @@ export function leadFacts(lead: LeadRow): string {
   const rows: [string, string | null][] = [
     ['Name', lead.name],
     ['Email', lead.email + (lead.free_email ? ' (free mail domain)' : '')],
-    ['Company', lead.company],
+    ['Company', companyOf(lead)],
     ['Company domain', lead.company_domain],
     ['Team size', lead.team_size],
     ['Problem', problemName(lead.problem)],
@@ -173,8 +176,8 @@ export function draftMail(lead: LeadRow, briefLink: string): Mail {
       subject: `${lead.company}: od czego zacząć`,
       text: [
         `Cześć ${name},`,
-        `przed naszą rozmową przejrzałem stronę ${lead.company}. Twój jednostronicowy brief jest tutaj: ${briefLink}`,
-        `Są w nim miejsca, w których najpewniej zaczyna się problem${p ? ` „${p}”` : ''}, i sposób sprawdzenia każdego z nich. Widziałem tylko Twoją stronę i notatkę, więc traktuj je jako pytania na rozmowę.`,
+        companyOf(lead) ? `przed naszą rozmową przejrzałem stronę ${lead.company}. Twój jednostronicowy brief jest tutaj: ${briefLink}` : `Twój jednostronicowy brief przed naszą rozmową jest tutaj: ${briefLink}`,
+        `Są w nim miejsca, w których najpewniej zaczyna się problem${p ? ` „${p}”` : ''}, i sposób sprawdzenia każdego z nich. ${companyOf(lead) ? 'Widziałem tylko Twoją stronę i notatkę' : 'Widziałem tylko Twoją notatkę'}, więc traktuj je jako pytania na rozmowę.`,
         next,
         'Wojciech',
       ].join('\n\n'),
@@ -188,8 +191,8 @@ export function draftMail(lead: LeadRow, briefLink: string): Mail {
     subject: `${lead.company}: what I would check first`,
     text: [
       `Hi ${name},`,
-      `I looked at ${lead.company} before our call. Your one-page brief is here: ${briefLink}`,
-      `It lists the places where ${p ? lower(p) : 'the problem'} most likely starts, and how I would check each one. I only saw your website and your note, so treat them as questions for the call.`,
+      companyOf(lead) ? `I looked at ${lead.company} before our call. Your one-page brief is here: ${briefLink}` : `Your one-page brief before our call is here: ${briefLink}`,
+      `It lists the places where ${p ? lower(p) : 'the problem'} most likely starts, and how I would check each one. I only saw ${companyOf(lead) ? 'your website and your note' : 'your note'}, so treat them as questions for the call.`,
       next,
       'Wojciech',
     ].join('\n\n'),
@@ -209,7 +212,7 @@ export function draftReadyMail(lead: LeadRow, to: string, draft: Mail, draftPage
     to,
     subject: `Draft ready · ${lead.company}`,
     text: [
-      `The brief for ${lead.name} at ${lead.company} is ready. Read it, edit the draft and send it yourself.`,
+      `The brief for ${lead.name}${companyOf(lead) ? ` at ${lead.company}` : ''} is ready. Read it, edit the draft and send it yourself.`,
       `Draft page (send, or mark as sent): ${draftPage}`,
       flags.length ? `Check before sending:\n${flags.map((f) => `- ${f}`).join('\n')}` : '',
       '--- draft ---',
