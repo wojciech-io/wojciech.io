@@ -46,7 +46,7 @@ GA4 and PostHog get the same events under the same names. GA4 sends them through
 | `page_view` | each page, automatic from gtag `config` | standard | no |
 | `cta_clicked` | a link tagged `data-mp-cta` that is not the newsletter: Book a call, Case | `cta_label`, `cta_location`, `hero_variant` | no |
 | `newsletter_cta_clicked` | the AI Espresso card or link | `cta_location` | no |
-| `book_step1_submitted` | the Book a call form sent and the lead stored, once per opening of the dialog. Since 2026-12-24 the visitor has picked a time before that, so the number is not comparable with earlier days | `problem`, `role`, `path`, `team_size`, `hero_variant` | no |
+| `book_step1_submitted` | the Book a call form sent and the lead stored, once per opening of the dialog. Since 2026-12-24 the visitor has picked a time before that, so the number is not comparable with earlier days | `problem`, `role`, `path`, `hero_variant` (`team_size` until 2026-12-25) | no |
 | `book_booked` | Cal.com confirms the booking | same as above | **yes** |
 | `newsletter_signup` | `/api/subscribe` accepted the address (the confirmation click comes later) | `signup_location` | **yes** |
 | `outbound_clicked` | a link to another site | `link_domain`, `link_label` | no |

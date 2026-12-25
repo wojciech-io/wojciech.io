@@ -12,19 +12,19 @@ const tableOf = (lang: string) => JSON.parse(read(`src/data/revolution-i18n/${la
 const drawn = [
   ...[...source.matchAll(/<(?:p|h2|h3|b|i|em|span|label|legend|button|a|div)\b(?:[^<>{}]|\{[^{}]*\})*>([^<>{}]*\p{L}{2}[^<>{}]*)<\//gu)].map((m) => m[1].trim()),
   ...[...source.matchAll(/\b(?:aria-label|placeholder)="([^"]+)"/g)].map((m) => m[1]),
-  ...[...source.matchAll(/^(?:const|export const) (?:ERR|PARTS|SEE_YOU|REMOVE|BOOK_PROBLEMS|BOOK_ROLES|BOOK_PATHS)\b.*?;$/gms)].flatMap((m) => [...m[0].matchAll(/: '([^']+)'|[[\s]'([^']+,?)'(?=[,\]])/g)].map((s) => s[1] ?? s[2])),
+  ...[...source.matchAll(/^(?:const|export const) (?:ERR|SEE_YOU)\b.*?;$/gms)].flatMap((m) => [...m[0].matchAll(/: '([^']+)'|[[\s]'([^']+,?)'(?=[,\]])/g)].map((s) => s[1] ?? s[2])),
 ];
-const NAMES = new Set(['RevOps', 'Marketing', 'Audit', 'Website']);
+const NAMES = new Set(['Website']);
 
 describe('strings of the booking window on the Astro pages', () => {
   it('reads the strings out of the source', () => {
-    for (const s of ['When suits you?', 'Pick a team size', 'Evening', 'See you on Sunday,', 'Remove the path', 'Leads go cold', 'Close', 'Book a call']) expect(drawn).toContain(s);
+    for (const s of ['When suits you?', 'Add your name', 'Later weeks', 'See you on Sunday,', 'Close', 'Book a call']) expect(drawn).toContain(s);
   });
 
   it.each(TRANSLATED_LOCALES.map((l) => l.key))('%s has every one of them, and little else', (lang) => {
     const table = bookTable(source, tableOf(lang), lang);
     expect(drawn.filter((s) => !(s in table) && !NAMES.has(s))).toEqual([]);
-    for (const s of ['Problem:', 'I am:', 'Path:', 'Booking…', 'Book the call']) expect(table).toHaveProperty([s]);
+    for (const s of ['Booking…', 'Book the call']) expect(table).toHaveProperty([s]);
     expect(Object.keys(table).some((k) => k.includes('<a href="/privacy/"'))).toBe(true);
     expect(JSON.stringify(table).length).toBeLessThan(16_000);
   });
