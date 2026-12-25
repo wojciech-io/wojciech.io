@@ -92,13 +92,12 @@ export function trackHeroViewed(props: { hero_variant: string }) {
 
 /**
  * Book a call, the window on the React pages (apps/revolution-home/src/book.tsx). Choices only:
- * never the name, email or company the visitor typed.
+ * never the name or email the visitor typed.
  */
 export type BookProps = {
   problem: string | null;
   role: string | null;
   path: string | null;
-  team_size: string | null;
   hero_variant?: string;
 };
 
