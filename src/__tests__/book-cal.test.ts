@@ -1,4 +1,3 @@
-import { existsSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { book, byDay, dayKey, loadTimes, offer, type Booking } from '../../apps/revolution-home/src/book-cal';
 import { CITIES, cityOf, zoneList } from '../../apps/revolution-home/src/book-zones';
@@ -33,10 +32,6 @@ describe('days and times', () => {
     expect(of('UTC')).toEqual({ '2027-01-08': [free[0]], '2027-01-11': [free[3]] }); // Monday has no full hour, so it keeps its half hour
     expect(of('Asia/Kolkata')['2027-01-08']).toEqual([free[1]]);
     expect(of('UTC', [free[2]])).toEqual({ '2027-01-09': [free[2]] }); // only a Saturday is free
-  });
-  it('has a picture for every day of a month', () => {
-    for (let d = 1; d <= 31; d += 1) expect(existsSync(`public/revolution/assets/book/${String(d).padStart(2, '0')}.webp`), `day ${d}`).toBe(true);
-    expect(existsSync('public/revolution/assets/book/blank.webp')).toBe(true);
   });
   it('names the cities in every language, the own zone first and once', () => {
     for (const [zone, names] of Object.entries(CITIES)) {

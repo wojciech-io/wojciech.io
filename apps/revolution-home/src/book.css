@@ -1,7 +1,8 @@
-/* Book a call: one narrow window over the page (book-dialog.tsx, book.tsx), the same on a phone and on a computer. On top a
-   black strip with the picked day in words and as two cubes, the only thing here with depth. Under it one thing at a time:
-   five days and their hours, then three fields. A day and an hour share one flat choice, lime when picked. The buttons are
-   .q-btn, the fields those of the newsletter form (.q-nlf). Tokens only. Nothing under 12 px. */
+/* Book a call as a ticket (book-dialog.tsx, book.tsx), the same on a phone and on a computer. The black half on top holds the
+   host, the day and the hour in the largest type of the window. Under the tear line one thing at a time: five days and their
+   hours, then three fields. When the call is booked the lower half turns black too and the ticket is whole. Its notches are
+   cut out of the window, so the page behind shows through. A day and an hour share one flat choice, lime when picked. The
+   buttons are .q-btn, the fields those of the newsletter form (.q-nlf). Tokens only. Nothing under 12 px. */
 .bk-dialog { position: fixed; inset: 0; margin: auto; width: min(560px, calc(100vw - 32px)); height: fit-content; max-width: none; max-height: calc(100dvh - 32px); padding: 0; border: 0; border-radius: var(--r-md); background: none; color: var(--ink); box-shadow: var(--sh-pop); overflow: hidden auto; overscroll-behavior: contain; }
 .bk-dialog::backdrop { background: rgb(10 10 10 / .66); }
 .bk-dialog[open] { animation: bk-in .45s var(--ease-out); }
@@ -12,7 +13,10 @@ html:has(.bk-dialog[open]) { overflow: hidden; }
 .bk-close:focus-visible { outline: var(--focus-w) solid var(--lime); }
 
 /* --bg and --card are the ones .q-btn and .q-nlf read; the window is one step lighter than the page in the dark theme */
-.bk { --bg: var(--paper); --card: var(--paper); --pad: 28px; background: var(--bg); color: var(--ink); font: var(--w-text) var(--t-body) var(--font); text-align: start; }
+.bk { --bg: var(--paper); --card: var(--paper); --pad: 28px; --top: 252px; --notch: 11px; --digits: 104px;
+  -webkit-mask: radial-gradient(circle at 0 var(--top), #0000 calc(var(--notch) - .5px), #000 var(--notch)), radial-gradient(circle at 100% var(--top), #0000 calc(var(--notch) - .5px), #000 var(--notch)); -webkit-mask-composite: source-in;
+  mask: radial-gradient(circle at 0 var(--top), #0000 calc(var(--notch) - .5px), #000 var(--notch)), radial-gradient(circle at 100% var(--top), #0000 calc(var(--notch) - .5px), #000 var(--notch)); mask-composite: intersect;
+  background: var(--bg); color: var(--ink); font: var(--w-text) var(--t-body) var(--font); text-align: start; }
 :root[data-theme="dark"] .bk { --bg: var(--paper-2); }
 .bk :where(button:not(.q-btn), input, select, textarea) { font: inherit; color: inherit; }
 .bk :is(p, h2) { margin: 0; padding: 0; }
@@ -20,21 +24,27 @@ html:has(.bk-dialog[open]) { overflow: hidden; }
 .bk :focus-visible { outline: var(--focus-w) solid var(--focus-color); outline-offset: var(--focus-offset); }
 .bk .bk-h:focus { outline: 0; }
 
-/* ---- the strip: the day in words and as two cubes ---- */
-.bk-top { position: relative; isolation: isolate; display: flex; flex-direction: column; height: 236px; padding: 24px var(--pad); overflow: hidden; background: var(--dark); color: #f5f5f5; }
-.bk .bk-who { padding-inline-end: 48px; color: rgb(245 245 245 / .7); font: var(--w-text) var(--t-ui) var(--font); }
-.bk .bk-when { margin-top: auto; font: var(--w-head) var(--fs-h3)/1.12 var(--font); letter-spacing: var(--track-display); }
+/* ---- the black half: who, which day, what time ---- */
+.bk-top { position: relative; display: flex; flex-direction: column; height: var(--top); padding: 22px var(--pad) 26px; background: var(--dark); color: #f5f5f5; }
+/* the tear line, centred on the edge between the halves */
+.bk-top::after { content: ""; position: absolute; z-index: 1; inset: auto 20px -1.5px; height: 3px; background: radial-gradient(circle, #8c8c8c 1.2px, #0000 1.7px) center / 8px 3px round; }
+.bk-host { display: flex; align-items: center; gap: 12px; padding-inline-end: 40px; }
+.bk-host img { flex: none; width: 44px; height: 44px; border-radius: 50%; }
+.bk .bk-host p { font: var(--w-text) var(--t-ui) var(--font); }
+.bk-host :is(b, span) { display: block; }
+.bk-host b { font-weight: var(--w-ui); }
+.bk-host span { color: rgb(245 245 245 / .66); }
+.bk .bk-when { margin-top: auto; font: var(--w-ui) var(--fs-h5)/1.25 var(--font); }
 .bk-when > * { display: block; }
-.bk-when > span:first-child::first-letter { text-transform: uppercase; }
-.bk-when .bk-date { color: rgb(245 245 245 / .6); }
-.bk-when mark { width: fit-content; margin-top: 8px; padding: 0 10px 4px; background: var(--lime); color: #0a0a0a; }
-.bk-cubes { position: absolute; z-index: -1; right: 12px; bottom: 0; width: 268px; aspect-ratio: 1400 / 868; direction: ltr;
-  -webkit-mask-image: linear-gradient(90deg, #0000, #000 6%, #000 94%, #0000), linear-gradient(#0000, #000 5%, #000 88%, #0000); -webkit-mask-composite: source-in;
-  mask-image: linear-gradient(90deg, #0000, #000 6%, #000 94%, #0000), linear-gradient(#0000, #000 5%, #000 88%, #0000); mask-composite: intersect; }
-[dir="rtl"] .bk-top .bk-cubes { right: auto; left: 12px; }
-.bk-cubes img { position: absolute; inset: 0; width: 100%; height: 100%; }
-.bk-cubes .is-new { animation: bk-cube .38s var(--ease-out); }
-@keyframes bk-cube { from { opacity: 0; translate: 0 -14px; } }
+.bk-day-line::first-letter { text-transform: uppercase; }
+.bk-clock { width: fit-content; margin-top: 4px; color: rgb(245 245 245 / .18); white-space: nowrap; font-variant-numeric: lining-nums; }
+[dir="rtl"] .bk-clock { margin-left: auto; }
+.bk-clock > span { margin-left: -.045em; font: var(--w-head) var(--digits)/.86 var(--font); letter-spacing: -.055em; }
+.bk .bk-clock small { display: inline-block; margin-left: 12px; font: var(--w-ui) var(--t-ui) var(--font); color: rgb(245 245 245 / .66); }
+.bk-clock.is-peek { color: rgb(245 245 245 / .5); }
+.bk-clock.is-lit { color: #f5f5f5; }
+.bk-clock.is-lit > span { display: inline-block; animation: bk-land .42s var(--ease-out); }
+@keyframes bk-land { from { opacity: .18; translate: 0 10px; } }
 
 /* ---- the work ---- */
 .bk-work { display: flex; flex-direction: column; min-height: 348px; padding: 24px var(--pad); animation: bk-step .35s var(--ease-out); }
@@ -46,6 +56,7 @@ html:has(.bk-dialog[open]) { overflow: hidden; }
 .bk .bk-key[aria-pressed="true"] { background: var(--lime); color: var(--dark); box-shadow: none; }
 
 .bk-pick { display: flex; flex: 1; flex-direction: column; }
+.bk .bk-facts { margin-bottom: 14px; color: var(--ink-2); font: var(--w-text) var(--t-ui) var(--font); }
 .bk-days { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--s-2); }
 .bk .bk-day { align-content: center; gap: 7px; height: 76px; font-size: var(--fs-h5); }
 .bk-day small { font: var(--w-text) var(--fs-small)/1 var(--font); color: var(--ink-2); }
@@ -93,17 +104,19 @@ html:has(.bk-dialog[open]) { overflow: hidden; }
 .bk .bk-legal { margin-top: 14px; font: var(--w-text) var(--t-small) var(--font); color: var(--ink-2); text-wrap: pretty; }
 .bk .q-btn[aria-disabled="true"] { opacity: .5; cursor: progress; }
 
-/* ---- booked: the object takes the whole window ---- */
-.bk.is-done { --ink: #f5f5f5; --bg: var(--dark); --line: rgb(245 245 245 / .24); --focus-color: var(--lime); background: var(--dark); color: #f5f5f5; }
-.bk-done { position: relative; isolation: isolate; display: flex; flex-direction: column; padding: 56px var(--pad) 0; }
-.bk .bk-done .bk-h { font: var(--w-head) var(--fs-h2s)/1.08 var(--font); letter-spacing: var(--track-display); text-wrap: balance; }
-.bk-done .bk-h i { display: block; }
-.bk-done mark { display: inline-block; margin-top: 6px; padding: 0 12px 5px; background: var(--lime); color: #0a0a0a; font-variant-numeric: tabular-nums; }
-.bk-done > p { color: rgb(245 245 245 / .72); font: var(--w-text) var(--t-lead) var(--font); text-wrap: pretty; overflow-wrap: anywhere; }
-.bk .bk-done > h2 + p { margin: 20px 0 6px; }
-.bk-done b { color: #f5f5f5; font-weight: var(--w-head); }
+/* ---- booked: the lower half is printed in black, and the ticket is whole ---- */
+.bk.is-done { --ink: #f5f5f5; --bg: var(--dark); --line: rgb(245 245 245 / .24); --focus-color: var(--lime); background: none; color: #f5f5f5; }
+.bk-done { padding: 28px var(--pad) 32px; background: var(--dark); animation: bk-print .7s var(--ease-out); }
+@keyframes bk-print { from { clip-path: inset(0 0 100%); } to { clip-path: inset(0); } }
+.bk-stub { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 20px; margin: 0; }
+.bk-stub :is(dt, dd) { text-wrap: balance; }
+.bk-stub .is-long { grid-column: 1 / -1; }
+.bk-stub dt { color: rgb(245 245 245 / .66); font: var(--w-text) var(--t-small) var(--font); }
+.bk-stub dd { margin: 2px 0 0; font: var(--w-ui) var(--fs-body)/1.35 var(--font); overflow-wrap: anywhere; }
+.bk .bk-done .bk-h { margin: 28px 0 6px; font: var(--w-head) var(--fs-h5)/1.25 var(--font); }
+.bk-done > p { color: rgb(245 245 245 / .72); font: var(--w-text) var(--fs-body)/1.5 var(--font); text-wrap: pretty; overflow-wrap: anywhere; }
+.bk-done > p b { color: #f5f5f5; font-weight: var(--w-ui); }
 .bk-acts { display: flex; flex-wrap: wrap; gap: var(--s-2); margin-top: 24px; }
-.bk-done .bk-cubes { position: relative; inset: auto; width: min(400px, 100%); margin: 8px auto 12px; }
 
 @media (hover: hover) {
   .bk .bk-key:is(button):not([aria-pressed="true"]):hover { box-shadow: inset 0 0 0 1.5px var(--ink); }
@@ -113,13 +126,11 @@ html:has(.bk-dialog[open]) { overflow: hidden; }
 }
 /* ---- phone: the same window on the whole screen ---- */
 @media (max-width: 640px) {
-  .bk-dialog { width: 100vw; height: 100dvh; max-height: none; margin: 0; border-radius: 0; background: var(--paper); }
-  :root[data-theme="dark"] .bk-dialog { background: var(--paper-2); }
+  .bk-dialog { width: 100vw; height: 100dvh; max-height: none; margin: 0; border-radius: 0; }
   .bk { --pad: 18px; display: flex; flex-direction: column; min-height: 100%; }
-  .bk-top { flex: none; height: 188px; padding-block: 20px 18px; }
-  .bk .bk-when { font-size: var(--fs-h4); }
-  .bk-top .bk-cubes { right: 4px; width: min(204px, 46vw); }
-  [dir="rtl"] .bk-top .bk-cubes { right: auto; left: 4px; }
+  .bk { --top: 226px; --digits: 88px; }
+  .bk.is-done { background: var(--dark); }
+  .bk-top { flex: none; padding-block: 18px 24px; }
   .bk-work { flex: 1; padding-block: 20px max(20px, env(safe-area-inset-bottom)); }
   .bk-under { margin-top: 12px; }
   .bk-foot { flex-direction: column; align-items: stretch; gap: 4px; }
@@ -127,12 +138,12 @@ html:has(.bk-dialog[open]) { overflow: hidden; }
 }
 /* a low screen: a shorter strip, so the form fits without scrolling */
 @media (max-height: 730px) {
-  .bk-top { height: 164px; padding-block: 16px 14px; }
-  .bk-top .bk-cubes { width: min(188px, 46vw); }
-  .bk-done { padding-top: 32px; }
-  .bk-done .bk-cubes { width: 300px; }
-  .bk .bk-when { font-size: var(--fs-h5); }
-  .bk-when mark { margin-top: 4px; }
+  .bk { --top: 188px; --digits: 76px; }
+  .bk-top { padding-block: 14px 20px; }
+  .bk-host img { width: 38px; height: 38px; }
+  .bk-done { padding-block: 22px; }
+  .bk .bk-done .bk-h { margin-top: 20px; }
+  .bk-acts { margin-top: 18px; }
   .bk-work { min-height: 0; padding-block: 16px; }
   .bk .bk-day { height: 64px; }
   .bk-hours { margin-top: 14px; }
@@ -143,10 +154,7 @@ html:has(.bk-dialog[open]) { overflow: hidden; }
   .bk .bk-legal { margin-top: 10px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .bk-dialog[open], .bk-work, .bk-cubes .is-new, .bk-pick[aria-busy] .bk-key { animation: none; }
+  .bk-dialog[open], .bk-work, .bk-done, .bk-clock.is-lit > span, .bk-pick[aria-busy] .bk-key { animation: none; }
   .bk-key { transition: none; }
 }
 @media (forced-colors: active) { .bk-key { border: 1px solid; } .bk .bk-key[aria-pressed="true"] { border-width: 3px; } }
-
-/* Arabic letters hang lower than Latin ones, so the time needs more room under them */
-.bk:lang(ar) mark { margin-block-start: .36em; }

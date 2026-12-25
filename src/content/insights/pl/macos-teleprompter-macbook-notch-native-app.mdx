@@ -1,7 +1,7 @@
 ---
-title: "Teleprompter na macOS pod notch MacBooka: budowa natywnej aplikacji w Swift"
+title: "Teleprompter pod notchem MacBooka: jak w weekend zbudowałem aplikację w Swifcie"
 seoTitle: "Teleprompter pod notch MacBooka: natywna aplikacja w Swift"
-description: "Jak zbudowałem natywny teleprompter na macOS, który wykorzystuje notch MacBooka, żeby trzymać notatki blisko kamery i nie tracić kontaktu wzrokowego na rozmowach."
+description: "Zbudowałem teleprompter na macOS, który pokazuje notatki przy notchu, tuż pod kamerą. Na rozmowach czytasz i nadal patrzysz rozmówcy w oczy."
 publishedAt: "2026-04-10"
 tags:
   - "macOS"
@@ -16,47 +16,47 @@ category: "Products"
 locale: "pl"
 translationOf: "macos-teleprompter-macbook-notch-native-app"
 tldr:
-  - "Natywna aplikacja na macOS zbudowana w Codex + Xcode: bez wcześniejszego doświadczenia w Swift"
-  - "Główny pomysł: notatki krążą wokół notcha kamery, więc kontakt wzrokowy na rozmowach zostaje naturalny"
-  - "Codex ogarniał składnię Swift; ja ogarniałem decyzje produktowe, UX i pętle iteracji"
-  - "Wydanie natywnej aplikacji ze wsparciem AI to teraz realny, samodzielny projekt na weekend"
+  - "Natywna aplikacja na macOS zbudowana w Codeksie i Xcode, bez wcześniejszego doświadczenia w Swifcie"
+  - "Notatki wyświetlają się przy notchu, obok kamery, więc na rozmowach naturalnie patrzysz w obiektyw"
+  - "Codex pisał kod w Swifcie, a ja decydowałem o produkcie, wyglądzie i kolejnych poprawkach"
+  - "Z pomocą AI jedna osoba może dziś zbudować natywną aplikację w weekend"
 ---
-Kontakt wzrokowy podczas rozmów wideo to problem rozwiązany w teorii, ale w praktyce nie do zrealizowania. Twoje notatki są na drugim ekranie, w Notion albo, co gorsza, w twojej głowie. W chwili, gdy spoglądasz w lewo, rozmówca to zauważa.
+Każdy wie, że na wideorozmowie trzeba patrzeć w kamerę, ale w praktyce mało komu to wychodzi. Notatki masz na drugim ekranie, w Notion albo, co gorsza, tylko w głowie. Wystarczy, że zerkniesz w lewo, i rozmówca to widzi.
 
-Chciałem mieć aplikację, która wyświetla się dokładnie w miejscu, gdzie znajduje się aparat. W MacBooku Pro to obszar wycięcia u góry wyświetlacza. Tekst w tym miejscu leży wizualnie przy aparacie, więc po raz pierwszy da się czytać i utrzymać naturalny kontakt wzrokowy.
+Chciałem mieć notatki dokładnie tam, gdzie jest kamera. W MacBooku Pro to okolice notcha u góry ekranu. Tekst jest wtedy tuż przy obiektywie, więc możesz czytać i naturalnie patrzeć na rozmówcę.
 
-## Dlaczego warto budować, a nie kupować
+## Dlaczego nie kupiłem gotowej aplikacji
 
-Przejrzałem dostępne aplikacje do wyświetlania tekstu. Większość z nich jest przeznaczona do nagrywania filmów: przewijają długi tekst ze stałą prędkością. Nie tego jednak potrzebowałem. Potrzebowałem:
+Przejrzałem dostępne telepromptery. Większość służy do nagrywania filmów i przewija długi tekst ze stałą prędkością. Ja potrzebowałem czegoś innego:
 
-- Małe, trwałe okienko w pobliżu wycięcia
-- Punkty, które mogę przeglądać ręcznie
-- Brak przejęcia całego ekranu
-- Coś, co uruchamia się i znika bez zbędnych ceregieli
+- Małego okna, które cały czas jest przy notchu
+- Punktów, które sam przełączam
+- Aplikacji, która nie zajmuje całego ekranu
+- Czegoś, co szybko włączam i szybko znika
 
-W App Store nie znalazłem niczego, co by temu dorównywało. Postanowiłem więc stworzyć to sam.
+W App Store nic takiego nie znalazłem, więc zbudowałem to sam.
 
-## Przebieg pracy w systemie Codex
+## Jak pracowałem z Codeksem
 
-Zacząłem tę pracę, mając jedynie podstawową wiedzę na temat [Swift](https://developer.apple.com/swift/) i nie mając żadnego niedawnego doświadczenia z [AppKit](https://developer.apple.com/documentation/appkit). [Codex](https://openai.com/codex/) zmienił to, co było możliwe do zrealizowania.
+Znałem tylko podstawy [Swifta](https://developer.apple.com/swift/), a z [AppKit](https://developer.apple.com/documentation/appkit) dawno nie pracowałem. Dzięki [Codeksowi](https://openai.com/codex/) i tak dało się to zrobić.
 
-Przebieg pracy wyglądał następująco:
+Pracowaliśmy tak:
 
 <Steps
   items={[
-    { title: "Opisz interfejs użytkownika", meta: "1", body: "Opis w przystępnym języku tego, czego chciałem: położenie okna, sposób działania, skróty klawiszowe." },
-    { title: "Codex generuje", meta: "2", body: "Struktura Swift i AppKit, kod szablonowy, elementy interfejsu okna, konfiguracja NSPanel." },
-    { title: "Przegląd i test", meta: "3", body: "Uruchom symulator, sprawdź zachowanie w odniesieniu do modelu mentalnego, dostosuj opis." },
-    { title: "Powtórz", meta: "4", body: "Powtarzaj tę czynność, aż zachowanie będzie zgodne z oczekiwaniami. Zazwyczaj wystarczy 3–5 rund na każdą funkcję." }
+    { title: "Opis", meta: "1", body: "Zwykłymi słowami piszę, czego chcę: gdzie ma być okno, jak ma działać, jakie mają być skróty." },
+    { title: "Kod od Codeksa", meta: "2", body: "Szkielet w Swifcie i AppKit, powtarzalny kod, ramka okna, konfiguracja NSPanel." },
+    { title: "Test", meta: "3", body: "Uruchamiam w symulatorze, sprawdzam, czy działa tak, jak sobie wyobrażałem, i poprawiam opis." },
+    { title: "Powtórz", meta: "4", body: "Powtarzam, aż działa jak trzeba. Zwykle od 3 do 5 rund na funkcję." }
   ]}
 />
-Codex dobrze radzi sobie z elementami standardowymi: elementami interfejsu okna, skrótami klawiaturowymi, ikonami na pasku menu oraz konfiguracją NSPanel. Radzi sobie również z lukami koncepcyjnymi: wystarczy opisać zachowanie („Chcę, żeby to okno pozostawało na wierzchu, nie pojawiało się w Mission Control i nie przejmowało fokusu”), a w zamian otrzymuję odpowiednie flagi konfiguracyjne NSPanel.
+Codex dobrze pisze powtarzalny kod: ramkę okna, skróty klawiszowe, ikonę na pasku menu, konfigurację NSPanel. Pomaga też wtedy, gdy nie wiesz, jak coś się nazywa. Pisałem „chcę, żeby to okno było zawsze na wierzchu, nie pojawiało się w Mission Control i nie przejmowało fokusu”, a on podawał właściwe flagi NSPanel.
 
-Codex nie zajmuje się kwestią estetyki. Początkowy rozmiar okna był nieodpowiedni, odstępy wydawały się zbyt małe, a wybór czcionek nie był trafiony. Każda decyzja dotycząca doświadczenia użytkownika należała do mnie. Codex realizuje zadania; ja podejmuję decyzje.
+Gustu za ciebie nie ma. Pierwsze okno miało zły rozmiar, za małe odstępy i nietrafione czcionki. O wszystkim, co widzi użytkownik, decydowałem sam, a Codex to wykonywał.
 
-## Kształt techniczny
+## Jak to jest zbudowane
 
-NotchCue to standardowe narzędzie macOS z kilkoma celowymi ograniczeniami:
+NotchCue to zwykłe narzędzie na macOS z kilkoma celowymi ograniczeniami:
 
 <DataTable
   columns={[
@@ -64,25 +64,25 @@ NotchCue to standardowe narzędzie macOS z kilkoma celowymi ograniczeniami:
     { key: "effect", label: "Co daje" },
   ]}
   rows={[
-    { choice: "NSPanel + .nonactivatingPanel", effect: "Nigdy nie odwraca uwagi od okna spotkania" },
-    { choice: "NSWindow.Level.floating", effect: "Zawsze na wierzchu, poniżej powiadomień systemowych" },
-    { choice: "Tryb ręczny krok po kroku", effect: "Klawisze strzałek służą do przechodzenia między punktami" },
-    { choice: "Pozycjonowanie z uwzględnieniem nacięć", effect: "Prawidłowe przesunięcie w osi Y zgodnie z modelem MacBook" },
+    { choice: "NSPanel + .nonactivatingPanel", effect: "Nigdy nie zabiera fokusu oknu spotkania" },
+    { choice: "NSWindow.Level.floating", effect: "Zawsze na wierzchu, ale pod alertami systemowymi" },
+    { choice: "Ręczne przełączanie", effect: "Strzałkami przechodzisz między punktami" },
+    { choice: "Położenie zależne od notcha", effect: "Właściwe przesunięcie w pionie dla danego modelu MacBooka" },
   ]}
 />
 
-Najciekawszym wyzwaniem było wykrywanie wycięcia w wyświetlaczu. Codex pomógł mi osiągnąć 80% tego celu; pozostałe 20% (obsługa wielu wyświetlaczy, wykrywanie dokładnej wysokości wycięcia dla każdego modelu z serii MacBook) wymagało ode mnie samodzielnego przeglądania dokumentacji Apple.
+Najciekawsze było wykrywanie notcha. Codex zrobił 80% tej pracy. Pozostałe 20%, czyli obsługę kilku monitorów i dokładną wysokość notcha w każdym modelu MacBooka, musiałem sam znaleźć w dokumentacji Apple.
 
-## Co to dowodzi
+## Co z tego wynika
 
-Możliwości samodzielnego tworzenia aplikacji natywnych przy pomocy AI są większe, niż większość ludzi sądzi. Projekt NotchCue przeszedł od pomysłu do działającej wersji w ciągu jednego weekendu. Jeszcze rok temu wymagałoby to albo wcześniejszej znajomości Swift, albo zatrudnienia zewnętrznego wykonawcy.
+Jedna osoba z AI może zbudować w natywnych aplikacjach więcej, niż większość ludzi sądzi. NotchCue powstało w weekend, od pomysłu do działającej wersji. Rok wcześniej musiałbym znać Swifta albo kogoś zatrudnić.
 
-Ten schemat jest powtarzalny: opisujesz zamierzony cel, sprawdzasz wynik, dostosowujesz do własnych preferencji, wydajesz. Od tamtej pory wykorzystałem go przy tworzeniu trzech innych niewielkich narzędzi macOS.
+Tak samo zbudowałem potem trzy inne małe narzędzia na macOS: opisuję, czego chcę, sprawdzam wynik, poprawiam po swojemu i wydaję.
 
-<Callout type="tip" title="Wzór ten można odtworzyć">
-Opisz zamiar, sprawdź wynik, dopasuj do własnego gustu, wydaj. Działa przy Swifcie, działa przy Astro, działa wszędzie tam, gdzie składni da się nauczyć, a decyzje produktowe należą do ciebie. Zacznij od małego, trzymaj decyzje przy sobie, składnię zostaw modelowi.
+<Callout type="tip" title="Spróbuj tak samo">
+Opisz, czego chcesz, sprawdź wynik, popraw go po swojemu i wydaj. Sprawdza się to w Swifcie, w Astro i wszędzie tam, gdzie składni można się nauczyć, a o produkcie decydujesz ty. Zacznij od czegoś małego i zostaw modelowi tylko pisanie kodu.
 </Callout>
 
 ---
 
-**Zobacz też:** [Jak stworzyć mikro-SaaSa przy użyciu narzędzi opartych na sztucznej inteligencji: wnioski dotyczące produktu z ponad 10 uruchomionych aplikacji](/pl/insights/how-to-build-micro-saas-with-ai-tools/) · [Jak stworzyć system rezerwacji: decyzje dotyczące architektury produktu dla rynków wertykalnych](/pl/insights/how-to-build-booking-engine-product-architecture/)
+**Zobacz też:** [Czego nauczyło mnie ponad 10 małych aplikacji zbudowanych z AI](/pl/insights/how-to-build-micro-saas-with-ai-tools/) · [Jak zbudować system rezerwacji](/pl/insights/how-to-build-booking-engine-product-architecture/)

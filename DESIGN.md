@@ -82,6 +82,13 @@ Newest first. Add to this list when you reject something, so the next session do
   the owner, with what happened above it. A white card under it holds the letter or the form. Lime is only in the logo and
   on the button. No cubes, no icons. The alerts are in Polish. The letter with the brief stays plain text, because it is a
   personal letter.
+- **2026-12-25, Book a call is a ticket.** The owner chose a ticket for the mails after the call is booked and wanted the whole
+  path to read as one: a personal, one to one event. The window is the ticket now (`book.tsx`, `book.css`). Its black half
+  holds the host with his photo, the day and the hour in the largest type of the window, and stays through all three steps;
+  the hour is faint until it is picked. When the call is booked the lower half turns black, with the name of the guest, and
+  the mail shows the same ticket. The rendered cubes are gone from the window, and so are their pictures and their script.
+  No ticket numbers and no "two places left": it feels exclusive because it is personal, not because of a made-up shortage.
+  The buttons keep plain words. This replaces the refusal of large type below: then it was the number of the day.
 - **2026-12-25, Book a call asks for a time, a name and an email.** The owner found the window of 2026-12-24 too complicated: two
   halves, a month grid, twenty-four hours at once, seven fields. Now it is one narrow window, the same on a phone and on a
   computer: a black strip with the date in words and as cubes, under it five working days and the full hours of one of them, then
