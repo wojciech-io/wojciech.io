@@ -1,14 +1,14 @@
 // The looks of the lead pipeline's emails: the confirmation to the visitor and the three alerts to Wojciech. The words
 // come from lead-mail.ts, which also sends them as the plain part.
 //
-// Every one of them opens with the same black ticket: the logo, one big thing (the hour, or a name), and under the tear
-// line two or three facts. Under the ticket stands a white card: to the visitor a short letter signed by Wojciech, to him
+// Every one of them opens with the same black ticket: a head, one big thing (the hour, or a name), and under the tear line
+// the facts. To the visitor it is the ticket of the booking window, headed by the photo; an alert is headed by the logo. Under the ticket stands a white card: to the visitor a short letter signed by Wojciech, to him
 // what the form said. Lime is only in the logo and on the button. The document, the page and the dark theme come from the
 // AI Espresso mails (apps/subscribe/src/email/frame.ts).
 //
 // The hour and the buttons are pictures (scripts/gen-lead-email-assets.mjs), because Gmail drops the web font. The hour is
 // drawn on the ticket's black, not on glass: a program that turns the ticket light on its own still shows it.
-import { C, SENDER, SITE, FONT, buttonPicture, card, esc, frame, label, link, photo, pic, row, rule, table, text } from '../../apps/subscribe/src/email/frame.ts';
+import { C, SENDER, SITE, FONT, buttonPicture, card, esc, frame, label, link, pic, row, rule, table, text } from '../../apps/subscribe/src/email/frame.ts';
 import type { LeadRow } from './lead-db';
 import { BUTTON_W, TIME_H, TIME_W } from './lead-mail-pics';
 import { utm } from './utm';
@@ -19,8 +19,8 @@ const LIGHT = '#F5F5F5';
 const SOFT = '#A9A9A9';
 
 const T = {
-  en: { pick: 'Pick a time', button: 'Open my calendar', time: 'Length', min: '30 minutes', where: 'Where', link: 'Link', invite: 'in the invite', reason: 'A reply to your request on wojciech.io.' },
-  pl: { pick: 'Wybierz termin', button: 'Otwórz kalendarz', time: 'Czas', min: '30 minut', where: 'Gdzie', link: 'Link', invite: 'w zaproszeniu', reason: 'Odpowiedź na zgłoszenie z wojciech.io.' },
+  en: { call: '1:1 call', host: 'with Wojciech Luszczynski', guest: 'Guest', pick: 'Pick a time', button: 'Open my calendar', time: 'Length', min: '30 minutes', where: 'Where', link: 'Link', invite: 'in the invite', reason: 'A reply to your request on wojciech.io.' },
+  pl: { call: 'Rozmowa 1:1', host: 'z&nbsp;Wojciechem Łuszczyńskim', guest: 'Gość', pick: 'Wybierz termin', button: 'Otwórz kalendarz', time: 'Czas', min: '30 minut', where: 'Gdzie', link: 'Link', invite: 'w zaproszeniu', reason: 'Odpowiedź na zgłoszenie z wojciech.io.' },
 } as const;
 
 /* The phone sizes are inline, so a program without media queries cannot push the ticket wide. In the dark the page is black
@@ -28,7 +28,6 @@ const T = {
 const CSS = `
 @media (min-width:621px){.tm{width:auto!important;height:${TIME_H.wide}px!important}.tt{font-size:112px!important;line-height:112px!important}}
 @media (max-width:374px){.tm{width:auto!important;height:${Math.round(TIME_H.phone * 0.86)}px!important}.fx{padding-right:11px!important}.fx p{font-size:14px!important}.fx .fl{font-size:12px!important}}
-@media (max-width:339px){.fx{padding-right:10px!important}.fx p{font-size:13px!important}}
 @media (prefers-color-scheme:dark){.pg{background-color:#000000!important}.tk{background-color:#161616!important}.tm{mix-blend-mode:lighten}}
 [data-ogsb] .pg{background-color:#000000!important}[data-ogsb] .tk{background-color:#161616!important}`;
 
@@ -60,19 +59,38 @@ function tear(): string {
   return `<tr><td style="padding:0;">${table(`<tr>${notch('left')}<td valign="middle" style="padding:0 8px;"><div style="border-top:2px dotted #5A5A5A;height:0;font-size:0;line-height:0;">&nbsp;</div></td>${notch('right')}</tr>`)}</td></tr>`;
 }
 
-/** The black ticket: `top` above the tear line, the facts under it. */
-function ticket(campaign: string, top: string, facts: [string, string][]): string {
+/** The site's mark and its name: at the top of an alert's ticket, in the foot of the visitor's mail. */
+function logo(campaign: string, size: number, name: string): string {
   const home = esc(utm(`${SITE}/`, campaign, 'logo'));
-  const logo = `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-<td width="26" valign="middle" style="width:26px;"><a href="${home}" style="text-decoration:none;">${pic({ src: `${SITE}/images/email/brand-mark.png?v=1`, w: 26, h: 26, alt: '', radius: '6px' })}</a></td>
-<td valign="middle" style="padding-left:10px;"><a href="${home}" style="font-family:${FONT};font-size:15px;line-height:20px;font-weight:600;color:${LIGHT};text-decoration:none;">wojciech.io</a></td>
+  return `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+<td width="${size}" valign="middle" style="width:${size}px;"><a href="${home}" style="text-decoration:none;">${pic({ src: `${SITE}/images/email/brand-mark.png?v=1`, w: size, h: size, alt: '', radius: '6px' })}</a></td>
+<td valign="middle" style="padding-left:10px;"><a href="${home}" ${name}>wojciech.io</a></td>
 </tr></table>`;
-  const cells = facts.map(([k, v], i) => `<td class="fx" valign="top" style="padding:0 ${i < facts.length - 1 ? 24 : 0}px 0 0;">${on(esc(k), { size: 13, lh: 18, color: SOFT, cls: 'fl' })}${on(esc(v), { weight: 500 })}</td>`).join('');
-  return `<tr><td style="padding:0;">${table(
-    row(logo, 22) + row(top, 30, 28) + tear() + row(`<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${cells}</tr></table>`, 10, 22),
-    ` class="tk" bgcolor="${C.ink}" style="background-color:${C.ink};border-radius:8px;"`,
-  )}</td></tr>`;
 }
+const LOGO_ON = `style="font-family:${FONT};font-size:15px;line-height:20px;font-weight:600;color:${LIGHT};text-decoration:none;"`;
+const LOGO_PAGE = `class="i1" style="font-family:${FONT};font-size:14px;line-height:20px;font-weight:600;color:${C.ink};text-decoration:none;"`;
+
+/** Who the visitor will talk to: the photo, "1:1 call" and the name, as on the ticket of the booking window. */
+const host = (t: { call: string; host: string }): string => `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+<td width="38" valign="middle" style="width:38px;">${pic({ src: `${SITE}/images/email/avatar-2026.png?v=2`, w: 38, h: 38, alt: '', radius: '19px' })}</td>
+<td valign="middle" style="padding-left:11px;">${on(t.call, { size: 15, lh: 18, weight: 500 })}${on(t.host, { size: 14, lh: 18, color: SOFT, top: 1 })}</td>
+</tr></table>`;
+
+const fact = ([k, v]: [string, string]): string => on(esc(k), { size: 13, lh: 18, color: SOFT, cls: 'fl' }) + on(esc(v), { weight: 500 });
+/** The facts under the tear line: side by side in an alert, two by two for the visitor, where a long name may wrap. */
+const line = (facts: [string, string][]): string => `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${facts.map((f, i) => `<td class="fx" valign="top" style="padding:0 ${i < facts.length - 1 ? 24 : 0}px 0 0;">${fact(f)}</td>`).join('')}</tr></table>`;
+function grid(facts: [string, string][]): string {
+  const cell = (f: [string, string], i: number) => `<td width="50%" valign="top" style="width:50%;padding:${i > 1 ? 16 : 0}px ${i % 2 ? 0 : 16}px 0 0;word-break:break-word;">${fact(f)}</td>`;
+  const cells = facts.map(cell);
+  const rows = cells.flatMap((c, i) => (i % 2 ? [] : [`<tr>${c}${cells[i + 1] ?? ''}</tr>`]));
+  return table(rows.join(''), ' style="table-layout:fixed;"');
+}
+
+/** The black ticket: `head` and `top` above the tear line, the facts under it. */
+const ticket = (head: string, top: string, facts: string): string => `<tr><td style="padding:0;">${table(
+  row(head, 22) + row(top, 30, 28) + tear() + row(facts, 12, 24),
+  ` class="tk" bgcolor="${C.ink}" style="background-color:${C.ink};border-radius:8px;"`,
+)}</td></tr>`;
 
 /** The day, and under it the hour as large as the ticket allows. One heading, read as "Wednesday 20 January 12:00 CET". */
 function when(meeting: string): string {
@@ -86,29 +104,26 @@ function when(meeting: string): string {
 
 const title = (s: string, top = 0): string => on(esc(s), { tag: 'h1', size: 34, lh: 38, weight: 600, track: '-0.03em', top });
 const action = (name: keyof typeof BUTTON_W, words: string, url: string): string => `<div style="padding-top:22px;">${buttonPicture(`${PICS}/button-${name}.png`, words, url, BUTTON_W[name], 48)}</div>`;
-const foot = (words: string): string => `<tr><td style="padding:14px 4px 0;">${text(esc(words), { size: 13, lh: 18, tone: 'ink3' })}</td></tr>`;
+const foot = (words: string, top = 14): string => `<tr><td style="padding:${top}px 4px 0;">${text(esc(words), { size: 13, lh: 18, tone: 'ink3' })}</td></tr>`;
 
 // ---------------------------------------------------------------------------
 // The confirmation
 
-export interface ConfirmationInput { lang: Lang; subject: string; letter: string[]; meeting: string | null; calLink: string }
+export interface ConfirmationInput { lang: Lang; subject: string; guest: string; letter: string[]; meeting: string | null; calLink: string }
 
 export function confirmationHtml(o: ConfirmationInput): string {
   const t = T[o.lang];
   const campaign = 'call_confirmation';
   const top = o.meeting
-    ? ticket(campaign, when(o.meeting), [[t.time, t.min], [t.where, 'Google Meet'], [t.link, t.invite]])
-    : ticket(campaign, title(t.pick) + action(`calendar-${o.lang}`, t.button, o.calLink), [[t.time, t.min], [t.where, 'Google Meet']]);
+    ? ticket(host(t), when(o.meeting), grid([[t.guest, o.guest], [t.time, t.min], [t.where, 'Google Meet'], [t.link, t.invite]]))
+    : ticket(host(t), title(t.pick) + action(`calendar-${o.lang}`, t.button, o.calLink), grid([[t.time, t.min], [t.where, 'Google Meet']]));
   const letter = card(
     row(wrap(o.letter.map((p, i) => text(tidy(esc(p)), { top: i ? 12 : 0 })).join('')), 26)
-    + row(table(`<tr>
-<td width="44" valign="middle" style="width:44px;"><a href="${esc(utm(`${SITE}/`, campaign, 'footer'))}" style="text-decoration:none;">${photo(44)}</a></td>
-<td valign="middle" style="padding-left:12px;">${text(SENDER, { size: 15, lh: 20, weight: 600 })}${text('AI-native revenue operator', { size: 14, lh: 20, tone: 'ink2' })}</td>
-</tr>`), 24),
+    + row(text(SENDER, { size: 15, lh: 20, weight: 600 }) + text('AI-native revenue operator', { size: 14, lh: 20, tone: 'ink2' }), 20),
   );
   return frame({
     lang: o.lang, title: o.subject, preheader: `${o.meeting ?? t.pick}. ${t.min}, Google Meet.`, campaign,
-    masthead: '', css: CSS, cards: top + letter, footer: foot(t.reason),
+    masthead: '', css: CSS, cards: top + letter, footer: `<tr><td style="padding:20px 4px 0;">${logo(campaign, 22, LOGO_PAGE)}</td></tr>${foot(t.reason, 8)}`,
   });
 }
 
@@ -119,11 +134,11 @@ export function confirmationHtml(o: ConfirmationInput): string {
 function alertTicket(o: { what: string; lead: LeadRow; meeting: string | null; button: string }): string {
   const { lead } = o;
   const m = o.meeting ? parts(o.meeting) : null;
-  return ticket('call_alert',
+  return ticket(logo('call_alert', 26, LOGO_ON),
     on(esc(o.what), { size: 20, lh: 26, weight: 500 }) + title(lead.name, 4)
     + (lead.company && lead.company !== lead.name ? on(esc(lead.company), { lh: 25, color: SOFT, top: 2 }) : '')
     + o.button,
-    m ? [['Dzień', m.day], ['Godzina', `${m.hour} ${m.zone}`]] : [['Termin', 'Jeszcze nieumówiony']]);
+    line(m ? [['Dzień', m.day], ['Godzina', `${m.hour} ${m.zone}`]] : [['Termin', 'Jeszcze nieumówiony']]));
 }
 
 const write = (lead: LeadRow): string => action('write', 'Napisz maila', `mailto:${lead.email}`);

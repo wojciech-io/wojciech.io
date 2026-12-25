@@ -98,6 +98,13 @@ describe('the confirmation', () => {
     expect(all['confirmation pl, booked'].html).toContain('<html lang="pl"');
     expect(all['confirmation pl, booked'].html).toContain('w zaproszeniu');
   });
+  it('heads the ticket with who the call is with, names the guest and shows the photo once', () => {
+    for (const [mail, words] of [[all['confirmation en, booked'], ['1:1 call', 'with Wojciech Luszczynski', 'Guest']], [all['confirmation pl, booked'], ['Rozmowa 1:1', 'z&nbsp;Wojciechem Łuszczyńskim', 'Gość']]] as const) {
+      for (const w of [...words, 'Ada Tester']) expect(mail.html).toContain(`>${w}</p>`);
+      expect(mail.html!.split('avatar-2026.png')).toHaveLength(2);
+    }
+    expect(all.alert.html).not.toContain('avatar-2026.png');
+  });
 });
 
 describe('a private address: `company` holds the name and there is no team size', () => {

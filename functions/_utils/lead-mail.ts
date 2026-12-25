@@ -120,7 +120,7 @@ export function confirmationMail(lead: LeadRow): Mail {
     to: lead.email,
     subject,
     text: [w.hello, w.topic, ...(meeting ? [w.when, w.next] : [w.next, w.when]), 'Wojciech Luszczynski\nwojciech.io'].join('\n\n'),
-    html: confirmationHtml({ lang: lead.lang, subject, letter: [w.hello, w.topic, w.next], meeting, calLink: calLinkFor(lead) }),
+    html: confirmationHtml({ lang: lead.lang, subject, guest: lead.name, letter: [w.hello, w.topic, w.next], meeting, calLink: calLinkFor(lead) }),
   };
 }
 
