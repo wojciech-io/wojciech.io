@@ -105,7 +105,7 @@ describe('a private address: `company` holds the name and there is no team size'
 describe('the alerts', () => {
   it('carry what the form said, the question with its line breaks, and the links', () => {
     for (const mail of [all.alert, all['brief failed']]) {
-      for (const s of ['Acme', 'Ada Tester', 'Leads go cold', 'Why do they stop replying?<br>Second line.', 'mailto:ada@acme.example.test', PAGE.replace('&', '&amp;')]) expect(mail.html).toContain(s);
+      for (const s of ['Acme', 'Ada Tester', 'Leads go cold', 'Why do they stop replying?<br>Second line.', 'mailto:ada@acme.example.test', 'https://wojciech.io/api/leads/draft?id=lead-1&amp;t=token']) expect(mail.html).toContain(s);
     }
     expect(all.alert.html).toContain('https://docs.google.com/spreadsheets/d/x');
   });
@@ -123,7 +123,7 @@ describe('the alerts', () => {
   it('escapes what the visitor typed, in every mail', () => {
     const bad = lead({ name: '<b>x</b>', company: '"><img src=x>', question: '<script>1</script> https://a.example/"onclick="x' });
     for (const mail of [confirmationMail(bad), confirmationMail({ ...bad, ...booked }), alertMail(bad, 'o@example.test'), draftOf(bad), briefFailedMail(bad, 'o@example.test', 'x')]) {
-      expect(mail.html).not.toMatch(/<b>x|<img src=x|<script|"onclick=/);
+      for (const raw of ['<b>x', '<img src=x', '<script', '"onclick=']) expect(mail.html).not.toContain(raw);
       expect(mail.html).toContain('&lt;b&gt;x&lt;/b&gt;');
     }
   });
