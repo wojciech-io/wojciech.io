@@ -36,6 +36,23 @@ Why the confirmation waits for the booking: the form is sent a moment before the
 booking exists, so a mail sent at that point could not name the meeting time and
 would be wrong when the time turns out to be taken.
 
+## The emails
+
+The words are in `functions/_utils/lead-mail.ts`, once, as the plain part. `functions/_utils/lead-mail-html.ts` sets
+them in the frame of the AI Espresso mails (`apps/subscribe/src/email/frame.ts`, see `docs/ai-espresso-email.md`).
+
+| Mail | To | Looks |
+|---|---|---|
+| Confirmation (mail 1), English or Polish | the visitor | HTML and plain text. With a time: the day and the hour in the visitor's time zone. Without: one button to the calendar |
+| Nowe zgłoszenie, Szkic gotowy, Brief nieudany | Wojciech, in Polish | HTML and plain text |
+| The draft with the brief link (mail 3) | the visitor, sent by Wojciech | plain text on purpose, it is a personal letter |
+| Calendar invitation, changes, cancellations | both | Cal.com's own template, not in this repo |
+
+The hour and the buttons are pictures in `public/images/email/call/`, because Gmail loads no web font: one picture for every
+quarter of a day, any other minute is live text. After a change to a button or the typeface run
+`node scripts/gen-lead-email-assets.mjs`, which also writes their widths to `functions/_utils/lead-mail-pics.ts`, and change
+the alt texts with it. The notes of the brief run are stored in English for the draft page and translated in `lead-mail.ts`.
+
 ## When Cal.com says no
 
 The browser talks to `https://api.cal.com/v2` without a key: `GET /slots` and

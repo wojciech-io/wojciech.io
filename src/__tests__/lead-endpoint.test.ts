@@ -46,9 +46,9 @@ describe('POST /api/lead', () => {
 
     expect(net.mails).toHaveLength(1);
     expect(net.mails[0].to).toEqual(['alerts@example.test']);
-    expect(net.mails[0].subject).toBe('New call request · Acme · Leads go cold');
+    expect(net.mails[0].subject).toBe('Nowe zgłoszenie · Acme · Leady stygną');
     expect(net.mails[0].text).toContain('Our leads stop replying after the demo.');
-    expect(net.mails[0].text).toContain('Meeting: not booked yet');
+    expect(net.mails[0].text).toContain('Termin: jeszcze nieumówiony');
     expect(net.mails[0].text).toMatch(/\/api\/leads\/draft\?id=/);
   });
 
@@ -234,7 +234,7 @@ describe('POST /api/cal-webhook', () => {
     expect(mail.to).toEqual(['ada@acme.example.test']);
     expect(mail.subject).toBe('Your call request is in');
     expect(mail.text).toMatch(/^Hi Ada,/);
-    expect(mail.text).toContain('Thanks for the note about leads go cold.');
+    expect(mail.text).toContain('Your topic: leads go cold.');
     expect(mail.text).toMatch(/We talk on \w+ \d{1,2} \w+, \d{2}:\d{2} /);
     expect(mail.text).toContain('what I would check first at Acme');
     expect(mail.text).not.toContain('—');
