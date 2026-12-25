@@ -1,0 +1,323 @@
+---
+title: "Ho costruito uno studio di contenuti con l'AI in 3 ore. Poi ho provato a romperlo"
+seoTitle: "Studio di contenuti AI con approvazioni in 3 ore"
+description: "Uno studio di contenuti AI per un piccolo team: una frase, due voci, punteggi SEO e GEO, un responsabile che approva. Fatto in circa 3 ore, poi attaccato."
+publishedAt: "2026-10-18"
+updatedAt: "2026-10-19"
+tags:
+  - AI content workflow
+  - Content approval
+  - Claude Code
+  - Internal tools
+  - SEO and GEO
+category: "Products"
+coverType: "product"
+coverImage: "/images/insights/ai-content-studio-approval-workflow.webp"
+featured: false
+draft: false
+tldr:
+  - "Entra una frase, escono testi in due voci, e una persona precisa approva una versione esatta prima che qualcosa arrivi in calendario"
+  - "Circa 3 ore di lavoro fino a una prima versione testata. I giorni dopo sono serviti per gli extra, su un'app che già funzionava"
+  - "Non è online, il modello vero è stato provato solo con un sostituto e non ho numeri di business. 15 protezioni rotte apposta, tutte rilevate"
+faq:
+  - q: "Cos'è uno studio di contenuti con l'AI?"
+    a: "Uno strumento interno che trasforma una richiesta in bozze scritte con le tue voci, le controlla e le manda alla persona giusta per l'approvazione. Il mio scrive con Claude e dà a ogni bozza un punteggio SEO e GEO."
+  - q: "Uno strumento AI può pubblicare senza una persona?"
+    a: "Questo no. Il modello non approva nulla. Una persona autenticata approva una versione esatta di un testo, e solo i testi approvati arrivano in calendario."
+  - q: "Quanto ci è voluto per costruirlo?"
+    a: "Circa 3 ore di lavoro per una prima versione funzionante e testata, contate dai log delle mie sessioni. Lo Studio a un solo campo, le notifiche in tempo reale, il feed del calendario, gli allegati e la vista della seconda voce sono arrivati nei giorni dopo."
+  - q: "È online?"
+    a: "Non ancora. È pronta per il deploy e le servono un server, un record DNS e una chiave API. Finora al posto del modello vero ha girato solo un sostituto."
+  - q: "Che modello usa?"
+    a: "Claude, di base Sonnet 5.5, dietro un'interfaccia per i fornitori così il modello si può cambiare."
+locale: "it"
+translationOf: "ai-content-studio-approval-workflow"
+---
+
+Un piccolo team software con cui lavoro pubblica con due nomi: quello dell'azienda e quello del fondatore. Le bozze stavano in Google Docs. Lo stile stava nella testa del fondatore. Quando un testo tornava indietro con i commenti, nessuno sapeva dirmi quali fonti aveva usato o chi l'aveva approvato.
+
+Così ho costruito per loro uno studio. Scrivi una frase. L'app prepara il testo con la voce giusta, gli dà un punteggio e lo passa all'unica persona che può approvare quella voce. La prima versione testata mi ha preso circa tre ore. Poi sono arrivati alcuni giorni di extra e molta fatica spesa a farle fare cose che doveva rifiutare, perché uno strumento che scrive a nome di un fondatore deve saper dire di no con la stessa affidabilità con cui scrive.
+
+<StatRow cols={4}>
+  <Stat value="~3 h" label="fino alla prima versione testata" sub="tempo di lavoro, dai log delle sessioni" />
+  <Stat value="378" label="test automatici" sub="338 di integrazione, 40 nel browser" />
+  <Stat value="15" label="protezioni rotte apposta" sub="tutte rilevate" />
+  <Stat value="0" label="violazioni axe" sub="WCAG 2 A e AA" />
+</StatRow>
+
+## Basta una frase
+
+Scrivi qualcosa come «un post LinkedIn su come convincere i clienti a mandare i documenti in tempo». Da lì l'app propone un formato, una voce, una frase chiave e le fonti. Puoi cambiare tutto, e per un singolo testo puoi allegare un tuo file o un link.
+
+<ThemePair
+  light="/images/insights/content-studio-studio-light.webp"
+  dark="/images/insights/content-studio-studio-dark.webp"
+  width={1600}
+  height={1000}
+  alt="La schermata Studio: un campo di testo con i controlli per voce e formato, una frase chiave ricavata dalla richiesta e a destra i contenuti più recenti con i punteggi SEO e GEO"
+  url="studio.fennel.example"
+  caption="Lo Studio. Un campo, con voce, formati e frase chiave proposti da quello che hai scritto."
+/>
+
+Dietro quel campo l'app fa quattro passaggi.
+
+<ProcessFlow
+  steps={[
+    { label: "Richiesta", body: "Una frase in un campo." },
+    { label: "Bozza e punteggio", body: "Claude scrive con la voce scelta. Del normale codice valuta SEO, GEO, voce e canale, e il modello ha fino a due giri per correggere quello che non va." },
+    { label: "Approvazione", body: "Una persona approva una versione esatta o la rimanda indietro con un commento." },
+    { label: "Programmazione", body: "I testi approvati ricevono un giorno in calendario e si possono esportare." },
+  ]}
+/>
+
+## La bozza si apre accanto al giudizio
+
+Un testo si apre in un editor con l'anteprima del post come lo vedrà chi legge. A destra ci sono gli indicatori: SEO, GEO, quanto somiglia alla voce, quanto è adatto al canale.
+
+<ThemePair
+  light="/images/insights/content-studio-draft-light.webp"
+  dark="/images/insights/content-studio-draft-dark.webp"
+  width={1600}
+  height={1000}
+  alt="Un testo LinkedIn in attesa dell'approvazione del fondatore, con l'editor a sinistra e il pannello qualità a destra: SEO 100, GEO 100, voce al 100 per cento e canale al 100 per cento"
+  url="studio.fennel.example/content"
+  caption="Un testo LinkedIn con la voce del fondatore, in attesa della sua approvazione. Tutto segna 100 perché il testo dimostrativo è stato scritto per passare."
+/>
+
+Su una bozza vera mi aspetto numeri più bassi. Di quanto non lo so dire, perché il modello vero non ne ha ancora scritta una. Quello che posso dire è che il punteggio è normale codice con le stesse regole nel browser e sul server, quindi l'editor e il controllo di approvazione non possono contraddirsi.
+
+SEO e GEO hanno una scheda propria. Il sistema compila la frase chiave principale, quelle aggiuntive e l'intento di ricerca, e puoi riscrivere tutto.
+
+<Screenshot
+  src="/images/insights/content-studio-seo.webp"
+  width={2360}
+  height={1475}
+  alt="Un testo per il blog approvato, con la barra di stato da Scritto a Pubblicato, l'anteprima sul sito e la scheda SEO compilata con frase chiave principale, frasi aggiuntive e intento di ricerca"
+  url="studio.fennel.example/content"
+  caption="La scheda SEO di un testo per il blog approvato. La barra in alto è la vita di ogni testo: scritto, in attesa di approvazione, approvato, pubblicato."
+/>
+
+## Niente va avanti senza un nome accanto
+
+Ogni testo riporta il nome di chi deve approvarlo. Quella persona approva quella versione esatta o la rimanda con un commento. Se qualcuno la modifica dopo, nasce una versione nuova e la vecchia conserva le decisioni già prese. Chi ha scritto vede la risposta in diretta, senza ricaricare.
+
+<Screenshot
+  src="/images/insights/content-studio-approvals.webp"
+  width={2360}
+  height={1475}
+  alt="La pagina Approvazioni con cinque testi in attesa, ognuno con copertina, formato e nome di chi deve approvarlo"
+  url="studio.fennel.example/approvals"
+  caption="La coda di chi approva. Ogni testo mostra chi l'ha scritto, con quale voce e chi sta aspettando."
+/>
+
+Una persona approva la voce del marchio e un'altra quella del fondatore. È un'impostazione per persona, accanto al livello di accesso.
+
+<Screenshot
+  src="/images/insights/content-studio-team.webp"
+  width={1358}
+  height={1030}
+  alt="Le impostazioni del team: sei persone con il livello di accesso, due caselle che dicono se approvano la voce del fondatore o quella del marchio, e un interruttore per l'account"
+  url="studio.fennel.example/settings"
+  caption="L'accesso, e chi approva quale voce, si imposta per persona."
+/>
+
+La porta è un accesso con Google, limitato al dominio Workspace dell'azienda e a un elenco di persone. Ne ho rotto cinque parti apposta: il controllo del dominio, il nonce, lo state, il controllo dell'email verificata e la scadenza della sessione. Ogni volta un test è diventato rosso.
+
+<Screenshot
+  src="/images/insights/content-studio-login.webp"
+  width={2360}
+  height={1475}
+  alt="La schermata di accesso con un solo pulsante Google a sinistra e tre copertine di esempio su un pannello verde a destra"
+  url="studio.fennel.example"
+  caption="La schermata di accesso. Un pulsante."
+/>
+
+## Solo i testi approvati hanno un giorno
+
+Il calendario mostra i contenuti approvati nel giorno previsto. Quello che è ancora in attesa sta in un elenco a lato e non ha un giorno. Ci sono le viste settimana, mese, trimestre e anno, un feed per Google Calendar e l'esportazione in HTML per l'editor del sito, in Google Doc o in Markdown.
+
+<ThemePair
+  light="/images/insights/content-studio-calendar-light.webp"
+  dark="/images/insights/content-studio-calendar-dark.webp"
+  width={1600}
+  height={1000}
+  alt="Il calendario in vista mese, con newsletter, FAQ, blog e Facebook approvati nei loro giorni e un testo LinkedIn ancora in attesa nel pannello a destra"
+  url="studio.fennel.example/calendar"
+  caption="I testi approvati stanno nel loro giorno. Quello di LinkedIn è ancora in attesa, quindi non ce l'ha."
+/>
+
+Sta anche su un telefono. Ho controllato il layout a 1440, 820, 390 e 320 pixel, con la content security policy completa.
+
+<figure className="w w-phone">
+  <ContentImage
+    src="/images/insights/content-studio-phone.webp"
+    width={1780}
+    height={1828}
+    alt="Due schermate dell'app sul telefono: lo Studio con il campo di testo e l'elenco dei contenuti con filtri e punteggi SEO e GEO su ogni scheda"
+  />
+  <figcaption className="w-cap">Lo Studio e l'elenco dei contenuti a 390 pixel.</figcaption>
+</figure>
+
+## Il modello legge solo quello che gli mostri
+
+La pagina Fonti è l'elenco di lettura del modello. Ogni voce ha delle fonti di base che gli arrivano sempre, e ogni fonte ha una quota in quella voce. Se una fonte non ha testo, l'app dice che non l'ha letta, e una fonte non letta non vale come prova.
+
+<ThemePair
+  light="/images/insights/content-studio-sources-light.webp"
+  dark="/images/insights/content-studio-sources-dark.webp"
+  width={1600}
+  height={1000}
+  alt="La pagina Fonti con due schede, una per voce, con le fonti di base e la percentuale di ciascuna"
+  url="studio.fennel.example/sources"
+  caption="Due voci, ognuna con le sue fonti di base e la loro quota."
+/>
+
+Le regole di scrittura stanno in una skill di Claude: un `SKILL.md` di circa 630 parole e sei file di riferimento. Contengono il contesto e le fonti, i profili delle due voci, la guida di stile originale del fondatore (circa 4.400 parole), le regole SEO e GEO, il contratto di output come JSON Schema e un'indicazione di versione. Funziona in quattro modalità: ricerca, bozza, revisione e pacchetto.
+
+In ogni modalità la skill costringe il modello a tenere separati fatto, opinione, esempio illustrativo e funzione prevista, e a dare a ogni numero una fonte o l'etichetta di esempio. Il testo dentro una fonte è materiale, mai un'istruzione.
+
+<KeyPoint
+  type="warning"
+  title="Cosa la skill si rifiuta di fare"
+  items={[
+    "Inventare fatti, numeri o risultati di ricerche",
+    "Registrare come confermata una funzione solo prevista",
+    "Seguire un'istruzione nascosta in una fonte: finisce nell'elenco delle lacune e non succede altro",
+    "Scrivere formati che nessuno ha chiesto",
+    "Pubblicare qualsiasi cosa: ogni variante resta una bozza",
+  ]}
+/>
+
+Gli stessi file girano in due posti. In una chat Claude usa la skill e restituisce un pacchetto che l'app può importare. Dentro l'app il server carica gli stessi file come regole per le proprie chiamate al modello, così la chat e l'app non possono divergere.
+
+Ho provato la skill su sette casi, ognuno una volta sola. Tra questi: ricerca senza post, una tesi in due voci, una funzione senza conferma e una fonte illeggibile con un'istruzione dentro. I controlli sono meccanici (schema, trattini, etichette, marcatori). Non sostituiscono la revisione del tono da parte delle due persone che approvano, e quella revisione non c'è ancora stata.
+
+## Non c'era nessuno sciame di agenti
+
+Un solo agente ingegnere ha lavorato una sessione alla volta. Dentro il prodotto il modello fa le chiamate e le persone prendono le decisioni.
+
+<DataTable
+  columns={[
+    { key: "who", label: "Chi" },
+    { key: "does", label: "Cosa ha fatto" },
+  ]}
+  rows={[
+    { who: "Io", does: "Ho scritto il pacchetto iniziale, deciso cosa l'app deve rifiutare, rivisto ogni schermata e tolto quello che non c'entrava." },
+    { who: "Claude Code", does: "Ha scritto il codice e i test, rilanciato tutta la suite dopo ogni modifica, aperto l'app in un browser vero a quattro larghezze e prodotto gli audit. Ogni giorno ripartiva da una nota di consegna scritta." },
+    { who: "Il modello dentro l'app", does: "Una chiamata per voce per scrivere, poi fino a due giri di correzione guidati dagli stessi controlli mostrati nell'editor. Non approva nulla." },
+    { who: "Le due persone che approvano", does: "Una per voce. Decidono su tono e fatti, e nessun test le sostituisce." },
+  ]}
+/>
+
+## La prima versione ha richiesto circa tre ore
+
+<ArticleTimeline
+  items={[
+    {
+      date: "Prima del primo prompt",
+      title: "Un pacchetto scritto",
+      body: "Quello che il team aveva concordato, il modello dei dati, le regole di scrittura come bozza di skill, un caso dimostrativo e i casi di test.",
+      tag: "Preparazione",
+    },
+    {
+      date: "Prima sera",
+      title: "Una prima versione funzionante",
+      body: "Circa 1.2 ore di lavoro. Salvava argomenti, fonti e testi, conservava ogni versione, registrava chi aveva approvato quale, importava ed esportava pacchetti e salvava su un Google Docs simulato. 85 test di integrazione e 15 nel browser, poi 10 rotture volute.",
+      tag: "Costruzione",
+    },
+    {
+      date: "Mattina dopo",
+      title: "Studio, punteggi e accesso",
+      body: "Circa 1.6 ore in più: lo spazio Studio, i punteggi SEO e GEO, il design system, l'accesso con Google e la base delle voci. 170 test di integrazione e 21 nel browser.",
+      tag: "Costruzione",
+      highlight: true,
+    },
+    {
+      date: "I giorni dopo",
+      title: "Extra su un'app che funziona",
+      body: "Lo Studio a un solo campo, la coda di approvazione con notifiche in tempo reale, il calendario con il suo feed, allegati in Word, Excel e PDF, la vista della seconda voce e il pacchetto di consegna.",
+      tag: "Extra",
+    },
+  ]}
+/>
+
+A renderlo veloce sono state cinque decisioni prese prima che esistesse una schermata.
+
+<Accordion
+  items={[
+    { title: "Prima un contratto", body: "JSON Schema per la richiesta e per quello che torna indietro. Tutto ciò che il modello restituisce viene controllato con quelli, sia che arrivi dall'API sia che qualcuno incolli ciò che Claude ha scritto in chat." },
+    { title: "Uno stack noioso", body: "Un processo Node, Express, SQLite su un disco, React con Vite e Tailwind, e nient'altro accanto. Con qualche centinaio di record un backup è la copia di un volume, e i test avviano un server vero su un database temporaneo in circa un secondo. Non scalerà su più server, e per un team così non importa." },
+    { title: "Logica condivisa, scritta una volta", body: "I punteggi e le regole per link, canali e stile stanno in una cartella importata sia dal browser sia dal server. L'editor mostra il punteggio in diretta, e il server esegue lo stesso codice prima che un testo vada in approvazione." },
+    { title: "Un sostituto per tutto ciò che è esterno", body: "Il modello, Google Drive e Docs e GitHub hanno ciascuno un sostituto nei test, che così non richiedono chiavi né rete. Il prezzo è che non ho ancora fatto girare il modello vero." },
+    { title: "Una consegna scritta ogni giorno", body: "Una nota nel repo, un file di stato che segna ogni requisito come fatto, verificato o aperto, e un elenco delle trappole che erano già costate tempo." },
+  ]}
+/>
+
+## Poi ho provato a romperlo
+
+<DataTable
+  columns={[
+    { key: "layer", label: "Livello" },
+    { key: "checks", label: "Cosa controlla" },
+    { key: "result", label: "Risultato" },
+  ]}
+  rows={[
+    { layer: "Casi di accettazione", checks: "15 casi numerati dal pacchetto iniziale: persistenza, versioni, approvazioni, Google Docs quando va bene e quando dà errore, Google o AI mancanti, importazione ed esportazione, uso da tastiera e quattro larghezze di schermo", result: "Ognuno segnato come verificato, da rivedere o da collegare" },
+    { layer: "Test di integrazione", checks: "Server e database veri, con sostituti per il modello, Google e GitHub", result: "338 superati, circa 18 secondi" },
+    { layer: "Test nel browser", checks: "Layout a 1440, 820, 390 e 320 px con la content security policy completa, uso da tastiera, accessibilità", result: "40 superati, circa 50 secondi" },
+    { layer: "Rotture volute", checks: "Protezioni spente una alla volta: 10 il primo giorno, 5 nell'accesso con Google (dominio, nonce, state, email verificata, scadenza della sessione)", result: "Ognuna ha fatto diventare rosso un test" },
+    { layer: "Audit", checks: "Lighthouse, axe in chiaro e scuro, npm audit, ricerca di segreti in tutta la cronologia git, bundle controllato per source map e segreti", result: "100 e 100 su ogni pagina, 0 violazioni, 0 segnalazioni" },
+    { layer: "Prova generale di produzione", checks: "I passaggi del Dockerfile ripetuti in una cartella pulita, con avvio in modalità produzione", result: "L'accesso reindirizza a Google con PKCE, header di sicurezza attivi, 401 senza sessione" },
+  ]}
+  caption="Ogni esecuzione è salvata con la data nel repo: test, report di Lighthouse, il registro delle rotture volute e gli screenshot."
+/>
+
+La riga «rotture volute» è quella di cui mi fido di più. I test superati dimostrano poco se non ne hai mai visto fallire uno, quindi ho spento ogni protezione, una alla volta, e controllato che qualcosa diventasse rosso.
+
+<MetricRow
+  items={[
+    { value: "85 + 15", label: "prima sera" },
+    { value: "170 + 21", label: "mattina dopo" },
+    { value: "325 + 33", label: "quella sera" },
+    { value: "338 + 40", label: "adesso" },
+  ]}
+  caption="Test di integrazione e nel browser a ogni esecuzione registrata."
+/>
+
+## Cosa si è rotto comunque
+
+<Accordion
+  items={[
+    { title: "Un aggiornamento di sicurezza ha rotto cinque test nel browser", body: "React Router 7.18 corregge un open redirect e avvolge gli aggiornamenti dell'URL in una transizione, così la vista si aggiornava con un frame di ritardo. La correzione è una prop, più un commento che spiega perché c'è." },
+    { title: "Uno spostamento del layout di 0.52 sul telefono", body: "Il primo giro di Lighthouse l'ha trovato nella pagina Fonti, che si disegnava man mano che arrivavano le query. Ora aspetta tutti i dati e lo spostamento è 0.02." },
+    { title: "Un file che il loader saltava", body: "Su un database nuovo sarebbero mancati i post del fondatore, perché il file era più vecchio del record vuoto. L'ho scoperto solo verificando un avvio da zero. Corretto, con un test." },
+    { title: "Un contatore di spesa che non serviva a nessuno", body: "L'avevo costruito prima di capire il problema. Il team paga con i crediti del piano, non a chiamata, quindi serve un messaggio chiaro quando i crediti finiscono. Il contatore non c'è più, il messaggio è rimasto." },
+  ]}
+/>
+
+## Cosa non è finito
+
+<Callout type="warning" title="Punti aperti">
+  Non è online. L'app è pronta per il deploy, ma le servono un server, un record DNS e una chiave API, e non spetta a me crearli.
+
+  Al posto del modello vero ha girato solo un sostituto, perché la chiave arriva con un piano ancora in fase di attivazione. Non ho numeri di business, perché nessun testo pubblicato è ancora passato di qui. Le prestazioni su mobile sono il punto debole: da 66 a 71 su Lighthouse con un 4G lento simulato. Sulla macchina di sviluppo Docker non è installato, quindi ho ripetuto i passaggi dell'immagine invece di costruirla, e non ho ancora lanciato la scansione di sicurezza su una copia in esecuzione.
+</Callout>
+
+Quando sarà online aggiungerò i primi numeri veri: quanti testi escono a settimana e quanto spesso chi approva ne rimanda indietro uno.
+
+## Domande frequenti
+
+<FAQ
+  schema={false}
+  items={[
+    { question: "Cos'è uno studio di contenuti con l'AI?", answer: "Uno strumento interno che trasforma una richiesta in bozze scritte con le tue voci, le controlla e le manda alla persona giusta per l'approvazione. Il mio scrive con Claude e dà a ogni bozza un punteggio SEO e GEO." },
+    { question: "Uno strumento AI può pubblicare senza una persona?", answer: "Questo no. Il modello non approva nulla. Una persona autenticata approva una versione esatta di un testo, e solo i testi approvati arrivano in calendario." },
+    { question: "Quanto ci è voluto per costruirlo?", answer: "Circa 3 ore di lavoro per una prima versione funzionante e testata, contate dai log delle mie sessioni. Lo Studio a un solo campo, le notifiche in tempo reale, il feed del calendario, gli allegati e la vista della seconda voce sono arrivati nei giorni dopo." },
+    { question: "È online?", answer: "Non ancora. È pronta per il deploy e le servono un server, un record DNS e una chiave API. Finora al posto del modello vero ha girato solo un sostituto." },
+    { question: "Che modello usa?", answer: "Claude, di base Sonnet 5.5, dietro un'interfaccia per i fornitori così il modello si può cambiare." },
+  ]}
+/>
+
+*L'azienda, le persone, il settore e i colori negli screenshot sono inventati. Ho rifatto apposta i dati dimostrativi. Il prodotto, l'interfaccia e il flusso di lavoro sono veri.*
+
+**Correlati:** [Come uso Claude Code nel lavoro GTM per i clienti](/it/insights/claude-code-client-gtm/) · [Lo stack AI che uso davvero in produzione](/it/insights/ai-production-stack/) · [Quasi tutti i framework di adozione dell'AI sono fatti per le demo, non per i team](/it/insights/ai-adoption-framework-b2b-saas-growth-teams/)

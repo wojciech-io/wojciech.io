@@ -1,0 +1,121 @@
+---
+title: "El sistema de crecimiento que construí cuando la venta del fundador dejó de escalar"
+description: "El fundador cierra ventas hasta que ya no puede. Entonces hace falta un sistema. Este es el que construí, del ICP claro a la captación y la retención."
+publishedAt: "2025-08-18"
+tags:
+  - GTM
+  - Growth
+  - B2B SaaS
+  - CRO
+  - Operator tooling
+category: "GTM Architecture"
+coverType: "system"
+coverImage: "/images/insights/b2b-saas-growth-system-icp-acquisition-retention.webp"
+featured: false
+draft: false
+tldr:
+  - "La infraestructura de crecimiento antes del PMF es un desperdicio; después es una palanca"
+  - "El primer sistema que se construye es siempre el más cercano a los ingresos. No optimices la parte alta del embudo antes de arreglar la conversión"
+  - "Tener claro el ICP es un requisito, no un extra. Todas las decisiones siguientes dependen de eso"
+  - "Un sistema está conectado cuando lo que sale de una fase es lo que entra en la siguiente, sin traspasos a mano"
+locale: "es"
+translationOf: "b2b-saas-growth-system-icp-acquisition-retention"
+---
+
+Todas las empresas en fase de crecimiento llegan al mismo punto: el crecimiento a base del fundador, que las llevó al product-market fit, deja de escalar, y el equipo necesita un sistema que crezca sin depender de sus relaciones ni de su intuición.
+
+Esa transición cuesta porque hay que convertir un conocimiento que nadie ha escrito (quién es el cliente adecuado, qué mensaje funciona, cuándo hacer seguimiento) en una lógica explícita que un equipo pueda aplicar siempre igual. Escribí sobre la parte del CRM en [por qué el CRM va antes que los prompts](/es/insights/crm-first-ai-adoption/) y sobre los principios en [el artículo de diseño de sistemas de ingresos](/es/insights/b2b-revenue-system-design-operator-framework/).
+
+Este es el trabajo de arquitectura que hice para una empresa que estaba justo en ese punto.
+
+<Steps
+  items={[
+    { title: "ICP claro", meta: "3 semanas", body: "Entrevistas a clientes, análisis de ventas ganadas y perdidas, cohortes de los clientes con más LTV. Resultado: un ICP en dos niveles con criterios de puntuación explícitos." },
+    { title: "Arquitectura de captación", meta: "Semana 4-5", body: "Relacionar cada canal con el tipo de cliente que trae de verdad. Repartir los recursos en consecuencia." },
+    { title: "Sistema de activación", meta: "Semana 5-7", body: "Sustituir la activación que dependía del fundador por una secuencia estructurada. Definir el umbral con datos de uso." },
+    { title: "Conectar el sistema", meta: "Semana 7-8", body: "Lo que sale de cada fase entra en la siguiente. Cero decisiones de reparto a mano." },
+  ]}
+/>
+
+## El punto de partida
+
+La empresa llegaba con:
+- Señales claras de product-market fit (buena retención, recomendaciones, pocas bajas)
+- Un ICP sin definir: los clientes eran muy distintos entre sí y nadie lo había analizado de forma sistemática
+- Canales mezclados (algo de inbound, algo de outbound del fundador, algo de partners) sin una atribución clara
+- Ningún onboarding estructurado: la activación dependía del fundador
+- Un equipo capaz, pero sin un sistema de crecimiento que llevar
+
+La condición: había que construir sistemas que pudiera llevar el equipo que ya estaba, no sistemas que obligaran a contratar a un VP Growth.
+
+<BeforeAfter
+  label="El punto de inflexión"
+  before={{ title: "Con el fundador", body: "Los ingresos salen de las relaciones. La activación depende de las llamadas del fundador. La atribución no está clara. El equipo es capaz, pero no tiene sistema.", caption: "Funciona hasta el PMF y luego deja de escalar" }}
+  after={{ title: "Con un sistema", body: "Los leads puntuados se reparten solos. El umbral de activación sale de los datos. Cada fase alimenta a la siguiente. El equipo lleva el sistema.", caption: "El efecto se acumula en 2-3 trimestres" }}
+/>
+
+## Paso 1: aclarar el ICP
+
+Antes de construir nada, había que saber para quién. El análisis del ICP llevó tres semanas: entrevistas a clientes, ventas ganadas y perdidas, cohortes de los clientes con más LTV.
+
+El resultado: un ICP en dos niveles.
+
+**Nivel 1 (encaje alto):** perfil de empresa, cargo, detonantes (señales concretas de que estaban buscando) y las palabras con las que describían el problema. Este nivel era el objetivo del outbound y la referencia para puntuar el inbound.
+
+**Nivel 2 (atendible):** perfil de empresa, cargo, criterios de cualificación. Merecía la pena si llegaba por inbound, pero no montar campañas outbound para él.
+
+Todo lo que no encajaba en ninguno de los dos, dejamos de perseguirlo.
+
+## Paso 2: arquitectura de captación
+
+Con el ICP claro, relacionamos cada canal con los clientes que traía de verdad, no con los que esperábamos que trajera.
+
+El mapa mostró que:
+- Las recomendaciones de partners traían mucho Nivel 1
+- El outbound del fundador traía Nivel 1 con un esfuerzo medio
+- El inbound (SEO y contenido) traía un ICP de calidad desigual
+- La publicidad de pago traía sobre todo Nivel 2
+
+Los recursos siguieron ese mapa: apostar fuerte por el programa de partners, convertir el outbound del fundador en trabajo de equipo (con secuencias de [HubSpot](https://www.hubspot.com/)), rehacer el contenido para las búsquedas del ICP y pausar o reestructurar la publicidad de pago.
+
+## Paso 3: sistema de activación
+
+El problema de activación era este: el cliente se registraba, recibía una llamada del fundador y se activaba o no según esa llamada. Sin llamada, riesgo alto de baja.
+
+Lo sustituimos por una secuencia de activación estructurada:
+
+1. Registro: bienvenida automática con una tarea de configuración concreta (no un «empieza ya» genérico)
+2. Día 3: correo según si ha completado la tarea o no (con dos ramas)
+3. Día 7: revisión del uso, y si está por debajo del umbral, interviene el CSM
+4. Día 14: correo por el hito alcanzado o escalado
+
+El umbral lo definió el equipo de producto con los datos de uso de los clientes que mejor se retenían. La activación dejó de depender de una llamada y pasó a depender de que el cliente llegara a un estado concreto en el producto.
+
+## Paso 4: conectar el sistema
+
+Lo que sale de cada fase alimenta a la siguiente:
+
+- La nota de ICP de la captación decide el tipo de activación (estándar o acompañada)
+- El hito de activación dispara la asignación de un CSM
+- Los datos de uso dan una nota de salud, y esta, un aviso de riesgo de baja
+- El cliente perdido entra en una secuencia de recuperación a los 90 días
+
+Ningún paso exige que alguien mire un panel y decida qué toca después. El reparto es explícito. Las personas intervienen cuando el sistema avisa de que hace falta.
+
+## Cómo llegan los resultados
+
+Los sistemas de crecimiento tardan de dos a tres trimestres en mostrar un efecto acumulado. En el primero, lo que se nota suele ser menos caos, porque se escapan menos cosas, y no una mejora de las grandes cifras.
+
+Las cifras mejoran cuando el sistema lleva funcionando el tiempo suficiente: más activación (porque la secuencia es constante), más retención (porque el riesgo se ve antes) y más conversión en outbound (porque un ICP claro afina la selección).
+
+La arquitectura no es la meta. Es la infraestructura que permite al equipo hacer experimentos de verdad con datos limpios, y de ahí sale el crecimiento.
+
+<StatRow cols={3}>
+  <Stat value="2-3" label="trimestres" sub="hasta notar el efecto acumulado" />
+  <Stat value="90" label="días" sub="desde la baja hasta la recuperación" />
+  <Stat value="0" label="decisiones de reparto a mano" sub="el sistema hace todos los traspasos" />
+</StatRow>
+
+---
+
+**Relacionado:** [Diseñar sistemas de ingresos B2B: cómo piensa el crecimiento un operador](/es/insights/b2b-revenue-system-design-operator-framework/) · [El CRM B2B como sistema de ingresos: cómo rehacerlo bien](/es/insights/b2b-crm-revenue-operations-system-guide/)

@@ -1,0 +1,67 @@
+---
+title: "Un motor de reservas para un mercado que nadie más quería"
+description: "Los campings pequeños necesitaban calendario, precios y SMS. Las plataformas genéricas complicaban todo lo demás. Así que construí justo lo que hacía falta."
+publishedAt: "2025-12-08"
+tags:
+  - Product
+  - Booking
+  - Web app
+  - B2C
+category: "Products"
+coverType: "product"
+coverImage: "/images/insights/how-to-build-booking-engine-product-architecture.webp"
+featured: false
+draft: false
+tldr:
+  - "Los nichos de reservas están mal atendidos porque las plataformas genéricas se complican donde no toca"
+  - "La idea clave: un camping necesita calendario, precios y confirmación por SMS. Al principio no importa nada más"
+  - "Pensado primero para el móvil, porque el 80%+ de las búsquedas de camping se hacen con el teléfono, a menudo ya en la entrada"
+  - "El ingreso es una comisión por reserva, no una suscripción: así los intereses coinciden con los del camping"
+locale: "es"
+translationOf: "how-to-build-booking-engine-product-architecture"
+---
+
+El mercado polaco de campings y plazas para autocaravanas tenía un problema: casi todo se reserva por teléfono o con un anuncio en booking.com que le cuesta al camping entre el 15 y el 18% de cada reserva. Ninguna de las dos opciones es buena.
+
+Reservar por teléfono es perder ingresos (sin consultas de madrugada, sin aparecer en búsquedas, sin ventas adicionales). [Booking.com](https://www.booking.com/) funciona para hoteles; para un camping de 40 parcelas con una mesa de pícnic y un baño seco es caro y excesivo.
+
+Así que me puse a construir un motor de reservas específico para ese hueco.
+
+## Las restricciones que dieron forma al producto
+
+**Los dueños no son gente de tecnología.** El panel tenía que funcionar en un Samsung Galaxy con Chrome y el wifi de un camping. Sin llamada de bienvenida, sin manual, sin presupuesto para formación. La interfaz tenía que entenderse sola.
+
+**Los huéspedes reservan con el móvil.** La analítica de la web antigua del primer camping daba un 82% de tráfico móvil. La reserva tenía que hacerse con un solo pulgar: eliges fechas, eliges parcela, pagas y listo. Sin crear una cuenta.
+
+**Los precios son irregulares.** Hay precio de fin de semana, de temporada alta, descuento por reserva anticipada, precio de última hora y tarifa por parcela o por persona según el camping. Un motor genérico o lo simplifica de más o lo complica de más. Hice una matriz de precios flexible que cubre el 80% de los casos sin pedir un doctorado para configurarla.
+
+## Decisiones técnicas
+
+<Tabs labels={["Backend", "Pagos", "Avisos", "Administración"]}>
+  <Fragment slot="0">Postgres con un modelo de disponibilidad directo: parcelas, bloqueos de fechas y reservas. La comprobación central es una consulta sencilla de intervalos que se solapan. Es sencilla a propósito, porque tiene que ser rápida y correcta, no ingeniosa.</Fragment>
+  <Fragment slot="1">[Stripe](https://stripe.com/), y no Przelewy24 ni PayU. Es más cómodo para desarrollar, y con turistas importa que funcionen las tarjetas extranjeras. Las tarjetas polacas están cubiertas del todo con Stripe.</Fragment>
+  <Fragment slot="2">SMS con [Twilio](https://www.twilio.com/). En las pruebas, el correo de confirmación tuvo un 34% de aperturas en 10 minutos. El SMS, un 94% en 2 minutos. En una confirmación con el código de la entrada y el número de parcela, esa diferencia se nota en el día a día.</Fragment>
+  <Fragment slot="3">Una interfaz sencilla para crear y editar, con un calendario visual de disponibilidad. Lo más usado: las llegadas de hoy, el calendario de la semana y el editor de precios. Lo demás es secundario.</Fragment>
+</Tabs>
+
+## Qué cambiaría
+
+En el primer grupo de campings se pagó online menos de lo esperado. El campista polaco está acostumbrado a pagar al llegar. La conversión con pago completo por adelantado fue aceptable; con «reserva ahora y paga al llegar» fue mucho más alta, pero trajo dolores de cabeza con las cancelaciones.
+
+Lo correcto desde el primer día habría sido una señal: un importe pequeño online y el resto al llegar. Lo añadí al tercer mes.
+
+## La lección del nicho
+
+<KeyTakeaway title="Nicho no significa pequeño">
+Un mercado de nicho no es un mercado pequeño. El camping crece en Polonia y tiene un hueco estructural en reservas. El mercado no es diminuto: es que nadie lo atiende. Lo acertado es hacer menos y hacerlo bien. Una plataforma de nicho puede hacer tres cosas de maravilla y ganar, porque las alternativas hacen treinta sin más.
+</KeyTakeaway>
+
+<BeforeAfter
+  label="Cómo evolucionó el modelo de pago"
+  before={{ title: "Pago completo por adelantado", body: "Más compromiso, menos conversión. El campista polaco está acostumbrado a pagar al llegar. Las cancelaciones se gestionaban bien, pero había pocas reservas." }}
+  after={{ title: "Señal + resto al llegar", body: "Una señal pequeña online y el resto allí. Más conversión, algo de riesgo de cancelación, pero mejor en la práctica para las dos partes. Debería haber salido así desde el primer día." }}
+/>
+
+---
+
+**Relacionado:** [Herramientas de GTM: cuándo construir y cuándo comprar](/es/insights/gtm-tools-build-vs-buy-decision-framework/) · [Cómo crear micro-SaaS con IA: lecciones de más de 10 apps publicadas](/es/insights/how-to-build-micro-saas-with-ai-tools/)
