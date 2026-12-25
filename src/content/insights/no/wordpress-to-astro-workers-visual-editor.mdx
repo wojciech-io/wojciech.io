@@ -1,0 +1,165 @@
+---
+title: "Fra WordPress til Astro med en editor teamet kan bruke"
+seoTitle: "WordPress til Astro på Workers med en visuell editor"
+description: "Slik flyttet jeg WordPress-nettstedet til et SaaS-selskap til Astro på Cloudflare Workers: redigering på siden, godkjente utgivelser og testede redirecter."
+publishedAt: "2026-12-19"
+tags:
+  - Website migration
+  - Astro
+  - Cloudflare Workers
+  - Redirects
+  - Consent
+category: "Operator Playbooks"
+locale: "no"
+translationOf: "wordpress-to-astro-workers-visual-editor"
+coverType: "product"
+coverImage: "/images/insights/wordpress-to-astro-workers-visual-editor.webp"
+featured: false
+draft: false
+tldr:
+  - "Teamet redigerer tekst, bilder og filmer på en privat kopi av nettstedet. Én administrator gir ut en godkjent versjon til produksjon, og ett steg ruller den tilbake"
+  - "Hver gamle URL fikk et år med analyse- og søkedata og en beslutning. Tester kjører hver redirect-regel og feiler ved en kjede eller en løkke"
+  - "Hastigheten måles på samme måte før og etter flyttingen. Tallene i artikkelen er illustrative, ikke resultatene til selskapet"
+faq:
+  - q: "Hvorfor flytte et markedsføringsnettsted bort fra WordPress?"
+    a: "Her var det tre grunner: hver tekstendring ventet på en utvikler, sidene var trege på telefon, og det lå årevis med redirecter fra utvidelser som ingen kunne forklare. Et statisk nettsted løser hastigheten. Editoren og utgivelsesflyten løser ventingen."
+  - q: "Kan folk som ikke koder, redigere et Astro-nettsted?"
+    a: "Ja, med en editor som er bygget for det. Her redigerer de tekst, bilder og filmer på en privat kopi av nettstedet, og administratoren gir ut en godkjent versjon. Layout, priser, skjemaer og lenker er holdt utenfor editoren."
+  - q: "Hvordan beholder du søketrafikken i en migrering?"
+    a: "Lag en liste over hver gamle URL med et år med analyse- og søkedata, ta en beslutning for hver av dem, og test hver redirect før byttet. En test som feiler ved en kjede, en løkke eller et mål som mangler, fanger det du ikke ser ved å klikke rundt."
+  - q: "Hvem skrev koden?"
+    a: "Parallelle Claude Code-økter skrev det meste under min ledelse, og jeg gikk gjennom det de bygde."
+  - q: "Ligger editoren i produksjonsnettstedet?"
+    a: "Nei. Produksjonsbygget inneholder den ikke, og en test stopper bygget hvis den dukker opp."
+---
+
+Et programvareselskap i et vertikalt B2B-marked hadde et WordPress-nettsted. Hver tekstendring ventet på en utvikler. Sidene var trege på telefon. Årevis med utvidelser hadde etterlatt redirecter som ingen kunne forklare. Og flyttingen kunne ikke koste selskapet søketrafikken.
+
+Jeg ledet ombyggingen fra første commit til domenebyttet. Det er statisk Astro på Cloudflare Workers, teamet redigerer rett på siden, og produksjon får bare en versjon noen har godkjent.
+
+Tallene under og senere i artikkelen er illustrative. De viser formen på arbeidet, ikke resultatene til selskapet.
+
+<StatRow cols={4}>
+  <Stat value="212" label="gamle URL-er med en beslutning" sub="illustrativt tall" />
+  <Stat value="96" label="redirect-regler" sub="illustrativt tall" />
+  <Stat value="95" label="Lighthouse performance, mobil" sub="illustrativt tall, gammelt nettsted 60" />
+  <Stat value="0" label="valgfrie kall før samtykke" sub="regelen en test på produksjon kontrollerer" />
+</StatRow>
+
+## Hvorfor teamet fikk en visuell editor
+
+Første idé var et headless CMS med skjemaer. Den andre var et enkelt tekstpanel. Begge tapte av samme grunn: folk tenker i sider, ikke i felter. Ingen har lyst til å finne "hero-undertittel, variant B" i et skjema. De vil klikke på setningen de mener, og endre den.
+
+Derfor ligger editoren på en privat kopi av nettstedet. Du åpner en side og skriver over setningen du mener. Et nytt bilde slippes på det gamle, og en kommentar festes til stedet den handler om. Hver lagring er en commit, så hver endring har en forfatter, et tidspunkt og en vei tilbake.
+
+<ThemePair
+  light="/images/insights/wordpress-astro-release-editor-light.webp"
+  dark="/images/insights/wordpress-astro-release-editor-dark.webp"
+  width={1600}
+  height={1000}
+  alt="Editoren på den private kopien: en overskrift som redigeres rett på siden, en festet kommentar med Accept og Reply og et utgivelsespanel med tre godkjente endringer, én som venter, kontrollene som er bestått, og knappen Release to production"
+  url="fernwood.example"
+  caption="Editoren, gjenskapt med fiktive data. Tre endringer er godkjent, én venter, og bare de godkjente går ut."
+/>
+
+Editoren har faste grenser, og det er serveren som håndhever dem, så ingen triks i nettleseren kommer rundt dem.
+
+<DataTable
+  columns={[
+    { key: "can", label: "Editoren kan" },
+    { key: "cannot", label: "Editoren kan ikke" },
+  ]}
+  rows={[
+    { can: "Endre tekst rett på siden", cannot: "Endre layout eller rekkefølgen på seksjonene" },
+    { can: "Bytte bilder, filmer og ikoner", cannot: "Endre farger, knapper eller lenker" },
+    { can: "Feste kommentarer og godkjenne dem", cannot: "Endre priser eller skjemaer" },
+    { can: "Vise historikk, forhåndsvise og gjenopprette", cannot: "Endre menyen eller bunnteksten" },
+    { can: "Slå av en side med en redirect til en reserveside", cannot: "Publisere til produksjon uten en utgivelse" },
+    { can: "Opprette en ny artikkel", cannot: "Finnes i produksjonsbygget" },
+  ]}
+/>
+
+## Én godkjent versjon går til produksjon
+
+<ProcessFlow
+  steps={[
+    { label: "Rediger", body: "Et menneske endrer tekst eller et bilde på den private kopien. Lagringen er en commit til en privat gren." },
+    { label: "Godkjenn", body: "Kommentarer er festet til stedet og godkjennes før utgivelsen." },
+    { label: "Gi ut", body: "Administratoren gir ut én versjon. Den private kopien bygger den og kjører kontrollene sine først." },
+    { label: "Rull tilbake", body: "Ett steg henter tilbake den forrige utgivelsen, skrevet som en ny commit." },
+  ]}
+/>
+
+En jobb sjekker med noen minutters mellomrom og flytter bare produksjon framover når den private kopien allerede viser commiten som gis ut. Bare én person kan gi ut. Det er meg.
+
+En tilbakerulling skriver aldri om historikken. Den skriver en ny commit med det tidligere innholdet, og en test feiler hvis noe i utgivelsesløpet forsøker en forced push. Det er ingen editor i produksjonsbygget, og det sjekker en annen test.
+
+## Hver gamle URL fikk en beslutning
+
+Jeg listet opp hver gamle URL fra sitemapet, en crawl, et år med landingssider fra analyseverktøyet og et år med søkeklikk. Hver rad fikk den dokumentasjonen og en beslutning: behold, flytt, slå sammen eller fas ut. I de illustrative tallene over blir 212 gamle URL-er til 96 regler. En utfaset side uten etterfølger svarer at den er borte, i stedet for å sende folk til noe som ikke har med saken å gjøre.
+
+Redirectene som utvidelsene på det gamle nettstedet hadde samlet, gikk inn på samme kart, så en gammel redirect ikke kunne overleve som et ekstra hopp. Tester kjører hver regel i en lokal Worker og igjen på den private kopien. De feiler ved en kjede, en løkke eller et mål som ikke svarer.
+
+<ThemePair
+  light="/images/insights/wordpress-astro-redirect-tests-light.webp"
+  dark="/images/insights/wordpress-astro-redirect-tests-dark.webp"
+  width={1600}
+  height={1000}
+  alt="En testkjøring av redirecter: felter med gamle URL-er med en beslutning, testede regler, null kjeder, null løkker og én feil, og en tabell over gamle URL-er med status, mål, hopp og resultat, der én sammenslått side peker på et mål som svarer 404"
+  url="fernwood.example"
+  caption="En testkjøring, gjenskapt med fiktive data. Den ene feilen er det nyttige: en sammenslått side pekte på et mål som ikke fantes ennå."
+/>
+
+Innholdet ble flyttet med et skript, ikke for hånd. Artiklene ble importert ord for ord, og importen stopper ved hvert endret ord. Bildene ble konvertert én gang i to bredder, så biblioteket ble mye lettere. Gamle mediefiler svarer fortsatt på de gamle stiene, fordi andre nettsteder og gamle nyhetsbrev lenker til dem. Det gamle WordPress blir bare værende som sikkerhetskopi.
+
+## Samtykke uten det betalte verktøyet
+
+Vårt eget banner erstattet et betalt samtykkeverktøy. Reglene er korte. Ingenting valgfritt lastes før samtykke. Manglende svar teller som et nei. Godta og avvis ser like ut. Svaret lagres sammen med versjonen av erklæringen, og det spørres på nytt når erklæringen endres.
+
+En test på produksjon laster siden, registrerer hvert kall før et svar og feiler hvis ett går til et analyse- eller annonsedomene.
+
+## Hastighet og tilgjengelighet, målt likt to ganger
+
+<DataTable
+  columns={[
+    { key: "page", label: "Side og enhet" },
+    { key: "perf", label: "Ytelse" },
+    { key: "rest", label: "Tilgjengelighet, SEO, beste praksis" },
+  ]}
+  rows={[
+    { page: "Ny forside, mobil", perf: "95", rest: "96, 100, 92" },
+    { page: "Ny forside, desktop", perf: "100", rest: "96, 100, 92" },
+    { page: "Gammel forside, mobil", perf: "60", rest: "ikke sammenlignet" },
+  ]}
+/>
+
+Tallene i tabellen er illustrative. Det som kan overføres, er metoden: én Lighthouse-versjon og de samme sidene på begge enheter, målt før og etter flyttingen og notert med dato og bygg. Labtall fra et lokalt produksjonsbygg er ikke feltdata fra ekte besøkende, så jeg blander dem ikke. En axe-skanning i flere bredder kjører sammen med dem.
+
+## Hvem gjorde hva
+
+Jeg valgte stacken og retningen for editoren, tok beslutningen om hver redirect, satte opp hosting og DNS og har utgivelsesknappen. Parallelle Claude Code-økter skrev det meste av koden under min ledelse, og jeg gikk gjennom det de bygde. Innholdsansvarlig eide tekstene og redigeringen.
+
+<Callout type="tip" title="Ta sjekklisten">
+  Kontrollene fra flyttingen står i en [sjekkliste for WordPress-migrering](/resources/wordpress-migration-checklist/) (på engelsk): 20 punkter med hvert sitt krav for å bestå, fem stoppunkter og en mal for et redirect-kart med eksempelrader. Caset ligger på [Ombygging av et nettsted med visuell editor](/no/work/saas-website-rebuild/).
+</Callout>
+
+## Hva som ikke er med i artikkelen
+
+Ingen tall for trafikk, registreringer eller omsetning, og ingen målte resultater: hvert tall her er illustrativt. Siden lanseringen har de fleste endringene i produksjon gått gjennom pull requests og ikke gjennom utgivelsesknappen i editoren. Det er delingen jeg ønsket: editoren er til tekst, bilder og artikler, og alt strukturelt går gjennom kodegjennomgang.
+
+## Spørsmål folk stiller
+
+<FAQ
+  schema={false}
+  items={[
+    { question: "Hvorfor flytte et markedsføringsnettsted bort fra WordPress?", answer: "Her var det tre grunner: hver tekstendring ventet på en utvikler, sidene var trege på telefon, og det lå årevis med redirecter fra utvidelser som ingen kunne forklare. Et statisk nettsted løser hastigheten. Editoren og utgivelsesflyten løser ventingen." },
+    { question: "Kan folk som ikke koder, redigere et Astro-nettsted?", answer: "Ja, med en editor som er bygget for det. Her redigerer de tekst, bilder og filmer på en privat kopi av nettstedet, og administratoren gir ut en godkjent versjon. Layout, priser, skjemaer og lenker er holdt utenfor editoren." },
+    { question: "Hvordan beholder du søketrafikken i en migrering?", answer: "Lag en liste over hver gamle URL med et år med analyse- og søkedata, ta en beslutning for hver av dem, og test hver redirect før byttet. En test som feiler ved en kjede, en løkke eller et mål som mangler, fanger det du ikke ser ved å klikke rundt." },
+    { question: "Hvem skrev koden?", answer: "Parallelle Claude Code-økter skrev det meste under min ledelse, og jeg gikk gjennom det de bygde." },
+    { question: "Ligger editoren i produksjonsnettstedet?", answer: "Nei. Produksjonsbygget inneholder den ikke, og en test stopper bygget hvis den dukker opp." },
+  ]}
+/>
+
+*Personene og dataene på skjermbildene er fiktive, og hvert tall er illustrativt. Jeg gjenskapte skjermene til artikkelen. Prosessen og kontrollene er ekte.*
+
+**Les også:** [Bytt plattform på et stort B2B-nettsted uten å miste pipeline](/insights/enterprise-website-replatform-without-losing-pipeline/) (på engelsk) · [Fra Framer til Astro: valget mellom å bygge og kjøpe bak dette nettstedet](/insights/framer-to-astro-build-vs-buy-website-rebuild/) (på engelsk) · [Vit hva SaaS-verktøyene dine koster, og stol på veksttallene](/no/insights/saas-tool-costs-ledger-growth-dashboard/)
