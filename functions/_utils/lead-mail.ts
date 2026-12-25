@@ -90,6 +90,9 @@ function isBooked(lead: LeadRow): boolean {
   return !!lead.meeting_at && Date.parse(lead.meeting_at) > Date.now();
 }
 
+/** The company to write about, or null when only a private address is known: then `company` holds the person's name. */
+const companyOf = (lead: LeadRow): string | null => (lead.company && lead.company !== lead.name ? lead.company : null);
+
 // ---------------------------------------------------------------------------
 // Mail 1: confirmation to the lead (automatic)
 
@@ -103,13 +106,13 @@ export function confirmationMail(lead: LeadRow): Mail {
         hello: `Cześć ${name},`,
         thanks: p ? `dzięki za wiadomość o tym, że ${p}. Każdą prośbę czytam sam przed rozmową.` : 'dzięki za wiadomość. Każdą prośbę czytam sam przed rozmową.',
         when: meeting ? `Termin rozmowy: ${meeting}. Link do Google Meet jest w zaproszeniu w kalendarzu.` : `Nie masz jeszcze terminu. Mój kalendarz jest tutaj: ${calLinkFor(lead)}`,
-        brief: `Przed rozmową dostaniesz ode mnie jednostronicowy brief z tym, co sprawdziłbym najpierw w ${lead.company}.`,
+        brief: `Przed rozmową dostaniesz ode mnie jednostronicowy brief z tym, co sprawdziłbym najpierw${companyOf(lead) ? ` w ${lead.company}` : ''}.`,
       }
     : {
         hello: `Hi ${name},`,
         thanks: p ? `Thanks for the note about ${lower(p)}. I read every request myself before the call.` : 'Thanks for the note. I read every request myself before the call.',
         when: meeting ? `We talk on ${meeting}. The Google Meet link is in the calendar invite.` : `You have not picked a time yet. My calendar is here: ${calLinkFor(lead)}`,
-        brief: `Before the call you will get a one-page brief from me with what I would check first at ${lead.company}.`,
+        brief: `Before the call you will get a one-page brief from me with what I would check first${companyOf(lead) ? ` at ${lead.company}` : ''}.`,
       };
   const subject = pl ? 'Twoja prośba o rozmowę dotarła' : 'Your call request is in';
   return {
@@ -128,7 +131,7 @@ export function leadRows(lead: LeadRow): [string, string][] {
   const rows: [string, string | null][] = [
     ['Name', lead.name],
     ['Email', lead.email + (lead.free_email ? ' (free mail domain)' : '')],
-    ['Company', lead.company],
+    ['Company', companyOf(lead)],
     ['Company domain', lead.company_domain],
     ['Team size', lead.team_size],
     ['Problem', problemName(lead.problem)],
@@ -172,11 +175,11 @@ export function draftMail(lead: LeadRow, briefLink: string): Mail {
       : `Jeśli to warte 30 minut, wybierz termin tutaj: ${calLinkFor(lead)}`;
     return {
       to: lead.email,
-      subject: `${lead.company}: od czego zacząć`,
+      subject: companyOf(lead) ? `${lead.company}: od czego zacząć` : 'Od czego zacząć',
       text: [
         `Cześć ${name},`,
-        `przed naszą rozmową przejrzałem stronę ${lead.company}. Twój jednostronicowy brief jest tutaj: ${briefLink}`,
-        `Są w nim miejsca, w których najpewniej zaczyna się problem${p ? ` „${p}”` : ''}, i sposób sprawdzenia każdego z nich. Widziałem tylko Twoją stronę i notatkę, więc traktuj je jako pytania na rozmowę.`,
+        companyOf(lead) ? `przed naszą rozmową przejrzałem stronę ${lead.company}. Twój jednostronicowy brief jest tutaj: ${briefLink}` : `Twój jednostronicowy brief przed naszą rozmową jest tutaj: ${briefLink}`,
+        `Są w nim miejsca, w których najpewniej zaczyna się problem${p ? ` „${p}”` : ''}, i sposób sprawdzenia każdego z nich. ${companyOf(lead) ? 'Widziałem tylko Twoją stronę i notatkę' : 'Widziałem tylko Twoją notatkę'}, więc traktuj je jako pytania na rozmowę.`,
         next,
         'Wojciech',
       ].join('\n\n'),
@@ -187,11 +190,11 @@ export function draftMail(lead: LeadRow, briefLink: string): Mail {
     : `If it is worth 30 minutes, pick a time here: ${calLinkFor(lead)}`;
   return {
     to: lead.email,
-    subject: `${lead.company}: what I would check first`,
+    subject: companyOf(lead) ? `${lead.company}: what I would check first` : 'What I would check first',
     text: [
       `Hi ${name},`,
-      `I looked at ${lead.company} before our call. Your one-page brief is here: ${briefLink}`,
-      `It lists the places where ${p ? lower(p) : 'the problem'} most likely starts, and how I would check each one. I only saw your website and your note, so treat them as questions for the call.`,
+      companyOf(lead) ? `I looked at ${lead.company} before our call. Your one-page brief is here: ${briefLink}` : `Your one-page brief before our call is here: ${briefLink}`,
+      `It lists the places where ${p ? lower(p) : 'the problem'} most likely starts, and how I would check each one. I only saw ${companyOf(lead) ? 'your website and your note' : 'your note'}, so treat them as questions for the call.`,
       next,
       'Wojciech',
     ].join('\n\n'),
@@ -208,7 +211,7 @@ export function mailtoFor(mail: Mail): string {
 
 export function draftReadyMail(lead: LeadRow, to: string, draft: Mail, draftPage: string, flags: string[]): Mail {
   const subject = `Draft ready · ${lead.company}`;
-  const intro = `The brief for ${lead.name} at ${lead.company} is ready. Read it, edit the draft and send it yourself.`;
+  const intro = `The brief for ${lead.name}${companyOf(lead) ? ` at ${lead.company}` : ''} is ready. Read it, edit the draft and send it yourself.`;
   return {
     to,
     subject,

@@ -81,6 +81,27 @@ describe('the confirmation', () => {
   });
 });
 
+describe('a private address: `company` holds the name and there is no team size', () => {
+  const alone = (over: Partial<LeadRow> = {}) => lead({ company: 'Ada Tester', company_domain: null, email: 'ada@mail.example.test', free_email: 1, team_size: '', ...over });
+  it('no mail speaks of the person as a company', () => {
+    for (const lang of ['en', 'pl'] as const) {
+      const l = alone({ lang });
+      for (const mail of [confirmationMail(l), confirmationMail({ ...l, ...booked }), draftMail(l, brief), draftOf(l)]) {
+        expect(`${mail.subject} ${mail.text} ${mail.html ?? ''}`).not.toMatch(/(at|w|stronę) Ada Tester|Ada Tester: /);
+      }
+    }
+    expect(draftMail(alone(), brief).subject).toBe('What I would check first');
+    expect(draftMail(alone({ lang: 'pl' }), brief).subject).toBe('Od czego zacząć');
+  });
+  it('an alert takes the name as its title, once, and has no empty row', () => {
+    for (const mail of [alertMail(alone(), 'o@example.test'), briefFailedMail(alone(), 'o@example.test', 'x')]) {
+      expect(mail.html).toMatch(/<h2[^>]*>Ada Tester<\/h2>/);
+      expect(mail.html).not.toMatch(/>(Name|Company|Company domain|Team size)<\/p>/);
+      expect(mail.text).not.toMatch(/^(Company|Team size):/m);
+    }
+  });
+});
+
 describe('the alerts', () => {
   it('carry what the form said, the question with its line breaks, and the links', () => {
     for (const mail of [all.alert, all['brief failed']]) {

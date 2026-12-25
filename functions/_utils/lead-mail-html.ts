@@ -94,8 +94,9 @@ const alertTop = (kind: 'request' | 'draft' | 'failed', title: string, company: 
   bleed(headPicture(`${PICS}/alert-${kind}.jpg`, title, 160))
   + row(`<div style="word-break:break-word;">${text(esc(company), { tag: 'h2', size: 28, lh: 34, weight: 500, track: '-0.025em', cls: 'h2' })}</div>${under}`, 26);
 
-/** The rows of the form with the address as a link. The company is already the title of the card. */
-const formRows = (lead: LeadRow, rows: [string, string][]) => rows.filter(([k]) => k !== 'Company')
+/** The rows of the form with the address as a link, without the one that is already the title of the card: the company,
+    or the name when only a private address is known (then `company` holds the name). */
+const formRows = (lead: LeadRow, rows: [string, string][]) => rows.filter(([k]) => k !== (lead.company === lead.name ? 'Name' : 'Company'))
   .map(([k, v]) => [k, k === 'Email' ? `${link(lead.email, `mailto:${lead.email}`)}${esc(v.slice(lead.email.length))}` : esc(v)] as const);
 
 const question = (lead: LeadRow, top: number): string => row(segment(), top) + row(label('Question, verbatim') + typed(lead.question || '(none)', { size: 18, lh: 27, top: 6 }), 18);
