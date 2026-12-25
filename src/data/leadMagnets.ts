@@ -101,7 +101,7 @@ export const LEAD_MAGNETS: LeadMagnet[] = [
     related: [
       { kind: 'Case', title: 'Form-to-CRM handoff', href: '/work/form-to-crm-handoff/' },
       { kind: 'Problem', title: 'Leads go cold after the first call', href: '/solutions/leads-go-cold/' },
-      { kind: 'Article', title: 'Your CRM is an expensive address book. Here is how to fix that.', href: '/insights/b2b-crm-revenue-operations-system-guide/' },
+      { kind: 'Article', title: 'Your CRM is an expensive address book', href: '/insights/b2b-crm-revenue-operations-system-guide/' },
     ],
     card: {
       description:
@@ -241,7 +241,7 @@ export const LEAD_MAGNETS: LeadMagnet[] = [
       ],
     },
     related: [
-      { kind: 'Article', title: 'Agents are becoming customers. GEO only covers the first step', href: '/insights/agentic-visibility-ai-agents-as-customers/' },
+      { kind: 'Article', title: 'AI agents are becoming your customers', href: '/insights/agentic-visibility-ai-agents-as-customers/' },
       { kind: 'Service', title: 'Marketing traced to pipeline', href: '/marketing/' },
       { kind: 'Problem', title: 'Nobody trusts the number', href: '/solutions/nobody-trusts-the-number/' },
     ],
@@ -301,7 +301,7 @@ export const LEAD_MAGNETS: LeadMagnet[] = [
     related: [
       { kind: 'Case', title: 'Website migration', href: '/work/website-migration/' },
       { kind: 'Article', title: 'From WordPress to Astro with an editor the team can use', href: '/insights/wordpress-to-astro-workers-visual-editor/' },
-      { kind: 'Article', title: 'Replatforming a large B2B website without losing the pipeline', href: '/insights/enterprise-website-replatform-without-losing-pipeline/' },
+      { kind: 'Article', title: 'Replatforming a B2B website without losing pipeline', href: '/insights/enterprise-website-replatform-without-losing-pipeline/' },
     ],
     card: {
       description:
