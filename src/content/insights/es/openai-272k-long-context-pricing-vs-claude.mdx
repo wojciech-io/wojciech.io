@@ -1,0 +1,198 @@
+---
+title: "Añade 50.000 tokens a un prompt de GPT-6 Astra y la factura crece a más del doble. La línea de los 272K, explicada."
+seoTitle: "Contexto largo en GPT-5.6 y GPT-6: el umbral de 272K"
+description: "Con más de 272K tokens de entrada, OpenAI cobra toda la petición a 2x la entrada y 1.5x la salida. Claude Fable, Opus y Sonnet no cambian hasta 1M. Con cuentas."
+publishedAt: "2026-09-16"
+updatedAt: "2026-12-21"
+tags:
+  - AI
+  - OpenAI
+  - Claude
+  - AI Systems
+category: "AI Systems"
+coverType: "chart"
+featured: false
+draft: false
+sources:
+  - url: "https://developers.openai.com/api/docs/models/gpt-6-astra"
+    checkedAt: "2026-09-16"
+  - url: "https://developers.openai.com/api/docs/models/gpt-5.6-sol"
+    checkedAt: "2026-09-16"
+  - url: "https://platform.claude.com/docs/en/about-claude/pricing"
+    checkedAt: "2026-09-16"
+  - url: "https://developers.openai.com/api/docs/pricing"
+    checkedAt: "2026-12-21"
+  - url: "https://platform.claude.com/docs/en/about-claude/pricing"
+    checkedAt: "2026-12-21"
+tldr:
+  - "Todos los modelos actuales de GPT-5.6 y GPT-6, hasta GPT-6.3 Astra, cobran un prompt de más de 272K tokens de entrada a 2x la entrada y 1.5x la salida, y el recargo se aplica a toda la petición, no solo a los tokens que pasan de la línea."
+  - "Eso convierte el umbral en un escalón. Un prompt de Astra de 250K tokens con una respuesta de 5K cuesta $2.75. Con 300K de entrada cuesta $6.38: un 20% más de tokens, un 132% más de dinero."
+  - "Claude Fable, Opus y Sonnet no hacen eso. La página de precios de Anthropic dice que una petición de 900K tokens se cobra a la misma tarifa por token que una de 9K, en toda la ventana de 1M. Haiku 5.5 es la excepción: cobra más cuando el prompt pasa de 100K tokens."
+  - "En septiembre, por encima de 272K cambiaba el orden: Opus 5 era más barato que GPT-5.6 Sol, Sonnet 5 más que GPT-5.6 Terra, y Claude Fable 5.1 costaba la mitad que GPT-6 Astra. El 21 de diciembre solo queda la última diferencia: Fable 5.2 cuesta la mitad que GPT-6.3 Astra."
+faq:
+  - q: "¿Cómo cobra OpenAI los prompts de más de 272K tokens?"
+    a: "En GPT-5.6 Sol, Terra y Luna, las páginas de OpenAI dicen que los prompts de más de 272K tokens de entrada se cobran a 2x la entrada y 1.5x la salida para toda la petición. La de GPT-6 Astra dice 2x en entrada y caché y 1.5x en salida, también para toda la petición. El recargo se aplica a cada token de esa petición, incluidos los primeros 272K."
+  - q: "¿Cobra Claude más por el contexto largo?"
+    a: "En Fable, Opus y Sonnet, no. La página de precios de Anthropic dice que Claude 4.6 y los modelos posteriores incluyen la ventana completa de 1M de tokens al precio estándar, y que una petición de 900K tokens se cobra a la misma tarifa por token que una de 9K. La excepción es Claude Haiku 5.5: una petición cuyo prompt pasa de 100.000 tokens paga precios más altos. Claude Haiku 4.5 tiene una ventana de 200K, así que ahí la pregunta no se plantea."
+  - q: "¿Cuánto cuesta un prompt de 300K tokens en cada modelo?"
+    a: "Con una respuesta de 5K tokens, a precios de tarifa del 21 de diciembre de 2026: GPT-6.3 Astra $5.10, Claude Fable 5.2 $2.60, GPT-6.2 Sol $1.28, Claude Opus 5.5 $1.30, Claude Sonnet 5.5 $0.65, GPT-6.1 Terra $0.64, Claude Haiku 5.5 $0.16 y GPT-6 Luna $0.06. Las cifras de OpenAI incluyen el recargo de los 272K; las de Claude usan la tarifa que su página de precios da para esa longitud. Las lecturas de septiembre están en el artículo."
+  - q: "¿Cómo evito el umbral de precio de los 272K?"
+    a: "Mantén cada petición por debajo de 272K tokens de entrada cuando la tarea lo permita: recupera las partes relevantes de un documento en vez de enviarlo entero, reparte las entradas largas en varias peticiones o recorta el contexto en el servidor. Si la tarea necesita de verdad un prompt muy largo, compara con Claude Fable, Opus o Sonnet, que mantienen una tarifa en toda la ventana de 1M."
+coverImage: "/images/insights/openai-272k-long-context-pricing-vs-claude.webp"
+locale: "es"
+translationOf: "openai-272k-long-context-pricing-vs-claude"
+---
+
+<Callout type="note" title="Revisado de nuevo el 21 de diciembre de 2026">
+  La regla no se ha movido. La página de precios de OpenAI sigue diciendo que por encima de 272.000 tokens de entrada las tarifas Long se aplican a todos los tokens de entrada y salida de la petición, en GPT-6.3 Astra, GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Luna y los modelos GPT-5.6. Dos cosas de este artículo sí han cambiado. El precio promocional de GPT-5.6 Sol ha terminado: cuesta $5 / $30, y $10 / $45 por encima de la línea. Y Claude ya no tiene tarifa única en todos sus modelos: Haiku 5.5 cobra más cuando el prompt pasa de 100K tokens, mientras Fable, Opus y Sonnet siguen cobrando toda la ventana de 1M a una sola tarifa. Las tablas de abajo son las lecturas de septiembre. [Los modelos de hoy](#la-misma-petición-el-21-de-diciembre) están más adelante.
+</Callout>
+
+<Callout type="note" title="La regla de los 272K se aplica ahora también a GPT-6 Sol y Luna">
+  GPT-6 Sol ($2 / $10) y GPT-6 Luna ($0.10 / $0.50) salieron el 22 de septiembre de 2026 con la misma regla: por encima de 272K tokens de entrada, toda la petición pasa a 2x la entrada y 1.5x la salida. Las cuentas de abajo no cambian, solo las tarifas. Para los modelos actuales, lee [GPT-6 Sol frente a GPT-6 Astra](/es/insights/gpt-6-sol-vs-gpt-6-astra/).
+</Callout>
+
+Las páginas de modelos de OpenAI llevan una frase debajo de la tabla de precios. En GPT-5.6 Sol viene a decir: los prompts de más de 272K tokens de entrada se cobran a 2x la entrada y 1.5x la salida para toda la petición.
+
+Lo que cuesta dinero es el final de la frase.
+
+## Es un escalón, no un tramo
+
+«Para toda la petición» significa que el recargo no se aplica a los tokens que pasan de 272K. Se aplica a todos, desde el primero. Pasa la línea por un solo token y cambia el precio de todo el prompt y de toda la respuesta.
+
+La forma más sencilla de verlo es hacer crecer una petición a GPT-6 Astra hasta pasar la línea, siempre con una respuesta de 5.000 tokens:
+
+<DataTable
+  columns={[
+    { key: "input", label: "Tokens de entrada", align: "center", mono: true },
+    { key: "rate", label: "Tarifa de Astra, entrada / salida", align: "center", mono: true },
+    { key: "cost", label: "Coste de la petición", align: "center", mono: true }
+  ]}
+  rows={[
+    { input: "250.000", rate: "$10 / $50", cost: "$2.75" },
+    { input: "272.000", rate: "$10 / $50", cost: "$2.97" },
+    { input: "272.001", rate: "$20 / $75", cost: "$5.82" },
+    { input: "300.000", rate: "$20 / $75", cost: "$6.38" }
+  ]}
+  highlight={[2]}
+  caption="Cálculo con los precios de tarifa de GPT-6 Astra y su regla de contexto largo, de la página del modelo en OpenAI, consultada el 16 de septiembre de 2026. Cada fila supone una respuesta de 5.000 tokens y sin caché."
+/>
+
+De 250K a 300K de entrada hay un 20% más de tokens. La petición cuesta **un 132% más**. Un solo token por encima de la línea ya casi la duplica.
+
+<KeyPoint title="Lo esencial">
+  Por debajo de 272K pagas por token. Por encima pagas un recargo sobre toda la petición. Con los modelos de OpenAI, la longitud del prompt es también una decisión de precio, no solo de contexto.
+</KeyPoint>
+
+## A qué modelos se aplica
+
+La regla está en todas las páginas de modelos actuales que revisé, con dos redacciones:
+
+- **GPT-5.6 Sol, Terra y Luna:** 2x la entrada y 1.5x la salida para toda la petición.
+- **GPT-6 Astra:** 2x en entrada y caché y 1.5x en salida para toda la petición. La entrada en caché también se duplica.
+
+Los cuatro tienen una ventana de contexto de 1.050.000 tokens. La ventana es grande. Usarla es caro.
+
+## Fable, Opus y Sonnet no hacen esto
+
+La página de precios de Anthropic dice que Claude 4.6 y los modelos posteriores incluyen la ventana completa de 1M de tokens al precio estándar, y pone el ejemplo: una petición de 900K tokens se cobra a la misma tarifa por token que una de 9K. Los descuentos por caché de prompts y por batch se aplican a la tarifa normal en toda la ventana.
+
+Haiku 5.5 es la excepción. Una petición cuyo prompt pasa de 100.000 tokens paga precios más altos: $0.50 de entrada y $2.50 de salida por millón de tokens en vez de $0.10 y $0.50. La línea está más abajo que la de OpenAI, y las lecturas y escrituras de caché cuentan para llegar a ella.
+
+Claude Haiku 4.5 tiene una ventana de 200K, así que nunca llega a esa situación.
+
+## Lo que cuesta un prompt de 300K tokens en cada modelo
+
+La misma petición en cada modelo actual: 300.000 tokens de entrada, 5.000 de salida, sin caché, a precios de tarifa.
+
+<DataTable
+  columns={[
+    { key: "model", label: "Modelo" },
+    { key: "rate", label: "Tarifa aplicada, entrada / salida", align: "center", mono: true },
+    { key: "cost", label: "Coste", align: "center", mono: true },
+    { key: "idx", label: "Índice v4.3", align: "center", mono: true }
+  ]}
+  rows={[
+    { model: "GPT-6 Astra", rate: "$20 / $75 (2x, 1.5x)", cost: "$6.38", idx: "53" },
+    { model: "Claude Fable 5.1", rate: "$10 / $50", cost: "$3.25", idx: "53" },
+    { model: "GPT-5.6 Sol", rate: "$8 / $30 (2x, 1.5x)", cost: "$2.55", idx: "47" },
+    { model: "Claude Opus 5", rate: "$5 / $25", cost: "$1.63", idx: "51" },
+    { model: "GPT-5.6 Terra", rate: "$4 / $18 (2x, 1.5x)", cost: "$1.29", idx: "42" },
+    { model: "Claude Sonnet 5", rate: "$2 / $10", cost: "$0.65", idx: "38" },
+    { model: "GPT-5.6 Luna", rate: "$0.40 / $1.80 (2x, 1.5x)", cost: "$0.13", idx: "38" }
+  ]}
+  caption="Precios de tarifa de la página de precios de Anthropic y de las páginas de modelos de OpenAI, con la regla de contexto largo de OpenAI aplicada; Sol a su precio promocional de septiembre, que ya terminó. Índice de Artificial Analysis, v4.3. Consultado el 16 de septiembre de 2026."
+/>
+
+Tres parejas cambian cuando el prompt pasa de 272K:
+
+- **Claude Fable 5.1 cuesta la mitad que GPT-6 Astra**, con la misma nota en el índice. Por debajo de la línea los dos cuestan $10 / $50, así que un empate se convierte en una diferencia de 2x.
+- **Claude Opus 5 pasa a ser más barato que GPT-5.6 Sol**, tanto en la entrada como en la salida, y puntúa cuatro puntos más. Aquí el orden se invierte de verdad: por debajo de la línea Sol es un 20% más barato, como conté en [Opus 5 frente a Sol](/es/insights/gpt-6-sol-vs-claude-opus-5-5/).
+- **Claude Sonnet 5 cuesta la mitad que GPT-5.6 Terra.** Por debajo de la línea comparten un precio de entrada de $2 y Sonnet 5 solo es un poco más barato en la salida, así que una diferencia pequeña pasa a ser de 2x.
+
+Luna sigue siendo el modelo más barato de la tabla incluso con el recargo. A $0.40 / $1.80 queda por debajo de todos los demás.
+
+## La misma petición el 21 de diciembre
+
+Otra vez la misma petición, 300.000 tokens de entrada y 5.000 de salida, sin caché, con los modelos que se listan hoy. Las cifras de OpenAI son sus tarifas Long; las de Claude, la tarifa que da la página de precios para un prompt así de largo.
+
+<DataTable
+  columns={[
+    { key: "model", label: "Modelo" },
+    { key: "rate", label: "Tarifa aplicada, entrada / salida", align: "center", mono: true },
+    { key: "cost", label: "Coste", align: "center", mono: true }
+  ]}
+  rows={[
+    { model: "GPT-6.3 Astra", rate: "$16 / $60 (2x, 1.5x)", cost: "$5.10" },
+    { model: "Claude Fable 5.2", rate: "$8 / $40", cost: "$2.60" },
+    { model: "GPT-5.6 Sol", rate: "$10 / $45 (2x, 1.5x)", cost: "$3.23" },
+    { model: "GPT-6.2 Sol", rate: "$4 / $15 (2x, 1.5x)", cost: "$1.28" },
+    { model: "Claude Opus 5.5", rate: "$4 / $20", cost: "$1.30" },
+    { model: "Claude Sonnet 5.5", rate: "$2 / $10", cost: "$0.65" },
+    { model: "GPT-6.1 Terra", rate: "$2 / $7.50 (2x, 1.5x)", cost: "$0.64" },
+    { model: "Claude Haiku 5.5", rate: "$0.50 / $2.50 (más de 100K)", cost: "$0.16" },
+    { model: "GPT-6 Luna", rate: "$0.20 / $0.75 (2x, 1.5x)", cost: "$0.06" }
+  ]}
+  caption="Precios de tarifa de las páginas de precios de OpenAI y Anthropic, consultadas el 21 de diciembre de 2026. GPT-5.6 Sol es el Sol antiguo y sigue aquí para comparar con septiembre."
+/>
+
+De las tres parejas de septiembre solo sobrevive una. Fable 5.2 sigue costando la mitad que Astra, ahora GPT-6.3 Astra: los dos cuestan $8 / $40 por debajo de la línea, así que casi un empate se convierte en 2x. Las otras dos se cerraron. GPT-6.2 Sol, a $1.28, es dos céntimos más barato que Opus 5.5, a $1.30. A GPT-6.1 Terra y Sonnet 5.5 los separa un céntimo. La inversión fue real en GPT-5.6 Sol, que ahora cuesta más del doble que Opus 5.5 en esta petición. No se traslada al modelo que OpenAI vende hoy como Sol.
+
+Haiku 5.5 es el único modelo Claude con tarifa de prompt largo, y con ella cuesta aquí $0.16 frente a los $0.06 de GPT-6 Luna.
+
+## Cómo quedarse por debajo de la línea
+
+Si la tarea lo permite, mantén cada petición por debajo de 272K tokens de entrada:
+
+1. **Recupera en vez de enviarlo todo.** Casi todo el trabajo con documentos largos necesita las secciones relevantes, no el archivo entero.
+2. **Reparte la entrada** en varias peticiones cuando el trabajo se pueda separar, como una revisión por archivo o una extracción por sección.
+3. **Recorta el historial** en sesiones largas de agentes antes de que empuje una petición por encima, en vez de dejar que se acumule.
+
+Si la tarea necesita de verdad un único prompt muy largo, como razonar sobre toda una base de código o un conjunto grande de contratos, compara con un modelo Claude antes de dar por bueno el precio de OpenAI. En esa carga, la tarifa que leíste primero no es la que pagas.
+
+## Qué me haría cambiar de opinión
+
+Que OpenAI cambie el umbral o deje de aplicarlo a toda la petición. Un recargo solo sobre los tokens que pasan de 272K convertiría el escalón en una rampa y quitaría casi todo el efecto de este artículo.
+
+Que Anthropic ponga precio de contexto largo a sus modelos actuales. Ya lo ha hecho una vez: Haiku 5.5 cobra más por encima de 100K. Fable, Opus y Sonnet mantienen la misma tarifa hasta 1M. Si los siguen, la ventaja de Fable de más arriba desaparece con ellos.
+
+El precio de Sol después del 21 de noviembre. Eso ya ha pasado: la promoción terminó y GPT-5.6 Sol cuesta $5 / $30. Aumentó la ventaja de Opus 5 sobre ese modelo por encima de 272K, pero el Sol más nuevo de OpenAI cuesta mucho menos.
+
+## Preguntas que me han hecho
+
+### ¿Cómo cobra OpenAI los prompts de más de 272K tokens?
+
+A 2x la entrada y 1.5x la salida para toda la petición en GPT-5.6 Sol, Terra y Luna, y a 2x en entrada y caché y 1.5x en salida en GPT-6 Astra. El recargo se aplica a cada token de la petición.
+
+### ¿Cobra Claude más por el contexto largo?
+
+En Fable, Opus y Sonnet, no. Claude 4.6 y los modelos posteriores incluyen la ventana completa de 1M al precio estándar, y una petición de 900K tokens se cobra a la misma tarifa por token que una de 9K. Haiku 5.5 es la excepción: los prompts de más de 100K tokens pagan más.
+
+### ¿Cuánto cuesta un prompt de 300K tokens en cada modelo?
+
+Con una respuesta de 5K tokens a precios de tarifa del 21 de diciembre: GPT-6.3 Astra $5.10, Fable 5.2 $2.60, GPT-6.2 Sol $1.28, Opus 5.5 $1.30, Sonnet 5.5 $0.65, GPT-6.1 Terra $0.64, Haiku 5.5 $0.16, GPT-6 Luna $0.06. Las cifras de septiembre están en las tablas de arriba.
+
+### ¿Cómo evito el umbral de precio de los 272K?
+
+Recupera las secciones relevantes en vez de documentos enteros, reparte en varias peticiones lo que se pueda separar y recorta los historiales largos de agentes. Si un prompt muy largo es inevitable, compara con Claude Fable, Opus o Sonnet.
+
+Si trabajas con contextos largos y quieres calcular el coste con tus propios prompts, [la página de contacto](/es/contact/) es la vía más rápida para hablar conmigo.

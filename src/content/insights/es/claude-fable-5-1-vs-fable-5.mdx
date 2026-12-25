@@ -1,0 +1,152 @@
+---
+title: "Fable 5.1 cuesta lo mismo que Fable 5 y rompe tres cosas. Revísalas antes de cambiar el ID del modelo."
+seoTitle: "Claude Fable 5.1 y Fable 5: qué cambia y qué se rompe"
+description: "Mismo precio de $10 / $50, lectura de caché a la cuarta parte, 53 frente a 50 en Artificial Analysis. Tres cambios de API rompen código: cómo verlos antes."
+publishedAt: "2026-09-16"
+updatedAt: "2026-12-22"
+tags:
+  - AI
+  - Claude
+  - AI Systems
+models:
+  - "Claude Fable 5.1"
+  - "Claude Fable 5"
+category: "AI Systems"
+coverType: "launch"
+featured: false
+draft: false
+sources:
+  - url: "https://web.archive.org/web/20260917083414id_/https://platform.claude.com/docs/en/models/fable-5-1/whats-new-fable-5-1"
+    checkedAt: "2026-12-22"
+  - url: "https://web.archive.org/web/20260917083414id_/https://platform.claude.com/docs/en/models/fable-5-1/whats-new-fable-5-1"
+    checkedAt: "2026-12-22"
+  - url: "https://platform.claude.com/docs/en/about-claude/pricing"
+    checkedAt: "2026-12-22"
+  - url: "https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v4-3"
+    checkedAt: "2026-09-16"
+tldr:
+  - "Fable 5.1 mantiene los $10 / $50 de Fable 5 y baja la lectura de caché de $1 a $0.25 por millón de tokens. En el Intelligence Index v4.3 de Artificial Analysis obtiene 53 frente a los 50 de Fable 5."
+  - "Tres cambios rompen código existente. Forzar el uso de una herramienta devuelve ahora un error 400. Los modelos anteriores no pueden leer sus bloques de razonamiento. Editar un turno anterior invalida todos los bloques de razonamiento posteriores."
+  - "El tercero solo se aplica a cuentas creadas a partir del 31 de agosto de 2026. Una cuenta más antigua pasará todas las pruebas y fallará tras un cambio de cuenta, que es el peor momento para enterarse."
+  - "Más barato por token en caché no significa más barato de usar. El precio combinado de Artificial Analysis bajó de $7.70 a $7.17, pero ejecutar su índice completo costó $13.129 con Fable 5.1 frente a $11.161 con Fable 5."
+faq:
+  - q: "¿Qué ha cambiado entre Claude Fable 5 y Fable 5.1?"
+    a: "El precio de tarifa se quedó en $10 por millón de tokens de entrada y $50 de salida, y la lectura de caché bajó de $1 a $0.25 por millón. Anthropic enumera mejoras en programación larga con agentes, trabajo con documentos y hojas de cálculo, investigación, visión, contexto largo y uso del ordenador. En el Artificial Analysis Intelligence Index v4.3 obtiene 53 frente a los 50 de Fable 5. Tres cambios de API rompen código existente y varios comportamientos por defecto son distintos, como unas llamadas paralelas a herramientas menos previsibles."
+  - q: "¿Qué cambios de Claude Fable 5.1 rompen código existente?"
+    a: "Tres. Poner tool_choice en any o en una herramienta concreta devuelve un error 400, así que forzar el uso de herramientas ya no funciona. Ningún modelo anterior puede leer los bloques de razonamiento de Fable 5.1, de modo que un router que cambia de modelo a mitad de conversación pierde ese razonamiento sin avisar. Y modificar cualquier cosa antes de un bloque de razonamiento de Fable 5.1, incluido el prompt de sistema o las herramientas, invalida todos los bloques posteriores."
+  - q: "¿Es Claude Fable 5.1 más barato que Fable 5?"
+    a: "Por token en caché, sí: la lectura cuesta $0.25 por millón en Fable 5.1 frente a $1 en Fable 5, y el precio combinado de Artificial Analysis bajó de $7.70 a $7.17. Por evaluación completa, no: ejecutar el índice de Artificial Analysis costó $13.128,86 con Fable 5.1 frente a $11.160,86 con Fable 5. Los bucles de agentes con mucha caché se abaratan; las cargas que hacen escribir más a Fable 5.1 se encarecen."
+  - q: "¿Cómo migro de Fable 5 a Fable 5.1?"
+    a: "Cambia el ID del modelo de claude-fable-5 a claude-fable-5-1, elimina cualquier tool_choice de tipo any o tool y pasa el control del esquema al uso estricto de herramientas o a salidas estructuradas. Haz que al historial de la conversación solo se le añadan mensajes, y ejecuta una sesión con el comportamiento ante prefijo distinto en drop_block mientras registras input_transformations, para ver dónde edita tu código el historial. Después reajusta el esfuerzo y repite tus evals."
+coverImage: "/images/insights/claude-fable-5-1-vs-fable-5.webp"
+locale: "es"
+translationOf: "claude-fable-5-1-vs-fable-5"
+---
+
+<Callout type="note" title="Claude Fable 5.2 ha sustituido a Fable 5.1">
+  Anthropic lanzó Claude Fable 5.2 el 9 de noviembre de 2026 a $8 / $40 por millón de tokens, frente a los $10 / $50 de Fable 5.1. Todo lo que sigue describe la 5.1. Para el modelo nuevo, lee [Fable 5.2 frente a GPT-6 Astra](/es/insights/claude-fable-5-2-vs-gpt-6-astra/).
+</Callout>
+
+Fable 5.1 es una de esas raras actualizaciones en las que el precio se queda igual y una línea de la factura baja. También es una actualización que romperá las integraciones que solo cambien el ID del modelo.
+
+Está en la misma página de documentación. Casi todo el mundo lee lo primero y no llega a lo segundo.
+
+<DataTable
+  columns={[
+    { key: "row", label: "" },
+    { key: "old", label: "Claude Fable 5", align: "center", mono: true },
+    { key: "new", label: "Claude Fable 5.1", align: "center", mono: true }
+  ]}
+  rows={[
+    { row: "Entrada / salida por 1M", old: "$10 / $50", new: "$10 / $50" },
+    { row: "Lectura de caché por 1M", old: "$1.00", new: "$0.25" },
+    { row: "Intelligence Index v4.3", old: "49.70", new: "53.37" },
+    { row: "Precio combinado por 1M", old: "$7.70", new: "$7.17" },
+    { row: "Coste de ejecutar el índice completo", old: "$11.161", new: "$13.129" },
+    { row: "Uso forzado de herramientas", old: "Admitido", new: "Error 400" },
+    { row: "ID de API", old: "claude-fable-5", new: "claude-fable-5-1" }
+  ]}
+  caption="Precios, capacidades y cambios incompatibles de la página de precios de Anthropic y de su página de novedades de Claude Fable 5.1. Índice, precio combinado y coste de ejecución de Artificial Analysis, consultados el 16 de septiembre de 2026 con el Intelligence Index v4.3."
+/>
+
+## Tres cambios rompen código que funciona
+
+Anthropic lo dice sin rodeos: si ya usas Claude Fable 5, hay tres cambios incompatibles.
+
+**1. Forzar una herramienta devuelve un error.** Una petición con `tool_choice` en `{"type": "any"}` o en una herramienta concreta recibe un 400. El motivo que dan es que el razonamiento está siempre activo, una llamada forzada se lo saltaría y el modelo acabaría metiendo su razonamiento en los argumentos de la herramienta. La solución es `tool_choice: {"type": "auto"}` con uso estricto de herramientas o salidas estructuradas, más una instrucción clara en el prompt que diga cuándo usarla.
+
+**2. Los modelos anteriores no pueden leer sus bloques de razonamiento.** Funciona en un solo sentido. Fable 5.1 lee el razonamiento de modelos Claude más antiguos, y ninguno más antiguo lee el de Fable 5.1. Si tienes un router o un modelo de respaldo que cambia a mitad de conversación, la API elimina los bloques ilegibles antes de que el modelo los vea. Sin una cabecera beta concreta, lo hace en silencio.
+
+**3. Editar turnos anteriores invalida el razonamiento.** Si cambias algo antes de un bloque de razonamiento de Fable 5.1, incluido el prompt de sistema o la lista de herramientas, la siguiente petición da error, o descarta el bloque si activas ese comportamiento. Cuenta insertar una línea de estado en un turno antiguo y quitarla en la petición siguiente. También reconstruir el prompt de sistema entre peticiones.
+
+<Callout type="warning" title="El tercer cambio puede pasar todas tus pruebas">
+  Anthropic aplica la comprobación del historial a las cuentas nuevas creadas a partir del 31 de agosto de 2026. En una cuenta más antigua, la API registra la discrepancia y no hace nada salvo que se lo pidas. Una integración puede pasar hoy todas sus pruebas en una cuenta de siempre y empezar a fallar cuando funcione con una cuenta creada después de esa fecha, la de un cliente o la de un equipo nuevo. Prueba con el descarte activado antes de migrar, no después.
+</Callout>
+
+Claude Code, claude.ai, Claude Managed Agents y el Claude Agent SDK mantienen el historial intacto por ti, así que todo esto recae en el código que construye su propio array `messages`. Ese código tiene que cambiar.
+
+## Más barato por token no es más barato de usar
+
+La mejora de precio es real, y más limitada de lo que parece.
+
+La lectura de caché en Fable 5.1 cuesta 0.025 veces el precio base de entrada, es decir, $0.25 por millón frente a $1 en Fable 5. Un bucle largo de agente que relee un prefijo grande en caché paga la cuarta parte que antes en esa parte de la factura. El precio combinado de Artificial Analysis, que da mucho peso a los aciertos de caché, pasó de $7.70 a $7.17.
+
+Ahora mira lo que le costó a Artificial Analysis ejecutar todo el índice: **$13.128,86 con Fable 5.1 frente a $11.160,86 con Fable 5**. Un 18% más, con precios de tarifa idénticos.
+
+Las tarifas no cambiaron, así que la diferencia está en cuántos tokens consumió la ejecución. Una lectura de caché más barata no compensa una ejecución que usa más tokens en total, y en la salida no influye nada.
+
+<KeyPoint title="Lo esencial">
+  Releer contexto se ha abaratado. Escribir, no. Mide tu propia mezcla antes de decirle a nadie que la actualización ahorra dinero.
+</KeyPoint>
+
+## Lo que cambió sin mensaje de error
+
+Estas diferencias aparecen sin tocar el código, y ninguna falla de forma visible:
+
+- **Las llamadas paralelas a herramientas varían más.** Donde Fable 5 agrupaba varias, Fable 5.1 puede hacer una por turno. Las respuestas no son peores. Las idas y vueltas de más cuestan tokens y tiempo.
+- **Menos avisos de progreso en ejecuciones largas**, sobre todo con más esfuerzo. Una interfaz que dependía de los comentarios entre llamadas se queda callada.
+- **Más respuestas de memoria con poco esfuerzo.** En el nivel más bajo recurre menos a la búsqueda o la recuperación.
+- **Archivos enteros reescritos para cambios pequeños**, que gastan más tokens de salida que una edición puntual.
+- **Citas sin marcar en los resúmenes.** Es más probable que reproduzca pasajes de la fuente sin señalarlos como cita.
+
+Eso último importa más de lo que parece si publicas resúmenes, y la propia guía de prompts de Anthropic para Fable 5.1 le dedica una sección. Léela antes de que un resumen salga con tu nombre.
+
+## ¿Deberías cambiar?
+
+Sí, una vez resueltos los tres cambios incompatibles. El índice sube 3.7 puntos sin cambio en la tarifa, y las mejoras que enumera Anthropic están justo donde se usa un modelo de la clase Fable: programación larga con agentes, investigación y documentos que acaban terminados.
+
+El orden en que yo lo haría:
+
+1. Busca `tool_choice` con valor `any` o `tool` y pasa ese control al uso estricto de herramientas o a salidas estructuradas.
+2. Ejecuta una sesión con el comportamiento ante prefijo distinto en `drop_block` y registra `input_transformations`. Así ves exactamente dónde edita tu código el historial.
+3. Sustituye los recordatorios que insertas en cada turno por mensajes de sistema que solo valen para ese turno.
+4. Cambia el ID del modelo.
+5. Repite las evals y vigila el consumo de tokens en los bucles de agentes, por si aparece el patrón de una llamada por turno.
+
+Si también dudas entre Fable 5.1 y el nivel más barato de debajo, lo comparé con [Claude Opus 5](/es/insights/claude-opus-5-vs-fable-5-1/). Si te han ofrecido Mythos 5.1, expliqué en qué se diferencia en [Mythos 5.1 frente a Fable 5.1](/es/insights/claude-mythos-5-1-vs-fable-5-1/).
+
+## Qué me haría cambiar de opinión
+
+Un coste medido por tarea terminada en programación con agentes y un repositorio grande en caché. Es el único sitio donde el descuento de caché podría pesar más que la salida adicional, y el coste de ejecutar todo el índice no lo responde.
+
+Que la comprobación del historial se aplique también a cuentas antiguas. Hoy depende de cuándo se creó la cuenta, y el día que eso cambie, el tercer cambio dejará de ser un riesgo latente para todos los que se lo saltaron.
+
+## Preguntas que me han hecho
+
+### ¿Qué ha cambiado entre Claude Fable 5 y Fable 5.1?
+
+El precio siguió en $10 / $50 y la lectura de caché bajó de $1 a $0.25 por millón. Obtiene 53 frente a 50 en el Artificial Analysis Intelligence Index v4.3, con mejoras en programación larga con agentes, documentos, investigación, visión, contexto largo y uso del ordenador. Tres cambios de API rompen código existente.
+
+### ¿Qué cambios de Claude Fable 5.1 rompen código existente?
+
+Forzar una herramienta devuelve un error 400. Los modelos anteriores no pueden leer sus bloques de razonamiento, así que cambiar de modelo a mitad de conversación pierde ese razonamiento en silencio. Editar algo antes de un bloque de razonamiento invalida todos los posteriores.
+
+### ¿Es Claude Fable 5.1 más barato que Fable 5?
+
+Por token en caché, sí, y el precio combinado bajó de $7.70 a $7.17. Por evaluación completa, no: $13.128,86 frente a $11.160,86 para ejecutar el índice de Artificial Analysis.
+
+### ¿Cómo migro de Fable 5 a Fable 5.1?
+
+Quita el uso forzado de herramientas, haz que el historial solo crezca por el final, prueba con el descarte activado y registra `input_transformations`; después cambia el ID del modelo y repite tus evals.
+
+Si tu integración construye su propio historial de mensajes y quieres que alguien más lo mire antes de migrar, [la página de contacto](/es/contact/) es la vía más rápida para hablar conmigo.
