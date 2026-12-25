@@ -190,7 +190,9 @@ export interface Mail { subject: string; preheader: string; html: string; text: 
 
 export interface FrameInput { lang: Lang; title: string; preheader: string; campaign: string; date?: string; cards: string; footer: string;
   /** Another head than AI Espresso's, for a mail of the site itself (functions/_utils/lead-mail-html.ts). */
-  masthead?: string }
+  masthead?: string;
+  /** Rules after the shared ones, for the same mails. */
+  css?: string }
 
 /** The whole document: the page, the head, the cards made with card(), the foot. */
 export function frame(o: FrameInput): string {
@@ -205,7 +207,7 @@ export function frame(o: FrameInput): string {
 <meta name="supported-color-schemes" content="light dark">
 <title>${esc(o.title)}</title>
 <!--[if mso]><noscript><xml><o:OfficeDocumentSettings><o:PixelsPerInch>96</o:PixelsPerInch></o:OfficeDocumentSettings></xml></noscript><style>body,table,td,p,h1,h2,h3,a{font-family:'Segoe UI',Arial,sans-serif!important}</style><![endif]-->
-<style>${CSS}</style>
+<style>${CSS}${o.css ?? ''}</style>
 </head>
 <body class="pg" style="margin:0;padding:0;background-color:${C.page};">
 ${preheaderHtml(o.preheader)}

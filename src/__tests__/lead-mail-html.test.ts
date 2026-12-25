@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import './lead-helpers';
 import type { LeadRow } from '../../functions/_utils/lead-db';
+import { TIME_W } from '../../functions/_utils/lead-mail-pics';
 import { alertMail, briefFailedMail, confirmationMail, draftMail, draftReadyMail } from '../../functions/_utils/lead-mail';
 
 /**
@@ -55,16 +56,16 @@ describe('every Book a call mail', () => {
       expect(mail.html!.replace(/<style>[\s\S]*?<\/style>/g, '') + mail.text).not.toMatch(/[\u2014\u2013]/);
     });
   }
-  it('has a picture for every day of a month', () => {
-    for (let d = 1; d <= 31; d++) expect(existsSync(join(__dirname, `../../public/images/email/call/cubes-${d}.jpg`)), `${d}`).toBe(true);
+  it('has a picture for every quarter of a day', () => {
+    expect(Object.keys(TIME_W)).toHaveLength(96);
+    for (const t of Object.keys(TIME_W)) expect(existsSync(join(__dirname, `../../public/images/email/call/time-${t.replace(':', '')}.png`)), t).toBe(true);
   });
 });
 
 describe('the confirmation', () => {
   it('shows the day in the time zone of the visitor, and no booking button once there is a time', () => {
     for (const [mail, day, time] of [[all['confirmation en, booked'], '21 January', '00:30'], [all['confirmation pl, booked'], '21 stycznia', '00:30']] as const) {
-      expect(mail.html).toContain('/call/cubes-21.jpg');
-      expect(mail.html).toMatch(new RegExp(`${day} <span[^>]*>${time}&nbsp;`));
+      expect(mail.html).toMatch(new RegExp(`<h1[^>]*>\\S+ ${day}<br><img [^>]*/call/time-0030\\.png"[^>]* alt="${time}"[^>]*> <span[^>]*>CET</span></h1>`));
       expect(mail.text).toContain(`${day}, ${time}`);
       expect(mail.html).not.toContain('cal.com');
     }
@@ -72,12 +73,30 @@ describe('the confirmation', () => {
   it('without a time leads to the calendar with the id of the lead', () => {
     for (const mail of [all['confirmation en, no time'], all['confirmation pl, no time']]) {
       expect(mail.html).toContain('https://cal.com/wojciech-luszczynski/30-minutes?metadata%5BleadId%5D=lead-1');
-      expect(mail.html).toContain('/call/cubes-blank.jpg');
+      expect(mail.html).toContain('/call/button-calendar-');
     }
+  });
+  it('sets an hour without a picture as text', () => {
+    const { html } = confirmationMail(lead({ meeting_at: '2099-01-20T11:10:00.000Z' }));
+    expect(html).toMatch(/<h1[^>]*>\w+ 20 January<br><span[^>]*>12:10<\/span>/);
+    expect(html).not.toContain('/call/time-');
+  });
+  it('says the same in the plain part, also without a topic, a note or a company', () => {
+    const none = { problem: null, question: null };
+    const cases: [Partial<LeadRow>, string][] = [
+      [{}, 'Your topic: leads go cold. We will start there.'], [{ problem: null }, 'Thanks for the note. We will start with it.'], [none, 'We will start with what you want fixed.'],
+      [{ lang: 'pl' }, 'piszesz, że leady stygną. Od tego zaczniemy rozmowę.'], [{ lang: 'pl', problem: null }, 'dzięki za wiadomość. Od niej zaczniemy rozmowę.'], [{ ...none, lang: 'pl' }, 'Zaczniemy od tego, co chcesz naprawić.'],
+    ];
+    for (const [over, words] of cases) {
+      const mail = confirmationMail(lead({ ...booked, ...over }));
+      expect(mail.text).toContain(words);
+      expect(mail.html!.replaceAll('\u00A0', ' ')).toContain(words);
+    }
+    expect(confirmationMail(lead({ ...booked, company: 'Ada Tester' })).text).toContain('what I would check first.');
   });
   it('is Polish for a Polish lead', () => {
     expect(all['confirmation pl, booked'].html).toContain('<html lang="pl"');
-    expect(all['confirmation pl, booked'].html).toContain('alt="Rozmowa umówiona"');
+    expect(all['confirmation pl, booked'].html).toContain('w zaproszeniu');
   });
 });
 
@@ -95,9 +114,9 @@ describe('a private address: `company` holds the name and there is no team size'
   });
   it('an alert takes the name as its title, once, and has no empty row', () => {
     for (const mail of [alertMail(alone(), 'o@example.test'), briefFailedMail(alone(), 'o@example.test', 'x')]) {
-      expect(mail.html).toMatch(/<h2[^>]*>Ada Tester<\/h2>/);
-      expect(mail.html).not.toMatch(/>(Name|Company|Website|Team size)<\/p>/);
-      expect(mail.text).not.toMatch(/^(Company|Team size):/m);
+      expect(mail.html).toMatch(/<h1[^>]*>Ada Tester<\/h1>/);
+      expect(mail.html).not.toMatch(/>(Imię|Firma|Strona|Zespół)<\/p>/);
+      expect(mail.text).not.toMatch(/^(Firma|Zespół):/m);
     }
   });
 });
@@ -105,20 +124,40 @@ describe('a private address: `company` holds the name and there is no team size'
 describe('the alerts', () => {
   it('carry what the form said, the question with its line breaks, and the links', () => {
     for (const mail of [all.alert, all['brief failed']]) {
-      for (const s of ['Acme', 'Ada Tester', 'Leads go cold', 'Why do they stop replying?<br>Second line.', 'mailto:ada@acme.example.test', 'https://wojciech.io/api/leads/draft?id=lead-1&amp;t=token']) expect(mail.html).toContain(s);
+      for (const s of ['Acme', 'Ada Tester', 'Leady stygną', '20 do 100 osób', 'Sprzedaż', 'Why do they stop replying?<br>Second line.', 'mailto:ada@acme.example.test', 'https://wojciech.io/api/leads/draft?id=lead-1&amp;t=token']) expect(mail.html!.replaceAll('\u00A0', ' ')).toContain(s);
     }
     expect(all.alert.html).toContain('https://docs.google.com/spreadsheets/d/x');
   });
+  it('say what happened, in Polish, with or without a time', () => {
+    for (const [mail, what] of [[all.alert, 'Nowe zgłoszenie'], [all['draft ready'], 'Szkic gotowy'], [all['brief failed'], 'Brief nieudany']] as const) {
+      expect(mail.html).toContain(`>${what}</p>`);
+      expect(mail.subject.startsWith(what)).toBe(true);
+    }
+    expect(all.alert.html).toContain('Jeszcze nieumówiony');
+    expect(all.alert.text).toContain('Termin: jeszcze nieumówiony');
+    expect(all['draft ready'].html).toMatch(/21 stycznia<\/p>[\s\S]*>00:30 CET<\/p>/);
+  });
   it('leave the question out when there is none', () => {
-    expect(all.alert.html).toContain('What they wrote');
-    expect(alertMail(lead({ question: null }), 'o@example.test').html).not.toMatch(/What they wrote|\(none\)/);
+    expect(all.alert.text).toContain('Wiadomość:');
+    const none = alertMail(lead({ question: null }), 'o@example.test');
+    expect(none.text).not.toMatch(/Wiadomość:|null/);
+    expect(none.html).not.toMatch(/null|undefined/);
+  });
+  it('without a draft page lead to a mail to the person', () => {
+    expect(alertMail(lead(), 'o@example.test').html).toContain('alt="Napisz maila"');
+  });
+  it('translate the notes of the brief run, and keep one they do not know', () => {
+    const notes = ['The website acme.example.com did not answer, so the brief uses the note only.', 'Something new.'];
+    const mail = draftReadyMail(lead(), 'o@example.test', draftMail(lead(), brief), PAGE, notes);
+    for (const s of ['Strona acme.example.com nie odpowiedziała', 'Something new.']) expect(mail.text).toContain(s);
+    expect(briefFailedMail(lead(), 'o@example.test', 'model_error').text).toContain('model zwrócił błąd');
   });
   it('the draft: its brief link works, and the full stop after a link stays out of it', () => {
     expect(all['draft ready'].html).toContain(`<a href="${brief}"`);
-    expect(all['draft ready'].html).toContain('Check the name.');
+    expect(all['draft ready'].html).toContain('Check the\u00A0name.');
     const mail = draftReadyMail(lead(), 'o@example.test', { to: 'a@example.test', subject: 's', text: 'See https://example.com/a?b=1&c=2. Bye' }, PAGE, []);
     expect(mail.html).toContain('<a href="https://example.com/a?b=1&amp;c=2" ');
-    expect(mail.html).not.toContain('Check before sending');
+    expect(mail.html).not.toContain('Sprawdź przed wysłaniem');
   });
   it('escapes what the visitor typed, in every mail', () => {
     const bad = lead({ name: '<b>x</b>', company: '"><img src=x>', question: '<script>1</script> https://a.example/"onclick="x' });

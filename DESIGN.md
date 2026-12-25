@@ -73,13 +73,13 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
-- **2026-12-25, the Book a call mails look like the booking window.** The owner called the plain-text notifications ugly and
-  generic, and then a first HTML version (a flat number on lime beside the title, a ruled table of facts, a centred
-  signature) ugly and unfinished. He turned down cubes over the full width of the mail too: the date must not fill the
-  screen of a phone. Now every mail opens with the strip of the window (`functions/_utils/lead-mail-html.ts`): flat black, the
-  title left, the day as the same rendered cubes right. Under it the visitor gets the day with the time marked in lime and a
-  short letter with his photo, an alert the person, one button and the form in regular weight. Empty cubes mean no time yet. A failed brief carries no lime mark. No drawn icons and no gradient
-  behind the title. The letter with the brief stays plain text, because it is a personal letter.
+- **2026-12-25, the Book a call mails are tickets.** The owner turned down three HTML versions: a flat number on lime beside
+  the title, the date as rendered cubes over the full width, and small cubes beside the title. He picked this one. Every mail
+  opens with a black ticket (`functions/_utils/lead-mail-html.ts`): the logo, one big thing, and under a dotted tear line with
+  two notches the facts. The big thing is the hour for a visitor with a time, "Pick a time" for one without, and the person's
+  name in an alert to the owner, with what happened above it. A white card under it holds the letter or the form. Lime is only
+  in the logo and on the button. No cubes, no icons. The alerts are in Polish. The letter with the brief stays plain text,
+  because it is a personal letter.
 - **2026-12-25, Book a call asks for a time, a name and an email.** The owner found the window of 2026-12-24 too complicated: two
   halves, a month grid, twenty-four hours at once, seven fields. Now it is one narrow window, the same on a phone and on a
   computer: a black strip with the date in words and as cubes, under it five working days and the full hours of one of them, then

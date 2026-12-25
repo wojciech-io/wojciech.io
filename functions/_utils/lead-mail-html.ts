@@ -1,182 +1,182 @@
 // The looks of the lead pipeline's emails: the confirmation to the visitor and the three alerts to Wojciech. The words
 // come from lead-mail.ts, which also sends them as the plain part.
 //
-// They look like the booked screen of the booking window (apps/revolution-home/src/book.css): a flat black card with the
-// title, the day as two rendered cubes and the time marked in lime. Under it stands a white card: to the visitor a short
-// letter signed by Wojciech, to him what the form said. The document, the page and the dark theme come from the AI
-// Espresso mails (apps/subscribe/src/email/frame.ts).
+// Every one of them opens with the same black ticket: the logo, one big thing (the hour, or a name), and under the tear
+// line two or three facts. Under the ticket stands a white card: to the visitor a short letter signed by Wojciech, to him
+// what the form said. Lime is only in the logo and on the button. The document, the page and the dark theme come from the
+// AI Espresso mails (apps/subscribe/src/email/frame.ts).
 //
-// Titles, cubes and the visitor's button are pictures (scripts/gen-lead-email-assets.mjs), because Gmail drops the web
-// font. The black card is black in both themes and carries no theme classes, so its pictures never show a seam.
-import { C, SENDER, SITE, FONT, bleed, button, buttonPicture, card, esc, frame, label, link, photo, pic, row, rule, safeUrl, table, text } from '../../apps/subscribe/src/email/frame.ts';
-import { firstName } from './lead-core';
+// The hour and the buttons are pictures (scripts/gen-lead-email-assets.mjs), because Gmail drops the web font. The hour is
+// drawn on the ticket's black, not on glass: a program that turns the ticket light on its own still shows it.
+import { C, SENDER, SITE, FONT, buttonPicture, card, esc, frame, label, link, photo, pic, row, rule, table, text } from '../../apps/subscribe/src/email/frame.ts';
 import type { LeadRow } from './lead-db';
+import { BUTTON_W, TIME_H, TIME_W } from './lead-mail-pics';
 import { utm } from './utm';
 
 type Lang = 'en' | 'pl';
 const PICS = `${SITE}/images/email/call`;
 const LIGHT = '#F5F5F5';
-const SOFT = '#ABABAB';
+const SOFT = '#A9A9A9';
 
 const T = {
-  en: {
-    booked: 'Your call is booked', pick: 'Now pick a time', button: 'Open my calendar', buttonW: 186,
-    how: '30 minutes on Google Meet. The link is in the calendar invite.',
-    none: 'You have not picked a time yet. The call takes 30 minutes, on Google Meet.',
-    reason: 'You get this because you asked for a call on wojciech.io.', role: 'AI-native revenue operator',
-  },
-  pl: {
-    booked: 'Rozmowa umówiona', pick: 'Wybierz termin', button: 'Otwórz kalendarz', buttonW: 181,
-    how: '30 minut na Google Meet. Link jest w zaproszeniu w kalendarzu.',
-    none: 'Nie masz jeszcze terminu. Rozmowa trwa 30 minut, na Google Meet.',
-    reason: 'To odpowiedź na prośbę o rozmowę wysłaną na wojciech.io.', role: 'AI-native revenue operator',
-  },
+  en: { pick: 'Pick a time', button: 'Open my calendar', time: 'Length', min: '30 minutes', where: 'Where', link: 'Link', invite: 'in the invite', reason: 'A reply to your request on wojciech.io.' },
+  pl: { pick: 'Wybierz termin', button: 'Otwórz kalendarz', time: 'Czas', min: '30 minut', where: 'Gdzie', link: 'Link', invite: 'w zaproszeniu', reason: 'Odpowiedź na zgłoszenie z wojciech.io.' },
 } as const;
+
+/* The phone sizes are inline, so a program without media queries cannot push the ticket wide. In the dark the page is black
+   and the ticket one step lighter, as the cards are; `lighten` drops the black behind the hour into it. */
+const CSS = `
+@media (min-width:621px){.tm{width:auto!important;height:${TIME_H.wide}px!important}.tt{font-size:112px!important;line-height:112px!important}}
+@media (max-width:374px){.tm{width:auto!important;height:${Math.round(TIME_H.phone * 0.86)}px!important}.fx{padding-right:11px!important}.fx p{font-size:14px!important}.fx .fl{font-size:12px!important}}
+@media (max-width:339px){.fx{padding-right:10px!important}.fx p{font-size:13px!important}}
+@media (prefers-color-scheme:dark){.pg{background-color:#000000!important}.tk{background-color:#161616!important}.tm{mix-blend-mode:lighten}}
+[data-ogsb] .pg{background-color:#000000!important}[data-ogsb] .tk{background-color:#161616!important}`;
 
 // ---------------------------------------------------------------------------
 // Pieces
 
-/** Words on the black card: their own colours and no class, so a dark theme has nothing to turn. */
-const on = (html: string, o: { size?: number; lh?: number; weight?: number; color?: string; top?: number; track?: string; tag?: string } = {}): string =>
-  `<${o.tag ?? 'p'} style="margin:${o.top ?? 0}px 0 0;font-family:${FONT};font-size:${o.size ?? 16}px;line-height:${o.lh ?? 25}px;font-weight:${o.weight ?? 400};${o.track ? `letter-spacing:${o.track};` : ''}color:${o.color ?? LIGHT};word-break:break-word;">${html}</${o.tag ?? 'p'}>`;
-
-const black = (rows: string): string => `<tr><td style="padding:12px 0 0;">${table(`${rows}<tr><td style="height:36px;line-height:36px;font-size:0;">&nbsp;</td></tr>`, ` bgcolor="${C.ink}" style="background-color:${C.ink};border-radius:8px;"`)}</td></tr>`;
-
-const lime = (s: string): string => `<span style="background-color:${C.lime};color:${C.ink};border-radius:6px;padding:0 9px 2px;white-space:nowrap;">${s}</span>`;
-
-/** "Wednesday 20 January, 12:00 CET", as formatMeeting writes it in the visitor's time zone, taken apart. */
-function parts(meeting: string): { day: string; time: string; date: number } {
-  const [day, time = ''] = meeting.split(', ');
-  return { day: day.charAt(0).toUpperCase() + day.slice(1), time, date: Number(day.match(/\d+/)?.[0]) };
-}
-
-/** The strip of the booking window: the title on the left, the cubes of the day on the right, on a phone too. */
-function strip(file: string, title: string, meeting: string | null): string {
-  const date = meeting ? parts(meeting).date : null;
-  const half = (inner: string, top: number): string => `<td width="50%" valign="top" style="width:50%;padding-top:${top}px;">${inner}</td>`;
-  return bleed(table(`<tr>${
-    half(`<h1 style="margin:0;color:${LIGHT};font-family:${FONT};font-size:30px;line-height:38px;font-weight:500;">${pic({ src: `${PICS}/title-${file}.png`, w: 300, h: 186, alt: title, fluid: true, radius: '8px 0 0 0' })}</h1>`, 0)
-  }${half(pic({ src: `${PICS}/cubes-${date || 'blank'}.jpg`, w: 300, h: 186, alt: date ? String(date) : '', fluid: true }), 14)}</tr>`));
-}
-
-/** The head on the page: the site's mark and its name. */
-function siteHead(campaign: string): string {
-  const home = esc(utm(`${SITE}/`, campaign, 'logo'));
-  return `<tr><td class="mh" style="padding:4px 4px 4px;">${table(`<tr>
-<td width="28" valign="middle" style="width:28px;"><a href="${home}" style="text-decoration:none;">${pic({ src: `${SITE}/images/email/brand-mark.png?v=1`, w: 28, h: 28, alt: '', radius: '6px' })}</a></td>
-<td valign="middle" style="padding-left:10px;"><a href="${home}" class="i1" style="font-family:${FONT};font-size:16px;line-height:22px;font-weight:600;letter-spacing:-0.01em;color:${C.ink};text-decoration:none;">wojciech.io</a></td>
-</tr>`)}</td></tr>`;
-}
-
-const foot = (words: string): string => `<tr><td style="padding:20px 4px 0;">${text(esc(words), { size: 13, lh: 20, tone: 'ink2' })}</td></tr>`;
-
-/** What a person typed: every line break kept, and a long word cannot push the card wide. */
-const typed = (s: string): string => esc(s).replace(/\r?\n/g, '<br>');
+/** No line ends on a one- or two-letter word, and the last line is never one short word. Takes escaped text. */
+const tidy = (html: string): string => html.replace(/(^|[\s\u00A0(])(\p{L}{1,2}) (?=\S)/gu, '$1$2\u00A0').replace(/ (\S{1,14})$/gm, '\u00A0$1');
+/** What a person typed: every line break kept. */
+const typed = (s: string): string => tidy(esc(s)).replace(/\r?\n/g, '<br>');
+/** A long word cannot push the card wide. */
 const wrap = (html: string): string => `<div style="word-break:break-word;">${html}</div>`;
+
+/** Words on the ticket: their own colours and no class, so a dark theme has nothing to turn. */
+const on = (html: string, o: { size?: number; lh?: number; weight?: number; color?: string; top?: number; track?: string; tag?: string; cls?: string } = {}): string =>
+  `<${o.tag ?? 'p'}${o.cls ? ` class="${o.cls}"` : ''} style="margin:${o.top ?? 0}px 0 0;font-family:${FONT};font-size:${o.size ?? 16}px;line-height:${o.lh ?? 23}px;font-weight:${o.weight ?? 400};${o.track ? `letter-spacing:${o.track};` : ''}color:${o.color ?? LIGHT};word-break:break-word;">${html}</${o.tag ?? 'p'}>`;
+
+/** "środa 20 stycznia, 12:00 CET", as formatMeeting writes it, taken apart. */
+function parts(meeting: string): { day: string; hour: string; zone: string } {
+  const [day, time = ''] = meeting.split(', ');
+  const [hour, ...zone] = time.split(' ');
+  return { day: day.charAt(0).toUpperCase() + day.slice(1), hour, zone: zone.join(' ') };
+}
+
+/** The tear line. The notches are half circles in the colour of the page, so they turn dark with it; Outlook, which draws
+    no round corners, shows two square ones. */
+function tear(): string {
+  const notch = (side: 'left' | 'right') => `<td width="10" align="${side}" style="width:10px;padding:0;">${`<table role="presentation" width="10" cellpadding="0" cellspacing="0" border="0" style="border-collapse:separate;"><tr><td class="pg" width="10" height="20" bgcolor="${C.page}" style="width:10px;height:20px;padding:0;font-size:0;line-height:0;background-color:${C.page};border-radius:${side === 'left' ? '0 10px 10px 0' : '10px 0 0 10px'};">&nbsp;</td></tr></table>`}</td>`;
+  return `<tr><td style="padding:0;">${table(`<tr>${notch('left')}<td valign="middle" style="padding:0 8px;"><div style="border-top:2px dotted #5A5A5A;height:0;font-size:0;line-height:0;">&nbsp;</div></td>${notch('right')}</tr>`)}</td></tr>`;
+}
+
+/** The black ticket: `top` above the tear line, the facts under it. */
+function ticket(campaign: string, top: string, facts: [string, string][]): string {
+  const home = esc(utm(`${SITE}/`, campaign, 'logo'));
+  const logo = `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
+<td width="26" valign="middle" style="width:26px;"><a href="${home}" style="text-decoration:none;">${pic({ src: `${SITE}/images/email/brand-mark.png?v=1`, w: 26, h: 26, alt: '', radius: '6px' })}</a></td>
+<td valign="middle" style="padding-left:10px;"><a href="${home}" style="font-family:${FONT};font-size:15px;line-height:20px;font-weight:600;color:${LIGHT};text-decoration:none;">wojciech.io</a></td>
+</tr></table>`;
+  const cells = facts.map(([k, v], i) => `<td class="fx" valign="top" style="padding:0 ${i < facts.length - 1 ? 24 : 0}px 0 0;">${on(esc(k), { size: 13, lh: 18, color: SOFT, cls: 'fl' })}${on(esc(v), { weight: 500 })}</td>`).join('');
+  return `<tr><td style="padding:0;">${table(
+    row(logo, 22) + row(top, 30, 28) + tear() + row(`<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>${cells}</tr></table>`, 10, 22),
+    ` class="tk" bgcolor="${C.ink}" style="background-color:${C.ink};border-radius:8px;"`,
+  )}</td></tr>`;
+}
+
+/** The day, and under it the hour as large as the ticket allows. One heading, read as "Wednesday 20 January 12:00 CET". */
+function when(meeting: string): string {
+  const { day, hour, zone } = parts(meeting);
+  const w = TIME_W[hour];
+  const big = w
+    ? `<img class="tm" src="${PICS}/time-${hour.replace(':', '')}.png" width="${w}" height="${TIME_H.phone}" alt="${hour}" style="display:inline-block;vertical-align:baseline;border:0;width:${w}px;height:${TIME_H.phone}px;margin:12px 5px 0 0;font-size:72px;line-height:72px;font-weight:600;letter-spacing:-0.05em;color:${LIGHT};">`
+    : `<span class="tt" style="font-size:80px;line-height:88px;font-weight:600;letter-spacing:-0.05em;padding-right:5px;">${esc(hour)}</span>`;
+  return on(`${esc(day)}<br>${big} <span style="color:${SOFT};white-space:nowrap;">${esc(zone)}</span>`, { tag: 'h1', size: 20, lh: 26, weight: 500 });
+}
+
+const title = (s: string, top = 0): string => on(esc(s), { tag: 'h1', size: 34, lh: 38, weight: 600, track: '-0.03em', top });
+const action = (name: keyof typeof BUTTON_W, words: string, url: string): string => `<div style="padding-top:22px;">${buttonPicture(`${PICS}/button-${name}.png`, words, url, BUTTON_W[name], 48)}</div>`;
+const foot = (words: string): string => `<tr><td style="padding:14px 4px 0;">${text(esc(words), { size: 13, lh: 18, tone: 'ink3' })}</td></tr>`;
 
 // ---------------------------------------------------------------------------
 // The confirmation
 
-export interface ConfirmationInput { lang: Lang; subject: string; hello: string; thanks: string; brief: string; meeting: string | null; calLink: string }
+export interface ConfirmationInput { lang: Lang; subject: string; letter: string[]; meeting: string | null; calLink: string }
 
 export function confirmationHtml(o: ConfirmationInput): string {
   const t = T[o.lang];
   const campaign = 'call_confirmation';
-  const m = o.meeting ? parts(o.meeting) : null;
-  const top = black(
-    strip(m ? `booked-${o.lang}` : `pick-${o.lang}`, m ? t.booked : t.pick, o.meeting)
-    + (m
-      ? row(on(`${esc(m.day)} ${lime(esc(m.time).replace(/ /g, '&nbsp;'))}`, { size: 26, lh: 38, weight: 500, track: '-0.02em' }) + on(esc(t.how), { color: SOFT, top: 8 }), 12)
-      : row(on(esc(t.none), { color: SOFT }), 12) + row(buttonPicture(`${PICS}/button-${o.lang}.png`, t.button, o.calLink, t.buttonW, 48), 22)),
-  );
+  const top = o.meeting
+    ? ticket(campaign, when(o.meeting), [[t.time, t.min], [t.where, 'Google Meet'], [t.link, t.invite]])
+    : ticket(campaign, title(t.pick) + action(`calendar-${o.lang}`, t.button, o.calLink), [[t.time, t.min], [t.where, 'Google Meet']]);
   const letter = card(
-    row(wrap(text(esc(o.hello), { size: 17, lh: 27 }) + text(esc(o.thanks), { size: 17, lh: 27, top: 14 }) + text(esc(o.brief), { size: 17, lh: 27, top: 14 })), 30)
+    row(wrap(o.letter.map((p, i) => text(tidy(esc(p)), { top: i ? 12 : 0 })).join('')), 26)
     + row(table(`<tr>
-<td width="52" valign="middle" style="width:52px;"><a href="${safeUrl(utm(`${SITE}/`, campaign, 'footer'))}" style="text-decoration:none;">${photo(52)}</a></td>
-<td valign="middle" style="padding-left:14px;">${text(SENDER, { size: 16, lh: 21, weight: 600 })}${text(t.role, { size: 14, lh: 20, tone: 'ink2', top: 1 })}</td>
-</tr>`), 26),
+<td width="44" valign="middle" style="width:44px;"><a href="${esc(utm(`${SITE}/`, campaign, 'footer'))}" style="text-decoration:none;">${photo(44)}</a></td>
+<td valign="middle" style="padding-left:12px;">${text(SENDER, { size: 15, lh: 20, weight: 600 })}${text('AI-native revenue operator', { size: 14, lh: 20, tone: 'ink2' })}</td>
+</tr>`), 24),
   );
   return frame({
-    lang: o.lang, title: o.subject, preheader: o.meeting ? `${o.meeting}. ${t.how}` : t.none, campaign,
-    masthead: siteHead(campaign), cards: top + letter, footer: foot(t.reason),
+    lang: o.lang, title: o.subject, preheader: `${o.meeting ?? t.pick}. ${t.min}, Google Meet.`, campaign,
+    masthead: '', css: CSS, cards: top + letter, footer: foot(t.reason),
   });
 }
 
 // ---------------------------------------------------------------------------
 // The alerts
 
-/** The strip, then who it is about. */
-function alertTop(o: { file: string; title: string; lead: LeadRow; meeting: string | null; say: string; action: string }): string {
+/** What happened, who it is about, the one button, and the meeting under the tear line. */
+function alertTicket(o: { what: string; lead: LeadRow; meeting: string | null; button: string }): string {
   const { lead } = o;
   const m = o.meeting ? parts(o.meeting) : null;
-  const company = lead.company !== lead.name ? lead.company : '';
-  return black(
-    strip(o.file, o.title, o.meeting)
-    + row(on(esc(lead.name), { tag: 'h2', size: 28, lh: 34, weight: 500, track: '-0.025em' }) + (company ? on(esc(company), { size: 18, lh: 26, color: SOFT, top: 2 }) : ''), 18)
-    + (m ? row(on(`${esc(m.day)} ${lime(esc(m.time).replace(/ /g, '&nbsp;'))}`, { size: 18, lh: 28, weight: 500 }), 14) : '')
-    + row(on(o.say, { color: SOFT }), 14)
-    + o.action,
-  );
+  return ticket('call_alert',
+    on(esc(o.what), { size: 20, lh: 26, weight: 500 }) + title(lead.name, 4)
+    + (lead.company && lead.company !== lead.name ? on(esc(lead.company), { lh: 25, color: SOFT, top: 2 }) : '')
+    + o.button,
+    m ? [['Dzień', m.day], ['Godzina', `${m.hour} ${m.zone}`]] : [['Termin', 'Jeszcze nieumówiony']]);
 }
 
-const meetingOf = (rows: [string, string][]): string | null => {
-  const v = rows.find(([k]) => k === 'Meeting')?.[1];
-  return v && v !== 'not booked yet' ? v : null;
-};
+const write = (lead: LeadRow): string => action('write', 'Napisz maila', `mailto:${lead.email}`);
+const openDraft = (url: string): string => action('draft', 'Otwórz szkic', url);
 
-/** What the form said, without what the black card already says and without a "no". The question comes first and large. */
-function formCard(lead: LeadRow, rows: [string, string][], more = ''): string {
-  const shown = rows.filter(([k, v]) => !['Name', 'Company', 'Meeting'].includes(k) && !(k === 'Newsletter' && v === 'no'));
-  const facts = shown.map(([k, v], i) => {
-    const line = i ? `border-top:1px solid ${C.line};` : '';
-    const value = k === 'Email' ? `${link(lead.email, `mailto:${lead.email}`, { weight: 400 })}${esc(v.slice(lead.email.length))}` : esc(v);
-    return `<tr>
-<td class="ln" width="92" valign="top" style="width:92px;padding:11px 12px 11px 0;${line}">${text(k === 'Company domain' ? 'Website' : esc(k), { size: 15, lh: 22, tone: 'ink2' })}</td>
-<td class="ln" valign="top" style="padding:11px 0;word-break:break-word;${line}">${text(value, { size: 15, lh: 22 })}</td>
-</tr>`;
+/** What the form said, without what the ticket already says. The question comes first, a little larger. */
+function formCard(lead: LeadRow, rows: [string, string][], o: { intro?: string; more?: string } = {}): string {
+  const facts = rows.filter(([k]) => !['Imię', 'Firma', 'Termin'].includes(k)).map(([k, v], i) => {
+    const value = k === 'E-mail' ? `${link(lead.email, `mailto:${lead.email}`, { weight: 400 })}${esc(v.slice(lead.email.length))}`
+      : k === 'Strona' ? link(v, `https://${v}`, { weight: 400 }).replace('&nbsp;&#8599;&#xFE0E;', '') : esc(v);
+    const cell = (html: string, extra: string, tone?: 'ink2') => `<td class="ln" valign="top" style="${i || o.intro || lead.question ? `border-top:1px solid ${C.line};` : ''}${extra}">${text(html, { size: 15, lh: 22, tone })}</td>`;
+    return `<tr>${cell(esc(k), 'width:84px;padding:11px 12px 11px 0;', 'ink2')}${cell(value, 'padding:11px 0;word-break:break-word;')}</tr>`;
   }).join('');
   return card(
-    (lead.question ? row(wrap(label('What they wrote') + text(typed(lead.question), { size: 20, lh: 29, top: 6 })), 28) + rule(24) + row(table(facts), 8) : row(table(facts), 20))
-    + more,
+    (o.intro ? row(wrap(text(tidy(esc(o.intro)))), 26) : '')
+    + (lead.question ? row(wrap(text(typed(lead.question), { size: 18, lh: 27 })), o.intro ? 18 : 26) : '')
+    + row(table(facts), o.intro || lead.question ? 22 : 15)
+    + (o.more ?? ''),
   );
 }
 
 const alertFrame = (subject: string, preheader: string, cards: string): string =>
-  frame({ lang: 'en', title: subject, preheader, campaign: 'call_alert', masthead: siteHead('call_alert'), cards, footer: foot('Sent by the Book a call form on wojciech.io') });
+  frame({ lang: 'pl', title: subject, preheader, campaign: 'call_alert', masthead: '', css: CSS, cards, footer: foot('Z formularza rozmowy na wojciech.io.') });
 
-export function alertHtml(o: { subject: string; lead: LeadRow; rows: [string, string][]; problem: string; sheetUrl?: string; draftUrl?: string }): string {
+export function alertHtml(o: { subject: string; lead: LeadRow; rows: [string, string][]; meeting: string | null; sheetUrl?: string; draftUrl?: string }): string {
   const { lead } = o;
-  const meeting = meetingOf(o.rows);
-  return alertFrame(o.subject, `${lead.name}: ${lead.question || o.problem}`,
-    alertTop({
-      file: 'request', title: 'New call request', lead, meeting,
-      say: `${meeting ? '' : 'No time booked yet. '}${o.draftUrl ? 'The brief is on the draft page within 15 minutes.' : ''}`,
-      action: o.draftUrl ? row(button('Open the draft page', o.draftUrl, 'lime'), 20) : '',
-    }) + formCard(lead, o.rows, o.sheetUrl ? row(text(link('Open the sheet', o.sheetUrl)), 18) : ''));
+  const more = (o.draftUrl ? row(text(tidy('Szkic będzie gotowy w ciągu 15 minut.'), { size: 15, lh: 22, tone: 'ink2' }), 14) : '')
+    + (o.sheetUrl ? row(text(link('Otwórz arkusz', o.sheetUrl), { size: 15, lh: 22 }), 10) : '');
+  return alertFrame(o.subject, `${lead.name}: ${lead.question || 'bez wiadomości'}`,
+    alertTicket({ what: 'Nowe zgłoszenie', lead, meeting: o.meeting, button: o.draftUrl ? openDraft(o.draftUrl) : write(lead) }) + formCard(lead, o.rows, { more }));
 }
 
-export function draftReadyHtml(o: { subject: string; lead: LeadRow; meeting: string | null; intro: string; draft: { to: string; subject: string; text: string }; draftPage: string; flags: string[] }): string {
+export function draftReadyHtml(o: { subject: string; lead: LeadRow; meeting: string | null; draft: { to: string; subject: string; text: string }; draftPage: string; flags: string[] }): string {
   // the letter as he will send it: its links work, everything else is only text
   const letter = o.draft.text.split('\n\n').map((p, i) => text(
     typed(p).replace(/https:\/\/(?:(?!&quot;|&lt;|&gt;)[^\s<])+/g, (u) => {
       const end = u.match(/[.,;:)]+$/)?.[0] ?? '';
       const url = end ? u.slice(0, -end.length) : u;
       return `<a href="${url}" class="i1" style="color:${C.ink};text-decoration:underline;text-underline-offset:3px;">${url}</a>${end}`;
-    }), { top: i ? 16 : 0 })).join('');
-  const flags = o.flags.length ? card(row(wrap(label('Check before sending') + o.flags.map((f) => text(typed(f), { top: 6 })).join('')), 28)) : '';
-  return alertFrame(o.subject, o.intro,
-    alertTop({ file: 'draft', title: 'Draft ready', lead: o.lead, meeting: o.meeting, say: 'Read the brief, edit the draft and send it yourself.', action: row(button('Open the draft page', o.draftPage, 'lime'), 20) })
+    }), { top: i ? 12 : 0 })).join('');
+  const flags = o.flags.length ? card(row(wrap(label('Sprawdź przed wysłaniem') + o.flags.map((f) => text(typed(f), { top: 6 })).join('')), 26)) : '';
+  return alertFrame(o.subject, 'Przeczytaj, popraw i wyślij.',
+    alertTicket({ what: 'Szkic gotowy', lead: o.lead, meeting: o.meeting, button: openDraft(o.draftPage) })
     + flags
     + card(
-      row(wrap(label(`Draft to ${o.draft.to}`) + text(esc(o.draft.subject), { tag: 'h3', size: 20, lh: 27, weight: 500, track: '-0.015em', top: 6 })), 28)
-      + rule(20)
-      + row(wrap(letter), 22),
+      row(wrap(text(esc(`Do: ${o.draft.to}`), { size: 15, lh: 22, tone: 'ink2' }) + text(tidy(esc(o.draft.subject)), { tag: 'h2', size: 18, lh: 25, weight: 600, track: '-0.01em', top: 4 })), 26)
+      + rule(18)
+      + row(wrap(letter), 20),
     ));
 }
 
-export function briefFailedHtml(o: { subject: string; lead: LeadRow; intro: string; rows: [string, string][]; draftPage?: string }): string {
-  const { lead } = o;
+export function briefFailedHtml(o: { subject: string; lead: LeadRow; intro: string; rows: [string, string][]; meeting: string | null; draftPage?: string }): string {
   return alertFrame(o.subject, o.intro,
-    alertTop({ file: 'failed', title: 'Brief failed', lead, meeting: meetingOf(o.rows), say: esc(o.intro), action: row(button(`Write to ${firstName(lead.name)}`, `mailto:${lead.email}`, 'lime'), 20) })
-    + formCard(lead, o.rows, o.draftPage ? row(text(link('Open the draft page', o.draftPage)), 18) : ''));
+    alertTicket({ what: 'Brief nieudany', lead: o.lead, meeting: o.meeting, button: write(o.lead) })
+    + formCard(o.lead, o.rows, { intro: o.intro, more: o.draftPage ? row(text(link('Strona szkicu', o.draftPage), { size: 15, lh: 22 }), 14) : '' }));
 }

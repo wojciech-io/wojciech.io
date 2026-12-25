@@ -46,9 +46,9 @@ describe('POST /api/lead', () => {
 
     expect(net.mails).toHaveLength(1);
     expect(net.mails[0].to).toEqual(['alerts@example.test']);
-    expect(net.mails[0].subject).toBe('New call request · Acme · Leads go cold');
+    expect(net.mails[0].subject).toBe('Nowe zgłoszenie · Acme · Leady stygną');
     expect(net.mails[0].text).toContain('Our leads stop replying after the demo.');
-    expect(net.mails[0].text).toContain('Meeting: not booked yet');
+    expect(net.mails[0].text).toContain('Termin: jeszcze nieumówiony');
     expect(net.mails[0].text).toMatch(/\/api\/leads\/draft\?id=/);
   });
 

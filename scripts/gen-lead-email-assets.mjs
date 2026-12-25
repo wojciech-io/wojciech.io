@@ -1,15 +1,13 @@
 // The pictures of the Book a call emails: node scripts/gen-lead-email-assets.mjs
 //
-// The mails look like the booked screen of the booking window (apps/revolution-home/src/book.css): flat black, the title
-// with one lime mark, the day as two rendered cubes. Gmail and Outlook load no web font and show no WebP for sure, so the
-// titles and the button are drawn here in the site's typeface and the cubes are copied from the window's own renders as
-// JPEG, with the same soft edges the window gives them. Served from /images/email/call/. The words are also the alt texts
-// in functions/_utils/lead-mail-html.ts: change both together.
-//   cubes-<1..31|blank>.jpg   the cubes of a day, or without one
-//   title-<name>.png          a title on black, for the left half of the strip; the cubes stand in the right half
-//   button-<lang>.png         the visitor's button
-// Run it where Playwright can start a browser.
-import { mkdir, readFile, rm } from 'node:fs/promises';
+// Gmail and Outlook load no web font, so the two things that carry the ticket are drawn here in the site's typeface: the
+// hour and the lime buttons. Served from /images/email/call/. The words are also the alt texts in
+// functions/_utils/lead-mail-html.ts: change both together.
+//   time-<hhmm>.png     every quarter of a day, light on the ticket's black, cut to the ink. One picture for the whole
+//                       hour, not one per digit: no gaps, one alt text. Any other minute is set as live text.
+//   button-<name>.png   the buttons, 48 pixels high
+// It also writes functions/_utils/lead-mail-pics.ts, the widths of all of them. Run it where Playwright can start a browser.
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import sharp from 'sharp';
 
@@ -18,39 +16,54 @@ const OUT = at('../public/images/email/call/');
 await rm(OUT, { recursive: true, force: true });
 await mkdir(OUT, { recursive: true });
 
-// --- the cubes
-const W = 600; const H = Math.round(W * 868 / 1400);
-const veil = Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}"><defs>
-<linearGradient id="x"><stop offset="0" stop-color="#0a0a0a"/><stop offset=".06" stop-color="#0a0a0a" stop-opacity="0"/><stop offset=".94" stop-color="#0a0a0a" stop-opacity="0"/><stop offset="1" stop-color="#0a0a0a"/></linearGradient>
-<linearGradient id="y" x2="0" y2="1"><stop offset="0" stop-color="#0a0a0a"/><stop offset=".05" stop-color="#0a0a0a" stop-opacity="0"/><stop offset=".86" stop-color="#0a0a0a" stop-opacity="0"/><stop offset=".99" stop-color="#0a0a0a"/></linearGradient></defs>
-<rect width="100%" height="100%" fill="url(#x)"/><rect width="100%" height="100%" fill="url(#y)"/></svg>`);
-for (const day of ['blank', ...Array.from({ length: 31 }, (_, i) => String(i + 1))]) {
-  await sharp(at(`../public/revolution/assets/book/${day.padStart(2, '0')}.webp`)).resize(W, H).composite([{ input: veil }]).jpeg({ quality: 84, mozjpeg: true }).toFile(`${OUT}cubes-${day}.jpg`);
-}
-
-// --- the words
+const SIZE = 112; // the hour on a computer; a phone shows it at PHONE
+const PHONE = 88;
 const font = async (w) => (await readFile(at(`../public/revolution/h/wojciech-io-${w}.woff2`))).toString('base64');
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 640, height: 400 }, deviceScaleFactor: 2 });
+const page = await browser.newPage({ viewport: { width: 640, height: 300 }, deviceScaleFactor: 2 });
 await page.setContent(`<!doctype html><meta charset="utf-8"><style>
-@font-face{font-family:w;font-weight:500;src:url(data:font/woff2;base64,${await font(500)}) format('woff2')}
 @font-face{font-family:w;font-weight:600;src:url(data:font/woff2;base64,${await font(600)}) format('woff2')}
 *{margin:0;box-sizing:border-box}
-#t{font-family:w,sans-serif;font-weight:500;letter-spacing:-.035em;white-space:nowrap;color:#f5f5f5;background:#0a0a0a}
-#t b{display:inline-block;font-weight:500;background:#D2FF00;color:#0a0a0a}
-.small{width:300px;height:186px;padding:34px 0 0 32px;font-size:42px;line-height:46px}
-.small b{border-radius:7px;padding:0 9px 4px;margin-top:5px}
-#t.btn{display:inline-block;background:#D2FF00;color:#0a0a0a;font-size:17px;line-height:22px;font-weight:600;letter-spacing:-.01em;padding:13px 24px}
+#t{display:inline-block;font-family:w,sans-serif;font-weight:600;white-space:nowrap}
+#t.time{color:#f5f5f5;background:#0a0a0a;font-size:${SIZE}px;line-height:${SIZE}px;letter-spacing:-.05em;padding:0 20px}
+#t.btn{background:#D2FF00;color:#0a0a0a;font-size:17px;line-height:22px;letter-spacing:-.01em;padding:13px 22px}
 </style><div id="t"></div>`);
-await page.evaluate(async () => { await document.fonts.load('500 100px w'); await document.fonts.load('600 30px w'); });
-const draw = async (cls, inner, file) => {
-  await page.evaluate(([c, h]) => { const t = document.getElementById('t'); t.className = c; t.innerHTML = h; }, [cls, inner]);
-  const shot = await page.locator('#t').screenshot({ type: 'png' });
-  await sharp(shot).png({ palette: true, colours: 128 }).toFile(`${OUT}${file}`);
-  return (await page.locator('#t').boundingBox()).width;
+await page.evaluate(() => document.fonts.load('600 100px w'));
+// a whole number of pixels, or the picture ends on a half-transparent column
+const draw = async (cls, words) => {
+  await page.evaluate(([c, h]) => { const t = document.getElementById('t'); t.className = c; t.style.width = ''; t.textContent = h; t.style.width = `${Math.ceil(t.getBoundingClientRect().width)}px`; }, [cls, words]);
+  return page.locator('#t').screenshot({ type: 'png' });
 };
-for (const [file, a, b] of [['booked-en', 'Your call', 'is booked'], ['booked-pl', 'Rozmowa', 'umówiona'], ['pick-en', 'Now pick', 'a time'], ['pick-pl', 'Wybierz', 'termin'],
-  ['request', 'New call', 'request'], ['draft', 'Draft', 'ready']]) await draw('small', `${a}<br><b>${b}</b>`, `title-${file}.png`);
-await draw('small', 'Brief<br>failed', 'title-failed.png'); // a failure is not marked in lime
-for (const [lang, words] of [['en', 'Open my calendar'], ['pl', 'Otwórz kalendarz']]) console.log(`button-${lang}.png is ${await draw('btn', words, `button-${lang}.png`)} px wide (buttonW in lead-mail-html.ts)`);
+
+// --- the hours: one top and one bottom for all of them, each cut to its own left and right
+const ink = async (png) => { const { info } = await sharp(png).trim({ background: '#0a0a0a', threshold: 12 }).toBuffer({ resolveWithObject: true }); return { left: -info.trimOffsetLeft, top: -info.trimOffsetTop, width: info.width, height: info.height }; };
+const box = await ink(await draw('time', '00:00'));
+const times = {};
+for (let q = 0; q < 96; q++) {
+  const time = `${String(Math.floor(q / 4)).padStart(2, '0')}:${String((q % 4) * 15).padStart(2, '0')}`;
+  const shot = await draw('time', time);
+  const { left, width } = await ink(shot);
+  await sharp(shot).extract({ left, top: box.top, width, height: box.height }).png({ palette: true, colours: 32 }).toFile(`${OUT}time-${time.replace(':', '')}.png`);
+  times[time] = Math.round(width / 2 * PHONE / SIZE);
+}
+// --- the buttons
+const buttons = {};
+for (const [name, words] of [['calendar-en', 'Open my calendar'], ['calendar-pl', 'Otwórz kalendarz'], ['draft', 'Otwórz szkic'], ['write', 'Napisz maila']]) {
+  const shot = await draw('btn', words);
+  const { width } = await sharp(shot).metadata();
+  await sharp(shot).png({ palette: true, colours: 64 }).toFile(`${OUT}button-${name}.png`);
+  buttons[name] = Math.round(width / 2);
+}
 await browser.close();
+
+const rows = Array.from({ length: 24 }, (_, h) => `  ${Object.entries(times).slice(h * 4, h * 4 + 4).map(([k, w]) => `'${k}': ${w}`).join(', ')},`).join('\n');
+await writeFile(at('../functions/_utils/lead-mail-pics.ts'), `// Written by scripts/gen-lead-email-assets.mjs, do not edit: the pictures in public/images/email/call/ and their widths.
+
+/** The height of an hour in pixels, on a phone and on a computer. */
+export const TIME_H = { phone: ${Math.round(box.height / 2 * PHONE / SIZE)}, wide: ${Math.round(box.height / 2)} };
+/** The width of an hour on a phone. */
+export const TIME_W: Record<string, number> = {
+${rows}
+};
+export const BUTTON_W = { ${Object.entries(buttons).map(([k, w]) => `'${k}': ${w}`).join(', ')} };
+`);
