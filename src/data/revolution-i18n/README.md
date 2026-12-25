@@ -67,3 +67,5 @@ of that language.
   `voice`. They come from `_states.json`: the prerender script opens the dialog in every state, with a stand-in for Cal.com
   and for `/api/lead`. Dates, times and city names are not in the tables: `Intl` and `book-zones.ts` write them, and
   `data-own` keeps them out of the list.
+  The Astro pages open the same dialog. They fetch only its strings, `/revolution/assets/i18n/book.<lang>.json`, picked out of
+  the tables at build time by `src/lib/bookStrings.ts`, so a corrected translation reaches both.
