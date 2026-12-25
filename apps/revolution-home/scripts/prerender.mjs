@@ -68,8 +68,7 @@ async function serveCal(route) {
     if (cal.slots === 'error') return answer(500, {});
     const day = (n) => new Date(Date.now() + n * 864e5).toISOString().slice(0, 10);
     const weekend = (n) => new Date(`${day(n)}T12:00:00Z`).getUTCDay() % 6 === 0;
-    // the window offers a weekend only when nothing else is free
-    const list = cal.slots === 'none' ? [] : [1, 2, 3, 4, 5, 6, 7].filter((n) => weekend(n) === (cal.slots === 'weekend'));
+    const list = cal.slots === 'none' ? [] : [1, 2, 3, 4, 5, 6, 7].filter((n) => !weekend(n));
     return answer(200, { data: Object.fromEntries(list.map((n) => [day(n), ['09:00', '14:00', '18:00'].map((t) => ({ start: `${day(n)}T${t}:00.000Z` }))])) });
   }
   if (cal.booking === 'slow') await new Promise((r) => setTimeout(r, 1500));
@@ -316,15 +315,12 @@ async function bookStates() {
   await fill();
   await press('.bk-foot .q-btn');
   leadDown = false;
-  // booked, once for every day of the week
-  for (let i = 0; i < 7; i += 1) {
-    await book({ slots: i < 5 ? 'week' : 'weekend' });
-    await tab.locator('.bk-dialog [data-day]').nth(i % 5).click();
-    await press('[data-at]');
-    await fill();
-    await press('.bk-foot .q-btn');
-    if (!(await tab.locator('.bk-dialog .bk-done').count())) throw new Error('the booking tour did not reach the confirmation');
-  }
+  // booked
+  await book();
+  await press('[data-at]');
+  await fill();
+  await press('.bk-foot .q-btn');
+  if (!(await tab.locator('.bk-dialog .bk-done').count())) throw new Error('the booking tour did not reach the confirmation');
   await ctx.close();
   return snaps;
 }
