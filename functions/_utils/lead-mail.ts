@@ -112,8 +112,8 @@ export function confirmationMail(lead: LeadRow): Mail {
     : {
         hello: `Hi ${name},`,
         topic: p ? `Your topic: ${lower(p)}. We will start there.` : lead.question ? 'Thanks for the note. We will start with it.' : 'Thanks for asking for a call. We will start with what you want fixed.',
-        next: meeting ? `Before the call I will send you one page with what I would check first${at ? ` at ${at}` : ''}.` : 'Pick a time and you will get an invite with the link to the call.',
-        when: meeting ? `We talk on ${meeting}. 30 minutes on Google Meet, the link is in the invite.` : `Open my calendar: ${calLinkFor(lead)}\n30 minutes on Google Meet.`,
+        next: meeting ? `Before the call I will send you one page with what I would check first${at ? ` at ${at}` : ''}.` : 'Pick a time and you will get an invitation with the link to the call.',
+        when: meeting ? `We talk on ${meeting}. 30 minutes on Google Meet, the link is in the invitation.` : `Open my calendar: ${calLinkFor(lead)}\n30 minutes on Google Meet.`,
       };
   const subject = pl ? 'Twoja prośba o rozmowę dotarła' : 'Your call request is in';
   return {

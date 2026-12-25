@@ -19,7 +19,7 @@ const LIGHT = '#F5F5F5';
 const SOFT = '#A9A9A9';
 
 const T = {
-  en: { call: '1:1 call', host: 'with Wojciech Luszczynski', guest: 'Guest', pick: 'Pick a time', button: 'Open my calendar', time: 'Length', min: '30 minutes', where: 'Where', link: 'Link', invite: 'in the invite', reason: 'A reply to your request on wojciech.io.' },
+  en: { call: '1:1 call', host: 'with Wojciech Luszczynski', guest: 'Guest', pick: 'Pick a time', button: 'Open my calendar', time: 'Length', min: '30 minutes', where: 'Where', link: 'Link', invite: 'in the invitation', reason: 'A reply to your request on wojciech.io.' },
   pl: { call: 'Rozmowa 1:1', host: 'z&nbsp;Wojciechem Łuszczyńskim', guest: 'Gość', pick: 'Wybierz termin', button: 'Otwórz kalendarz', time: 'Czas', min: '30 minut', where: 'Gdzie', link: 'Link', invite: 'w zaproszeniu', reason: 'Odpowiedź na zgłoszenie z wojciech.io.' },
 } as const;
 
