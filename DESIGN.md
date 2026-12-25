@@ -73,7 +73,13 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
-- **2026-12-25, the Book a call mails look like the site.** The owner called the plain-text notifications ugly and generic. The visitor's confirmation and the three alerts now use the frame of the AI Espresso mails with the site's own head (`functions/_utils/lead-mail-html.ts`): the title is a picture in wojciech-io, a booked call shows its day of the month on lime beside it, the facts are a ruled table, and an alert puts the company and the person's own question first. A failed brief carries no lime mark in its title. The letter with the brief stays plain text, because it is a personal letter.
+- **2026-12-25, the Book a call mails look like the booking window.** The owner called the plain-text notifications ugly and
+  generic, and then a first HTML version (a flat number on lime beside the title, a ruled table of facts, a centred
+  signature) ugly and unfinished. Now the mail is the booked screen of the window (`functions/_utils/lead-mail-html.ts`): a
+  flat black card with the title, the day as the same rendered cubes and the time marked in lime, then a white card with a
+  short letter and his photo. An alert is the strip of the window: title left, cubes right, the person, one button; the form
+  below in regular weight. Empty cubes mean no time yet. A failed brief carries no lime mark. No drawn icons and no gradient
+  behind the title. The letter with the brief stays plain text, because it is a personal letter.
 - **2026-12-25, Book a call asks for a time, a name and an email.** The owner found the window of 2026-12-24 too complicated: two
   halves, a month grid, twenty-four hours at once, seven fields. Now it is one narrow window, the same on a phone and on a
   computer: a black strip with the date in words and as cubes, under it five working days and the full hours of one of them, then

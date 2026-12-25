@@ -56,23 +56,23 @@ describe('every Book a call mail', () => {
     });
   }
   it('has a picture for every day of a month', () => {
-    for (let d = 1; d <= 31; d++) expect(existsSync(join(__dirname, `../../public/images/email/call/day-${d}.jpg`)), `${d}`).toBe(true);
+    for (let d = 1; d <= 31; d++) expect(existsSync(join(__dirname, `../../public/images/email/call/cubes-${d}.jpg`)), `${d}`).toBe(true);
   });
 });
 
 describe('the confirmation', () => {
   it('shows the day in the time zone of the visitor, and no booking button once there is a time', () => {
-    for (const [mail, when] of [[all['confirmation en, booked'], '21 January, 00:30'], [all['confirmation pl, booked'], '21 stycznia, 00:30']] as const) {
-      expect(mail.html).toContain('/call/day-21.jpg');
-      expect(mail.html).toContain(when);
-      expect(mail.text).toContain(when);
+    for (const [mail, day, time] of [[all['confirmation en, booked'], '21 January', '00:30'], [all['confirmation pl, booked'], '21 stycznia', '00:30']] as const) {
+      expect(mail.html).toContain('/call/cubes-21.jpg');
+      expect(mail.html).toMatch(new RegExp(`${day} <span[^>]*>${time}&nbsp;`));
+      expect(mail.text).toContain(`${day}, ${time}`);
       expect(mail.html).not.toContain('cal.com');
     }
   });
   it('without a time leads to the calendar with the id of the lead', () => {
     for (const mail of [all['confirmation en, no time'], all['confirmation pl, no time']]) {
       expect(mail.html).toContain('https://cal.com/wojciech-luszczynski/30-minutes?metadata%5BleadId%5D=lead-1');
-      expect(mail.html).not.toContain('/call/day-');
+      expect(mail.html).toContain('/call/cubes-blank.jpg');
     }
   });
   it('is Polish for a Polish lead', () => {
@@ -96,7 +96,7 @@ describe('a private address: `company` holds the name and there is no team size'
   it('an alert takes the name as its title, once, and has no empty row', () => {
     for (const mail of [alertMail(alone(), 'o@example.test'), briefFailedMail(alone(), 'o@example.test', 'x')]) {
       expect(mail.html).toMatch(/<h2[^>]*>Ada Tester<\/h2>/);
-      expect(mail.html).not.toMatch(/>(Name|Company|Company domain|Team size)<\/p>/);
+      expect(mail.html).not.toMatch(/>(Name|Company|Website|Team size)<\/p>/);
       expect(mail.text).not.toMatch(/^(Company|Team size):/m);
     }
   });
@@ -110,8 +110,8 @@ describe('the alerts', () => {
     expect(all.alert.html).toContain('https://docs.google.com/spreadsheets/d/x');
   });
   it('leave the question out when there is none', () => {
-    expect(all.alert.html).toContain('Question, verbatim');
-    expect(alertMail(lead({ question: null }), 'o@example.test').html).not.toMatch(/Question, verbatim|\(none\)/);
+    expect(all.alert.html).toContain('What they wrote');
+    expect(alertMail(lead({ question: null }), 'o@example.test').html).not.toMatch(/What they wrote|\(none\)/);
   });
   it('the draft: its brief link works, and the full stop after a link stays out of it', () => {
     expect(all['draft ready'].html).toContain(`<a href="${brief}"`);

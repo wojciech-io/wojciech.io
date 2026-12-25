@@ -234,7 +234,7 @@ describe('POST /api/cal-webhook', () => {
     expect(mail.to).toEqual(['ada@acme.example.test']);
     expect(mail.subject).toBe('Your call request is in');
     expect(mail.text).toMatch(/^Hi Ada,/);
-    expect(mail.text).toContain('Thanks for the note about leads go cold.');
+    expect(mail.text).toContain('Your topic: leads go cold.');
     expect(mail.text).toMatch(/We talk on \w+ \d{1,2} \w+, \d{2}:\d{2} /);
     expect(mail.text).toContain('what I would check first at Acme');
     expect(mail.text).not.toContain('—');

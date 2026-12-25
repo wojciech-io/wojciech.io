@@ -67,8 +67,8 @@ export function pic(o: { src: string; w: number; h: number; alt: string; fluid?:
 
 /** The head of a card with its title in the picture, so Gmail shows it in the site's typeface too. The title stays the
     heading for a screen reader, and it is what shows when a program blocks pictures. */
-export function headPicture(src: string, title: string, h = 300): string {
-  return `<h1 style="margin:0;background-color:${C.ink};border-radius:8px 8px 0 0;color:#FFFFFF;font-family:${FONT};font-size:30px;line-height:40px;font-weight:500;">${pic({ src, w: 600, h, alt: title, fluid: true, radius: '8px 8px 0 0' })}</h1>`;
+export function headPicture(src: string, title: string): string {
+  return `<h1 style="margin:0;background-color:${C.ink};border-radius:8px 8px 0 0;color:#FFFFFF;font-family:${FONT};font-size:30px;line-height:40px;font-weight:500;">${pic({ src, w: 600, h: 300, alt: title, fluid: true, radius: '8px 8px 0 0' })}</h1>`;
 }
 
 /** The lime button as a picture of itself, for the same reason. Blocked pictures leave its words on the lime cell. */

@@ -43,13 +43,14 @@ them in the frame of the AI Espresso mails (`apps/subscribe/src/email/frame.ts`,
 
 | Mail | To | Looks |
 |---|---|---|
-| Confirmation (mail 1), English or Polish | the visitor | HTML and plain text. With a time: the day on lime and the facts. Without: one button to the calendar |
+| Confirmation (mail 1), English or Polish | the visitor | HTML and plain text. With a time: its day as cubes and the hour. Without: empty cubes and one button to the calendar |
 | New call request, Draft ready, Brief failed | Wojciech | HTML and plain text |
 | The draft with the brief link (mail 3) | the visitor, sent by Wojciech | plain text on purpose, it is a personal letter |
 | Calendar invitation, changes, cancellations | both | Cal.com's own template, not in this repo |
 
-The titles, the days and the visitor's button are pictures in `public/images/email/call/`, because Gmail loads no web
-font. After a change to those words run `node scripts/gen-lead-email-assets.mjs` and change the alt texts with it.
+The titles, the cubes and the visitor's button are pictures in `public/images/email/call/`, because Gmail loads no web
+font. The cubes are copied from the booking window's renders (`public/revolution/assets/book/`). After a change to the
+words or the renders run `node scripts/gen-lead-email-assets.mjs` and change the alt texts with it.
 
 ## When Cal.com says no
 

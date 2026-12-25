@@ -104,13 +104,13 @@ export function confirmationMail(lead: LeadRow): Mail {
   const w = pl
     ? {
         hello: `Cześć ${name},`,
-        thanks: p ? `dzięki za wiadomość o tym, że ${p}. Każdą prośbę czytam sam przed rozmową.` : 'dzięki za wiadomość. Każdą prośbę czytam sam przed rozmową.',
+        thanks: `${p ? `dzięki za wiadomość o tym, że ${p}` : lead.question ? 'dzięki za wiadomość' : 'dzięki za zgłoszenie'}. Każdą prośbę czytam sam przed rozmową.`,
         when: meeting ? `Termin rozmowy: ${meeting}. Link do Google Meet jest w zaproszeniu w kalendarzu.` : `Nie masz jeszcze terminu. Mój kalendarz jest tutaj: ${calLinkFor(lead)}`,
         brief: `Przed rozmową dostaniesz ode mnie jednostronicowy brief z tym, co sprawdziłbym najpierw${companyOf(lead) ? ` w ${lead.company}` : ''}.`,
       }
     : {
         hello: `Hi ${name},`,
-        thanks: p ? `Thanks for the note about ${lower(p)}. I read every request myself before the call.` : 'Thanks for the note. I read every request myself before the call.',
+        thanks: `${p ? `Thanks for the note. Your topic: ${lower(p)}` : lead.question ? 'Thanks for the note' : 'Thanks for asking for a call'}. I read every request myself before the call.`,
         when: meeting ? `We talk on ${meeting}. The Google Meet link is in the calendar invite.` : `You have not picked a time yet. My calendar is here: ${calLinkFor(lead)}`,
         brief: `Before the call you will get a one-page brief from me with what I would check first${companyOf(lead) ? ` at ${lead.company}` : ''}.`,
       };
@@ -215,7 +215,7 @@ export function draftReadyMail(lead: LeadRow, to: string, draft: Mail, draftPage
   return {
     to,
     subject,
-    html: draftReadyHtml({ subject, company: lead.company, intro, draft, draftPage, flags }),
+    html: draftReadyHtml({ subject, lead, meeting: isBooked(lead) ? formatMeeting(lead.meeting_at!, lead.meeting_tz) : null, intro, draft, draftPage, flags }),
     text: [
       intro,
       `Draft page (send, or mark as sent): ${draftPage}`,
