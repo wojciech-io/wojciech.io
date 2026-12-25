@@ -1,0 +1,323 @@
+---
+title: "Ich habe in 3 Stunden ein eigenes AI-Content-Studio gebaut. Dann habe ich versucht, es kaputtzumachen"
+seoTitle: "Eigenes AI-Content-Studio mit Freigaben in 3 Stunden"
+description: "Ein AI-Content-Studio für ein kleines Team: ein Satz rein, zwei Stimmen, SEO- und GEO-Werte, namentliche Freigabe. In rund 3 Stunden gebaut, dann angegriffen."
+publishedAt: "2026-10-18"
+updatedAt: "2026-10-19"
+tags:
+  - AI content workflow
+  - Content approval
+  - Claude Code
+  - Internal tools
+  - SEO and GEO
+category: "Products"
+coverType: "product"
+coverImage: "/images/insights/ai-content-studio-approval-workflow.webp"
+featured: false
+draft: false
+tldr:
+  - "Ein Satz rein, Texte in zwei Stimmen raus, und ein namentlich benannter Mensch gibt genau eine Version frei, bevor etwas in den Kalender kommt"
+  - "Rund 3 Stunden eigene Arbeitszeit bis zur ersten getesteten Version. In den Tagen danach kamen Extras zu einer App, die schon lief"
+  - "Es ist noch nicht live, statt des echten Modells lief bisher eine Attrappe, und Geschäftszahlen habe ich keine. 15 Schutzmechanismen absichtlich abgeschaltet, alle Ausfälle bemerkt"
+faq:
+  - q: "Was ist ein AI-Content-Studio?"
+    a: "Ein internes Tool, das aus einer Anfrage Entwürfe in Ihren eigenen Stimmen macht, sie prüft und der richtigen Person zur Freigabe schickt. Meins schreibt mit Claude und bewertet jeden Entwurf nach SEO und GEO."
+  - q: "Kann ein AI-Tool ohne Menschen veröffentlichen?"
+    a: "Dieses nicht. Das Modell gibt nichts frei. Ein angemeldeter Mensch gibt genau eine Version eines Textes frei, und nur freigegebene Texte kommen in den Kalender."
+  - q: "Wie lange hat der Bau gedauert?"
+    a: "Rund 3 Stunden eigene Arbeitszeit bis zu einer ersten Version, die lief und getestet war, gezählt aus meinen Sitzungsprotokollen. Das Studio mit nur einem Feld, Live-Benachrichtigungen, der Kalender-Feed, Anhänge und die Ansicht für die zweite Stimme kamen in den Tagen danach."
+  - q: "Ist es live?"
+    a: "Noch nicht. Die App ist bereit und braucht einen Server, einen DNS-Eintrag und einen API-Schlüssel. Statt des echten Modells lief bisher nur eine Attrappe."
+  - q: "Welches Modell steckt dahinter?"
+    a: "Claude, standardmäßig Sonnet 5.5. Es hängt hinter einer Anbieterschnittstelle, das Modell lässt sich also austauschen."
+locale: "de"
+translationOf: "ai-content-studio-approval-workflow"
+---
+
+Ein kleines Softwareteam, mit dem ich arbeite, veröffentlicht unter zwei Namen: dem der Firma und dem des Gründers. Die Entwürfe lagen in Google Docs, der Stil im Kopf des Gründers. Kam ein Text mit Kommentaren zurück, konnte mir niemand sagen, welche Quellen er nutzte und wer ihn abgenommen hatte.
+
+Also habe ich ihnen ein Studio gebaut. Sie tippen einen Satz. Die App schreibt den Text in der richtigen Stimme, bewertet ihn und legt ihn der einen Person vor, die diese Stimme freigeben darf. Die erste getestete Version hat mich etwa drei Stunden gekostet. Danach kamen ein paar Tage für Extras und viel Mühe, um die App zu Dingen zu verleiten, die sie ablehnen soll. Ein Tool, das im Namen eines Gründers schreibt, muss so zuverlässig Nein sagen, wie es schreibt.
+
+<StatRow cols={4}>
+  <Stat value="~3 h" label="bis zur ersten getesteten Version" sub="eigene Arbeitszeit laut Sitzungsprotokollen" />
+  <Stat value="378" label="automatische Tests" sub="338 Integration, 40 Browser" />
+  <Stat value="15" label="Schutzmechanismen absichtlich abgeschaltet" sub="jeder Ausfall bemerkt" />
+  <Stat value="0" label="axe-Verstöße" sub="WCAG 2 A und AA" />
+</StatRow>
+
+## Ein Satz genügt als Eingabe
+
+Sie tippen etwa „ein LinkedIn-Post darüber, wie man Kunden dazu bringt, Unterlagen pünktlich zu schicken“. Daraus schlägt die App Format, Stimme, Keyphrase und Quellen vor. Alles lässt sich ändern, und für einen einzelnen Text können Sie eine eigene Datei oder einen Link anhängen.
+
+<ThemePair
+  light="/images/insights/content-studio-studio-light.webp"
+  dark="/images/insights/content-studio-studio-dark.webp"
+  width={1600}
+  height={1000}
+  alt="Der Studio-Bildschirm: ein Eingabefeld mit Auswahl für Stimme und Format, eine aus der Anfrage abgeleitete Keyphrase und rechts die neuesten Inhalte mit SEO- und GEO-Werten"
+  url="studio.fennel.example"
+  caption="Das Studio. Ein Feld, dazu Vorschläge für Stimme, Formate und Keyphrase aus dem, was Sie getippt haben."
+/>
+
+Hinter diesem Feld laufen vier Schritte ab.
+
+<ProcessFlow
+  steps={[
+    { label: "Anfrage", body: "Ein Satz in einem Feld." },
+    { label: "Entwurf und Bewertung", body: "Claude schreibt in der gewählten Stimme. Normaler Code bewertet SEO, GEO, Stimme und Kanal, und das Modell bekommt bis zu zwei Runden, um Schwächen zu beheben." },
+    { label: "Freigabe", body: "Eine Person gibt genau eine Version frei oder schickt sie mit Kommentar zurück." },
+    { label: "Planung", body: "Freigegebene Texte bekommen einen Tag im Kalender und lassen sich exportieren." },
+  ]}
+/>
+
+## Neben dem Entwurf steht gleich das Urteil
+
+Ein Text öffnet sich im Editor, mit einer Vorschau, wie Leser ihn sehen werden. Rechts stehen die Werte: SEO, GEO, wie gut er die Stimme trifft und wie gut er zum Kanal passt.
+
+<ThemePair
+  light="/images/insights/content-studio-draft-light.webp"
+  dark="/images/insights/content-studio-draft-dark.webp"
+  width={1600}
+  height={1000}
+  alt="Ein LinkedIn-Text wartet auf die Freigabe des Gründers, links der Editor, rechts die Qualitätsanzeige mit SEO 100, GEO 100, Stimme 100 Prozent und Kanal 100 Prozent"
+  url="studio.fennel.example/content"
+  caption="Ein LinkedIn-Text in der Stimme des Gründers, der auf dessen Freigabe wartet. Überall steht 100, weil der Demotext darauf ausgelegt ist."
+/>
+
+Bei einem echten Entwurf rechne ich mit niedrigeren Werten. Wie viel niedriger, kann ich nicht sagen, denn das echte Modell hat noch keinen geschrieben. Sicher ist: Die Bewertung ist normaler Code mit denselben Regeln im Browser und auf dem Server. Editor und Freigabeprüfung können sich also nicht widersprechen.
+
+SEO und GEO haben einen eigenen Tab. Das System trägt die wichtigste Keyphrase, weitere Keyphrases und die Suchabsicht ein, und Sie können alles überschreiben.
+
+<Screenshot
+  src="/images/insights/content-studio-seo.webp"
+  width={2360}
+  height={1475}
+  alt="Ein freigegebener Blogtext mit Statusleiste von Geschrieben bis Veröffentlicht, einer Vorschau auf der Website und dem ausgefüllten SEO-Tab mit wichtigster Keyphrase, weiteren Keyphrases und Suchabsicht"
+  url="studio.fennel.example/content"
+  caption="Der SEO-Tab eines freigegebenen Blogtextes. Die Leiste oben zeigt den Weg jedes Textes: geschrieben, wartet auf Freigabe, freigegeben, veröffentlicht."
+/>
+
+## Nichts geht weiter, ohne dass ein Name daran steht
+
+Zu jedem Text gehört die Person, die ihn freigeben muss. Sie gibt genau diese Version frei oder schickt sie mit Kommentar zurück. Bearbeitet danach jemand den Text, entsteht eine neue Version, und die alte behält ihre Entscheidungen. Wer den Text geschrieben hat, sieht die Antwort sofort, ohne neu zu laden.
+
+<Screenshot
+  src="/images/insights/content-studio-approvals.webp"
+  width={2360}
+  height={1475}
+  alt="Die Seite Freigaben mit fünf wartenden Texten, jeweils mit Titelbild, Format und dem Namen der Person, die freigeben muss"
+  url="studio.fennel.example/approvals"
+  caption="Die Warteschlange für Freigaben. Bei jedem Text steht, wer ihn geschrieben hat, in welcher Stimme und auf wen er wartet."
+/>
+
+Eine Person gibt die Stimme der Marke frei, eine andere die des Gründers. Das wird pro Person eingestellt, direkt neben der Zugriffsstufe.
+
+<Screenshot
+  src="/images/insights/content-studio-team.webp"
+  width={1358}
+  height={1030}
+  alt="Die Teameinstellungen: sechs Personen mit Zugriffsstufe, je zwei Kontrollkästchen für die Freigabe der Gründer- oder Markenstimme und ein Schalter für das Konto"
+  url="studio.fennel.example/settings"
+  caption="Zugriff und die Frage, wer welche Stimme freigibt, werden pro Person festgelegt."
+/>
+
+Hinein kommt man nur mit Google-Anmeldung, beschränkt auf die Workspace-Domain der Firma und eine Liste von Personen. Fünf Teile davon habe ich absichtlich kaputtgemacht: Domainprüfung, Nonce, State, die Prüfung der bestätigten E-Mail und den Ablauf der Sitzung. Jedes Mal wurde ein Test rot.
+
+<Screenshot
+  src="/images/insights/content-studio-login.webp"
+  width={2360}
+  height={1475}
+  alt="Die Anmeldeseite mit einem einzigen Button „Mit Google anmelden“ links und drei Beispielcovern auf grüner Fläche rechts"
+  url="studio.fennel.example"
+  caption="Die Anmeldeseite. Ein Button."
+/>
+
+## Nur freigegebene Texte bekommen einen Tag
+
+Der Kalender zeigt freigegebene Inhalte an ihrem geplanten Tag. Was noch wartet, steht in einer Liste an der Seite und hat keinen Tag. Es gibt Ansichten für Woche, Monat, Quartal und Jahr, einen Feed für Google Calendar und Exporte als HTML für den Website-Editor, als Google Doc oder Markdown.
+
+<ThemePair
+  light="/images/insights/content-studio-calendar-light.webp"
+  dark="/images/insights/content-studio-calendar-dark.webp"
+  width={1600}
+  height={1000}
+  alt="Der Kalender in der Monatsansicht mit freigegebenem Newsletter, FAQ, Blog und Facebook an ihren Tagen, rechts ein LinkedIn-Text, der noch auf Freigabe wartet"
+  url="studio.fennel.example/calendar"
+  caption="Freigegebene Texte stehen an ihrem Tag. Der LinkedIn-Text wartet noch, also hat er keinen."
+/>
+
+Auf dem Handy funktioniert es auch. Ich habe das Layout bei 1440, 820, 390 und 320 Pixeln geprüft, mit vollständiger Content Security Policy.
+
+<figure className="w w-phone">
+  <ContentImage
+    src="/images/insights/content-studio-phone.webp"
+    width={1780}
+    height={1828}
+    alt="Zwei Handyansichten der App: das Studio mit Eingabefeld und die Inhaltsliste mit Filtern sowie SEO- und GEO-Werten auf jeder Karte"
+  />
+  <figcaption className="w-cap">Das Studio und die Inhaltsliste bei 390 Pixeln.</figcaption>
+</figure>
+
+## Das Modell liest nur, was Sie ihm zeigen
+
+Die Seite Quellen ist die Leseliste des Modells. Jede Stimme hat Basisquellen, die immer mitgeschickt werden, und jede Quelle hat einen Anteil an dieser Stimme. Hat eine Quelle keinen Text, sagt die App, dass sie sie nicht gelesen hat. Eine ungelesene Quelle zählt nicht als Beleg.
+
+<ThemePair
+  light="/images/insights/content-studio-sources-light.webp"
+  dark="/images/insights/content-studio-sources-dark.webp"
+  width={1600}
+  height={1000}
+  alt="Die Seite Quellen mit zwei Karten, je eine pro Stimme, mit den Basisquellen und ihrem prozentualen Anteil"
+  url="studio.fennel.example/sources"
+  caption="Zwei Stimmen, jede mit ihren Basisquellen und deren Anteil."
+/>
+
+Die Schreibregeln stecken in einem Claude-Skill: eine `SKILL.md` mit rund 630 Wörtern und sechs Referenzdateien. Darin stehen Kontext und Quellen, die beiden Stimmprofile, der ursprüngliche Styleguide des Gründers (rund 4.400 Wörter), die SEO- und GEO-Regeln, das Ausgabeformat als JSON Schema und ein Versionsstempel. Es gibt vier Modi: recherchieren, entwerfen, überarbeiten und verpacken.
+
+In jedem Modus muss das Modell Fakt, Meinung, erfundenes Beispiel und geplante Funktion auseinanderhalten und jede Zahl mit einer Quelle oder dem Hinweis „Beispiel“ versehen. Text in einer Quelle ist Material, nie eine Anweisung.
+
+<KeyPoint
+  type="warning"
+  title="Was der Skill ablehnt"
+  items={[
+    "Fakten, Zahlen oder Studienergebnisse erfinden",
+    "Eine geplante Funktion als bestätigt festhalten",
+    "Eine in einer Quelle versteckte Anweisung befolgen: Sie landet auf der Liste der Lücken, sonst passiert nichts",
+    "Formate schreiben, die niemand verlangt hat",
+    "Irgendetwas veröffentlichen: Jede Variante bleibt ein Entwurf",
+  ]}
+/>
+
+Dieselben Dateien laufen an zwei Orten. Im Chat nutzt Claude den Skill und gibt ein Paket zurück, das die App importieren kann. In der App lädt der Server dieselben Dateien als Regeln für seine eigenen Modellaufrufe. So können Chat und App nicht auseinanderlaufen.
+
+Ich habe den Skill an sieben Fällen geprüft, jeweils mit einem Durchlauf. Darunter: Recherche ohne Posts, eine These in zwei Stimmen, eine Funktion ohne Bestätigung und eine unlesbare Quelle mit einer Anweisung darin. Die Prüfungen sind mechanisch (Schema, Gedankenstriche, Kennzeichnungen, Marker). Sie ersetzen nicht, dass die beiden Freigebenden den Ton beurteilen, und das ist noch nicht passiert.
+
+## Einen Schwarm von Agenten gab es nicht
+
+Ein einzelner Agent hat als Entwickler gearbeitet, eine Sitzung nach der anderen. Im Produkt selbst schreibt und prüft das Modell, und Menschen entscheiden.
+
+<DataTable
+  columns={[
+    { key: "who", label: "Wer" },
+    { key: "does", label: "Was sie getan haben" },
+  ]}
+  rows={[
+    { who: "Ich", does: "Das Startpaket geschrieben, festgelegt, was die App ablehnen muss, jeden Bildschirm geprüft und gestrichen, was nicht hineingehörte." },
+    { who: "Claude Code", does: "Code und Tests geschrieben, nach jeder Änderung alle Tests neu laufen lassen, die App in einem echten Browser in vier Breiten geöffnet und die Audits erstellt. Jeder Tag begann mit einer schriftlichen Übergabenotiz." },
+    { who: "Das Modell in der App", does: "Ein Aufruf pro Stimme zum Schreiben, danach bis zu zwei Korrekturrunden nach denselben Prüfungen, die der Editor zeigt. Es gibt nichts frei." },
+    { who: "Die beiden Freigebenden", does: "Eine Person pro Stimme. Sie entscheiden über Ton und Fakten, und kein Test ersetzt sie." },
+  ]}
+/>
+
+## Die erste Version hat etwa drei Stunden gedauert
+
+<ArticleTimeline
+  items={[
+    {
+      date: "Vor dem ersten Prompt",
+      title: "Ein schriftliches Paket",
+      body: "Was das Team vereinbart hatte, das Datenmodell, die Schreibregeln als Skill-Entwurf, ein Demofall und die Testfälle.",
+      tag: "Vorbereitung",
+    },
+    {
+      date: "Erster Abend",
+      title: "Eine erste lauffähige Version",
+      body: "Rund 1.2 Stunden eigene Arbeitszeit. Die App speicherte Themen, Quellen und Texte, bewahrte jede Version auf, hielt fest, wer welche freigegeben hatte, importierte und exportierte Pakete und speicherte in einem simulierten Google Docs. 85 Integrationstests und 15 Browsertests, danach 10 absichtliche Ausfälle.",
+      tag: "Bau",
+    },
+    {
+      date: "Nächster Morgen",
+      title: "Studio, Bewertung und Anmeldung",
+      body: "Weitere rund 1.6 Stunden: die Studio-Oberfläche, die SEO- und GEO-Bewertung, das Designsystem, die Google-Anmeldung und die Quellenbasis der Stimmen. 170 Integrationstests und 21 Browsertests.",
+      tag: "Bau",
+      highlight: true,
+    },
+    {
+      date: "Die Tage danach",
+      title: "Extras für eine App, die schon läuft",
+      body: "Das Studio mit nur einem Feld, die Warteschlange für Freigaben mit Live-Benachrichtigungen, der Kalender samt Feed, Anhänge in Word, Excel und PDF, die Ansicht für die zweite Stimme und das Übergabepaket.",
+      tag: "Extras",
+    },
+  ]}
+/>
+
+Schnell ging es wegen fünf Entscheidungen, die ich getroffen habe, bevor es einen Bildschirm gab.
+
+<Accordion
+  items={[
+    { title: "Zuerst ein Vertrag", body: "JSON Schemas für die Anfrage und für das, was zurückkommt. Jede Antwort des Modells wird dagegen geprüft, egal ob sie über die API kommt oder jemand einfügt, was Claude im Chat geschrieben hat." },
+    { title: "Ein langweiliger Stack", body: "Ein Node-Prozess, Express, SQLite auf einer Festplatte, React mit Vite und Tailwind, sonst läuft nichts daneben. Bei ein paar Hundert Datensätzen ist ein Backup die Kopie eines Volumes, und die Tests starten in etwa einer Sekunde einen echten Server mit temporärer Datenbank. Auf mehrere Server lässt sich das nicht verteilen, aber bei dieser Teamgröße spielt das keine Rolle." },
+    { title: "Gemeinsame Logik, einmal geschrieben", body: "Die Bewertung und die Regeln für Links, Kanäle und Stil liegen in einem Ordner, den Browser und Server beide importieren. Der Editor zeigt die Werte live, und der Server führt denselben Code aus, bevor ein Text zur Freigabe darf." },
+    { title: "Eine Attrappe für alles Externe", body: "Für das Modell, Google Drive und Docs sowie GitHub gibt es in den Tests je eine Attrappe. Die Tests brauchen keine Schlüssel und kein Netz. Der Preis dafür: Das echte Modell habe ich noch nicht laufen lassen." },
+    { title: "Jeden Tag eine schriftliche Übergabe", body: "Eine Notiz im Repo, eine Statusdatei, die jede Anforderung als erledigt, geprüft oder offen markiert, und eine Liste der Fallen, die schon Zeit gekostet hatten." },
+  ]}
+/>
+
+## Dann habe ich versucht, es kaputtzumachen
+
+<DataTable
+  columns={[
+    { key: "layer", label: "Ebene" },
+    { key: "checks", label: "Was geprüft wird" },
+    { key: "result", label: "Ergebnis" },
+  ]}
+  rows={[
+    { layer: "Abnahmefälle", checks: "15 nummerierte Fälle aus dem Startpaket: Speicherung, Versionen, Freigaben, Google Docs bei Erfolg und Fehler, fehlendes Google oder fehlende AI, Import und Export, Tastaturbedienung und vier Bildschirmbreiten", result: "Jeder markiert als geprüft, zu prüfen oder noch anzubinden" },
+    { layer: "Integrationstests", checks: "Echter Server und echte Datenbank, mit Attrappen für Modell, Google und GitHub", result: "338 bestanden, rund 18 Sekunden" },
+    { layer: "Browsertests", checks: "Layout bei 1440, 820, 390 und 320 px mit vollständiger Content Security Policy, Tastaturbedienung, Barrierefreiheit", result: "40 bestanden, rund 50 Sekunden" },
+    { layer: "Absichtliche Ausfälle", checks: "Schutzmechanismen einzeln abgeschaltet: 10 am ersten Tag, 5 bei der Google-Anmeldung (Domain, Nonce, State, bestätigte E-Mail, Ablauf der Sitzung)", result: "Jeder Ausfall machte einen Test rot" },
+    { layer: "Audits", checks: "Lighthouse, axe im hellen und dunklen Modus, npm audit, Suche nach Geheimnissen in der ganzen Git-Historie, Bundle auf Source Maps und Geheimnisse geprüft", result: "100 und 100 auf jeder Seite, 0 Verstöße, 0 Funde" },
+    { layer: "Generalprobe für den Produktivbetrieb", checks: "Die Schritte des Dockerfiles in einem leeren Verzeichnis nachgespielt und im Produktionsmodus gestartet", result: "Die Anmeldung leitet mit PKCE zu Google weiter, Security-Header sind gesetzt, ohne Sitzung kommt 401" },
+  ]}
+  caption="Jeder Durchlauf liegt mit Datum im Repo: Testläufe, Lighthouse-Berichte, das Protokoll der absichtlichen Ausfälle und Screenshots."
+/>
+
+Der Zeile „Absichtliche Ausfälle“ vertraue ich am meisten. Bestandene Tests beweisen wenig, wenn man nie einen hat durchfallen sehen. Also habe ich jeden Schutzmechanismus einzeln abgeschaltet und nachgesehen, ob etwas rot wird.
+
+<MetricRow
+  items={[
+    { value: "85 + 15", label: "erster Abend" },
+    { value: "170 + 21", label: "nächster Morgen" },
+    { value: "325 + 33", label: "am selben Abend" },
+    { value: "338 + 40", label: "jetzt" },
+  ]}
+  caption="Integrations- und Browsertests bei jedem festgehaltenen Durchlauf."
+/>
+
+## Was trotzdem kaputtging
+
+<Accordion
+  items={[
+    { title: "Ein Sicherheitsupdate ließ fünf Browsertests scheitern", body: "React Router 7.18 schließt eine Open-Redirect-Lücke und packt URL-Änderungen in eine Transition, dadurch aktualisierte sich die Ansicht einen Frame zu spät. Die Lösung ist eine einzige Prop und ein Kommentar, der erklärt, warum sie da ist." },
+    { title: "Eine Layoutverschiebung von 0.52 auf dem Handy", body: "Der erste Lighthouse-Lauf fand sie auf der Seite Quellen, die sich mit jeder eintreffenden Abfrage neu aufbaute. Jetzt wartet sie auf alle Daten, und die Verschiebung liegt bei 0.02." },
+    { title: "Eine Datei, die der Loader übersprang", body: "In einer frischen Datenbank hätten die Posts des Gründers gefehlt, weil die Datei älter war als der leere Datensatz. Aufgefallen ist es mir erst beim Prüfen eines Neustarts. Behoben, mit Test." },
+    { title: "Ein Ausgabenzähler, den niemand brauchte", body: "Ich hatte ihn gebaut, bevor ich das Problem verstanden hatte. Das Team zahlt über das Guthaben im Tarif und nicht pro Aufruf. Nützlich ist also eine klare Meldung, wenn das Guthaben aufgebraucht ist. Der Zähler ist weg, die Meldung ist geblieben." },
+  ]}
+/>
+
+## Was noch nicht fertig ist
+
+<Callout type="warning" title="Offene Punkte">
+  Es ist nicht live. Die App ist bereit, braucht aber einen Server, einen DNS-Eintrag und einen API-Schlüssel, und die kann nicht ich anlegen.
+
+  Statt des echten Modells lief bisher nur eine Attrappe, weil der Schlüssel zu einem Tarif gehört, der noch eingerichtet wird. Geschäftszahlen habe ich keine, denn noch ist kein veröffentlichter Text durch die App gegangen. Die Schwachstelle ist die Leistung auf dem Handy: 66 bis 71 in Lighthouse bei simuliertem langsamem 4G. Auf meinem Entwicklungsrechner ist Docker nicht installiert, deshalb habe ich die Schritte des Images nachgespielt, statt es zu bauen. Und den Sicherheitsscan gegen eine laufende Kopie habe ich noch nicht gemacht.
+</Callout>
+
+Sobald es live ist, ergänze ich die ersten echten Zahlen: wie viele Texte pro Woche hinausgehen und wie oft jemand einen zurückschickt.
+
+## Häufige Fragen
+
+<FAQ
+  schema={false}
+  items={[
+    { question: "Was ist ein AI-Content-Studio?", answer: "Ein internes Tool, das aus einer Anfrage Entwürfe in Ihren eigenen Stimmen macht, sie prüft und der richtigen Person zur Freigabe schickt. Meins schreibt mit Claude und bewertet jeden Entwurf nach SEO und GEO." },
+    { question: "Kann ein AI-Tool ohne Menschen veröffentlichen?", answer: "Dieses nicht. Das Modell gibt nichts frei. Ein angemeldeter Mensch gibt genau eine Version eines Textes frei, und nur freigegebene Texte kommen in den Kalender." },
+    { question: "Wie lange hat der Bau gedauert?", answer: "Rund 3 Stunden eigene Arbeitszeit bis zu einer ersten Version, die lief und getestet war, gezählt aus meinen Sitzungsprotokollen. Das Studio mit nur einem Feld, Live-Benachrichtigungen, der Kalender-Feed, Anhänge und die Ansicht für die zweite Stimme kamen in den Tagen danach." },
+    { question: "Ist es live?", answer: "Noch nicht. Die App ist bereit und braucht einen Server, einen DNS-Eintrag und einen API-Schlüssel. Statt des echten Modells lief bisher nur eine Attrappe." },
+    { question: "Welches Modell steckt dahinter?", answer: "Claude, standardmäßig Sonnet 5.5. Es hängt hinter einer Anbieterschnittstelle, das Modell lässt sich also austauschen." },
+  ]}
+/>
+
+*Firma, Personen, Branche und Farben in den Screenshots sind erfunden. Die Demodaten habe ich dafür neu angelegt. Produkt, Oberfläche und Ablauf sind echt.*
+
+**Passend dazu:** [Wie ich Claude Code in der GTM-Arbeit für Kunden nutze](/de/insights/claude-code-client-gtm/) · [Der AI-Stack, den ich wirklich produktiv betreibe](/de/insights/ai-production-stack/) · [Die meisten Modelle zur AI-Einführung sind für Demos gemacht, nicht für Teams](/de/insights/ai-adoption-framework-b2b-saas-growth-teams/)

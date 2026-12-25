@@ -8,7 +8,7 @@
 //    one question to people who took a folder FOLLOW_UP_DAYS ago and said yes to it.
 // 1. Mail 1 for leads ten minutes old that never booked (no meeting to name).
 // 2. Up to MAX_PER_RUN briefs for leads at least ten minutes old, so a
-//    booking from step 2 is already in. Success: status draft_ready and a
+//    booking is already in. Success: status draft_ready and a
 //    "Draft ready" alert to Wojciech. Failure: status brief_failed and a
 //    "Brief failed" alert. Network errors get up to three tries.
 // Nothing is ever sent to the lead here except mail 1, and to a folder taker only the one question.

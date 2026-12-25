@@ -1,4 +1,4 @@
-// POST /api/cal-webhook: Cal.com tells us about bookings from step 2.
+// POST /api/cal-webhook: Cal.com tells us about bookings.
 //
 // Cal.com signs the raw body with the webhook secret: hex HMAC-SHA256 in the
 // X-Cal-Signature-256 header. Anything unsigned or wrongly signed is refused

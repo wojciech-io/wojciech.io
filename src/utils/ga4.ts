@@ -7,8 +7,8 @@
  * modules (components/layout/ConsentAnalytics.astro and apps/revolution-home/src/consent-analytics.ts), so the
  * Astro pages and the React pages send the same thing.
  *
- * gtag exists only after the visitor accepted analytics on a measured visit (utils/measurement.ts), so before
- * that every function is a no-op.
+ * gtag exists only on a measured visit (utils/consent-banner.ts, measurementMode), cookieless until an accept
+ * (utils/gtag.ts). Elsewhere every function is a no-op.
  *
  * Event names and what to mark as a key event: docs/analytics.md.
  */
@@ -43,7 +43,7 @@ export const ga4 = {
       ...(p.label ? { link_label: p.label } : {}),
     }),
 
-  /** The Book a call dialog: step 1 sent, or the booking confirmed by Cal.com. Choices only, no personal data. */
+  /** The Book a call dialog: the form sent, or the booking confirmed by Cal.com. Choices only, no personal data. */
   book: (name: 'book_step1_submitted' | 'book_booked', props: Params) => ga4Event(name, props),
 
   /** The form accepted an address (the confirmation click of the double opt-in comes later). */

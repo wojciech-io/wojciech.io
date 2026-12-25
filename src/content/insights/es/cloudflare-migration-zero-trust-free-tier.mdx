@@ -1,0 +1,228 @@
+---
+title: "Migrar a Cloudflare: lo que obtienes además del hosting"
+description: "Migrar a Cloudflare Pages es sencillo. Lo que casi nadie ve es el stack de seguridad e identidad que viene gratis: Zero Trust, Access, Tunnel y WAF."
+publishedAt: "2026-05-18"
+updatedAt: "2026-05-18"
+tags:
+  - Cloudflare
+  - Zero Trust
+  - Security
+  - Infrastructure
+  - Ops
+tldr:
+  - "Cloudflare Pages es el motivo evidente para migrar. Zero Trust Access, los túneles, el WAF y la protección DDoS son los menos evidentes."
+  - "El plan gratuito de Cloudflare incluye un stack de seguridad que con soluciones sueltas costaría cientos al mes."
+  - "Zero Trust Access sustituye a la VPN para herramientas internas: una configuración, ningún servidor que mantener."
+  - "Los túneles exponen servicios locales sin abrir puertos en el firewall. Útil para demos, staging y desarrollo."
+  - "La pega: todo es propio de Cloudflare. Útil si ya estás en el ecosistema, dependencia si no lo estás."
+featured: false
+draft: false
+coverType: system
+coverImage: "/images/insights/cloudflare-migration-zero-trust-free-tier.webp"
+locale: "es"
+translationOf: "cloudflare-migration-zero-trust-free-tier"
+---
+
+[El artículo anterior](/insights/astro-cloudflare-pages-portfolio-ai-workflow/) (en inglés) contaba la reconstrucción de este portfolio con Astro y Cloudflare Pages: el stack, el trabajo con varios agentes, la configuración de Terraform y el modelo de despliegue. Aquel iba de construir el sitio. Este va de lo que vino con la plataforma: una capa de seguridad e identidad que casi todo el mundo pasa por alto porque no se registró por ella.
+
+---
+
+## El plan gratuito de Cloudflare es un stack de seguridad que nadie activa
+
+Casi todos ven Cloudflare como una CDN con un registrador de dominios pegado. Hace diez años esa idea tenía sentido. En la práctica, la plataforma ofrece hoy un stack de seguridad completo en el plan gratuito: WAF gestionado, protección DDoS en L3 y L7, Zero Trust Access, túneles, WARP, Bot Fight Mode y rate limiting.
+
+Si tuvieras que montar soluciones sueltas equivalentes, por ejemplo [Akamai](https://www.akamai.com/) o [Imperva](https://www.imperva.com/) para el WAF, [Okta](https://www.okta.com/) o Duo como proxy de identidad, [Tailscale](https://tailscale.com/) o WireGuard para los túneles, y la propia Cloudflare o [Fastly](https://www.fastly.com/) como CDN, pagarías cientos de dólares al mes antes de llegar a los planes enterprise. En el plan gratuito o Pro de Cloudflare, casi todo eso está incluido.
+
+La pega es que nada de esto es automático. Al migrar obtienes acceso a estas funciones; activarlas te toca a ti.
+
+---
+
+## Hosting y despliegue
+
+Antes de la seguridad, la base: Cloudflare Pages es la capa de hosting. El sitio es un build estático de Astro. Cada push a la rama `main` en GitHub lanza un build en Cloudflare y un despliegue a su red edge global. Los push a otras ramas reciben su propia URL de vista previa, así que un cambio se puede revisar en un dominio real antes de llegar a producción.
+
+<Flow
+  steps={[
+    { label: "Commit", sub: 'git push' },
+    { label: "GitHub", sub: 'rama main' },
+    { label: "Cloudflare Pages", sub: 'build + deploy', active: true },
+    { label: "En vivo", sub: 'CDN edge' },
+  ]}
+  caption="El push a main es todo el proceso de despliegue: el build y la publicación global son automáticos."
+/>
+
+Aquí había una elección real. Vercel y Netlify son las alternativas evidentes, y las dos son productos excelentes. Lo que decidió fue tenerlo todo en un sitio.
+
+<Compare labelA="Cloudflare Pages" labelB="Vercel" tagA="elegido" tagB="alternativa">
+<Fragment slot="a">
+
+- Una plataforma para hosting, DNS, WAF, Zero Trust y túneles: una API, una factura
+- El plan gratuito cubre ancho de banda ilimitado y todo el stack de seguridad
+- La misma red edge que la CDN que ya hace de proxy del dominio
+
+</Fragment>
+<Fragment slot="b">
+
+- La mejor experiencia de desarrollo con frameworks y el flujo de vistas previas más pulido
+- Soporte de primera para Next.js y funciones serverless y edge
+- Una plataforma aparte: el DNS y la seguridad estarían en otro sitio
+
+</Fragment>
+</Compare>
+
+Mantener el hosting en Cloudflare significa que DNS, CDN, WAF, Zero Trust Access y el destino del despliegue son la misma plataforma, configurada con la misma API. Para un sitio que se apoya en la seguridad descrita más abajo, separar el hosting en otro proveedor obligaría a gestionar el edge en dos sitios. Vercel es el producto más fuerte para aplicaciones muy ligadas a un framework; para un sitio estático que ya pasa por la red de Cloudflare, Pages es la opción con menos fricción.
+
+---
+
+## Cloudflare WAF y DDoS
+
+Cuando un dominio pasa por el proxy de Cloudflare (la nube naranja en el panel de DNS), la protección DDoS en L3 y L4 se activa al momento. No es configurable ni opcional: viene activada por defecto para todo el tráfico que pasa por el proxy. La red de Cloudflare absorbe los ataques volumétricos antes de que lleguen al origen.
+
+La protección DDoS de capa 7, es decir, la mitigación de inundaciones HTTP, también está en el plan gratuito a través de las reglas WAF gestionadas. Cubren firmas de ataque habituales: SQLi, XSS, patrones de exploits conocidos y rangos de IP de actores maliciosos.
+
+Bot Fight Mode es un ajuste de un clic que pone a prueba la infraestructura de bots conocida. En un portfolio estático el efecto práctico es mínimo, porque no hay formulario de acceso que forzar ni endpoint de API que rastrear. Aun así merece la pena activarlo: el tráfico de bots infla la analítica, consume ancho de banda y a veces busca rutas que no existen.
+
+El rate limiting del plan gratuito es básico: una sola regla de hasta 100.000 peticiones cada diez minutos. Para un sitio personal cubre la amenaza realista. Para una aplicación con mucho tráfico necesitarías el plan Pro o superior.
+
+Un comportamiento que conviene conocer: si activas «Block AI bots» en el panel de Cloudflare, inyecta reglas `Disallow` para ClaudeBot, GPTBot, Google-Extended y otros en un robots.txt sintético que anula el robots.txt de tu repositorio. Esa fue la causa del problema de indexación por IA que documenté en el artículo anterior. La solución es desactivar ese interruptor y dejar que el robots.txt del repositorio controle el acceso.
+
+---
+
+## Zero Trust Access
+
+Cloudflare Access es un proxy de identidad. Se coloca delante de cualquier URL que definas y exige autenticarse antes de reenviar la petición al origen. El usuario nunca toca tu servidor directamente: primero se autentica en Cloudflare.
+
+El caso de uso práctico son las herramientas internas. Si tienes n8n, Grafana, Supabase Studio o un entorno de staging en un servidor privado o VPS, normalmente hay dos opciones: abrir un puerto a internet (malo) o montar una VPN (mantenimiento). Access es la tercera: deja el puerto cerrado, pon una política de Cloudflare Access delante del hostname y que Cloudflare gestione la autenticación.
+
+La configuración es sencilla:
+
+1. Añade el hostname al DNS de Cloudflare (con proxy).
+2. Crea una aplicación de Access en el panel de Zero Trust y apúntala al hostname.
+3. Define una política: permitir a usuarios con un patrón de correo, de una organización de GitHub o de un dominio de Google Workspace.
+4. Quien visita la URL ve una pantalla de acceso alojada por Cloudflare. Se autentica con un código por correo, GitHub OAuth o Google, sin que tú crees cuentas.
+
+El plan gratuito admite hasta 50 usuarios. Basta para la mayoría de quienes trabajan solos y de los equipos pequeños.
+
+Donde resulta especialmente útil: dar a un colaborador externo acceso temporal a un entorno de staging sin crearle una cuenta en ningún sitio, sin abrir un puerto y sin enviar credenciales por Slack.
+
+---
+
+## Cloudflare Tunnel
+
+Tunnel resuelve otro problema: exponer un servicio que corre en local con una URL pública sin abrir puertos en el firewall.
+
+El mecanismo es una conexión saliente persistente desde tu máquina o servidor al edge de Cloudflare. El daemon `cloudflared` establece el túnel. Cloudflare dirige por él las peticiones entrantes al puerto local que indiques. En el host no hace falta abrir ningún puerto de entrada.
+
+<CodeBlock
+  lang="bash"
+  filename="Terminal"
+  code={`# Instala cloudflared y después:
+cloudflared tunnel login
+cloudflared tunnel create my-tunnel
+cloudflared tunnel route dns my-tunnel staging.example.com
+cloudflared tunnel run --url http://localhost:3000 my-tunnel`}
+  caption="Los túneles con nombre conservan el mismo hostname de forma indefinida, a diferencia del plan gratuito de ngrok."
+/>
+
+El túnel es persistente y no caduca al cerrar la sesión. El plan gratuito de ngrok, en cambio, corta el túnel cuando se detiene el proceso y asigna una URL nueva en cada reinicio. Un Cloudflare Tunnel con nombre conserva el mismo hostname de forma indefinida.
+
+Casos de uso habituales:
+
+- **Desarrollo local con una URL real.** Probar webhooks, callbacks de OAuth o enseñar un trabajo en curso a un cliente sin desplegar.
+- **Demo sin infraestructura.** Ejecuta la app en local, pasa la URL pública y cierra el túnel al terminar.
+- **Servicios propios en una red privada.** Una Raspberry Pi o un servidor doméstico con Home Assistant, Jellyfin o una API personal puede ser accesible con un dominio limpio, sin IP pública ni reglas de reenvío de puertos.
+
+Frente a ngrok, Cloudflare Tunnel es gratis, persistente, no tiene límite de ancho de banda y se integra directamente con las políticas de Access, así que puedes poner autenticación delante de un túnel con dos cambios de configuración.
+
+---
+
+## WARP y redes privadas
+
+WARP es el cliente de dispositivo de Cloudflare: un agente basado en WireGuard que conecta el dispositivo a la red Zero Trust de Cloudflare. En la práctica funciona como un sustituto ligero de la VPN.
+
+El uso dentro de Zero Trust: si tienes varias máquinas, por ejemplo una estación de desarrollo, un servidor de staging y una máquina de build, puedes registrar cada una en WARP, definir un rango de red privada en el panel de Zero Trust y dirigir el tráfico entre ellas por el edge de Cloudflare sin que ninguna necesite IP pública ni puertos abiertos.
+
+No es una solución completa de red en malla. Para redes complejas entre servicios, [Tailscale](https://tailscale.com) o WireGuard con un nodo coordinador es más flexible. Pero en un montaje pequeño donde el portátil de un desarrollador tiene que llegar a una base de datos de staging o a un endpoint privado, WARP con una política de red sencilla se configura en diez minutos y sustituye a un servidor VPN que de otro modo tendrías que mantener.
+
+<KeyTakeaway
+  icon="info"
+  title="Lo que se gana al tenerlo todo junto"
+  body="El valor real de Cloudflare no está en una función concreta. Está en que WAF, DDoS, Zero Trust, túneles, WARP y hosting viven en un solo panel con una sola API. Las soluciones sueltas hacen mejor cada tarea; tenerlo todo junto gana en carga operativa."
+/>
+
+---
+
+## La alternativa de código abierto
+
+Todo lo descrito arriba tiene equivalentes de código abierto. Caddy con Authelia hace de proxy de autenticación, parecido a Zero Trust Access. WireGuard o Tailscale se ocupa de las redes privadas, parecido a WARP y Tunnel. Fail2ban y ModSecurity filtran de forma parecida a un WAF.
+
+La comparación honesta:
+
+|  | Cloudflare | Código abierto |
+|---|---|---|
+| Tiempo de puesta en marcha | Minutos | De horas a días |
+| Carga operativa | Casi cero | Continua |
+| Dependencia del proveedor | Alta | Ninguna |
+| Coste | De gratis a bajo | Coste de infraestructura |
+| Flexibilidad | Solo el ecosistema de CF | La que quieras |
+
+Si la condición es la privacidad y la independencia del proveedor, o si tu infraestructura no puede pasar por un tercero, el camino de código abierto es el correcto. WireGuard en particular merece la pena uses lo que uses; entender el protocolo es útil.
+
+Si la limitación es el tiempo y la carga operativa, el stack de Cloudflare gana por motivos prácticos. Para quien trabaja solo o para un equipo pequeño sin operaciones propias, la decisión es clara.
+
+---
+
+## La pega
+
+Todo en este stack es propio de Cloudflare.
+
+Reglas del WAF, políticas de Access, configuraciones de túneles, reglas de rate limiting: nada de eso es portable. Si dejas Cloudflare, reconstruyes estas capas desde cero en la plataforma a la que vayas. No hay formato de exportación, ni estándar abierto para las políticas de Access, ni proveedor de Terraform que haga funcionar tus reglas del WAF en otro sitio.
+
+Para un sitio personal o unas pocas herramientas internas, es un precio aceptable. La configuración es lo bastante sencilla como para reconstruirla, y el ahorro operativo en tres o cuatro años es considerable.
+
+Para una organización con requisitos de cumplimiento, o que necesite portabilidad entre nubes, la dependencia es un coste real. La infraestructura como código (Terraform con el proveedor de Cloudflare) al menos mantiene tu configuración versionada y revisable, pero sigue funcionando solo contra la API de Cloudflare.
+
+La regla práctica: usa Terraform para toda la configuración de Cloudflare desde el primer día. Lo que solo existe en el panel es una deriva invisible que se convierte en un lastre al migrar.
+
+---
+
+## Observabilidad
+
+El WAF y la protección DDoS te dicen que el sitio está accesible y protegido. No te dicen si el código que corre en el navegador de un visitante está dando errores. Eso es otro asunto, y Cloudflare no lo cubre.
+
+En wojciech.io esa capa es Sentry. No es un producto de Cloudflare, pero la observabilidad encaja bien con el hosting y la seguridad, y el plan gratuito basta para un sitio de este tamaño. El SDK se inicia solo en los builds de producción, captura los errores no controlados y una muestra de trazas de rendimiento, y los envía a un panel con stack traces completos.
+
+<Callout type="tip" title="El DSN no es un secreto">
+
+Un DSN de Sentry identifica el proyecto para los eventos entrantes y está pensado para ir en el bundle del cliente. Lo que sí hay que proteger es el token de autenticación que se usa en el build para subir los source maps: ese va en una variable de entorno, nunca en el repositorio.
+
+</Callout>
+
+El valor práctico es la calidad de la señal. En un sitio estático hay poco que se pueda romper, así que un error en Sentry es un suceso real y no ruido de fondo. Cuando algo se rompe, sea un script de terceros, una API propia de un navegador o un mal despliegue, aparece con su stack trace en vez de esperar a que lo avise un visitante.
+
+---
+
+## Lo que uso yo
+
+En wojciech.io, el stack activo de Cloudflare es:
+
+- **Pages**: hosting de producción, vistas previas por rama, dominio propio
+- **Reglas WAF gestionadas**: activas por defecto con el DNS con proxy
+- **Bot Fight Mode**: activado
+- **Zero Trust Access**: en uso para dos herramientas internas
+
+Previsto: un túnel persistente para acceder al desarrollo local, en lugar de arrancar ngrok cada vez que hace falta.
+
+Configurar Access llevó unos quince minutos. El WAF y Bot Fight Mode fueron un clic. La carga operativa desde que los activé ha sido cero.
+
+---
+
+## Para terminar
+
+Migrar a Cloudflare Pages es ante todo una decisión de hosting. Pero el stack de seguridad que lo acompaña, con WAF, protección DDoS, Zero Trust Access y túneles, es el motivo menos evidente para quedarse.
+
+Si ya estás en Cloudflare, casi todo esto lo tienes disponible ahora. Activa Bot Fight Mode, enciende las reglas WAF gestionadas y, si tienes herramientas internas, crea una política básica de Access. La mayor parte lleva quince minutos y no cuesta nada.
+
+---
+
+**Relacionado:** [Cómo reconstruí mi portfolio con Astro y Cloudflare Pages](/insights/astro-cloudflare-pages-portfolio-ai-workflow/) (en inglés) · [Paquete de inicio para un agente de IA de GTM](/es/insights/how-to-build-gtm-ai-agent-outbound-crm/)

@@ -1,4 +1,4 @@
-// Shared pieces of the lead pipeline behind the two-step "Book a call" form:
+// Shared pieces of the lead pipeline behind the "Book a call" form:
 // the option lists, input validation, tokens and small response helpers.
 // Everything here is plain logic with no I/O, so the tests can pin it down.
 //
@@ -71,13 +71,13 @@ export const SITE = 'https://wojciech.io';
 export const CAL_LINK = 'wojciech-luszczynski/30-minutes';
 export const CAL_URL = `https://cal.com/${CAL_LINK}`;
 
-/** Bump when the notice next to the "Pick a time" button changes. */
-export const CONSENT_VERSION = '2026-12-15';
+/** Bump when the notice next to the "Book the call" button changes. */
+export const CONSENT_VERSION = '2026-12-25';
 
 export const BRIEF_TTL_DAYS = 30;
 /** A lead and its brief are deleted this long after step 1. The privacy text names the same period. */
 export const LEAD_RETENTION_MONTHS = 12;
-/** The brief starts this long after step 1, so a booking from step 2 is already in. */
+/** The brief starts this long after step 1, so a booking is already in. */
 export const BRIEF_DELAY_MIN = 10;
 
 // ---------------------------------------------------------------------------
@@ -86,15 +86,14 @@ export const BRIEF_DELAY_MIN = 10;
 export const ERRORS = {
   name: 'Add your name',
   email: 'Add an email I can reply to',
-  company: 'Add the company name',
-  teamSize: 'Pick a team size',
 } as const;
 
 export interface LeadInput {
   name: string;
   email: string;
   company: string;
-  teamSize: (typeof TEAM_SIZES)[number];
+  /** Empty when the form did not ask: the booking window asks for a name and an email only. */
+  teamSize: (typeof TEAM_SIZES)[number] | '';
   problem: ProblemSlug | null;
   role: RoleId | null;
   path: PathId | null;
@@ -140,10 +139,6 @@ export function parseLead(raw: unknown): LeadParse {
   const emailRaw = text(r.email, 254);
   const email = emailRaw && EMAIL.test(emailRaw) ? emailRaw.toLowerCase() : null;
   if (!email) fields.email = ERRORS.email;
-  const company = text(r.company, 120);
-  if (!company) fields.company = ERRORS.company;
-  const teamSize = pick(r.teamSize, TEAM_SIZES);
-  if (!teamSize) fields.teamSize = ERRORS.teamSize;
   if (Object.keys(fields).length) return { ok: false, error: 'invalid', fields };
 
   // The notice next to the button says what the data is for. The form sends
@@ -160,8 +155,8 @@ export function parseLead(raw: unknown): LeadParse {
     lead: {
       name: name!,
       email: email!,
-      company: company!,
-      teamSize: teamSize!,
+      company: text(r.company, 120) ?? companyDomain(email!, '') ?? name!,
+      teamSize: pick(r.teamSize, TEAM_SIZES) ?? '',
       problem: pick(r.problem, PROBLEM_SLUGS),
       role: pick(r.role, Object.keys(ROLES) as RoleId[]),
       path: pick(r.path, Object.keys(PATHS) as PathId[]),

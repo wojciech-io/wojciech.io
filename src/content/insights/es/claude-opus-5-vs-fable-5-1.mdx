@@ -1,0 +1,167 @@
+---
+title: "Anthropic te dice que empieces con Opus 5. Aquí tienes cuándo Fable 5.1 vale el doble."
+seoTitle: "Claude Opus 5 y Fable 5.1: menos de 3 puntos, 2x el precio"
+description: "Fable 5.1 obtiene 53 y Opus 5, 51, al doble de precio por token. La propia Anthropic dice que empieces con Opus 5. Los casos en que ese consejo falla."
+publishedAt: "2026-09-16"
+updatedAt: "2026-12-22"
+tags:
+  - AI
+  - Claude
+  - AI Systems
+models:
+  - "Claude Opus 5"
+  - "Claude Fable 5.1"
+category: "AI Systems"
+coverType: "chart"
+featured: false
+draft: false
+sources:
+  - url: "https://platform.claude.com/docs/en/about-claude/models/overview"
+    checkedAt: "2026-09-16"
+  - url: "https://platform.claude.com/docs/en/about-claude/pricing"
+    checkedAt: "2026-12-22"
+  - url: "https://artificialanalysis.ai/articles/benchmarking-gpt-6-astra"
+    checkedAt: "2026-09-16"
+  - url: "https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v4-3"
+    checkedAt: "2026-09-16"
+tldr:
+  - "En el Artificial Analysis Intelligence Index v4.3, Fable 5.1 obtiene 53.37 y Opus 5, 50.70. El precio de tarifa es exactamente el doble: $10 / $50 por millón de tokens frente a $5 / $25."
+  - "La propia página de modelos de Anthropic dice que empieces con Opus 5 y pases a Fable 5.1 solo cuando tus evals con Opus 5 a mayor esfuerzo sigan sin llegar. Estoy de acuerdo con ese punto de partida, y los números lo respaldan."
+  - "Una línea de la tabla de precios va al revés. Fable 5.1 lee tokens en caché a $0.25 por millón, la mitad que Opus 5. Solo gana en una petición cuando la entrada en caché es más de cien veces la salida."
+  - "Rara vez lo es, porque Fable 5.1 piensa largo y tendido: unos 78k tokens de salida por tarea del índice. Artificial Analysis gastó $13,129 en ejecutar el índice con Fable 5.1 y $7,275 con Opus 5."
+faq:
+  - q: "¿Es Claude Fable 5.1 mejor que Claude Opus 5?"
+    a: "Un poco, según los benchmarks publicados. Fable 5.1 obtiene 53.37 y Opus 5, 50.70 en el Artificial Analysis Intelligence Index v4.3, y en el Coding Agent Index Fable 5.1 en Claude Code saca 62 frente a los 60 de Opus 5. Menos de tres puntos en uno y dos en el otro, para un modelo que cuesta el doble por token y que gastó unas 1.8 veces más en ejecutar el índice entero. La recomendación de Anthropic es empezar con Opus 5 y subir a Fable 5.1 cuando tus evals con Opus 5 a mayor esfuerzo sigan sin llegar."
+  - q: "¿Cuánto más caro es Fable 5.1 que Opus 5?"
+    a: "Exactamente el doble a precio de tarifa: $10 por millón de tokens de entrada y $50 de salida en Fable 5.1, frente a $5 y $25 en Opus 5. La excepción es la entrada en caché, que Fable 5.1 lee a $0.25 por millón y Opus 5 a $0.50. Eso solo abarata Fable 5.1 en una petición donde la entrada en caché supere unas cien veces la salida, y un modelo que piensa mucho rara vez llega a esa proporción."
+  - q: "¿Uso Opus 5 o Fable 5.1 en Claude Code?"
+    a: "Empieza con Opus 5 para la implementación diaria y pasa una tarea a Fable 5.1 cuando sea larga y Opus 5 ya haya fallado con esfuerzo alto. El Coding Agent Index da 62 a Fable 5.1 en Claude Code y 60 a Opus 5, una diferencia que no justifica duplicar la factura en todas las tareas."
+  - q: "¿Es Fable 5.1 más rápido que Opus 5?"
+    a: "Por token, sí: Artificial Analysis midió 65.1 tokens de salida por segundo en Fable 5.1 y 49.4 en Opus 5. Por respuesta, normalmente no, porque Fable 5.1 escribe muchos más tokens antes de terminar. La tabla de modelos de Anthropic etiqueta Fable 5.1 como más lento y Opus 5 como moderado, y eso es lo que se nota."
+coverImage: "/images/insights/claude-opus-5-vs-fable-5-1.webp"
+locale: "es"
+translationOf: "claude-opus-5-vs-fable-5-1"
+---
+
+<Callout type="note" title="Claude Fable 5.2 ha sustituido a Fable 5.1">
+  Anthropic lanzó Claude Fable 5.2 el 9 de noviembre de 2026 a $8 / $40 por millón de tokens, frente a los $10 / $50 de Fable 5.1. Todo lo que sigue describe la 5.1. Para el modelo nuevo, lee [Fable 5.2 frente a GPT-6 Astra](/es/insights/claude-fable-5-2-vs-gpt-6-astra/).
+</Callout>
+
+<Callout type="note" title="Claude Opus 5.5 ha sustituido a Opus 5">
+  Anthropic lanzó Claude Opus 5.5 el 22 de septiembre de 2026 a $4 / $20 por millón de tokens, frente a los $5 / $25 de Opus 5, bajó la lectura de caché de $0.50 a $0.20 y pasó a recomendarlo por defecto. Opus 5.6 llegó el 21 de diciembre al mismo precio y ahora tiene esa recomendación. Todo lo que sigue describe Opus 5. Para el paso intermedio, lee [Opus 5.5 frente a Opus 5](/es/insights/claude-opus-5-5-vs-claude-opus-5/); para el modelo actual, [Opus 5.6 frente a Sonnet 5.6](/es/insights/claude-opus-5-6-vs-sonnet-5-6/).
+</Callout>
+
+Encima de la tabla comparativa de Anthropic hay una frase que casi todo el mundo pasa de largo. ¿No sabes qué modelo usar? Empieza con Claude Opus 5, dice, y pasa a Fable 5.1 solo cuando tus evals con Opus 5 a mayor esfuerzo sigan sin llegar.
+
+Un proveedor que te dice que no compres por defecto su producto más caro. Creo que el consejo es bueno. Los números que hay detrás son más interesantes que el consejo.
+
+<DataTable
+  columns={[
+    { key: "row", label: "" },
+    { key: "fable", label: "Claude Fable 5.1", align: "center", mono: true },
+    { key: "opus", label: "Claude Opus 5", align: "center", mono: true }
+  ]}
+  rows={[
+    { row: "Entrada / salida por 1M", fable: "$10 / $50", opus: "$5 / $25" },
+    { row: "Lectura de caché por 1M", fable: "$0.25", opus: "$0.50" },
+    { row: "Intelligence Index v4.3", fable: "53.37", opus: "50.70" },
+    { row: "Coding Agent Index", fable: "62", opus: "60" },
+    { row: "Velocidad de salida, tokens/s", fable: "65.1", opus: "49.4" },
+    { row: "Coste de ejecutar el índice completo", fable: "$13,129", opus: "$7,275" },
+    { row: "Contexto / salida máxima", fable: "1M / 128K", opus: "1M / 128K" },
+    { row: "Conocimiento fiable hasta", fable: "Jun 2026", opus: "May 2026" }
+  ]}
+  caption="Precios de la página de precios de Anthropic. Índices, velocidad y coste de ejecución de Artificial Analysis, consultados el 16 de septiembre de 2026 con el Intelligence Index v4.3. Coding Agent Index de la nota de Artificial Analysis sobre los benchmarks de GPT-6 Astra, donde Fable 5.1 se midió dentro de Claude Code."
+/>
+
+Menos de tres puntos en inteligencia general. Dos en agentes de programación. El doble de precio. El resto del artículo trata de si esa diferencia compensa en tu trabajo.
+
+## Menos de tres puntos es la diferencia más pequeña del catálogo de Anthropic
+
+Para hacerse una idea: Opus 5 está 12 puntos por encima de Sonnet 5 en el mismo índice, como conté en [Sonnet 5 frente a Opus 5](/es/insights/claude-sonnet-5-vs-opus-5/). El paso de Opus 5 a Fable 5.1 es más o menos la quinta parte y cuesta más dinero que el escalón anterior.
+
+Eso no convierte a Fable 5.1 en un mal modelo. Lo convierte en un especialista. Anthropic lo describe como el modelo para razonamiento exigente y trabajo largo con agentes, y ahí se concentran las mejoras que enumera: sesiones de código de varias horas, investigación que sigue sus propios hallazgos, análisis que acaban en un documento terminado y no en una respuesta.
+
+Si tu tarea es más corta que eso, pagas por una capacidad que no usas.
+
+## El único precio en el que Fable 5.1 es más barato
+
+Mira la fila de la caché y la tabla se da la vuelta.
+
+Fable 5.1 lee tokens en caché a 0.025 veces su precio de entrada: $0.25 por millón. Los demás modelos actuales de Claude, salvo Mythos 5.1, leen a 0.1 veces. Eso deja a Opus 5 en $0.50 y hace que, en la entrada de un bucle de agente con mucha caché, el modelo caro sea el barato.
+
+Solo vale para la entrada. La cuenta de una petición, con C para los tokens de entrada en caché y O para los de salida, ambos en millones:
+
+- Fable 5.1 cuesta 0.25 × C + 50 × O
+- Opus 5 cuesta 0.50 × C + 25 × O
+
+Fable 5.1 solo sale más barato cuando **C es más de 100 veces O**. Es una ventana estrecha. Si relees un contexto de 200,000 tokens y escribes 2,000, estás justo en el borde.
+
+<KeyPoint title="Lo esencial">
+  El descuento de caché es real. Compensa en el bucle largo que relee un repositorio grande y responde breve. Rara vez compensa en un modelo que piensa mucho antes de cada respuesta, que es como funciona Fable 5.1 con su esfuerzo por defecto, high.
+</KeyPoint>
+
+## Por qué el razonamiento decide la factura
+
+Artificial Analysis midió cuánto escribe cada modelo por tarea en su índice. Fable 5.1, con esfuerzo máximo, promedió unos 78,000 tokens de salida por tarea. Es más o menos el triple de lo que usó GPT-6 Astra para la misma nota, la comparación que hice en [el artículo sobre Astra](/es/insights/gpt-6-astra-vs-claude/).
+
+Esos tokens están en la O de la cuenta anterior, a $50 por millón. Con ese volumen, la proporción entre entrada en caché y salida necesaria para empatar queda fuera del alcance de casi cualquier trabajo real, y el descuento de caché se vuelve un error de redondeo.
+
+El coste de ejecución enseña lo mismo desde el otro lado. Artificial Analysis gastó $13,129 en ejecutar el índice completo con Fable 5.1 y $7,275 con Opus 5. Es 1.8 veces el coste por una diferencia de menos de tres puntos.
+
+## El dato de velocidad engaña en la misma dirección
+
+Fable 5.1 genera 65.1 tokens por segundo frente a los 49.4 de Opus 5. Solo por esa fila, Fable 5.1 parece más rápido.
+
+La propia tabla de Anthropic etiqueta Fable 5.1 como **más lento** y Opus 5 como **moderado**, y las dos cosas son ciertas. Los tokens por segundo miden el tecleo. El tiempo hasta la respuesta terminada mide el tecleo y cuánto hay que teclear, y Fable 5.1 tiene el razonamiento adaptativo siempre activo. Quien teclea más rápido pero escribe el triple acaba más tarde.
+
+Si alguien espera la respuesta, ese es el número que importa, y favorece a Opus 5.
+
+## Cuándo pagaría por Fable 5.1
+
+<DataTable
+  columns={[
+    { key: "work", label: "El trabajo" },
+    { key: "pick", label: "Modelo", mono: true },
+    { key: "why", label: "Por qué" }
+  ]}
+  rows={[
+    { work: "Implementación diaria en Claude Code", pick: "Opus 5", why: "Dos puntos en el Coding Agent Index no justifican duplicar el coste de cada tarea." },
+    { work: "Una tarea en la que Opus 5 ya ha fallado con esfuerzo alto", pick: "Fable 5.1", why: "Es la propia regla de Anthropic para subir de modelo, y es la correcta. Sube la tarea, no el modelo por defecto." },
+    { work: "Migración o refactorización de varias horas", pick: "Fable 5.1", why: "Las mejoras que enumera se concentran en el código de largo recorrido, y una ejecución fallida cuesta más que la diferencia de precio." },
+    { work: "Investigación que acaba en un documento terminado", pick: "Fable 5.1", why: "La investigación en varios pasos y el trabajo con documentos son mejoras que Anthropic cita. Vale la pena probarlo con tu propio briefing." },
+    { work: "Todo aquello que un usuario espera", pick: "Opus 5", why: "Su propio fabricante etiqueta Fable 5.1 como más lento. La latencia se nota, los benchmarks no." },
+    { work: "Tu código depende de forzar el uso de herramientas", pick: "Opus 5", why: "Fable 5.1 rechaza tool_choice any o tool con un error 400. Arréglalo antes de migrar nada." }
+  ]}
+  caption="El patrón: Opus 5 por defecto y Fable 5.1 como escalada tarea a tarea. Subir la tarea difícil cuesta menos que ejecutarlo todo en lo más alto."
+/>
+
+Esa última fila no es una nota al pie. Fable 5.1 no admite forzar herramientas, y una petición que ponga `tool_choice` en `any` o en una herramienta concreta falla sin más. Conté eso y los otros dos cambios incompatibles en [Fable 5.1 frente a Fable 5](/es/insights/claude-fable-5-1-vs-fable-5/).
+
+## Qué me haría cambiar de opinión
+
+Una comparación publicada del coste por tarea terminada entre los dos, en programación con agentes en concreto. Los costes de ejecución de aquí cubren el índice entero, y un trabajo de código con un repositorio grande en caché es el único caso en que la cuenta podría inclinarse hacia el otro lado.
+
+Una diferencia mayor en la próxima versión del índice. Menos de tres puntos entra en el margen en que reequilibrar las pruebas cambia el orden. Si la v5 la abre a seis u ocho, la regla para subir se relaja.
+
+Cualquier cambio en uno de los dos precios. La proporción es exactamente dos, y una pequeña bajada de Fable 5.1 cambia la opción por defecto para el trabajo largo.
+
+## Preguntas que me han hecho
+
+### ¿Es Claude Fable 5.1 mejor que Claude Opus 5?
+
+Un poco, según los benchmarks publicados: 53.37 frente a 50.70 en el Artificial Analysis Intelligence Index v4.3 y 62 frente a 60 en el Coding Agent Index. Menos de tres puntos en uno y dos en el otro, por el doble de precio por token y 1.8 veces el coste de ejecutar el índice completo. El consejo de Anthropic es empezar con Opus 5 y subir cuando tus evals no lleguen.
+
+### ¿Cuánto más caro es Fable 5.1 que Opus 5?
+
+El doble a precio de tarifa: $10 y $50 por millón de tokens frente a $5 y $25. La excepción es la entrada en caché, a $0.25 frente a $0.50, pero solo gana en una petición donde esa entrada es más de cien veces la salida.
+
+### ¿Uso Opus 5 o Fable 5.1 en Claude Code?
+
+Opus 5 para la implementación diaria y Fable 5.1 para una tarea larga en la que Opus 5 ya haya fallado con esfuerzo alto. Sube la tarea, no el modelo por defecto.
+
+### ¿Es Fable 5.1 más rápido que Opus 5?
+
+Por token, sí: 65.1 frente a 49.4 tokens por segundo. Por respuesta, normalmente no, porque escribe mucho más antes de terminar. Anthropic etiqueta Fable 5.1 como más lento y Opus 5 como moderado.
+
+Si lo decides para un equipo y no solo para ti, lo más rápido es escribirme desde [la página de contacto](/es/contact/).

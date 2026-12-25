@@ -11,9 +11,9 @@
  * no send_to, no Ads conversion linking) behind the same consent check, and
  * Sentry ships error reporting via the Astro integration.
  *
- * GA4 and PostHog are consent-gated through one chokepoint shared by
- * CookieBanner, Layout, and the article page. Before consent the page ships no
- * gtag and no PostHog. Keep it that way.
+ * GA4 and PostHog go through one chokepoint shared by CookieBanner, Layout, and the article page
+ * (measurementMode() in utils/consent-banner.ts). Without an accept both run cookieless: no cookies and no
+ * identifier in the browser.
  *
  * Cloudflare Web Analytics is the exception, by design: cookieless, storing
  * nothing on the device, so it sits outside the gate and is the only tag that
@@ -27,16 +27,15 @@
 import * as posthog from './posthog';
 
 /**
- * Call once the user has given consent. Safe to call multiple times. Callers ask analyticsAllowed()
- * (utils/consent-banner.ts) first: consent and a visit that counts (utils/measurement.ts). This module imports
- * nothing shared on purpose, so the React bundle keeps it in a chunk of its own, apart from the entry
- * (src/lib/previewAssetVersions.ts fails the build otherwise).
+ * Starts PostHog, cookieless unless `consented`. Safe to call multiple times. Callers ask measurementMode()
+ * (utils/consent-banner.ts) first. This module imports nothing shared on purpose, so the React bundle keeps it in
+ * a chunk of its own, apart from the entry (src/lib/previewAssetVersions.ts fails the build otherwise).
  */
-export function initAfterConsent() {
-  posthog.initAfterConsent();
+export function start(consented: boolean) {
+  posthog.start(consented);
 }
 
-/** Call when the user declines or revokes consent. */
+/** Call when the user revokes consent. */
 export function optOut() {
   posthog.optOut();
 }
@@ -91,14 +90,13 @@ export function trackHeroViewed(props: { hero_variant: string }) {
 }
 
 /**
- * Book a call, the two-step form on the React Home (apps/revolution-home/src/book.tsx). Choices only:
- * never the name, email or company the visitor typed.
+ * Book a call, the window on the React pages (apps/revolution-home/src/book.tsx). Choices only:
+ * never the name or email the visitor typed.
  */
 export type BookProps = {
   problem: string | null;
   role: string | null;
   path: string | null;
-  team_size: string | null;
   hero_variant?: string;
 };
 

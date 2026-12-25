@@ -6,7 +6,7 @@ import { calSignature } from '../../functions/_utils/lead-core';
 import type { LeadRow } from '../../functions/_utils/lead-db';
 
 /**
- * POST /api/lead (step 1) and the Cal.com webhook (step 2). Real SQL on an
+ * POST /api/lead (the form) and the Cal.com webhook (the booking). Real SQL on an
  * in-memory database, Resend stubbed: the only addresses are on example.test
  * and the stub throws on any other.
  */
@@ -46,9 +46,9 @@ describe('POST /api/lead', () => {
 
     expect(net.mails).toHaveLength(1);
     expect(net.mails[0].to).toEqual(['alerts@example.test']);
-    expect(net.mails[0].subject).toBe('New call request · Acme · Leads go cold');
+    expect(net.mails[0].subject).toBe('Nowe zgłoszenie · Acme · Leady stygną');
     expect(net.mails[0].text).toContain('Our leads stop replying after the demo.');
-    expect(net.mails[0].text).toContain('Meeting: not booked yet');
+    expect(net.mails[0].text).toContain('Termin: jeszcze nieumówiony');
     expect(net.mails[0].text).toMatch(/\/api\/leads\/draft\?id=/);
   });
 
@@ -113,9 +113,9 @@ describe('POST /api/lead', () => {
   });
 
   it('answers 400 with the field texts, and stores nothing', async () => {
-    const res = await post(leadBody({ name: '', teamSize: '' }), { env: env() });
+    const res = await post(leadBody({ name: '' }), { env: env() });
     expect(res.status).toBe(400);
-    expect(await res.json()).toEqual({ error: 'invalid', fields: { name: 'Add your name', teamSize: 'Pick a team size' } });
+    expect(await res.json()).toEqual({ error: 'invalid', fields: { name: 'Add your name' } });
     expect(rows(db)).toHaveLength(0);
     expect(net.fn).not.toHaveBeenCalled();
   });
@@ -234,7 +234,7 @@ describe('POST /api/cal-webhook', () => {
     expect(mail.to).toEqual(['ada@acme.example.test']);
     expect(mail.subject).toBe('Your call request is in');
     expect(mail.text).toMatch(/^Hi Ada,/);
-    expect(mail.text).toContain('Thanks for the note about leads go cold.');
+    expect(mail.text).toContain('Your topic: leads go cold.');
     expect(mail.text).toMatch(/We talk on \w+ \d{1,2} \w+, \d{2}:\d{2} /);
     expect(mail.text).toContain('what I would check first at Acme');
     expect(mail.text).not.toContain('—');

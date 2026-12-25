@@ -15,9 +15,9 @@
  *    production does not count as a reader.
  *
  * Tests that stub the third parties and need tracking on localhost set `wio-measure-anywhere` to "1".
- * Nothing in production sets it, and it can only switch measurement on where consent still has to be given.
+ * Nothing in production sets it.
  *
- * Stricter than consent, never looser: every caller asks consent first and this second.
+ * A visit this rejects is not measured at all, whatever the consent choice.
  */
 
 export const MEASURED_HOSTS: readonly string[] = ['wojciech.io', 'www.wojciech.io'];

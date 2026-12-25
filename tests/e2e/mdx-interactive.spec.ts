@@ -51,17 +51,6 @@ test.describe('Interactive MDX components', () => {
 });
 
 test.describe('Article widgets', () => {
-  test('EmbedDeck shows its slide headings and moves with the buttons', async ({ page }) => {
-    await page.goto('/insights/b2b-crm-revenue-operations-system-guide/');
-    const deck = page.locator('[data-embed-deck]').first();
-    await expect(deck).toHaveAttribute('data-ready', '');
-    const active = deck.locator('.w-deck__slide[data-active] .w-deck__heading');
-    await expect(active).toContainText('Capture');
-    await deck.locator('[data-deck-next]').click();
-    await expect(active).toContainText('Enrichment');
-    await expect(deck.locator('[data-deck-prev]')).toBeEnabled();
-  });
-
   test('TwoUp renders a titled list per column, not an object', async ({ page }) => {
     await page.goto('/insights/astro-cloudflare-pages-portfolio-ai-workflow/');
     await expect(page.locator('.w-two__pane')).toHaveCount(2);

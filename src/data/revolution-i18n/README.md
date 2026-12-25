@@ -62,7 +62,10 @@ of that language.
 
 ## Drafts waiting for a native review
 
-- **Book a call dialog** (`apps/revolution-home/src/book.tsx`, added 2026-12-15): the 35 strings of the two-step
-  form (labels, errors, chips, the consent line, the "Booked" message) are machine drafts in every language,
-  Polish included, even where the rest of the table is `voice`. They come from `_states.json`: the prerender
-  script opens the dialog in every state, with a stand-in for Cal.com and for `/api/lead`.
+- **Book a call dialog** (`apps/revolution-home/src/book.tsx`, rebuilt 2026-12-24): the strings of the calendar, the form, the
+  failures and the confirmation are machine drafts in every language, Polish included, even where the rest of the table is
+  `voice`. They come from `_states.json`: the prerender script opens the dialog in every state, with a stand-in for Cal.com
+  and for `/api/lead`. Dates, times and city names are not in the tables: `Intl` and `book-zones.ts` write them, and
+  `data-own` keeps them out of the list.
+  The Astro pages open the same dialog. They fetch only its strings, `/revolution/assets/i18n/book.<lang>.json`, picked out of
+  the tables at build time by `src/lib/bookStrings.ts`, so a corrected translation reaches both.

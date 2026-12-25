@@ -315,9 +315,9 @@ function asData(s: string): string {
 export function briefUserMessage(lead: LeadRow, site: Website | null): string {
   const p = lead.problem ? PROBLEMS[lead.problem as ProblemSlug] : null;
   const form = [
-    `Company: ${lead.company}`,
+    `Company: ${lead.company !== lead.name ? lead.company : 'not given'}`,
     `Company website: ${site ? site.url : 'none'}`,
-    `Team size: ${lead.team_size} (people in sales, marketing and growth)`,
+    `Team size: ${lead.team_size ? `${lead.team_size} (people in sales, marketing and growth)` : 'not given'}`,
     `Role: ${lead.role ? ROLES[lead.role as keyof typeof ROLES] : 'not given'}`,
     `Problem picked: ${p ? `${lead.problem} (${p.name})` : 'not given'}`,
     `Path: ${lead.path ? PATHS[lead.path as PathId] : 'not given'}`,

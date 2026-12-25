@@ -1,4 +1,6 @@
-// Emails of the lead pipeline, as plain text, sent through Resend.
+// Emails of the lead pipeline, sent through Resend. The words live here, once, as
+// the plain part; lead-mail-html.ts sets the same words in the look of the site.
+// Mail 3 stays plain text: it is a personal letter that he edits and sends.
 //
 // Automatic: mail 1 (confirmation to the lead) and the alerts to Wojciech.
 // Mail 3 (the draft with the brief link) is only ever sent from Wojciech's
@@ -10,8 +12,9 @@
 //   LEAD_REPLY_TO  optional reply-to for mails to leads
 // Without RESEND_API_KEY, LEAD_FROM or a recipient nothing is sent.
 
-import { CAL_URL, PATHS, PROBLEMS, ROLES, SITE, firstName, formatMeeting, type ProblemSlug } from './lead-core';
+import { CAL_URL, PROBLEMS, SITE, firstName, formatMeeting, type ProblemSlug } from './lead-core';
 import type { LeadRow } from './lead-db';
+import { alertHtml, briefFailedHtml, confirmationHtml, draftReadyHtml } from './lead-mail-html';
 
 export interface MailEnv {
   RESEND_API_KEY?: string;
@@ -87,74 +90,85 @@ function isBooked(lead: LeadRow): boolean {
   return !!lead.meeting_at && Date.parse(lead.meeting_at) > Date.now();
 }
 
+/** The company to write about, or null when only a private address is known: then `company` holds the person's name. */
+const companyOf = (lead: LeadRow): string | null => (lead.company && lead.company !== lead.name ? lead.company : null);
+
 // ---------------------------------------------------------------------------
 // Mail 1: confirmation to the lead (automatic)
 
 export function confirmationMail(lead: LeadRow): Mail {
   const name = firstName(lead.name);
   const p = problemName(lead.problem, lead.lang);
-  if (lead.lang === 'pl') {
-    const when = isBooked(lead)
-      ? `Rozmawiamy ${formatMeeting(lead.meeting_at!, lead.meeting_tz, 'pl')}. Link do Google Meet jest w zaproszeniu w kalendarzu.`
-      : `Nie masz jeszcze terminu. Mój kalendarz jest tutaj: ${calLinkFor(lead)}`;
-    return {
-      to: lead.email,
-      subject: 'Twoja prośba o rozmowę dotarła',
-      text: [
-        `Cześć ${name},`,
-        p ? `dzięki za wiadomość o tym, że ${p}. Każdą prośbę czytam sam przed rozmową.` : 'dzięki za wiadomość. Każdą prośbę czytam sam przed rozmową.',
-        when,
-        `Przed rozmową dostaniesz ode mnie jednostronicowy brief z tym, co sprawdziłbym najpierw w ${lead.company}.`,
-        'Wojciech Luszczynski\nwojciech.io',
-      ].join('\n\n'),
-    };
-  }
-  const when = isBooked(lead)
-    ? `We talk on ${formatMeeting(lead.meeting_at!, lead.meeting_tz)}. The Google Meet link is in the calendar invite.`
-    : `You have not picked a time yet. My calendar is here: ${calLinkFor(lead)}`;
+  const pl = lead.lang === 'pl';
+  const meeting = isBooked(lead) ? formatMeeting(lead.meeting_at!, lead.meeting_tz, lead.lang) : null;
+  const at = companyOf(lead);
+  const w = pl
+    ? {
+        hello: `Cześć ${name},`,
+        topic: p ? `piszesz, że ${p}. Od tego zaczniemy rozmowę.` : lead.question ? 'dzięki za wiadomość. Od niej zaczniemy rozmowę.' : 'dzięki za zgłoszenie. Zaczniemy od tego, co chcesz naprawić.',
+        next: meeting ? `Wcześniej wyślę Ci jedną stronę z tym, co sprawdziłbym najpierw${at ? ` w ${at}` : ''}.` : 'Wybierz godzinę, a dostaniesz zaproszenie z linkiem do rozmowy.',
+        when: meeting ? `Rozmowa: ${meeting}. 30 minut na Google Meet, link jest w zaproszeniu.` : `Otwórz kalendarz: ${calLinkFor(lead)}\n30 minut na Google Meet.`,
+      }
+    : {
+        hello: `Hi ${name},`,
+        topic: p ? `Your topic: ${lower(p)}. We will start there.` : lead.question ? 'Thanks for the note. We will start with it.' : 'Thanks for asking for a call. We will start with what you want fixed.',
+        next: meeting ? `Before the call I will send you one page with what I would check first${at ? ` at ${at}` : ''}.` : 'Pick a time and you will get an invitation with the link to the call.',
+        when: meeting ? `We talk on ${meeting}. 30 minutes on Google Meet, the link is in the invitation.` : `Open my calendar: ${calLinkFor(lead)}\n30 minutes on Google Meet.`,
+      };
+  const subject = pl ? 'Twoja prośba o rozmowę dotarła' : 'Your call request is in';
   return {
     to: lead.email,
-    subject: 'Your call request is in',
-    text: [
-      `Hi ${name},`,
-      p ? `Thanks for the note about ${lower(p)}. I read every request myself before the call.` : 'Thanks for the note. I read every request myself before the call.',
-      when,
-      `Before the call you will get a one-page brief from me with what I would check first at ${lead.company}.`,
-      'Wojciech Luszczynski\nwojciech.io',
-    ].join('\n\n'),
+    subject,
+    text: [w.hello, w.topic, ...(meeting ? [w.when, w.next] : [w.next, w.when]), 'Wojciech Luszczynski\nwojciech.io'].join('\n\n'),
+    html: confirmationHtml({ lang: lead.lang, subject, guest: lead.name, letter: [w.hello, w.topic, w.next], meeting, calLink: calLinkFor(lead) }),
   };
 }
 
 // ---------------------------------------------------------------------------
-// Mail 2: alert to Wojciech (automatic). Plain, readable on a phone.
+// Mail 2: alert to Wojciech (automatic), in Polish. Readable on a phone.
+
+const ROLES_PL: Record<string, string> = { founder: 'Założyciel lub CEO', sales: 'Sprzedaż', marketing: 'Marketing', revops: 'RevOps' };
+const PATHS_PL: Record<string, string> = { audit: 'Audyt', build: 'Budowa', fractional: 'Fractional' };
+const upper = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
+const problemPl = (lead: LeadRow): string | null => { const p = problemName(lead.problem, 'pl'); return p && upper(p); };
+const teamPl = (size: string | null): string | null => (size ? (size.endsWith('+') ? `ponad ${size.slice(0, -1)} osób` : `${size.replace(' to ', ' do ')} osób`) : null);
+/** The meeting as Wojciech reads it, or null without one. A past one stays: the form's facts do not expire. */
+const meetingPl = (lead: LeadRow): string | null => (lead.meeting_at ? formatMeeting(lead.meeting_at, lead.meeting_tz, 'pl') : null);
+
+/** What the form said, row by row, without the empty ones. */
+export function leadRows(lead: LeadRow): [string, string][] {
+  const rows: [string, string | null][] = [
+    ['Imię', lead.name],
+    ['E-mail', lead.email + (lead.free_email ? ' (prywatny)' : '')],
+    ['Firma', companyOf(lead)],
+    ['Strona', lead.company_domain],
+    ['Zespół', teamPl(lead.team_size)],
+    ['Problem', problemPl(lead)],
+    ['Rola', lead.role ? ROLES_PL[lead.role] ?? lead.role : null],
+    ['Współpraca', lead.path ? PATHS_PL[lead.path] ?? lead.path : null],
+    ['Newsletter', lead.newsletter ? 'chce AI Espresso' : null],
+    ['Termin', meetingPl(lead) ?? 'jeszcze nieumówiony'],
+  ];
+  return rows.filter((r): r is [string, string] => !!r[1]);
+}
 
 export function leadFacts(lead: LeadRow): string {
-  const rows: [string, string | null][] = [
-    ['Name', lead.name],
-    ['Email', lead.email + (lead.free_email ? ' (free mail domain)' : '')],
-    ['Company', lead.company],
-    ['Company domain', lead.company_domain],
-    ['Team size', lead.team_size],
-    ['Problem', problemName(lead.problem)],
-    ['Role', lead.role ? ROLES[lead.role as keyof typeof ROLES] ?? lead.role : null],
-    ['Path', lead.path ? PATHS[lead.path as keyof typeof PATHS] ?? lead.path : null],
-    ['Newsletter', lead.newsletter ? 'yes, ticked AI Espresso' : 'no'],
-    ['Meeting', lead.meeting_at ? formatMeeting(lead.meeting_at, lead.meeting_tz) : 'not booked yet'],
-  ];
-  const lines = rows.filter(([, v]) => v).map(([k, v]) => `${k}: ${v}`);
-  lines.push('', 'Question, verbatim:', lead.question || '(none)');
+  const lines = leadRows(lead).map(([k, v]) => `${k}: ${v}`);
+  if (lead.question) lines.push('', 'Wiadomość:', lead.question);
   return lines.join('\n');
 }
 
 export function alertMail(lead: LeadRow, to: string, opts: { sheetUrl?: string; draftUrl?: string } = {}): Mail {
-  const p = problemName(lead.problem) || 'no problem picked';
+  const p = problemPl(lead);
   const tail: string[] = [];
-  if (opts.sheetUrl) tail.push(`Sheet: ${opts.sheetUrl}`);
-  if (opts.draftUrl) tail.push(`Draft page (the brief lands here within 15 minutes): ${opts.draftUrl}`);
+  if (opts.draftUrl) tail.push(`Szkic odpowiedzi (gotowy w ciągu 15 minut): ${opts.draftUrl}`);
+  if (opts.sheetUrl) tail.push(`Arkusz: ${opts.sheetUrl}`);
+  const subject = ['Nowe zgłoszenie', lead.company, p].filter(Boolean).join(' · ');
   return {
     to,
-    subject: `New call request · ${lead.company} · ${p}`,
+    subject,
     text: [leadFacts(lead), tail.join('\n')].filter(Boolean).join('\n\n'),
+    html: alertHtml({ subject, lead, rows: leadRows(lead), meeting: meetingPl(lead), ...opts }),
   };
 }
 
@@ -170,11 +184,11 @@ export function draftMail(lead: LeadRow, briefLink: string): Mail {
       : `Jeśli to warte 30 minut, wybierz termin tutaj: ${calLinkFor(lead)}`;
     return {
       to: lead.email,
-      subject: `${lead.company}: od czego zacząć`,
+      subject: companyOf(lead) ? `${lead.company}: od czego zacząć` : 'Od czego zacząć',
       text: [
         `Cześć ${name},`,
-        `przed naszą rozmową przejrzałem stronę ${lead.company}. Twój jednostronicowy brief jest tutaj: ${briefLink}`,
-        `Są w nim miejsca, w których najpewniej zaczyna się problem${p ? ` „${p}”` : ''}, i sposób sprawdzenia każdego z nich. Widziałem tylko Twoją stronę i notatkę, więc traktuj je jako pytania na rozmowę.`,
+        companyOf(lead) ? `przed naszą rozmową przejrzałem stronę ${lead.company}. Twój jednostronicowy brief jest tutaj: ${briefLink}` : `Twój jednostronicowy brief przed naszą rozmową jest tutaj: ${briefLink}`,
+        `Są w nim miejsca, w których najpewniej zaczyna się problem${p ? ` „${p}”` : ''}, i sposób sprawdzenia każdego z nich. ${companyOf(lead) ? 'Widziałem tylko Twoją stronę i notatkę' : 'Widziałem tylko Twoją notatkę'}, więc traktuj je jako pytania na rozmowę.`,
         next,
         'Wojciech',
       ].join('\n\n'),
@@ -185,11 +199,11 @@ export function draftMail(lead: LeadRow, briefLink: string): Mail {
     : `If it is worth 30 minutes, pick a time here: ${calLinkFor(lead)}`;
   return {
     to: lead.email,
-    subject: `${lead.company}: what I would check first`,
+    subject: companyOf(lead) ? `${lead.company}: what I would check first` : 'What I would check first',
     text: [
       `Hi ${name},`,
-      `I looked at ${lead.company} before our call. Your one-page brief is here: ${briefLink}`,
-      `It lists the places where ${p ? lower(p) : 'the problem'} most likely starts, and how I would check each one. I only saw your website and your note, so treat them as questions for the call.`,
+      companyOf(lead) ? `I looked at ${lead.company} before our call. Your one-page brief is here: ${briefLink}` : `Your one-page brief before our call is here: ${briefLink}`,
+      `It lists the places where ${p ? lower(p) : 'the problem'} most likely starts, and how I would check each one. I only saw ${companyOf(lead) ? 'your website and your note' : 'your note'}, so treat them as questions for the call.`,
       next,
       'Wojciech',
     ].join('\n\n'),
@@ -204,28 +218,50 @@ export function mailtoFor(mail: Mail): string {
 // ---------------------------------------------------------------------------
 // Alerts after the brief run
 
-export function draftReadyMail(lead: LeadRow, to: string, draft: Mail, draftPage: string, flags: string[]): Mail {
+/** The notes of the brief run are English, because the draft page shows them too. In the mail they are Polish; one that
+    is not known here goes through as it is. */
+const NOTES: [RegExp, string][] = [
+  [/^The website (\S+) did not answer, so the brief uses the note only\.$/, 'Strona $1 nie odpowiedziała, więc brief opiera się tylko na wiadomości.'],
+  [/^Free mail domain and no company website: the brief uses the note only\.$/, 'Prywatny adres i brak strony firmy: brief opiera się tylko na wiadomości.'],
+  [/^Observations were dropped: there was no company website to cite\.$/, 'Bez uwag o stronie firmy, bo nie było jej skąd zacytować.'],
+  [/^Only (\d+) observation\(s\) from the website\.$/, 'Mało uwag ze strony firmy, liczba: $1.'],
+  [/^no model key configured$/, 'brak klucza do modelu'],
+  [/^model_unavailable$/, 'model jest niedostępny'],
+  [/^model_error$/, 'model zwrócił błąd'],
+  [/^refusal$/, 'model odmówił odpowiedzi'],
+  [/^rejected: /, 'brief nie przeszedł kontroli: '],
+];
+const polish = (s: string): string => { const n = NOTES.find(([re]) => re.test(s)); return n ? s.replace(n[0], n[1]) : s; };
+
+export function draftReadyMail(lead: LeadRow, to: string, draft: Mail, draftPage: string, notes: string[]): Mail {
+  const subject = `Szkic gotowy · ${lead.company}`;
+  const flags = notes.map(polish);
+  const meeting = meetingPl(lead);
   return {
     to,
-    subject: `Draft ready · ${lead.company}`,
+    subject,
+    html: draftReadyHtml({ subject, lead, meeting, draft, draftPage, flags }),
     text: [
-      `The brief for ${lead.name} at ${lead.company} is ready. Read it, edit the draft and send it yourself.`,
-      `Draft page (send, or mark as sent): ${draftPage}`,
-      flags.length ? `Check before sending:\n${flags.map((f) => `- ${f}`).join('\n')}` : '',
-      '--- draft ---',
-      `To: ${draft.to}\nSubject: ${draft.subject}\n\n${draft.text}`,
+      `Szkic gotowy: ${lead.name}${companyOf(lead) ? `, ${lead.company}` : ''}\nTermin: ${meeting ?? 'jeszcze nieumówiony'}`,
+      `Przeczytaj, popraw i wyślij: ${draftPage}`,
+      flags.length ? `Sprawdź przed wysłaniem:\n${flags.map((f) => `- ${f}`).join('\n')}` : '',
+      '--- szkic ---',
+      `Do: ${draft.to}\nTemat: ${draft.subject}\n\n${draft.text}`,
     ].filter(Boolean).join('\n\n'),
   };
 }
 
 export function briefFailedMail(lead: LeadRow, to: string, reason: string, draftPage?: string): Mail {
+  const subject = `Brief nieudany · ${lead.company}`;
+  const intro = `Brief się nie udał: ${polish(reason).replace(/\.$/, '')}. Klient go nie dostał, więc napisz do niego.`;
   return {
     to,
-    subject: `Brief failed · ${lead.company}`,
+    subject,
+    html: briefFailedHtml({ subject, lead, intro, rows: leadRows(lead), meeting: meetingPl(lead), draftPage }),
     text: [
-      `The one-pager for this lead could not be prepared (${reason}). Nothing was sent to them. Write to them yourself.`,
+      intro,
       leadFacts(lead),
-      draftPage ? `Draft page: ${draftPage}` : '',
+      draftPage ? `Strona szkicu: ${draftPage}` : '',
     ].filter(Boolean).join('\n\n'),
   };
 }

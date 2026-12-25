@@ -1,6 +1,6 @@
 ---
-title: "Z Framera do Astro: decyzja build vs buy za tą stroną"
-description: "Dlaczego przeniosłem wojciech.io z wizualnego buildera do Astro, co zmieniły MDX i i18n oraz jaki dług techniczny przyjąłem świadomie."
+title: "Z Framera do Astro: dlaczego przebudowałem tę stronę"
+description: "Przeniosłem wojciech.io z Framera do Astro. Opisuję, co mi to dało, jak działają MDX i wersje językowe i na jakie kompromisy się zgodziłem."
 publishedAt: "2026-05-19"
 tags:
   - Astro
@@ -15,273 +15,273 @@ draft: false
 locale: "pl"
 translationOf: "framer-to-astro-build-vs-buy-website-rebuild"
 tldr:
-  - "Framer nie był złym narzędziem. Był właściwym narzędziem do wizualnej iteracji, a potem niewłaściwą płaszczyzną kontroli dla rosnącego systemu portfolio."
-  - "Astro miało sens, bo strona stała się contentem, routingiem, komponentami, regułami deployu i kodem źródłowym edytowalnym przez agentów."
-  - "Warstwa i18n jest celowo nudna: prawdziwe URL-e, współdzielone komponenty stron i atrybuty data tam, gdzie pełna biblioteka i18n byłaby zbędnym obciążeniem."
-  - "MDX to punkt dźwigni: artykuły mogą zawierać diagramy, statystyki, callouty i komponenty proof bez przekształcania się w jednorazowe landing page."
-  - "W systemie jest dług. Jest nazwany, ograniczony i akceptowalny do momentu, aż strona stanie się większą publikacją."
-  - "Prawdziwe pytanie build vs buy nie dotyczyło kosztów. Chodziło o kontrolę, efekt kumulacji i to, co muszą móc edytować agenci."
+  - "Framer to dobre narzędzie i na początku dał mi szybkość. Przestał wystarczać, gdy strona urosła i chciałem zarządzać nią z kodu."
+  - "Astro pasowało, bo strona to dziś treści, adresy, komponenty i zasady wdrożeń, a agenci AI mogą edytować jej kod."
+  - "Wersje językowe są zrobione najprościej, jak się dało: prawdziwe adresy, wspólne komponenty i atrybuty `data-*`. Pełna biblioteka i18n byłaby tu na wyrost."
+  - "Najwięcej daje MDX. W artykule mogę wstawić diagram, statystyki albo porównanie bez budowania osobnej strony."
+  - "Dług techniczny jest. Wiem, gdzie, i zgadzam się na niego, dopóki strona nie zamieni się w większą publikację."
+  - "O wyborze nie zdecydowała cena. Ważniejsze było, co chcę kontrolować i co mają móc zmieniać agenci."
 ---
 
-Większość historii o przebudowach jest zbyt czysta.
+Historie o przebudowie stron są zwykle zbyt gładkie.
 
-Stare narzędzie wygląda na naiwne, nowy stos na nieunikniony, a migracja na prostą linię od "ograniczeń no-code" do "porządnej inżynierii". Tutaj tak nie było.
+Stare narzędzie wychodzi w nich na naiwne, nowe na oczywiste, a cała migracja prowadzi prosto od „ograniczeń no-code” do „porządnej inżynierii”. U mnie tak nie było.
 
-Nie przeniosłem tej strony z Framera do Astro, bo Framer był zły. Framer robił to, czego wtedy potrzebowałem: dawał szybkość wizualną. Przeniosłem się, bo zmieniła się rola strony.
+Framer dawał mi to, czego wtedy potrzebowałem: mogłem szybko składać wygląd strony. Przeniosłem się, bo strona zaczęła służyć do czegoś innego.
 
-Strona przestała być zestawem dopracowanych podstron i stała się małą powierzchnią operacyjną: pozycjonowanie publiczne, proof, aplikacje, pisanie, warianty językowe, redirecty, weryfikacja deployów i workflow, w którym agenci AI mogą wprowadzać zmiany bez zgadywania w wizualnym edytorze.
+Kiedyś było to kilka dopracowanych podstron. Dziś jest tu opis tego, co robię, dowody, aplikacje, artykuły, wersje językowe, przekierowania i sprawdzanie wdrożeń. Zmiany wprowadzają też agenci AI, którzy w wizualnym edytorze musieliby zgadywać.
 
-To zupełnie inna decyzja build vs buy.
+Przy takiej stronie pytanie, czy kupić narzędzie, czy budować samemu, wygląda inaczej.
 
 <StatRow cols={3}>
   <Stat value="3" label="Języki" sub="Angielski, Polski, Włoski" />
-  <Stat value="1" label="Źródło contentu na stronę" sub="Współdzielone komponenty Astro" />
-  <Stat value="MDX" label="System artykułów" sub="Komponenty wewnątrz długiego tekstu" />
+  <Stat value="1" label="Źródło treści na stronę" sub="Współdzielone komponenty Astro" />
+  <Stat value="MDX" label="System artykułów" sub="Komponenty wprost w tekście" />
 </StatRow>
 
-## Decyzja nie dotyczyła kosztów
+## Cena o tym nie zdecydowała
 
-Leniwa ramka build vs buy to cena.
+Najprościej porównać ceny.
 
-"Framer kosztuje. Astro jest darmowe. Więc Astro wygrywa."
+„Framer kosztuje, Astro jest darmowe, więc wygrywa Astro”.
 
-To słaby argument. Codebase nigdy nie jest darmowy. Wymaga utrzymania, lokalnego setupu, failujących buildów, aktualizacji zależności, decyzji routingowych i oceny sytuacji. Wizualny builder pobiera subskrypcję, ale usuwa też sporą część powierzchni operacyjnej.
+To słaby argument, bo własny kod też kosztuje. Trzeba go utrzymywać, skonfigurować u siebie, naprawiać nieudane buildy, aktualizować zależności i decydować o adresach. Za wizualny edytor płacisz abonament, ale dużą część tej pracy masz z głowy.
 
-Prawdziwe pytanie brzmiało:
+Zadałem sobie więc inne pytanie:
 
-**Co muszę kontrolować, a co mogę bezpiecznie wynajmować?**
+**Co muszę kontrolować sam, a co mogę spokojnie wynająć?**
 
-Dla pierwszej wersji strony wynajmowanie warstwy wizualnej miało sens. Wąskim gardłem nie był routing ani architektura artykułów. Wąskim gardłem było szybkie postawienie ostrej publicznej powierzchni.
+Przy pierwszej wersji wynajęcie edytora miało sens. Adresy i budowa artykułów nie sprawiały kłopotu. Zależało mi na tym, żeby szybko mieć dobrą stronę.
 
-Dla obecnej wersji wąskie gardło się zmieniło. Potrzebowałem wersjonowanego contentu, MDX, reużywalnych komponentów artykułów, prawdziwych URL-i językowych, przewidywalnych redirectów i repo, które Claude Code i Codex mogą przejrzeć, patchować, zbudować i zweryfikować.
+Teraz potrzebuję czegoś innego: historii zmian w treściach, MDX, komponentów do wielu artykułów, prawdziwych adresów dla każdego języka, przewidywalnych przekierowań i repozytorium, które Claude Code i Codex mogą przejrzeć, poprawić, zbudować i sprawdzić.
 
-W tym momencie builder nie był już tylko builderem. Był płaszczyzną kontroli.
+Od edytora zależało więc już całe zarządzanie stroną.
 
-A ja chciałem mieć płaszczyznę kontroli w kodzie.
+Chciałem mieć to w kodzie.
 
 ## Co dał mi Framer
 
-Framer dał szybkość kompozycji.
+Framer pozwolił mi szybko składać strony.
 
-Jest dobry w tym, do czego został zaprojektowany: pozwala jednej osobie sprawić, żeby strona wyglądała na skończoną bez budowania design systemu od podstaw. Dla osobistej strony to realna wartość. Większość osobistych stron nie potrzebuje frameworka. Potrzebują gustu, skupienia i deadline'u.
+Robi dobrze to, do czego powstał: jedna osoba może zrobić stronę, która wygląda na skończoną, bez budowania design systemu od zera. Dla strony osobistej to dużo. Większość takich stron nie potrzebuje frameworka, tylko gustu, skupienia i terminu.
 
-Problem pojawia się, gdy strona zaczyna gromadzić wymagania operacyjne:
+Kłopoty zaczynają się, gdy strona ma robić coraz więcej:
 
 - długie teksty techniczne;
-- ustrukturyzowany indeks artykułów;
-- RSS i zachowanie sitemapy;
-- kanoniczne URL-e i redirecty;
-- ścieżki językowe, które można udostępniać i indeksować;
-- code-reviewed zmiany;
-- reużywalne komponenty proof;
-- deploy preview;
-- weryfikacja produkcji;
-- utrzymanie wspomagane AI.
+- uporządkowana lista artykułów;
+- RSS i mapa strony;
+- adresy kanoniczne i przekierowania;
+- adresy językowe, które można wysłać i zaindeksować;
+- zmiany przechodzące code review;
+- komponenty z dowodami do wielokrotnego użycia;
+- podgląd przed wdrożeniem;
+- sprawdzanie produkcji;
+- utrzymanie z pomocą AI.
 
-Żadna z tych rzeczy nie sprawia, że wizualny builder jest "zły". Po prostu przesuwają środek ciężkości z wizualnej kompozycji w stronę projektowania systemu.
+Wizualny edytor nie staje się przez to zły. Po prostu przy takiej liście mniej czasu zajmuje układanie wyglądu, a więcej projektowanie całego systemu.
 
-<Compare labelA="Kupuj builder" labelB="Buduj system" tagA="słuszne wcześniej" tagB="słuszne teraz">
+<Compare labelA="Gotowy edytor" labelB="Własny system" tagA="dobre na początek" tagB="dobre teraz">
 <Fragment slot="a">
 
-- Szybka wizualna iteracja
+- Szybkie zmiany wyglądu
 - Niski koszt wejścia
 - Mniej infrastruktury do utrzymania
-- Dobre dla małej liczby dopracowanych stron
-- Najlepsze, gdy edycja nietechniczna jest głównym ograniczeniem
+- Dobre dla kilku dopracowanych stron
+- Najlepsze, gdy stronę edytują osoby nietechniczne
 
 </Fragment>
 <Fragment slot="b">
 
-- Wersjonowany content i komponenty
-- Prawdziwy routing i redirecty
-- Artykuły MDX z własnymi prymitywami
-- Weryfikacja buildu i deployu
-- Lepsza powierzchnia dla agentów AI i code review
+- Historia zmian w treściach i komponentach
+- Prawdziwe adresy i przekierowania
+- Artykuły w MDX z własnymi komponentami
+- Sprawdzanie buildu i wdrożenia
+- Wygodniejsze dla agentów AI i code review
 
 </Fragment>
 </Compare>
 
-## Co zmienił Astro
+## Co dało mi Astro
 
-Astro pasowało, bo strona jest w większości statyczna, ale nie prymitywna.
+Astro pasowało, bo strona jest w większości statyczna, choć wcale nie prosta.
 
-Nie potrzebuję pełnego frameworka aplikacyjnego do publicznego portfolio i systemu pisania. Potrzebuję solidnego routingu plikowego, komponentów, kolekcji contentu, MDX i outputu, który [Cloudflare Pages](https://pages.cloudflare.com/) może serwować tanio i niezawodnie.
+Do portfolio i artykułów nie potrzebuję pełnego frameworka aplikacyjnego. Potrzebuję adresów opartych na plikach, komponentów, kolekcji treści, MDX i gotowych plików, które [Cloudflare Pages](https://pages.cloudflare.com/) wyświetli tanio i niezawodnie.
 
-Astro daje mi ten kształt bez zmuszania strony do bycia aplikacją po stronie klienta.
+Astro daje mi to wszystko i nie robi ze strony aplikacji działającej w przeglądarce.
 
-<Diagram caption="Przebudowa przeniosła stronę z powierzchni prezentacyjnej do operacyjnej">
-  <Box label="Pozycjonowanie" sub="strona główna, o mnie, projekty" />
+<Diagram caption="Z czego składa się strona po przebudowie">
+  <Box label="Kim jestem" sub="strona główna, o mnie, projekty" />
   <Arrow />
-  <Box label="System contentu" sub="MDX, RSS, sitemap" variant="accent" />
+  <Box label="Treści" sub="MDX, RSS, sitemap" variant="accent" />
   <Arrow />
-  <Box label="Warstwa deployu" sub="GitHub, Cloudflare Pages" />
+  <Box label="Wdrożenie" sub="GitHub, Cloudflare Pages" />
   <Arrow />
-  <Box label="Workflow agentów" sub="patch, build, verify" variant="muted" />
+  <Box label="Praca agentów" sub="poprawka, build, sprawdzenie" variant="muted" />
 </Diagram>
 
-Ważne nie jest to, że Astro jest modne. Ważne jest to, że Astro uczyniło stronę czytelną.
+Nie wybrałem Astro z powodu mody. Dzięki niemu łatwo zrozumieć, jak strona jest zbudowana.
 
-Routy żyją w `src/pages`. Współdzielony content stron żyje w `src/components/pages`. Artykuły żyją w `src/content/insights`. Design tokeny żyją w CSS. Build albo przechodzi, albo nie.
+Adresy są w `src/pages`, wspólne treści stron w `src/components/pages`, artykuły w `src/content/insights`, a design tokeny w CSS. Build albo przechodzi, albo nie.
 
-To jest typ struktury, wewnątrz której agent potrafi pracować.
+W takim układzie agent wie, gdzie czego szukać.
 
-## MDX to miejsce, gdzie strona kumuluje wartość
+## Dlaczego MDX daje najwięcej
 
-Zwykły Markdown wystarczyłby do prostych postów. Nie wystarczył do tego typu pisania, które chcę, żeby ta strona dźwigała.
+Do prostych wpisów wystarczyłby zwykły Markdown. Do moich artykułów to za mało.
 
-Artykuły to nie tylko eseje. Często potrzebują:
+Oprócz tekstu często potrzebuję w nich:
 
 - diagramów;
 - porównań;
-- calloutów;
+- ramek z uwagami;
 - statystyk;
-- przepływów procesów;
-- screenshotów;
-- sekcji tak/nie;
-- kart proof;
-- bloków CTA.
+- schematów procesów;
+- zrzutów ekranu;
+- list „rób” i „nie rób”;
+- kart z dowodami;
+- bloków z zachętą do kontaktu.
 
-Jeśli każdy artykuł ręcznie buduje ten markup, strona staje się cmentarzem jednorazowego HTML. Jeśli komponenty są dostępne wewnątrz MDX, system artykułów staje się małym produktem wydawniczym.
+Gdyby każdy artykuł miał własny, ręcznie pisany kod, po roku byłby z tego stos HTML-a użytego raz. Z komponentami w MDX piszę każdy artykuł z tych samych gotowych części.
 
-To jest dźwignia.
+Dlatego MDX oszczędza mi najwięcej pracy.
 
-<Callout type="tip" title="Użyteczna część MDX to nie formatowanie">
+<Callout type="tip" title="W MDX najlepsze są komponenty">
 
-Użyteczna część to to, że długi tekst może ponownie używać tych samych komponentów klasy produkcyjnej co reszta strony. Artykuł może mieć strukturę bez przekształcania się w niestandardowy landing page.
+Długi tekst korzysta z tych samych komponentów co reszta strony. Artykuł może mieć porządny układ i nie trzeba do niego projektować osobnej strony.
 
 </Callout>
 
-Praktyczny rezultat jest prosty: mogę napisać artykuł o systemie i wstawić te same prymitywy, których używam do wyjaśniania produktów i workflow gdzie indziej.
+W praktyce piszę artykuł o systemie i wstawiam do niego te same elementy, którymi opisuję produkty i procesy w innych miejscach.
 
-## Decyzja i18n: celowo nudna
+## Wersje językowe: najprostsze, jakie się dało
 
-Strona jest teraz w angielskim, polskim i włoskim. Implementacja i18n nie jest piękną platformą internacjonalizacji. To praktyczny system na obecną skalę.
+Strona działa teraz po angielsku, polsku i włosku. Rozwiązanie nie jest wyrafinowane, ale przy tej wielkości wystarcza.
 
-Są dwa wzorce:
+Składa się z dwóch części:
 
-1. Strona główna używa typowanego słownika w `src/i18n/translations.ts`.
-2. Główne strony używają współdzielonych komponentów Astro z atrybutami `data-en`, `data-pl` i `data-it`, przełączanych małym skryptem na podstawie URL.
+1. Strona główna bierze teksty z typowanego słownika w `src/i18n/translations.ts`.
+2. Pozostałe główne strony mają wspólne komponenty Astro z atrybutami `data-en`, `data-pl` i `data-it`. Mały skrypt wybiera język na podstawie adresu.
 
-Każda zlokalizowana strona ma prawdziwy route: `/pl/about/`, `/it/apps/` i tak dalej. Angielskie strony bazowe pozostają kanoniczne.
+Każda wersja językowa ma prawdziwy adres: `/pl/about/`, `/it/apps/` i tak dalej. Kanoniczne pozostają strony angielskie.
 
-Kluczowa decyzja: język oparty na URL, nie na localStorage. Udostępniony link powinien nieść ze sobą język. Wyszukiwarki powinny widzieć warianty językowe jako prawdziwe strony. Użytkownicy nie powinni zależeć od tego, jaki stan akurat trzyma ich przeglądarka.
+Najważniejsze, że o języku decyduje adres, a nie localStorage. Kto dostanie link, zobaczy stronę w tym samym języku. Wyszukiwarka widzi każdą wersję jako osobną stronę, a czytelnik nie zależy od tego, co zapisała jego przeglądarka.
 
 <DoDont
   doLabel="Rób"
   dontLabel="Nie rób"
   do={[
-    "Używaj prawdziwych URL-i językowych dla stron, które ludzie udostępniają",
-    "Trzymaj copy strony w jednym współdzielonym komponencie Astro",
-    "Akceptuj odrobinę szumu w markupie, gdy pozwala to uniknąć większego frameworka",
-    "Nazwij punkt, w którym wzorzec przestaje się skalować",
+    "Daj każdemu językowi prawdziwy adres, jeśli ludzie wysyłają sobie te strony",
+    "Trzymaj teksty strony w jednym wspólnym komponencie Astro",
+    "Pogódź się z mniej czystym kodem, jeśli dzięki temu nie potrzebujesz większego frameworka",
+    "Zapisz, od jakiej wielkości to rozwiązanie przestanie wystarczać",
   ]}
   dont={[
-    "Duplikuj strony root i lokalizowane ręcznie",
-    "Dodawaj i18next, bo architektura chce wyglądać na dojrzałą",
-    "Ukrywaj stan języka w localStorage i udawaj, że linki są przenośne",
-    "Tłumacz insights zanim pojawi się prawdziwy powód wydawniczy",
+    "Nie kopiuj ręcznie stron dla każdego języka",
+    "Nie dodawaj i18next tylko po to, żeby wyglądało poważniej",
+    "Nie zapisuj języka w localStorage, bo link wysłany komuś otworzy się w innym",
+    "Nie tłumacz artykułów, dopóki nie masz do tego powodu",
   ]}
 />
 
-Czy podejście oparte na atrybutach jest eleganckie? Niespecjalnie.
+Atrybuty w kodzie nie są szczególnie eleganckie.
 
-Czy jest poprawne dla mniej więcej kilkunastu publicznych stron z trzema wariantami językowymi i jednym właścicielem? Tak.
+Dla kilkunastu publicznych stron w trzech językach, którymi zajmuje się jedna osoba, to dobre rozwiązanie.
 
-To jest ta część, którą ludzie pomijają w dyskusjach o architekturze. Prostszy system ze znaną krawędzią jest często lepszy niż bardziej formalny system, który dodaje proces zanim ten proces istnieje.
+W dyskusjach o architekturze rzadko się o tym mówi. Prosty system, którego granice znasz, bywa lepszy od rozbudowanego, który wprowadza procedury, zanim są komukolwiek potrzebne.
 
-## Dług, który zaakceptowałem
+## Dług techniczny, na który się zgodziłem
 
-W tej przebudowie jest dług. Zaakceptowałem go świadomie.
+Ta przebudowa ma dług techniczny i zgodziłem się na niego świadomie.
 
-Warstwa i18n ma dwa wzorce. Copy strony głównej żyje w typowanym słowniku. Copy stron żyje we współdzielonych komponentach z atrybutami `data-*`. Insights są tylko po angielsku. Mapa komponentów MDX jest manualna. Nie ma CMS-a. Edycja nietechniczna oznacza otwarcie repo.
+Teksty strony głównej są w słowniku, a teksty pozostałych stron w komponentach z atrybutami `data-*`. Artykuły są tylko po angielsku. Komponenty MDX dopisuję do listy ręcznie. Nie ma CMS-a, więc osoba nietechniczna, która chce coś zmienić, musi otworzyć repozytorium.
 
-To jest dług.
+Wszystko to jest dług.
 
-Ale dług nie jest automatycznie problemem. Problemem jest nienazwany dług. Dług, którego nikt nie widzi, nikt nie wyceni i nikt nie wie, jak go rozwinąć.
+Sam dług nie szkodzi. Szkodzi taki, o którym nikt nie wie, więc nikt go nie wyceni i nie zaplanuje, jak go spłacić.
 
-Ten dług jest widoczny i ograniczony.
+Ten znam i wiem, jak daleko sięga.
 
-<Callout type="warning" title="Linia skalowania jest jasna">
+<Callout type="warning" title="Wiem, kiedy to przestanie wystarczać">
 
-Jeśli strona stanie się publikacją o dużym wolumenie, obecny wzorzec i18n powinien zostać zastąpiony prawdziwym modelem contentu locale. Jeśli wielu nietechnicznych redaktorów potrzebuje praw do publikowania, CMS staje się warty swojego kosztu. Do tego czasu te systemy byłyby ceremonią.
+Jeśli strona zacznie publikować dużo, trzeba będzie zastąpić obecne rozwiązanie porządnym modelem treści dla każdego języka. Jeśli publikować ma wiele osób nietechnicznych, opłaci się CMS. Do tego czasu byłaby to praca na pokaz.
 
 </Callout>
 
-Obecna architektura jest uczciwa co do skali:
+Obecne rozwiązanie pasuje do wielkości strony:
 
-<Tabs labels={['Obecny kształt', 'Kiedy aktualizować']}>
-  <Fragment slot="0">Jeden właściciel. Niewielka liczba publicznych stron. Insights tylko po angielsku. Szybkie patche wspomagane agentami. Zmiany kontrolowane w repo. Brak zespołu redakcyjnego. Przy takim kształcie dług jest tańszy niż abstrakcja.</Fragment>
-  <Fragment slot="1">Jeśli stanie się publikacją o dużym wolumenie: prawdziwy model contentu locale. Jeśli wielu redaktorów potrzebuje praw do publikacji: CMS. Jeśli liczba artykułów przekroczy 50: prawdopodobnie indeks wyszukiwania. Do tego czasu te systemy byłyby ceremonią spowalniającą wysyłkę.</Fragment>
+<Tabs labels={['Jak jest teraz', 'Kiedy to zmienić']}>
+  <Fragment slot="0">Jeden właściciel, niewiele publicznych stron, artykuły tylko po angielsku. Poprawki robię szybko z agentami i sprawdzam je w repozytorium. Zespołu redakcyjnego nie ma. W takiej sytuacji dług kosztuje mniej niż rozbudowany system.</Fragment>
+  <Fragment slot="1">Przy dużej liczbie publikacji: osobny model treści dla każdego języka. Przy wielu redaktorach: CMS. Powyżej 50 artykułów: prawdopodobnie wyszukiwarka. Wcześniej te rozwiązania tylko by mnie spowalniały.</Fragment>
 </Tabs>
 
-## Jak AI zmieniło decyzję o budowie
+## Co zmieniło w tej decyzji AI
 
-Agenci AI zmienili rachunek, ale nie w leniwy sposób "AI zbudowało mi stronę".
+Agenci AI mieli wpływ na tę decyzję, choć nie w stylu „AI zrobiło mi stronę”.
 
-Użyteczna zmiana polega na tym, że kodem stało się łatwiej operować.
+Dzięki nim łatwiej pracuje się z kodem.
 
-Claude Code potrafi zaimplementować większą partię, gdy kierunek jest udokumentowany. Codex potrafi przejrzeć repo, zrobić skupione patche, odpalić `npm run build`, sprawdzić output i zweryfikować produkcję. Oba narzędzia działają lepiej, gdy system to tekst, pliki, komponenty i testy.
+Claude Code zrobi większą partię zmian, jeśli kierunek jest opisany. Codex przejrzy repozytorium, wprowadzi konkretne poprawki, uruchomi `npm run build`, sprawdzi wynik i produkcję. Oba działają lepiej, gdy mają do dyspozycji tekst, pliki, komponenty i testy.
 
-Wizualny builder może być szybki dla człowieka. Codebase jest bardziej inspekcyjny dla agenta.
+W wizualnym edytorze człowiek pracuje szybko. Agent więcej zobaczy i sprawdzi w kodzie.
 
-To miało tu znaczenie, bo strona nie miała się zamrozić po launchu. Powinna dalej wchłaniać artykuły, proof, komponenty, linki do aplikacji, edycje stron i weryfikacje deployów.
+Było to ważne, bo strona po starcie miała się dalej zmieniać. Dochodzą artykuły, dowody, komponenty, linki do aplikacji, poprawki i kolejne wdrożenia.
 
-<Diagram direction="column" caption="Pętla agenta działa, bo system jest inspekcyjny">
-  <Box label="Ludzki osąd" sub="gust, zakres, akceptacja" variant="accent" />
+<Diagram direction="column" caption="Agent może pracować, bo wszystko da się sprawdzić">
+  <Box label="Człowiek" sub="gust, zakres, akceptacja" variant="accent" />
   <Arrow direction="down" />
-  <Box label="Kontekst repo" sub="docs, komponenty, content" />
+  <Box label="Repozytorium" sub="dokumentacja, komponenty, treści" />
   <Arrow direction="down" />
-  <Box label="Patch agenta" sub="edycja, build, weryfikacja" />
+  <Box label="Poprawka agenta" sub="edycja, build, sprawdzenie" />
   <Arrow direction="down" />
-  <Box label="Weryfikacja produkcji" sub="custom domain jest prawdą" variant="muted" />
+  <Box label="Sprawdzenie produkcji" sub="liczy się to, co widać pod domeną" variant="muted" />
 </Diagram>
 
-Rola człowieka nie zniknęła. Stała się ważniejsza.
+Człowiek ma przy tym nawet więcej do zdecydowania.
 
-Gdy agenci produkują szybciej, słaby kierunek generuje więcej słabego outputu. Zadaniem jest utrzymywanie warstwy oceny w ryzach: co należy do strony, co wyciąć, co brzmi jak ja, co jest dowodem, a co jest tylko dekoracyjną strukturą.
+Agenci pracują szybko, więc przy słabym kierunku szybko powstaje dużo słabych rzeczy. Moim zadaniem jest pilnować, co pasuje do strony, co wyciąć, co brzmi jak ja, co jest dowodem, a co tylko ozdobą.
 
-## Kiedy nie wybrałbym tego stosu
+## Kiedy wybrałbym coś innego
 
-Nie wybrałbym tej architektury dla każdej strony.
+To rozwiązanie nie pasuje do każdej strony.
 
 Zostałbym we Framerze, Webflow lub innym builderze, gdy:
 
-- głównym zadaniem są wizualne strony kampanijne;
-- zespół edycyjny jest nietechniczny;
-- strony muszą być komponowane szybko przez marketing bez repo;
-- nie ma systemu publikacji długich tekstów technicznych;
-- kontrola routów i historia źródła nie są istotne;
-- strona lepiej korzysta z szybkości projektowania niż kontroli inżynieryjnej.
+- strona służy głównie do kampanii;
+- edytują ją osoby nietechniczne;
+- marketing musi szybko składać strony bez zaglądania do repozytorium;
+- nie publikujesz długich tekstów technicznych;
+- adresy i historia zmian nie są ważne;
+- szybkie projektowanie daje ci więcej niż kontrola nad kodem.
 
 Wybrałbym cięższy framework lub CMS, gdy:
 
 - jest wielu redaktorów;
-- każdy artykuł wymaga wielu przetłumaczonych wersji;
-- workflow contentu wymaga stanów recenzji i uprawnień;
-- strony są generowane z dużych ustrukturyzowanych zbiorów danych;
-- zachowanie uwierzytelnionego użytkownika staje się centralne;
-- prędkość redakcyjna przerasta Git.
+- każdy artykuł ma wiele wersji językowych;
+- treści przechodzą przez recenzje i uprawnienia;
+- strony powstają z dużych zbiorów danych;
+- większość funkcji wymaga logowania;
+- redakcja publikuje szybciej, niż pozwala Git.
 
-Astro jest dobrym środkiem dla tej strony, bo strona jest wystarczająco statyczna, żeby zostać prostą, i wystarczająco ustrukturyzowana, żeby potrzebować kodu.
+Ta strona jest gdzieś pośrodku. Jest na tyle statyczna, że może pozostać prosta, i na tyle uporządkowana, że potrzebuje kodu. Astro do tego pasuje.
 
-## Reguła operatora
+## Zasada, którą bym powtórzył
 
-Oto reguła, którą bym powtórzył:
+Następnym razem zdecydowałbym tak samo:
 
-**Kupuj szybkość, gdy powierzchnia jest produktem. Buduj kontrolę, gdy system za powierzchnią jest produktem.**
+**Jeśli liczy się sam wygląd strony, kup gotowe narzędzie. Jeśli liczy się system, który za nią stoi, zbuduj go sam.**
 
-Framer kupił szybkość dla pierwszej wersji. Astro kupiło kontrolę dla obecnej wersji.
+Framer dał mi szybkość przy pierwszej wersji. Astro daje mi kontrolę nad obecną.
 
-Przejście nie było odrzuceniem wizualnych builderów. Było uznaniem, że strona zmieniła pracę.
+Nadal uważam wizualne edytory za dobre narzędzia. To moja strona ma dziś inne zadanie.
 
-Publiczna strona jest teraz tylko widoczną warstwą. Pod nią siedzi właściwy system: MDX, komponenty, routy, i18n, weryfikacje deployów, dostęp crawlerów, weryfikacja produkcji i workflow, w którym agenci mogą wprowadzać zmiany bez psucia kształtu strony.
+To, co widzisz w przeglądarce, to tylko część. Pod spodem są MDX, komponenty, adresy, wersje językowe, dostęp dla crawlerów, sprawdzanie wdrożeń i produkcji oraz zasady, dzięki którym agenci mogą coś zmienić i niczego nie zepsuć.
 
-Ten system warto posiadać.
+Taki system wolę mieć u siebie.
 
-Dług wewnątrz niego też warto nazwać.
+O jego długu technicznym też wolę pisać wprost.
 
-To jest uczciwa wersja migracji.
+Tak naprawdę wyglądała ta migracja.
 
 ---
 
-**Powiązane:** [Jak przebudowałem portfolio z Astro i Cloudflare Pages](/pl/insights/astro-cloudflare-pages-portfolio-ai-workflow/) · [Migracja na Cloudflare: co dostajesz poza hostingiem](/pl/insights/cloudflare-migration-zero-trust-free-tier/) · [GTM Tools: Build vs Buy Decision Framework for Operators](/pl/insights/gtm-tools-build-vs-buy-decision-framework/)
+**Powiązane:** [Jak przebudowałem portfolio z Astro i Cloudflare Pages](/pl/insights/astro-cloudflare-pages-portfolio-ai-workflow/) · [Migracja na Cloudflare: co dostajesz poza hostingiem](/pl/insights/cloudflare-migration-zero-trust-free-tier/) · [Kiedy budować własne narzędzie GTM, a kiedy po prostu kupić](/pl/insights/gtm-tools-build-vs-buy-decision-framework/)

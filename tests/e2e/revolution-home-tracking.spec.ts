@@ -1,4 +1,5 @@
 import { test, expect, type Page } from '@playwright/test';
+import { expectCookieless } from './consent-state';
 
 /**
  * Measurement on the React pages.
@@ -20,7 +21,7 @@ test.setTimeout(60_000);
 
 const RECORDER = `
   const c = (window.__calls = window.__calls || []);
-  export const initAfterConsent = () => c.push(['initAfterConsent']);
+  export const start = (consented) => c.push(['start', consented]);
   export const optOut = () => c.push(['optOut']);
   export const trackPageViewed = (p) => c.push(['trackPageViewed', p]);
   export const trackCtaClicked = (p) => c.push(['trackCtaClicked', p]);
@@ -87,40 +88,26 @@ test.describe('React Home: consent and click tracking', () => {
     await expect(espresso(page)).toHaveAttribute('data-mp-location', 'footer');
   });
 
-  test('before consent a click on "Book a call" sends nothing, and nothing is requested', async ({ page }) => {
-    const wire = await stubWire(page);
-    await page.goto('/');
-    await page.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' })); // the consent bar waits while it would sit on the Home prompt
-    await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'shown');
-    await swallowNavigation(page);
-    await bookCall(page).scrollIntoViewIfNeeded();
-    await bookCall(page).click();
-    await page.waitForTimeout(1500);
+  for (const answer of ['no answer', 'decline'] as const) {
+    test(`with ${answer} a click on "Book a call" is counted cookieless`, async ({ page }) => {
+      const wire = await stubWire(page);
+      await page.goto('/');
+      await page.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' })); // the consent bar waits while it would sit on the Home prompt
+      await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'shown');
+      if (answer === 'decline') {
+        await page.locator('#cookie-decline').click();
+        await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'hidden');
+        expect(await page.evaluate(() => localStorage.getItem('cookie-consent'))).toBe('declined');
+      }
+      await swallowNavigation(page);
+      await bookCall(page).scrollIntoViewIfNeeded();
+      await bookCall(page).click();
 
-    expect(await calls(page)).toEqual([]);
-    expect(wire.analyticsChunk, 'analytics module fetched before consent').toEqual([]);
-    expect(wire.gtm, 'gtag requested before consent').toEqual([]);
-    expect(wire.thirdParty.filter((h) => /google|posthog/.test(h))).toEqual([]);
-  });
-
-  test('declining keeps a click on "Book a call" silent', async ({ page }) => {
-    const wire = await stubWire(page);
-    await page.goto('/');
-    await page.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' })); // the consent bar waits while it would sit on the Home prompt
-    await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'shown');
-    await page.locator('#cookie-decline').click();
-    await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'hidden');
-    expect(await page.evaluate(() => localStorage.getItem('cookie-consent'))).toBe('declined');
-
-    await swallowNavigation(page);
-    await bookCall(page).scrollIntoViewIfNeeded();
-    await bookCall(page).click();
-    await page.waitForTimeout(1500);
-
-    expect(await calls(page)).toEqual([]);
-    expect(wire.gtm).toEqual([]);
-    expect(wire.thirdParty.filter((h) => /google|posthog/.test(h))).toEqual([]);
-  });
+      await expect.poll(() => ctaCalls(page)).toHaveLength(1);
+      expect(wire.gtm).toEqual(['/gtag/js?id=G-4ED804XJLP']);
+      await expectCookieless(page);
+    });
+  }
 
   test('after the visitor accepts, GA4 loads and a click on "Book a call" reaches the tracker once', async ({ page }) => {
     const wire = await stubWire(page);
@@ -220,8 +207,8 @@ test.describe('React Home: consent and click tracking', () => {
     expect(await bookCall(page).getAttribute('href')).toBe('https://cal.com/wojciech-luszczynski/30-minutes');
   });
 
-  test('before consent a modifier click on Book a call still gets its UTM parameters but sends nothing', async ({ page }) => {
-    const wire = await stubWire(page);
+  test('before consent a modifier click on Book a call still gets its UTM parameters but is counted cookieless', async ({ page }) => {
+    await stubWire(page);
     await page.goto('/');
     await page.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' })); // the consent bar waits while it would sit on the Home prompt
     await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'shown');
@@ -229,9 +216,8 @@ test.describe('React Home: consent and click tracking', () => {
     await bookCall(page).scrollIntoViewIfNeeded();
     await modifierClick(page);
     await expect(bookCall(page)).toHaveAttribute('href', /utm_medium=referral/);
-    await page.waitForTimeout(1000);
-    expect(await calls(page)).toEqual([]);
-    expect(wire.analyticsChunk).toEqual([]);
+    await expect.poll(async () => (await calls(page)).some((c) => c[0] === 'trackOutboundClicked')).toBe(true);
+    await expectCookieless(page);
   });
 
   test('the prompt submit is counted after consent, without the typed text', async ({ page }) => {
@@ -249,8 +235,8 @@ test.describe('React Home: consent and click tracking', () => {
     expect(JSON.stringify(await calls(page))).not.toContain('4711');
   });
 
-  test('before consent the prompt submit sends nothing', async ({ page }) => {
-    const wire = await stubWire(page);
+  test('before consent the prompt submit is counted cookieless, without the typed text', async ({ page }) => {
+    await stubWire(page);
     await page.route('**/api/ask', (route) => route.fulfill({ status: 503, body: 'off' }));
     await page.goto('/');
     await page.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' })); // the consent bar waits while it would sit on the Home prompt
@@ -260,9 +246,8 @@ test.describe('React Home: consent and click tracking', () => {
     await box.locator('input[name="q"]').fill('hello');
     await box.locator('input[name="q"]').press('Enter');
     await expect(box.locator('.chat')).toBeVisible();
-    await page.waitForTimeout(1000);
-    expect(await calls(page)).toEqual([]);
-    expect(wire.analyticsChunk).toEqual([]);
+    await expect.poll(async () => (await ctaCalls(page)).map((c) => c.label)).toEqual(['Prompt submit']);
+    await expectCookieless(page);
   });
 
   test('case links on the Cases page and the lens pages are counted after consent', async ({ page }) => {
