@@ -34,6 +34,8 @@ export const MEDIA_MAKER: Record<string, string> = {
 export interface Output { src: string; alt: string; by: string; maker: string; model?: string; video?: string; note: string }
 const OPUS = { by: 'Claude Opus 5.5', maker: 'anthropic', model: 'Claude Opus 5.5' };
 const FABLE = { by: 'Claude Fable 5.2', maker: 'anthropic', model: 'Claude Fable 5.2' };
+/** Models that got the same brief as the ten works signed FABLE. Their pictures are served from /models/made/<slug>/<src>.webp as they came: nobody edited them. */
+export const SAME_BRIEF = ['Claude Opus 5.6', 'Claude Sonnet 5.6', 'Claude Haiku 5.5'];
 const IDEOGRAM = { by: 'P-Image by Ideogram', maker: 'ideogram' };
 export interface Job {
   id: string; group: 'Make' | 'Write' | 'Work' | 'Build'; name: string; ask: string;
