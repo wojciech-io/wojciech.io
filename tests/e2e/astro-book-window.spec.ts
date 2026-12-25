@@ -169,7 +169,7 @@ for (const [lang, button, cal] of [
       return [...own.querySelectorAll('*')].flatMap((x) => [...x.childNodes].filter((n) => n.nodeType === 3).map((n) => n.nodeValue!.trim()).concat(['aria-label', 'placeholder'].map((a) => x.getAttribute(a) ?? ''))).filter(Boolean).join(' | ');
     });
     const fits = () => d.evaluate((el) => [...el.querySelectorAll('.bk, .bk-work, .bk-done')].every((e) => e.scrollWidth <= e.clientWidth + 1));
-    const ENGLISH = /\b(When suits|Earlier weeks|Later weeks|Time zone|minutes|Change the|Work email|What should|Book the|I keep|See you|invitation|I read|Add to|Change or|Close)\b/;
+    const ENGLISH = /\b(When suits|Earlier weeks|Later weeks|Time zone|minutes|Change the|Work email|What should|Book the|I keep|1:1 call|Guest|Length|Where|invitation|is booked|I read|Add to|Change or|Close)\b/;
     expect(await texts()).not.toMatch(ENGLISH);
     expect(await fits()).toBe(true);
     await fillForm(page);
@@ -192,7 +192,7 @@ for (const theme of ['light', 'dark']) {
     const PROPS = ['color', 'background-color', 'font-family', 'font-size', 'font-weight', 'line-height', 'letter-spacing', 'text-decoration-line', 'text-align', 'text-wrap', 'white-space', 'padding', 'margin', 'width', 'height', 'border-radius', 'box-shadow', 'display', '-webkit-font-smoothing']
       // WebKit shows the thin scrollbar of the Astro pages beside the text, which takes 6 px of a phone
       .filter((p) => test.info().project.name !== 'mobile-safari' || !['width', 'height', 'margin'].includes(p));
-    const read = () => dialog(page).evaluate((d, props) => [...d.querySelectorAll('*')].filter((e) => !e.closest('svg, .bk-hp, option, .bk-cubes img')) // the old picture of the day stays until the new one is drawn
+    const read = () => dialog(page).evaluate((d, props) => [...d.querySelectorAll('*')].filter((e) => !e.closest('svg, .bk-hp, option'))
       .map((e) => {
       const s = getComputedStyle(e);
       return [`${e.localName}.${e.className}`, ...props.map((p) => `${p}: ${s.getPropertyValue(p)}`)];
@@ -204,6 +204,9 @@ for (const theme of ['light', 'dark']) {
       const form = await read();
       await dialog(page).locator('.bk-foot .q-btn').click();
       await expect(dialog(page).locator('.bk-done')).toBeVisible();
+      // the pointer is still where "Book the call" was, over a button of the last step: read it at rest
+      await page.mouse.move(0, 0);
+      await dialog(page).evaluate((d) => Promise.all(d.getAnimations({ subtree: true }).map((x) => x.finished.catch(() => null))));
       return [...first, ...form, ...(await read())];
     };
     await page.goto('/contact/#book');

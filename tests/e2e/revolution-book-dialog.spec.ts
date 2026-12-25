@@ -333,7 +333,7 @@ test.describe('Book a call dialog: languages and sizes', () => {
       await expect(dialog(page).locator('.bk-done')).toBeVisible();
       expect(await fits()).toBe(true);
       expect(wire.cal.bookings[0].attendee.language).toBe(path.slice(1, 3));
-      expect(await dialog(page).innerText()).not.toMatch(/See you|invitation|calendar/);
+      expect(await dialog(page).innerText()).not.toMatch(/1:1 call|Guest|is booked|invitation|calendar/);
     });
   }
 
@@ -344,17 +344,33 @@ test.describe('Book a call dialog: languages and sizes', () => {
     await expect(dialog(page).locator('.bk-day small')).toHaveText(workdays(5).map((d) => names[new Date(d).getUTCDay()]));
   });
 
-  test('loads the picture of the picked day only, and only after the window opens', async ({ page }) => {
+  test('is one ticket from the first step to the last: the picked hour and the guest stand on it', async ({ page }) => {
     await stubWire(page);
-    const cubes: string[] = [];
-    page.on('request', (r) => { if (r.url().includes('/assets/book/')) cubes.push(new URL(r.url()).pathname.split('/').pop()!); });
+    await page.goto('/#book');
+    const top = dialog(page).locator('.bk-top');
+    await expect(top).toContainText('1:1 call');
+    await expect(top.locator('.bk-clock')).toHaveAttribute('aria-hidden', 'true'); // no hour yet, only its place
+    const at = await dialog(page).locator('[data-at]').first().innerText();
+    const digits = at.replace(/\s*[ap]m$/i, '');
+    await pickTime(page);
+    await expect(top.locator('.bk-clock.is-lit > span')).toHaveText(digits);
+    await fillForm(page);
+    await send(page);
+    await expect(dialog(page).locator('.bk-done')).toContainText('Ada Tester');
+    await expect(top.locator('.bk-clock.is-lit > span')).toHaveText(digits);
+    await expect(dialog(page).getByRole('heading', { name: 'Your call is booked' })).toBeFocused();
+  });
+
+  test('loads its picture only after the window opens', async ({ page }) => {
+    await stubWire(page);
+    const pics: string[] = [];
+    page.on('request', (r) => { if (r.url().includes('/assets/book/')) pics.push(new URL(r.url()).pathname.split('/').pop()!); });
     await page.goto('/contact/');
     await page.waitForLoadState('load');
-    expect(cubes).toEqual([]);
+    expect(pics).toEqual([]);
     await page.goto('/contact/#book');
     await page.reload();
-    const day = await dialog(page).locator('[data-day][aria-pressed="true"]').getAttribute('data-day');
-    await expect.poll(() => [...new Set(cubes)].sort()).toEqual([`${day!.slice(8)}.webp`, 'blank.webp'].sort());
+    await expect.poll(() => [...new Set(pics)]).toEqual(['host.webp']);
   });
 });
 

@@ -1,4 +1,5 @@
-/* Book a call: the time first, then one form, then the confirmation. book-dialog.tsx opens it over every React page,
+/* Book a call as a ticket: the time first, then one form, then the finished ticket. The black half with the day and the hour
+   stays in place through all three steps, and the confirmation mail shows the same ticket. book-dialog.tsx opens it over every React page,
    book-astro.tsx over every Astro page.
 
    The free times come from Cal.com's public API (book-cal.ts). The form first stores the lead through POST /api/lead, then
@@ -40,8 +41,6 @@ type Field = keyof typeof ERR;
 type Errors = Partial<Record<Field, string>>;
 /** Days shown at once. */
 const ROW = 5;
-/** Whole sentences, because the day changes its form or its place in most languages. Sunday first, like getUTCDay(). */
-const SEE_YOU = ['See you on Sunday,', 'See you on Monday,', 'See you on Tuesday,', 'See you on Wednesday,', 'See you on Thursday,', 'See you on Friday,', 'See you on Saturday,'] as const;
 const MAIL = 'hello@wojciech.io';
 /** Page language: how Intl writes it, and what Cal.com calls it. Arabic keeps the digits and the calendar of the page. */
 const LOCALES: Record<string, [string, string]> = { pl: ['pl-PL', 'pl'], de: ['de-DE', 'de'], es: ['es-ES', 'es'], it: ['it-IT', 'it'], dk: ['da-DK', 'da'], no: ['nb-NO', 'no'], jp: ['ja-JP', 'ja'], ar: ['ar-u-nu-latn-ca-gregory', 'ar'] };
@@ -71,27 +70,6 @@ const Chevron = ({ back = false }) => <svg viewBox="0 0 256 256" fill="currentCo
 /** A value that Intl or the visitor wrote: never a key of the string tables. */
 const Own = ({ children, className }: { children: ReactNode; className?: string }) => <span data-own className={className}>{children}</span>;
 
-/* The day as an object: two cubes (scripts/render-booking-cubes.py). Only the picture of the picked day is loaded, and the old one
-   stays until the new one can be drawn. The digits are for the eye; the date stands beside them as text. */
-const cubeSrc = (day: string | null) => `/revolution/assets/book/${day ? day.slice(8) : 'blank'}.webp`;
-function Cubes({ day, still = false }: { day: string | null; still?: boolean }) {
-  const want = cubeSrc(day);
-  const [pic, setPic] = useState<{ now: string; old: string | null }>({ now: still ? want : cubeSrc(null), old: null });
-  useEffect(() => {
-    let on = true;
-    const img = new Image();
-    img.src = want;
-    img.decode().catch(() => {}).then(() => { if (on) setPic((p) => (p.now === want ? p : { now: want, old: p.now })); });
-    return () => { on = false; };
-  }, [want]);
-  return (
-    <div className="bk-cubes" aria-hidden="true">
-      {pic.old && <img key={pic.old} src={pic.old} alt="" />}
-      <img key={pic.now} src={pic.now} alt="" className={pic.old ? 'is-new' : undefined} />
-    </div>
-  );
-}
-
 type Fail = 'refused' | 'unsure' | 'offline';
 
 export function BookCall(props: BookProps) {
@@ -112,6 +90,8 @@ export function BookCall(props: BookProps) {
   const [day, setDay] = useState<string | null>(null);
   const [page, setPage] = useState(0);
   const [slot, setSlot] = useState<number | null>(null);
+  /** The hour under the mouse, shown faintly on the ticket before the click. */
+  const [peek, setPeek] = useState<number | null>(null);
   const [taken, setTaken] = useState(false);
 
   const [form, setForm] = useState({ name: '', email: '', topic: (props.question ?? '').slice(0, 1000), website: '' });
@@ -132,7 +112,18 @@ export function BookCall(props: BookProps) {
   const clock = useMemo(() => {
     const h12 = lang === 'en' && !!new Intl.DateTimeFormat(locale, { hour: 'numeric' }).resolvedOptions().hour12;
     const f = new Intl.DateTimeFormat(locale, { timeZone: zone, hour: h12 ? 'numeric' : '2-digit', minute: '2-digit', hourCycle: h12 ? 'h12' : 'h23' });
-    return { h12, at: (t: number) => f.format(t) };
+    // British English knows CET, American English knows EST
+    const z = new Intl.DateTimeFormat(h12 ? 'en-US' : 'en-GB', { timeZone: zone, timeZoneName: 'short' });
+    /** The hour in the size of the ticket: the digits, then what stands small beside them. */
+    const parts = (t: number) => {
+      const p = f.formatToParts(t);
+      return {
+        digits: p.filter((x) => x.type !== 'dayPeriod').map((x) => x.value).join('').trim(),
+        half: p.find((x) => x.type === 'dayPeriod')?.value.toUpperCase() ?? null,
+        zone: z.formatToParts(t).find((x) => x.type === 'timeZoneName')?.value ?? '',
+      };
+    };
+    return { at: (t: number) => f.format(t), parts };
   }, [lang, locale, zone]);
 
   /** New free times: keep the day when it still has some, else the first free one. */
@@ -186,6 +177,7 @@ export function BookCall(props: BookProps) {
   }
   function pickSlot(t: number) {
     setSlot(t);
+    setPeek(null);
     setTaken(false);
     setFail(null);
     setStep(2);
@@ -336,6 +328,7 @@ export function BookCall(props: BookProps) {
   } else {
     pick = (
       <div className="bk-pick" aria-busy={wait || undefined} onKeyDown={arrows}>
+        <p className="bk-facts">30 minutes · Google Meet · English or Polish</p>
         <div className="bk-days">
           {wait ? Array.from({ length: ROW }, (_, i) => <span key={i} className="bk-key bk-day" />) : row.map((k) => (
             <button key={k} type="button" className="bk-key bk-day" data-own data-day={k} aria-pressed={k === day} tabIndex={k === tabDay ? 0 : -1} aria-label={fmt(k, { weekday: 'long', day: 'numeric', month: 'long' })} onClick={() => pickDay(k)}>
@@ -346,7 +339,7 @@ export function BookCall(props: BookProps) {
         </div>
         <div className="bk-hours">
           {wait ? Array.from({ length: 8 }, (_, i) => <span key={i} className="bk-key bk-time" />)
-            : ((day && days[day]) || []).map((t) => <button key={t} type="button" className="bk-key bk-time" data-own data-at={t} aria-pressed={t === slot} onClick={() => pickSlot(t)}>{clock.at(t)}</button>)}
+            : ((day && days[day]) || []).map((t) => <button key={t} type="button" className="bk-key bk-time" data-own data-at={t} aria-pressed={t === slot} onPointerEnter={(e) => e.pointerType === 'mouse' && setPeek(t)} onPointerLeave={() => setPeek(null)} onClick={() => pickSlot(t)}>{clock.at(t)}</button>)}
         </div>
         <div className="bk-under">
           <label className="bk-zone"><i>Time zone:</i>{' '}
@@ -378,18 +371,44 @@ export function BookCall(props: BookProps) {
     return `https://calendar.google.com/calendar/render?${new URLSearchParams({ action: 'TEMPLATE', text: 'Wojciech Łuszczyński', dates: `${z(slot!)}/${z(slot! + 1_800_000)}` })}`;
   };
 
+  /* The black half of the ticket. Until an hour is picked its place is kept by faint digits, which are only for the eye. */
+  const lit = step !== 1 || slot !== null;
+  const shown = lit ? slot : peek;
+  const hour = shown !== null ? clock.parts(shown) : null;
+  const dayLine = day && load === 'ok' ? <Own className="bk-day-line">{fmt(day, { weekday: 'long', day: 'numeric', month: 'long' })}</Own> : <span className="bk-day-line">When suits you?</span>;
+  const hourLine = (
+    <span data-own dir="ltr" className={`bk-clock${lit ? ' is-lit' : hour ? ' is-peek' : ''}`} aria-hidden={lit ? undefined : true} key={lit ? `at-${slot}` : 'open'}>
+      <span>{hour?.digits ?? '00:00'}</span>{hour && <small>{hour.half && <b>{hour.half}</b>} {hour.zone}</small>}
+    </span>
+  );
+  const host = (
+    <div className="bk-host">
+      <img src="/revolution/assets/book/host.webp" alt="" width="44" height="44" />
+      <p><b>1:1 call</b> <span>with Wojciech Luszczynski</span></p>
+    </div>
+  );
+
   if (step === 3 && slot !== null && day) {
     return (
       <div className="bk is-done" ref={root}>
+        <header className="bk-top">
+          {host}
+          <p className="bk-when">{dayLine} {hourLine}</p>
+        </header>
         <div className="bk-done">
-          <h2 className="bk-h" tabIndex={-1}><i>{SEE_YOU[noon(day).getUTCDay()]}</i> <mark data-own>{clock.at(slot)}</mark></h2>
+          <dl className="bk-stub">
+            <div className={form.name.trim().length > 22 ? 'is-long' : undefined}><dt>Guest</dt><dd data-own>{form.name.trim()}</dd></div>
+            <div><dt>Length</dt><dd>30 minutes</dd></div>
+            <div><dt>Where</dt><dd data-own>Google Meet</dd></div>
+            <div><dt>Link</dt><dd>in the invitation</dd></div>
+          </dl>
+          <h2 className="bk-h" tabIndex={-1}>Your call is booked</h2>
           <p><i>The invitation with the Google Meet link goes to</i> <b data-own>{form.email.trim()}</b></p>
           <p>I read your notes before we talk.</p>
           <div className="bk-acts">
             <a className="q-btn q-btn--lime" href={calendarLink()} target="_blank" rel="noopener">Add to calendar</a>
             {bookingUid && <a className="q-btn q-btn--ghost" href={`https://cal.com/booking/${encodeURIComponent(bookingUid)}`} target="_blank" rel="noopener">Change or cancel</a>}
           </div>
-          <Cubes day={day} still />
         </div>
       </div>
     );
@@ -398,17 +417,8 @@ export function BookCall(props: BookProps) {
   return (
     <div className="bk" ref={root}>
       <header className="bk-top">
-        <p className="bk-who">30 minutes · Google Meet · English or Polish</p>
-        <h2 className="bk-h bk-when" tabIndex={-1} aria-live="polite">
-          {day && load === 'ok' ? (
-            <>
-              <Own>{fmt(day, { weekday: 'long' })}</Own>
-              <Own className="bk-date">{fmt(day, { day: 'numeric', month: 'long' })}</Own>
-              {step === 2 && slot !== null && <mark data-own>{clock.at(slot)}</mark>}
-            </>
-          ) : <span>When suits you?</span>}
-        </h2>
-        <Cubes day={load === 'ok' ? day : null} />
+        {host}
+        <h2 className="bk-h bk-when" tabIndex={-1} aria-live="polite">{dayLine} {hourLine}</h2>
       </header>
 
       {step === 1 ? (
