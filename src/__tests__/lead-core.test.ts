@@ -34,17 +34,26 @@ describe('parseLead: validation of step 1', () => {
 
   it('returns the error texts of the spec, per field', () => {
     const r = parseLead({ consent: true });
-    expect(r).toEqual({ ok: false, error: 'invalid', fields: { name: ERRORS.name, email: ERRORS.email, company: ERRORS.company, teamSize: ERRORS.teamSize } });
-    expect(ERRORS).toEqual({ name: 'Add your name', email: 'Add an email I can reply to', company: 'Add the company name', teamSize: 'Pick a team size' });
+    expect(r).toEqual({ ok: false, error: 'invalid', fields: { name: ERRORS.name, email: ERRORS.email } });
+    expect(ERRORS).toEqual({ name: 'Add your name', email: 'Add an email I can reply to' });
   });
 
-  it('refuses an email it cannot reply to, and a team size off the list', () => {
+  it('refuses an email it cannot reply to', () => {
     for (const email of ['ada', 'ada@', 'ada@acme', 'a b@acme.com', 'ada@acme.com\nBcc: x@y.com']) {
       const r = parseLead(leadBody({ email }));
       expect(r.ok, email).toBe(false);
     }
-    const r = parseLead(leadBody({ teamSize: '7' }));
-    expect(r.ok === false && r.fields?.teamSize).toBe(ERRORS.teamSize);
+  });
+
+  it('takes a name and an email alone: the domain stands for the company, a private address leaves the name', () => {
+    const alone = (email: string) => {
+      const r = parseLead({ name: 'Ada Tester', email, consent: true });
+      return r.ok && [r.lead.company, r.lead.teamSize];
+    };
+    expect(alone('ada@acme.com')).toEqual(['acme.com', '']);
+    expect(alone('ada@gmail.com')).toEqual(['Ada Tester', '']);
+    const odd = parseLead(leadBody({ teamSize: '7' }));
+    expect(odd.ok && odd.lead.teamSize).toBe('');
   });
 
   it('accepts a free mail address (a flag later, never a block)', () => {

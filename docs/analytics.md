@@ -8,18 +8,31 @@ live in the Google admin and are listed at the end.
 | Tool | Counts | Gate |
 |---|---|---|
 | Cloudflare Web Analytics | every browser that runs JS, no cookies, sampled | none. Cloudflare injects the beacon at the edge, so it is not in the HTML or the repo |
-| GA4 (`G-4ED804XJLP`) | visitors who accepted analytics | consent and `utils/measurement.ts` |
-| PostHog (EU) | visitors who accepted analytics | consent and `utils/measurement.ts` |
+| GA4 (`G-4ED804XJLP`) | every measured visit: cookieless pings until an accept | `measurementMode()` |
+| PostHog (EU) | every measured visit: cookieless until an accept | `measurementMode()` |
 | Sentry | errors | none, no personal data |
 
-Use Cloudflare for how many people came. Use GA4 and PostHog for where they came from and what they clicked, knowing
-that they only see the visitors who accepted.
+Every caller asks `measurementMode()` (`utils/consent-banner.ts`):
 
-Every caller asks `analyticsAllowed()` (`utils/consent-banner.ts`): consent first, then `measurementAllowed()`
-(`utils/measurement.ts`). A visit is measured only when it is on `wojciech.io` or `www.wojciech.io`, not in a browser
-marked internal and not automated (`navigator.webdriver`, HeadlessChrome, Lighthouse). The two consent modules
-(`components/layout/ConsentAnalytics.astro` for the Astro pages, `apps/revolution-home/src/consent-analytics.ts` for
-the React pages) are the only places that start GA4 and PostHog. Before consent a page loads neither.
+- `off`: not a measured visit (`utils/measurement.ts`: only `wojciech.io` and `www.wojciech.io`, not a browser marked
+  internal, not automated), or the browser sends Do Not Track / Global Privacy Control and there is no accept.
+  Nothing loads.
+- `cookieless`: undecided or declined. No cookies and no identifier in the browser.
+- `full`: accepted. GA4 sets `_ga`, PostHog keeps an ID in localStorage.
+
+The two consent modules (`components/layout/ConsentAnalytics.astro` for the Astro pages,
+`apps/revolution-home/src/consent-analytics.ts` for the React pages) and the article page are the only places that
+start GA4 and PostHog.
+
+### Cookieless mode
+
+- PostHog: `cookieless_mode: 'on_reject'` with `opt_out_capturing_by_default`. The project (188433, EU) must have
+  **cookieless server hash mode** enabled in its settings, otherwise PostHog drops these events. Visitors are told
+  apart by a hash with a daily salt, so one person on two days counts twice.
+- GA4: Consent Mode v2, advanced (`utils/gtag.ts`). Only `analytics_storage` is ever granted. Cookieless pings show
+  up in standard reports only as modelled data, and Google models only above traffic thresholds this site does not
+  reach, so expect GA4 to show almost only the visitors who accepted.
+- Counting more visitors also counts more automation that hides itself (US data centres especially).
 
 ### Why the host gate exists
 
@@ -46,7 +59,7 @@ GA4 and PostHog get the same events under the same names. GA4 sends them through
 | `page_view` | each page, automatic from gtag `config` | standard | no |
 | `cta_clicked` | a link tagged `data-mp-cta` that is not the newsletter: Book a call, Case | `cta_label`, `cta_location`, `hero_variant` | no |
 | `newsletter_cta_clicked` | the AI Espresso card or link | `cta_location` | no |
-| `book_step1_submitted` | the Book a call form sent and the lead stored, once per opening of the dialog. Since 2026-12-24 the visitor has picked a time before that, so the number is not comparable with earlier days | `problem`, `role`, `path`, `team_size`, `hero_variant` | no |
+| `book_step1_submitted` | the Book a call form sent and the lead stored, once per opening of the dialog. Since 2026-12-24 the visitor has picked a time before that, so the number is not comparable with earlier days | `problem`, `role`, `path`, `hero_variant` (`team_size` until 2026-12-25) | no |
 | `book_booked` | Cal.com confirms the booking | same as above | **yes** |
 | `newsletter_signup` | `/api/subscribe` accepted the address (the confirmation click comes later) | `signup_location` | **yes** |
 | `outbound_clicked` | a link to another site | `link_domain`, `link_label` | no |
@@ -72,7 +85,8 @@ Done by hand in analytics.google.com, property wojciech.io.
 
 ## Check that it measures
 
-Loaded is not measuring (PROTOCOL.md, section 7a). With consent, in the browser on production:
+Loaded is not measuring (PROTOCOL.md, section 7a). With consent, in the browser on production (without consent there are no `_ga` cookies, and `localStorage` has no
+`ph_` key):
 
 ```js
 document.cookie.split(';').map(c => c.trim().split('=')[0]).filter(n => /^_ga/.test(n))   // GA4 initialised

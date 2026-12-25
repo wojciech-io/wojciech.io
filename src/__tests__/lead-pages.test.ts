@@ -87,12 +87,12 @@ describe('the brief queue (POST /api/leads/run)', () => {
     const toLead = net.mails.filter((m) => m.to.includes(lead.email));
     expect(toLead).toHaveLength(1);
     expect(toLead[0].subject).toBe('Your call request is in');
-    expect(toLead[0].text).toContain('You have not picked a time yet. My calendar is here: https://cal.com/wojciech-luszczynski/30-minutes?metadata%5BleadId%5D=');
+    expect(toLead[0].text).toContain('Open my calendar: https://cal.com/wojciech-luszczynski/30-minutes?metadata%5BleadId%5D=');
 
-    const ready = net.mails.find((m) => m.subject === 'Draft ready · Acme');
+    const ready = net.mails.find((m) => m.subject === 'Szkic gotowy · Acme');
     expect(ready?.to).toEqual(['alerts@example.test']);
     expect(ready?.text).toContain(`https://wojciech.io/brief/${row.brief_token}`);
-    expect(ready?.text).toContain('Subject: Acme: what I would check first');
+    expect(ready?.text).toContain('Temat: Acme: what I would check first');
     expect(ready?.text).toContain('I only saw your website and your note, so treat them as questions for the call.');
   });
 
@@ -105,7 +105,7 @@ describe('the brief queue (POST /api/leads/run)', () => {
     expect(report.failed).toBe(1);
     expect(get(lead.id)).toMatchObject({ status: 'brief_failed', brief_token: null });
     expect(get(lead.id).brief_error).toContain('hypothesis_2_label');
-    const failed = net.mails.find((m) => m.subject === 'Brief failed · Acme');
+    const failed = net.mails.find((m) => m.subject === 'Brief nieudany · Acme');
     expect(failed?.to).toEqual(['alerts@example.test']);
     expect(net.mails.filter((m) => m.to.includes(lead.email)).every((m) => m.subject === 'Your call request is in')).toBe(true);
   });

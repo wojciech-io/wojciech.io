@@ -1,6 +1,6 @@
 ---
-title: "GTM AI Agent: architektura czterech warstw"
-description: "Szczegółowe omówienie architektury GTM AI agenta: tożsamość operatora, narzędzia MCP, pamięć klienta i reużywalne skille, które działają na produkcji."
+title: "Agent GTM w czterech warstwach: jak go zbudowałem"
+description: "Mój agent GTM składa się z czterech części: CLAUDE.md, narzędzi MCP, plików pamięci i skilli. Opisuję, co robi każda i co się psuje, gdy jej zabraknie."
 publishedAt: "2026-03-08"
 tags:
   - AI
@@ -15,31 +15,31 @@ draft: false
 locale: "pl"
 translationOf: "gtm-ai-agent-four-layer-architecture-guide"
 tldr:
-  - "Warstwa 1: CLAUDE.md definiuje, kim jest agent. Tożsamość operatora, kontekst klienta, zasady działania"
-  - "Warstwa 2: Narzędzia MCP dają agentowi realne możliwości: wyszukiwanie w sieci, zapis do CRM, wysyłka emaili"
-  - "Warstwa 3: Pliki pamięci klienta przechowują ICP, historię kont i kontekst personalizacji"
-  - "Warstwa 4: Skille operatora to reużywalne programy promptowe: research, wzbogacanie, draft, aktualizacja"
+  - "Warstwa 1: CLAUDE.md mówi agentowi, kim jest, dla kogo pracuje i jakich zasad ma się trzymać"
+  - "Warstwa 2: dzięki narzędziom MCP agent szuka w sieci, zapisuje dane w CRM i przygotowuje maile"
+  - "Warstwa 3: w plikach pamięci są ICP, historia firm i informacje do personalizacji"
+  - "Warstwa 4: skille to gotowe instrukcje do powtarzalnych zadań: research, wzbogacanie, szkic, aktualizacja"
 ---
 
-Claude Code GTM Agent Starter Pack ma architekturę czterech warstw. Każda warstwa robi jedno konkretne zadanie. Zrozumienie tych warstw to różnica między prowadzeniem systemu a prowadzeniem chatbota, który zapomina wszystkiego między sesjami.
+Claude Code GTM Agent Starter Pack składa się z czterech warstw i każda ma jedno zadanie. Bez nich masz chatbota, który po każdej sesji wszystko zapomina.
 
-To jest widok od środka: jak działa każda warstwa, dlaczego jest oddzielna i co się psuje, gdy pominiesz którąś.
+Pokażę, jak działa każda z nich, dlaczego trzymam je osobno i co się psuje, gdy którejś brakuje.
 
-<Diagram direction="column" caption="Każda warstwa stoi na poprzedniej. Tożsamość ładuje się pierwsza i wiąże resztę. Skille działają na końcu, bo zakładają, że trzy pozostałe już są na miejscu.">
-  <Box variant="accent" label="Warstwa 1: CLAUDE.md" sub="Tożsamość operatora, zasady działania" />
-  <Arrow label="ładuje się pierwsza, wiąże resztę" />
-  <Box label="Warstwa 2: Narzędzia MCP" sub="Web search, zapis CRM, draft emaila" />
-  <Arrow label="działa na realnych systemach" />
-  <Box label="Warstwa 3: /memory" sub="ICP, historia kont, obiekcje" />
-  <Arrow label="trwa między sesjami" />
+<Diagram direction="column" caption="Każda warstwa opiera się na poprzedniej. CLAUDE.md ładuje się pierwszy i obowiązuje wszystkie pozostałe. Skille są na końcu, bo korzystają z trzech wcześniejszych.">
+  <Box variant="accent" label="Warstwa 1: CLAUDE.md" sub="Kim jest agent i jakie ma zasady" />
+  <Arrow label="ładuje się pierwszy" />
+  <Box label="Warstwa 2: Narzędzia MCP" sub="Szukanie w sieci, zapis w CRM, szkic maila" />
+  <Arrow label="działają w prawdziwych systemach" />
+  <Box label="Warstwa 3: /memory" sub="ICP, historia firm, obiekcje" />
+  <Arrow label="zostaje między sesjami" />
   <Box variant="outline" label="Warstwa 4: Skille" sub="research · enrich · draft · score · update" />
 </Diagram>
 
-## Warstwa 1: CLAUDE.md, czyli tożsamość operatora
+## Warstwa 1: CLAUDE.md, czyli kim jest agent
 
-CLAUDE.md to pierwszy plik, który Claude Code czyta przy starcie sesji. Definiuje, kim jest agent, nie to, co potrafi zrobić.
+CLAUDE.md to pierwszy plik, który Claude Code czyta na początku sesji. Opisuje, kim jest agent. O tym, co potrafi, decydują dalsze warstwy.
 
-Dla agenta GTM CLAUDE.md zawiera:
+Agent GTM ma w nim na przykład:
 
 ```markdown
 # Tożsamość operatora
@@ -53,24 +53,24 @@ Twoim zadaniem jest przyspieszenie outbound pipeline przez research, wzbogacanie
 - Loguj wszystkie zakończone działania do /memory/activity-log.md
 ```
 
-Kluczowa zasada projektowa: tożsamość jest trwała. Claude Code czyta CLAUDE.md przy starcie sesji, co oznacza, że agent ma te same ograniczenia operacyjne za każdym razem. Nie musisz wyjaśniać kontekstu od nowa przy każdej sesji.
+Claude Code czyta ten plik na początku każdej sesji, więc agent zawsze trzyma się tych samych zasad, a ty nie tłumaczysz mu wszystkiego od nowa.
 
-## Warstwa 2: Narzędzia MCP, czyli realne możliwości
+## Warstwa 2: Narzędzia MCP, czyli co agent może zrobić
 
-Narzędzia [MCP (Model Context Protocol)](https://modelcontextprotocol.io/) dają agentowi zdolność działania na zewnętrznych systemach, nie tylko generowania tekstu.
+Dzięki narzędziom [MCP (Model Context Protocol)](https://modelcontextprotocol.io/) agent nie tylko pisze tekst. Może też działać w innych systemach.
 
-Stos GTM używa:
+W GTM korzystam z:
 
-- **Brave Search MCP**: research w sieci bez ryzyka halucynacji (czyta prawdziwe strony)
-- **HubSpot MCP** (lub webhook Clay): odczyt/zapis CRM
-- **Gmail MCP**: tworzenie draftów (nigdy wysyłka, tylko draft, zgodnie z zasadami w CLAUDE.md)
-- **Notion MCP**: logowanie gotowych briefów badawczych do wspólnego workspace
+- **Brave Search MCP**: szuka w sieci i czyta prawdziwe strony, więc nie musi zgadywać
+- **HubSpot MCP** (albo webhook Clay): czyta i zapisuje dane w CRM
+- **Gmail MCP**: tworzy szkice maili (nigdy ich nie wysyła, zgodnie z zasadami w CLAUDE.md)
+- **Notion MCP**: zapisuje gotowe briefy we wspólnym workspace
 
-Bez narzędzi MCP masz model językowy. Z nimi masz agenta, który potrafi sprawdzić firmę, zweryfikować czy jest w CRM, przygotować spersonalizowany email i zalogować pracę: w jednej sesji.
+Bez MCP masz sam model językowy. Z MCP masz agenta, który w jednej sesji sprawdzi firmę, zobaczy, czy jest w CRM, przygotuje dopasowanego maila i zapisze, co zrobił.
 
-## Warstwa 3: Pliki pamięci klienta, czyli trwały kontekst
+## Warstwa 3: Pliki pamięci, czyli co agent wie o kliencie
 
-Katalog `/memory/` przechowuje wszystko, co agent musi wiedzieć o kliencie i co nie zmienia się między sesjami:
+W katalogu `/memory/` jest wszystko, co agent musi wiedzieć o kliencie w każdej sesji:
 
 ```
 /memory/
@@ -81,43 +81,43 @@ Katalog `/memory/` przechowuje wszystko, co agent musi wiedzieć o kliencie i co
   objections.md  : typowe obiekcje i zatwierdzone odpowiedzi
 ```
 
-To jest ta warstwa, dzięki której praca się kumuluje. Research z wtorku nadal tam leży w czwartek. Odpowiedź na obiekcję, którą zatwierdziłem miesiąc temu, pojawia się w każdej kolejnej sesji, bez wklejania jej z powrotem.
+Dzięki tej warstwie nic nie ginie. Research z wtorku jest na miejscu w czwartek. Odpowiedź na obiekcję, którą zatwierdziłem miesiąc temu, działa w każdej następnej sesji i nikt nie musi jej wklejać.
 
-Nikt nie briefuje agenta od nowa. On czyta pliki.
+Agent sam czyta te pliki, więc nie trzeba go wprowadzać od nowa.
 
-## Warstwa 4: Skille operatora, czyli reużywalne programy promptowe
+## Warstwa 4: Skille, czyli gotowe instrukcje do zadań
 
-Skill to program promptowy z jednym zadaniem. Starter pack wiezie pięć:
+Skill to instrukcja do jednego zadania. W starter packu jest pięć:
 
-**research**: Na podstawie nazwy firmy tworzy ustrukturyzowany brief badawczy: przegląd firmy, ostatnie sygnały, prawdopodobne pain points, ocena dopasowania do ICP.
+**research**: dostaje nazwę firmy i robi brief: czym się zajmuje, co się w niej ostatnio działo, jakie może mieć problemy i jak pasuje do ICP.
 
-**enrich**: Na podstawie imienia i nazwy firmy kontaktu, znajduje profil LinkedIn, rolę, prawdopodobne priorytety i dodaje do pliku pamięci kont.
+**enrich**: dostaje imię i nazwisko oraz firmę, znajduje profil na LinkedInie, rolę i prawdopodobne priorytety, a potem dopisuje je do pliku firmy w pamięci.
 
-**draft**: Na podstawie kontaktu i jego briefa konta, tworzy spersonalizowany email pierwszego kontaktu używając odpowiedniego szablonu sekwencji.
+**draft**: dostaje kontakt i brief o firmie, a potem pisze pierwszego maila na podstawie właściwego szablonu.
 
-**update**: Na podstawie zakończonego działania, loguje je do logu aktywności i aktualizuje odpowiedni plik konta w CRM.
+**update**: zapisuje wykonane działanie w dzienniku i aktualizuje firmę w CRM.
 
-**score**: Na podstawie grupy leadów, ocenia każdy względem definicji ICP i zwraca priorytetyzowaną listę.
+**score**: ocenia listę leadów według ICP i układa ją od najlepszych.
 
-Każdy deklaruje swoje wejścia, kształt wyjścia i zasady, a potem wołasz go po nazwie: `/research Acme Corp`. Agent czyta definicję, wykonuje ją i oddaje coś o przewidywalnym kształcie, i o to właśnie chodzi. Odpowiedź, którą musisz ręcznie przeformatować, to odpowiedź, którą napisałeś sam.
+Każdy skill ma opisane, co dostaje, co oddaje i jakich zasad się trzyma. Wywołujesz go po nazwie, na przykład `/research Acme Corp`. Wynik ma zawsze ten sam układ i o to chodzi. Jeśli musisz go ręcznie przerabiać, równie dobrze możesz napisać go sam.
 
-## Dlaczego warstwy mają znaczenie
+## Po co ten podział
 
-Większość setupów GTM opartych na promptach rozpada się z jednego powodu. Są bezstanowe, więc każda rozmowa zaczyna się od zera, a operator zużywa pierwsze dziesięć minut na odbudowanie kontekstu, który tłumaczył tydzień wcześniej. Cztery warstwy to tyle, ile było trzeba, żeby przestać to robić:
+Większość zestawów GTM opartych na promptach psuje się z jednego powodu: niczego nie pamiętają. Każda rozmowa zaczyna się od zera i pierwsze dziesięć minut tłumaczysz to samo co tydzień temu. Potrzebowałem czterech warstw, żeby się od tego uwolnić:
 
-- Tożsamość jest trwała (CLAUDE.md)
-- Możliwości są realne (narzędzia MCP)
-- Kontekst się kumuluje (pliki pamięci)
-- Wykonanie jest spójne (skille)
+- Agent zawsze wie, kim jest (CLAUDE.md)
+- Może coś zrobić w prawdziwych systemach (narzędzia MCP)
+- Pamięta wcześniejszą pracę (pliki pamięci)
+- Każde zadanie robi tak samo (skille)
 
-Koszt pełnego outbound run: research, wzbogacanie, draft, log: to 2-8 dolarów w kosztach Claude API. Równoważny komercyjny stos (kredyty Clay + miejsca Apollo + Outreach) kosztuje 200-500 dolarów miesięcznie za ten sam wolumen działań.
+Cały przebieg outboundu, czyli research, wzbogacanie, szkic i zapis, kosztuje 2-8 dolarów za Claude API. Podobny zestaw komercyjny (kredyty Clay, miejsca w Apollo i Outreach) to 200-500 dolarów miesięcznie przy tej samej liczbie działań.
 
-Różnica nie leży w możliwościach. Leży w modelu operacyjnym.
+Oba zestawy potrafią podobne rzeczy. Różni je sposób pracy.
 
-<KeyTakeaway title="Pomiń warstwę i oto co się psuje">
-Wytnij tożsamość, a agent dopytuje o kontekst co sesję. Wytnij narzędzia, a masz pisarza, nie operatora. Wytnij pamięć, a research z wtorku znika do czwartku. Wytnij skille, a jakość zależy od tego, jak sformułowałeś prośbę tego ranka. Te cztery warstwy to nie funkcje. To cztery sposoby, w jakie agent GTM przestaje być chatbotem.
+<KeyTakeaway title="Co się psuje bez każdej z warstw">
+Bez CLAUDE.md agent w każdej sesji pyta o to samo. Bez narzędzi tylko pisze i niczego nie zrobi. Bez pamięci research z wtorku znika do czwartku. Bez skilli jakość zależy od tego, jak akurat sformułujesz prośbę.
 </KeyTakeaway>
 
 ---
 
-**Powiązane:** [Narzędzia GTM: framework decyzji build vs buy dla operatorów](/pl/insights/gtm-tools-build-vs-buy-decision-framework/)
+**Powiązane:** [Kiedy budować własne narzędzie GTM, a kiedy po prostu kupić](/pl/insights/gtm-tools-build-vs-buy-decision-framework/)

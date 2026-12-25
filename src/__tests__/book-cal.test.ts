@@ -1,6 +1,5 @@
-import { existsSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { addDays, book, byDay, dayKey, loadTimes, mondayOf, pageOf, parts, type Booking } from '../../apps/revolution-home/src/book-cal';
+import { book, byDay, dayKey, loadTimes, offer, type Booking } from '../../apps/revolution-home/src/book-cal';
 import { CITIES, cityOf, zoneList } from '../../apps/revolution-home/src/book-zones';
 
 /** The Book a call dialog against a stand-in for Cal.com. No request leaves the machine. */
@@ -26,19 +25,13 @@ describe('days and times', () => {
     expect(Object.keys(byDay([late], 'America/New_York'))).toEqual(['2027-01-05']);
     expect(dayKey(late, 'Asia/Tokyo')).toBe('2027-01-06');
   });
-  it('starts the grid on Monday and keeps to its two pages, over a year and a clock change', () => {
-    expect(mondayOf('2026-12-27')).toBe('2026-12-21');
-    expect(mondayOf('2026-12-28')).toBe('2026-12-28');
-    expect(addDays('2027-03-27', 2)).toBe('2027-03-29');
-    expect([pageOf('2027-01-24', '2026-12-21'), pageOf('2027-01-25', '2026-12-21'), pageOf('2027-06-01', '2026-12-21')]).toEqual([0, 1, 1]);
-  });
-  it('splits a day at noon and at five', () => {
-    const at = (h: string) => Date.parse(`2027-01-05T${h}:00Z`);
-    expect(parts(['00:00', '11:30', '12:00', '16:30', '17:00'].map(at), 'UTC').map((x) => x.length)).toEqual([2, 2, 1]);
-  });
-  it('has a picture for every day of a month', () => {
-    for (let d = 1; d <= 31; d += 1) expect(existsSync(`public/revolution/assets/book/${String(d).padStart(2, '0')}.webp`), `day ${d}`).toBe(true);
-    expect(existsSync('public/revolution/assets/book/blank.webp')).toBe(true);
+  it('offers working days and full hours, by the clock of the visitor', () => {
+    const at = (s: string) => Date.parse(`${s}:00Z`);
+    const free = ['2027-01-08T09:00', '2027-01-08T09:30', '2027-01-09T09:00', '2027-01-11T10:30'].map(at); // Friday, Saturday, Monday
+    const of = (zone: string, list = free) => offer(byDay(list, zone), zone);
+    expect(of('UTC')).toEqual({ '2027-01-08': [free[0]], '2027-01-11': [free[3]] }); // Monday has no full hour, so it keeps its half hour
+    expect(of('Asia/Kolkata')['2027-01-08']).toEqual([free[1]]);
+    expect(of('UTC', [free[2]])).toEqual({ '2027-01-09': [free[2]] }); // only a Saturday is free
   });
   it('names the cities in every language, the own zone first and once', () => {
     for (const [zone, names] of Object.entries(CITIES)) {

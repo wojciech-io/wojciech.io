@@ -1,0 +1,67 @@
+---
+title: "Un motore di prenotazione per un mercato che nessun altro voleva"
+description: "I piccoli campeggi avevano bisogno di calendario, prezzi e SMS. Le piattaforme generiche complicavano tutto il resto. Così ho costruito solo quello che serviva."
+publishedAt: "2025-12-08"
+tags:
+  - Product
+  - Booking
+  - Web app
+  - B2C
+category: "Products"
+coverType: "product"
+coverImage: "/images/insights/how-to-build-booking-engine-product-architecture.webp"
+featured: false
+draft: false
+tldr:
+  - "I mercati di nicchia sono serviti male perché le piattaforme generiche si complicano dove non serve"
+  - "L'idea centrale: un campeggio ha bisogno di calendario, prezzi e conferma via SMS. All'inizio non conta altro"
+  - "Pensato prima per il telefono, perché l'80%+ delle ricerche di campeggi avviene lì, spesso già davanti al cancello"
+  - "Il ricavo è una commissione per prenotazione, non un abbonamento: così gli interessi coincidono con quelli del campeggio"
+locale: "it"
+translationOf: "how-to-build-booking-engine-product-architecture"
+---
+
+Il mercato polacco dei campeggi e delle piazzole per camper aveva un problema: si prenota quasi sempre per telefono o con un annuncio su booking.com che costa al gestore dal 15 al 18% a prenotazione. Nessuna delle due strade è buona.
+
+Le prenotazioni telefoniche sono ricavi persi (niente richieste a tarda sera, niente ricerche online, niente vendite aggiuntive). [Booking.com](https://www.booking.com/) va bene per gli hotel; per un campeggio da 40 piazzole con un tavolo da picnic e un bagno a secco è caro e sproporzionato.
+
+Così ho costruito un motore di prenotazione fatto apposta per quel vuoto.
+
+## I vincoli che hanno dato forma al prodotto
+
+**I gestori non sono persone di tecnologia.** Il pannello doveva funzionare su un Samsung Galaxy con Chrome e il wifi di un campeggio. Niente call introduttiva, niente guide, niente budget per la formazione. L'interfaccia doveva spiegarsi da sola.
+
+**Gli ospiti prenotano dal telefono.** Le statistiche del vecchio sito del primo gestore dicevano 82% di traffico mobile. La prenotazione doveva farsi con un pollice: scegli le date, scegli la piazzola, paghi, fatto. Senza creare un account.
+
+**I prezzi sono irregolari.** Ci sono tariffe del weekend, di alta stagione, sconti per chi prenota presto, prezzi last minute e tariffe a piazzola o a persona, secondo il gestore. Un motore generico semplifica troppo o complica troppo. Ho costruito una matrice di prezzi flessibile che copre l'80% dei casi senza chiedere un dottorato per configurarla.
+
+## Scelte tecniche
+
+<Tabs labels={["Backend", "Pagamenti", "Notifiche", "Amministrazione"]}>
+  <Fragment slot="0">Postgres con un modello di disponibilità lineare: piazzole, blocchi di date, prenotazioni. Il controllo centrale è una semplice query sugli intervalli sovrapposti. È semplice di proposito, perché dev'essere veloce e corretta, non ingegnosa.</Fragment>
+  <Fragment slot="1">[Stripe](https://stripe.com/), non Przelewy24 o PayU. È più comodo per chi sviluppa, e con i turisti conta che funzionino le carte estere. Le carte polacche con Stripe sono coperte del tutto.</Fragment>
+  <Fragment slot="2">SMS con [Twilio](https://www.twilio.com/). Nei test, l'email di conferma è stata aperta dal 34% entro 10 minuti. L'SMS dal 94% entro 2 minuti. Per una conferma con il codice del cancello e il numero della piazzola, sul campo la differenza conta.</Fragment>
+  <Fragment slot="3">Un'interfaccia semplice per creare e modificare, con un calendario visivo delle disponibilità. Le viste più usate: gli arrivi di oggi, il calendario della settimana e l'editor dei prezzi. Il resto è secondario.</Fragment>
+</Tabs>
+
+## Cosa cambierei
+
+Nel primo gruppo di gestori si è pagato online meno del previsto. In Polonia chi va in campeggio è abituato a pagare all'arrivo. La conversione con pagamento anticipato completo era accettabile; con «prenota ora, paghi all'arrivo» era molto più alta, ma portava grane con le cancellazioni.
+
+La scelta giusta dal primo giorno sarebbe stata una caparra: una piccola somma online, il saldo all'arrivo. L'ho aggiunta al terzo mese.
+
+## La lezione della nicchia
+
+<KeyTakeaway title="Nicchia non vuol dire piccolo">
+Un mercato di nicchia non è un mercato piccolo. In Polonia il campeggio cresce e nelle prenotazioni c'è un vuoto strutturale. Il mercato non è minuscolo: è che nessuno lo serve. La strada giusta è fare meno, ma bene. Una piattaforma di nicchia può fare benissimo tre cose e vincere, perché le alternative ne fanno trenta così così.
+</KeyTakeaway>
+
+<BeforeAfter
+  label="Com'è cambiato il modello di pagamento"
+  before={{ title: "Pagamento anticipato completo", body: "Più impegno, meno conversione. In Polonia chi va in campeggio è abituato a pagare all'arrivo. Le cancellazioni erano lineari, ma le prenotazioni poche." }}
+  after={{ title: "Caparra + saldo all'arrivo", body: "Una piccola caparra online, il resto sul posto. Più conversione, un po' di rischio di cancellazione, ma nella pratica meglio per entrambi. Avrei dovuto partire così dal primo giorno." }}
+/>
+
+---
+
+**Correlati:** [Strumenti GTM: quando costruire e quando comprare](/it/insights/gtm-tools-build-vs-buy-decision-framework/) · [Come creare micro-SaaS con l'AI: lezioni da più di 10 app pubblicate](/it/insights/how-to-build-micro-saas-with-ai-tools/)

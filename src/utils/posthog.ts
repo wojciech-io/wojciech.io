@@ -10,11 +10,12 @@
  * looks like a fix and changes nothing.
  * Absent locally -> init() is a no-op, so dev/test never talk to PostHog.
  *
- * Consent gate: opt_out_capturing_by_default keeps everything silent until
- * initAfterConsent() opts in (called once cookie-consent === 'accepted', via
- * the shared analytics consent chokepoint). Cookieless: persistence stays in
- * localStorage (no cookies). No session recording or surveys on
- * the public marketing site: autocapture + pageviews only.
+ * Two modes (cookieless_mode: 'on_reject'). Without an accept, including an undecided or declined visitor,
+ * events are sent cookieless: nothing is written to the browser and PostHog counts visitors with a hash that
+ * rotates daily, computed on its servers. This needs "cookieless server hash mode" switched on in the project
+ * settings, otherwise those events are dropped. After an accept, persistence is localStorage (no cookies).
+ * Do Not Track and Global Privacy Control switch PostHog off altogether. No session recording or surveys on the
+ * public marketing site: autocapture + pageviews only.
  */
 
 import posthog from 'posthog-js';
@@ -51,8 +52,18 @@ if (import.meta.env.PROD && RAW_KEY && !KEY_LOOKS_REAL) {
 
 let initialised = false;
 
+/**
+ * posthog-js treats Do Not Track as a "no", and in cookieless mode a "no" is still counted. So the signal is
+ * checked here and PostHog is not started at all. utils/consent-banner.ts has the same check for GA4; this module
+ * imports nothing shared (see utils/analytics.ts).
+ */
+function asksNotToBeTracked(): boolean {
+  const n = navigator as Navigator & { globalPrivacyControl?: boolean };
+  return n.doNotTrack === '1' || n.globalPrivacyControl === true;
+}
+
 function init() {
-  if (initialised || !KEY) return;
+  if (initialised || !KEY || asksNotToBeTracked()) return;
   posthog.init(KEY, {
     api_host: 'https://eu.i.posthog.com',
     ui_host: 'https://eu.posthog.com',
@@ -63,26 +74,33 @@ function init() {
     capture_pageleave: true,
     disable_session_recording: true,      // no screen recording on the public site
     disable_surveys: true,
-    opt_out_capturing_by_default: true,   // nothing leaves until consent
+    cookieless_mode: 'on_reject',
+    opt_out_capturing_by_default: true,   // until an accept: counted as a "no", so cookieless
     respect_dnt: true,
   });
   initialised = true;
 }
 
-/** Call once the user has given consent. Safe to call multiple times. */
-export function initAfterConsent() {
+/**
+ * Starts PostHog on a measured visit; `consented` says whether the visitor accepted analytics. Safe to call
+ * before every event.
+ */
+export function start(consented: boolean) {
   init();
-  if (initialised) posthog.opt_in_capturing();
+  if (!initialised) return;
+  const optedIn = posthog.has_opted_in_capturing();
+  if (consented && !optedIn) posthog.opt_in_capturing();
+  // An accept kept by PostHog that the site no longer has: back to cookieless.
+  else if (!consented && optedIn) posthog.opt_out_capturing();
 }
 
-/** Call when the user declines or revokes consent. */
+/** Call when the user revokes consent. Events after this are cookieless again. */
 export function optOut() {
-  if (!initialised) return;
-  posthog.opt_out_capturing();
+  if (initialised && posthog.has_opted_in_capturing()) posthog.opt_out_capturing();
 }
 
 /**
- * Send a named event. No-ops until init/consent. Strips undefined/null props
+ * Send a named event. No-ops until PostHog is started. Strips undefined/null props
  * so the payload stays lean.
  */
 export function capture(event: string, props?: Record<string, unknown>) {

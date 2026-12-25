@@ -1,0 +1,153 @@
+---
+title: "El stack de IA que de verdad tengo en producción"
+description: "Todas las herramientas de IA que uso en clientes y productos: cuáles se ganaron el sitio, cuáles eliminé y cómo trabaja el conjunto."
+publishedAt: "2026-05-22"
+tags:
+  - AI
+  - Stack
+  - Tools
+  - Production
+  - Claude Code
+featured: false
+draft: false
+coverType: "system"
+coverImage: "/images/insights/ai-production-stack.webp"
+category: "AI Systems"
+tldr:
+  - "El stack tiene cuatro capas: razonamiento, ejecución, investigación, y CRM y datos. Cada una tiene un trabajo concreto y una razón clara para estar ahí."
+  - "Lo que eliminé importa tanto como lo que se quedó: Zapier, Notion AI y varias herramientas de enriquecimiento no aguantaron el trabajo real."
+  - "La prueba para cualquier herramienta de IA: ¿mejora el resultado o solo cambia el trabajo de sitio?"
+locale: "es"
+translationOf: "ai-production-stack"
+---
+
+Hay una versión de este artículo que no voy a escribir: la de las 47 herramientas, la tabla comparativa y la nota sobre diez. Ya la has leído. No sirvió de nada.
+
+Esta es otra cosa: todas las herramientas de IA que tengo ahora en producción, qué hace exactamente cada una y por qué se ganó el sitio. También te cuento lo que eliminé, que suele ser más útil que la lista de lo que se queda.
+
+Una aclaración: distingo entre herramientas que **mejoran el resultado** y herramientas que solo **cambian el trabajo de sitio**. Las primeras se quedan. Las segundas te comen el tiempo y te hacen sentir productivo sin resolver nada.
+
+<KeyTakeaway
+  title="La prueba"
+  body="Una herramienta se queda solo si mejora la calidad del resultado, acorta las decisiones o hace más fiable el contexto. Si se limita a poner una interfaz más bonita a un proceso manual, fuera."
+/>
+
+---
+
+## El stack, capa a capa
+
+<ProcessFlow
+  direction="vertical"
+  steps={[
+    { tag: "Capa 1", label: "Razonamiento", body: "Claude Sonnet y Opus para diagnósticos complejos, análisis del ICP y arquitectura de GTM. Se usa cuando hay que manejar exigencias opuestas y llegar a una conclusión defendible." },
+    { tag: "Capa 2", label: "Ejecución", body: "Claude Code mueve los agentes: investigación, enriquecimiento, borradores de contenido, clasificación en el CRM. Es la capa que convierte la inteligencia en trabajo entregado." },
+    { tag: "Capa 3", label: "Investigación", body: "Exa MCP para investigar en la web en tiempo real. Automatización del navegador para páginas que bloquean a los crawlers. Perplexity para una visión de fondo ya sintetizada." },
+    { tag: "Capa 4", label: "CRM y datos", body: "HubSpot MCP para las operaciones del CRM. GA4 y Amplitude como fuentes de datos sobre las que razona la primera capa." }
+  ]}
+/>
+
+### Capa 1: razonamiento
+
+[Claude Sonnet y Opus](https://www.anthropic.com/claude) para los diagnósticos complejos: análisis del ICP, revisión de arquitecturas de GTM, síntesis de posicionamiento. Es decir, todo lo que exige manejar varias restricciones a la vez y llegar a una conclusión defendible, no solo acertar la siguiente palabra probable.
+
+No recurro a Claude para todo. Borradores rutinarios, retoques sencillos, búsquedas directas: nada de eso necesita la capa de razonamiento. Usar Opus para reescribir un asunto de correo es como colgar un cuadro con una llave dinamométrica.
+
+La prueba: *¿puedo llegar a la misma respuesta sin él?* Si es que sí, no lo uso. Si la tarea pide razonar de verdad, es decir, sopesar opciones, conciliar señales contradictorias o armar un argumento coherente con datos dispersos, ahí es donde recurro a él.
+
+### Capa 2: ejecución
+
+[Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview) mueve los agentes. Investigación, enriquecimiento, borradores a partir de una auditoría, clasificación en el CRM: todo pasa por aquí. Es la herramienta que más rinde del stack, y no por ser la más lista. Es la que conecta la inteligencia con el trabajo entregado.
+
+La configuración clave: un `CLAUDE.md` por cliente, herramientas MCP para acceder a los datos y skills para las subtareas. He escrito sobre [el stack de outbound en detalle](/es/insights/claude-code-vs-clay/) y sobre [cómo funciona en proyectos con clientes](/es/insights/claude-code-client-gtm/). En resumen: con buen contexto, Claude Code hace un trabajo para el que antes hacía falta un equipo.
+
+**Cursor** para el código que tiene que vivir en un repositorio. Cuando construyo un servidor MCP, amplío un Cloudflare Worker o lanzo una función de uno de mis productos, edito en Cursor. Claude Code se encarga de pensar y del trabajo de agente; Cursor, de la integración con el IDE y de revisar los diffs.
+
+No se solapan. Claude Code es un operador; Cursor es un editor. Trabajos distintos en contextos distintos.
+
+### Capa 3: investigación
+
+[Exa](https://exa.ai/) para investigar en la web en tiempo real mientras corre un agente. Está hecho para LLM: búsqueda semántica, respuestas limpias, sin peleas con el bloqueo de crawlers. A los pocos meses sustituyó a Brave Search en mi stack, porque los resultados al buscar empresas son mejores de forma constante.
+
+**MCP de automatización del navegador** (basado en Playwright) para páginas que bloquean el scraping normal: páginas de empresa en LinkedIn, algunas páginas de precios de SaaS, señales de Glassdoor. No es para rastrear en masa. Es para las pocas páginas valiosas de cada proyecto en las que una búsqueda no basta.
+
+[Perplexity](https://www.perplexity.ai/) para ponerme rápido al día sobre sectores, mercados o temas técnicos cuando quiero un punto de partida ya sintetizado y no una lista de resultados. Lo trato como un generador de briefings, no como una fuente. Todo lo importante que saca, lo verifico.
+
+### Capa 4: CRM y datos
+
+El MCP de [HubSpot](https://www.hubspot.com/) para las operaciones del CRM: leer contactos y empresas, clasificarlos según el ICP, señalar problemas en los datos y preparar los cambios. Antes, casi todo ese trabajo era manual y desigual. Con el MCP de por medio, la lógica de clasificación es siempre la misma y se puede auditar.
+
+**GA4 y Amplitude** para la analítica, sin ninguna capa de IA encima. Son los datos sobre los que razona Claude. Exporto informes o uso directamente la GA4 Data API y le paso los datos estructurados. «Aquí tienes los últimos 90 días de adquisición por canal y conversión por cohorte: ¿cuál es el diagnóstico?» Eso se le da bien cuando los datos están limpios.
+
+---
+
+## Lo que eliminé
+
+<Comparison
+  left="Sustituido"
+  right="Sustituido por"
+  leftItems={[
+    "Zapier: flujos visuales, frágil cuando se complica",
+    "Notion AI: poco contexto, textos genéricos",
+    "Enriquecimiento con Apollo/Clearbit: créditos, razonamiento superficial",
+    "GPT-4 / Gemini: sin un trabajo propio en este stack"
+  ]}
+  rightItems={[
+    "Servidores MCP: se revisan, se versionan y no se rompen al cambiar la autenticación",
+    "Claude con todo el contexto: piensa a través de toda la estructura",
+    "Agente de investigación: mejor resultado para mi caso",
+    "Claude (una sola capa de razonamiento coherente y con trabajos claros)"
+  ]}
+/>
+
+Esta es la parte que casi nunca aparece en los repasos de stacks de IA.
+
+**Zapier**: sustituido por servidores MCP. Zapier es excelente para conectar apps sin código, pero cada flujo complejo que intenté montar acabó siendo un problema de mantenimiento. Los servidores MCP piden más trabajo inicial y algo de código, pero se pueden revisar y versionar, y no se rompen cuando una app cambia su autenticación.
+
+**Notion AI**: nunca justificó su sitio. Los textos eran genéricos. El contexto se limitaba a la página abierta, así que no podía razonar sobre todo lo que tengo apuntado. Escribo en Notion, pero pienso con Claude.
+
+**Enriquecimiento con Apollo/Clearbit**: sustituido, en mi caso concreto, por el agente de investigación. Con mucho volumen y un equipo de ventas, los créditos siguen teniendo sentido. Para la calidad de investigación y la personalización que necesito con clientes, el agente da mejor resultado por menos dinero.
+
+**GPT-4 / Gemini**: ahora mismo no los uso. Son buenos modelos. Pero el stack ya es coherente, y uno más sin un trabajo concreto añade decisiones y ninguna calidad. La pregunta no es «¿es bueno este modelo?», sino «¿hace algo que mi stack no haga ya?».
+
+---
+
+## La lógica de fondo
+
+El stack no es una lista de herramientas. Es un conjunto de decisiones sobre **en qué punto del proceso está la inteligencia** y **de qué responde cada capa**.
+
+Razonamiento: aporta el criterio, diagnostica el problema, fija la lógica.
+Ejecución: hace el trabajo, produce el resultado, mantiene el contexto.
+Investigación: alimenta a las demás capas con datos del mundo real.
+Datos: guardan el registro de lo que pasó y de lo que significa.
+
+Cada herramienta se gana el sitio haciendo uno de esos trabajos mejor que la alternativa. Cuando deja de hacerlo, porque el resultado empeora, el mantenimiento cuesta más o aparece algo mejor, se elimina.
+
+<DoDont
+  doLabel="Se queda"
+  dontLabel="Se elimina"
+  do={[
+    "Da un resultado mensurablemente mejor que hacerlo a mano",
+    "Acorta las decisiones o hace más fiable el contexto",
+    "Quien lo usa puede revisarlo, versionarlo y mantenerlo",
+    "Tiene un trabajo que ninguna otra herramienta del stack hace"
+  ]}
+  dont={[
+    "Pone una interfaz más bonita a un proceso manual sin mejorar el resultado",
+    "Añade decisiones sin añadir calidad",
+    "Se rompe cuando cambia la autenticación o la API del proveedor",
+    "Duplica algo que ya cubre otra capa"
+  ]}
+/>
+
+El stack cambiará. Parte de esta lista habrá desaparecido dentro de seis meses. No pasa nada. La lógica de fondo sigue igual.
+
+<Tabs labels={["Razonamiento", "Ejecución", "Investigación", "CRM y datos"]}>
+  <Fragment slot="0">Claude Sonnet y Opus para diagnósticos complejos: análisis del ICP, revisión de arquitecturas de GTM, síntesis de posicionamiento. La prueba: ¿puedo llegar a la misma respuesta sin él? Si es que sí, no hace falta. Si hay que razonar entre exigencias opuestas, esta es la capa.</Fragment>
+  <Fragment slot="1">Claude Code mueve los agentes: investigación, enriquecimiento, borradores, clasificación en el CRM. Cursor cubre la parte del IDE. No se solapan: Claude Code es un operador y Cursor, un editor.</Fragment>
+  <Fragment slot="2">Exa MCP para investigar en la web en tiempo real. Automatización con Playwright para páginas bloqueadas. Perplexity para una visión de fondo sintetizada, como briefing y no como fuente.</Fragment>
+  <Fragment slot="3">HubSpot MCP para las operaciones del CRM. GA4 y Amplitude como los datos sobre los que razona la primera capa. Entran datos limpios, sale un diagnóstico estructurado.</Fragment>
+</Tabs>
+
+---
+
+Si estás montando un stack de IA para GTM y quieres una segunda opinión sobre qué conservar y qué eliminar, [reserva una llamada](/es/contact/).

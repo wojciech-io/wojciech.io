@@ -1,6 +1,6 @@
 ---
-// GA4 and PostHog, loaded only after the visitor accepts analytics on a measured
-// visit (utils/measurement.ts: production host, not an internal browser, not
+// GA4 and PostHog, loaded on every measured visit: cookieless until the visitor
+// accepts analytics (utils/measurement.ts: production host, not an internal browser, not
 // automation), plus the delegated click tracking for [data-mp-cta] links and
 // outbound links. Shared by Layout.astro and the standalone home page so there
 // is exactly one consent chokepoint. The data-mp-* attributes are live: do not
@@ -8,50 +8,21 @@
 ---
 
 <script>
-  import { analyticsAllowed } from '../../utils/consent-banner';
+  import { measurementMode } from '../../utils/consent-banner';
   import { ga4 } from '../../utils/ga4';
+  import { startGoogleAnalytics } from '../../utils/gtag';
   import { silenceGoogleAnalytics } from '../../utils/measurement';
 
-  const GA_ID = 'G-4ED804XJLP';
-  const hasAnalyticsConsent = analyticsAllowed;
   silenceGoogleAnalytics();
   let analyticsModule: Promise<typeof import('../../utils/analytics')> | null = null;
-  let googleAnalyticsLoaded = false;
-
-  const initGoogleAnalytics = () => {
-    if (googleAnalyticsLoaded) return;
-    googleAnalyticsLoaded = true;
-
-    const script = document.createElement('script');
-    script.async = true;
-    script.src = `https://www.googletagmanager.com/gtag/js?id=${GA_ID}`;
-    document.head.appendChild(script);
-
-    const w = window as typeof window & {
-      dataLayer?: unknown[];
-      gtag?: (...args: unknown[]) => void;
-    };
-    w.dataLayer = w.dataLayer || [];
-    // gtag.js reads each dataLayer entry as an `arguments` object, not an
-    // array. An arrow function spreading into push() looks equivalent but
-    // leaves GA4 uninitialised: the tag loads, no _ga cookie is written and
-    // no hit is ever sent. Google's snippet uses `function` + `arguments`
-    // for exactly this reason, so keep it verbatim.
-    function gtag() {
-      // eslint-disable-next-line prefer-rest-params
-      w.dataLayer!.push(arguments);
-    }
-    w.gtag = gtag as unknown as (...args: unknown[]) => void;
-    gtag('js', new Date());
-    gtag('config', GA_ID);
-  };
 
   const loadAnalytics = async () => {
-    if (!hasAnalyticsConsent()) return null;
-    initGoogleAnalytics();
+    const mode = measurementMode();
+    if (mode === 'off') return null;
+    startGoogleAnalytics(mode === 'full');
     analyticsModule ??= import('../../utils/analytics');
     const analytics = await analyticsModule;
-    analytics.initAfterConsent();
+    analytics.start(measurementMode() === 'full');
     return analytics;
   };
 
@@ -65,7 +36,8 @@
   };
 
   setTimeout(trackCurrentPage, 300);
-  window.addEventListener('analytics-consent-accepted', trackCurrentPage, { once: true });
+  // The page view is already counted, cookieless: an accept only switches the tools over.
+  window.addEventListener('analytics-consent-accepted', () => void loadAnalytics(), { once: true });
 
   window.addEventListener('wio:outbound-clicked', (event) => {
     const detail = (event as CustomEvent<{
@@ -102,8 +74,22 @@
     });
   });
 
-  // A page that makes something (the AI Wrapped picture) reports it here, so the analytics module stays behind
-  // consent and out of that page's own bundle. Only the number of answers goes along.
+  // The booking window (book.tsx) announces its two steps with wio:book, as on the React pages (consent-analytics.ts).
+  // Only the known fields are passed on, so nothing the form adds later leaks out by accident.
+  window.addEventListener('wio:book', (event) => {
+    const d = (event as CustomEvent<{ event?: string; problem?: string | null; role?: string | null; path?: string | null }>).detail;
+    if (d?.event !== 'book_step1_submitted' && d?.event !== 'book_booked') return;
+    const name = d.event;
+    const props = { problem: d.problem ?? null, role: d.role ?? null, path: d.path ?? null };
+    loadAnalytics().then((analytics) => {
+      if (!analytics) return;
+      if (name === 'book_step1_submitted') analytics.trackBookStep1Submitted(props);
+      else analytics.trackBookBooked(props);
+      ga4.book(name, props);
+    });
+  });
+
+  // A page that makes something (the AI Wrapped picture) reports it here, so the analytics module stays out of that page's own bundle. Only the number of answers goes along.
   window.addEventListener('wio:wrapped-made', (event) => {
     const answers = Number((event as CustomEvent<{ answers?: number }>).detail?.answers);
     if (!Number.isInteger(answers) || answers < 1) return;

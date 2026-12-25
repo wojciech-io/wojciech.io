@@ -1,5 +1,6 @@
 import { test, expect, type Page } from '@playwright/test';
-import { stubCal, type CalStub } from './cal-stub';
+import { expectCookieless } from './consent-state';
+import { stubCal, workdays, type CalStub } from './cal-stub';
 
 /**
  * The Book a call dialog of the React pages (apps/revolution-home/src/book-dialog.tsx, book.tsx).
@@ -24,7 +25,7 @@ const LEAD_ID = '00000000-0000-4000-8000-000000000001';
 
 const RECORDER = `
   const c = (window.__calls = window.__calls || []);
-  export const initAfterConsent = () => c.push(['initAfterConsent']);
+  export const start = (consented) => c.push(['start', consented]);
   export const optOut = () => c.push(['optOut']);
   export const trackPageViewed = (p) => c.push(['trackPageViewed', p]);
   export const trackCtaClicked = (p) => c.push(['trackCtaClicked', p]);
@@ -89,13 +90,12 @@ const gaEvents = (page: Page) =>
 async function pickTime(page: Page) {
   await dialog(page).locator('[data-at]').first().click();
   await expect(dialog(page).locator('.bk-form')).toBeVisible();
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); // the window sets the focus one frame later
 }
 async function fillForm(page: Page) {
   const d = dialog(page);
   await d.locator('input[name="name"]').fill('Ada Tester');
   await d.locator('input[name="email"]').fill('ada@acme.example.test');
-  await d.locator('input[name="company"]').fill('Acme');
-  await d.locator('.bk-size label', { hasText: '20–100' }).first().click();
 }
 const send = (page: Page) => dialog(page).getByRole('button', { name: 'Book the call' }).click();
 async function bookTheCall(page: Page) {
@@ -158,20 +158,12 @@ test.describe('Book a call dialog: every React page', () => {
     await ctx.close();
   });
 
-  test('/#book opens the dialog on load, with chips from the address', async ({ page }) => {
-    await stubWire(page);
-    await page.goto('/?problem=leads-go-cold&role=sales#book');
-    await expect(dialog(page)).toHaveAttribute('open', '');
-    await pickTime(page);
-    await expect(dialog(page).locator('.bk-chips li')).toHaveText(['Problem: Leads go cold', 'I am: Sales']);
-  });
-
-  test('the form stores the lead, then books the picked time with the lead id', async ({ page }) => {
+  test('/#book opens the window on load; the form stores the lead with what the address says, then books the picked time', async ({ page }) => {
     const wire = await stubWire(page);
-    await page.goto('/?problem=leads-go-cold#book');
+    await page.goto('/?problem=leads-go-cold&role=sales#book');
     await bookTheCall(page);
     expect(wire.leads).toHaveLength(1);
-    expect(wire.leads[0]).toMatchObject({ name: 'Ada Tester', email: 'ada@acme.example.test', consent: true, teamSize: '20 to 100', problem: 'leads-go-cold', newsletter: false });
+    expect(wire.leads[0]).toMatchObject({ name: 'Ada Tester', email: 'ada@acme.example.test', consent: true, problem: 'leads-go-cold', role: 'sales' });
     expect(wire.cal.bookings).toHaveLength(1);
     expect(wire.cal.bookings[0]).toMatchObject({ start: wire.cal.free[0], attendee: { name: 'Ada Tester', language: 'en' }, metadata: { leadId: LEAD_ID } });
     expect(wire.cal.bookings[0].bookingFieldsResponses.notes).toContain('Problem: Leads go cold');
@@ -180,26 +172,40 @@ test.describe('Book a call dialog: every React page', () => {
     expect(wire.thirdParty.filter((h) => h.endsWith('cal.com'))).toEqual([]);
   });
 
-  test('the newsletter box starts empty, and a tick goes out with the lead', async ({ page }) => {
-    const wire = await stubWire(page);
-    await page.goto('/?problem=leads-go-cold#book');
-    await pickTime(page);
-    const box = dialog(page).locator('.bk-check input');
-    await expect(box).not.toBeChecked();
-    await box.check();
-    await fillForm(page);
-    await send(page);
-    await expect(dialog(page).locator('.bk-done')).toBeVisible();
-    expect(wire.leads).toHaveLength(1);
-    expect(wire.leads[0]).toMatchObject({ email: 'ada@acme.example.test', newsletter: true });
+  test('shows five working days and full hours, and the arrows turn to the next five', async ({ page }) => {
+    await stubWire(page);
+    await page.goto('/#book');
+    const days = () => dialog(page).locator('[data-day]').evaluateAll((b) => b.map((e) => (e as HTMLElement).dataset.day));
+    await expect(dialog(page).locator('[data-day]')).toHaveCount(5);
+    expect(await days()).toEqual(workdays(5));
+    await expect(dialog(page).locator('[data-at]')).toHaveCount(3); // 09:30 is left out
+    await dialog(page).getByRole('button', { name: 'Later weeks' }).click();
+    expect(await days()).toEqual(workdays(7).slice(5));
+    await expect(dialog(page).getByRole('button', { name: 'Later weeks' })).toBeDisabled();
+    await dialog(page).getByRole('button', { name: 'Earlier weeks' }).click();
+    expect(await days()).toEqual(workdays(5));
   });
 
-  test('an empty form names its four errors, takes the focus to the first and sends nothing', async ({ page }) => {
+  test('"Change the time" goes back to the calendar and keeps the form', async ({ page }) => {
+    const wire = await stubWire(page);
+    await page.goto('/#book');
+    await pickTime(page);
+    await fillForm(page);
+    await dialog(page).getByRole('button', { name: 'Change the time' }).click();
+    await expect(dialog(page).locator('[data-at][aria-pressed="true"]')).toBeFocused();
+    await dialog(page).locator('[data-at]').nth(1).click();
+    await expect(dialog(page).locator('input[name="name"]')).toHaveValue('Ada Tester');
+    await send(page);
+    await expect(dialog(page).locator('.bk-done')).toBeVisible();
+    expect(wire.cal.bookings[0].start).toBe(wire.cal.free[2]);
+  });
+
+  test('an empty form names its two errors, takes the focus to the first and sends nothing', async ({ page }) => {
     const wire = await stubWire(page);
     await page.goto('/#book');
     await pickTime(page);
     await send(page);
-    await expect(dialog(page).locator('.bk-err')).toHaveText(['Add your name', 'Add the company name', 'Add an email I can reply to', 'Pick a team size']);
+    await expect(dialog(page).locator('.bk-err')).toHaveText(['Add your name', 'Add an email I can reply to']);
     await expect(dialog(page).locator('input[name="name"]')).toBeFocused();
     expect([wire.leads.length, wire.cal.bookings.length]).toEqual([0, 0]);
   });
@@ -215,7 +221,6 @@ test.describe('Book a call dialog: every React page', () => {
     await page.keyboard.press('ArrowRight');
     await expect(picked).not.toHaveAttribute('data-day', first!);
     await expect(picked).toBeFocused();
-    await expect(picked).toHaveAttribute('aria-disabled', 'false');
     await dialog(page).locator('[data-at]').first().focus();
     await page.keyboard.press('ArrowRight');
     await expect(dialog(page).locator('[data-at]').nth(1)).toBeFocused();
@@ -260,7 +265,7 @@ test.describe('Book a call dialog: when Cal.com does not play along', () => {
     await expect(dialog(page).locator('[data-at]').first()).toBeFocused();
     wire.cal.booking = 'ok';
     await pickTime(page);
-    await expect(dialog(page).locator('input[name="company"]')).toHaveValue('Acme');
+    await expect(dialog(page).locator('input[name="name"]')).toHaveValue('Ada Tester');
     await send(page);
     await expect(dialog(page).locator('.bk-done')).toBeVisible();
     expect(wire.cal.bookings).toHaveLength(2);
@@ -300,58 +305,73 @@ test.describe('Book a call dialog: when Cal.com does not play along', () => {
   test('a lead that cannot be stored does not stop the call, and the note says what the lead would have', async ({ page }) => {
     const wire = await stubWire(page);
     await page.route('**/api/lead', (route) => route.fulfill({ status: 503, contentType: 'application/json', body: '{}' }));
-    await page.goto('/#book');
+    await page.goto('/?problem=leads-go-cold#book');
     await pickTime(page);
     await fillForm(page);
-    await dialog(page).locator('.bk-check input').check();
+    await dialog(page).locator('textarea[name="topic"]').fill('Nobody calls back');
     await send(page);
     await expect(dialog(page).locator('.bk-done')).toBeVisible();
     expect(wire.cal.bookings[0]).not.toHaveProperty('metadata');
-    expect(wire.cal.bookings[0].bookingFieldsResponses.notes).toContain('Company: Acme');
-    expect(wire.cal.bookings[0].bookingFieldsResponses.notes).toContain('AI Espresso');
+    expect(wire.cal.bookings[0].bookingFieldsResponses.notes).toBe('Nobody calls back\nProblem: Leads go cold');
   });
 });
 
 test.describe('Book a call dialog: languages and sizes', () => {
-  for (const [path, title, dir] of [['/pl/', 'Kiedy pasuje Ci rozmowa?', 'ltr'], ['/ar/', 'متى يناسبك الموعد؟', 'rtl']] as const) {
+  for (const [path, button, dir] of [['/pl/', 'Rezerwuję', 'ltr'], ['/ar/', 'احجز المكالمة', 'rtl']] as const) {
     test(`${path} speaks its language and fits a 320 px phone`, async ({ page }) => {
       await page.setViewportSize({ width: 320, height: 640 });
       const wire = await stubWire(page);
       await page.goto(`${path}#book`);
       const fits = () => dialog(page).evaluate((d) => [...d.querySelectorAll('.bk, .bk-work, .bk-done')].every((e) => e.scrollWidth <= e.clientWidth + 1));
-      await expect(dialog(page).locator('.bk-h')).toHaveText(title);
       await expect(page.locator('html')).toHaveAttribute('dir', dir);
       await expect(dialog(page).locator('[data-at]').first()).toBeAttached();
       expect(await fits()).toBe(true);
       await pickTime(page);
       await fillForm(page);
       expect(await fits()).toBe(true);
-      await dialog(page).locator('.bk-foot button').click();
+      await expect(dialog(page).locator('.bk-foot .q-btn')).toHaveText(button);
+      await dialog(page).locator('.bk-foot .q-btn').click();
       await expect(dialog(page).locator('.bk-done')).toBeVisible();
       expect(await fits()).toBe(true);
       expect(wire.cal.bookings[0].attendee.language).toBe(path.slice(1, 3));
-      expect(await dialog(page).innerText()).not.toMatch(/See you|invitation|calendar/);
+      expect(await dialog(page).innerText()).not.toMatch(/1:1 call|Guest|is booked|invitation|calendar/);
     });
   }
 
   test('a day of the week is never taken for an English word ("Do" is Thursday in German)', async ({ page }) => {
     await stubWire(page);
     await page.goto('/de/#book');
-    await expect(dialog(page).locator('.bk-h')).toHaveText('Wann passt es Ihnen?');
-    await expect(dialog(page).locator('.bk-wd')).toHaveText(['Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa', 'So']);
+    const names = ['So', 'Mo', 'Di', 'Mi', 'Do', 'Fr', 'Sa'];
+    await expect(dialog(page).locator('.bk-day small')).toHaveText(workdays(5).map((d) => names[new Date(d).getUTCDay()]));
   });
 
-  test('loads the picture of the picked day only, and only after the window opens', async ({ page }) => {
+  test('is one ticket from the first step to the last: the picked hour and the guest stand on it', async ({ page }) => {
     await stubWire(page);
-    const cubes: string[] = [];
-    page.on('request', (r) => { if (r.url().includes('/assets/book/')) cubes.push(new URL(r.url()).pathname.split('/').pop()!); });
+    await page.goto('/#book');
+    const top = dialog(page).locator('.bk-top');
+    await expect(top).toContainText('1:1 call');
+    await expect(top.locator('.bk-clock')).toHaveAttribute('aria-hidden', 'true'); // no hour yet, only its place
+    const at = await dialog(page).locator('[data-at]').first().innerText();
+    const digits = at.replace(/\s*[ap]m$/i, '');
+    await pickTime(page);
+    await expect(top.locator('.bk-clock.is-lit > span')).toHaveText(digits);
+    await fillForm(page);
+    await send(page);
+    await expect(dialog(page).locator('.bk-done')).toContainText('Ada Tester');
+    await expect(top.locator('.bk-clock.is-lit > span')).toHaveText(digits);
+    await expect(dialog(page).getByRole('heading', { name: 'Your call is booked' })).toBeFocused();
+  });
+
+  test('loads its picture only after the window opens', async ({ page }) => {
+    await stubWire(page);
+    const pics: string[] = [];
+    page.on('request', (r) => { if (r.url().includes('/assets/book/')) pics.push(new URL(r.url()).pathname.split('/').pop()!); });
     await page.goto('/contact/');
     await page.waitForLoadState('load');
-    expect(cubes).toEqual([]);
+    expect(pics).toEqual([]);
     await page.goto('/contact/#book');
     await page.reload();
-    const day = await dialog(page).locator('[data-day][aria-pressed="true"]').getAttribute('data-day');
-    await expect.poll(() => [...new Set(cubes)].sort()).toEqual([`${day!.slice(8)}.webp`, 'blank.webp'].sort());
+    await expect.poll(() => [...new Set(pics)]).toEqual(['host.webp']);
   });
 });
 
@@ -369,12 +389,12 @@ test.describe('Book a call dialog: measurement after consent', () => {
     await bookTheCall(page);
 
     // The test of the three openings is off (hero-test.ts), so no step names a version.
-    const props = { problem: 'funnel-drops', role: null, path: null, team_size: '20 to 100' };
+    const props = { problem: 'funnel-drops', role: null, path: null };
     await expect.poll(() => bookCalls(page)).toEqual([['trackBookStep1Submitted', props], ['trackBookBooked', props]]);
     await expect.poll(async () => (await gaEvents(page)).filter((e: unknown[]) => String(e[1]).startsWith('book_')).map((e: unknown[]) => e[1])).toEqual(['book_step1_submitted', 'book_booked']);
 
     const sent = JSON.stringify([await calls(page), await gaEvents(page)]);
-    for (const personal of ['Ada', 'ada@', 'Acme', LEAD_ID]) expect(sent).not.toContain(personal);
+    for (const personal of ['Ada', 'ada@', 'acme', LEAD_ID]) expect(sent).not.toContain(personal);
     // The click that opened the dialog is still counted as the Book a call CTA.
     expect((await calls(page)).filter((c) => c[0] === 'trackCtaClicked').map((c) => c[1]?.label)).toContain('Book a call');
   });
@@ -395,7 +415,7 @@ test.describe('Book a call dialog: measurement after consent', () => {
     expect(await counted()).toHaveLength(1);
   });
 
-  test('before consent the form and the booking send nothing', async ({ page }) => {
+  test('before consent the form and the booking are counted cookieless, with no personal data', async ({ page }) => {
     const wire = await stubWire(page);
     await page.goto('/');
     await page.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' })); // the consent bar waits while it would sit on the Home prompt
@@ -403,26 +423,22 @@ test.describe('Book a call dialog: measurement after consent', () => {
     await footerBook(page).scrollIntoViewIfNeeded();
     await footerBook(page).click();
     await bookTheCall(page);
-    await page.waitForTimeout(1000);
+    await expect.poll(async () => (await calls(page)).some((c) => c[0] === 'trackBookBooked')).toBe(true);
 
     expect(wire.leads).toHaveLength(1);
-    expect(await calls(page)).toEqual([]);
-    expect(await gaEvents(page)).toEqual([]);
-    expect(wire.analyticsChunk).toEqual([]);
-    expect(wire.gtm).toEqual([]);
+    expect(JSON.stringify([await calls(page), await gaEvents(page)])).not.toMatch(/ada|acme/i);
+    await expectCookieless(page);
   });
 
-  test('after the visitor declines the form and the booking send nothing', async ({ page }) => {
-    const wire = await stubWire(page);
+  test('after the visitor declines the form and the booking are counted cookieless', async ({ page }) => {
+    await stubWire(page);
     await page.goto('/');
     await page.evaluate(() => window.scrollTo({ top: 700, behavior: 'instant' })); // the consent bar waits while it would sit on the Home prompt
     await page.locator('#cookie-decline').click();
     await footerBook(page).scrollIntoViewIfNeeded();
     await footerBook(page).click();
     await bookTheCall(page);
-    await page.waitForTimeout(1000);
-    expect(await calls(page)).toEqual([]);
-    expect(wire.analyticsChunk).toEqual([]);
-    expect(wire.gtm).toEqual([]);
+    await expect.poll(async () => (await calls(page)).some((c) => c[0] === 'trackBookBooked')).toBe(true);
+    await expectCookieless(page);
   });
 });

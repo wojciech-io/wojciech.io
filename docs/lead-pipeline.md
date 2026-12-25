@@ -3,8 +3,12 @@
 What happens after someone sends the Book a call form, and
 what has to be set in Cloudflare for it to work. No CRM: leads live in
 Cloudflare D1, the Google Sheet reads them, and only the confirmation email to
-the visitor is automatic, plus the newsletter confirmation when they tick that
-box.
+the visitor is automatic.
+
+The form asks for a name, a work email and an optional topic. The domain of the
+work email stands for the company; behind a private address there is none, so the
+`company` column holds the name and the mails leave the company out. The endpoint
+still takes `company`, `teamSize` and `newsletter`, but the window does not send them.
 
 ## Flow
 
@@ -12,7 +16,7 @@ box.
 |---|---|---|
 | Time picked | Nothing is stored. The free times come from Cal.com's public API, read in the browser. | `apps/revolution-home/src/book-cal.ts` |
 | Form sent | Lead stored in D1, status `received`. Alert email to Wojciech. | `functions/api/lead.ts` |
-| Form sent with the newsletter box ticked | The sign-up app sends its usual confirmation email. Nobody is on the AI Espresso list until they click the link in it. Sending the form again does not send a second one. | `functions/_utils/newsletter.ts`, `apps/subscribe` |
+| A request with `newsletter: true` (the window has no such box since 2026-12-25) | The sign-up app sends its usual confirmation email. Nobody is on the AI Espresso list until they click the link in it. Sending the form again does not send a second one. | `functions/_utils/newsletter.ts`, `apps/subscribe` |
 | Right after | The browser books the picked time with Cal.com, with the lead id in `metadata.leadId`. If the lead could not be stored, the call is booked without it and the answers travel in the booking note. | `apps/revolution-home/src/book.tsx` |
 | Booked | Cal.com webhook sets status `booked`, stores time and Meet link, sends the confirmation (mail 1) with the meeting time. | `functions/api/cal-webhook.ts` |
 | Minute 10 to 13 | If there is still no booking, the confirmation goes out without a time. The brief is written (model reads the form and the company homepage). | `functions/api/leads/run.ts`, called by `apps/lead-cron` every 3 minutes |
@@ -31,6 +35,23 @@ a 256-bit random token, `noindex`, never cached, linked from nowhere, valid for
 Why the confirmation waits for the booking: the form is sent a moment before the
 booking exists, so a mail sent at that point could not name the meeting time and
 would be wrong when the time turns out to be taken.
+
+## The emails
+
+The words are in `functions/_utils/lead-mail.ts`, once, as the plain part. `functions/_utils/lead-mail-html.ts` sets
+them in the frame of the AI Espresso mails (`apps/subscribe/src/email/frame.ts`, see `docs/ai-espresso-email.md`).
+
+| Mail | To | Looks |
+|---|---|---|
+| Confirmation (mail 1), English or Polish | the visitor | HTML and plain text. With a time: the day and the hour in the visitor's time zone. Without: one button to the calendar |
+| Nowe zgłoszenie, Szkic gotowy, Brief nieudany | Wojciech, in Polish | HTML and plain text |
+| The draft with the brief link (mail 3) | the visitor, sent by Wojciech | plain text on purpose, it is a personal letter |
+| Calendar invitation, changes, cancellations | both | Cal.com's own template, not in this repo |
+
+The hour and the buttons are pictures in `public/images/email/call/`, because Gmail loads no web font: one picture for every
+quarter of a day, any other minute is live text. After a change to a button or the typeface run
+`node scripts/gen-lead-email-assets.mjs`, which also writes their widths to `functions/_utils/lead-mail-pics.ts`, and change
+the alt texts with it. The notes of the brief run are stored in English for the draft page and translated in `lead-mail.ts`.
 
 ## When Cal.com says no
 

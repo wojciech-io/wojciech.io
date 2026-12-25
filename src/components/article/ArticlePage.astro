@@ -7,7 +7,8 @@ import { chromeHref, chromeText } from '../../data/chrome';
 import { CAL_BOOKING_LINK, personName, SITE } from '../../data/site';
 import type { UiLocale } from '../../data/uiStrings';
 import { compareLabels } from '../../lib/compare';
-import { categoryName, comparisonOf, coverSlug } from '../../lib/insightIndex';
+import { comparisonOf, coverSlug } from '../../lib/insightIndex';
+import { topicName, topicsOf } from '../../lib/topics';
 import { insightLocaleLabels, insightSlug, readTime, type InsightPost } from '../../lib/insights';
 import { MODELS } from '../../data/models';
 import { articleFaq, modelsIn, serviceOf } from '../../lib/articleLinks';
@@ -51,6 +52,8 @@ const iso = (d: Date) => d.toISOString().slice(0, 10);
 // A comparison belongs to the hub at /compare/, so its way back up is that page rather than the general index.
 const isComparison = (post.data.models?.length ?? 0) > 0;
 const category = post.data.category;
+// The hub already says "comparisons", so a comparison does not repeat it one step down.
+const topic = topicsOf(post).find((name) => !(isComparison && name === 'comparisons'));
 const name = personName(locale);
 const updated = post.data.updatedAt && iso(post.data.updatedAt) !== iso(post.data.publishedAt) ? post.data.updatedAt : null;
 const models = modelsIn(post, MODELS, original);
@@ -84,7 +87,7 @@ const share = { url: canonicalURL, title: post.data.title, copyLabel: labels.cop
     <div class="z-ahero__tx">
       <nav class="z-crumbs" aria-label={t('Breadcrumb')}>
         <a href={at(isComparison ? '/compare/' : '/insights/')}>{isComparison ? (locale === 'en' ? 'All model comparisons' : hub.eyebrow) : t('Insights')}</a>
-        {category && <><Ph n="caret-right" s={12} class="flip" /><a href={`${at('/insights/')}?cat=${encodeURIComponent(category)}`}>{categoryName(category, locale as UiLocale)}</a></>}
+        {topic && <><Ph n="caret-right" s={12} class="flip" /><a href={`${at('/insights/')}?cat=${topic}`}>{topicName(topic, locale as UiLocale)}</a></>}
       </nav>
       <h1 class="t-h1" transition:name={`article-title-${slug}`} data-pagefind-weight="10"><Title text={post.data.title} /></h1>
       <p class="z-ahero__l" data-pagefind-weight="5">{post.data.description}</p>
@@ -189,7 +192,7 @@ const share = { url: canonicalURL, title: post.data.title, copyLabel: labels.cop
 </section>
 
 <script>
-  import { analyticsAllowed } from '../../utils/consent-banner';
+  import { measurementMode } from '../../utils/consent-banner';
 
   // Wired on astro:page-load: the ClientRouter swaps the body, so listeners of the last article are dropped first.
   let off: AbortController | null = null;
@@ -203,10 +206,10 @@ const share = { url: canonicalURL, title: post.data.title, copyLabel: labels.cop
 
     let analyticsModule: Promise<typeof import('../../utils/analytics')> | null = null;
     const withAnalytics = async (send: (a: typeof import('../../utils/analytics')) => void) => {
-      if (article.dataset.track === undefined || !analyticsAllowed()) return;
+      if (article.dataset.track === undefined || measurementMode() === 'off') return;
       analyticsModule ??= import('../../utils/analytics');
       const analytics = await analyticsModule;
-      analytics.initAfterConsent();
+      analytics.start(measurementMode() === 'full');
       send(analytics);
     };
     const slug = article.dataset.slug ?? '';

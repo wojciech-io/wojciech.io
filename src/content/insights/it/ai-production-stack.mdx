@@ -1,0 +1,153 @@
+---
+title: "Lo stack AI che uso davvero in produzione"
+description: "Tutti gli strumenti AI che uso con clienti e prodotti: quali si sono guadagnati il posto, quali ho tolto e come lavora l'insieme."
+publishedAt: "2026-05-22"
+tags:
+  - AI
+  - Stack
+  - Tools
+  - Production
+  - Claude Code
+featured: false
+draft: false
+coverType: "system"
+coverImage: "/images/insights/ai-production-stack.webp"
+category: "AI Systems"
+tldr:
+  - "Lo stack ha quattro strati: ragionamento, esecuzione, ricerca, CRM e dati. Ognuno ha un compito preciso e un motivo chiaro per esserci."
+  - "Quello che ho tolto conta quanto quello che è rimasto: Zapier, Notion AI e vari strumenti di arricchimento non hanno retto il lavoro vero."
+  - "La prova per ogni strumento AI: migliora il risultato o sposta soltanto il lavoro?"
+locale: "it"
+translationOf: "ai-production-stack"
+---
+
+C'è una versione di questo articolo che non scriverò: quella con 47 strumenti, la tabella di confronto e il voto in decimi. L'hai già letta. Non è servita.
+
+Questa è un'altra cosa: tutti gli strumenti AI che ho ora in produzione, il compito preciso di ognuno e perché si è guadagnato il posto. Ti dico anche cosa ho tolto, che di solito è più utile dell'elenco di ciò che resta.
+
+Una premessa: distinguo tra strumenti che **migliorano il risultato** e strumenti che **spostano soltanto il lavoro**. I primi restano. I secondi ti mangiano il tempo e ti fanno sentire produttivo senza risolvere nulla.
+
+<KeyTakeaway
+  title="La prova"
+  body="Uno strumento resta solo se migliora la qualità del risultato, accorcia le decisioni o rende più affidabile il contesto. Se si limita a mettere un'interfaccia più bella su un processo manuale, si toglie."
+/>
+
+---
+
+## Lo stack, strato per strato
+
+<ProcessFlow
+  direction="vertical"
+  steps={[
+    { tag: "Strato 1", label: "Ragionamento", body: "Claude Sonnet e Opus per diagnosi complesse, analisi dell'ICP e architettura GTM. Si usa quando bisogna tenere insieme vincoli in conflitto e arrivare a una conclusione difendibile." },
+    { tag: "Strato 2", label: "Esecuzione", body: "Claude Code fa girare gli agenti: ricerca, arricchimento, bozze di contenuti, classificazione nel CRM. È lo strato che trasforma l'intelligenza in lavoro consegnato." },
+    { tag: "Strato 3", label: "Ricerca", body: "Exa MCP per la ricerca web in tempo reale. Automazione del browser per le pagine che bloccano i crawler. Perplexity per una ricerca di base già sintetizzata." },
+    { tag: "Strato 4", label: "CRM e dati", body: "HubSpot MCP per le operazioni sul CRM. GA4 e Amplitude come fonti di dati su cui ragiona il primo strato." }
+  ]}
+/>
+
+### Strato 1: ragionamento
+
+[Claude Sonnet e Opus](https://www.anthropic.com/claude) per le diagnosi complesse: analisi dell'ICP, revisione di architetture GTM, sintesi del posizionamento. Cioè tutto quello che richiede di tenere insieme più vincoli e arrivare a una conclusione difendibile, non solo di indovinare la parola successiva più probabile.
+
+Non uso Claude per tutto. Bozze di routine, riscritture semplici, ricerche dirette: niente di questo ha bisogno dello strato di ragionamento. Usare Opus per riscrivere l'oggetto di un'email è come appendere un quadro con una chiave dinamometrica.
+
+La prova: *posso arrivare alla stessa risposta senza?* Se sì, non lo uso. Se il compito richiede davvero di ragionare, cioè pesare alternative, conciliare segnali in conflitto o costruire un argomento coerente da elementi sparsi, allora ci ricorro.
+
+### Strato 2: esecuzione
+
+[Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview) fa girare gli agenti. Ricerca, arricchimento, bozze a partire da un audit, classificazione nel CRM: passa tutto da qui. È lo strumento che rende di più, e non perché sia il più intelligente. È quello che collega l'intelligenza al lavoro consegnato.
+
+La configurazione che conta: un `CLAUDE.md` per cliente, strumenti MCP per accedere ai dati, skill per le singole attività. Ne ho scritto nell'articolo sullo [stack outbound nei dettagli](/it/insights/claude-code-vs-clay/) e in quello su [come funziona nei progetti con i clienti](/it/insights/claude-code-client-gtm/). In breve: con un buon contesto Claude Code fa un lavoro per cui prima serviva un team.
+
+**Cursor** per il codice che deve vivere in un repo. Quando costruisco un server MCP, estendo un Cloudflare Worker o rilascio una funzione di un mio prodotto, modifico in Cursor. Claude Code si occupa del pensiero e del lavoro da agente, Cursor dell'integrazione con l'IDE e della revisione dei diff.
+
+Non sono doppioni. Claude Code è un operatore, Cursor è un editor. Lavori diversi, contesti diversi.
+
+### Strato 3: ricerca
+
+[Exa](https://exa.ai/) per la ricerca web in tempo reale mentre gira un agente. È fatto per gli LLM: ricerca semantica, risposte pulite, nessuna lotta con i blocchi dei crawler. Dopo qualche mese ha sostituito Brave Search nel mio stack, perché sulle aziende i risultati sono costantemente migliori.
+
+**MCP di automazione del browser** (basato su Playwright) per le pagine che bloccano lo scraping normale: pagine aziendali su LinkedIn, alcune pagine prezzi SaaS, segnali su Glassdoor. Non serve per scansioni di massa. Serve per le poche pagine preziose di ogni progetto in cui la ricerca non basta.
+
+[Perplexity](https://www.perplexity.ai/) per una ricerca di base veloce su settori, mercati o temi tecnici, quando mi serve un punto di partenza già sintetizzato e non un elenco di risultati. Lo tratto come un generatore di briefing, non come una fonte. Quello che conta, lo verifico.
+
+### Strato 4: CRM e dati
+
+L'MCP di [HubSpot](https://www.hubspot.com/) per le operazioni sul CRM: leggere contatti e aziende, classificarli secondo l'ICP, segnalare problemi nei dati, preparare le modifiche. Prima era quasi tutto manuale e disomogeneo. Con l'MCP la logica di classificazione è sempre la stessa e si può verificare.
+
+**GA4 e Amplitude** per le analisi, senza alcuno strato AI sopra. Sono i dati su cui ragiona Claude. Esporto i report o uso direttamente la GA4 Data API, poi gli passo i dati strutturati. «Ecco gli ultimi 90 giorni di acquisizione per canale e di conversione per coorte: qual è la diagnosi?» È un compito che gli riesce bene quando i dati sono puliti.
+
+---
+
+## Cosa ho tolto
+
+<Comparison
+  left="Sostituito"
+  right="Sostituito da"
+  leftItems={[
+    "Zapier: flussi visuali, fragile quando si complica",
+    "Notion AI: poco contesto, testi generici",
+    "Arricchimento con Apollo/Clearbit: a crediti, ragionamento superficiale",
+    "GPT-4 / Gemini: nessun compito proprio in questo stack"
+  ]}
+  rightItems={[
+    "Server MCP: si controllano, si versionano e non si rompono se cambia l'autenticazione",
+    "Claude con tutto il contesto: ragiona sull'intera struttura",
+    "Agente di ricerca: risultati migliori per il mio caso",
+    "Claude (un solo strato di ragionamento, coerente e con compiti chiari)"
+  ]}
+/>
+
+È la parte che di solito manca nelle rassegne sugli stack AI.
+
+**Zapier**: sostituito dai server MCP. Zapier è ottimo per collegare app senza codice, ma ogni flusso complesso che ho provato a costruirci è diventato un problema di manutenzione. I server MCP chiedono più lavoro all'inizio e un po' di codice, però si controllano, si versionano e non si rompono quando un'app cambia l'autenticazione.
+
+**Notion AI**: non ha mai giustificato il suo posto. I testi erano generici. Il contesto si fermava alla pagina aperta, quindi non poteva ragionare su tutte le mie note. Scrivo in Notion, ma penso con Claude.
+
+**Arricchimento con Apollo/Clearbit**: sostituito, nel mio caso specifico, dall'agente di ricerca. Su grandi volumi e con un team di vendita i crediti hanno ancora senso. Per la qualità di ricerca e la personalizzazione che mi servono con i clienti, l'agente dà risultati migliori a un costo più basso.
+
+**GPT-4 / Gemini**: al momento non li uso. Sono buoni modelli. Ma lo stack è già coerente, e uno in più senza un compito preciso aggiunge decisioni e nessuna qualità. La domanda non è «è un buon modello?», ma «fa qualcosa che il mio stack non fa già?».
+
+---
+
+## La logica di fondo
+
+Lo stack non è un elenco di strumenti. È un insieme di decisioni su **dove sta l'intelligenza nel processo** e **di cosa risponde ogni strato**.
+
+Ragionamento: ha il giudizio, fa la diagnosi, stabilisce la logica.
+Esecuzione: fa il lavoro, produce il risultato, tiene aggiornato il contesto.
+Ricerca: rifornisce gli altri strati di dati dal mondo reale.
+Dati: conservano la traccia di ciò che è successo e di cosa significa.
+
+Ogni strumento si guadagna il posto facendo uno di questi lavori meglio dell'alternativa. Quando smette, perché il risultato peggiora, la manutenzione costa di più o c'è di meglio, si toglie.
+
+<DoDont
+  doLabel="Resta"
+  dontLabel="Si toglie"
+  do={[
+    "Dà un risultato misurabilmente migliore del lavoro a mano",
+    "Accorcia le decisioni o rende più affidabile il contesto",
+    "Chi lo usa può controllarlo, versionarlo e mantenerlo",
+    "Ha un compito che nessun altro strumento dello stack svolge"
+  ]}
+  dont={[
+    "Mette un'interfaccia più bella su un processo manuale senza migliorare il risultato",
+    "Aggiunge decisioni senza aggiungere qualità",
+    "Si rompe quando cambiano l'autenticazione o l'API del fornitore",
+    "Duplica qualcosa che un altro strato copre già"
+  ]}
+/>
+
+Lo stack cambierà. Una parte di questo elenco tra sei mesi non ci sarà più. Va bene così. La logica di fondo resta la stessa.
+
+<Tabs labels={["Ragionamento", "Esecuzione", "Ricerca", "CRM e dati"]}>
+  <Fragment slot="0">Claude Sonnet e Opus per diagnosi complesse: analisi dell'ICP, revisione di architetture GTM, sintesi del posizionamento. La prova: posso arrivare alla stessa risposta senza? Se sì, non serve. Se bisogna ragionare tra vincoli in conflitto, lo strato è questo.</Fragment>
+  <Fragment slot="1">Claude Code fa girare gli agenti: ricerca, arricchimento, bozze, classificazione nel CRM. Cursor copre la parte IDE. Non sono doppioni: Claude Code è un operatore, Cursor è un editor.</Fragment>
+  <Fragment slot="2">Exa MCP per la ricerca web in tempo reale. Automazione con Playwright per le pagine bloccate. Perplexity per una ricerca di base sintetizzata, come briefing e non come fonte.</Fragment>
+  <Fragment slot="3">HubSpot MCP per le operazioni sul CRM. GA4 e Amplitude come dati su cui ragiona il primo strato. Entrano dati puliti, esce una diagnosi strutturata.</Fragment>
+</Tabs>
+
+---
+
+Se stai costruendo uno stack AI per il GTM e vuoi un secondo parere su cosa tenere e cosa togliere, [prenota una call](/it/contact/).

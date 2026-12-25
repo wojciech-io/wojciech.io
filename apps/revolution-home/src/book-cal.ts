@@ -5,9 +5,8 @@
 const API = 'https://api.cal.com/v2';
 const USER = 'wojciech-luszczynski';
 const EVENT = '30-minutes';
-/** The grid shows two pages of five weeks. */
-export const WEEKS = 5;
-export const PAGES = 2;
+/** How far ahead the free times are read. */
+const DAYS_AHEAD = 70;
 const SLOTS_TIMEOUT_MS = 12_000;
 /** Longer: giving up on a booking that did go through is the expensive mistake. */
 const BOOK_TIMEOUT_MS = 25_000;
@@ -18,8 +17,6 @@ export const dayKey = (at: number, timeZone: string): string =>
 /** Noon UTC of a day key: far from midnight, so adding days and formatting in UTC never slips. */
 export const noon = (key: string): Date => new Date(`${key}T12:00:00Z`);
 export const addDays = (key: string, n: number): string => new Date(+noon(key) + n * 86_400_000).toISOString().slice(0, 10);
-export const mondayOf = (key: string): string => addDays(key, -((noon(key).getUTCDay() + 6) % 7));
-export const pageOf = (key: string, monday: string): number => Math.max(0, Math.min(PAGES - 1, Math.floor((+noon(key) - +noon(monday)) / 86_400_000 / (WEEKS * 7))));
 
 export type Days = Record<string, number[]>;
 export function byDay(times: number[], timeZone: string): Days {
@@ -28,22 +25,26 @@ export function byDay(times: number[], timeZone: string): Days {
   for (const t of times) (days[f.format(t)] ??= []).push(t);
   return days;
 }
-/** Morning, afternoon, evening. */
-export function parts(times: number[], timeZone: string): [number[], number[], number[]] {
-  const f = new Intl.DateTimeFormat('en-GB', { timeZone, hour: '2-digit', hourCycle: 'h23' });
-  const out: [number[], number[], number[]] = [[], [], []];
-  for (const t of times) {
-    const h = Number(f.format(t));
-    out[h < 12 ? 0 : h < 17 ? 1 : 2].push(t);
+/**
+ * What the window shows of the free times: working days and full hours, so a day is one short list. A visitor for whom
+ * nothing is left that way (another time zone, a full calendar) gets every free time instead.
+ */
+export function offer(days: Days, timeZone: string): Days {
+  const f = new Intl.DateTimeFormat('en-GB', { timeZone, minute: 'numeric' });
+  const out: Days = {};
+  for (const [k, list] of Object.entries(days)) {
+    if (noon(k).getUTCDay() % 6 === 0) continue;
+    const full = list.filter((t) => Number(f.format(t)) === 0);
+    out[k] = full.length ? full : list;
   }
-  return out;
+  return Object.keys(out).length ? out : days;
 }
 
 /* ---- the two calls ---- */
-/** Every free time from today to the end of the grid. Throws when Cal.com does not answer or answers something else. */
+/** Every free time from today to DAYS_AHEAD days on. Throws when Cal.com does not answer or answers something else. */
 export async function loadTimes(now = Date.now()): Promise<number[]> {
   const from = new Date(now).toISOString().slice(0, 10);
-  const q = new URLSearchParams({ eventTypeSlug: EVENT, username: USER, start: from, end: addDays(from, WEEKS * PAGES * 7), timeZone: 'UTC' });
+  const q = new URLSearchParams({ eventTypeSlug: EVENT, username: USER, start: from, end: addDays(from, DAYS_AHEAD), timeZone: 'UTC' });
   const r = await fetch(`${API}/slots?${q}`, { headers: { 'cal-api-version': '2024-09-04' }, signal: AbortSignal.timeout(SLOTS_TIMEOUT_MS) });
   if (!r.ok) throw new Error(`slots: ${r.status}`);
   const { data } = (await r.json()) as { data?: Record<string, { start: string }[]> };

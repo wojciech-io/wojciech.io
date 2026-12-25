@@ -7,15 +7,17 @@
  * Markup contract: #cookie-banner (its data-state flips between "hidden" and
  * "shown"), #cookie-accept, #cookie-decline, and any number of
  * [data-consent-open] controls that bring the banner back. The choice lives in
- * localStorage under `cookie-consent` as "accepted" or "declined". GA4 and
- * PostHog stay off until it says "accepted"; ConsentAnalytics.astro reads the
- * same key.
+ * localStorage under `cookie-consent` as "accepted" or "declined". Without
+ * "accepted" GA4 and PostHog run cookieless (no cookies, no identifier in the
+ * browser); with it they store what they need. ConsentAnalytics.astro reads the
+ * same state through measurementMode().
  *
  * Clicks are delegated from the document, because Astro's ClientRouter replaces
  * the banner on every client-side navigation and a listener on the old element
  * would go with it.
  */
 
+import { setAnalyticsStorage } from './gtag';
 import { GA_DISABLE_FLAG as GA_DISABLE, measurementAllowed } from './measurement';
 
 const COOKIE_KEY = 'cookie-consent';
@@ -42,17 +44,31 @@ function storeConsent(choice: Choice): void {
   }
 }
 
+/** Do Not Track or Global Privacy Control. */
+function asksNotToBeTracked(): boolean {
+  const n = navigator as Navigator & { globalPrivacyControl?: boolean };
+  return n.doNotTrack === '1' || n.globalPrivacyControl === true;
+}
+
+export type Mode = 'full' | 'cookieless' | 'off';
+
 /**
- * The one question every analytics caller asks: did the visitor accept, and does this visit count (utils/measurement.ts)?
- * Consent first, so a visit that is not measured can never switch anything on.
+ * The one question every analytics caller asks. 'off': the visit does not count (utils/measurement.ts), or the
+ * browser asks not to be tracked and the visitor has not accepted. 'full': the visitor accepted. 'cookieless':
+ * everybody else, undecided or declined: counted, with nothing stored in the browser.
  */
-export const analyticsAllowed = (): boolean => readConsent() === 'accepted' && measurementAllowed();
+export function measurementMode(): Mode {
+  if (!measurementAllowed()) return 'off';
+  if (readConsent() === 'accepted') return 'full';
+  return asksNotToBeTracked() ? 'off' : 'cookieless';
+}
 
 async function initAnalytics() {
-  if (!analyticsAllowed()) return;
+  if (measurementMode() !== 'full') return;
   (window as unknown as Record<string, unknown>)[GA_DISABLE] = false;
-  const { initAfterConsent } = await import('./analytics');
-  initAfterConsent();
+  setAnalyticsStorage(true);
+  const { start } = await import('./analytics');
+  start(true);
 }
 
 /** Google Analytics sets its cookies on the registrable domain, so each parent domain is tried. */
@@ -64,22 +80,25 @@ function clearAnalyticsStorage(): void {
     for (const domain of domains) document.cookie = `${name}=; max-age=0; path=/${domain}`;
   }
   try {
-    for (const key of Object.keys(localStorage)) if (/^ph_/.test(key)) localStorage.removeItem(key);
+    for (const store of [localStorage, sessionStorage]) {
+      for (const key of Object.keys(store)) if (/^ph_/.test(key)) store.removeItem(key);
+    }
   } catch {
     /* storage blocked: nothing was stored */
   }
 }
 
 /**
- * Takes an earlier yes back: both tools stop on this page and what they stored
- * in this browser is removed. `choice` is what is remembered afterwards; null
+ * Takes an earlier yes back: both tools return to cookieless on this page and
+ * what they stored in this browser is removed. `choice` is what is remembered afterwards; null
  * makes the banner ask again on the next visit.
  */
 export async function withdrawConsent(choice: 'declined' | null = 'declined'): Promise<void> {
   const had = readConsent() === 'accepted';
   storeConsent(choice);
   if (!had) return;
-  (window as unknown as Record<string, unknown>)[GA_DISABLE] = true;
+  setAnalyticsStorage(false);
+  (window as unknown as Record<string, unknown>)[GA_DISABLE] = measurementMode() === 'off';
   window.dispatchEvent(new Event('analytics-consent-withdrawn'));
   try {
     const { optOut } = await import('./analytics');
@@ -108,7 +127,7 @@ function coversPrompt(): boolean {
 
 /**
  * Asks once the visitor has had a look: on the first scroll, or after a few seconds without one, and
- * never on top of the Home prompt. Nothing is measured before the answer either way.
+ * never on top of the Home prompt. Until the answer the visit is counted cookieless.
  */
 const ASK_AFTER = 3500;
 const CLEAR = 24;

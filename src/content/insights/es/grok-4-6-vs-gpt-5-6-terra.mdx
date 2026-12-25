@@ -1,0 +1,172 @@
+---
+title: "Grok 4.6 cuesta lo mismo que GPT-5.6 Terra en la entrada y la mitad en la salida. Su recargo por contexto largo empieza en 200K."
+seoTitle: "Grok 4.6 y GPT-5.6 Terra: misma entrada, mitad de salida"
+description: "Grok 4.6 obtiene 44 y Terra, 42, a $2 / $6 frente a $2 / $12. Duplica todas las tarifas cuando el prompt llega a 200K tokens y se detiene en 500K."
+publishedAt: "2026-09-16"
+updatedAt: "2026-12-22"
+tags:
+  - AI
+  - OpenAI
+  - AI Systems
+models:
+  - "Grok 4.6"
+  - "GPT-5.6 Terra"
+category: "AI Systems"
+coverType: "chart"
+featured: false
+draft: false
+sources:
+  - url: "https://docs.x.ai/docs/models"
+    checkedAt: "2026-09-16"
+  - url: "https://docs.x.ai/docs/guides/reasoning"
+    checkedAt: "2026-09-16"
+  - url: "https://developers.openai.com/api/docs/models/gpt-5.6-terra"
+    checkedAt: "2026-09-16"
+  - url: "https://developers.openai.com/api/docs/guides/reasoning"
+    checkedAt: "2026-09-16"
+  - url: "https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v4-3"
+    checkedAt: "2026-09-16"
+  - url: "https://artificialanalysis.ai/methodology"
+    checkedAt: "2026-09-16"
+tldr:
+  - "En el Intelligence Index v4.3 de Artificial Analysis, Grok 4.6 de SpaceXAI con razonamiento alto obtiene 44.41 y GPT-5.6 Terra con el esfuerzo máximo, 42.25. Unos dos puntos a favor de Grok."
+  - "Los dos cuestan $2 por millón de tokens de entrada. Grok 4.6 cobra $6 por la salida frente a los $12 de Terra, y Terra cobra $0.20 por la entrada en caché frente a los $0.50 de Grok. Por debajo de 200K tokens, Terra solo es más barato cuando los tokens en caché superan a los de salida en más de 20 a 1."
+  - "Los límites de contexto largo son distintos. Grok 4.6 duplica todas las tarifas para la petición entera en cuanto el prompt llega a 200K tokens, y su ventana termina en 500K. El recargo de Terra empieza por encima de 272K y su ventana llega a 1.050.000."
+  - "Terra es más rápido, 98.8 tokens de salida por segundo frente a 57.7. Grok es la opción por defecto más barata por debajo de 200K; Terra gana en bucles con muchísima caché, en trabajo sensible a la latencia y en prompts entre 200K y 272K o de más de 500K."
+faq:
+  - q: "¿Es Grok 4.6 mejor que GPT-5.6 Terra?"
+    a: "Un poco, en los benchmarks publicados. El Intelligence Index v4.3 de Artificial Analysis da 44.41 a Grok 4.6 con razonamiento alto y 42.25 a GPT-5.6 Terra con el esfuerzo máximo. Terra es bastante más rápido, 98.8 tokens de salida por segundo frente a los 57.7 de Grok, y su ventana de contexto es más del doble."
+  - q: "¿Cuál es más barato, Grok 4.6 o GPT-5.6 Terra?"
+    a: "Por debajo de 200K tokens, normalmente Grok 4.6. Los dos cuestan $2 por millón de tokens de entrada, Grok cobra $6 por la salida frente a los $12 de Terra, y Terra cobra $0.20 por la entrada en caché frente a los $0.50 de Grok. Terra solo sale más barato cuando los tokens en caché superan a los de salida en más de 20 a 1. Con la mezcla 7:2:1 de Artificial Analysis entre caché, entrada nueva y salida, Grok cuesta $1.35 por millón frente a $1.74. Entre 200K y 272K tokens de prompt Terra es más barato, porque el recargo de Grok ya ha empezado y el de Terra no."
+  - q: "¿Cómo cobra Grok 4.6 los prompts largos?"
+    a: "La página del modelo de SpaceXAI lista Grok 4.6 a $2 de entrada, $0.50 en caché y $6 de salida por debajo de 200K tokens de prompt, y a $4, $1 y $12 desde 200K, aplicado a todos los tokens de la petición. La ventana de contexto es de 500K tokens. El recargo de GPT-5.6 Terra empieza más tarde, por encima de 272K tokens de entrada, a 2x la entrada y 1.5x la salida, y su ventana es de 1.050.000 tokens."
+  - q: "¿Uso Grok 4.6 o GPT-5.6 Terra?"
+    a: "Grok 4.6 para trabajo por debajo de 200K tokens en el que la salida sea una parte real de la factura, porque cuesta la mitad en la salida y va dos puntos de índice por delante. Terra para bucles de agente con más de 20 tokens en caché por token de salida, para trabajo sensible a la latencia, para prompts entre 200K y 272K tokens, donde Grok ya ha duplicado y Terra no, y para todo lo que supere la ventana de 500K de Grok."
+coverImage: "/images/insights/grok-4-6-vs-gpt-5-6-terra.webp"
+locale: "es"
+translationOf: "grok-4-6-vs-gpt-5-6-terra"
+---
+
+<Callout type="note" title="GPT-6.1 Terra ha sustituido a GPT-5.6 Terra">
+  OpenAI lanzó GPT-6.1 Terra el 26 de octubre de 2026 a $1 / $5 por millón de tokens, frente a los $2 / $12 del modelo de abajo. En el Intelligence Index v5.1 obtiene 47 a $1.08 por tarea del índice. Todo lo que sigue describe GPT-5.6 Terra.
+</Callout>
+
+Grok 4.6 y GPT-5.6 Terra cobran los dos $2 por millón de tokens de entrada y están a dos puntos en el índice. Todo lo que hay más allá de esos dos números está construido de otra forma. Cuál te sale más barato depende de cuánto de tu trabajo esté en caché, cuánto sea salida y lo largos que sean tus prompts.
+
+<DataTable
+  columns={[
+    { key: "row", label: "" },
+    { key: "grok", label: "Grok 4.6", align: "center", mono: true },
+    { key: "terra", label: "GPT-5.6 Terra", align: "center", mono: true }
+  ]}
+  rows={[
+    { row: "Entrada / salida por 1M", grok: "$2 / $6", terra: "$2 / $12" },
+    { row: "Entrada en caché por 1M", grok: "$0.50", terra: "$0.20" },
+    { row: "Límite de contexto largo", grok: "200K tokens de prompt", terra: "272K tokens de entrada" },
+    { row: "Precio pasado el límite, entrada / salida", grok: "$4 / $12", terra: "$4 / $18" },
+    { row: "Ventana de contexto", grok: "500K", terra: "1.050.000" },
+    { row: "Intelligence Index v4.3", grok: "44.41 (high)", terra: "42.25 (max)" },
+    { row: "Velocidad de salida, tokens/s", grok: "57.7", terra: "98.8" },
+    { row: "Precio combinado por 1M", grok: "$1.35", terra: "$1.74" },
+    { row: "Coste de ejecutar el índice completo", grok: "$2.352", terra: "$2.501" }
+  ]}
+  highlight={[0, 2]}
+  caption="Precios, límites y contexto de la documentación de modelos de SpaceXAI y de la página de GPT-5.6 Terra de OpenAI. Índice con dos decimales del anuncio de la v4.3 de Artificial Analysis; velocidad, precio combinado y coste de ejecución de sus páginas de modelos. Consultado el 16 de septiembre de 2026."
+/>
+
+## A dos puntos, y cerca en coste total
+
+Grok 4.6 con razonamiento alto obtiene **44.41** en el Intelligence Index v4.3 y Terra con el esfuerzo máximo, **42.25**. Yo lo llamaría una ventaja pequeña de Grok.
+
+Ejecutar el índice completo le costó a Artificial Analysis $2.352 con Grok y $2.501 con Terra, alrededor de un 6% de diferencia. De media, en una mezcla amplia de tareas, los dos cuestan más o menos lo mismo, pero ninguna carga concreta es una media, y en cualquiera de ellas las listas de precios se separan enseguida.
+
+## El trabajo con mucha salida favorece a Grok
+
+Los dos cobran $2 por millón de tokens de entrada. En la salida, **Grok 4.6 cobra $6 y Terra, $12**.
+
+El trabajo que escribe mucho en relación con lo que lee sale bastante más barato con Grok. Los casos evidentes son los textos largos y la generación de código.
+
+## Terra necesita mucha caché para ganar
+
+En la entrada en caché es donde Terra se defiende: **$0.20 por millón frente a los $0.50 de Grok**.
+
+La entrada cuesta lo mismo en los dos, así que la factura depende de dos diferencias. Grok cobra $0.30 más por millón de tokens en caché y $6 menos por millón de tokens de salida. Terra solo sale más barato cuando los tokens en caché superan a los de salida en **más de 20 a 1**.
+
+Ese límite está más lejos de lo que parece. El precio combinado de Artificial Analysis supone siete tokens en caché por cada token de salida, y con esa mezcla Grok sigue siendo más barato, $1.35 por millón frente a $1.74.
+
+Algunos bucles de agente sí lo cruzan. Uno que relee un contexto de 100K tokens en cada turno y escribe una respuesta de 2.000 tokens va a 50 a 1. Por turno son unos 6.2 céntimos con Grok y 4.4 céntimos con Terra, sin contar la entrada nueva, que cuesta lo mismo en los dos.
+
+El razonamiento vuelve a bajar la proporción. OpenAI cobra los tokens de razonamiento de Terra como salida. La documentación de xAI solo dice que los de Grok se cobran como parte del consumo total, así que comprueba una factura antes de darlo por hecho. Si también se cobran como salida, el mismo bucle razonando 10.000 tokens por turno baja a unos 8 a 1, y Grok vuelve a ser más barato.
+
+<KeyPoint title="Lo esencial">
+  Por debajo de 200K tokens, calcula una proporción antes que cualquier otra cosa de las listas de precios: tokens en caché por token de salida, razonamiento incluido. Por debajo de 20 a 1, Grok 4.6 es más barato. Por encima, Terra.
+</KeyPoint>
+
+## Los dos límites de contexto largo
+
+Los dos proveedores aplican un recargo a la petición entera cuando el prompt es largo. Trazan el límite en sitios distintos.
+
+La documentación de SpaceXAI lista Grok 4.6 a sus tarifas estándar por debajo de 200K tokens de prompt, y a **$4 de entrada, $1 en caché y $12 de salida en cuanto el prompt llega a 200K**, para todos los tokens de la petición. La ventana de contexto termina en **500K**.
+
+La página de Terra de OpenAI pone el límite en **272K tokens de entrada**, donde toda la petición pasa a 2x la entrada y 1.5x la salida: $4 / $18. La ventana llega a 1.050.000.
+
+Eso crea cuatro zonas:
+
+- **Por debajo de 200K:** la entrada está igualada en $2. Grok es más barato en la salida, Terra en la caché, y decide la proporción de 20 a 1.
+- **De 200K a 272K:** Grok se ha duplicado a $4 / $12. Terra sigue en $2 / $12. **Terra es más barato.**
+- **De 272K a 500K:** los dos con recargo, Grok a $4 / $12 y Terra a $4 / $18. Grok es más barato en la salida.
+- **Más de 500K:** solo Terra admite el prompt.
+
+La parte de OpenAI está en [el escalón de precio de los 272K](/es/insights/openai-272k-long-context-pricing-vs-claude/), y la versión de SpaceXAI es la misma idea con el escalón más abajo.
+
+## La velocidad favorece a Terra
+
+Terra genera **98.8 tokens de salida por segundo** y Grok 4.6, **57.7**, así que Terra es alrededor de un 70% más rápido. En todo lo que una persona espera, esa diferencia se nota en cada respuesta.
+
+## Cuál usaría yo
+
+<DataTable
+  columns={[
+    { key: "work", label: "El trabajo" },
+    { key: "pick", label: "Modelo", mono: true },
+    { key: "why", label: "Por qué" }
+  ]}
+  rows={[
+    { work: "La salida es una parte real de la factura, prompts de menos de 200K", pick: "Grok 4.6", why: "La mitad de precio en la salida, y dos puntos de índice por delante." },
+    { work: "Bucles con más de 20 tokens en caché por token de salida", pick: "GPT-5.6 Terra", why: "La entrada en caché a $0.20 frente a $0.50 pesa más que el precio de salida." },
+    { work: "Prompts de entre 200K y 272K tokens", pick: "GPT-5.6 Terra", why: "Grok ha duplicado todas las tarifas; Terra todavía no." },
+    { work: "Prompts de más de 500K tokens", pick: "GPT-5.6 Terra", why: "La ventana de Grok 4.6 termina en 500K." },
+    { work: "Trabajo interactivo sensible a la latencia", pick: "GPT-5.6 Terra", why: "98.8 frente a 57.7 tokens por segundo." }
+  ]}
+  caption="Cerca en capacidad y en coste total de ejecución. Deciden la proporción de caché, la longitud del prompt y la latencia que necesitas."
+/>
+
+Para Terra frente a los niveles con los que se suele comparar, mira [Terra frente a Sonnet 5](/es/insights/claude-sonnet-5-vs-gpt-5-6-terra/) y [Fable 5.1 frente a Terra](/es/insights/gpt-6-astra-vs-claude/).
+
+## Qué me haría cambiar de opinión
+
+Que se mueva cualquiera de los dos límites de contexto largo. Los umbrales de 200K y 272K son decisiones de precio, y deciden toda una franja de cargas de trabajo.
+
+Una mejora de velocidad en Grok 4.6. La ventaja más clara de Terra es ser un 70% más rápido.
+
+El coste por tarea medido en un bucle de agente real. El límite de 20 a 1 es aritmética sobre precios de tarifa, y el número de tokens que cada modelo gasta de verdad en la misma tarea puede moverlo en cualquier sentido.
+
+## Preguntas que me han hecho
+
+### ¿Es Grok 4.6 mejor que GPT-5.6 Terra?
+
+Un poco: 44.41 frente a 42.25 en el Intelligence Index v4.3. Terra es más rápido y su ventana de contexto es más del doble.
+
+### ¿Cuál es más barato, Grok 4.6 o GPT-5.6 Terra?
+
+Por debajo de 200K tokens, normalmente Grok 4.6: los mismos $2 de entrada y la mitad de precio en la salida. Terra es más barato cuando los tokens en caché superan a los de salida en más de 20 a 1, y en prompts de entre 200K y 272K tokens.
+
+### ¿Cómo cobra Grok 4.6 los prompts largos?
+
+Por debajo de 200K tokens de prompt cuesta $2 / $0.50 / $6. Desde 200K, todos los tokens de la petición cuestan $4 / $1 / $12, y la ventana termina en 500K. El recargo de Terra empieza por encima de 272K.
+
+### ¿Uso Grok 4.6 o GPT-5.6 Terra?
+
+Grok 4.6 para trabajo por debajo de 200K tokens en el que la salida sea una parte real de la factura. Terra para bucles con más de 20 tokens en caché por token de salida y para trabajo sensible a la latencia. Terra también gana en prompts de entre 200K y 272K tokens, y en todo lo que pase de 500K.
+
+Si estás ajustando la estructura de precios de un modelo a tu propia mezcla de tokens, [la página de contacto](/es/contact/) es la vía más rápida para hablar conmigo.

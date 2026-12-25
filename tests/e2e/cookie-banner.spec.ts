@@ -1,5 +1,7 @@
 import { test, expect, type Page } from '@playwright/test';
 
+import { expectCookieless } from './consent-state';
+
 const BASE_URL = process.env.BASE_URL ?? 'http://localhost:4321';
 const pageUrl = (path: string) => new URL(path, BASE_URL).toString();
 const COOKIE_KEY = 'cookie-consent';
@@ -66,26 +68,19 @@ test.describe('Cookie banner', () => {
     await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'hidden');
   });
 
-  test('does not call analytics before consent', async ({ page }) => {
-    const analyticsRequests: string[] = [];
-    page.on('request', (request) => {
-      const requestUrl = request.url();
-      if (
-        requestUrl.includes('api-eu.mixpanel.com') ||
-        requestUrl.includes('googletagmanager.com') ||
-        requestUrl.includes('google-analytics.com')
-      ) {
-        analyticsRequests.push(requestUrl);
-      }
-    });
-
-    await page.addInitScript((key) => localStorage.removeItem(key), COOKIE_KEY);
+  test('before consent analytics runs cookieless: nothing is stored in the browser', async ({ page, context }) => {
+    // Tracking is off on localhost (utils/measurement.ts); every third party is stubbed, so it may be switched on here.
+    await page.route(/googletagmanager\.com|google-analytics\.com|posthog\.com/, (route) =>
+      route.fulfill({ status: 200, contentType: 'application/javascript', body: '' }));
+    await page.addInitScript(() => localStorage.setItem('wio-measure-anywhere', '1'));
     await page.goto(pageUrl('/'));
     await lookAround(page);
     await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'shown');
+    await expect.poll(() => page.evaluate(() => ((window as any).dataLayer ?? []).length)).toBeGreaterThan(0);
     await page.waitForTimeout(700);
 
-    expect(analyticsRequests).toEqual([]);
+    await expectCookieless(page);
+    expect((await context.cookies()).filter((c) => /^(_ga|ph_)/.test(c.name))).toEqual([]);
   });
 
   test('the footer brings the banner back, and a no after a yes removes what the tools stored', async ({ page, context }) => {
@@ -126,7 +121,7 @@ test.describe('Cookie banner', () => {
     await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'hidden');
   });
 
-  test('a page with blocked storage still works and loads no analytics', async ({ page }) => {
+  test('a page with blocked storage still works', async ({ page }) => {
     const errors: string[] = [];
     page.on('pageerror', (e) => errors.push(e.message));
     await page.addInitScript(() => {
