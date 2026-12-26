@@ -1,0 +1,171 @@
+---
+title: "Sonnet 5 mot Sonnet 4.6: den reelle besparelsen er ca. 13%"
+seoTitle: "Claude Sonnet 4.6 vs Sonnet 5: reell pris, bytte eller ikke"
+description: "Sonnet 5 koster $2 / $10 mot $3 / $15 for Sonnet 4.6, men tokenizeren lager ca. 30% flere tokens av samme tekst. Den reelle besparelsen, og hva som feiler."
+publishedAt: "2026-09-16"
+updatedAt: "2026-12-22"
+tags:
+  - AI
+  - Claude
+  - AI Systems
+models:
+  - "Claude Sonnet 4.6"
+  - "Claude Sonnet 5"
+category: "AI Systems"
+coverType: "chart"
+featured: false
+draft: false
+locale: "no"
+translationOf: "claude-sonnet-4-6-vs-sonnet-5"
+sources:
+  - url: "https://platform.claude.com/docs/en/about-claude/pricing"
+    quote: "This tokenizer produces approximately 30% more tokens for the same text."
+    claim: "Claude 4.7 and later models tokenize the same text into about 30% more tokens than Sonnet 4.6"
+    checkedAt: "2026-09-16"
+  - url: "https://platform.claude.com/docs/en/about-claude/pricing"
+    quote: "Claude Sonnet 4.6 and earlier models use the previous tokenizer."
+    claim: "Sonnet 4.6 is on the old tokenizer and Sonnet 5 is on the new one"
+    checkedAt: "2026-09-16"
+  - url: "https://platform.claude.com/docs/en/about-claude/models/overview.md"
+    quote: "it is deprecated on Claude Opus 4.6 and Claude Sonnet 4.6 and not accepted on later models"
+    claim: "Extended thinking with budget_tokens does not carry over to Sonnet 5"
+    checkedAt: "2026-09-16"
+  - url: "https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v4-3"
+    claim: "Chart data on Artificial Analysis model pages for v4.3: Sonnet 5 (max) 38.36, Sonnet 4.6 (non-reasoning, high) 24.69"
+    checkedAt: "2026-09-16"
+tldr:
+  - "Sonnet 5 koster $2 / $10 per million tokens på listen og Sonnet 4.6 $3 / $15. Det ser ut som et priskutt på 33% på begge sider."
+  - "Anthropics prisside sier at modeller fra Claude 4.7 og framover bruker en nyere tokenizer som lager rundt 30% flere tokens av samme tekst, og Sonnet 4.6 er på den gamle. Per side tekst er besparelsen nærmere 13%."
+  - "Det er fortsatt en oppgradering på alt jeg kan måle: billigere per side, omtrent dobbelt så rask med 79.5 mot 40.4 tokens i sekundet og høyere på indeksen fra Artificial Analysis."
+  - "Det som feiler, er tenkingen. Utvidet tenking med budget_tokens er på vei ut på Sonnet 4.6 og blir ikke godtatt av senere modeller. Kode som setter den, må endres før du bytter modell-ID."
+faq:
+  - q: "Er Sonnet 5 billigere enn Sonnet 4.6?"
+    a: "Ja, men med mindre enn prislisten tilsier. Sonnet 5 koster $2 per million input-tokens og $10 for output mot $3 og $15 for Sonnet 4.6, altså 33% mindre. Sonnet 5 bruker den nyere tokenizeren som kom med Claude Opus 4.7, og den lager rundt 30% flere tokens av samme tekst. Per side tekst er $2 ganger 1.3 lik $2.60 mot $3 på input, og $10 ganger 1.3 er $13 mot $15 på output: en besparelse på rundt 13%. Det nøyaktige tallet avhenger av innholdet ditt."
+  - q: "Bør jeg oppgradere fra Claude Sonnet 4.6 til Sonnet 5?"
+    a: "Ja, for nesten alt arbeid. Den er billigere per side tekst, omtrent dobbelt så rask i målingen til Artificial Analysis og scorer høyere på indeksen deres. Før du bytter modell-ID, må du fjerne alt oppsett av utvidet tenking som setter budget_tokens, fordi det ikke blir godtatt av modeller etter 4.6-generasjonen, og regne gjennom alle budsjetter som gikk ut fra 33%."
+  - q: "Hvorfor bruker Sonnet 5 flere tokens enn Sonnet 4.6?"
+    a: "Fordi tokenizeren er byttet. Anthropics prisside sier at Claude 4.7 og senere modeller bruker en nyere tokenizer som lager rundt 30% flere tokens av samme tekst, mens Sonnet 4.6 og tidligere bruker den forrige. Den samme prompten og det samme svaret telles som flere tokens, så en sammenligning av pris per token mellom de to overdriver besparelsen."
+  - q: "Hva feiler når man bytter fra Sonnet 4.6 til Sonnet 5?"
+    a: "Sjekk oppsettet av tenking. Utvidet tenking, der typen er satt til enabled med en verdi for budget_tokens, er på vei ut på Sonnet 4.6 og blir ikke godtatt av senere modeller, som i stedet bruker adaptiv tenking styrt av en effort-parameter. Alle forespørsler som fortsatt sender budget_tokens, må endres før du bytter."
+coverImage: "/images/insights/claude-sonnet-4-6-vs-sonnet-5.webp"
+---
+
+<Callout type="note" title="Claude Sonnet 5.5 har avløst Sonnet 5">
+  Anthropic ga ut Claude Sonnet 5.5 28. september 2026 til de samme $2 / $10 per million tokens som Sonnet 5 kostet, og den scorer 56 på Intelligence Index v4.3.2 mot 38 for Sonnet 5. Sonnet 5 står nå på Anthropics liste over eldre modeller. Alt under handler fortsatt om Sonnet 5. Sonnet 5.6 fulgte 21. desember til samme pris. Om trinnet imellom kan du lese [Sonnet 5.5 mot Sonnet 5](/no/insights/claude-sonnet-5-5-vs-claude-sonnet-5/) og om den nåværende modellen [Opus 5.6 mot Sonnet 5.6](/no/insights/claude-opus-5-6-vs-sonnet-5-6/).
+</Callout>
+
+Sonnet 5 koster $2 / $10 per million tokens. Sonnet 4.6 koster $3 / $15. En tredel av på begge sider.
+
+Det er tallet folk skriver i oppgaven om å bytte, og det er feil av en grunn som prissiden stille forklarer.
+
+<DataTable
+  columns={[
+    { key: "row", label: "" },
+    { key: "old", label: "Claude Sonnet 4.6", align: "center", mono: true },
+    { key: "new", label: "Claude Sonnet 5", align: "center", mono: true }
+  ]}
+  rows={[
+    { row: "Input / output per 1M tokens", old: "$3 / $15", new: "$2 / $10" },
+    { row: "Tokenizer", old: "Forrige", new: "Nyere, ~30% flere tokens" },
+    { row: "Reell input / output per side", old: "$3 / $15", new: "~$2.60 / ~$13" },
+    { row: "Batch, input / output per 1M", old: "$1.50 / $7.50", new: "$1 / $5" },
+    { row: "Hastighet, output-tokens/s", old: "40.4", new: "79.5" },
+    { row: "Intelligence Index v4.3", old: "24.69 (uten tenking)", new: "38.36 (Max)" },
+    { row: "Tenking", old: "Utvidet, på vei ut", new: "Adaptiv" }
+  ]}
+  highlight={[2]}
+  caption="Listepriser, notater om tokenizer og typer tenking fra Anthropics sider om priser og modeller. Raden med reell pris bruker Anthropics eget tall på rundt 30% og vil variere med innholdet ditt. Hastighet og indeks fra Artificial Analysis, lest 16. september 2026."
+/>
+
+Den markerte raden er den du skal lese. Alt annet i artikkelen følger av den.
+
+## Tokenizeren spiste det meste av priskuttet
+
+Anthropics prisside har et notat de fleste aldri blar ned til. Claude 4.7 og senere modeller bruker en nyere tokenizer, og den lager rundt 30% flere tokens av samme tekst. I en egen setning står det at Sonnet 4.6 og tidligere modeller bruker den forrige.
+
+Sonnet 5 er på den nye. Sonnet 4.6 er på den gamle.
+
+Den samme prompten, sendt til begge, telles altså som flere tokens på Sonnet 5. Med Anthropics eget tall ser regnestykket per side slik ut:
+
+- Input: $2 × 1.3 = **$2.60** for det som tilsvarer en side, mot $3
+- Output: $10 × 1.3 = **$13** for det som tilsvarer en side, mot $15
+
+Det er en besparelse på rundt 13%, ikke 33%. Fortsatt en besparelse. Under halvparten av den som står i oppgaven.
+
+<KeyPoint>
+  En pris per token kan bare sammenlignes mellom modeller som teller tokens på samme måte. Når tokenizeren byttes, må du sammenligne prisen per side av din egen tekst, aldri de to tallene på prislisten.
+</KeyPoint>
+
+De 30% er Anthropics eget anslag, og samme side sier at den nøyaktige økningen avhenger av innholdet og formen på arbeidet. Betyr besparelsen noe for et budsjett, så tell dine egne prompter på begge modellene før noen signerer prognosen.
+
+## Det er fortsatt en oppgradering
+
+Ingenting av det gjør Sonnet 5 til det dårligste kjøpet. På alt jeg kan måle, ligger den foran.
+
+**Billigere per side**, med rundt 13% på både input og output.
+
+**Omtrent dobbelt så rask.** Artificial Analysis målte Sonnet 5 til 79.5 output-tokens i sekundet og Sonnet 4.6 til 40.4.
+
+**Høyere på indeksen**, med et forbehold om sammenligningen. Sonnet 5 på Max scorer 38.36 på Intelligence Index v4.3. Tallet for Sonnet 4.6 er varianten uten tenking på 24.69. De to er ikke målt på samme måte, så jeg leser det som en retning og ikke en avstand, og 14 poeng er nok til at jeg stoler på retningen.
+
+Jeg ville ikke lagt nytt arbeid på Sonnet 4.6. Grunnen til å bytte forsiktig er ikke modellen. Det er formatet på forespørselen.
+
+## Det som feiler: tenkingen
+
+Anthropics side om modeller beskriver utvidet tenking, der du setter typen til enabled og gir en verdi for `budget_tokens`, og sier så at den er på vei ut på Claude Opus 4.6 og Claude Sonnet 4.6 og ikke blir godtatt av senere modeller.
+
+Sonnet 5 bruker adaptiv tenking i stedet. Modellen bestemmer selv hvor mye den tenker, og du styrer den med en effort-parameter som er High som standard.
+
+Sender integrasjonen din `budget_tokens`, er en ny modell-ID ikke nok. Forespørselen er bygget for en modus den nye modellen ikke tar imot.
+
+<DataTable
+  columns={[
+    { key: "check", label: "Før du bytter" },
+    { key: "why", label: "Hvorfor" }
+  ]}
+  rows={[
+    { check: "Søk etter budget_tokens i koden din", why: "Utvidet tenking blir ikke godtatt etter 4.6-generasjonen. Bytt til adaptiv tenking med et effort-nivå." },
+    { check: "Tell tokens på nytt på ekte prompter", why: "Den nyere tokenizeren lager rundt 30% flere tokens av samme tekst, så plass i konteksten og grenser i max_tokens blir mindre i praksis." },
+    { check: "Regn budsjettet på nytt", why: "En plan som regner med 33%, holder ikke. Per side peker listeprisene på noe nærmere 13%." },
+    { check: "Sjekk alle faste grenser for tokens", why: "En prompt som passet fint på Sonnet 4.6, teller som flere tokens på Sonnet 5, selv om begge har hele kontekstvinduet på 1M." }
+  ]}
+  caption="Fire sjekker i den rekkefølgen jeg ville tatt dem. Den første får forespørsler til å feile, de tre andre får budsjetter til å sprekke."
+/>
+
+Den nye tokenizeren treffer grenser like mye som fakturaer. En verdi for `max_tokens` som er tilpasset output fra Sonnet 4.6, dekker nå omtrent en firedel mindre tekst. Blir svar plutselig kuttet etter byttet, så se der først.
+
+## Hvem som bør bli på Sonnet 4.6
+
+Nesten ingen, når det gjelder nytt arbeid.
+
+Det er få grunner til å vente: en stor integrasjon bygget rundt `budget_tokens` som du ikke kan endre dette kvartalet, eller en prismodell som i kontrakten er bundet til antall tokens i Sonnet 4.6. I begge tilfeller er det riktige å planlegge endringen, ikke å unngå den.
+
+Skal du velge mellom Sonnet 5 og modellene rundt den, har jeg sammenlignet den med [Opus 5](/insights/claude-sonnet-5-vs-opus-5/), med [GPT-5.6 Luna](/insights/gpt-5-6-vs-claude-5/) og med [GPT-5.6 Terra](/insights/claude-sonnet-5-vs-gpt-5-6-terra/).
+
+## Hva som ville fått meg til å ombestemme meg
+
+En måling av tokens på ekte, blandet arbeid som lander langt fra 30%. De 13% hviler helt på Anthropics anslag. Gir promptene dine 15% flere tokens i stedet, stiger besparelsen til rundt 23%.
+
+Et tall på indeksen som er målt likt. En variant av Sonnet 4.6 med tenking på v4.3 ville gjort raden til en avstand og ikke bare en retning.
+
+En dato for når Sonnet 4.6 legges ned. Da blir "planlegg endringen" til en frist.
+
+## Spørsmål folk stiller
+
+### Er Sonnet 5 billigere enn Sonnet 4.6?
+
+Ja, med mindre enn prislisten tilsier. $2 / $10 mot $3 / $15 er 33% mindre per token, men tokenizeren i Sonnet 5 lager rundt 30% flere tokens av samme tekst. Per side blir det nærmere 13% billigere.
+
+### Bør jeg oppgradere fra Claude Sonnet 4.6 til Sonnet 5?
+
+Ja, for nesten alt arbeid. Den er billigere per side, omtrent dobbelt så rask og høyere på indeksen. Fjern først alt oppsett med `budget_tokens`, og regn på nytt de budsjettene som gikk ut fra 33%.
+
+### Hvorfor bruker Sonnet 5 flere tokens enn Sonnet 4.6?
+
+Fordi tokenizeren er byttet. Claude 4.7 og senere modeller bruker en nyere tokenizer som lager rundt 30% flere tokens av samme tekst, og Sonnet 4.6 er på den forrige.
+
+### Hva feiler når man bytter fra Sonnet 4.6 til Sonnet 5?
+
+Oppsettet av tenking. Utvidet tenking med `budget_tokens` er på vei ut på Sonnet 4.6 og blir ikke godtatt av senere modeller, som bruker adaptiv tenking med en effort-parameter.
+
+Planlegger du et bytte i en større kodebase, er [kontaktsiden](/no/contact/) den raskeste veien til meg.
