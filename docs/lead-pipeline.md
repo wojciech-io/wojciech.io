@@ -15,7 +15,7 @@ still takes `company`, `teamSize` and `newsletter`, but the window does not send
 | When | What | Code |
 |---|---|---|
 | Time picked | Nothing is stored. The free times come from Cal.com's public API, read in the browser. | `apps/revolution-home/src/book-cal.ts` |
-| Form sent | Lead stored in D1, status `received`. Alert email to Wojciech. | `functions/api/lead.ts` |
+| Form sent | Lead stored in D1, status `received`. Alert email to Wojciech, with the picked time marked as waiting for Cal.com. | `functions/api/lead.ts` |
 | A request with `newsletter: true` (the window has no such box since 2026-12-25) | The sign-up app sends its usual confirmation email. Nobody is on the AI Espresso list until they click the link in it. Sending the form again does not send a second one. | `functions/_utils/newsletter.ts`, `apps/subscribe` |
 | Right after | The browser books the picked time with Cal.com, with the lead id in `metadata.leadId`. If the lead could not be stored, the call is booked without it and the answers travel in the booking note. | `apps/revolution-home/src/book.tsx` |
 | Booked | Cal.com webhook sets status `booked`, stores time and Meet link, sends the confirmation (mail 1) with the meeting time. | `functions/api/cal-webhook.ts` |

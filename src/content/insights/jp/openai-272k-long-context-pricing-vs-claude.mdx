@@ -1,0 +1,208 @@
+---
+title: "OpenAIの272Kトークンの境界で、請求額は2倍になりうる"
+seoTitle: "GPT-5.6とGPT-6の長いコンテキストの価格: 272Kの境界"
+description: "入力が272Kトークンを超えると、OpenAIはリクエスト全体に入力2x、出力1.5xを課金します。Claude Fable、Opus、Sonnetは1Mまで同じ単価です。計算例つき。"
+publishedAt: "2026-09-16"
+updatedAt: "2026-12-21"
+tags:
+  - AI
+  - OpenAI
+  - Claude
+  - AI Systems
+category: "AI Systems"
+coverType: "chart"
+featured: false
+draft: false
+locale: "jp"
+translationOf: "openai-272k-long-context-pricing-vs-claude"
+sources:
+  - url: "https://developers.openai.com/api/docs/models/gpt-6-astra"
+    quote: "Prompts with more than 272K input tokens are priced at 2x input and cache rates and 1.5x output for the full request."
+    claim: "GPT-6 Astra's long-context pricing rule"
+    checkedAt: "2026-09-16"
+  - url: "https://developers.openai.com/api/docs/models/gpt-5.6-sol"
+    quote: "Prompts with >272K input tokens are priced at 2x input and 1.5x output for the full request."
+    claim: "GPT-5.6's long-context pricing rule, stated the same way on Sol, Terra and Luna"
+    checkedAt: "2026-09-16"
+  - url: "https://platform.claude.com/docs/en/about-claude/pricing"
+    quote: "A 900k-token request is billed at the same per-token rate as a 9k-token request."
+    claim: "Claude 4.6 and later models charge one rate across the whole 1M context window"
+    checkedAt: "2026-09-16"
+  - url: "https://developers.openai.com/api/docs/pricing"
+    quote: "Above 272,000 input tokens, Long rates apply to all input and output tokens in that request."
+    claim: "The 272K rule and the Long rates of GPT-6.3 Astra, GPT-6.2 Sol, GPT-6.1 Terra, GPT-6 Luna and GPT-5.6 Sol"
+    checkedAt: "2026-12-21"
+  - url: "https://platform.claude.com/docs/en/about-claude/pricing"
+    quote: "Claude Haiku 5.5 is priced by prompt length: a request whose prompt is over 100,000 tokens pays higher prices."
+    claim: "Haiku 5.5 is the one current Claude model with a long-prompt rate"
+    checkedAt: "2026-12-21"
+tldr:
+  - "GPT-6.3 Astraまで、今のGPT-5.6とGPT-6のモデルはすべて、入力が272Kトークンを超えるプロンプトに入力2x、出力1.5xを課金します。倍率は、超えた分だけでなくリクエスト全体にかかります。"
+  - "そのため、この境界は崖になります。Astraに250Kトークンのプロンプトを送り、5Kの回答を得ると$2.75です。入力が300Kなら$6.38。トークンは20%増えただけなのに、費用は132%増えます。"
+  - "Claude Fable、Opus、Sonnetにはこれがありません。Anthropicの価格ページには、1Mのウィンドウ全体で、900Kトークンのリクエストも9Kトークンのリクエストと同じトークン単価だとあります。例外はHaiku 5.5で、プロンプトが100Kトークンを超えると高くなります。"
+  - "9月の時点では、272Kを超えると順位が入れ替わりました。Opus 5はGPT-5.6 Solより、Sonnet 5はGPT-5.6 Terraより安く、Claude Fable 5.1はGPT-6 Astraの半額でした。12月21日の時点で残っているのは最後の差だけです。Fable 5.2はGPT-6.3 Astraの半額です。"
+faq:
+  - q: "OpenAIは、272Kトークンを超えるプロンプトにいくら課金しますか？"
+    a: "GPT-5.6 Sol、Terra、Lunaについて、OpenAIのモデルページは、入力が272Kトークンを超えるプロンプトはリクエスト全体が入力2x、出力1.5xになるとしています。GPT-6 Astraのページでは、リクエスト全体が入力とキャッシュ2x、出力1.5xです。倍率は、最初の272Kも含めて、そのリクエストのすべてのトークンにかかります。"
+  - q: "Claudeは、長いコンテキストに追加料金を取りますか？"
+    a: "Fable、Opus、Sonnetでは取りません。Anthropicの価格ページによると、Claude 4.6以降のモデルは1Mトークンのコンテキストウィンドウ全体が標準価格で、900Kトークンのリクエストも9Kトークンのリクエストと同じトークン単価です。例外はClaude Haiku 5.5で、プロンプトが100,000トークンを超えるリクエストは高くなります。Claude Haiku 4.5のウィンドウは200Kなので、この問題は起きません。"
+  - q: "300Kトークンのプロンプトは、モデルごとにいくらかかりますか？"
+    a: "5Kトークンの回答つき、2026年12月21日の定価では、GPT-6.3 Astraが$5.10、Claude Fable 5.2が$2.60、GPT-6.2 Solが$1.28、Claude Opus 5.5が$1.30、Claude Sonnet 5.5が$0.65、GPT-6.1 Terraが$0.64、Claude Haiku 5.5が$0.16、GPT-6 Lunaが$0.06です。OpenAIの数字には272Kの倍率が入っています。Claudeの数字は、価格ページがその長さのプロンプトに示す単価です。9月の数字は記事の中にあります。"
+  - q: "272Kの価格の境界を避けるには、どうすればいいですか？"
+    a: "仕事が許すなら、1回のリクエストを入力272Kトークン未満に収めてください。文書を丸ごと送らずに関係する部分だけを取り出す、長い入力を複数のリクエストに分ける、サーバー側でコンテキストを削る、といった方法があります。どうしても非常に長いプロンプトが必要なら、1Mのウィンドウ全体で単価が変わらないClaude Fable、Opus、Sonnetと比べてください。"
+coverImage: "/images/insights/openai-272k-long-context-pricing-vs-claude.webp"
+---
+
+<Callout type="note" title="2026年12月21日に再確認">
+  ルールは変わっていません。OpenAIの価格ページは今も、入力が272,000トークンを超えると、そのリクエストの入力と出力のすべてのトークンに長いプロンプト用の単価がかかるとしています。対象はGPT-6.3 Astra、GPT-6.2 Sol、GPT-6.1 Terra、GPT-6 Luna、GPT-5.6の各モデルです。この記事の内容で変わったことは2つあります。GPT-5.6 Solのキャンペーン価格が終わり、定価は$5 / $30、境界を超えると$10 / $45になりました。もう1つ、Claudeもすべてが一律ではなくなりました。Haiku 5.5はプロンプトが100Kトークンを超えると高くなります。Fable、Opus、Sonnetは今も1Mのウィンドウ全体で単価が1つです。下の表は9月の数字です。[今のモデル](#12月21日の同じリクエスト)は後半にあります。
+</Callout>
+
+<Callout type="note" title="272KのルールはGPT-6 SolとLunaにも適用されます">
+  2026年9月22日に公開されたGPT-6 Sol($2 / $10)とGPT-6 Luna($0.10 / $0.50)にも、同じルールがあります。入力が272Kトークンを超えると、リクエスト全体が入力2x、出力1.5xになります。下の計算は同じで、変わるのは単価だけです。今のモデルについては[GPT-6 SolとGPT-6 Astraの比較](/jp/insights/gpt-6-sol-vs-gpt-6-astra/)をご覧ください。
+</Callout>
+
+OpenAIのモデルページには、どれも価格表の下に1文があります。GPT-5.6 Solではこうです。入力が272Kトークンを超えるプロンプトは、入力2x、出力1.5xの価格がリクエスト全体に適用される。
+
+お金がかかるのは、この「リクエスト全体に」の部分です。
+
+## 段差ではなく、崖
+
+「リクエスト全体に」とは、倍率が272Kを超えた分だけにかかるのではないという意味です。最初の1トークンから、すべてにかかります。境界を1トークンでも超えると、プロンプト全体と回答全体の価格が変わります。
+
+いちばんわかりやすいのは、GPT-6 Astraへのリクエストが境界を越えていく様子を見ることです。回答は毎回5,000トークンとします。
+
+<DataTable
+  columns={[
+    { key: "input", label: "入力トークン", align: "center", mono: true },
+    { key: "rate", label: "Astraの単価、入力 / 出力", align: "center", mono: true },
+    { key: "cost", label: "リクエストの費用", align: "center", mono: true }
+  ]}
+  rows={[
+    { input: "250,000", rate: "$10 / $50", cost: "$2.75" },
+    { input: "272,000", rate: "$10 / $50", cost: "$2.97" },
+    { input: "272,001", rate: "$20 / $75", cost: "$5.82" },
+    { input: "300,000", rate: "$20 / $75", cost: "$6.38" }
+  ]}
+  highlight={[2]}
+  caption="OpenAIのモデルページにあるGPT-6 Astraの定価と長いコンテキストのルールから計算。2026年9月16日に確認。どの行も回答は5,000トークン、キャッシュなし。"
+/>
+
+入力が250Kから300Kになると、トークンは20%増えます。リクエストの費用は**132%増えます**。境界を1トークン超えるだけで、ほぼ2倍です。
+
+<KeyPoint>
+  272Kまではトークンごとに払います。それを超えると、リクエスト全体に割増がかかります。OpenAIのモデルでは、プロンプトの長さはコンテキストだけでなく、価格の判断でもあります。
+</KeyPoint>
+
+## 対象になるモデル
+
+確認した現行モデルのページには、すべてこのルールがありました。書き方は2通りです。
+
+- **GPT-5.6 Sol、Terra、Luna:** リクエスト全体が入力2x、出力1.5x。
+- **GPT-6 Astra:** リクエスト全体が入力とキャッシュ2x、出力1.5x。キャッシュ済みの入力も2倍になります。
+
+4つとも、コンテキストウィンドウは1,050,000トークンです。ウィンドウは大きい。使うと高い、ということです。
+
+## Fable、Opus、Sonnetにはこのルールがない
+
+Anthropicの価格ページは、Claude 4.6以降のモデルは1Mトークンのコンテキストウィンドウ全体が標準価格だとし、例もはっきり示しています。900Kトークンのリクエストも、9Kトークンのリクエストと同じトークン単価です。プロンプトのキャッシュとバッチの割引も、ウィンドウ全体で標準の率が適用されます。
+
+例外はHaiku 5.5です。プロンプトが100,000トークンを超えるリクエストは高くなり、100万トークンあたり入力$0.10、出力$0.50ではなく、入力$0.50、出力$2.50です。境界はOpenAIより低く、キャッシュの読み込みと書き込みもこの長さに数えられます。
+
+Claude Haiku 4.5のウィンドウは200Kなので、この問題には届きません。
+
+## 300Kトークンのプロンプトは、モデルごとにいくらか
+
+当時の各モデルに同じリクエストを送った場合です。入力300,000トークン、出力5,000トークン、キャッシュなし、定価で計算しています。
+
+<DataTable
+  columns={[
+    { key: "model", label: "モデル" },
+    { key: "rate", label: "適用される単価、入力 / 出力", align: "center", mono: true },
+    { key: "cost", label: "費用", align: "center", mono: true },
+    { key: "idx", label: "指標 v4.3", align: "center", mono: true }
+  ]}
+  rows={[
+    { model: "GPT-6 Astra", rate: "$20 / $75 (2x, 1.5x)", cost: "$6.38", idx: "53" },
+    { model: "Claude Fable 5.1", rate: "$10 / $50", cost: "$3.25", idx: "53" },
+    { model: "GPT-5.6 Sol", rate: "$8 / $30 (2x, 1.5x)", cost: "$2.55", idx: "47" },
+    { model: "Claude Opus 5", rate: "$5 / $25", cost: "$1.63", idx: "51" },
+    { model: "GPT-5.6 Terra", rate: "$4 / $18 (2x, 1.5x)", cost: "$1.29", idx: "42" },
+    { model: "Claude Sonnet 5", rate: "$2 / $10", cost: "$0.65", idx: "38" },
+    { model: "GPT-5.6 Luna", rate: "$0.40 / $1.80 (2x, 1.5x)", cost: "$0.13", idx: "38" }
+  ]}
+  caption="定価はAnthropicの価格ページとOpenAIのモデルページより、OpenAIの長いコンテキストのルールを適用。Solは9月のキャンペーン価格で、その後終了。指標はArtificial Analysisのv4.3。2026年9月16日に確認。"
+/>
+
+プロンプトが272Kを超えると、3つの組み合わせで関係が変わります。
+
+- **Claude Fable 5.1はGPT-6 Astraの半額**で、指標のスコアは同じです。境界の下ではどちらも$10 / $50なので、同額が2xの差になります。
+- **Claude Opus 5はGPT-5.6 Solより安くなります。** 入力も出力も安く、スコアは4ポイント上です。順位が本当に入れ替わるのはここです。境界の下ではSolのほうが20%安く、これは[Opus 5とSolの比較](/jp/insights/gpt-6-sol-vs-claude-opus-5-5/)で扱いました。
+- **Claude Sonnet 5はGPT-5.6 Terraの半額です。** 境界の下では入力がどちらも$2で、出力はSonnet 5が少し安いだけなので、小さな差が2xになります。
+
+割増がかかっても、表の中で最も安いのはLunaです。$0.40 / $1.80で、ほかのどれよりも安くなっています。
+
+## 12月21日の同じリクエスト
+
+もう一度同じリクエストです。入力300,000トークン、出力5,000トークン、キャッシュなしで、今の一覧にあるモデルに送ります。OpenAIの数字は長いプロンプト用の単価、Claudeの数字は価格ページがその長さのプロンプトに示す単価です。
+
+<DataTable
+  columns={[
+    { key: "model", label: "モデル" },
+    { key: "rate", label: "適用される単価、入力 / 出力", align: "center", mono: true },
+    { key: "cost", label: "費用", align: "center", mono: true }
+  ]}
+  rows={[
+    { model: "GPT-6.3 Astra", rate: "$16 / $60 (2x, 1.5x)", cost: "$5.10" },
+    { model: "Claude Fable 5.2", rate: "$8 / $40", cost: "$2.60" },
+    { model: "GPT-5.6 Sol", rate: "$10 / $45 (2x, 1.5x)", cost: "$3.23" },
+    { model: "GPT-6.2 Sol", rate: "$4 / $15 (2x, 1.5x)", cost: "$1.28" },
+    { model: "Claude Opus 5.5", rate: "$4 / $20", cost: "$1.30" },
+    { model: "Claude Sonnet 5.5", rate: "$2 / $10", cost: "$0.65" },
+    { model: "GPT-6.1 Terra", rate: "$2 / $7.50 (2x, 1.5x)", cost: "$0.64" },
+    { model: "Claude Haiku 5.5", rate: "$0.50 / $2.50 (100K超)", cost: "$0.16" },
+    { model: "GPT-6 Luna", rate: "$0.20 / $0.75 (2x, 1.5x)", cost: "$0.06" }
+  ]}
+  caption="定価はOpenAIとAnthropicの価格ページより、2026年12月21日に確認。GPT-5.6 Solは古いほうのSolで、9月との比較のために残しています。"
+/>
+
+9月の3つの組み合わせのうち、残ったのは1つだけです。Fable 5.2は今もAstraの半額です。今のAstraはGPT-6.3 Astraで、境界の下ではどちらも$8 / $40なので、ほぼ互角が2xの差になります。ほかの2つの差は埋まりました。GPT-6.2 Solは$1.28で、$1.30のOpus 5.5より2セント安くなりました。GPT-6.1 TerraとSonnet 5.5の差は1セント以内です。GPT-5.6 Solについては逆転は本物で、このリクエストでは今、Opus 5.5の2倍以上かかります。ただし、OpenAIが今日Solとして売っているモデルには当てはまりません。
+
+長いプロンプト用の単価があるClaudeのモデルはHaiku 5.5だけです。このリクエストでは$0.16で、GPT-6 Lunaは$0.06です。
+
+## 境界の下に収める方法
+
+仕事が許すなら、1回のリクエストを入力272Kトークン未満に収めます。
+
+1. **全部送らずに、取り出す。** 長い文書の仕事の多くに必要なのは関係する箇所で、ファイル全体ではありません。
+2. **入力を分ける。** ファイルごとの確認や節ごとの抽出のように分けられる仕事なら、複数のリクエストにします。
+3. **履歴を削る。** 長いエージェントのセッションでは、たまるままにせず、リクエストが境界を超える前に短くします。
+
+コードベース全体や大量の契約書を通して考えるように、非常に長いプロンプトがどうしても1つ必要なら、OpenAIの価格を前提にする前にClaudeのモデルと比べてください。そうした仕事では、最初に目にする価格表の数字と、実際に払う額が違います。
+
+## 考えを変えるとしたら
+
+OpenAIが境界を動かすか、「リクエスト全体に」という文言をなくすことです。272Kを超えたトークンだけに割増がかかるなら、崖は坂になり、この記事の話の大半は消えます。
+
+Anthropicが今のモデルに長いコンテキスト用の価格を入れることです。前例は1つあります。Haiku 5.5は100Kを超えると高くなります。Fable、Opus、Sonnetは今も1Mまで一律です。これらが続けば、上で見たFableの差もなくなります。
+
+11月21日以降のSolの価格です。これは実際に起きました。キャンペーンが終わり、GPT-5.6 Solの定価は$5 / $30です。272Kを超えたところでのOpus 5の優位は広がりましたが、OpenAIの新しいSolは、それよりずっと安くなっています。
+
+## よくある質問
+
+### OpenAIは、272Kトークンを超えるプロンプトにいくら課金しますか？
+
+GPT-5.6 Sol、Terra、Lunaではリクエスト全体が入力2x、出力1.5x、GPT-6 Astraでは入力とキャッシュ2x、出力1.5xです。倍率は、リクエストのすべてのトークンにかかります。
+
+### Claudeは、長いコンテキストに追加料金を取りますか？
+
+Fable、Opus、Sonnetでは取りません。Claude 4.6以降は1Mのウィンドウ全体が標準価格で、900Kトークンのリクエストも9Kトークンのリクエストと同じトークン単価です。例外はHaiku 5.5で、100Kトークンを超えるプロンプトは高くなります。
+
+### 300Kトークンのプロンプトは、モデルごとにいくらかかりますか？
+
+5Kトークンの回答つき、12月21日の定価で、GPT-6.3 Astraが$5.10、Fable 5.2が$2.60、GPT-6.2 Solが$1.28、Opus 5.5が$1.30、Sonnet 5.5が$0.65、GPT-6.1 Terraが$0.64、Haiku 5.5が$0.16、GPT-6 Lunaが$0.06です。9月の数字は上の表にあります。
+
+### 272Kの価格の境界を避けるには、どうすればいいですか？
+
+文書全体ではなく関係する箇所を取り出し、分けられる入力は複数のリクエストにし、長いエージェントの履歴は短くします。非常に長いプロンプトが避けられないなら、Claude Fable、Opus、Sonnetと比べてください。
+
+長いコンテキストを使う仕事を動かしていて、自分のプロンプトで費用を試算したい方は、[お問い合わせページ](/jp/contact/)からご連絡いただくのが一番早いです。
