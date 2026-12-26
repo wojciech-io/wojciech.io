@@ -1,0 +1,159 @@
+---
+title: "Fable 5.1: 価格は同じ、互換性のない変更が3つ"
+seoTitle: "Claude Fable 5.1 vs Fable 5: 変わった点と動かなくなる点"
+description: "価格は同じ$10 / $50、キャッシュの読み込みは4分の1、Artificial Analysisでは53対50です。互換性のないAPIの変更が3つあります。先に見つける方法もまとめました。"
+publishedAt: "2026-09-16"
+updatedAt: "2026-12-22"
+tags:
+  - AI
+  - Claude
+  - AI Systems
+models:
+  - "Claude Fable 5.1"
+  - "Claude Fable 5"
+category: "AI Systems"
+coverType: "launch"
+featured: false
+draft: false
+locale: "jp"
+translationOf: "claude-fable-5-1-vs-fable-5"
+sources:
+  - url: "https://web.archive.org/web/20260917083414id_/https://platform.claude.com/docs/en/models/fable-5-1/whats-new-fable-5-1"
+    quote: "If you already call Claude Fable 5, three changes are breaking"
+    claim: "Anthropic lists three breaking changes from Fable 5 to Fable 5.1"
+    checkedAt: "2026-12-22"
+  - url: "https://web.archive.org/web/20260917083414id_/https://platform.claude.com/docs/en/models/fable-5-1/whats-new-fable-5-1"
+    quote: "The check is enforced for new accounts created on or after August 31, 2026."
+    claim: "The history-editing check is enforced only for accounts created on or after 31 August 2026"
+    checkedAt: "2026-12-22"
+  - url: "https://platform.claude.com/docs/en/about-claude/pricing"
+    quote: "Claude Fable 5.1 and Claude Mythos 5.1 0.025x $0.25"
+    claim: "Fable 5.1 cache reads cost $0.25 per million against Fable 5's $1"
+    checkedAt: "2026-12-22"
+  - url: "https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v4-3"
+    claim: "Chart data for v4.3: Fable 5.1 53.37, Fable 5 49.70"
+    checkedAt: "2026-09-16"
+tldr:
+  - "Fable 5.1はFable 5の$10 / $50を据え置き、キャッシュの読み込みを100万トークンあたり$1から$0.25に下げました。Artificial AnalysisのIntelligence Index v4.3では、Fable 5の50に対して53です。"
+  - "互換性のない変更は3つです。ツールの強制使用は400エラーになります。以前のモデルは、Fable 5.1の思考ブロックを読めません。前のターンを編集すると、それより後の思考ブロックがすべて無効になります。"
+  - "3つ目が適用されるのは、2026年8月31日以降に作られたアカウントだけです。古いアカウントはどのテストも通り、アカウントを移したあとで失敗します。気づくには最悪のタイミングです。"
+  - "キャッシュのトークン単価が下がっても、動かす費用が下がるわけではありません。Artificial Analysisの混合価格は$7.70から$7.17に下がりましたが、指標全体の測定費用はFable 5.1が$13,129、Fable 5が$11,161でした。"
+faq:
+  - q: "Claude Fable 5とFable 5.1では何が変わりましたか？"
+    a: "定価は100万トークンあたり入力$10、出力$50のままで、キャッシュの読み込みは$1から$0.25に下がりました。Anthropicが挙げる改善は、長時間のエージェントのコーディング、文書や表計算を使う知識労働、調査、画像の理解、長いコンテキスト、コンピュータ操作です。Artificial AnalysisのIntelligence Index v4.3では、Fable 5の50に対して53です。APIには互換性のない変更が3つあり、標準の挙動もいくつか変わりました。ツールの並列呼び出しが予測しにくくなったのも、その1つです。"
+  - q: "Claude Fable 5.1の互換性のない変更は何ですか？"
+    a: "3つあります。tool_choiceをanyや特定のツール名にすると400エラーが返り、ツールの強制使用はもうできません。Fable 5.1が作った思考ブロックは以前のどのモデルにも読めないので、会話の途中で別のモデルに切り替える仕組みは、その思考を何の知らせもなく失います。そして、システムプロンプトやツールも含めて、Fable 5.1の思考ブロックより前を変更すると、それより後の思考ブロックがすべて無効になります。"
+  - q: "Claude Fable 5.1はFable 5より安いですか？"
+    a: "キャッシュのトークン単価では安いです。キャッシュの読み込みは100万トークンあたり、Fable 5.1が$0.25、Fable 5が$1。Artificial Analysisの混合価格も$7.70から$7.17に下がりました。評価全体では安くありません。同社の指標の測定費用は、Fable 5.1が$13,128.86、Fable 5が$11,160.86でした。キャッシュの多いエージェントのループは安くなり、Fable 5.1に多く書かせる仕事は高くなります。"
+  - q: "Fable 5からFable 5.1へはどう移行しますか？"
+    a: "モデルIDをclaude-fable-5からclaude-fable-5-1に変え、anyやtoolを指定したtool_choiceを取り除き、スキーマの強制はstrict tool useかstructured outputsに移します。会話の履歴は追記だけにします。そのうえで、先頭部分が一致しないときの挙動をdrop_blockにし、input_transformationsを記録しながらセッションを1つ動かすと、コードが履歴を編集している場所が分かります。最後にeffortを調整し直し、評価をもう一度回してください。"
+coverImage: "/images/insights/claude-fable-5-1-vs-fable-5.webp"
+---
+
+<Callout type="note" title="Fable 5.1の後継はClaude Fable 5.2です">
+  Anthropicは2026年11月9日に、Claude Fable 5.2を100万トークンあたり$8 / $40で公開しました。Fable 5.1は$10 / $50です。以下はすべて5.1の話です。新しいモデルについては[Fable 5.2とGPT-6 Astraの比較](/jp/insights/claude-fable-5-2-vs-gpt-6-astra/)をご覧ください。
+</Callout>
+
+価格は据え置きで、請求書の1行が安くなる。Fable 5.1は、そんな珍しいアップグレードです。同時に、モデルIDしか変えない連携を壊すアップグレードでもあります。
+
+どちらも同じ文書のページに書いてあります。たいていの人は1つ目を読み、2つ目までたどり着きません。
+
+<DataTable
+  columns={[
+    { key: "row", label: "" },
+    { key: "old", label: "Claude Fable 5", align: "center", mono: true },
+    { key: "new", label: "Claude Fable 5.1", align: "center", mono: true }
+  ]}
+  rows={[
+    { row: "入力 / 出力(1Mあたり)", old: "$10 / $50", new: "$10 / $50" },
+    { row: "キャッシュの読み込み(1Mあたり)", old: "$1.00", new: "$0.25" },
+    { row: "Intelligence Index v4.3", old: "49.70", new: "53.37" },
+    { row: "混合価格(1Mあたり)", old: "$7.70", new: "$7.17" },
+    { row: "指標全体の測定費用", old: "$11,161", new: "$13,129" },
+    { row: "ツールの強制使用", old: "対応", new: "400エラー" },
+    { row: "API ID", old: "claude-fable-5", new: "claude-fable-5-1" }
+  ]}
+  caption="価格、機能、互換性のない変更はAnthropicの価格ページとWhat's new in Claude Fable 5.1のページより。指標、混合価格、測定費用はArtificial Analysisより、Intelligence Index v4.3で2026年9月16日に確認。"
+/>
+
+## 動いているコードを壊す3つの変更
+
+Anthropicははっきり書いています。すでにClaude Fable 5を呼び出しているなら、互換性のない変更が3つあります。
+
+**1. ツールの強制使用はエラーになる。** `tool_choice`を`{"type": "any"}`や特定のツール名にしたリクエストには、400が返ります。理由はこう説明されています。思考は常に有効で、呼び出しを強制するとその思考を飛ばしてしまい、モデルは考えをツールの引数に書き込んでしまう。対処は、`tool_choice: {"type": "auto"}`にstrict tool useかstructured outputsを組み合わせ、いつツールを使うかをプロンプトにはっきり書くことです。
+
+**2. 以前のモデルは思考ブロックを読めない。** 引き継ぎは一方通行です。Fable 5.1は以前のClaudeの思考を読めますが、以前のモデルはどれもFable 5.1の思考を読めません。会話の途中でモデルを切り替える振り分けや代替の仕組みがあると、APIは読めないブロックを、モデルに渡す前に取り除きます。専用のベータヘッダーがなければ、何の知らせもありません。
+
+**3. 前のターンを編集すると思考が無効になる。** システムプロンプトやツールの配列も含めて、Fable 5.1の思考ブロックより前を変えると、次のリクエストがエラーになります。そう選んでおけば、ブロックが取り除かれます。古いターンに状態の行を差し込み、次のリクエストで消すのも、これに当たります。リクエストごとにシステムプロンプトを組み立て直すのも同じです。
+
+<Callout type="warning" title="3つ目の変更は、どのテストも通ってしまう">
+  Anthropicが履歴の検査を適用するのは、2026年8月31日以降に作られた新しいアカウントです。古いアカウントでは、APIは不一致を記録するだけで、頼まないかぎり何もしません。長く使っているアカウントで今日すべてのテストに通った連携が、顧客や新しいチームなど、その日より後に作られたアカウントで動かしたとたんに失敗しはじめることがあります。ブロックを取り除く挙動を有効にして、移行の後ではなく前に試してください。
+</Callout>
+
+Claude Code、claude.ai、Claude Managed Agents、Claude Agent SDKは、履歴をそのまま保ってくれます。影響を受けるのは、`messages`の配列を自分で組み立てるコードです。そのコードは直さなければなりません。
+
+## トークン単価が下がっても、動かす費用は下がらない
+
+価格の話は本当ですが、聞こえるほど広い話ではありません。
+
+Fable 5.1のキャッシュの読み込みは、基本の入力価格の0.025倍、100万トークンあたり$0.25です。Fable 5は$1です。大きなキャッシュ済みの先頭部分を何度も読み直す長いエージェントのループなら、請求のその部分は以前の4分の1になります。キャッシュを重く見るArtificial Analysisの混合価格は、$7.70から$7.17に動きました。
+
+次に、Artificial Analysisが指標全体の測定に払った額を見てください。**Fable 5.1が$13,128.86、Fable 5が$11,160.86**です。定価はまったく同じなのに、約18%多くかかりました。
+
+定価は変わっていないので、差は測定で使ったトークンの数です。キャッシュの読み込みが安くなっても、全体で多くのトークンを使えば取り返せませんし、出力にはまったく関係しません。
+
+<KeyPoint>
+  コンテキストの読み直しは安くなりました。書くほうは安くなっていません。アップグレードで節約できると誰かに言う前に、自分の配分を測ってください。
+</KeyPoint>
+
+## エラーも出さずに変わったこと
+
+次の違いは、コードを変えなくても現れます。どれも、はっきりとは失敗しません。
+
+- **ツールの並列呼び出しのばらつきが増えた。** Fable 5が複数の呼び出しをまとめていた場面で、Fable 5.1は1ターンに1回ずつ呼ぶことがあります。回答の質は落ちません。増えた往復が、トークンと時間を使います。
+- **長い処理の途中経過が減った。** effortが高いほど目立ちます。ツールの呼び出しの合間の説明に頼っていた画面は、静かになります。
+- **低いeffortでは、記憶から答えることが増えた。** いちばん低い設定では、検索や取得を呼ぶ回数が減ります。
+- **小さな修正でもファイル全体を書き直す。** 狙った箇所だけの変更より、出力トークンを多く使います。
+- **要約に、印のない引用が混じる。** 元の文章を、引用だと示さずに再現することが増えました。
+
+要約を公開しているなら、最後の1つは見た目より重要です。Anthropic自身のFable 5.1向けプロンプトガイドも、これに独立した節を割いています。自分の名前で要約を出す前に読んでください。
+
+## 移行すべきか
+
+3つの変更に対応できたら、移行してください。定価はそのままで、指標は3.7ポイント上がります。Anthropicが挙げる改善も、そもそもFable級のモデルを使う場面に集まっています。長いエージェントのコーディング、調査、そして最後まで仕上がる文書です。
+
+私なら、この順番で進めます。
+
+1. `tool_choice`が`any`や`tool`になっている箇所を探し、その強制をstrict tool useかstructured outputsに移す。
+2. 先頭部分が一致しないときの挙動を`drop_block`にしてセッションを1つ動かし、`input_transformations`を記録する。コードが履歴を編集している場所が正確に分かります。
+3. ターンごとに差し込んでいる注意書きを、そのターンだけに効くシステムメッセージに置き換える。
+4. モデルIDを変える。
+5. 評価をもう一度回し、エージェントのループでは、1ターン1回の呼び出しになっていないか、トークン数を見張る。
+
+1つ下の安いモデルとも迷っているなら、[Claude Opus 5](/jp/insights/claude-opus-5-vs-fable-5-1/)と比べた記事があります。Mythos 5.1を提案されているなら、違いは[Mythos 5.1とFable 5.1の比較](/jp/insights/claude-mythos-5-1-vs-fable-5-1/)に書きました。
+
+## 考えを変えるとしたら
+
+大きなリポジトリをキャッシュに入れたエージェントのコーディングで、完了した1タスクの費用を測ったデータです。キャッシュの割引が余分な出力を上回る可能性があるのは、この場面だけです。指標全体の測定費用では、その答えは出ません。
+
+履歴の検査が、古いアカウントにも適用されることです。今はアカウントを作った時期で決まります。それが変わる日には、3つ目の変更を見過ごしてきた全員にとって、隠れたリスクが現実の問題になります。
+
+## よくある質問
+
+### Claude Fable 5とFable 5.1では何が変わりましたか？
+
+価格は$10 / $50のままで、キャッシュの読み込みは100万トークンあたり$1から$0.25に下がりました。Artificial AnalysisのIntelligence Index v4.3は53対50。長いエージェントのコーディング、文書、調査、画像の理解、長いコンテキスト、コンピュータ操作が改善しています。APIには互換性のない変更が3つあります。
+
+### Claude Fable 5.1の互換性のない変更は何ですか？
+
+ツールの強制使用は400エラーになります。以前のモデルは思考ブロックを読めないので、会話の途中で切り替えると、その思考は何の知らせもなく失われます。思考ブロックより前を編集すると、それより後の思考ブロックがすべて無効になります。
+
+### Claude Fable 5.1はFable 5より安いですか？
+
+キャッシュのトークン単価では安く、混合価格も$7.70から$7.17に下がりました。評価全体では安くありません。Artificial Analysisの指標の測定費用は、$13,128.86対$11,160.86です。
+
+### Fable 5からFable 5.1へはどう移行しますか？
+
+ツールの強制使用をやめ、履歴は追記だけにし、ブロックを取り除く挙動を有効にして試し、`input_transformations`を記録します。それからモデルIDを変え、評価をもう一度回してください。
+
+メッセージの履歴を自分で組み立てている連携があり、移行の前にもう1人の目で見てほしいという方は、[お問い合わせページ](/jp/contact/)からご連絡いただくのが一番早いです。
