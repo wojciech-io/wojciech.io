@@ -1,0 +1,185 @@
+---
+title: "DeepSeek V4.1 Flash vs Luna: prisen afhænger af klokken"
+seoTitle: "DeepSeek V4.1 Flash vs GPT-5.6 Luna: 2 point, pris pr. time"
+description: "V4.1 Flash scorer 40 mod 38 for Luna med næsten dobbelt fart. Uden for spidstid er den billigere end Luna, i spidstid dyrere på input. Her er tiderne."
+publishedAt: "2026-09-16"
+updatedAt: "2026-09-29"
+tags:
+  - AI
+  - OpenAI
+  - AI Systems
+models:
+  - "DeepSeek V4.1 Flash"
+  - "GPT-5.6 Luna"
+category: "AI Systems"
+coverType: "chart"
+featured: false
+draft: false
+locale: "dk"
+translationOf: "deepseek-v4-1-flash-vs-gpt-5-6-luna"
+sources:
+  - url: "https://api-docs.deepseek.com/quick_start/pricing/"
+    quote: "01:00 - 04:00 and 06:00 - 10:00 UTC"
+    claim: "DeepSeek's peak-price hours, Monday to Friday"
+    checkedAt: "2026-09-16"
+  - url: "https://api-docs.deepseek.com/quick_start/pricing/"
+    quote: "deepseek-flash"
+    claim: "V4.1 Flash off-peak $0.15 / $0.60 with $0.003 cache hits; peak $0.30 / $1.20 with $0.006 cache hits"
+    checkedAt: "2026-09-16"
+  - url: "https://developers.openai.com/api/docs/models/gpt-5.6-luna"
+    quote: "1.5x output for the full request"
+    claim: "Luna prompts above 272K input tokens are billed at 2x input and 1.5x output"
+    checkedAt: "2026-09-16"
+  - url: "https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v4-3"
+    claim: "Chart data on Artificial Analysis for v4.3: DeepSeek V4.1 Flash (max) 39.55, GPT-5.6 Luna (max) 37.50"
+    checkedAt: "2026-09-16"
+tldr:
+  - "På Artificial Analysis' Intelligence Index v4.3 scorer DeepSeek V4.1 Flash 39.55 og GPT-5.6 Luna 37.50. V4.1 Flash er også tæt på dobbelt så hurtig, 214.4 mod 115 output-tokens i sekundet."
+  - "DeepSeeks pris følger klokken. Uden for spidstid koster V4.1 Flash $0.15 / $0.60 pr. million tokens, under Lunas $0.20 / $1.20. I spidstid koster den $0.30 / $1.20, mere end Luna på input og det samme på output."
+  - "Spidstiden er 01:00 til 04:00 og 06:00 til 10:00 UTC på hverdage. I Warszawa eller Berlin er det i september 03:00 til 06:00 og 08:00 til 12:00, altså hele den europæiske formiddag."
+  - "V4.1 Flash har åbne vægte og op til 384K i output mod 128K for Luna. Lunas fordel er én fast pris uden en spidstid at planlægge efter."
+faq:
+  - q: "Er DeepSeek V4.1 Flash bedre end GPT-5.6 Luna?"
+    a: "Lidt, og hurtigere. Artificial Analysis' Intelligence Index v4.3 giver DeepSeek V4.1 Flash 39.55 med tænkning på Max og GPT-5.6 Luna 37.50 og måler V4.1 Flash til 214.4 output-tokens i sekundet mod 115 for Luna. V4.1 Flash har også åbne vægte, og dens største output er 384K tokens mod 128K for Luna."
+  - q: "Hvad er billigst, DeepSeek V4.1 Flash eller GPT-5.6 Luna?"
+    a: "Det afhænger af tidspunktet på dagen. Uden for spidstid koster DeepSeek $0.15 pr. million input-tokens og $0.60 for output, billigere end Lunas $0.20 og $1.20 på begge. I spidstid tager DeepSeek $0.30 og $1.20, altså mere end Luna på input og det samme på output. Input fra cache er langt billigere hos DeepSeek på alle tider: $0.003 uden for spidstid og $0.006 i spidstid mod $0.02 for Luna."
+  - q: "Hvornår har DeepSeek spidstid?"
+    a: "DeepSeeks prisside angiver spidstiden som 01:00 til 04:00 og 06:00 til 10:00 UTC, mandag til fredag. Alle andre timer er uden for spidstid. I centraleuropæisk sommertid er det 03:00 til 06:00 og 08:00 til 12:00. Når uret stilles om sidst i oktober, bliver det 02:00 til 05:00 og 07:00 til 11:00."
+  - q: "Skal jeg bruge DeepSeek V4.1 Flash eller GPT-5.6 Luna?"
+    a: "Til batcharbejde, du kan lægge uden for spidstid, DeepSeek V4.1 Flash: højere score, hurtigere, billigere uden for spidstid og med meget billigt input fra cache. Til arbejde, der kører, når brugerne har brug for det, især om formiddagen i Europa, er Lunas faste pris enklere og billigere på input i spidstid. Har du brug for åbne vægte, så du selv kan hoste, er V4.1 Flash den eneste af de to, der har dem."
+coverImage: "/images/insights/deepseek-v4-1-flash-vs-gpt-5-6-luna.webp"
+---
+
+<Callout type="note" title="GPT-6 Luna har afløst GPT-5.6 Luna">
+  OpenAI udgav GPT-6 Luna den 22. september 2026 til $0.10 / $0.50 pr. million tokens mod $0.20 / $1.20 for GPT-5.6 Luna. Navnene er lette at forveksle: Alt herunder handler om 5.6-modellen. Om den nuværende kan du læse [GPT-6 Luna mod Claude Haiku 4.5](/dk/insights/gpt-6-luna-vs-claude-haiku-4-5/).
+</Callout>
+
+De fleste API-priser har ét tal pr. model. DeepSeek har to, og hvad du betaler, afhænger af, hvad klokken er i UTC.
+
+Det gør en enkel sammenligning af billige modeller til et spørgsmål om planlægning.
+
+<DataTable
+  columns={[
+    { key: "row", label: "" },
+    { key: "ds", label: "DeepSeek V4.1 Flash", align: "center", mono: true },
+    { key: "luna", label: "GPT-5.6 Luna", align: "center", mono: true }
+  ]}
+  rows={[
+    { row: "Input / output pr. 1M, uden for spidstid", ds: "$0.15 / $0.60", luna: "$0.20 / $1.20" },
+    { row: "Input / output pr. 1M, spidstid", ds: "$0.30 / $1.20", luna: "$0.20 / $1.20" },
+    { row: "Input fra cache pr. 1M", ds: "$0.003 uden for spidstid, $0.006 i spidstid", luna: "$0.02" },
+    { row: "Intelligence Index v4.3", ds: "39.55 (tænkning, Max)", luna: "37.50 (Max)" },
+    { row: "Hastighed, output-tokens/s", ds: "214.4", luna: "115.0" },
+    { row: "Kontekst / maks. output", ds: "1M / 384K", luna: "1,050,000 / 128,000" },
+    { row: "Vægte", ds: "Åbne, kan hentes", luna: "Ingen fundet" }
+  ]}
+  highlight={[0, 1]}
+  caption="Priser, spidstid, kontekst og maks. output fra DeepSeeks prisside og OpenAI's modelside for GPT-5.6 Luna. Indeks, hastighed og status for vægte fra Artificial Analysis, læst den 16. september 2026 på Intelligence Index v4.3."
+/>
+
+## På score og hastighed fører V4.1 Flash
+
+Artificial Analysis giver V4.1 Flash **39.55** med tænkning på Max og Luna **37.50**. Det er et forspring på omkring to point.
+
+Forskellen i hastighed er større. V4.1 Flash skriver **214.4 output-tokens i sekundet** mod 115 for Luna, tæt på dobbelt så hurtigt, og på dette niveau er hastigheden ofte hele grunden til at vælge en model.
+
+V4.1 Flash kan også give langt længere svar, op til 384K tokens mod 128K for Luna, og den har åbne vægte, så du kan hente den og køre den på din egen hardware. Jeg kunne ikke finde offentliggjorte vægte til Luna.
+
+## På prisen afhænger det af klokken
+
+DeepSeeks prisside har to satser for V4.1 Flash:
+
+- **Uden for spidstid:** $0.15 for input, $0.60 for output, $0.003 for et cache-hit.
+- **Spidstid:** $0.30 for input, $1.20 for output, $0.006 for et cache-hit.
+
+Luna koster $0.20 / $1.20 med $0.02 fra cache, på alle tider.
+
+Uden for spidstid er V4.1 Flash altså billigere end Luna på alt: 25% mindre på input og det halve på output. I spidstid koster den **50% mere end Luna på input og det samme på output**, selv om input fra cache er langt billigere hos DeepSeek på alle tider.
+
+<KeyPoint>
+  Den samme model er det billige valg klokken 13:00 i Warszawa og det dyre på input klokken 10:00. Kører dit arbejde jævnt hele dagen, betaler du en blanding af de to.
+</KeyPoint>
+
+## Hvornår spidstiden faktisk ligger
+
+DeepSeek angiver spidstiden som **01:00 til 04:00 og 06:00 til 10:00 UTC, mandag til fredag**. Alle andre timer, også i weekenden, er uden for spidstid.
+
+Omregnet for et europæisk team:
+
+<DataTable
+  columns={[
+    { key: "window", label: "Spidstid" },
+    { key: "utc", label: "UTC", align: "center", mono: true },
+    { key: "cest", label: "Warszawa / Berlin, til sidst i oktober", align: "center", mono: true },
+    { key: "cet", label: "Warszawa / Berlin, derefter", align: "center", mono: true }
+  ]}
+  rows={[
+    { window: "Første", utc: "01:00 - 04:00", cest: "03:00 - 06:00", cet: "02:00 - 05:00" },
+    { window: "Anden", utc: "06:00 - 10:00", cest: "08:00 - 12:00", cet: "07:00 - 11:00" }
+  ]}
+  caption="DeepSeeks spidstider fra prissiden, omregnet til centraleuropæisk sommertid (UTC+2) og centraleuropæisk tid (UTC+1)."
+/>
+
+Det er det andet vindue, der betyder noget. I september dækker det **08:00 til 12:00** i Centraleuropa, så en assistent, der betjener et europæisk team i kontortiden, betaler spidspris hele formiddagen.
+
+Et team i USA oplever det omvendte. På østkysten falder begge vinduer sent om aftenen og tidligt om morgenen, uden for det meste af arbejdstiden.
+
+## Planlægning er hele strategien
+
+Priserne belønner dig for at flytte det arbejde, du selv styrer:
+
+1. **Batchjob**, for eksempel klassificering eller udtræk om natten, kan køre uden for spidstid til $0.15 / $0.60.
+2. **Meget kontekst fra cache** er billig på alle tider, $0.003 eller $0.006 pr. million.
+3. **Interaktivt arbejde** om formiddagen i Europa betaler spidspris, og der er Lunas faste $0.20 for input billigere.
+
+Kan du ikke planlægge arbejdet, står valget mellem score og hastighed på den ene side og en højere inputpris på den anden, i de timer du nok bruger mest.
+
+Luna har sin egen prisfælde. Over 272K input-tokens tager OpenAI 2x for input og 1.5x for output på hele forespørgslen, som jeg gennemgik i [272K-grænsen hos OpenAI](/dk/insights/openai-272k-long-context-pricing-vs-claude/).
+
+## Den, jeg ville bruge
+
+<DataTable
+  columns={[
+    { key: "work", label: "Arbejdet" },
+    { key: "pick", label: "Model", mono: true },
+    { key: "why", label: "Hvorfor" }
+  ]}
+  rows={[
+    { work: "Batchjob, du kan planlægge", pick: "DeepSeek V4.1 Flash", why: "Uden for spidstid er den billigere end Luna på alle satser, og den scorer højere." },
+    { work: "Interaktiv brug om dagen i Europa", pick: "GPT-5.6 Luna", why: "Spidsprisen dækker formiddagen, og der er Lunas input billigere." },
+    { work: "Meget lange svar", pick: "DeepSeek V4.1 Flash", why: "Op til 384K i output mod 128K for Luna." },
+    { work: "Du skal selv hoste", pick: "DeepSeek V4.1 Flash", why: "Åbne vægte. Jeg fandt ingen til Luna." },
+    { work: "Forudsigelig udgift pr. måned", pick: "GPT-5.6 Luna", why: "Én pris på alle tider og intet at planlægge efter." }
+  ]}
+  caption="Score og hastighed taler for V4.1 Flash. Prisen taler for den model, der passer til, hvornår dit arbejde kører."
+/>
+
+Om andre udfordrere til Luna på dette niveau kan du læse [Gemini 3.8 Flash mod Luna](/insights/gemini-3-8-flash-vs-gpt-5-6-luna/) og [Haiku 4.5 mod Luna](/insights/claude-haiku-4-5-vs-gpt-5-6-luna/).
+
+## Hvad der ville få mig til at skifte mening
+
+At DeepSeek flytter spidstiderne. De er et valg om pris, og overlappet med formiddagen i Europa er den største enkelte faktor her.
+
+En lavere pris på Luna. Dens input ligger allerede inden for fem cent af DeepSeeks sats uden for spidstid, så det er på output, hvor den koster det dobbelte af DeepSeek uden for spidstid, at en lavere pris ville ændre sammenligningen.
+
+Prisen pr. opgave på rigtigt arbejde. DeepSeek V4.1 Flash kostede Artificial Analysis $476.89 for en kørsel af indekset mod $319.93 for Luna, men den kørsel var regnet til DeepSeeks inputpris i spidstid, 50% over Lunas. Jeg har ikke set en tilsvarende kørsel til priserne uden for spidstid.
+
+## Spørgsmål, folk stiller
+
+### Er DeepSeek V4.1 Flash bedre end GPT-5.6 Luna?
+
+Lidt, og hurtigere: 39.55 mod 37.50 på Intelligence Index v4.3 og 214.4 mod 115 output-tokens i sekundet. Den har også åbne vægte og op til 384K i output.
+
+### Hvad er billigst, DeepSeek V4.1 Flash eller GPT-5.6 Luna?
+
+Det afhænger af tidspunktet. Uden for spidstid er DeepSeek med $0.15 / $0.60 billigere på alle satser, mens $0.30 / $1.20 i spidstid er mere end Luna på input og det samme på output. Input fra cache koster mindre på alle tider.
+
+### Hvornår har DeepSeek spidstid?
+
+01:00 til 04:00 og 06:00 til 10:00 UTC, mandag til fredag. I centraleuropæisk sommertid 03:00 til 06:00 og 08:00 til 12:00, og efter slutningen af oktober 02:00 til 05:00 og 07:00 til 11:00.
+
+### Skal jeg bruge DeepSeek V4.1 Flash eller GPT-5.6 Luna?
+
+V4.1 Flash til batcharbejde, du kan lægge uden for spidstid, og til meget lange svar eller egen hosting. Luna til interaktivt arbejde om formiddagen i Europa og til forudsigelige udgifter.
+
+Skal du beslutte, hvor og hvornår en pipeline med store mængder skal køre, er [kontaktsiden](/dk/contact/) den hurtigste vej til mig.

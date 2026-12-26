@@ -1,0 +1,186 @@
+---
+title: "Codex når Claude Code til 40% mindre pr. opgave"
+seoTitle: "Claude Code vs Codex: test af kodeagenter og pris"
+description: "Fable 5.1 i Claude Code og GPT-6 Astra i Codex scorer begge 62. Pr. opgave koster Codex $7.47 mod $12.39 og bruger 3.3M tokens mod 5.7M. Her fører hver af dem."
+publishedAt: "2026-09-16"
+updatedAt: "2026-12-22"
+tags:
+  - AI
+  - Claude Code
+  - OpenAI
+  - AI Systems
+models:
+  - "Claude Code"
+  - "Codex"
+category: "AI Systems"
+coverType: "terminal"
+featured: false
+draft: false
+locale: "dk"
+translationOf: "claude-code-vs-codex"
+sources:
+  - url: "https://web.archive.org/web/20260918090318id_/https://artificialanalysis.ai/methodology/coding-agents-benchmarking"
+    quote: "Coding Agent Index v1.5 is the equal-weight average of DeepSWE v1.1, Terminal-Bench 4.0 and SWE-Atlas-QnA."
+    claim: "What the Coding Agent Index measures"
+    checkedAt: "2026-12-22"
+  - url: "https://web.archive.org/web/20260918090318id_/https://artificialanalysis.ai/methodology/coding-agents-benchmarking"
+    quote: "The current public index covers 303 evaluated tasks across the 3 benchmark components."
+    claim: "How many tasks sit behind each score"
+    checkedAt: "2026-12-22"
+  - url: "https://artificialanalysis.ai/agents/coding-agents/comparisons/claude-code-vs-codex"
+    quote: "Codex has a lower cost per task than Claude Code"
+    claim: "Cost per task: Codex with GPT-6 Astra $7.47, Claude Code with Fable 5.1 $12.39"
+    checkedAt: "2026-09-16"
+tldr:
+  - "På Artificial Analysis' Coding Agent Index v1.5 scorer Claude Code med Claude Fable 5.1 og Codex med GPT-6 Astra begge 62. Artificial Analysis har Claude Code foran på decimalerne."
+  - "Codex når den score for $7.47 pr. opgave mod $12.39 for Claude Code, på 29.4 minutter mod 34.8 og med 3.3 millioner tokens mod 5.7 millioner."
+  - "De fører hvert sit sted. Codex vinder DeepSWE, de lange opgaver i et repo, 68% mod 64%. Claude Code vinder Terminal-Bench 4.0, 58% mod 56%, og SWE-Atlas-QnA, 65% mod 62%."
+  - "Et trin nede scorer Claude Code med Opus 5 60 for $10.79 pr. opgave, og Codex med GPT-5.6 Sol 55 for $6.58. Valget af værktøj er i praksis et valg af model, pris og hvor tyngden i dit arbejde ligger."
+faq:
+  - q: "Er Claude Code bedre end Codex?"
+    a: "De er lige i toppen af Artificial Analysis' Coding Agent Index v1.5: Claude Code med Claude Fable 5.1 og Codex med GPT-6 Astra scorer begge 62, med Claude Code foran på decimalerne. Codex er billigere og hurtigere pr. opgave, $7.47 og 29.4 minutter mod $12.39 og 34.8 minutter. Claude Code fører på Terminal-Bench 4.0 og SWE-Atlas-QnA, Codex fører på DeepSWE."
+  - q: "Hvad er billigst, Claude Code eller Codex?"
+    a: "Codex, efter Artificial Analysis' måling af den bedste model hos hver: $7.47 pr. opgave med GPT-6 Astra mod $12.39 med Claude Fable 5.1 i Claude Code, omkring 40% mindre. Den brugte også 3.3 millioner tokens pr. opgave mod 5.7 millioner. Prisen er regnet ud fra API-priser pr. token og ikke fra abonnementer."
+  - q: "Hvad måler Coding Agent Index?"
+    a: "Det er gennemsnittet, med lige vægt, af tre test, der køres inde i værktøjer til kodeagenter: DeepSWE v1.1 med 113 lange udviklingsopgaver, Terminal-Bench 4.0 med 66 agentopgaver i en terminal og SWE-Atlas-QnA med 124 spørgsmål og svar om et repo, 303 opgaver i alt. Hver opgave prøves tre gange, og scorerne lægges sammen til et gennemsnit."
+  - q: "Skal jeg bruge Claude Code eller Codex?"
+    a: "På topniveauet er scorerne lige, så vælg efter pris og efter, hvor tyngden i dit arbejde ligger. Codex med GPT-6 Astra er billigere pr. opgave og stærkere til langt arbejde i et repo. Claude Code med Fable 5.1 er stærkere i terminalen og til at svare på spørgsmål om en kodebase. Bruger du allerede den ene, er forskellen ikke stor nok til at skifte."
+coverImage: "/images/insights/claude-code-vs-codex.webp"
+---
+
+<Callout type="note" title="Modellerne i denne sammenligning har fået afløsere">
+  Siden jeg skrev dette, har OpenAI udgivet GPT-6 Sol til $2 / $10 pr. million tokens og Anthropic Claude Opus 5.5 til $4 / $20. Artificial Analysis måler nu Codex med GPT-6 Sol til 57 og $2.99 pr. opgave og Claude Code med Opus 5.5 til 66 og $13.04, som er øverst i den tabel. De målinger er fra v1.5 af indekset, som artiklen bruger. Indekset er nu på v2.1 med 322 opgaver og andre deltest, så scorerne kan ikke sammenlignes med dem her. Sammenligningen herunder holder stadig for de modeller, den nævner. Om selve modellerne kan du læse [GPT-6 Sol mod Claude Opus 5.5](/dk/insights/gpt-6-sol-vs-claude-opus-5-5/).
+</Callout>
+
+I et år har diskussionen om kodeagenter handlet om fornemmelser. De, der kunne lide Claude Code, sagde, at den respekterede deres kodebase, konventionerne og måden, tingene allerede var gjort på. De, der kunne lide Codex, sagde, at den ikke gik i stå.
+
+Artificial Analysis kører nu de samme 303 opgaver gennem begge og offentliggør score, pris og tid. I toppen er svaret uafgjort. Under det uafgjorte er de ikke det samme værktøj.
+
+<DataTable
+  columns={[
+    { key: "row", label: "" },
+    { key: "cc", label: "Claude Code + Fable 5.1", align: "center", mono: true },
+    { key: "cx", label: "Codex + GPT-6 Astra", align: "center", mono: true }
+  ]}
+  rows={[
+    { row: "Coding Agent Index v1.5", cc: "62", cx: "62" },
+    { row: "DeepSWE v1.1", cc: "64%", cx: "68%" },
+    { row: "Terminal-Bench 4.0", cc: "58%", cx: "56%" },
+    { row: "SWE-Atlas-QnA", cc: "65%", cx: "62%" },
+    { row: "Pris pr. opgave", cc: "$12.39", cx: "$7.47" },
+    { row: "Tid pr. opgave", cc: "34.8 min", cx: "29.4 min" },
+    { row: "Tokens pr. opgave", cc: "5.7M", cx: "3.3M" }
+  ]}
+  highlight={[4]}
+  caption="Fra Artificial Analysis' sammenligning af Claude Code og Codex, læst den 16. september 2026. Fable 5.1 blev kørt på Max med fallback, GPT-6 Astra på Max. Pris pr. opgave bruger API-priser pr. token og ikke abonnementer."
+/>
+
+## Hvad indekset faktisk kører
+
+Coding Agent Index v1.5 er gennemsnittet, med lige vægt, af tre test, som hver køres i et rigtigt agentværktøj:
+
+- **DeepSWE v1.1**, 113 lange udviklingsopgaver
+- **Terminal-Bench 4.0**, 66 agentopgaver i en terminal
+- **SWE-Atlas-QnA**, 124 spørgsmål om et repo, bedømt efter Scale AI's kriterier med Claude Opus 4.5 som dommer
+
+Hver opgave prøves tre gange, og scorerne bliver til et gennemsnit, først pr. opgave og så på tværs, så hver opgave tæller lige meget. Løber tiden ud, giver det nul. Det gør en afvisning af sikkerhedsgrunde også.
+
+Den opbygning betyder noget. Det er ikke en model, der svarer på spørgsmål om kode. Det er modellen plus værktøjet, der udfører arbejdet, hvor afvisninger og udløbet tid tæller imod.
+
+## Bag det uafgjorte ligger tre forskellige resultater
+
+Artificial Analysis har Claude Code foran på decimalerne, men med 62 til begge er overskriften uafgjort. Delresultaterne er det ikke:
+
+- **DeepSWE, langt arbejde i et repo:** Codex fører, 68% mod 64%.
+- **Terminal-Bench 4.0:** Claude Code fører, 58% mod 56%.
+- **SWE-Atlas-QnA, at forklare en kodebase:** Claude Code fører, 65% mod 62%.
+
+De gamle historier var altså ikke forkerte. De handlede om forskelligt arbejde. Er det meste, du giver en agent, langt arbejde på nye funktioner i et repo, så læs kolonnen for Codex. Er det arbejde i terminalen og at forstå en fremmed kodebase, så læs den for Claude Code.
+
+<KeyPoint>
+  Et uafgjort indeks er gennemsnittet af tre løb med forskellige vindere. Vælg efter det løb, der ligner dit arbejde, og ikke efter gennemsnittet.
+</KeyPoint>
+
+## Codex når samme score billigere
+
+Her skilles de to tydeligt.
+
+Codex med Astra kostede **$7.47 pr. opgave** mod **$12.39** for Claude Code med Fable 5.1, omkring 40% mindre. Den blev færdig på 29.4 minutter mod 34.8. Og den brugte **3.3 millioner tokens pr. opgave mod 5.7 millioner**.
+
+Antallet af tokens forklarer prisen. Astra koster de samme $10 / $50 pr. million som Fable 5.1, så besparelsen er ikke en lavere sats. Det er færre tokens for at nå samme score, den samme effektivitet, jeg beskrev i [GPT-6 Astra mod Sol](/insights/gpt-6-astra-vs-gpt-5-6-sol/).
+
+Artificial Analysis regner priserne ud fra API-priser pr. token og behandler input fra cache for sig, hvor leverandøren gør det. Kører du et af værktøjerne på abonnement, ser dine udgifter anderledes ud, men forholdet i tokens gør ikke.
+
+## Et niveau nede bliver forskellen større
+
+<DataTable
+  columns={[
+    { key: "agent", label: "Værktøj og model" },
+    { key: "idx", label: "Indeks", align: "center", mono: true },
+    { key: "cost", label: "Pris / opgave", align: "center", mono: true },
+    { key: "time", label: "Tid / opgave", align: "center", mono: true },
+    { key: "tok", label: "Tokens / opgave", align: "center", mono: true }
+  ]}
+  rows={[
+    { agent: "Claude Code + Fable 5.1 (max)", idx: "62", cost: "$12.39", time: "34.8 min", tok: "5.7M" },
+    { agent: "Codex + GPT-6 Astra (max)", idx: "62", cost: "$7.47", time: "29.4 min", tok: "3.3M" },
+    { agent: "Claude Code + Opus 5 (max)", idx: "60", cost: "$10.79", time: "41.9 min", tok: "11.4M" },
+    { agent: "Codex + GPT-5.6 Sol (max)", idx: "55", cost: "$6.58", time: "20.6 min", tok: "10.2M" },
+    { agent: "Claude Code + Qwen3.8 Max", idx: "43", cost: "$3.48", time: "1.1 t.", tok: "8.7M" },
+    { agent: "Codex + DeepSeek V4 Pro", idx: "43", cost: "$0.24", time: "40.3 min", tok: "24.2M" },
+    { agent: "Codex + DeepSeek V4 Flash", idx: "39", cost: "$0.08", time: "18.3 min", tok: "15.4M" }
+  ]}
+  caption="Alle varianter er fra Artificial Analysis' sammenligning af Claude Code og Codex, læst den 16. september 2026."
+/>
+
+Under toppen går de hver sin vej. Claude Code med Opus 5 scorer 60, fem point over Codex med Sol på 55, og koster $10.79 mod $6.58. Opus 5 er den bedste koder her, og Sol er den billigste og hurtigste med 20.6 minutter pr. opgave.
+
+Bunden af tabellen er også et kig værd. Begge værktøjer kan køre modeller fra andre. Codex med DeepSeek V4 Flash scorer 39 for **otte cent pr. opgave**, altså 63% af topscoren for under 1% af prisen på Fable 5.1. Det erstatter ikke en topmodel. Det er et meget billigt første gennemløb.
+
+## Sådan ville jeg vælge
+
+<DataTable
+  columns={[
+    { key: "sit", label: "Din situation" },
+    { key: "pick", label: "Vælg", mono: true },
+    { key: "why", label: "Hvorfor" }
+  ]}
+  rows={[
+    { sit: "Bruger allerede det ene", pick: "Bliv", why: "Uafgjort i toppen er ikke en grund til at flytte prompter, tilladelser og vaner." },
+    { sit: "Langt arbejde på nye funktioner i et repo", pick: "Codex + Astra", why: "Fører på DeepSWE, 68% mod 64%, og koster omkring 40% mindre pr. opgave." },
+    { sit: "Arbejde i terminalen, forstå en kodebase", pick: "Claude Code + Fable 5.1", why: "Fører på Terminal-Bench 4.0 og SWE-Atlas-QnA." },
+    { sit: "Prisen pr. opgave afgør det", pick: "Codex", why: "Billigere på topniveauet og på niveauet under." },
+    { sit: "Bedste score under topmodellerne", pick: "Claude Code + Opus 5", why: "60 mod 55 for Sol, til omkring 64% mere pr. opgave." }
+  ]}
+  caption="I toppen er indekset uafgjort, så valget handler om, hvor tyngden i dit arbejde ligger, og hvad en opgave koster."
+/>
+
+Om modellerne inde i værktøjerne har jeg sammenlignet [Opus 5 mod Fable 5.1](/insights/claude-opus-5-vs-fable-5-1/) og [Opus 5 mod Sol](/dk/insights/gpt-6-sol-vs-claude-opus-5-5/). Om den anden måling, folk citerer, kan du læse [Intelligence Index v4.3 forklaret](/insights/artificial-analysis-intelligence-index-v4-3/).
+
+## Hvad der ville få mig til at skifte mening
+
+En ny version af Coding Agent Index. v1.5 vægter tre test lige. Mere vægt på langt arbejde ville afgøre det til fordel for Codex og mere vægt på spørgsmål om kodebasen til fordel for Claude Code.
+
+Tal for prisen på abonnement. De fleste kører værktøjerne på et abonnement og ikke direkte på API'et, og et abonnement, der sluger tokens, ændrer, hvad der er billigst for dig.
+
+Enhver ny topmodel i et af værktøjerne, for så tæt et opgør overlever sjældent den næste udgivelse på en af siderne.
+
+## Spørgsmål, folk stiller
+
+### Er Claude Code bedre end Codex?
+
+De står lige med 62 på Artificial Analysis' Coding Agent Index v1.5 med den bedste model hos hver, og Claude Code er foran på decimalerne. Codex er billigere og hurtigere pr. opgave. Claude Code fører på Terminal-Bench 4.0 og SWE-Atlas-QnA og Codex på DeepSWE.
+
+### Hvad er billigst, Claude Code eller Codex?
+
+Codex: $7.47 pr. opgave med GPT-6 Astra mod $12.39 med Fable 5.1 i Claude Code og 3.3 millioner tokens mod 5.7 millioner. Priserne er fra API'et og ikke fra abonnementer.
+
+### Hvad måler Coding Agent Index?
+
+Gennemsnittet, med lige vægt, af DeepSWE v1.1, Terminal-Bench 4.0 og SWE-Atlas-QnA, kørt i værktøjer til kodeagenter: 303 opgaver, hver prøvet tre gange.
+
+### Skal jeg bruge Claude Code eller Codex?
+
+På topniveauet er de lige, så vælg efter pris og efter, hvor tyngden i dit arbejde ligger. Bruger du allerede den ene, er forskellen ikke stor nok til at skifte.
+
+Skal du sætte kodeagenter op til et team og vil have værktøjet valgt efter jeres faktiske arbejde, er [kontaktsiden](/dk/contact/) den hurtigste vej til mig.
