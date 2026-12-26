@@ -1,0 +1,171 @@
+---
+title: "Sonnet 5とSonnet 4.6の比較：実際の節約は約13%"
+seoTitle: "Claude Sonnet 4.6 vs Sonnet 5: 実際の価格と移行の判断"
+description: "定価はSonnet 5が$2 / $10、Sonnet 4.6が$3 / $15です。ただしSonnet 5のトークナイザーは同じ文章で約30%多くトークンを作ります。実際の節約額と、動かなくなるものをまとめました。"
+publishedAt: "2026-09-16"
+updatedAt: "2026-12-22"
+tags:
+  - AI
+  - Claude
+  - AI Systems
+models:
+  - "Claude Sonnet 4.6"
+  - "Claude Sonnet 5"
+category: "AI Systems"
+coverType: "chart"
+featured: false
+draft: false
+locale: "jp"
+translationOf: "claude-sonnet-4-6-vs-sonnet-5"
+sources:
+  - url: "https://platform.claude.com/docs/en/about-claude/pricing"
+    quote: "This tokenizer produces approximately 30% more tokens for the same text."
+    claim: "Claude 4.7 and later models tokenize the same text into about 30% more tokens than Sonnet 4.6"
+    checkedAt: "2026-09-16"
+  - url: "https://platform.claude.com/docs/en/about-claude/pricing"
+    quote: "Claude Sonnet 4.6 and earlier models use the previous tokenizer."
+    claim: "Sonnet 4.6 is on the old tokenizer and Sonnet 5 is on the new one"
+    checkedAt: "2026-09-16"
+  - url: "https://platform.claude.com/docs/en/about-claude/models/overview.md"
+    quote: "it is deprecated on Claude Opus 4.6 and Claude Sonnet 4.6 and not accepted on later models"
+    claim: "Extended thinking with budget_tokens does not carry over to Sonnet 5"
+    checkedAt: "2026-09-16"
+  - url: "https://artificialanalysis.ai/articles/artificial-analysis-intelligence-index-v4-3"
+    claim: "Chart data on Artificial Analysis model pages for v4.3: Sonnet 5 (max) 38.36, Sonnet 4.6 (non-reasoning, high) 24.69"
+    checkedAt: "2026-09-16"
+tldr:
+  - "100万トークンあたりの定価は、Sonnet 5が$2 / $10、Sonnet 4.6が$3 / $15です。どちらの側も33%の値下げに見えます。"
+  - "Anthropicの価格ページによると、Claude 4.7以降のモデルは新しいトークナイザーを使い、同じ文章で約30%多くトークンを作ります。Sonnet 4.6は古いほうです。文章1ページあたりで見ると、節約は13%に近くなります。"
+  - "それでも、私が測れるすべての面で上です。1ページあたりが安く、毎秒79.5対40.4トークンで約2倍速く、Artificial Analysisの指標も高くなっています。"
+  - "動かなくなるのは思考の設定です。budget_tokensを使う拡張思考は、Sonnet 4.6で非推奨となり、それ以降のモデルでは受け付けられません。これを設定しているコードは、モデルIDより先に直す必要があります。"
+faq:
+  - q: "Sonnet 5はSonnet 4.6より安いですか？"
+    a: "安いですが、価格表ほどの差はありません。100万トークンあたり、Sonnet 5は入力$2、出力$10、Sonnet 4.6は$3と$15で、33%安くなっています。ただしSonnet 5は、Claude Opus 4.7で導入された新しいトークナイザーを使い、同じ文章で約30%多くトークンを作ります。文章1ページあたりでは、入力は$2の1.3倍で$2.60対$3、出力は$10の1.3倍で$13対$15となり、節約は約13%です。正確な数字は内容によって変わります。"
+  - q: "Claude Sonnet 4.6からSonnet 5に移るべきですか？"
+    a: "ほとんどの仕事で、移るべきです。文章1ページあたりが安く、Artificial Analysisの測定では約2倍速く、指標のスコアも上です。モデルIDを変える前に、budget_tokensを設定する拡張思考の構成を外してください。4.6世代より後のモデルでは受け付けられません。33%の節約を前提にした費用の見通しも、見直してください。"
+  - q: "Sonnet 5がSonnet 4.6より多くのトークンを使うのはなぜですか？"
+    a: "トークナイザーが変わったからです。Anthropicの価格ページによると、Claude 4.7以降のモデルは同じ文章で約30%多くトークンを作る新しいトークナイザーを使い、Sonnet 4.6以前は前のものを使います。同じプロンプトと同じ回答が、より多くのトークンとして数えられるので、2つのトークン単価を比べると節約が大きく見えすぎます。"
+  - q: "Sonnet 4.6からSonnet 5に移ると、何が動かなくなりますか？"
+    a: "確認すべきなのは思考の設定です。思考のタイプをenabledにしてbudget_tokensの値を渡す拡張思考は、Sonnet 4.6で非推奨となり、それ以降のモデルでは受け付けられません。新しいモデルは、effortパラメータで調整する適応的思考を使います。budget_tokensを送っているリクエストは、切り替える前に直す必要があります。"
+coverImage: "/images/insights/claude-sonnet-4-6-vs-sonnet-5.webp"
+---
+
+<Callout type="note" title="Sonnet 5の後継はClaude Sonnet 5.5です">
+  Anthropicは2026年9月28日に、Claude Sonnet 5.5をSonnet 5と同じ100万トークンあたり$2 / $10で公開しました。Intelligence Index v4.3.2のスコアは56で、Sonnet 5は38です。Sonnet 5はAnthropicの旧モデルの一覧に移りました。以下はすべてSonnet 5の話です。12月21日には同じ価格でSonnet 5.6が続きました。間の世代については[Sonnet 5.5とSonnet 5の比較](/jp/insights/claude-sonnet-5-5-vs-claude-sonnet-5/)、今のモデルについては[Opus 5.6とSonnet 5.6の比較](/jp/insights/claude-opus-5-6-vs-sonnet-5-6/)をご覧ください。
+</Callout>
+
+Sonnet 5は100万トークンあたり$2 / $10。Sonnet 4.6は$3 / $15。どちらの側も3分の1の値引きです。
+
+移行の依頼書に書かれるのはこの数字です。そして、これは正しくありません。理由は価格ページに小さく書いてあります。
+
+<DataTable
+  columns={[
+    { key: "row", label: "" },
+    { key: "old", label: "Claude Sonnet 4.6", align: "center", mono: true },
+    { key: "new", label: "Claude Sonnet 5", align: "center", mono: true }
+  ]}
+  rows={[
+    { row: "入力 / 出力(1Mトークンあたり)", old: "$3 / $15", new: "$2 / $10" },
+    { row: "トークナイザー", old: "以前のもの", new: "新しいもの、トークン~30%増" },
+    { row: "1ページあたりの実質、入力 / 出力", old: "$3 / $15", new: "~$2.60 / ~$13" },
+    { row: "バッチ、入力 / 出力(1Mあたり)", old: "$1.50 / $7.50", new: "$1 / $5" },
+    { row: "出力速度、トークン/秒", old: "40.4", new: "79.5" },
+    { row: "Intelligence Index v4.3", old: "24.69(推論なし)", new: "38.36(Max)" },
+    { row: "思考", old: "拡張、非推奨", new: "適応的" }
+  ]}
+  highlight={[2]}
+  caption="定価、トークナイザーの説明、思考の方式はAnthropicの価格ページとモデルページより。実質の行はAnthropic自身の約30%という数字で計算したもので、内容によって変わります。速度と指標はArtificial Analysisより、2026年9月16日に確認。"
+/>
+
+読むべきなのは、色のついた行です。この記事の残りは、すべてここから出てきます。
+
+## 値下げの大半はトークナイザーが食べてしまった
+
+Anthropicの価格ページには、たいていの人がそこまで読み進めない注記があります。Claude 4.7以降のモデルは新しいトークナイザーを使い、同じ文章で約30%多くトークンを作る、というものです。別の文で、Sonnet 4.6以前のモデルは前のトークナイザーを使う、とも書かれています。
+
+Sonnet 5は新しいほう、Sonnet 4.6は古いほうです。
+
+つまり、同じプロンプトを両方に送ると、Sonnet 5のほうが多くのトークンとして数えられます。Anthropic自身の数字を当てはめると、1ページあたりの計算はこうなります。
+
+- 入力: $2 × 1.3 = 1ページ相当で**$2.60**、Sonnet 4.6は$3
+- 出力: $10 × 1.3 = 1ページ相当で**$13**、Sonnet 4.6は$15
+
+節約は約13%で、33%ではありません。節約には違いありませんが、依頼書に書かれた額の半分以下です。
+
+<KeyPoint>
+  トークン単価を比べられるのは、トークンの数え方が同じモデルどうしだけです。トークナイザーが変わるときは、自分の文章1ページあたりの費用で比べてください。価格表の2つの数字で比べてはいけません。
+</KeyPoint>
+
+30%はAnthropicの概算で、同じページには、正確な増え方は内容と仕事の形によって変わると書かれています。節約額が予算に関わるなら、誰かが見通しを承認する前に、自分のプロンプトを両方のモデルで数えてください。
+
+## それでも移行する価値はある
+
+だからといって、Sonnet 5が損な選択になるわけではありません。私が測れるすべての面で、Sonnet 5が上です。
+
+**1ページあたりが安い。** 入力も出力も、約13%安くなります。
+
+**約2倍速い。** Artificial Analysisの測定で、毎秒の出力トークンはSonnet 5が79.5、Sonnet 4.6が40.4でした。
+
+**指標が高い。** ただし、比べ方には注意が要ります。MaxのSonnet 5はIntelligence Index v4.3で38.36です。Sonnet 4.6の数字は推論なしの版の24.69です。同じ条件ではないので、私は差の大きさではなく方向として読みます。14ポイントの差があれば、方向は信じてよいと思います。
+
+新しい仕事をSonnet 4.6で続けることはありません。慎重に移る理由は、モデルではなくリクエストの形式です。
+
+## 動かなくなるもの：思考の設定
+
+Anthropicのモデルページは、思考のタイプをenabledにして`budget_tokens`の値を渡す拡張思考を説明したうえで、これはClaude Opus 4.6とClaude Sonnet 4.6で非推奨となり、それ以降のモデルでは受け付けられないと書いています。
+
+Sonnet 5は、代わりに適応的思考を使います。どれだけ考えるかはモデルが決め、こちらはeffortパラメータで調整します。標準はHighです。
+
+連携が`budget_tokens`を送っているなら、モデルIDを変えるだけでは移行できません。リクエストが、新しいモデルの受け付けない方式に合わせて作られているからです。
+
+<DataTable
+  columns={[
+    { key: "check", label: "切り替える前に" },
+    { key: "why", label: "理由" }
+  ]}
+  rows={[
+    { check: "コードの中のbudget_tokensを探す", why: "4.6世代より後では拡張思考を受け付けない。effortを指定する適応的思考に移す。" },
+    { check: "実際のプロンプトでトークンを数え直す", why: "新しいトークナイザーは同じ文章で約30%多くトークンを作るので、コンテキストの余裕とmax_tokensの上限は実質的に小さくなる。" },
+    { check: "費用の見通しを作り直す", why: "33%の節約を前提にした計画は外れる。1ページあたりでは、定価から見て13%に近い。" },
+    { check: "固定のトークン上限を確認する", why: "Sonnet 4.6で余裕のあったプロンプトも、Sonnet 5ではトークンが増える。コンテキストウィンドウはどちらも1M。" }
+  ]}
+  caption="私がやる順に並べた4つの確認です。1つ目はリクエストを壊し、残りの3つは見通しを壊します。"
+/>
+
+トークナイザーの変更は、請求額だけでなく上限にも効きます。Sonnet 4.6の出力に合わせた`max_tokens`は、今では約4分の1少ない文章しか入りません。切り替えたあとに回答が途中で切れるようになったら、まずここを見てください。
+
+## Sonnet 4.6にとどまるべき人
+
+新しい仕事なら、ほとんどいません。
+
+待つ理由は限られます。`budget_tokens`を中心に作られ、この四半期には変えられない大きな連携がある場合か、費用の計算が契約でSonnet 4.6のトークン数に結びついている場合です。どちらでも、正しいのは変更を避けることではなく、予定に入れることです。
+
+Sonnet 5と前後のモデルで迷っている方のために、[Opus 5](/insights/claude-sonnet-5-vs-opus-5/)、[GPT-5.6 Luna](/insights/gpt-5-6-vs-claude-5/)、[GPT-5.6 Terra](/insights/claude-sonnet-5-vs-gpt-5-6-terra/)との比較も書いています。
+
+## 考えを変えるとしたら
+
+実際のいろいろな仕事で数えたトークンが、30%から大きく離れていた場合です。13%という数字は、すべてAnthropicの概算に頼っています。自分のプロンプトで15%しか増えなければ、節約は約23%になります。
+
+同じ条件で測った指標の数字です。v4.3で推論ありのSonnet 4.6が測られれば、指標の行は方向だけでなく差の大きさも示すようになります。
+
+Sonnet 4.6の提供終了日です。それが決まれば、「変更を予定に入れる」が期限に変わります。
+
+## よくある質問
+
+### Sonnet 5はSonnet 4.6より安いですか？
+
+安いですが、価格表ほどの差はありません。$2 / $10と$3 / $15なら、トークンあたりでは33%安くなります。ただしSonnet 5のトークナイザーは同じ文章で約30%多くトークンを作るので、1ページあたりでは13%に近い節約です。
+
+### Claude Sonnet 4.6からSonnet 5に移るべきですか？
+
+ほとんどの仕事で、移るべきです。1ページあたりが安く、約2倍速く、指標も上です。先に`budget_tokens`の設定を外し、33%を前提にした費用の見通しを作り直してください。
+
+### Sonnet 5がSonnet 4.6より多くのトークンを使うのはなぜですか？
+
+トークナイザーが変わったからです。Claude 4.7以降のモデルは、同じ文章で約30%多くトークンを作る新しいトークナイザーを使います。Sonnet 4.6は前のものです。
+
+### Sonnet 4.6からSonnet 5に移ると、何が動かなくなりますか？
+
+思考の設定です。`budget_tokens`を使う拡張思考はSonnet 4.6で非推奨となり、それ以降のモデルでは受け付けられません。新しいモデルは、effortパラメータを使う適応的思考です。
+
+大きなコードベースでの移行を計画している方は、[お問い合わせページ](/jp/contact/)からご連絡いただくのが一番早いです。
