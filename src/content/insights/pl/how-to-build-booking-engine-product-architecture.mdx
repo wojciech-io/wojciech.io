@@ -1,5 +1,5 @@
 ---
-title: "Budowa silnika rezerwacji dla rynku, którego nikt nie chciał"
+title: "Silnik rezerwacji dla rynku, którego nikt nie chciał"
 description: "Właściciele małych kempingów potrzebowali kalendarza, cennika i SMS-ów. Duże platformy komplikowały całą resztę, więc zbudowałem to, czego im brakowało."
 publishedAt: "2025-12-08"
 tags:
@@ -14,53 +14,53 @@ draft: false
 locale: "pl"
 translationOf: "how-to-build-booking-engine-product-architecture"
 tldr:
-  - "Niszowe rynki rezerwacyjne są niedoinwestowane, bo uniwersalne platformy przerabiają nie te rzeczy"
-  - "Kluczowy insight: operatorzy kempingów potrzebują kalendarza, cennika i potwierdzenia SMS. Reszta nie ma znaczenia na start"
-  - "Mobile-first, bo 80%+ wyszukiwań kempingów dzieje się na telefonie, często przy samej bramie"
-  - "Model przychodowy to prowizja od transakcji, nie subskrypcja SaaS: wyrównuje motywacje z operatorami"
+  - "Niszowe rynki rezerwacji są zaniedbane, bo uniwersalne platformy rozbudowują nie to, co trzeba"
+  - "Kemping na start potrzebuje kalendarza, cennika i potwierdzenia SMS. Reszta może poczekać"
+  - "Zacząłem od wersji na telefon, bo tam odbywa się 80%+ wyszukiwań kempingów, często przy samej bramie"
+  - "Zarabiam na prowizji od rezerwacji, a nie na abonamencie, więc mnie i właścicielom zależy na tym samym"
 ---
 
-Polski rynek kempingów i miejsc dla kamperów miał problem: większość rezerwacji odbywa się telefonicznie albo przez listing na booking.com, który kosztuje operatora 15-18% od rezerwacji. Żadna z tych opcji nie jest dobra.
+Na polskich kempingach i w miejscach dla kamperów większość rezerwacji odbywa się przez telefon albo przez booking.com, który bierze od właściciela 15-18% za każdą. Obie opcje są słabe.
 
-Rezerwacje telefoniczne to utracony przychód (brak zapytań późnym wieczorem, brak wyszukiwalności, brak upsella). [Booking.com](https://www.booking.com/) działa dla hoteli; dla 40-stanowiskowego kempingu ze stołem piknikowym i kompostowym toaletą to kosztowna przesada.
+Przy rezerwacjach telefonicznych przepadają pieniądze: nikt nie dzwoni późnym wieczorem, kempingu nie da się znaleźć w wyszukiwarce i nie ma jak zaproponować czegoś dodatkowego. [Booking.com](https://www.booking.com/) sprawdza się w hotelach. Dla kempingu na 40 stanowisk, ze stołem piknikowym i toaletą kompostową, jest drogi i zbyt rozbudowany.
 
-Więc zbudowałem pionowy silnik rezerwacji konkretnie pod tę lukę.
+Zbudowałem więc silnik rezerwacji tylko dla kempingów.
 
-## Ograniczenia produktowe, które ukształtowały build
+## Co z góry ograniczało produkt
 
-**Operatorzy nie są techniczni.** Interfejs admina musiał działać na Samsungu Galaxy z Chrome'em w zasięgu kempingowego wifi. Bez onboardingu telefonicznego, bez helpdocsów, bez budżetu na szkolenie. UI musiał być oczywisty sam w sobie.
+**Właściciele nie są techniczni.** Panel musiał działać w Chrome na Samsungu Galaxy, na kempingowym wifi. Nie było rozmowy wdrożeniowej, dokumentacji ani budżetu na szkolenia, więc wszystko musiało być jasne od pierwszego spojrzenia.
 
-**Goście rezerwują z telefonu.** Analityka ze starej strony pierwszego operatora pokazywała 82% mobile. Flow rezerwacji musiał być obsługiwalny jednym kciukiem: wybierz daty, wybierz stanowisko, zapłać, gotowe. Bez konieczności zakładania konta.
+**Goście rezerwują z telefonu.** Na starej stronie pierwszego kempingu 82% ruchu pochodziło z telefonów. Całą rezerwację trzeba było dać radę zrobić jednym kciukiem: daty, stanowisko, płatność, koniec. Bez zakładania konta.
 
-**Cenniki są nieregularne.** Kempingi mają ceny weekendowe, ceny w szczycie sezonu, rabaty early-bird, ceny last-minute i cenniki per stanowisko lub per osoba w zależności od operatora. Każdy uniwersalny silnik rezerwacji albo to upraszcza, albo przerabia. Zbudowałem elastyczną macierz cenową, która obsługuje 80% przypadków bez potrzeby doktoratu do konfiguracji.
+**Każdy ma inny cennik.** Na kempingach są ceny weekendowe, ceny w szczycie sezonu, zniżki za wczesną rezerwację i ceny last minute. Jeden właściciel liczy za stanowisko, drugi za osobę. Uniwersalne silniki rezerwacji albo to spłaszczają, albo komplikują. Zrobiłem elastyczną tabelę cen, która obsługuje 80% przypadków i nie wymaga doktoratu, żeby ją ustawić.
 
 ## Decyzje techniczne
 
-<Tabs labels={['Backend', 'Payments', 'Notifications', 'Admin']}>
-  <Fragment slot="0">Postgres z prostym modelem dostępności: inwentarz stanowisk, blokady dat, rezerwacje. Główne sprawdzenie dostępności to proste zapytanie o nakładające się przedziały: celowo proste, bo musi być szybkie i poprawne, nie sprytne.</Fragment>
-  <Fragment slot="1">[Stripe](https://stripe.com/), nie Przelewy24 ani PayU. Developer experience jest lepszy, a międzynarodowa obsługa kart ma znaczenie dla ruchu turystycznego. Polska akceptacja kart przez Stripe jest kompletna.</Fragment>
-  <Fragment slot="2">SMS przez [Twilio](https://www.twilio.com/). W testach potwierdzenie e-mailem miało 34% open rate w ciągu 10 minut. SMS miał 94% open rate w ciągu 2 minut. Przy potwierdzeniu rezerwacji z kodem do bramy i numerem stanowiska ta różnica ma znaczenie operacyjne.</Fragment>
-  <Fragment slot="3">Prosty interfejs CRUD z wizualnym kalendarzem dostępności. Najczęściej używane widoki: dzisiejsze przyjazdy, kalendarz tygodniowy i edytor cennika. Wszystko inne jest drugorzędne.</Fragment>
+<Tabs labels={['Backend', 'Płatności', 'Powiadomienia', 'Panel']}>
+  <Fragment slot="0">Postgres i prosty model dostępności: stanowiska, blokady dat, rezerwacje. Dostępność sprawdza jedno zapytanie o nakładające się przedziały dat. Jest proste celowo, bo ma być szybkie i poprawne.</Fragment>
+  <Fragment slot="1">[Stripe](https://stripe.com/), a nie Przelewy24 czy PayU. Wygodniej się z nim pracuje, a przy turystach liczy się obsługa kart z zagranicy. Polskie karty też w pełni obsługuje.</Fragment>
+  <Fragment slot="2">SMS przez [Twilio](https://www.twilio.com/). W testach mail z potwierdzeniem otworzyło 34% osób w ciągu 10 minut, a SMS 94% w ciągu 2 minut. W potwierdzeniu jest kod do bramy i numer stanowiska, więc ta różnica ma znaczenie na miejscu.</Fragment>
+  <Fragment slot="3">Prosty panel CRUD z kalendarzem dostępności. Właściciele najczęściej otwierają dzisiejsze przyjazdy, kalendarz tygodnia i edytor cen. Reszta jest mniej ważna.</Fragment>
 </Tabs>
 
 ## Co bym zmienił
 
-Adopcja płatności online była niższa niż zakładałem w pierwszej kohorcie operatorów. Polscy goście kempingowi są przyzwyczajeni do płacenia na miejscu. Konwersja na pełną przedpłatę była akceptowalna; konwersja na "zarezerwuj teraz, zapłać na miejscu" była znacznie wyższa, ale generowała problemy z anulacjami.
+W pierwszej grupie kempingów mniej osób płaciło online, niż zakładałem. Goście polskich kempingów są przyzwyczajeni do płacenia na miejscu. Przy pełnej przedpłacie konwersja była do przyjęcia. Przy opcji „zarezerwuj teraz, zapłać na miejscu” była znacznie wyższa, ale pojawił się kłopot z odwołanymi rezerwacjami.
 
-Lepszy model: mały depozyt online, reszta na miejscu: to byłaby właściwa decyzja produktowa od pierwszego dnia. Dodałem to w trzecim miesiącu.
+Lepiej działa mała zaliczka online i reszta na miejscu. Powinienem był zrobić tak od pierwszego dnia, a dodałem to dopiero w trzecim miesiącu.
 
-## Lekcja z niszowego rynku
+## Czego nauczyła mnie nisza
 
-<KeyTakeaway title="Nisza to nie znaczy mały rynek">
-Niszowe rynki nie są małymi rynkami. Camping w Polsce to rosnąca kategoria ze strukturalną luką w infrastrukturze rezerwacyjnej. Cały rynek nie jest mały: jest po prostu nieobsłużony. Właściwe podejście to robić mniej, ale poprawnie. Niszowa platforma może robić trzy rzeczy wybitnie dobrze i wygrywać, bo alternatywy robią trzydzieści rzeczy przeciętnie.
+<KeyTakeaway title="Nisza nie musi być mała">
+Kemping w Polsce to rosnąca kategoria, której brakuje dobrych narzędzi do rezerwacji. Ten rynek jest spory, tylko nikt się nim nie zajął. W takim miejscu lepiej robić mniej, ale porządnie. Niszowa platforma może wygrać, robiąc trzy rzeczy bardzo dobrze, bo konkurencja robi trzydzieści przeciętnie.
 </KeyTakeaway>
 
 <BeforeAfter
-  label="Ewolucja modelu płatności"
-  before={{ title: "Pełna przedpłata", body: "Wyższy sygnał zaufania, niższa konwersja. Goście polskich kempingów są przyzwyczajeni do płacenia na miejscu. Obsługa anulowań była czysta, ale wolumen słaby." }}
-  after={{ title: "Zaliczka + reszta przy przyjeździe", body: "Mała zaliczka online, reszta na miejscu. Wyższa konwersja, lekkie ryzyko anulowań, ale operacyjnie lepiej dla obu stron. Powinienem był wdrożyć to od pierwszego dnia." }}
+  label="Jak zmienił się model płatności"
+  before={{ title: "Pełna przedpłata", body: "Większe zaufanie, ale niższa konwersja. Goście polskich kempingów są przyzwyczajeni do płacenia na miejscu. Odwołania były proste w obsłudze, ale rezerwacji było mało." }}
+  after={{ title: "Zaliczka i reszta przy przyjeździe", body: "Mała zaliczka online, reszta na miejscu. Konwersja jest wyższa, a ryzyko odwołania niewielkie. Obu stronom łatwiej się z tym pracuje. Powinienem był wdrożyć to od pierwszego dnia." }}
 />
 
 ---
 
-**Related:** [GTM Tools: Build vs Buy Decision Framework for Operators](/pl/insights/gtm-tools-build-vs-buy-decision-framework/) · [How to Build Micro-SaaS with AI Tools: product lessons from 10+ shipped apps](/pl/insights/how-to-build-micro-saas-with-ai-tools/)
+**Powiązane:** [Kiedy budować własne narzędzie GTM, a kiedy po prostu kupić](/pl/insights/gtm-tools-build-vs-buy-decision-framework/) · [Czego nauczyło mnie ponad 10 małych aplikacji zbudowanych z AI](/pl/insights/how-to-build-micro-saas-with-ai-tools/)
