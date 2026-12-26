@@ -243,7 +243,7 @@ export function BookCall(props: BookProps) {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({
           name: form.name, email: form.email,
-          problem, role, path, question: form.topic.trim() || null, consent: true, website: '',
+          problem, role, path, question: form.topic.trim() || null, pickedAt: new Date(slot).toISOString(), timeZone: zone, consent: true, website: '',
         }),
       });
       reached = true;
