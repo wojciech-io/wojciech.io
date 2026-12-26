@@ -73,6 +73,16 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
+- **2026-12-25, What is broken is six tiles the visitor picks from.** The owner's question was whether a visitor
+  understands that they are here to find their own problem. So the name of the problem is the largest thing on a tile,
+  the lead says "Find your problem", and under each name stands one sentence about what is done with it and one link.
+  Two tiles are wide and four are narrow, in the order 01 to 06. Each tile carries the object of the covers that stands
+  for its problem (`objects.ts`), with one lime light behind it, which is the owner's choice over the rule on glow above.
+  The tile you point at or reach with the keyboard lights up and the other five fade and blur; a touch screen shows all
+  six at full strength, and with reduced motion nothing blurs or moves. The I am switch left the section.
+  Rejected by the owner on the way: the app window with a table, side menu and tabs (generic), six broken sentences
+  drawn letter by letter, a dark section, rendered icons, generated backgrounds, three equal columns with index
+  numbers, a figure on every tile ("why the numbers"), a compact list and a tab selector.
 - **2026-12-25, the Book a call mails are tickets.** The owner turned down three HTML versions: a flat number on lime
   beside the title, the date as rendered cubes over the full width, and small cubes beside the title. He picked this one.
   Every mail opens with a black ticket (`functions/_utils/lead-mail-html.ts`): a head, one big thing, and under a dotted
