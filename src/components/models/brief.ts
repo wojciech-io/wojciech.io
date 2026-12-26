@@ -1,5 +1,6 @@
 // /models/brief/: fifteen models got one brief for ten works. The pictures are in /models/made/<slug>/<job>.webp
-// (and <job>-s.webp, 640 px wide) exactly as each model left them. Nobody edited a work.
+// (and <job>-s.webp, 640 px wide) as each model left them. We changed no work by hand. The models did not get equal
+// conditions, and the page says so: see BRIEF_REVISED and the words under the works.
 import { _ } from '../../lib/models-i18n';
 
 /** The ten works of the brief, in the order the page shows them. Ids are those of JOBS in src/data/models.ts. */
@@ -10,6 +11,9 @@ export const BRIEF_MODELS = [
   'claude-fable-5-2', 'claude-opus-5-6', 'claude-sonnet-5-6', 'claude-haiku-5-5', 'gpt-6-3-astra', 'gemini-4-neon', 'muse-wonder', 'grok-4-7',
   'kimi-k3-1-pro', 'qwen4-max', 'glm-5-4', 'minimax-m4', 'amazon-ergo', 'mistral-5-flash', 'deepseek-v4-1-flash',
 ] as const;
+
+/** Models whose works were revised by the model after our comments. The others had one run. The page says so next to their works. */
+export const BRIEF_REVISED: string[] = ['claude-fable-5-2'];
 
 /** Our pick for each work and why, in one sentence. An editor's choice made by looking at all fifteen side by side, not a score. */
 export const BRIEF_PICKS: Record<(typeof BRIEF_JOBS)[number], { slug: (typeof BRIEF_MODELS)[number]; why: string }> = {

@@ -1,11 +1,11 @@
 ---
-// /models/brief/ in every language: one brief, fifteen models, ten works each, shown as each model left them.
+// /models/brief/ in every language: one brief, fifteen models, ten works each. We changed no work by hand; one model revised its own after our comments.
 import Layout from '../../../layouts/Layout.astro';
 import { JOBS, MAKERS, MODELS } from '../../../data/models';
 import { SITE } from '../../../data/site';
 import { LANG_META, modelAlternates, type Lang } from '../../../lib/models-i18n';
 import { tFor } from '../../../lib/models-i18n-tables';
-import { BRIEF_JOBS, BRIEF_MODELS, BRIEF_PICKS, BRIEF_TEXT } from '../brief';
+import { BRIEF_JOBS, BRIEF_MODELS, BRIEF_PICKS, BRIEF_REVISED, BRIEF_TEXT } from '../brief';
 import Marks from '../Marks.astro';
 import Sub from '../Sub.astro';
 import '../../../styles/models.css';
@@ -15,14 +15,14 @@ interface Props { lang: Lang }
 const { lang } = Astro.props;
 const t = tFor(lang); const meta = LANG_META[lang];
 const jobs = BRIEF_JOBS.map((id) => ({ id, name: t(JOBS.find((j) => j.id === id)!.name), pick: BRIEF_PICKS[id].slug, why: t(BRIEF_PICKS[id].why) }));
-const models = BRIEF_MODELS.map((slug) => { const m = MODELS.find((x) => x.slug === slug)!; return { slug, name: m.name, maker: m.maker, by: MAKERS[m.maker].name, href: t.path(`/models/${slug}/`) }; });
+const models = BRIEF_MODELS.map((slug) => { const m = MODELS.find((x) => x.slug === slug)!; return { slug, name: m.name, maker: m.maker, by: MAKERS[m.maker].name, note: BRIEF_REVISED.includes(slug) ? t('Revised after our comments.') : '', href: t.path(`/models/${slug}/`) }; });
 const n = models.length;
 const first = jobs[0]; const at = models.findIndex((m) => m.slug === first.pick); const cur = models[at];
 const src = (slug: string, job: string, small = false) => `/models/made/${slug}/${job}${small ? '-s' : ''}.webp`;
 const alt = (job: string, name: string) => t('{job}: what {name} made from the brief', { job, name });
 const mark = (maker: string) => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#mk-${maker}"></use></svg>`;
 const title = t('One brief, {n} AI models: ten works side by side', { n });
-const description = t('{n} AI models got the same brief for ten works, from a slide to working code. Nobody edited the results. Switch the job and the model and compare them yourself.', { n });
+const description = t('{n} AI models got the same brief for ten works, from a slide to working code. Switch the job and the model and compare them yourself.', { n });
 const url = `${SITE.url}${t.path('/models/brief/')}`;
 const schema = [
   { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
@@ -41,7 +41,7 @@ const data = JSON.stringify({ jobs, models, at, say: { count: t('{i} of {n}'), a
   <div class="onb m-pg" data-brief>
     <div class="onb-in">
       <div class="m-sub--top"><Sub at="brief" t={t} /></div>
-      <h1>{t('One brief, {n} models. Nobody edited them.', { n })}</h1>
+      <h1>{t('One brief, {n} models.', { n })}</h1>
       <div class="onb-tick" role="group" aria-label={t('Job')}>
         {jobs.map((j, i) => <button type="button" data-job={j.id} aria-pressed={i === 0 ? 'true' : 'false'}>{j.name}</button>)}
       </div>
@@ -53,7 +53,7 @@ const data = JSON.stringify({ jobs, models, at, say: { count: t('{i} of {n}'), a
     </div>
     <div class="onb-cap">
       <span class="onb-cap__m" data-mark set:html={mark(cur.maker)} />
-      <p><a data-name href={cur.href}>{cur.name}</a><small data-sub>{cur.by}. {first.why}</small></p>
+      <p><a data-name href={cur.href}>{cur.name}</a><small data-sub>{[`${cur.by}.`, cur.note, first.why].filter(Boolean).join(' ')}</small></p>
       <div class="onb-cap__n">
         <mark data-pick>{t('Our pick')}</mark>
         <i data-count>{t('{i} of {n}', { i: at + 1, n })}</i>
@@ -71,7 +71,7 @@ const data = JSON.stringify({ jobs, models, at, say: { count: t('{i} of {n}'), a
           {models.map((m, i) => (
             <button type="button" data-m={i} aria-pressed={i === at ? 'true' : 'false'} class:list={{ pk: i === at }}>
               <img src={src(m.slug, first.id, true)} width="640" height="400" alt={alt(first.name, m.name)} loading="lazy" decoding="async" />
-              <span><Fragment set:html={mark(m.maker)} />{m.name}<mark>{t('Our pick')}</mark></span>
+              <span><Fragment set:html={mark(m.maker)} />{m.name}{m.note && <small>{m.note}</small>}<mark>{t('Our pick')}</mark></span>
             </button>
           ))}
         </div>
@@ -98,7 +98,7 @@ const data = JSON.stringify({ jobs, models, at, say: { count: t('{i} of {n}'), a
   </div>
   <script type="application/json" id="onb-data" set:html={data} />
   <script>
-    interface Data { jobs: { id: string; name: string; pick: string; why: string }[]; models: { slug: string; name: string; maker: string; by: string; href: string }[]; at: number; say: { count: string; alt: string } }
+    interface Data { jobs: { id: string; name: string; pick: string; why: string }[]; models: { slug: string; name: string; maker: string; by: string; note: string; href: string }[]; at: number; say: { count: string; alt: string } }
     const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in v ? String(v[k]) : m));
     function start() {
       const root = document.querySelector<HTMLElement>('[data-brief]');
@@ -120,7 +120,7 @@ const data = JSON.stringify({ jobs, models, at, say: { count: t('{i} of {n}'), a
         prev.src = src(at - 1, j.id); main.src = src(at, j.id); next.src = src(at + 1, j.id); main.alt = alt;
         $('[data-mark] use').setAttribute('href', `#mk-${m.maker}`);
         const name = $<HTMLAnchorElement>('[data-name]'); name.textContent = m.name; name.href = m.href;
-        $('[data-sub]').textContent = at === pick ? `${m.by}. ${j.why}` : m.by;
+        $('[data-sub]').textContent = [m.note || at === pick ? `${m.by}.` : m.by, m.note, at === pick ? j.why : ''].filter(Boolean).join(' ');
         $('[data-pick]').hidden = at !== pick;
         $('[data-count]').textContent = fill(d.say.count, { i: at + 1, n });
         all<HTMLButtonElement>('[data-job]').forEach((b, i) => b.setAttribute('aria-pressed', String(i === job)));
