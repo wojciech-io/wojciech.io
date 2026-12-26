@@ -131,14 +131,15 @@ export function confirmationHtml(o: ConfirmationInput): string {
 // The alerts
 
 /** What happened, who it is about, the one button, and the meeting under the tear line. */
-function alertTicket(o: { what: string; lead: LeadRow; meeting: string | null; button: string }): string {
+function alertTicket(o: { what: string; lead: LeadRow; meeting: string | null; waiting?: boolean; button: string }): string {
   const { lead } = o;
   const m = o.meeting ? parts(o.meeting) : null;
   return ticket(logo('call_alert', 26, LOGO_ON),
     on(esc(o.what), { size: 20, lh: 26, weight: 500 }) + title(lead.name, 4)
     + (lead.company && lead.company !== lead.name ? on(esc(lead.company), { lh: 25, color: SOFT, top: 2 }) : '')
     + o.button,
-    line(m ? [['Dzień', m.day], ['Godzina', `${m.hour} ${m.zone}`]] : [['Termin', 'Jeszcze nieumówiony']]));
+    m && o.waiting ? grid([['Dzień', m.day], ['Godzina', `${m.hour} ${m.zone}`], ['Status', 'Czeka na potwierdzenie']])
+      : line(m ? [['Dzień', m.day], ['Godzina', `${m.hour} ${m.zone}`]] : [['Termin', 'Jeszcze nieumówiony']]));
 }
 
 const write = (lead: LeadRow): string => action('write', 'Napisz maila', `mailto:${lead.email}`);
@@ -163,12 +164,12 @@ function formCard(lead: LeadRow, rows: [string, string][], o: { intro?: string; 
 const alertFrame = (subject: string, preheader: string, cards: string): string =>
   frame({ lang: 'pl', title: subject, preheader, campaign: 'call_alert', masthead: '', css: CSS, cards, footer: foot('Z formularza rozmowy na wojciech.io.') });
 
-export function alertHtml(o: { subject: string; lead: LeadRow; rows: [string, string][]; meeting: string | null; sheetUrl?: string; draftUrl?: string }): string {
+export function alertHtml(o: { subject: string; lead: LeadRow; rows: [string, string][]; meeting: string | null; waiting?: boolean; sheetUrl?: string; draftUrl?: string }): string {
   const { lead } = o;
   const more = (o.draftUrl ? row(text(tidy('Szkic będzie gotowy w ciągu 15 minut.'), { size: 15, lh: 22, tone: 'ink2' }), 14) : '')
     + (o.sheetUrl ? row(text(link('Otwórz arkusz', o.sheetUrl), { size: 15, lh: 22 }), 10) : '');
   return alertFrame(o.subject, `${lead.name}: ${lead.question || 'bez wiadomości'}`,
-    alertTicket({ what: 'Nowe zgłoszenie', lead, meeting: o.meeting, button: o.draftUrl ? openDraft(o.draftUrl) : write(lead) }) + formCard(lead, o.rows, { more }));
+    alertTicket({ what: 'Nowe zgłoszenie', lead, meeting: o.meeting, waiting: o.waiting, button: o.draftUrl ? openDraft(o.draftUrl) : write(lead) }) + formCard(lead, o.rows, { more }));
 }
 
 export function draftReadyHtml(o: { subject: string; lead: LeadRow; meeting: string | null; draft: { to: string; subject: string; text: string }; draftPage: string; flags: string[] }): string {

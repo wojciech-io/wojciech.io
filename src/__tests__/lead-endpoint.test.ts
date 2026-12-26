@@ -52,6 +52,24 @@ describe('POST /api/lead', () => {
     expect(net.mails[0].text).toMatch(/\/api\/leads\/draft\?id=/);
   });
 
+  it('names the picked time in the alert as waiting for Cal.com, and does not store it as booked', async () => {
+    const at = new Date(Date.now() + 5 * 86_400_000);
+    at.setUTCHours(11, 0, 0, 0);
+    await post(leadBody({ pickedAt: at.toISOString(), timeZone: 'Asia/Dubai' }), { env: env() });
+    expect(net.mails[0].text).toMatch(/Termin: \S+ \d+ \S+, 15:00 (?:GST|GMT\+4) \(czeka na potwierdzenie z Cal\.com\)/);
+    expect(net.mails[0].text).not.toContain('nieumówiony');
+    expect(rows(db)[0].meeting_at).toBeNull();
+  });
+
+  it('never turns a lead away for a bad or past picked time', async () => {
+    for (const [i, pickedAt] of ['soon', 5, '2020-01-01T10:00:00Z', '2999-01-01T10:00:00Z', null].entries()) {
+      const res = await post(leadBody({ email: `ada${i}@acme.example.test`, pickedAt, timeZone: 'No/Where' }), { env: env() });
+      expect(res.status).toBe(200);
+      expect(net.mails.at(-1)!.text).toContain('Termin: jeszcze nieumówiony');
+      resetLeadLimits();
+    }
+  });
+
   it('sends nothing to the visitor at step 1', async () => {
     await post(leadBody(), { env: env() });
     expect(net.mails.some((m) => m.to.includes('ada@acme.example.test'))).toBe(false);
