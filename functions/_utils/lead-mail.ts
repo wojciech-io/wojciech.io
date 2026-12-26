@@ -12,7 +12,7 @@
 //   LEAD_REPLY_TO  optional reply-to for mails to leads
 // Without RESEND_API_KEY, LEAD_FROM or a recipient nothing is sent.
 
-import { CAL_URL, PROBLEMS, SITE, firstName, formatMeeting, type ProblemSlug } from './lead-core';
+import { CAL_URL, PROBLEMS, SITE, firstName, formatMeeting, type PickedTime, type ProblemSlug } from './lead-core';
 import type { LeadRow } from './lead-db';
 import { alertHtml, briefFailedHtml, confirmationHtml, draftReadyHtml } from './lead-mail-html';
 
@@ -136,7 +136,7 @@ const teamPl = (size: string | null): string | null => (size ? (size.endsWith('+
 const meetingPl = (lead: LeadRow): string | null => (lead.meeting_at ? formatMeeting(lead.meeting_at, lead.meeting_tz, 'pl') : null);
 
 /** What the form said, row by row, without the empty ones. */
-export function leadRows(lead: LeadRow): [string, string][] {
+export function leadRows(lead: LeadRow, meeting = meetingPl(lead)): [string, string][] {
   const rows: [string, string | null][] = [
     ['Imię', lead.name],
     ['E-mail', lead.email + (lead.free_email ? ' (prywatny)' : '')],
@@ -147,19 +147,22 @@ export function leadRows(lead: LeadRow): [string, string][] {
     ['Rola', lead.role ? ROLES_PL[lead.role] ?? lead.role : null],
     ['Współpraca', lead.path ? PATHS_PL[lead.path] ?? lead.path : null],
     ['Newsletter', lead.newsletter ? 'chce AI Espresso' : null],
-    ['Termin', meetingPl(lead) ?? 'jeszcze nieumówiony'],
+    ['Termin', meeting ?? 'jeszcze nieumówiony'],
   ];
   return rows.filter((r): r is [string, string] => !!r[1]);
 }
 
-export function leadFacts(lead: LeadRow): string {
-  const lines = leadRows(lead).map(([k, v]) => `${k}: ${v}`);
+export function leadFacts(lead: LeadRow, meeting = meetingPl(lead)): string {
+  const lines = leadRows(lead, meeting).map(([k, v]) => `${k}: ${v}`);
   if (lead.question) lines.push('', 'Wiadomość:', lead.question);
   return lines.join('\n');
 }
 
-export function alertMail(lead: LeadRow, to: string, opts: { sheetUrl?: string; draftUrl?: string } = {}): Mail {
+export function alertMail(lead: LeadRow, to: string, opts: { sheetUrl?: string; draftUrl?: string; picked?: PickedTime | null } = {}): Mail {
   const p = problemPl(lead);
+  // The form is sent just before Cal.com gets the booking, so this time is still to be confirmed.
+  const booked = meetingPl(lead);
+  const picked = !booked && opts.picked ? formatMeeting(opts.picked.at, opts.picked.timeZone, 'pl') : null;
   const tail: string[] = [];
   if (opts.draftUrl) tail.push(`Szkic odpowiedzi (gotowy w ciągu 15 minut): ${opts.draftUrl}`);
   if (opts.sheetUrl) tail.push(`Arkusz: ${opts.sheetUrl}`);
@@ -167,8 +170,8 @@ export function alertMail(lead: LeadRow, to: string, opts: { sheetUrl?: string; 
   return {
     to,
     subject,
-    text: [leadFacts(lead), tail.join('\n')].filter(Boolean).join('\n\n'),
-    html: alertHtml({ subject, lead, rows: leadRows(lead), meeting: meetingPl(lead), ...opts }),
+    text: [leadFacts(lead, picked ? `${picked} (czeka na potwierdzenie z Cal.com)` : booked), tail.join('\n')].filter(Boolean).join('\n\n'),
+    html: alertHtml({ subject, lead, rows: leadRows(lead), meeting: booked ?? picked, waiting: !!picked, sheetUrl: opts.sheetUrl, draftUrl: opts.draftUrl }),
   };
 }
 

@@ -142,6 +142,10 @@ describe('the alerts', () => {
     }
     expect(all.alert.html).toContain('Jeszcze nieumówiony');
     expect(all.alert.text).toContain('Termin: jeszcze nieumówiony');
+    const waiting = alertMail(lead(), 'o@example.test', { picked: { at: '2027-01-20T11:00:00Z', timeZone: 'Europe/Warsaw' } });
+    expect(waiting.html).toMatch(/20 stycznia<\/p>[\s\S]*>12:00 CET<\/p>[\s\S]*>Czeka na potwierdzenie<\/p>/);
+    // a confirmed time wins over the picked one
+    expect(alertMail(lead(booked), 'o@example.test', { picked: { at: '2027-01-22T11:00:00Z', timeZone: 'Europe/Warsaw' } }).html).not.toMatch(/Czeka na|22 stycznia/);
     expect(all['draft ready'].html).toMatch(/21 stycznia<\/p>[\s\S]*>00:30 CET<\/p>/);
   });
   it('leave the question out when there is none', () => {
