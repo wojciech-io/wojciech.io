@@ -34,8 +34,44 @@ export const MEDIA_MAKER: Record<string, string> = {
 export interface Output { src: string; alt: string; by: string; maker: string; model?: string; video?: string; note: string }
 const OPUS = { by: 'Claude Opus 5.5', maker: 'anthropic', model: 'Claude Opus 5.5' };
 const FABLE = { by: 'Claude Fable 5.2', maker: 'anthropic', model: 'Claude Fable 5.2' };
-/** Models that got the same brief as the ten works signed FABLE. Their pictures are served from /models/made/<slug>/<src>.webp as they came: nobody edited them. */
-export const SAME_BRIEF = ['Claude Opus 5.6', 'Claude Sonnet 5.6', 'Claude Haiku 5.5'];
+/**
+ * Models that got the same brief as the ten works signed FABLE. Their pictures are served from
+ * /models/made/<slug>/<src>.webp as they came: nobody edited them. The Claude models ran their own
+ * tests and renders. The others have no tools, so a script ran `node --test` and rendered the page
+ * for them, then showed them the true output and the pictures, for at most three renders.
+ */
+export const SAME_BRIEF = [
+  'Claude Opus 5.6',
+  'Claude Sonnet 5.6',
+  'Claude Haiku 5.5',
+  'GPT-6.3 Astra',
+  'Gemini 4 Neon',
+  'Muse Wonder',
+  'Grok 4.7',
+  'Kimi K3.1 Pro',
+  'Qwen4 Max',
+  'GLM-5.4',
+  'Amazon Ergo',
+  'Mistral 5 Flash',
+  'DeepSeek V4.1 Flash',
+  'MiniMax-M4',
+];
+/**
+ * Our pick for each of the ten jobs, out of the models above plus Claude Fable 5.2. An editor's choice
+ * made by looking at all the pictures side by side, not a score.
+ */
+export const BRIEF_PICKS: Record<string, string> = {
+  slides: 'GPT-6.3 Astra',
+  finance: 'Claude Opus 5.6',
+  reports: 'GPT-6.3 Astra',
+  articles: 'GPT-6.3 Astra',
+  stories: 'Claude Fable 5.2',
+  copy: 'GPT-6.3 Astra',
+  automation: 'Claude Opus 5.6',
+  quick: 'Claude Opus 5.6',
+  backend: 'GPT-6.3 Astra',
+  frontend: 'Claude Sonnet 5.6',
+};
 const IDEOGRAM = { by: 'P-Image by Ideogram', maker: 'ideogram' };
 export interface Job {
   id: string; group: 'Make' | 'Write' | 'Work' | 'Build'; name: string; ask: string;

@@ -1,7 +1,7 @@
 ---
 // The page of one model in every language: what it is, when to use it and its place for each job.
 import Layout from '../../../layouts/Layout.astro';
-import { CHECKED, JOBS, MODELS, SAME_BRIEF, type Model } from '../../../data/models';
+import { BRIEF_PICKS, CHECKED, JOBS, MODELS, SAME_BRIEF, type Model } from '../../../data/models';
 import { MODEL_LINKS } from '../../../data/model-links';
 import { SITE } from '../../../data/site';
 import { articlesFor, jobsOf, makerName, money, ranking, tokens } from '../../../lib/models';
@@ -34,6 +34,7 @@ const written = modelText(m, lang); const more = gone ? undefined : written; con
 const faq = written?.faq ?? [];
 const made = JOBS.filter((j) => j.output?.model === m.name);
 /* the same ten jobs, done by this model from the same brief and shown as they came */
+const pick = (id: string) => (BRIEF_PICKS[id] === m.name ? ` ${t('Our pick of {n} for this job.', { n: SAME_BRIEF.length + 1 })}` : '');
 const same = SAME_BRIEF.includes(m.name) ? JOBS.filter((j) => j.output?.model === 'Claude Fable 5.2') : [];
 const links = MODEL_LINKS[m.name];
 /* its maker's other language models, then the image, video and voice models the maker has on the lists */
@@ -87,9 +88,9 @@ const schema = [
     {jobs.length > 0 && <section class="pg-sec"><h2 class="t-h2">{t('Its place for each job')}</h2>
       <ul class="m-ranks">{jobs.map((j) => <li><a href={`${t.path('/models/')}#${j.job.id}`} class:list={[j.rank === 1 && 'is-1']}><b>{j.rank}</b><small>{t('of {n}', { n: j.of })}</small><span><JobIcon id={j.job.id} s={22} />{t(j.job.name)}</span></a></li>)}</ul></section>}
     {made.length > 0 && <section class="pg-sec"><h2 class="t-h2">{t('What it made from one brief')}</h2>
-      <div class="m-wall">{made.map((j) => <figure><img src={`/models/${j.output!.src}.webp`} width="1600" height="1000" alt={t(j.output!.alt)} loading="lazy" decoding="async" /><figcaption><b>{t('{job}.', { job: t(j.name) })}</b> {t('{note}.', { note: t(j.output!.note) })}</figcaption></figure>)}</div></section>}
+      <div class="m-wall">{made.map((j) => <figure><img src={`/models/${j.output!.src}.webp`} width="1600" height="1000" alt={t(j.output!.alt)} loading="lazy" decoding="async" /><figcaption><b>{t('{job}.', { job: t(j.name) })}</b> {t('{note}.', { note: t(j.output!.note) })}{pick(j.id)}</figcaption></figure>)}</div></section>}
     {same.length > 0 && <section class="pg-sec"><h2 class="t-h2">{t('What it made from one brief')}</h2>
-      <div class="m-wall">{same.map((j) => <figure><img src={`/models/made/${m.slug}/${j.output!.src}.webp`} width="1600" height="1000" alt={t('{job}: what {name} made from the brief', { job: t(j.name), name: m.name })} loading="lazy" decoding="async" /><figcaption><b>{t('{job}.', { job: t(j.name) })}</b></figcaption></figure>)}</div></section>}
+      <div class="m-wall">{same.map((j) => <figure><img src={`/models/made/${m.slug}/${j.output!.src}.webp`} width="1600" height="1000" alt={t('{job}: what {name} made from the brief', { job: t(j.name), name: m.name })} loading="lazy" decoding="async" /><figcaption><b>{t('{job}.', { job: t(j.name) })}</b>{pick(j.id)}</figcaption></figure>)}</div></section>}
     {faq.length > 0 && <section class="pg-sec"><h2 class="t-h2">{t('Questions people ask')}</h2><dl class="m-about">{faq.map((f) => <div><dt>{f.q}</dt><dd>{f.a}</dd></div>)}</dl></section>}
     {arts.length > 0 && <section class="pg-sec"><h2 class="t-h2" style="margin-bottom:32px">{t('Compared with others')}</h2><Articles items={arts} t={t} shown={shown} href={href} /></section>}
     {family.length > 0 && <section class="pg-sec"><h2 class="t-h3">{t('Also from {maker}', { maker: makerName(m.maker) })}</h2><div class="m-fam">{family.map((x) => <a class="btnx" href={t.path(`/models/${x.slug}/`)}>{x.name}</a>)}</div></section>}
