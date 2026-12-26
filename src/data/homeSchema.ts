@@ -19,7 +19,7 @@ export const HOME_IDS = {
 export const HOME_FAQ: ReadonlyArray<{ q: string; a: string }> = [
   {
     q: 'Who is Wojciech Luszczynski?',
-    a: 'An AI-native revenue operator for B2B SaaS. He builds revenue systems and then runs them. His track record is twenty years across ten roles, from public-sector communication to Head of Growth at SentiOne. He works remotely and travels to clients across Europe.',
+    a: 'An AI-native revenue operator for B2B SaaS. He builds revenue systems and then runs them. His track record is twenty years across ten roles, from public-sector communication to Head of Growth at SentiOne. He travels to clients across Europe.',
   },
   {
     q: 'What does he get hired for?',
