@@ -101,8 +101,14 @@ export interface LeadInput {
   newsletter: boolean;
 }
 
+/** The time picked in the booking window, before Cal.com has confirmed it. Only the alert shows it; it is not stored. */
+export interface PickedTime {
+  at: string;
+  timeZone: string | null;
+}
+
 export type LeadParse =
-  | { ok: true; lead: LeadInput; spam: boolean }
+  | { ok: true; lead: LeadInput; picked: PickedTime | null; spam: boolean }
   | { ok: false; error: 'bad_request' | 'invalid' | 'consent'; fields?: Partial<Record<keyof typeof ERRORS, string>> };
 
 const EMAIL = /^[^\s@<>()"',;:]+@[^\s@<>()"',;:]+\.[a-z]{2,}$/i;
@@ -120,6 +126,15 @@ function text(v: unknown, max: number, { multiline = false } = {}): string | nul
 
 function pick<T extends string>(v: unknown, allowed: readonly T[]): T | null {
   return typeof v === 'string' && (allowed as readonly string[]).includes(v) ? (v as T) : null;
+}
+
+/** A time to come, within a year, or null. A wrong one never turns the lead away. */
+function pickedTime(at: unknown, timeZone: unknown): PickedTime | null {
+  const iso = text(at, 40);
+  const ms = iso ? Date.parse(iso) : NaN;
+  const now = Date.now();
+  if (!(ms > now && ms < now + 366 * 86_400_000)) return null;
+  return { at: new Date(ms).toISOString(), timeZone: text(timeZone, 60) };
 }
 
 /**
@@ -152,6 +167,7 @@ export function parseLead(raw: unknown): LeadParse {
   return {
     ok: true,
     spam,
+    picked: pickedTime(r.pickedAt, r.timeZone),
     lead: {
       name: name!,
       email: email!,

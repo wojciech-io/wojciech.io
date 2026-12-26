@@ -163,7 +163,9 @@ test.describe('Book a call dialog: every React page', () => {
     await page.goto('/?problem=leads-go-cold&role=sales#book');
     await bookTheCall(page);
     expect(wire.leads).toHaveLength(1);
-    expect(wire.leads[0]).toMatchObject({ name: 'Ada Tester', email: 'ada@acme.example.test', consent: true, problem: 'leads-go-cold', role: 'sales' });
+    expect(wire.leads[0]).toMatchObject({ name: 'Ada Tester', email: 'ada@acme.example.test', consent: true, problem: 'leads-go-cold', role: 'sales', timeZone: expect.any(String) });
+    // the alert mail names the same time that Cal.com gets
+    expect(Date.parse(String(wire.leads[0].pickedAt))).toBe(Date.parse(String(wire.cal.free[0])));
     expect(wire.cal.bookings).toHaveLength(1);
     expect(wire.cal.bookings[0]).toMatchObject({ start: wire.cal.free[0], attendee: { name: 'Ada Tester', language: 'en' }, metadata: { leadId: LEAD_ID } });
     expect(wire.cal.bookings[0].bookingFieldsResponses.notes).toContain('Problem: Leads go cold');

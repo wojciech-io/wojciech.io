@@ -2,7 +2,10 @@
 // the picked time with Cal.com.
 //
 // Request:  JSON { name, email, company?, teamSize?, problem?, role?, path?,
-//                  question?, newsletter?, consent: true, website (honeypot) }
+//                  question?, newsletter?, pickedAt?, timeZone?, consent: true,
+//                  website (honeypot) }
+//           pickedAt is the time the browser is about to book. The alert shows
+//           it as waiting for Cal.com; it is not stored.
 //           Without a company the domain of a work email stands for it, else the name.
 // Response: 200 { ok: true, id }       id goes to Cal.com as metadata[leadId]
 //           400 { error: 'invalid', fields: { name: 'Add your name', ... } }
@@ -117,7 +120,7 @@ export async function onRequestPost({ request, env, waitUntil }: Context): Promi
       const lead = await getLead(env.LEADS_DB!, saved.id);
       if (!lead) return;
       const draft = env.LEAD_ACTION_SECRET ? await draftUrl(env.LEAD_ACTION_SECRET, lead.id) : undefined;
-      await sendMail(env, alertMail(lead, env.LEAD_ALERT_TO!, { sheetUrl: env.LEADS_SHEET_URL, draftUrl: draft }));
+      await sendMail(env, alertMail(lead, env.LEAD_ALERT_TO!, { sheetUrl: env.LEADS_SHEET_URL, draftUrl: draft, picked: parsed.picked }));
     })().catch((e) => console.error('lead: alert error', e instanceof Error ? e.constructor.name : typeof e)));
   }
 
