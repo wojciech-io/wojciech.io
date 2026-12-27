@@ -50,7 +50,7 @@ export function CasesPage() {
         <div className="wrap">
           <h1>Real results from<br />teams doing real work</h1>
           <div className="y-feat">
-            <a className="y-feat__pic is-co" href={hrefOfRole(r.key)} {...tag('Case', 'cases_feature')}>
+            <a className="y-feat__pic is-co" href={hrefOfRole(r.key)} aria-label={r.company} {...tag('Case', 'cases_feature')}>
               <Picture r={r} big />
             </a>
             <div className="y-feat__txt">
