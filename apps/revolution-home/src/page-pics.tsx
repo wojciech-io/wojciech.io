@@ -9,6 +9,11 @@ function Obj({ k }: { k: string }) {
   return <>{['', '-d'].map((d) => <img key={d} className={d ? 'ob3__d' : 'ob3__l'} src={`/revolution/h/objects/${k}${d}.webp`} srcSet={`/revolution/h/objects/${k}${d}-s.webp 840w, /revolution/h/objects/${k}${d}.webp 1680w`} sizes="(max-width: 1179px) 100vw, 800px" width="1680" height="1545" alt="" loading="lazy" decoding="async" />)}</>;
 }
 
+/* A small object for one answer on Contact, on the ticket's own colour. The word next to it says what it is. */
+export function Answer({ k }: { k: string }) {
+  return <span className="c-ob" aria-hidden="true">{['', '-d'].map((d) => <img key={d} className={d ? 'ob3__d' : 'ob3__l'} src={`/revolution/h/objects/c-${k}${d}.webp`} width="480" height="480" alt="" loading="lazy" decoding="async" />)}</span>;
+}
+
 /* ---------- the tops of GTM, Marketing and Growth ---------- */
 const LABEL = {
   gtm: 'Four tools wired into one account with one score, and nothing goes out without your approval',
@@ -23,7 +28,7 @@ export function LensPic({ k }: { k: keyof typeof LABEL }) {
 export function BriefTicket({ areas, team, start, note }: { areas: string[]; team?: string; start?: string; note: boolean }) {
   /* "Added" is always in the page (hidden while the row is empty), so the translation tables see it */
   const rows: [string, ReactNode][] = [
-    ['Where it hurts', areas.length ? areas.map((a) => <span key={a}>{a}</span>) : null],
+    ['Topic', areas.length ? areas.map((a) => <span key={a}>{a}</span>) : null],
     ['Team', team ? <span>{team}</span> : null],
     ['Start', start ? <span>{start}</span> : null],
     ['Notes', note],
