@@ -73,6 +73,11 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
+- **2026-12-27, Now is one rail from top to bottom.** The first mockup (a rendered opening, then project cards, a list, three
+  statements, a lime panel) was turned down as sections glued together. Now one rendered rail runs down the page: long
+  blocks are the projects, short ones what shipped, an empty stretch the work that is turned down, and a lime playhead
+  stays in the middle of the screen. The statements stand under the project they belong to, and there are no section
+  headings. The dated entries come from the site's own data, so nobody has to update them. Parts: `render-now-rail.py`.
 - **2026-12-27, six pages get a picture of their own.** GTM, Marketing and Growth opened on the same numbered list, Contact
   had no picture and Library had an empty right half. Now (`page-pics.tsx`):
   one rendered 3D object on each of GTM (four tools wired into one unit with a score and an approval switch), Marketing

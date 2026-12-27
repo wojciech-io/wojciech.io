@@ -1,170 +1,195 @@
 ---
+/* /now/ in every language. The whole page runs along one rail: what is on the desk are the long blocks, what shipped
+   are the short ones, and the part without blocks is the work that is turned down. The lime playhead stays with the
+   reader. The log is read from the site's own data at build time, so it cannot go stale. Rail: scripts/render-now-rail.py. */
+import { getCollection } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
 import CTABand from '../ui/CTABand.astro';
 import { SITE } from '../../data/site';
+import { chromeHref, chromeText } from '../../data/chrome';
+import { everyLanguageAlternates } from '../../data/localizedPages';
+import { localizedHome } from '../../data/locales';
+import models from '../../data/models.json';
+import { nowCopy } from '../../data/now';
+import { insightSlug, isLocalePost, type InsightLocale } from '../../lib/insights';
 
-const lastUpdated = '2026-07-03';
+interface Props {
+  locale: InsightLocale;
+}
+const { locale } = Astro.props;
+const t = nowCopy[locale];
+const to = (path: string) => chromeHref(path, locale);
+const isAr = locale === 'ar';
+const home = locale === 'en' || isAr ? undefined : localizedHome[locale];
+const htmlLang = isAr ? 'ar' : (home?.htmlLang ?? 'en');
 
-// Building: the freshest item leads and is flagged live; the rest are ongoing.
-const building = [
-  {
-    title: 'AI Espresso, a daily AI newsletter',
-    body: 'Just shipped and now live. A free weekday email: three stories on AI models, agents, and GTM systems every morning, each with a why it matters, readable before the espresso cools. Built on the site itself, double opt-in, no third-party wrapper.',
-    live: true,
-  },
-  {
-    title: 'wojciech.io as a working operating system',
-    body: 'The portfolio runs as live proof-of-work: the newsletter, case studies for shipped apps, AI GTM tools documented in public, and insights that show how the systems actually work, not just that they exist.',
-  },
-  {
-    title: 'GTM Agent Starter Pack',
-    body: 'Iterating on the Claude Code agent system for B2B outbound. Refining ICP scoring, extending the skills layer, and documenting the architecture for operators who want the system without the SaaS wrapper.',
-  },
-  {
-    title: 'Case studies for Relora, Spendra, Lekto',
-    body: 'Writing the full build-and-deploy stories for each product: the problem, the system design, the stack decisions, and what it proved.',
-  },
-];
+const byDate = (a: { data: { publishedAt: Date } }, b: { data: { publishedAt: Date } }) => +b.data.publishedAt - +a.data.publishedAt;
+const posts = (await getCollection('insights', isLocalePost(locale))).sort(byDate).slice(0, 3);
+const shipped = [
+  { title: t.modelsRead, href: to('/models/'), date: new Date(models.checked) },
+  ...posts.map((p) => ({ title: p.data.title, href: to(`/insights/${insightSlug(p)}/`), date: p.data.publishedAt })),
+].sort((a, b) => +b.date - +a.date);
+const day = new Intl.DateTimeFormat(locale === 'en' ? 'en-GB' : isAr ? 'ar-u-nu-latn' : htmlLang, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
-const thinking = [
+const url = `${SITE.url}${to('/now/')}`;
+const schema = [
   {
-    lead: "AI won't fix weak GTM.",
-    rest: " It will only make the chaos faster. Most B2B companies adding AI to their marketing don't have a capability problem. They have a clarity problem. Unclear ICP, weak positioning, undefined conversion logic. AI amplifies whatever's there, good or bad.",
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: SITE.url + to('/') },
+      { '@type': 'ListItem', position: 2, name: chromeText(locale)('Now'), item: url },
+    ],
   },
   {
-    lead: 'Content is not a publishing calendar.',
-    rest: " It's a compounding distribution and trust asset. The companies winning with content right now are the ones who treat it as infrastructure, not as a social media obligation.",
+    '@context': 'https://schema.org',
+    '@type': 'ProfilePage',
+    name: t.metaTitle,
+    url,
+    inLanguage: htmlLang,
+    description: t.metaDescription,
+    dateModified: shipped[0].date.toISOString().slice(0, 10),
+    author: { '@type': 'Person', name: 'Wojciech Luszczynski', url: SITE.url + '/' },
+    mainEntity: { '@id': `${SITE.url}/#person` },
   },
-  {
-    lead: 'The best GTM work is boring to describe and obvious in results.',
-    rest: " Nobody wants to hear about the CRM operating model you built. But it's the thing that's actually compounding.",
-  },
-];
-
-const exploring = [
-  { label: 'MCP tooling for GTM workflows', note: 'Extending Claude Code agents with custom MCP servers for CRM, research, and content operations.' },
-  { label: 'Audio-first learning formats', note: 'Testing completion and retention patterns on Lekto: what structure works when you remove the visual layer.' },
-  { label: 'Personal brand as a distribution system', note: 'Building in public as a compounding acquisition channel, not for vanity metrics, but as a testbed for GTM hypotheses.' },
-];
-
-const notDoing = [
-  'Pure branding or PR mandates without commercial architecture',
-  'Pre-product companies without a defined ICP',
-  "Strategy-only engagements that don't ship anything",
 ];
 ---
 
-<!-- Hero: editorial header matching the homepage / lens heroes — grid backdrop,
-     accent eyebrow, large headline, and a live "last updated" badge. -->
-<section class="pg">
+<Layout
+  htmlLang={htmlLang}
+  dir={isAr ? 'rtl' : undefined}
+  ogLocale={isAr ? 'ar_SA' : home?.ogLocale}
+  title={t.metaTitle}
+  description={t.metaDescription}
+  canonical={to('/now/')}
+  ogImage={`/og/pages/${locale === 'en' ? '' : `${locale}-`}now.png`}
+  alternates={everyLanguageAlternates('/now/')}
+  schema={schema}
+>
   <div class="wrap">
-    <div class="mb-5">
-        <span class="kick">Now</span>
-    </div>
-    <h1 class="t-h1 text-[var(--color-text)] mb-5 max-w-2xl" transition:name="page-title-now">
-      What I'm doing right now.
-    </h1>
-    <p class="t-lead text-[var(--color-text-muted)] max-w-xl">
-      A snapshot of what I'm building, exploring, and thinking about. Updated when something changes.
-    </p>
-    <p class="kick mt-6">Last updated {lastUpdated}</p>
-  </div>
-</section>
+    <div class="now">
+      <div class="now-rail" aria-hidden="true"><i></i></div>
 
-<!-- Content -->
-<section class="pg-sec">
-  <div class="wrap space-y-16">
+      <header class="now-top">
+        <h1>{t.h1}</h1>
+        <p>{t.lead}</p>
+      </header>
 
-    <!-- Building: obs-panel cards, the same card language as the homepage. -->
-    <div>
-      <h2 class="t-h3 mb-6">Building</h2>
-      <div class="grid gap-4 md:grid-cols-2 md:gap-6">
-        {building.map((item) => (
-          <div class="panel panel--pad">
-            {item.live && (
-              <span class="tag tag--lime mb-4">Now live</span>
-            )}
-            <h3 class="t-lead mb-2 font-medium text-[var(--color-text)]">{item.title}</h3>
-            <p class="t-small text-[var(--color-text-muted)]">{item.body}</p>
-          </div>
-        ))}
-      </div>
-    </div>
+      <section class="now-e now-e--ink">
+        <div class="now-t">
+          <small>{t.desk}</small>
+          <h2>{t.modelsTitle}</h2>
+          <p>{t.modelsText}</p>
+          <a href={to('/models/')}>{t.modelsLink}</a>
+          <p class="now-n">{t.modelsNote}</p>
+        </div>
+        <img class="now-p" src="/models/film/hall.webp" width="1280" height="720" alt="" fetchpriority="high" />
+      </section>
 
-    <!-- Thinking about: prose, kept as prose for texture, each with an accent
-         lead-in and a quiet accent rule down the side. -->
-    <div>
-      <h2 class="t-h3 mb-6">Thinking about</h2>
-      <div class="space-y-5 max-w-2xl">
-        {thinking.map(({ lead, rest }) => (
-          <p class="t-small text-[var(--color-text-muted)]">
-            <span class="font-semibold text-[var(--color-text)]">{lead}</span><span>{rest}</span>
-          </p>
-        ))}
-      </div>
-    </div>
+      <section class="now-e">
+        <div class="now-t">
+          <small>{t.desk}</small>
+          <h2>AI Espresso</h2>
+          <p>{t.espressoText}</p>
+          <a href={to('/newsletter/')}>{t.espressoLink}</a>
+        </div>
+        <img class="now-p" src={`/revolution/h/espresso/cups${isAr ? '-rtl' : ''}.webp`} width="1600" height="1600" alt="" loading="lazy" decoding="async" />
+      </section>
 
-    <!-- Exploring: three cards, the same rhythm as the homepage Three Lenses. -->
-    <div>
-      <h2 class="t-h3 mb-6">Exploring</h2>
-      <div class="grid gap-4 md:grid-cols-3 md:gap-6">
-        {exploring.map(({ label, note }) => (
-          <div class="panel panel--pad">
-            <h3 class="t-body mb-2 font-medium text-[var(--color-text)]">{label}</h3>
-            <p class="t-small text-[var(--color-text-muted)]">{note}</p>
-          </div>
-        ))}
-      </div>
-    </div>
+      <section class="now-e">
+        <div class="now-t">
+          <small>{t.desk}</small>
+          <h2>{t.siteTitle}</h2>
+          <p>{t.siteText}</p>
+          <a href={to('/insights/')}>{t.siteLink}</a>
+          <p class="now-n">{t.siteNote}</p>
+        </div>
+        <div class="now-p now-p--site" dir="ltr">
+          {['de', 'jp', 'ar'].map((l) => <img src={`/images/now/site-${l}.webp`} width="624" height="1024" alt="" loading="lazy" decoding="async" />)}
+        </div>
+      </section>
 
-    <!-- Not doing: a quiet inset list, deliberately lower-contrast. -->
-    <div>
-      <h2 class="t-h3 mb-6">Not doing right now</h2>
-      <ul class="grid gap-3 sm:grid-cols-3">
-        {notDoing.map((item) => (
-          <li class="panel t-small px-4 py-3 text-[var(--color-text-muted)]">
-            <span class="text-[var(--color-text-dim)]">&times;</span> {item}
+      <ul class="now-log">
+        {shipped.map((s, i) => (
+          <li class:list={['now-e now-e--s', i === 0 && 'now-e--ink']}>
+            <a href={s.href}>{s.title}</a>
+            <time datetime={s.date.toISOString().slice(0, 10)}>{day.format(s.date)}</time>
           </li>
         ))}
       </ul>
+
+      <section class="now-gap">
+        <small>{t.empty}</small>
+        <h2>{t.emptyTitle}</h2>
+        <p>{t.emptyText}</p>
+        <ul>{[t.no1, t.no2, t.no3].map((x) => <li>{x}</li>)}</ul>
+      </section>
     </div>
-
-    <!-- Follow: the inverted espresso panel, same language as the subscribe band. -->
-    <div class="ink-panel p-7 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-5">
-      <div class="flex items-center gap-4 min-w-0">
-        <img src="/images/ai-espresso-cup.png" width="36" height="36" alt="" class="shrink-0 rounded-[8px]" loading="lazy" decoding="async" />
-        <div>
-          <p class="t-small font-semibold mb-1" style="color: #fff;">AI Espresso, a day of AI in one sip</p>
-          <p class="t-small" style="color: rgb(255 255 255 / 0.68);">Three stories that change the work, under three minutes, weekday mornings.</p>
-        </div>
-      </div>
-      <a
-        href="/newsletter/"
-        class="btnx btnx--lime shrink-0"
-      >
-        Subscribe free
-      </a>
-    </div>
-
   </div>
-</section>
 
-<!-- Inspired by nownownow.com -->
-<section class="pg-sec">
-  <div class="wrap">
-    <p class="t-caption text-[var(--color-text-dim)]">
-      This is a <a href="https://nownownow.com/about" target="_blank" rel="noopener noreferrer" class="underline hover:text-[var(--color-text)] transition-colors">/now page</a>: a snapshot of what I'm doing at this point in time.
-    </p>
+  <div class="now-ask">
+    <CTABand heading={t.askTitle} subtext={t.askText} cta={t.askCall} ctaHref={to('/contact/')} ctaSecondary={t.askWork} ctaSecondaryHref={to('/work/')} />
   </div>
-</section>
-
-<CTABand
-  heading="Working on something adjacent?"
-  subtext="This page changes every few weeks. If what I am shipping right now overlaps with your problem, write me."
-  ctaSecondary="See the work"
-  ctaSecondaryHref="/work/"
-/>
+</Layout>
 
 <style>
-  .ink-panel { border-radius: var(--r-md); background: var(--dark); }
-  :global([data-theme="dark"]) .ink-panel { background: var(--dark-2); }
+  .now { --rw: 112px; --gut: 72px; --bed: url(/images/now/bed-light.webp); --blk: url(/images/now/block-light.webp); --ink-b: url(/images/now/ink-light.webp); --head: url(/images/now/head-light.webp); position: relative; padding-inline-start: calc(var(--rw) + var(--gut)); }
+  :global([data-theme='dark']) .now { --bed: url(/images/now/bed-dark.webp); --blk: url(/images/now/block-dark.webp); --ink-b: url(/images/now/ink-dark.webp); --head: url(/images/now/head-dark.webp); }
+  .now-rail { position: absolute; inset-block: 0; inset-inline-start: 0; width: var(--rw); background: var(--bed) 0 0 / 100% auto repeat-y; }
+  /* The playhead goes over the blocks, which the entries draw. */
+  .now-rail i { position: sticky; z-index: 2; top: 46vh; display: block; width: calc(var(--rw) * 1.367); aspect-ratio: 686 / 175; margin-inline-start: calc(var(--rw) * -.068); background: var(--head) 0 0 / 100% 100%; }
+  :global([dir='rtl']) .now-rail i { transform: scaleX(-1); }
+  .now small, .now time { color: var(--ink-3); font: var(--w-text) 14px/1.4 var(--font); }
+  .now small { display: block; margin-bottom: 14px; }
+  .now h1, .now h2 { margin: 0; font-family: var(--font); font-weight: var(--w-head); letter-spacing: var(--track-display); text-wrap: balance; }
+
+  .now-top { padding-block: 72px 40px; }
+  .now-top h1 { max-width: 8.6em; font-size: clamp(44px, 7.4vw, 120px); line-height: 1; }
+  .now-top p { max-width: 30em; margin: 24px 0 0; color: var(--ink-2); font-size: 20px; line-height: 1.5; }
+
+  .now-log { margin: 0; padding: 0; list-style: none; }
+  .now-e { position: relative; display: grid; grid-template-columns: 5fr 8fr; gap: 0 56px; align-items: start; padding-block: 36px; }
+  .now-e::before { content: ''; box-sizing: border-box; position: absolute; inset-block: 4px; inset-inline-start: calc(var(--gut) * -1 - var(--rw) * .86); width: calc(var(--rw) * .721); border-style: solid; border-width: 15px 14px 19px; border-image: var(--blk) 66 60 84 60 fill stretch; }
+  .now-e--ink::before { border-image-source: var(--ink-b); }
+  .now-t { position: sticky; top: 96px; }
+  .now-t h2 { font-size: var(--fs-h2s); line-height: 1.08; }
+  .now-t p { margin: 14px 0 0; color: var(--ink-2); font-size: 18px; line-height: 1.5; text-wrap: pretty; }
+  .now-t a { display: inline-block; margin-top: 18px; padding-block: 4px; color: var(--ink); font-weight: var(--w-head); text-decoration: underline; text-decoration-color: var(--line-strong); text-underline-offset: 5px; }
+  .now-t p.now-n { margin-top: 36px; padding-top: 20px; border-top: 1px solid var(--line); color: var(--ink); font-size: 20px; }
+  .now-p { display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; overflow: hidden; object-fit: cover; border-radius: var(--r-md); background: #111; }
+  .now-p--site { position: relative; background: #e9e9e9; }
+  .now-p--site img { position: absolute; top: 14%; left: 5%; width: 36%; height: auto; border-radius: 8px; box-shadow: 0 0 0 1px rgb(0 0 0 / .1); }
+  .now-p--site img:nth-child(2) { top: 6%; left: 32%; }
+  .now-p--site img:nth-child(3) { top: 20%; left: 59%; }
+
+  .now-e--s { grid-template-columns: 1fr auto; align-items: baseline; padding-block: 22px; }
+  .now-e--s a { color: var(--ink); font-size: clamp(20px, 2vw, 28px); font-weight: var(--w-head); line-height: 1.2; letter-spacing: -.02em; text-decoration: none; text-wrap: balance; }
+  @media (hover: hover) { .now-e--s a:hover { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; } .now-t a:hover { text-decoration-color: currentColor; } }
+
+  .now-gap { padding-block: 88px; }
+  .now-gap h2 { max-width: 12em; font-size: clamp(32px, 4.4vw, 64px); line-height: 1.05; }
+  .now-gap p { margin: 18px 0 0; color: var(--ink-2); font-size: 18px; line-height: 1.5; }
+  .now-gap ul { margin: 30px 0 0; padding: 0; list-style: none; }
+  .now-gap li { margin-top: 14px; font-size: clamp(22px, 2.6vw, 38px); line-height: 1.18; letter-spacing: -.03em; text-wrap: balance; }
+  :global([dir='rtl']) .now :is(h1, h2, li, .now-e--s a) { letter-spacing: 0; line-height: 1.35; }
+
+  :global(:root[lang^='ja']) .now :is(h1, h2, p, li, a) { word-break: auto-phrase; line-break: strict; }
+
+  /* The rail runs into the closing panel. */
+  .now-ask { position: relative; z-index: 3; }
+  .now-ask :global(.cta-band) { margin-top: 0; padding-top: 0; }
+
+  @media (max-width: 760px) {
+    .now { --rw: 40px; --gut: 24px; }
+    .now-top { padding-block: 32px 24px; }
+    .now-top p { font-size: 18px; }
+    .now-e { display: flex; flex-direction: column; gap: 22px; align-items: stretch; padding-block: 26px; }
+    .now-e::before { border-width: 8px 8px 10px; }
+    .now-t { position: static; }
+    .now-p { order: -1; }
+    .now-t p.now-n { margin-top: 24px; font-size: 18px; }
+    .now-e--s { gap: 4px; padding-block: 18px; }
+    .now-e--s time { order: -1; }
+    .now-gap { padding-block: 56px; }
+  }
 </style>
