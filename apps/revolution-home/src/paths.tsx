@@ -2,7 +2,8 @@
    carousel. The plan in front is sharp; its neighbours stand turned and blurred behind it and come forward on a click, on
    the two round buttons, or when the keyboard reaches them. Each plan opens with a cover built like the covers of the
    articles: the object of the plan on a grey studio field with a lime glow, and the time it takes where a price would
-   stand. Under it: the promise, what you keep, the button, then what you get.
+   stand. Under it: the promise, what you keep, the button, then what you get. A plan is as wide as a card of Cases and
+   is set like one (corner, edge, type), so the section reads as part of the same page.
    Under 1200px the plans are a row to swipe, and the line of marks under it follows the scroll.
    The "Most teams start here" badge waits for question 13: null hides it.
    Every CTA is a Cal.com link tagged for analytics; BookDialog opens the two-step form with the path chip
@@ -61,11 +62,10 @@ export function Paths() {
     setK(Math.max(0, Math.min(N - 1, i)));
   };
   return (
-    <section className="hs wrap" id="paths" aria-labelledby="paths-h">
+    <section className="hs hs--band wrap" id="paths" aria-labelledby="paths-h">
       <div className="hs__top">
         <p className="eyebrow">How we can work</p>
         <h2 className="hs__h2" id="paths-h">Pick a way in</h2>
-        <p className="hs__lede">Start small and keep going only if the numbers move. Every path ends with something your team owns.</p>
       </div>
       <ol className="hs-paths" ref={rail} onScroll={onScroll}>
         {PATHS.map((p, i) => {
