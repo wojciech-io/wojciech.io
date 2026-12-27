@@ -77,7 +77,7 @@ Newest first. Add to this list when you reject something, so the next session do
   had no picture and Library had an empty right half. Now (`page-pics.tsx`):
   one rendered 3D object on each of GTM (four tools wired into one unit with a score and an approval switch), Marketing
   (a desk of faders, the channel without deals is off), Growth (the steps, the biggest loss in lime) and Library (a drawer
-  of files), and on Contact the ticket of Book a call that fills in with the answers (since the same day the questions are the other half of that ticket: one object, one set of rules, a dotted tear line between the halves). Each object is rendered twice, white for the
+  of files), and on Contact the ticket of Book a call that fills in with the answers (since the same day the questions are the other half of that ticket: one object, one set of rules, a dotted tear line between the halves; every answer has its own small rendered object, one lime part each, on the ticket's own colour). Each object is rendered twice, white for the
   light page and graphite for the dark one, transparent, with its shadow on the page itself. One lime part each. Only
   digits and makers' marks are on them, so nothing needs translating; made-up figures say "Sample data" beside them.
   Library lost its grey band and has the same top as the other three. Rejected by the owner on the way: black panels in

@@ -1,12 +1,13 @@
 /* r32 contact: three ways in, and a brief that writes itself as you click (after Ramp's "talk to sales", in the site's own language) */
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Ph } from './ph';
-import { BriefTicket } from './page-pics';
+import { Answer, BriefTicket } from './page-pics';
 
 const CAL = 'https://cal.com/wojciech-luszczynski/30-minutes';
 const MAIL = 'hello@wojciech.io';
 const AREAS: [string, string][] = [['GTM', 'Pipeline from account to reply'], ['Marketing', 'Demand that sales can use'], ['Growth', 'Activation, retention, return'], ['The system', 'CRM, data and agents in one flow']];
 const SIZE = ['1 to 20', '20 to 100', '100 to 500', '500+'];
+const AREA_PIC = ['gtm', 'marketing', 'growth', 'system'];
 const WHEN = ['This month', 'This quarter', 'Just looking'];
 const NEXT: [string, string][] = [['You send the brief', 'Or book a slot straight away. Either is fine.'], ['I read it before we talk', 'So the call starts at the problem, not at introductions.'], ['Thirty minutes together', 'You leave with one next step, whether or not we work together.']];
 const FAQ: [string, string][] = [
@@ -56,8 +57,13 @@ export function ContactPage() {
   const [nref, ninn] = useIn<HTMLOListElement>();
   const toggle = (a: string) => setAreas((xs) => (xs.includes(a) ? xs.filter((x) => x !== a) : [...xs, a]));
   const pick = (set: (n: number) => void, i: number) => { set(i); setTimeout(() => setStep((s) => Math.min(s + 1, 4)), 260); };
-  const brief = useMemo(() => `Hi Wojciech,\n\nTopic: ${areas.join(', ') || 'Not sure yet'}\nTeam: ${SIZE[size] ?? '?'} people\nTiming: ${WHEN[when] ?? '?'}${note.trim() ? `\n\n${note.trim()}` : ''}\n`, [areas, size, when, note]);
-  const mailto = `mailto:${MAIL}?subject=${encodeURIComponent(`Brief: ${areas.join(', ') || 'revenue'}`)}&body=${encodeURIComponent(brief)}`;
+  /* the mail carries the words on the screen, so it is in the language of the page */
+  const brief = useRef<HTMLDivElement>(null);
+  const send = () => {
+    const words = (el: Element) => (el.textContent ?? '').trim();
+    const lines = [...(brief.current?.children ?? [])].map((el) => (el.localName === 'dl' ? [...el.children].map((row) => `${words(row.children[0])}: ${[...row.children[1].children].map(words).join(', ')}`).join('\n') : words(el)));
+    location.href = `mailto:${MAIL}?subject=${encodeURIComponent(`Brief: ${areas.join(', ')}`)}&body=${encodeURIComponent(lines.join('\n\n'))}`;
+  };
   const copy = () => { navigator.clipboard?.writeText(MAIL); setCopied(true); setTimeout(() => setCopied(false), 1600); };
   const done = step === 4;
   const can = step === 0 ? areas.length > 0 : step === 1 ? size >= 0 : step === 2 ? when >= 0 : true;
@@ -73,18 +79,26 @@ export function ContactPage() {
 
       <section className="wrap c-card-wrap">
         <div className="c-pair">
-        <form className="c-card" onSubmit={(e) => { e.preventDefault(); if (done) location.href = mailto; else if (can) setStep(step + 1); }}>
+        <form className="c-card" onSubmit={(e) => { e.preventDefault(); if (done) send(); else if (can) setStep(step + 1); }}>
           <div className="c-card__track" style={{ translate: `${-Math.min(step, 4) * 100}% 0` }}>
             <fieldset className="c-q" aria-hidden={step !== 0}><legend>{STEPS[0]}<small>Pick one or more</small></legend>
-              <div className="c-areas">{AREAS.map(([a, d]) => <button type="button" key={a} tabIndex={step === 0 ? 0 : -1} aria-pressed={areas.includes(a)} className={areas.includes(a) ? 'on' : ''} onClick={() => toggle(a)}><b>{a}</b><small>{d}</small><i aria-hidden="true" /></button>)}</div></fieldset>
+              <div className="c-areas">{AREAS.map(([a, d], i) => <button type="button" key={a} tabIndex={step === 0 ? 0 : -1} aria-pressed={areas.includes(a)} className={areas.includes(a) ? 'on' : ''} onClick={() => toggle(a)}><i aria-hidden="true" /><b>{a}</b><small>{d}</small><Answer k={AREA_PIC[i]} /></button>)}</div></fieldset>
             <fieldset className="c-q" aria-hidden={step !== 1}><legend>{STEPS[1]}<small>People in sales, marketing and growth</small></legend>
-              <div className="c-opts">{SIZE.map((x, i) => <button type="button" key={x} tabIndex={step === 1 ? 0 : -1} className={i === size ? 'on' : ''} onClick={() => pick(setSize, i)}>{x}</button>)}</div></fieldset>
+              <div className="c-opts">{SIZE.map((x, i) => <button type="button" key={x} tabIndex={step === 1 ? 0 : -1} className={i === size ? 'on' : ''} onClick={() => pick(setSize, i)}><i aria-hidden="true" /><b>{x}</b><Answer k={`team${i + 1}`} /></button>)}</div></fieldset>
             <fieldset className="c-q" aria-hidden={step !== 2}><legend>{STEPS[2]}<small>No wrong answer</small></legend>
-              <div className="c-opts">{WHEN.map((x, i) => <button type="button" key={x} tabIndex={step === 2 ? 0 : -1} className={i === when ? 'on' : ''} onClick={() => pick(setWhen, i)}>{x}</button>)}</div></fieldset>
+              <div className="c-opts c-opts--3">{WHEN.map((x, i) => <button type="button" key={x} tabIndex={step === 2 ? 0 : -1} className={i === when ? 'on' : ''} onClick={() => pick(setWhen, i)}><i aria-hidden="true" /><b>{x}</b><Answer k={`when${i + 1}`} /></button>)}</div></fieldset>
             <fieldset className="c-q" aria-hidden={step !== 3}><legend>{STEPS[3]}<small>Optional</small></legend>
-              <textarea rows={3} tabIndex={step === 3 ? 0 : -1} value={note} onChange={(e) => setNote(e.target.value)} placeholder="The number you want to move, or what you tried already" /></fieldset>
+              <textarea rows={3} tabIndex={step === 3 ? 0 : -1} value={note} onChange={(e) => setNote(e.target.value)} placeholder="The number you want to move, or what you tried already" /><Answer k="note" /></fieldset>
             <fieldset className="c-q" aria-hidden={!done}><legend>Your brief is ready<small>It opens in your email. Nothing is sent until you press send there.</small></legend>
-              <pre className="c-pre">{brief}</pre></fieldset>
+              <div className="c-pre" ref={brief}>
+                <p>Hi Wojciech,</p>
+                <dl>
+                  <div><dt>Topic</dt><dd>{areas.map((a) => <span key={a}>{a}</span>)}</dd></div>
+                  <div><dt>Team</dt><dd>{size >= 0 && <span>{SIZE[size]}</span>}</dd></div>
+                  <div><dt>Start</dt><dd>{when >= 0 && <span>{WHEN[when]}</span>}</dd></div>
+                </dl>
+                {note.trim() && <p translate="no">{note.trim()}</p>}
+              </div><Answer k="mail" /></fieldset>
           </div>
           <div className="c-card__acts">
             {step > 0 && <button type="button" className="c-back" onClick={() => setStep(step - 1)}><Ph n="arrow-left" /> Back</button>}
