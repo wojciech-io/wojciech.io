@@ -5,7 +5,7 @@ import { useMemo, useState, type ComponentType, type CSSProperties } from 'react
 import { library } from './data/library';
 import { roles, type Role } from './data/about';
 import { TALL, casePicture } from './data/case-pictures';
-import { COMPANIES, hrefOfRole } from './data/companies';
+import { hrefOfRole } from './data/companies';
 import { featured, latest, playbooks, type Post } from './data/insights';
 import { APPS, appOf } from './showcase';
 import { AppUI } from './ui';
@@ -26,12 +26,9 @@ export { LibraryPage } from './library';
 /* ---------- Cases ---------- */
 const NOTES: Post[] = [featured, ...latest, ...playbooks].filter((p, k, a) => p.company && ['GTM Architecture', 'Enterprise GTM', 'Operator Playbooks', 'Products'].includes(p.cat) && a.findIndex((x) => x.slug === p.slug) === k);
 const noteHref = (p: Post) => (p.slug === 'lead-scoring-that-survives-sales' ? 'insight.html' : `https://wojciech.io/insights/${p.slug}/`);
-/* Under the photo of these two goes the headline of their company page: the first words of `line` do not stand alone */
-const HEADLINE = ['sentione', 'tekhuset'];
 const cards = roles.map((r) => ({
   ...r,
   line: r.line.charAt(0).toUpperCase() + r.line.slice(1),
-  small: HEADLINE.includes(r.key) ? COMPANIES.find((c) => c.key === r.key)!.h1 : r.line.split(/[,.]/)[0],
 }));
 /** The picture of a role with its logo on it. Decorative: the tags under it name the company. */
 const Picture = ({ r, big }: { r: Role; big?: boolean }) => (
@@ -55,13 +52,13 @@ export function CasesPage() {
           <div className="y-feat">
             <a className="y-feat__pic is-co" href={hrefOfRole(r.key)} {...tag('Case', 'cases_feature')}>
               <Picture r={r} big />
-              <span className="y-metric"><b>{r.big}</b><small>{r.small}</small></span>
             </a>
             <div className="y-feat__txt">
               <p className="y-tags y-tags--dark"><span>{r.company}</span><span className="y-years">{r.period}</span></p>
-              <h2>{r.line}</h2>
+              <h2>{r.big}</h2>
+              <p className="y-feat__p">{r.line}</p>
               <p className="y-who"><b>Wojciech Luszczynski</b><span>{r.title}</span></p>
-              <a className="y-pill y-pill--wide y-pill--dark" href={hrefOfRole(r.key)} {...tag('Case', 'cases_feature')}>Read more</a>
+              <a className="y-pill y-pill--dark" href={hrefOfRole(r.key)} {...tag('Case', 'cases_feature')}>Read more</a>
               <div className="y-dots">{top.map((x, k) => <button key={x.key} aria-label={x.company} className={k === f ? 'on' : ''} onClick={() => setF(k)} />)}</div>
             </div>
           </div>
