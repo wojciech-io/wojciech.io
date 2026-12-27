@@ -1,0 +1,165 @@
+---
+// /models/brief/ in every language: one brief, fifteen models, ten works each. We changed no work by hand; one model revised its own after our comments.
+import Layout from '../../../layouts/Layout.astro';
+import { JOBS, MAKERS, MODELS } from '../../../data/models';
+import { SITE } from '../../../data/site';
+import { LANG_META, modelAlternates, type Lang } from '../../../lib/models-i18n';
+import { tFor } from '../../../lib/models-i18n-tables';
+import { BRIEF_JOBS, BRIEF_MODELS, BRIEF_PICKS, BRIEF_REVISED, BRIEF_TEXT } from '../brief';
+import Marks from '../Marks.astro';
+import Sub from '../Sub.astro';
+import '../../../styles/models.css';
+import '../../../styles/models-brief.css';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = tFor(lang); const meta = LANG_META[lang];
+const jobs = BRIEF_JOBS.map((id) => ({ id, name: t(JOBS.find((j) => j.id === id)!.name), pick: BRIEF_PICKS[id].slug, why: t(BRIEF_PICKS[id].why) }));
+const models = BRIEF_MODELS.map((slug) => { const m = MODELS.find((x) => x.slug === slug)!; return { slug, name: m.name, maker: m.maker, by: MAKERS[m.maker].name, note: BRIEF_REVISED.includes(slug) ? t('Revised after our comments.') : '', href: t.path(`/models/${slug}/`) }; });
+const n = models.length;
+const first = jobs[0]; const at = models.findIndex((m) => m.slug === first.pick); const cur = models[at];
+const src = (slug: string, job: string, small = false) => `/models/made/${slug}/${job}${small ? '-s' : ''}.webp`;
+const alt = (job: string, name: string) => t('{job}: what {name} made from the brief', { job, name });
+const mark = (maker: string) => `<svg viewBox="0 0 24 24" aria-hidden="true"><use href="#mk-${maker}"></use></svg>`;
+const title = t('One brief, {n} AI models: ten works side by side', { n });
+const description = t('{n} AI models got the same brief for ten works, from a slide to working code. Switch the job and the model and compare them yourself.', { n });
+const url = `${SITE.url}${t.path('/models/brief/')}`;
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: [
+    { '@type': 'ListItem', position: 1, name: t('Home'), item: `${SITE.url}${t.path('/')}` },
+    { '@type': 'ListItem', position: 2, name: t('AI models'), item: `${SITE.url}${t.path('/models/')}` },
+    { '@type': 'ListItem', position: 3, name: t('One brief'), item: url },
+  ] },
+  { '@context': 'https://schema.org', '@type': 'CollectionPage', '@id': `${url}#page`, name: title, description, url, inLanguage: meta.html },
+];
+/* what the script needs: names, picks and the words it writes */
+const data = JSON.stringify({ jobs, models, at, say: { count: t('{i} of {n}'), alt: t('{job}: what {name} made from the brief') } }).replace(/</g, '\\u003c');
+---
+
+<Layout title={title} description={description} canonical={t.path('/models/brief/')} alternates={modelAlternates('/models/brief/')} htmlLang={meta.html} dir={meta.dir} ogLocale={meta.og} ogImage="/og/pages/insights.png" schema={schema}>
+  <Marks />
+  <div class="onb m-pg" data-brief>
+    <div class="onb-in">
+      <div class="m-sub--top"><Sub at="brief" t={t} /></div>
+      <h1>{t('One brief, {n} models.', { n })}</h1>
+      <div class="onb-tick" role="group" aria-label={t('Job')}>
+        {jobs.map((j, i) => <button type="button" data-job={j.id} aria-pressed={i === 0 ? 'true' : 'false'}>{j.name}</button>)}
+      </div>
+    </div>
+    <div class="onb-reel" dir="ltr">
+      <button type="button" class="onb-side" data-go="-1" tabindex="-1" aria-hidden="true"><img src={src(models[(at + n - 1) % n].slug, first.id)} width="1600" height="1000" alt="" /></button>
+      <button type="button" class="onb-main" data-zoom aria-label={t('Enlarge')}><img src={src(cur.slug, first.id)} width="1600" height="1000" alt={alt(first.name, cur.name)} fetchpriority="high" /></button>
+      <button type="button" class="onb-side" data-go="1" tabindex="-1" aria-hidden="true"><img src={src(models[(at + 1) % n].slug, first.id)} width="1600" height="1000" alt="" /></button>
+    </div>
+    <div class="onb-cap">
+      <span class="onb-cap__m" data-mark set:html={mark(cur.maker)} />
+      <p><a data-name href={cur.href}>{cur.name}</a><small data-sub>{[`${cur.by}.`, cur.note, first.why].filter(Boolean).join(' ')}</small></p>
+      <div class="onb-cap__n">
+        <mark data-pick>{t('Our pick')}</mark>
+        <i data-count>{t('{i} of {n}', { i: at + 1, n })}</i>
+        <button type="button" data-go="-1" aria-label={t('Previous model')}>‹</button>
+        <button type="button" data-go="1" aria-label={t('Next model')}>›</button>
+      </div>
+    </div>
+    <div class="onb-dots" role="group" aria-label={t('Model')}>
+      {models.map((m, i) => <button type="button" data-m={i} aria-pressed={i === at ? 'true' : 'false'} aria-label={m.name} title={m.name} class:list={{ pk: i === at }} set:html={mark(m.maker)} />)}
+    </div>
+    <div class="onb-in">
+      <section class="onb-all">
+        <h2>{t('All at once')}</h2>
+        <div class="onb-wall">
+          {models.map((m, i) => (
+            <button type="button" data-m={i} aria-pressed={i === at ? 'true' : 'false'} class:list={{ pk: i === at }}>
+              <img src={src(m.slug, first.id, true)} width="640" height="400" alt={alt(first.name, m.name)} loading="lazy" decoding="async" />
+              <span><Fragment set:html={mark(m.maker)} />{m.name}{m.note && <small>{m.note}</small>}<mark>{t('Our pick')}</mark></span>
+            </button>
+          ))}
+        </div>
+      </section>
+      <div class="onb-how">
+        <p>{t('The Claude models ran their own tests and looked at their own pictures. The others have no tools, so a script ran the tests and rendered the page for them, then showed them the true result and the pictures, three times at most. Amazon Ergo cannot see pictures.')}</p>
+        <p>{t('Claude Fable 5.2 went first and was revised after our comments. The others had one run. The pick is ours, made by looking at all the works side by side. It is not a score.')}</p>
+        <details>
+          <summary>{t('Read the brief')}</summary>
+          <p>{t('This is what every model got, in English. The part that told a model how to render on our machine is left out.')}</p>
+          <pre lang="en" dir="ltr">{BRIEF_TEXT}</pre>
+        </details>
+      </div>
+    </div>
+    <dialog class="onb-zoom" aria-label={t('Enlarge')}>
+      <img src="" width="1600" height="1000" alt="" />
+      <div>
+        <b data-zname></b>
+        <button type="button" data-go="-1" aria-label={t('Previous model')}>‹</button>
+        <button type="button" data-go="1" aria-label={t('Next model')}>›</button>
+        <button type="button" data-close aria-label={t('Close')}>×</button>
+      </div>
+    </dialog>
+  </div>
+  <script type="application/json" id="onb-data" set:html={data} />
+  <script>
+    interface Data { jobs: { id: string; name: string; pick: string; why: string }[]; models: { slug: string; name: string; maker: string; by: string; note: string; href: string }[]; at: number; say: { count: string; alt: string } }
+    const fill = (s: string, v: Record<string, string | number>) => s.replace(/\{(\w+)\}/g, (m, k: string) => (k in v ? String(v[k]) : m));
+    function start() {
+      const root = document.querySelector<HTMLElement>('[data-brief]');
+      if (!root || root.dataset.on) return;
+      root.dataset.on = '1';
+      const raw = document.getElementById('onb-data')?.textContent; if (!raw) return;
+      const d = JSON.parse(raw) as Data;
+      const n = d.models.length;
+      const $ = <E extends HTMLElement>(q: string) => root.querySelector<E>(q) as E;
+      const all = <E extends HTMLElement>(q: string) => [...root.querySelectorAll<E>(q)];
+      const reel = $('.onb-reel'); const zoom = $<HTMLDialogElement>('.onb-zoom');
+      const [prev, main, next] = all<HTMLImageElement>('.onb-reel img'); const zimg = $<HTMLImageElement>('.onb-zoom img');
+      if (!reel || !zoom || !main || !zimg) return;
+      const src = (i: number, job: string, small = false) => `/models/made/${d.models[(i + n) % n].slug}/${job}${small ? '-s' : ''}.webp`;
+      let job = 0; let at = d.at;
+      const draw = (dir = 0) => {
+        const j = d.jobs[job]; const m = d.models[at]; const pick = d.models.findIndex((x) => x.slug === j.pick);
+        const alt = fill(d.say.alt, { job: j.name, name: m.name });
+        prev.src = src(at - 1, j.id); main.src = src(at, j.id); next.src = src(at + 1, j.id); main.alt = alt;
+        $('[data-mark] use').setAttribute('href', `#mk-${m.maker}`);
+        const name = $<HTMLAnchorElement>('[data-name]'); name.textContent = m.name; name.href = m.href;
+        $('[data-sub]').textContent = [m.note || at === pick ? `${m.by}.` : m.by, m.note, at === pick ? j.why : ''].filter(Boolean).join(' ');
+        $('[data-pick]').hidden = at !== pick;
+        $('[data-count]').textContent = fill(d.say.count, { i: at + 1, n });
+        all<HTMLButtonElement>('[data-job]').forEach((b, i) => b.setAttribute('aria-pressed', String(i === job)));
+        all<HTMLButtonElement>('[data-m]').forEach((b) => { const i = Number(b.dataset.m); b.setAttribute('aria-pressed', String(i === at)); b.classList.toggle('pk', i === pick); });
+        all<HTMLImageElement>('.onb-wall img').forEach((img, i) => { const s = src(i, j.id, true); if (!img.src.endsWith(s)) img.src = s; img.alt = fill(d.say.alt, { job: j.name, name: d.models[i].name }); });
+        if (zoom.open) { zimg.src = main.src; zimg.alt = alt; }
+        $('[data-zname]').textContent = `${m.name} · ${j.name}`;
+        if (dir && !matchMedia('(prefers-reduced-motion: reduce)').matches) { reel.classList.remove('go-1', 'go1'); void reel.offsetWidth; reel.classList.add(dir > 0 ? 'go1' : 'go-1'); }
+        history.replaceState(null, '', `#${j.id}/${m.slug}`);
+      };
+      const go = (dir: number) => { at = (at + dir + n) % n; draw(dir); };
+      const setJob = (i: number, keep = false) => {
+        job = i; if (!keep) at = d.models.findIndex((x) => x.slug === d.jobs[i].pick);
+        draw(); all<HTMLButtonElement>('[data-job]')[i].scrollIntoView({ inline: 'start', block: 'nearest', behavior: 'smooth' });
+      };
+      root.addEventListener('click', (e) => {
+        const el = (e.target as HTMLElement).closest<HTMLElement>('[data-go], [data-job], [data-m], [data-zoom], [data-close]');
+        if (!el) { if (e.target === zoom) zoom.close(); return; }
+        if (el.dataset.go) go(Number(el.dataset.go));
+        else if (el.dataset.job) setJob(d.jobs.findIndex((j) => j.id === el.dataset.job));
+        else if (el.dataset.m) { const i = Number(el.dataset.m); const dir = Math.sign(i - at); at = i; draw(dir); if (el.closest('.onb-wall')) reel.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+        else if ('zoom' in el.dataset) { zimg.src = main.src; zimg.alt = main.alt; zoom.showModal(); }
+        else zoom.close();
+      });
+      let x0: number | null = null;
+      reel.addEventListener('pointerdown', (e) => { x0 = e.clientX; });
+      reel.addEventListener('pointerup', (e) => { if (x0 !== null && Math.abs(e.clientX - x0) > 40) { go(e.clientX < x0 ? 1 : -1); reel.dataset.swiped = '1'; setTimeout(() => delete reel.dataset.swiped, 50); } x0 = null; });
+      reel.addEventListener('click', (e) => { if (reel.dataset.swiped) e.stopPropagation(); }, true);
+      root.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); go(e.key === 'ArrowRight' ? 1 : -1); } });
+      const [hj, hm] = location.hash.slice(1).split('/'); const ji = d.jobs.findIndex((j) => j.id === hj); const mi = d.models.findIndex((m) => m.slug === hm);
+      if (ji >= 0) { job = ji; at = mi >= 0 ? mi : d.models.findIndex((x) => x.slug === d.jobs[ji].pick); draw(); all<HTMLButtonElement>('[data-job]')[ji].scrollIntoView({ inline: 'start', block: 'nearest' }); }
+      const cur = root.querySelector<HTMLElement>('.m-sub [aria-current]'); cur?.scrollIntoView({ inline: 'center', block: 'nearest' });
+    }
+    document.addEventListener('keydown', (e) => {
+      const root = document.querySelector<HTMLElement>('[data-brief]'); const el = e.target as HTMLElement;
+      if (!root || root.contains(el) || /^(INPUT|TEXTAREA|SELECT)$/.test(el.tagName) || el.isContentEditable || e.metaKey || e.ctrlKey || e.altKey) return;
+      if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') root.querySelector<HTMLElement>(`.onb-cap [data-go="${e.key === 'ArrowRight' ? 1 : -1}"]`)?.click();
+    });
+    document.addEventListener('astro:page-load', start);
+    start();
+  </script>
+</Layout>
