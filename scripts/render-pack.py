@@ -1,7 +1,7 @@
 """Renders the pictures of the pack pages (/packs/<id>/): the folder of the closing panel and the objects of the three
 cards under it. Everything is modelled here; the file names on the sheets are the files of the pack.
 
-  Blender -b --factory-startup -P scripts/render-pack.py -- <out folder> <folder|clipboard|keys|issues> <font.ttf> [scale %] [samples]
+  Blender -b --factory-startup -P scripts/render-pack.py -- <out folder> <folder|clipboard|declined|keys|issues> <font.ttf> [scale %] [samples]
 
 Transparent PNG with the shadow in it, so one picture works on the lime panel and on a light or dark card.
 """
@@ -86,6 +86,23 @@ def clipboard():
         box(1.02, y + .22, (1.32, 1.05, 1.40, .92)[i], .10, .174, .006, INK if on else GREY, B); box(1.02, y + .05, (.86, 1.22, .70, .62)[i], .07, .174, .005, GREY, B)
     return ((-1.2, -5.8, 7.6), (0, .02, .0), 62, 1200, 900)
 
+def declined():
+    """the list of /now/: three lines crossed out, the last one ticked"""
+    R = empty((0, 0, .02), (0, 0, 13)); w, h = 3.5, 3.7; B = empty((-w / 2, -h / 2, 0), parent=R)
+    slab(outline(w, h, .20), .13, INK, B, .03)
+    slab(outline(w - .34, h - .52, .06), .02, PAPER, B, .005, (.20, .14, .13), (0, 0, -1.4)); slab(outline(w - .34, h - .52, .06), .02, WHITE, B, .005, (.17, .16, .155))
+    box(w / 2 - .62, h - .50, 1.24, .30, .13, .15, STEEL, B, .07, .02); box(w / 2 - .28, h - .30, .56, .42, .13, .11, STEEL, B, .16, .02)
+    for i in range(4):
+        y = h - 1.14 - i * .68; yes = i == 3
+        slab(outline(.46, .46, .09), .07, LIME if yes else INK, B, .016, (.40, y - .02, .174))
+        if yes: tick(.63, y + .20, .244, .38, INK, B, .03)
+        else:
+            for a in (45, -45): slab([(x - .14, q - .03) for x, q in outline(.28, .06, .02)], .02, WHITE, B, .004, (.63, y + .21, .244), (0, 0, a))
+        L = (1.72, 1.45, 1.84, 1.60)[i]
+        box(1.10, y + .24, L, .11, .174, .006, INK if yes else GREY, B); box(1.10, y + .06, L * .62, .08, .174, .005, GREY, B)
+        if not yes: box(1.02, y + .275, L + .16, .04, .182, .02, INK, B)
+    return ((-1.2, -5.8, 7.6), (0, -.06, .0), 53, 1200, 900)
+
 def keys():
     R = empty((0, 0, 0), (0, 0, 16))
     def key(x, y, w, m, s, ink, size, h=.62):
@@ -109,7 +126,7 @@ def issues():
             for k, q in enumerate((.42, .64, .92, 1.30)): slab(outline(.46, q, .05), .10 if k == 3 else .05, LIME if k == 3 else INK if k == 2 else GREY, o, .012, (.28 + k * .57, .24, t))
     return ((-1.0, -5.9, 7.6), (.05, .0, .1), 58, 1200, 900)
 
-loc, at, lens, rx, ry = {'folder': folder, 'clipboard': clipboard, 'keys': keys, 'issues': issues}[WHAT]()
+loc, at, lens, rx, ry = {'folder': folder, 'clipboard': clipboard, 'declined': declined, 'keys': keys, 'issues': issues}[WHAT]()
 bpy.ops.mesh.primitive_plane_add(size=80); bpy.context.object.is_shadow_catcher = True
 
 def area(p, size, en, t=(0, 0, 1)):

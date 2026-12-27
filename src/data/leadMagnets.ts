@@ -47,6 +47,12 @@ export interface LeadMagnet {
   card: { description: string; tags: string[]; label: string };
 }
 
+/** The words of one download in another language. */
+export type MagnetWords = Omit<LeadMagnet, 'slug' | 'gated' | 'cover' | 'published' | 'updated' | 'card' | 'files'> & {
+  /** Label and note, in the order of the English files. */
+  files: [label: string, note: string][];
+};
+
 export const LEAD_MAGNETS: LeadMagnet[] = [
   {
     slug: 'form-to-crm-handoff-audit',
@@ -377,4 +383,21 @@ export const LEAD_MAGNETS: LeadMagnet[] = [
 
 export function getMagnet(slug: string): LeadMagnet | undefined {
   return LEAD_MAGNETS.find((m) => m.slug === slug);
+}
+
+/**
+ * The downloads in one language: slugs, pictures and the gate from here, words from `words`, files from
+ * public/downloads/<lang>/. `published` is the day those pages and files first went live.
+ */
+export function magnetsInLanguage(lang: string, published: string, words: Record<string, MagnetWords>): LeadMagnet[] {
+  return LEAD_MAGNETS.map((en) => {
+    const { files, ...rest } = words[en.slug];
+    return {
+      ...en,
+      ...rest,
+      published,
+      updated: en.updated > published ? en.updated : published,
+      files: files.map(([label, note], i) => ({ label, note, href: en.files[i].href.replace('/downloads/', `/downloads/${lang}/`) })),
+    };
+  });
 }

@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { OG_PAGES, OG_PAGE_SLUGS } from '../data/og-pages';
 
 const EXPECTED_SLUGS = ['about', 'work', 'ai-systems', 'bites', 'contact', 'insights', 'now', 'resources', 'home', 'roadmap', 'pl', 'it', 'de', 'dk', 'no', 'jp', 'es',
-  'ar-home', 'ar-work', 'ar-about', 'ar-contact', 'ar-ai-systems', 'ar-insights', 'ar-now', 'ar-stack', 'ar-resources', 'ar-gtm', 'ar-marketing', 'ar-growth', 'ar-cv'];
+  'ar-home', 'ar-work', 'ar-about', 'ar-contact', 'ar-ai-systems', 'ar-insights', 'ar-now', 'pl-now', 'de-now', 'es-now', 'it-now', 'dk-now', 'no-now', 'jp-now', 'ar-stack', 'ar-resources', 'ar-gtm', 'ar-marketing', 'ar-growth', 'ar-cv'];
 
 describe('OG_PAGES metadata', () => {
   it('covers exactly the expected set of page slugs', () => {

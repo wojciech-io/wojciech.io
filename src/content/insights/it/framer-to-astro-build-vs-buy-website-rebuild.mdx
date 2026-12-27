@@ -1,0 +1,293 @@
+---
+title: "Da Framer ad Astro: perché ho rifatto questo sito"
+description: "I compromessi dietro il nuovo wojciech.io: perché sono passato da un costruttore visuale ad Astro, cosa hanno cambiato MDX e i18n e quale debito ho accettato."
+publishedAt: "2026-05-19"
+tags:
+  - Astro
+  - MDX
+  - i18n
+  - Build vs Buy
+  - AI Workflow
+category: "Operator Playbooks"
+locale: "it"
+translationOf: "framer-to-astro-build-vs-buy-website-rebuild"
+coverType: "builder"
+coverImage: "/images/insights/framer-to-astro-build-vs-buy-website-rebuild.webp"
+featured: false
+draft: false
+tldr:
+  - "Framer non era lo strumento sbagliato. Era quello giusto per iterare sull'aspetto, poi il centro di controllo sbagliato per un portfolio in crescita."
+  - "Astro aveva senso perché il sito era diventato contenuti, percorsi, componenti, regole di deploy e codice sorgente che gli agenti possono modificare."
+  - "Il livello i18n è volutamente noioso: percorsi reali nell'URL, componenti di pagina condivisi e attributi data dove una libreria i18n completa sarebbe solo peso in più."
+  - "MDX è la leva: gli articoli possono contenere diagrammi, numeri, avvisi e prove senza diventare landing page uniche."
+  - "Nel sistema c'è del debito. Ha un nome, ha dei limiti ed è accettabile finché il sito non diventa una pubblicazione più grande."
+  - "La vera domanda tra costruire e comprare non era il costo. Erano il controllo, il valore che si accumula e ciò che gli agenti dovevano poter modificare."
+faq:
+  - q: "Quando Framer è una scelta migliore di Astro?"
+    a: "Quando il sito è fatto soprattutto di pagine di campagna, chi lo modifica non lavora con il codice e la velocità del design conta più del controllo su percorsi e cronologia."
+  - q: "Perché ho spostato questo sito da Framer ad Astro?"
+    a: "È cambiato il compito del sito. Mi servivano articoli in MDX, versioni linguistiche con un proprio indirizzo, redirect, una cronologia delle modifiche e codice che gli agenti AI possano leggere, modificare e testare."
+  - q: "Astro costa meno di Framer?"
+    a: "Il framework è gratuito, il lavoro no. Ti fai carico di aggiornamenti, errori di build e manutenzione che un costruttore a pagamento gestisce per te, quindi il solo prezzo è un motivo debole per cambiare."
+---
+
+La maggior parte delle storie di ricostruzione è troppo pulita.
+
+Fanno sembrare ingenuo il vecchio strumento, inevitabile il nuovo stack e la migrazione una linea retta dal "limite del no-code" alla "vera ingegneria". Qui non è andata così.
+
+Non ho spostato questo sito da Framer ad Astro perché Framer fosse scarso. Framer ha fatto quello che mi serviva in quel momento: ha comprato velocità visiva. Mi sono spostato perché è cambiato il compito del sito.
+
+Il sito ha smesso di essere un insieme di pagine rifinite ed è diventato una piccola superficie di lavoro: posizionamento pubblico, prove, app, testi, versioni linguistiche, redirect, controlli sul deploy e un flusso in cui gli agenti AI possono fare modifiche senza tirare a indovinare dentro un editor visuale.
+
+È una decisione diversa tra costruire e comprare.
+
+<StatRow cols={3}>
+  <Stat value="3" label="Lingue" sub="Inglese, polacco, italiano" />
+  <Stat value="1" label="Fonte dei contenuti per pagina" sub="Componenti di pagina Astro condivisi" />
+  <Stat value="MDX" label="Sistema di articoli" sub="Componenti dentro testi lunghi" />
+</StatRow>
+
+## La decisione non riguardava il costo
+
+Il modo pigro di vedere la scelta tra costruire e comprare è il prezzo.
+
+"Framer costa. Astro è gratis. Quindi vince Astro."
+
+È un cattivo argomento. Una base di codice non è mai gratis. Chiede manutenzione, un ambiente locale, errori di build, aggiornamenti delle dipendenze, decisioni sul routing e giudizio. Un costruttore visuale fa pagare un abbonamento, ma toglie anche molto lavoro operativo.
+
+La vera domanda era questa:
+
+**Che cosa devo controllare e che cosa posso affittare senza rischi?**
+
+Per la prima versione del sito, affittare il livello visivo aveva senso. Il collo di bottiglia non era il routing né l'architettura degli articoli. Era mettere online in fretta una presenza pubblica efficace.
+
+Nella versione attuale il collo di bottiglia è cambiato. Mi servivano contenuti versionati, MDX, componenti di articolo riutilizzabili, URL reali per lingua, redirect prevedibili e un repo che Claude Code e Codex potessero esaminare, correggere, compilare e verificare.
+
+A quel punto il costruttore non era più solo un costruttore. Era il centro di controllo.
+
+E io volevo il centro di controllo nel codice.
+
+## Che cosa mi ha dato Framer
+
+Framer ha comprato velocità di composizione.
+
+È bravo in ciò per cui è stato progettato: permettere a una sola persona di far sembrare finita una pagina senza costruire un design system da zero. Per un sito personale è un valore reale. La maggior parte dei siti personali non ha bisogno di un framework. Ha bisogno di gusto, concentrazione e una scadenza.
+
+Il problema compare quando il sito comincia ad accumulare esigenze operative:
+
+- testi tecnici lunghi;
+- un indice strutturato degli articoli;
+- comportamento di RSS e sitemap;
+- URL canonici e redirect;
+- percorsi per lingua che si possano condividere e indicizzare;
+- modifiche con revisione del codice;
+- componenti riutilizzabili per le prove;
+- anteprime del deploy;
+- verifica in produzione;
+- manutenzione con l'aiuto dell'AI.
+
+Niente di tutto questo rende "scarso" un costruttore visuale. Sposta soltanto il baricentro dalla composizione visiva alla progettazione di sistemi.
+
+<Compare labelA="Comprare il costruttore" labelB="Costruire il sistema" tagA="giusto all'inizio" tagB="giusto adesso">
+<Fragment slot="a">
+
+- Iterazione visiva rapida
+- Basso costo di avvio
+- Meno infrastruttura da gestire
+- Va bene per poche pagine rifinite
+- Ideale quando il vincolo principale è far modificare persone non tecniche
+
+</Fragment>
+<Fragment slot="b">
+
+- Contenuti e componenti versionati
+- Routing e redirect reali
+- Articoli MDX con elementi propri
+- Verifica di build e deploy
+- Terreno migliore per agenti AI e revisione del codice
+
+</Fragment>
+</Compare>
+
+## Che cosa ha cambiato Astro
+
+Astro era adatto perché il sito è per lo più statico, ma non banale.
+
+Per un portfolio pubblico con testi non mi serve un framework applicativo completo. Mi servono un buon routing basato sui file, componenti, content collections, MDX e un output che [Cloudflare Pages](https://pages.cloudflare.com/) possa servire in modo economico e affidabile.
+
+Astro mi dà quella forma senza costringere il sito a diventare un'app lato client.
+
+<Diagram caption="La ricostruzione ha portato il sito da superficie di pagine a superficie di lavoro">
+  <Box label="Posizionamento" sub="home, chi sono, progetti" />
+  <Arrow />
+  <Box label="Sistema di contenuti" sub="MDX, RSS, sitemap" variant="accent" />
+  <Arrow />
+  <Box label="Livello di deploy" sub="GitHub, Cloudflare Pages" />
+  <Arrow />
+  <Box label="Flusso con agenti" sub="correggere, compilare, verificare" variant="muted" />
+</Diagram>
+
+L'importante non è che Astro sia di moda. È che Astro ha reso leggibile il sito.
+
+I percorsi stanno in `src/pages`. I contenuti condivisi delle pagine stanno in `src/components/pages`. Gli articoli stanno in `src/content/insights`. I design token stanno nel CSS. Una build passa oppure no.
+
+È il tipo di struttura dentro cui un agente può lavorare.
+
+## Con MDX il sito accumula valore
+
+Il semplice Markdown sarebbe bastato per articoli semplici. Non bastava per il tipo di testi che voglio far portare a questo sito.
+
+Gli articoli non sono solo saggi. Spesso hanno bisogno di:
+
+- diagrammi;
+- confronti;
+- avvisi;
+- numeri;
+- flussi di processo;
+- screenshot;
+- sezioni "fai così, non così";
+- schede delle prove;
+- blocchi con un invito all'azione.
+
+Se ogni articolo si costruisce quel markup a mano, il sito diventa un cimitero di HTML usa e getta. Se i componenti sono disponibili dentro MDX, il sistema di articoli diventa un piccolo prodotto editoriale.
+
+Questa è la leva.
+
+<Callout type="tip" title="La parte utile di MDX non è la formattazione">
+
+La parte utile è che i testi lunghi possono riutilizzare gli stessi componenti, curati come un prodotto, del resto del sito. Un articolo può avere una struttura senza diventare una landing page su misura.
+
+</Callout>
+
+Il risultato pratico è semplice: posso scrivere un articolo su un sistema e inserire gli stessi elementi che uso altrove per spiegare prodotti e flussi di lavoro.
+
+## La decisione sulla i18n: volutamente noiosa
+
+Il sito esce ora in inglese, polacco e italiano. L'implementazione della i18n non è una bella piattaforma di internazionalizzazione. È un sistema pratico per la scala attuale.
+
+Ci sono due schemi:
+
+1. La home usa un dizionario tipizzato in `src/i18n/translations.ts`.
+2. Le pagine principali usano componenti di contenuto Astro condivisi con attributi `data-en`, `data-pl` e `data-it`, che un piccolo script scambia in base all'URL.
+
+Ogni pagina localizzata ha un percorso reale: `/pl/about/`, `/it/apps/` e così via. Le pagine inglesi alla radice restano canoniche.
+
+La decisione importante è stata mettere la lingua nell'URL, non solo in localStorage. Un link condiviso dovrebbe portare con sé la lingua. I motori di ricerca dovrebbero vedere le versioni linguistiche come pagine reali. Nessuno dovrebbe dipendere dallo stato che si trova nel proprio browser.
+
+<DoDont
+  do={[
+    "Usare URL reali per lingua nelle pagine che si condividono",
+    "Tenere il testo della pagina in un solo componente Astro condiviso",
+    "Accettare un po' di rumore nel markup quando evita un framework più grande",
+    "Dire a che punto lo schema smette di reggere la crescita",
+  ]}
+  dont={[
+    "Duplicare a mano le pagine alla radice e quelle localizzate",
+    "Aggiungere i18next perché l'architettura vuole sembrare adulta",
+    "Nascondere la lingua in localStorage e fingere che i link siano portabili",
+    "Tradurre gli insights prima che ci sia un vero motivo per pubblicarli",
+  ]}
+/>
+
+L'approccio con gli attributi è elegante? Non particolarmente.
+
+È corretto per una dozzina circa di pagine pubbliche con tre versioni linguistiche e un solo responsabile? Sì.
+
+È la parte che si salta nelle discussioni di architettura. Un sistema più semplice con un limite noto è spesso migliore di uno più formale che aggiunge processo prima che il processo esista.
+
+## Il debito che ho accettato
+
+In questa ricostruzione c'è del debito. L'ho accettato di proposito.
+
+Il livello i18n ha due schemi. Il testo della home sta in un dizionario tipizzato. Il testo delle pagine sta in componenti condivisi con attributi `data-*`. Gli insights sono solo in inglese. La mappa dei componenti MDX è manuale. Non c'è un CMS. Per chi non è tecnico, modificare significa aprire il repo.
+
+Questo è debito.
+
+Ma il debito non è automaticamente un problema. Il problema è il debito senza nome: quello che nessuno vede, nessuno sa quanto costi e nessuno sa come smontare.
+
+Questo debito è visibile e ha dei limiti.
+
+<Callout type="warning" title="Il limite di crescita è chiaro">
+
+Se questo diventa una pubblicazione ad alto volume, lo schema i18n attuale va sostituito con un vero modello di contenuti per lingua. Se più persone non tecniche hanno bisogno dei permessi di pubblicazione, un CMS vale il lavoro in più. Fino ad allora quei sistemi sarebbero cerimonia.
+
+</Callout>
+
+L'architettura attuale è onesta sulla scala:
+
+<Tabs labels={['Forma attuale', 'Quando fare il salto']}>
+  <Fragment slot="0">Un solo responsabile. Poche pagine pubbliche. Insights solo in inglese. Correzioni rapide con gli agenti. Modifiche nel controllo di versione. Nessuna redazione. Per questa forma il debito costa meno dell'astrazione.</Fragment>
+  <Fragment slot="1">Se diventa una pubblicazione ad alto volume: un vero modello di contenuti per lingua. Se più persone hanno bisogno dei permessi di pubblicazione: un CMS. Se gli articoli superano i 50: probabilmente un indice di ricerca. Fino ad allora quei sistemi sarebbero cerimonia che rallenta le consegne.</Fragment>
+</Tabs>
+
+## Come l'AI ha cambiato la decisione di costruire
+
+Gli agenti AI hanno cambiato i calcoli, ma non nel senso pigro di "l'AI ha fatto il mio sito".
+
+Il cambiamento utile è che il codice è diventato più facile da gestire.
+
+Claude Code può implementare un blocco più grande quando la direzione è documentata. Codex può esaminare il repo, fare correzioni mirate, eseguire `npm run build`, controllare l'output e verificare la produzione. Entrambi gli strumenti lavorano meglio quando il sistema è fatto di testo, file, componenti e test.
+
+Un costruttore visuale può essere veloce per una persona. Una base di codice è più facile da esaminare per un agente.
+
+Qui contava perché il sito non deve congelarsi dopo il lancio. Deve continuare ad assorbire articoli, prove, componenti, link alle app, modifiche alle pagine e controlli sul deploy.
+
+<Diagram direction="column" caption="Il ciclo con gli agenti funziona perché il sistema si può esaminare">
+  <Box label="Giudizio umano" sub="gusto, perimetro, approvazione" variant="accent" />
+  <Arrow direction="down" />
+  <Box label="Contesto del repo" sub="documenti, componenti, contenuti" />
+  <Arrow direction="down" />
+  <Box label="Correzione dell'agente" sub="modificare, compilare, verificare" />
+  <Arrow direction="down" />
+  <Box label="Controllo in produzione" sub="la verità sta sul dominio personalizzato" variant="muted" />
+</Diagram>
+
+Il ruolo umano non è scomparso. È diventato più importante.
+
+Quando gli agenti producono più in fretta, una direzione debole genera più risultati deboli. Il lavoro è tenere saldo il giudizio: che cosa deve stare sul sito, che cosa va tagliato, che cosa suona come me, che cosa è una prova e che cosa è solo struttura decorativa.
+
+## Quando non sceglierei questo stack
+
+Non sceglierei questa architettura per ogni sito.
+
+Resterei su Framer, Webflow o un altro costruttore quando:
+
+- il lavoro principale sono pagine visive di campagna;
+- chi modifica non è tecnico;
+- il marketing deve comporre pagine in fretta e senza un repo;
+- non c'è un sistema di pubblicazione per testi tecnici lunghi;
+- il controllo dei percorsi e la cronologia del codice non contano;
+- al sito serve più la velocità del design che il controllo tecnico.
+
+Sceglierei un framework o un CMS più pesante quando:
+
+- ci sono molte persone che modificano;
+- ogni articolo ha bisogno di più versioni tradotte;
+- i flussi di contenuto hanno bisogno di stati di revisione e permessi;
+- le pagine vengono generate da grandi insiemi di dati strutturati;
+- il comportamento degli utenti autenticati diventa centrale;
+- il ritmo editoriale supera Git.
+
+Astro è la giusta via di mezzo per questo sito, perché è abbastanza statico da restare semplice e abbastanza strutturato da aver bisogno di codice.
+
+## La regola pratica
+
+Ecco la regola che riutilizzerei:
+
+**Compra velocità quando il prodotto è la superficie. Costruisci controllo quando il prodotto è il sistema dietro la superficie.**
+
+Framer ha comprato velocità per la prima versione. Astro ha comprato controllo per quella attuale.
+
+Il passaggio non è stato un rifiuto dei costruttori visuali. È stato riconoscere che il sito aveva cambiato mestiere.
+
+La pagina pubblica ora è solo lo strato visibile. Sotto c'è il sistema vero: MDX, componenti, percorsi, i18n, controlli sul deploy, accesso dei crawler, verifica in produzione e un flusso in cui gli agenti possono fare modifiche senza rompere la forma del sito.
+
+Vale la pena possedere quel sistema.
+
+E vale la pena dare un nome al debito che contiene.
+
+Questa è la versione onesta della migrazione.
+
+---
+
+**Correlati:** [Come ho rifatto il mio sito con Claude Code e Codex](/it/insights/astro-cloudflare-pages-portfolio-ai-workflow/) · [Migrare a Cloudflare: cosa ottieni oltre all'hosting](/it/insights/cloudflare-migration-zero-trust-free-tier/) · [Strumento GTM: costruirlo o comprarlo](/it/insights/gtm-tools-build-vs-buy-decision-framework/)

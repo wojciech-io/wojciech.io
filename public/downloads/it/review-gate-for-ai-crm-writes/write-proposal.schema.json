@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.test/schemas/write-proposal.schema.json",
+  "title": "Proposta di scrittura nel CRM",
+  "description": "Ciò che un passaggio AI può consegnare a chi verifica. È una proposta, mai una scrittura. Ogni campo compilato porta una prova; un campo senza prova è vuoto e compare tra le lacune.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["proposal_id", "revision", "source", "destination", "fields", "gaps", "proposed_action"],
+  "properties": {
+    "proposal_id": { "type": "string", "minLength": 1 },
+    "revision": { "type": "integer", "minimum": 1, "description": "Aumenta a ogni modifica. Un’approvazione vale per una versione." },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "ref"],
+      "properties": {
+        "type": { "enum": ["inbound_enquiry", "meeting_transcript", "email_thread", "other"] },
+        "ref": { "type": "string", "description": "Riferimento stabile al testo originale, per poterlo riaprire più tardi." }
+      }
+    },
+    "destination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["system", "object", "operation", "record_id"],
+      "properties": {
+        "system": { "type": "string" },
+        "object": { "enum": ["lead", "contact", "company", "deal", "note"] },
+        "operation": { "enum": ["create", "update"] },
+        "record_id": { "type": ["string", "null"], "description": "Null solo quando operation è create." }
+      }
+    },
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["field", "value", "status", "evidence"],
+        "properties": {
+          "field": { "type": "string", "description": "Deve essere nell’elenco dei campi ammessi della destinazione. Tutto il resto viene rifiutato." },
+          "value": { "type": ["string", "number", "boolean", "null"] },
+          "status": { "enum": ["observed", "inferred", "missing"] },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["source_ref", "speaker", "excerpt"],
+              "properties": {
+                "source_ref": { "type": "string" },
+                "speaker": { "enum": ["buyer", "seller", "system"], "description": "Chi l’ha detto. L’impressione di un venditore non è una frase del cliente." },
+                "excerpt": { "type": "string", "minLength": 1, "description": "Testo letterale dalla fonte. Uno script controlla che vi compaia." }
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "status": { "const": "missing" } } },
+            "then": { "properties": { "value": { "const": null }, "evidence": { "maxItems": 0 } } }
+          },
+          {
+            "if": { "properties": { "status": { "enum": ["observed", "inferred"] } } },
+            "then": { "properties": { "evidence": { "minItems": 1 }, "value": { "not": { "const": null } } } }
+          },
+          {
+            "if": { "properties": { "status": { "const": "observed" } } },
+            "then": { "properties": { "evidence": { "items": { "properties": { "speaker": { "enum": ["buyer", "system"] } } } } } }
+          }
+        ]
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["field", "question"],
+        "properties": {
+          "field": { "type": "string" },
+          "question": { "type": "string", "description": "Cosa chiedere al cliente per compilare questo campo." }
+        }
+      }
+    },
+    "proposed_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["summary", "idempotency_key"],
+      "properties": {
+        "summary": { "type": "string", "description": "Una frase che descrive esattamente l’azione che si approva." },
+        "idempotency_key": { "type": "string", "description": "Stessa chiave, stessa scrittura, una scheda. Una richiesta ripetuta non può crearne un’altra." }
+      }
+    },
+    "approval": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["approved_by", "approved_at", "approved_revision"],
+      "properties": {
+        "approved_by": { "type": "string" },
+        "approved_at": { "type": "string", "format": "date-time" },
+        "approved_revision": { "type": "integer", "minimum": 1 }
+      },
+      "description": "Lo compila chi verifica, mai il modello. Il servizio di scrittura rifiuta se approved_revision non è uguale a revision."
+    }
+  }
+}

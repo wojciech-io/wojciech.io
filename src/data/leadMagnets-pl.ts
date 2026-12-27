@@ -1,16 +1,8 @@
 // The five downloads in Polish. Slugs, pictures, dates and the gate come from leadMagnets.ts; only the words,
 // the files and the links are here. The files are in public/downloads/pl/. Rules: see leadMagnets.ts.
-import { LEAD_MAGNETS, type LeadMagnet } from './leadMagnets';
+import { magnetsInLanguage } from './leadMagnets';
 
-type Words = Omit<LeadMagnet, 'slug' | 'gated' | 'cover' | 'published' | 'updated' | 'card' | 'files'> & {
-  /** Label and note, in the order of the English files. */
-  files: [label: string, note: string][];
-};
-
-/** The day the Polish page and its files first went live. */
-const PUBLISHED = '2026-12-27';
-
-const WORDS: Record<string, Words> = {
+export const LEAD_MAGNETS_PL = magnetsInLanguage('pl', '2026-12-27', {
   'form-to-crm-handoff-audit': {
     title: 'Audyt drogi z formularza do CRM',
     inShort: 'Lista 15 punktów i arkusz testowych zgłoszeń. Sprawdzisz z nimi, czy zgłoszenie ze strony trafia do CRM ze źródłem, opiekunem i czasem odpowiedzi. Jeden formularz przejdziesz w jedno popołudnie.',
@@ -194,15 +186,4 @@ const WORDS: Record<string, Words> = {
       { kind: 'Problem', title: 'Nikt nie wierzy w te liczby', href: '/pl/solutions/nobody-trusts-the-number/' },
     ],
   },
-};
-
-export const LEAD_MAGNETS_PL: LeadMagnet[] = LEAD_MAGNETS.map((en) => {
-  const { files, ...words } = WORDS[en.slug];
-  return {
-    ...en,
-    ...words,
-    published: PUBLISHED,
-    updated: en.updated > PUBLISHED ? en.updated : PUBLISHED,
-    files: files.map(([label, note], i) => ({ label, note, href: en.files[i].href.replace('/downloads/', '/downloads/pl/') })),
-  };
 });

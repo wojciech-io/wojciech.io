@@ -834,27 +834,6 @@ export function everyLanguageAlternates(path: string) {
   ];
 }
 
-/**
- * The hreflang set of a page that exists in English and Arabic only (/now/). Both
- * versions give the same set; before 17.12.2026 only the Arabic one did, and a link that is not returned is ignored.
- */
-export function englishArabicAlternates(path: string) {
-  return [
-    { lang: 'x-default', href: `https://wojciech.io${path}` },
-    { lang: 'en', href: `https://wojciech.io${path}` },
-    { lang: 'ar', href: `https://wojciech.io/ar${path}` },
-  ];
-}
-
-/** hreflang for a page that exists in English and Polish. */
-export function englishPolishAlternates(path: string) {
-  return [
-    { lang: 'x-default', href: `https://wojciech.io${path}` },
-    { lang: 'en', href: `https://wojciech.io${path}` },
-    { lang: 'pl', href: `https://wojciech.io/pl${path}` },
-  ];
-}
-
 export function htmlLangForLocale(locale: LocaleKey) {
   return localizedHome[locale].htmlLang;
 }
