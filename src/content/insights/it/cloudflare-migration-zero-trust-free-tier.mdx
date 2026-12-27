@@ -2,7 +2,7 @@
 title: "Migrare a Cloudflare: cosa ottieni oltre all'hosting"
 description: "Passare a Cloudflare Pages è semplice. Quello che quasi tutti trascurano è lo stack di sicurezza e identità gratuito: Zero Trust, Access, Tunnel e WAF."
 publishedAt: "2026-05-18"
-updatedAt: "2026-05-18"
+updatedAt: "2026-12-27"
 tags:
   - Cloudflare
   - Zero Trust
@@ -57,7 +57,7 @@ Qui c'era una scelta vera. Vercel e Netlify sono le alternative ovvie, ed entram
 <Fragment slot="a">
 
 - Una piattaforma per hosting, DNS, WAF, Zero Trust e tunnel: una API, una fattura
-- Il piano gratuito copre banda illimitata e tutto lo stack di sicurezza
+- Il piano gratuito copre banda illimitata e le funzioni di sicurezza descritte sotto
 - La stessa rete edge della CDN che fa già da proxy al dominio
 
 </Fragment>
@@ -78,11 +78,11 @@ Tenere l'hosting su Cloudflare significa che DNS, CDN, WAF, Zero Trust Access e 
 
 Quando un dominio passa dal proxy di Cloudflare (la nuvola arancione nel pannello DNS), la protezione DDoS a L3 e L4 si attiva subito. Non è configurabile né facoltativa: è attiva di default per tutto il traffico che passa dal proxy. La rete di Cloudflare assorbe gli attacchi volumetrici prima che arrivino all'origine.
 
-Anche la protezione DDoS a livello 7, cioè la mitigazione dei flood HTTP, è nel piano gratuito tramite le regole WAF gestite. Coprono le firme di attacco comuni: SQLi, XSS, schemi di exploit noti e intervalli di IP di attori malevoli.
+Anche la protezione DDoS a livello 7, cioè la mitigazione dei flood HTTP, è nel piano gratuito. Il WAF è una funzione a parte: gratis hai il Free Managed Ruleset di Cloudflare, che protegge dalle vulnerabilità gravi e molto sfruttate. Le regole gestite complete e il set OWASP partono dal piano Pro.
 
 Bot Fight Mode è un'impostazione da un clic che mette alla prova l'infrastruttura di bot nota. Per un portfolio statico l'effetto pratico è minimo, perché non c'è un modulo di accesso da forzare né un endpoint API da saccheggiare. Vale comunque la pena attivarlo: il traffico dei bot gonfia le statistiche, consuma banda e a volte cerca percorsi che non esistono.
 
-Il rate limiting del piano gratuito è essenziale: una sola regola fino a 100.000 richieste ogni dieci minuti. Per un sito personale copre la minaccia realistica. Per un'applicazione ad alto traffico ti servirebbe il piano Pro o superiore.
+Il rate limiting del piano gratuito è essenziale: una sola regola, che conta le richieste in una finestra di 10 secondi. Per un sito personale basta. Per un'applicazione ad alto traffico ti servirebbe il piano Pro o superiore.
 
 Un comportamento da conoscere: se attivi «Block AI bots» nel pannello di Cloudflare, inserisce regole `Disallow` per ClaudeBot, GPTBot, Google-Extended e altri in un robots.txt sintetico che scavalca quello del tuo repository. È stata la causa del problema di indicizzazione AI documentato nell'articolo precedente. La soluzione è disattivare quell'interruttore e lasciare che sia il robots.txt del repository a controllare l'accesso.
 
@@ -121,10 +121,10 @@ cloudflared tunnel login
 cloudflared tunnel create my-tunnel
 cloudflared tunnel route dns my-tunnel staging.example.com
 cloudflared tunnel run --url http://localhost:3000 my-tunnel`}
-  caption="I tunnel con nome mantengono lo stesso hostname a tempo indeterminato, a differenza del piano gratuito di ngrok."
+  caption="Un tunnel con nome mantiene lo stesso hostname, sul tuo dominio."
 />
 
-Il tunnel è persistente e non scade alla chiusura della sessione. Il piano gratuito di ngrok invece chiude il tunnel quando il processo si ferma e assegna un nuovo URL a ogni riavvio. Un Cloudflare Tunnel con nome mantiene lo stesso hostname a tempo indeterminato.
+Un Cloudflare Tunnel con nome mantiene lo stesso hostname sul tuo dominio, anche dopo un riavvio. Anche il piano gratuito di ngrok ti dà un indirizzo fisso, ma assegnato da ngrok, e non puoi usare un tuo dominio.
 
 Casi d'uso tipici:
 
@@ -132,7 +132,7 @@ Casi d'uso tipici:
 - **Demo senza infrastruttura.** Avvia l'app in locale, passa l'URL pubblico e chiudi il tunnel alla fine.
 - **Servizi ospitati in proprio su una rete privata.** Un Raspberry Pi o un server domestico con Home Assistant, Jellyfin o un'API personale può essere raggiungibile da un dominio pulito, senza IP pubblico né regole di port forwarding.
 
-Rispetto a ngrok, Cloudflare Tunnel è gratuito, persistente, senza limiti di banda e si integra direttamente con le policy di Access, quindi puoi mettere l'autenticazione davanti a un tunnel con due modifiche alla configurazione.
+Il piano gratuito di ngrok, inoltre, si ferma a 1 GB di dati in uscita al mese. Cloudflare Tunnel è gratuito e si integra direttamente con le policy di Access, quindi puoi mettere l'autenticazione davanti a un tunnel con due modifiche alla configurazione.
 
 ---
 

@@ -2,7 +2,7 @@
 title: "Migracja na Cloudflare: co dostajesz poza hostingiem"
 description: "Przeniesienie strony na Cloudflare Pages jest proste. Mało kto włącza to, co dostaje przy okazji za darmo: Zero Trust, Access, Tunnel i WAF."
 publishedAt: "2026-05-18"
-updatedAt: "2026-05-18"
+updatedAt: "2026-12-27"
 tags:
   - Cloudflare
   - Zero Trust
@@ -20,6 +20,42 @@ tldr:
   - "Zero Trust Access zastępuje VPN do narzędzi wewnętrznych. Konfigurujesz go raz i nie utrzymujesz żadnego serwera."
   - "Tunnel daje lokalnej usłudze publiczny adres bez otwierania portów w firewallu. Przydaje się przy demo, stagingu i pracy nad kodem."
   - "Haczyk: wszystko to działa tylko w Cloudflare. Jeśli już tam jesteś, warto. Jeśli nie, uzależniasz się od jednego dostawcy."
+faq:
+  - q: "Jakie zabezpieczenia daje bezpłatny plan Cloudflare?"
+    a: "Ochronę przed DDoS, podstawowy zestaw reguł WAF, Bot Fight Mode, jedną regułę rate limiting, Tunnel i Access dla maksymalnie 50 osób. Ochrona przed DDoS działa od razu. Access i Tunnel konfigurujesz samodzielnie."
+  - q: "Jak zabezpieczyć wewnętrzne narzędzie bez VPN?"
+    a: "Postaw przed jego adresem Cloudflare Access. Ludzie logują się kodem z maila, przez GitHuba albo Google, zanim żądanie dotrze do serwera, a port może zostać zamknięty."
+  - q: "Jaka jest wada trzymania wszystkiego w Cloudflare?"
+    a: "Zależysz od jednej firmy. Reguł WAF, Access i tuneli nie przeniesiesz do innego dostawcy, więc po odejściu budujesz je od nowa."
+sources:
+  - url: "https://developers.cloudflare.com/ddos-protection/"
+    quote: "Standard, unmetered DDoS protection (layers 3-7)"
+    claim: "DDoS protection on layers 3 to 7 is on every plan, the free one included"
+    checkedAt: "2026-12-27"
+  - url: "https://developers.cloudflare.com/waf/managed-rules/"
+    quote: "Provides protection against high-impact and widely exploited vulnerabilities."
+    claim: "The free plan has the Free Managed Ruleset; the full managed rules start on Pro"
+    checkedAt: "2026-12-27"
+  - url: "https://developers.cloudflare.com/waf/rate-limiting-rules/"
+    quote: "Counting periods 10 s"
+    claim: "The free plan has one rate limiting rule that counts over 10 seconds"
+    checkedAt: "2026-12-27"
+  - url: "https://www.cloudflare.com/plans/zero-trust-services/"
+    quote: "50 user limit"
+    claim: "Zero Trust Access is free for up to 50 users"
+    checkedAt: "2026-12-27"
+  - url: "https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/"
+    quote: "without a publicly routable IP address"
+    claim: "Tunnel uses an outbound connection, so no inbound port has to be open"
+    checkedAt: "2026-12-27"
+  - url: "https://ngrok.com/docs/pricing-limits/free-plan-limits"
+    quote: "The dev domain is the only domain available on the free plan."
+    claim: "The free ngrok plan gives one assigned address and 1 GB of transfer a month"
+    checkedAt: "2026-12-27"
+  - url: "https://docs.sentry.io/concepts/key-terms/dsn-explainer/"
+    quote: "DSNs are safe to keep public"
+    claim: "A Sentry DSN is not a secret"
+    checkedAt: "2026-12-27"
 ---
 
 [Poprzedni artykuł](/pl/insights/astro-cloudflare-pages-portfolio-ai-workflow/) opisywał, jak przebudowałem portfolio na Astro i Cloudflare Pages: narzędzia, pracę z wieloma agentami, konfigurację w Terraformie i wdrożenia. Tutaj piszę o tym, co dostałem razem z platformą, czyli o zabezpieczeniach i kontroli dostępu. Większość osób je pomija, bo przyszła tylko po hosting.
@@ -56,7 +92,7 @@ Brałem pod uwagę też Vercel i Netlify i oba są świetne. Wybrałem Cloudflar
 <Fragment slot="a">
 
 - Hosting, DNS, WAF, Zero Trust i Tunnele na jednej platformie, z jednym API i jednym rachunkiem
-- W bezpłatnym planie nieograniczony transfer i pełen zestaw zabezpieczeń
+- W bezpłatnym planie nieograniczony transfer i zabezpieczenia opisane niżej
 - Ta sama sieć, przez którą i tak idzie ruch z domeny
 
 </Fragment>
@@ -77,11 +113,11 @@ Dzięki temu DNS, CDN, WAF, Zero Trust Access i wdrożenia ustawiam na jednej pl
 
 Gdy ruch z domeny idzie przez Cloudflare (pomarańczowa chmurka w panelu DNS), ochrona przed DDoS w warstwach L3 i L4 działa od razu. Niczego nie konfigurujesz, bo jest domyślnie włączona dla całego takiego ruchu. Sieć Cloudflare przyjmuje ataki wolumetryczne na siebie, zanim dotrą do twojego serwera.
 
-Bezpłatny plan chroni też warstwę L7, czyli przed zalewem żądań HTTP, przez zarządzane reguły WAF. Rozpoznają one typowe ataki: SQLi, XSS, znane exploity i adresy IP, z których atakowano wcześniej.
+Bezpłatny plan chroni też warstwę L7, czyli zatrzymuje zalew żądań HTTP. WAF to osobna rzecz: za darmo dostajesz zestaw Free Managed Ruleset, który chroni przed poważnymi i często wykorzystywanymi lukami. Pełne reguły zarządzane i zestaw OWASP zaczynają się od planu Pro.
 
 Bot Fight Mode włączasz jednym kliknięciem. Znane boty muszą wtedy przejść dodatkowe sprawdzenie. Statyczne portfolio niewiele na tym zyskuje, bo nie ma formularza logowania ani API, które można atakować. I tak warto go włączyć: boty psują statystyki, zużywają transfer i czasem szukają adresów, które nie istnieją.
 
-Rate limiting w bezpłatnym planie jest podstawowy: jedna reguła, do 100 000 żądań na dziesięć minut. Prywatnej stronie to wystarczy. Aplikacja z dużym ruchem potrzebuje planu Pro albo wyższego.
+Rate limiting w bezpłatnym planie jest podstawowy: jedna reguła, która liczy żądania w oknie 10 sekund. Prywatnej stronie to wystarczy. Aplikacja z dużym ruchem potrzebuje planu Pro albo wyższego.
 
 Uważaj na przełącznik „Block AI bots” w panelu. Po włączeniu Cloudflare podaje własny robots.txt z regułami `Disallow` dla ClaudeBot, GPTBot, Google-Extended i innych, a ten z twojego repozytorium przestaje działać. Stąd wziął się problem z indeksowaniem przez AI, który opisałem w poprzednim artykule. Wyłącz ten przełącznik i steruj dostępem z pliku robots.txt w repozytorium.
 
@@ -120,7 +156,7 @@ cloudflared tunnel route dns my-tunnel staging.example.com
 cloudflared tunnel run --url http://localhost:3000 my-tunnel
 ```
 
-Nazwany tunel ma na stałe ten sam adres i nie wygasa po zamknięciu sesji. W bezpłatnym planie ngrok tunel kończy się razem z procesem, a po każdym restarcie dostajesz nowy adres.
+Nazwany tunel ma stały adres w twojej domenie, także po restarcie. Bezpłatny plan ngrok też daje jeden stały adres, ale przydzielony z góry. Własnej domeny w nim nie podepniesz.
 
 Do czego się przydaje:
 
@@ -128,7 +164,7 @@ Do czego się przydaje:
 - **Demo bez serwera.** Uruchamiasz aplikację u siebie, wysyłasz adres, a po pokazie zamykasz tunel.
 - **Usługi w domowej sieci.** Raspberry Pi albo domowy serwer z Home Assistant, Jellyfin czy prywatnym API działa pod zwykłą domeną, bez publicznego IP i przekierowywania portów.
 
-W porównaniu z ngrok Cloudflare Tunnel jest darmowy, stały, bez limitu transferu i współpracuje z regułami Access. Logowanie przed tunelem dodajesz dwiema zmianami w konfiguracji.
+Bezpłatny plan ngrok kończy się też na 1 GB danych wychodzących miesięcznie. Cloudflare Tunnel jest darmowy i współpracuje z regułami Access. Logowanie przed tunelem dodajesz dwiema zmianami w konfiguracji.
 
 ---
 
