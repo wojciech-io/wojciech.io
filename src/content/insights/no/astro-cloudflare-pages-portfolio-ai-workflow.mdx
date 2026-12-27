@@ -1,0 +1,463 @@
+---
+title: "Slik bygde jeg om siden min med Claude Code og Codex"
+seoTitle: "Slik bygde jeg om siden min med Claude Code og Codex"
+description: "Hele historien om flyttingen fra Framer til Astro og Cloudflare Pages med AI-agenter: hva jeg styrte, hva de bygde, og hvor mennesket gjorde en forskjell."
+publishedAt: "2026-05-14"
+updatedAt: "2026-05-18"
+tags:
+  - AI
+  - Codex
+  - Claude Code
+  - Cloudflare
+  - Astro
+  - Terraform
+  - i18n
+tldr:
+  - "Det var en ordentlig flytting fra en portefølje i Framer til et versjonsstyrt system med Astro og Cloudflare Pages."
+  - "Arbeidet ble styrt av et menneske som produkteier: retning, smak, omfang, kritikk, godkjenninger og de endelige beslutningene ble hos meg."
+  - "Claude Code tok de større byggeoppgavene. Codex tok avgrensede rettelser, QA, sjekk ved deploy og kontroll i produksjon."
+  - "Cloudflare Pages passet fordi siden er statisk, DNS og hosting måtte være enkelt, og kontrollen etter deploy måtte kunne gjentas."
+  - "Oppsettet av infrastrukturen (CF Pages, regler for brancher, domene) styres med Terraform og ikke i dashbord."
+  - "Flere agenter som jobber samtidig på hver sin branch, krever et lag for koordinering. Navneregler, CI og CODEOWNERS utgjør det laget."
+  - "Resultatet er et porteføljesystem som kan vedlikeholdes: offentlig side, app, artikler, bevis, kontaktløp og et grunnlag for det neste."
+featured: false
+draft: false
+locale: "no"
+translationOf: "astro-cloudflare-pages-portfolio-ai-workflow"
+coverType: builder
+coverImage: "/images/insights/astro-cloudflare-pages-portfolio-ai-workflow.webp"
+faq:
+  - q: "Kan AI-agenter bygge en hel nettside på egen hånd?"
+    a: "De skrev det meste av denne, men de bestemte ikke hva den skulle være. Jeg satte retningen, valgte hva som skulle publiseres, gikk gjennom skjermbilder og godkjente hver lansering."
+  - q: "Hvordan hindrer du at to kodeagenter overskriver hverandre?"
+    a: "La aldri to agenter jobbe på samme branch samtidig. Hver får sin egen branch med et prefiks som viser hvem som laget den, og hver endring når main gjennom en pull request."
+  - q: "Hvorfor hoste en Astro-side på Cloudflare Pages?"
+    a: "Siden er stort sett statisk, så et enkelt bygg er nok. Hosting, DNS, HTTPS og omdirigeringer ligger også på ett sted. For en Next.js-app med rendering på serveren ville jeg sett på Vercel."
+  - q: "Hvorfor ha innstillingene for Cloudflare i Terraform?"
+    a: "Innstillinger som endres for hånd i et dashbord, mister man lett oversikten over. Terraform viser forskjellen før du tar den i bruk, og oppsettet har en historikk i repoet."
+sources:
+  - url: "https://developers.google.com/search/docs/specialty/international/localized-versions?hl=en"
+    quote: "Each language version must list itself as well as all other language versions."
+    claim: "Every language version needs hreflang links to all versions"
+    checkedAt: "2026-12-27"
+  - url: "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches"
+    quote: "Protected branches are also available in public and private repositories with GitHub Pro"
+    claim: "Branch protection on a private repository needs a paid GitHub plan"
+    checkedAt: "2026-12-27"
+---
+
+Dette er søsterartikkelen til [En GTM-agent for outbound og CRM](/no/insights/how-to-build-gtm-ai-agent-outbound-crm/). Den første artikkelen går gjennom en GTM-agent. Denne går gjennom hvordan selve porteføljesystemet ble bygd om.
+
+Den offentlige siden er [wojciech.io](https://wojciech.io/). Porteføljen i app-form er app.wojciech.io. Meningen med ombyggingen var å få begge til å føles som deler av ett system: offentlig posisjonering, lanserte bevis, apper, CV, tekster, kontakt og kommende caser.
+
+Resultatet var ikke en nettside laget med én prompt. Det var en strukturert byggeprosess med AI-agenter, kode, gjennomgang, sjekker ved deploy og et svært menneskelig lag av smak.
+
+---
+
+## Hvorfor bygge om
+
+Porteføljen har vært gjennom et par teknologiske perioder. For år tilbake lå den nærmere WordPress: fleksibel nok til å publisere, men tyngre enn nødvendig for en personlig arbeidsflate. Senere byttet jeg til Framer, som ga mening da det viktigste var visuell fart, finish og raske endringer.
+
+Denne ombyggingen var neste steg: fra et visuelt verktøy til et system som begynner i koden og bygges med hjelp fra agenter på Cloudflare Pages.
+
+Den forrige versjonen i Framer var nyttig, men systemet hadde vokst ut av den.
+
+Den nye versjonen måtte gjøre mer enn å vise en biografi:
+
+<TwoUp
+  left={{ title: 'Før (Framer)', items: ['Visuelt verktøy, raske endringer', 'Ingen versjonsstyring, ingen Git-historikk', 'Begrenset MDX, ingen content collections', 'Én flate, vanskelig å utvide'] }}
+  right={{ title: 'Etter (Astro + CF)', items: ['Koden først, kan redigeres av agenter', 'Full Git-historikk, forhåndsvisning av brancher', 'MDX-artikler, 44 egne komponenter', 'Sju flater, ett system'] }}
+/>
+
+Det viktigste skiftet var fra "nettsiden som en side" til "porteføljen som en arbeidsflate."
+
+---
+
+## Rollen min i arbeidet
+
+Den viktigste rollen i dette bygget var verken Claude Code eller Codex. Det var mennesket som tok beslutningene.
+
+Oppgaven min var å:
+
+- definere hva siden skulle bli;
+- avgjøre hvilket gammelt innhold som skulle beholdes, skrives om, omdirigeres eller droppes;
+- sette den visuelle retningen;
+- holde systemet nær porteføljen i app-form;
+- avvise generisk AI-tekst;
+- avgjøre hvilke bevis som var sterke nok til å publiseres;
+- gå gjennom skjermbilder og si fra når et avsnitt føltes feil;
+- godkjenne den endelige retningen for deploy.
+
+Agentene gjorde arbeidet raskere, men smaken var ikke deres.
+
+Den forskjellen betyr noe. Bygging med agenter går fort, men fart hjelper bare hvis noen holder retningen stram.
+
+---
+
+## Hvorfor kode i stedet for Framer
+
+Framer er sterkt når det viktigste er visuell komposisjon og rask publisering. I dette prosjektet endret det viktigste seg.
+
+Jeg trengte:
+
+- versjonsstyrt innhold;
+- MDX-artikler;
+- gjenbrukbare komponenter;
+- forutsigbare omdirigeringer;
+- sitemap, RSS, robots, kanoniske URL-er og strukturerte data for artikler;
+- Git-historikk;
+- bygg som kan gjentas;
+- kontroll etter deploy;
+- et designsystem agenter kunne rette i uten å begynne på nytt.
+
+På det tidspunktet ble en kodebase det bedre kontrollrommet.
+
+---
+
+## Hvorfor Cloudflare i stedet for Vercel
+
+Det var ikke et valg mot Vercel. Vercel er en sterk plattform, særlig for Next.js-produkter og applikasjoner som rendres på serveren.
+
+For dette prosjektet passet Cloudflare Pages bedre:
+
+- den offentlige siden er stort sett statisk;
+- Astro gir et enkelt bygg;
+- DNS og eget domene var allerede en del av lanseringen;
+- HTTPS, hosting på kanten, omdirigeringer og kontroll av domenet kunne ligge tett sammen;
+- Cloudflare Web Analytics ga nok oversikt uten en tyngre analysepakke;
+- porteføljen i app-form trengte også enkel kontroll av eget domene.
+
+Valget var praktisk: bruk plattformen som passer til formen på siden.
+
+<Callout type="tip" title="Argumentet for å samle det">
+Når DNS, CDN, WAF, hosting og kontroll av deploy ligger på samme plattform, er det ett dashbord og ett API å drifte. Jeg har skrevet for seg om hele [pakken for sikkerhet og identitet som følger med Cloudflare](/no/insights/cloudflare-migration-zero-trust-free-tier/).
+</Callout>
+
+---
+
+## Teknikken
+
+Den endelige pakken er enkel med vilje:
+
+```text
+Astro                       : rammeverk
+Tailwind CSS                : styling og designtokens
+MDX content collections     : artikler og strukturert innhold
+GitHub                      : kilden til sannheten, CI, CODEOWNERS
+GitHub Actions              : kontroll av bygg ved hver push og hver PR
+Cloudflare Pages            : hosting, forhåndsvisning av brancher, eget domene
+Cloudflare DNS              : DNS, HTTPS, ytelse på kanten
+Cloudflare Web Analytics    : lett analyse
+Terraform (CF provider v4)  : infrastruktur som kode for alt CF-oppsett
+Playwright                  : kontroll i nettleseren etter deploy
+Claude Code                 : store byggeoppgaver, agentøkter
+Codex                       : avgrensede rettelser, QA, løsing av konflikter
+```
+
+Astro tar den offentlige siden og artiklene. Tailwind og designtokens tar flatene. GitHub er kilden til sannheten. Cloudflare Pages leverer produksjonen. Playwright sjekker hva nettleseren faktisk viser.
+
+Terraform styrer Cloudflare-oppsettet: innstillingene for prosjektet i Pages, regler for deploy av brancher, eget domene. Det er laget som er lett å hoppe over i et soloprosjekt og dyrt å gjenskape senere.
+
+AI-verktøyene er en del av arbeidsflyten, ikke selve arkitekturen.
+
+---
+
+## Slik ble arbeidet delt
+
+Den ryddigste delingen var etter rolle, ikke etter hvilket verktøy som er populært.
+
+<Tabs labels={['Claude Code', 'Codex', 'Menneskelig gjennomgang']}>
+  <Fragment slot="0">Større byggeoppgaver: fundament, sidestrukturer, komponenter, flytting av innhold, artikkelmaler, utbygging av sider. Virket best når oppgaven hadde klar dokumentasjon og et avgrenset omfang.</Fragment>
+  <Fragment slot="1">Teknisk finpuss: lese den aktuelle tilstanden i repoet, lage avgrensede rettelser, løse konflikter, kjøre bygg, sjekke flatene med nettleserautomatisering, kontrollere produksjonen etter deploy, stramme detaljer etter gjennomgang av skjermbilder.</Fragment>
+  <Fragment slot="2">Avgjøre om flaten føltes riktig, om teksten hørtes ut som meg, om et avsnitt var for stort eller for generisk, og om systemet var klart til å publiseres. Agentene produserte og justerte. Jeg styrte og godkjente.</Fragment>
+</Tabs>
+
+---
+
+## Koordinering av flere agenter
+
+I dette prosjektet jobbet flere agenter samtidig: Claude Code på to separate kontoer, Codex og av og til commits for hånd. Den kombinasjonen ga et koordineringsproblem som én utvikler alene ikke har.
+
+Løsningen var et lag for koordinering med tre deler:
+
+### Navn på brancher etter kilde
+
+Hver agent skriver til sin egen branch, aldri direkte til `main`.
+
+```text
+claude/serene-joliot-904970   # Claude Code (automatisk navn, fra begge kontoer)
+codex/fix-footer-links        # Codex (prefiks med kort beskrivelse)
+feat/work-page-redesign       # commits for hånd fra Wojciech
+```
+
+Claude Code oppretter worktrees selv. Codex er satt opp til å bruke prefikset `codex/`. Da ser man kilden til hver endring i listen over brancher uten å åpne commits.
+
+### Slik jobber agentene uten konflikter
+
+Den viktigste regelen: aldri to agenter på samme branch samtidig.
+
+I praksis:
+- Claude Code åpner et worktree på en ny branch, gjør ferdig en oppgave og oppretter en PR.
+- Codex jobber på en egen branch med QA, rettelser eller avgrensede endringer.
+- Har begge øktene rørt samme fil, løser den andre mergen konflikten i PR-en: ikke lokalt og ikke interaktivt.
+
+```mermaid
+flowchart TD
+    CC1["Claude Code\n(konto 1)"] -->|"claude/branch-a"| GH
+    CC2["Claude Code\n(konto 2)"] -->|"claude/branch-b"| GH
+    CX["Codex"] -->|"codex/patch-x"| GH
+    WL["Wojciech\n(for hånd)"] -->|"feat/some-change"| GH
+
+    GH["GitHub\n(main branch)"] --> CI["GitHub Actions CI\nnpm ci + npm run build"]
+    CI -->|"pass"| PR["Pull Request\ngjennomgang + merge"]
+    PR --> MAIN["main"]
+    MAIN --> CF["Cloudflare Pages\ndeploy til produksjon"]
+
+    TF["Terraform"] -->|"styrer oppsettet"| CF
+    TF -->|"tilstand i repoet"| GH
+```
+
+### Det som holder orden mellom øktene
+
+- Hver økt slutter med en branch som er merget eller lukket. Ingen langlivede brancher.
+- Etter merge fjernes worktreet lokalt: `git worktree remove`.
+- `terraform plan` etter en endring i CF-dashbordet viser avvik før de blir et problem.
+
+---
+
+## Laget med infrastruktur
+
+Oppsettet av Cloudflare Pages styres utelukkende med Terraform og ikke i dashbordet.
+
+Det betyr noe av flere grunner som først blir tydelige når innstillingene i dashbordet for første gang avviker fra det du trodde du hadde satt.
+
+Terraform-oppsettet dekker:
+
+```hcl
+resource "cloudflare_pages_project" "wojciech_io" {
+  name              = "wojciech-io"
+  production_branch = "main"
+
+  source {
+    config {
+      preview_deployment_setting = "custom"
+      preview_branch_includes    = ["claude/**"]  # bare branchene til agentene får forhåndsvisning
+    }
+  }
+
+  deployment_configs {
+    production {
+      environment_variables = {
+        PUBLIC_CF_BEACON_TOKEN = "..."
+      }
+      compatibility_date = "2026-05-10"
+      usage_model        = "standard"
+      fail_open          = true
+    }
+  }
+}
+
+resource "cloudflare_pages_domain" "wojciech_io_custom" {
+  domain = "wojciech.io"
+}
+```
+
+Mønsteret er:
+
+```text
+terraform plan    # viser hva som ville endret seg
+terraform apply   # utfører det
+git commit        # endringen ligger nå i historikken
+```
+
+Sklir CF-dashbordet ut på grunn av et klikk for hånd, en oppdatering av plattformen eller en uforsiktig endring, viser `terraform plan` forskjellen før den blir usynlig. Tilstanden er committet i repoet. Oppsettet kan gjennomgås i en PR.
+
+En konkret feil dette fanget: etter den første apply nedgraderte API-et til Cloudflare `usage_model` fra `standard` til `bundled` uten varsel, nullstilte `compatibility_date` til `2024-01-01` og snudde `fail_open` til `false`. Uten Terraform hadde de endringene vært usynlige. Med Terraform viste `terraform plan` avviket, og `terraform apply` gjenopprettet riktig tilstand på to sekunder.
+
+---
+
+## Flere språk som et systemvalg
+
+Siden kommer ut på tre språk: engelsk, polsk og italiensk. Løsningen var bevisst og verdt å dokumentere som et systemvalg og ikke bare som en funksjon i flaten.
+
+**URL eller localStorage.** Det går raskt å lagre det valgte språket i `localStorage`, men det ødelegger deling. Setter en bruker språket til polsk og deler en lenke, ser mottakeren det som ligger i sin egen `localStorage`: sannsynligvis engelsk. Ruter i URL-en løser dette: `/pl/` og `/it/` er ordentlige ruter som kan deles og indekseres. Det betyr noe for SEO og for lenker som deles i kanaler der du ikke styrer nettleseren til mottakeren.
+
+**Slik virker det.** I stedet for full i18n i Astro med `defineConfig` er hver språkversjon en tynn statisk side: `/pl/index.astro`, `/it/index.astro`, som henter samme layout og samme komponenter. I komponentene ligger tekstene som oversettes, som attributtene `data-en`, `data-pl` og `data-it` på HTML-elementene. En liten funksjon, `setLang()`, leser det aktive språket i URL-en og bytter `textContent` på hvert element med attributtene. Ingen ruter i et rammeverk og ingen virtuell DOM: bare et målrettet gjennomløp av attributter når siden lastes.
+
+**Hvorfor ikke i18n i `defineConfig`.** For en personlig side med fem til ti sider ville det gitt mer arbeid enn nytte å dele innholdet i mapper per språk (`/en/`, `/pl/`, `/it/`). Tynne sider er lettere å vedlikeholde og stiller ingen krav til versjonen av Astro. Prisen: løsningen skalerer ikke pent forbi femten eller tjue sider.
+
+**`initialLang` og `define:vars`.** Layouten tar imot egenskapen `initialLang`. Den settes inn med Astro-direktivet `define:vars`, så språket fra URL-en går foran enhver verdi i `localStorage`. Det hindrer at feil språk blinker fram første gang en oversatt URL lastes.
+
+**SEO.** Hver språkversjon har `<link rel="alternate" hreflang="...">` som peker på de kanoniske URL-ene for alle tre språk. Det er minimum for at Google skal koble språkversjonene riktig.
+
+**Prisen i størrelse.** Tekstene på alle tre språk ligger i HTML-en på hver side. For landingssider er det akseptabelt: det tar liten plass, og lanseringen er enklere. For en innholdsplattform med hundrevis av artikler ville det ikke vært riktig arkitektur.
+
+---
+
+## Sikkerhet og en strammere prosess
+
+Bygging med agenter åpner flater som en utvikler alene ikke har. Flere agenter, flere kontoer og automatiske pusher betyr at repoet trenger tydelige regler.
+
+### Dette satte jeg opp
+
+**CODEOWNERS**
+
+```
+* @wojciechluszczynski
+```
+
+Alle filer i repoet eies av én person. GitHub sender forespørsler om gjennomgang etter det. Enkelt, men det betyr at ingenting merges til `main` uten at eieren er med.
+
+**CI ved hver push og hver PR**
+
+```yaml
+on:
+  push:
+    branches: ["main", "claude/**"]
+  pull_request:
+    branches: ["main"]
+```
+
+Hver push fra en agent starter et bygg. Lager Claude Code eller Codex et Astro-bygg som ikke virker, fanger CI det før PR-en kan gå videre. Resultatet av bygg fra `main` tas vare på i sju dager.
+
+**Beskyttelse av brancher**
+
+Beskyttelse av brancher i private repoer på GitHub krever GitHub Pro. Alternativet var en navneregel holdt i hevd av vane: agenter bruker sitt prefiks, mennesker bruker `feat/` eller `fix/`. Det er godt nok for et prosjekt der ett menneske bestemmer. Blir repoet offentlig, eller vokser teamet, er beskyttelsen verdt pengene.
+
+**Tilgang for AI-crawlere**
+
+Slås innstillingen "Block AI bots" på i dashbordet til Cloudflare, setter den inn `Disallow`-regler for ClaudeBot, GPTBot, Google-Extended og andre i en syntetisk robots.txt. Den innstillingen var på og blokkerte AI-indeksering uten å si fra.
+
+Løsningen var å slå den av og bytte til "Content Signals Policy", som respekterer `robots.txt` i repoet i stedet for å overstyre den. `robots.txt` i repoet gir uttrykkelig tilgang til alle crawlere.
+
+Den ene innstillingen var grunnen til at siden ikke syntes i søkeresultatene til AI-assistenter, selv om den gjorde det fint på Google.
+
+<Callout type="warning" title="Fellen i CF-dashbordet">
+"Block AI bots" hos Cloudflare er på som standard for mange kontoer. Den setter inn Disallow-regler uten varsel, og de stopper AI-indeksering. Bytt til "Content Signals Policy", og styr tilgangen med din egen robots.txt.
+</Callout>
+
+---
+
+## Arbeidet i sprinter
+
+Arbeidet gikk i porsjoner.
+
+<Steps items={[
+  { title: "Sprint 0: Gjennomgang og retning", body: "Oversikt over den gamle siden, valg om flytting, hva som skulle ut, og hva den nye siden måtte bevise." },
+  { title: "Sprint 1: Fundament", body: "Astro, Tailwind, tokens, layouter, metadata, content collections, gjenbrukbare komponenter." },
+  { title: "Sprint 2: Hovedsider og bevis", body: "Forside, arbeid, AI-systemer, om meg, kort med bevis, uttalelser, lenker til apper. Fra skjelett til fortelling." },
+  { title: "Sprint 3: Innhold og lansering", body: "Artikkelsystem, omdirigeringer, RSS, sitemap, robots, strukturerte metadata, sjekker før lansering." },
+  { title: "Sprint 4: Finpuss etter lansering", body: "App, CV, teknikk, tidslinje, kontakt, brytere, bunntekst, lyst og mørkt tema, visuell konsistens." },
+]} />
+
+Den siste sprinten betydde noe, for det er der en nettside blir et system i stedet for en samling sider.
+
+---
+
+## Deploy og kontroll
+
+Lanseringen er kjedelig med vilje:
+
+```text
+build
+commit
+push
+deploy
+kontroller produksjon
+```
+
+Kontrollen er den viktige delen.
+
+Etter deploy sjekkes blant annet:
+
+- viser det egne domenet det nye bygget?
+- svarer siden med `200`?
+- er de forventede elementene i artikkelen og flaten der?
+- viser `/insights/` de riktige innleggene?
+- er den nye artikkelen med i RSS?
+- vises siden på datamaskin og mobil uten vannrett rulling?
+- oppfører temabytteren seg riktig?
+- viser kontaktløpet tilstanden det skal?
+
+En forhåndsvisning er nyttig. Det egne domenet er sannheten.
+
+---
+
+## Slik testes det
+
+Testene hadde tre lag.
+
+### Sjekk av bygg
+
+`npm run build` kontrollerer Astro-siden, content collections, MDX, ruter, RSS, sitemap og det statiske resultatet.
+
+### Sjekk i nettleseren
+
+Playwright kontrollerer hva som faktisk vises:
+
+- layout på datamaskin;
+- layout på mobil;
+- artikkelsider;
+- listen over artikler;
+- bunntekst og navigasjon;
+- bytte mellom lyst og mørkt tema;
+- tilstanden i kontaktløpet;
+- innhold som renner over kanten.
+
+### Gjennomgang for hånd
+
+Gjennomgang for hånd fanger det automatiske sjekker ikke ser:
+
+- visuelt hierarki;
+- tone;
+- rytme;
+- om et avsnitt føles som en del av samme produkt;
+- om siden er i ferd med å bli for generisk.
+
+Den kombinasjonen virket bedre enn å stole på ett enkelt verktøy.
+
+---
+
+## Det som endret seg
+
+Ombyggingen ga et porteføljesystem som kan vedlikeholdes:
+
+- [wojciech.io](https://wojciech.io/) er nå en Astro-side på Cloudflare Pages som begynner i koden;
+- app.wojciech.io ligger nærmere den offentlige siden;
+- Insights er ordentlige MDX-artikler med strukturerte metadata, RSS, sitemap og kanoniske URL-er;
+- oppsettet av infrastrukturen (Pages-prosjekt, forhåndsvisning av brancher, domene, miljøvariabler) styres med Terraform og er under versjonskontroll;
+- CI kjører ved hver push fra enhver agent: ingen ødelagte bygg når `main` ubemerket;
+- CODEOWNERS sender alle PR-er til riktig person uansett hvilken agent som opprettet dem;
+- AI-crawlere kan nå siden: innstillingen i dashbordet til Cloudflare som blokkerte dem, er slått av;
+- flere agenter kan jobbe på hver sin branch samtidig uten å tråkke på hverandre;
+- lanseringen kan gjentas og kontrolleres på det egne domenet.
+
+Den egentlige verdien er ikke at AI laget en nettside.
+
+Den egentlige verdien er at siden nå har en arbeidsflyt bak seg, og at arbeidsflyten også er under versjonskontroll.
+
+---
+
+## Dette ville jeg brukt igjen
+
+Mønsteret er enkelt:
+
+1. Begynn med målet for produktet, ikke med verktøyet.
+2. La mennesket bestemme over smak, omfang og godkjenning.
+3. Gi Claude Code de store byggeoppgavene.
+4. Gi Codex gjennomgang, QA, rettelser og kontroll av deploy.
+5. Avgjør spørsmål om flaten med skjermbilder, ikke med meninger.
+6. Hold kontrollen i produksjon som en del av arbeidsflyten.
+7. Ta med Terraform fra første dag. Oppsett i et dashbord sklir ut i det skjulte før eller siden.
+8. Bruk navneregler for brancher, så man straks ser hvilken agent som står bak.
+9. Slå på CI før du legger til agent nummer to. Et ødelagt bygg fra en automatisk økt er vanskeligere å oppdage enn et fra et menneske.
+10. Sjekk tilgangen for crawlere uttrykkelig. Bryteren "Block AI bots" i CF-dashbordet er på som standard for mange kontoer og stopper AI-indeksering uten varsel.
+11. Fjern unødvendige deler i stedet for å legge til infrastruktur for dens egen skyld.
+
+Å bygge med agenter fjerner ikke dømmekraften.
+
+Det gjør den viktigere. Og orden i prosessen betyr mer, ikke mindre, når agenter pusher til repoet ditt.
+
+---
+
+**Relatert:** [Hva 10+ mikroapper lærte meg om å bygge med AI](/no/insights/how-to-build-micro-saas-with-ai-tools/) · [En GTM-agent for outbound og CRM](/no/insights/how-to-build-gtm-ai-agent-outbound-crm/)

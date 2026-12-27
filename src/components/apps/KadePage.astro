@@ -1,0 +1,100 @@
+---
+import CTABand from '../ui/CTABand.astro';
+import Layout from '../../layouts/Layout.astro';
+import Ph from '../ui/Ph.astro';
+import { APP_COPY, appPage, type AppLocale } from '../../data/apps';
+import { personName } from '../../data/site';
+import { appSchema, breadcrumbSchema } from '../../data/siteSchema';
+
+const { locale } = Astro.props as { locale: AppLocale };
+const { common: c, kade: t } = APP_COPY[locale];
+const { base, url, home, layout } = appPage('kade', locale);
+const icons = ['link-simple', 'notch', 'moon', 'plus', 'seal', 'magnifying-glass'];
+const schema = [
+  breadcrumbSchema([{ name: 'wojciech.io', url: home }, { name: 'Kade', url }]),
+  appSchema({ type: 'SoftwareApplication', name: 'Kade', url, lang: layout.htmlLang, category: 'UtilitiesApplication', description: t.description, more: { operatingSystem: 'macOS' } }),
+];
+---
+
+<Layout {...layout} schema={schema}>
+  <section class="pg">
+    <div class="wrap">
+      <p class="kick animate-fade-up mb-4">{t.kick}</p>
+      <h1 class="animate-fade-up t-h1 [animation-delay:60ms] text-[var(--color-text)] max-w-[800px] mb-7">
+        {t.h1[0]}<br>
+        <span class="text-[var(--color-text-muted)]">{t.h1[1]}</span>
+      </h1>
+      <p class="t-lead animate-fade-up [animation-delay:120ms] max-w-[34rem] text-[var(--color-text-muted)] mb-10">{t.lead}</p>
+      <div class="animate-fade-up [animation-delay:180ms]">
+        <a href="mailto:hello@wojciech.io?subject=Kade early access" class="btnx btnx--lime">{t.request}</a>
+      </div>
+      <p class="t-caption animate-fade-up [animation-delay:240ms] mt-4 text-[var(--color-text-dim)]">{t.note}</p>
+    </div>
+  </section>
+
+  <section class="pg-sec">
+    <div class="wrap">
+      <div class="reveal-up rounded-[var(--radius-card)] overflow-hidden">
+        <img src="/images/insights/kade-local-first-link-vault.webp" alt={t.alt} width="1456" height="1088" loading="lazy" decoding="async" class="w-full h-auto" />
+      </div>
+    </div>
+  </section>
+
+  <section class="pg-sec">
+    <div class="wrap grid md:grid-cols-2 gap-3">
+      {[[c.problem, ...t.problem], [c.fix, ...t.fix]].map(([kick, heading, text]) => (
+        <div class="panel reveal-up p-8 md:p-10">
+          <p class="kick text-[var(--color-text-dim)] mb-3">{kick}</p>
+          <h2 class="t-h3 text-[var(--color-text)] mb-4">{heading}</h2>
+          <p class="t-small text-[var(--color-text-muted)]">{text}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section class="pg-sec">
+    <div class="wrap">
+      <h2 class="t-h2 reveal-up mb-8">{c.does}</h2>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {t.features.map(([title, body], i) => (
+          <article class="panel reveal-up p-6">
+            <span class="mb-4 block" aria-hidden="true"><Ph n={icons[i]} s={24} /></span>
+            <h3 class="t-lead font-medium text-[var(--color-text)] mb-2">{title}</h3>
+            <p class="t-small text-[var(--color-text-muted)]">{body}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="pg-sec">
+    <div class="wrap">
+      <h2 class="t-h2 reveal-up mb-8">{c.how}</h2>
+      <div class="grid md:grid-cols-3 gap-8">
+        {t.steps.map(([title, body], i) => (
+          <div class="reveal-up">
+            <span class="t-caption font-semibold text-[var(--color-accent)] mb-2 block">0{i + 1}</span>
+            <h3 class="t-lead font-medium text-[var(--color-text)] mb-2">{title}</h3>
+            <p class="t-small text-[var(--color-text-muted)]">{body}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="pg-sec">
+    <div class="wrap flex flex-wrap items-center justify-between gap-6">
+      <div class="reveal-up">
+        <p class="kick text-[var(--color-text-dim)] mb-2">{c.by}</p>
+        <a href={`${base}/`} class="group flex items-center gap-2 no-underline">
+          <span class="t-body font-semibold text-[var(--color-text)] group-hover:text-[var(--color-text-muted)] transition-colors">{personName(locale)}</span>
+        </a>
+      </div>
+      <div class="reveal-up flex flex-wrap gap-2">
+        {['Swift', 'macOS native', 'Local-first', 'AI-built'].map((tag) => <span class="tag" dir="ltr">{tag}</span>)}
+      </div>
+    </div>
+  </section>
+
+  <CTABand picture="keys" heading={c.desk} subtext={t.ask} cta={c.book} ctaHref={`${base}/contact/`} ctaSecondary={c.work} ctaSecondaryHref={`${base}/work/`} />
+</Layout>

@@ -1,0 +1,97 @@
+---
+title: "MacBookのノッチで動くプロンプターをSwiftで作った"
+description: "MacBookのノッチを使い、話すメモをカメラのそばに置くmacOS用のネイティブなプロンプターを作りました。通話中も目線が外れません。"
+publishedAt: "2026-04-10"
+tags:
+  - macOS
+  - Swift
+  - Codex
+  - AI-built
+  - Products
+category: "Products"
+locale: "jp"
+translationOf: "macos-teleprompter-macbook-notch-native-app"
+coverType: "product"
+coverImage: "/images/insights/macos-teleprompter-macbook-notch-native-app.webp"
+featured: false
+draft: false
+tldr:
+  - "CodexとXcodeで作ったmacOSのネイティブアプリ。Swiftの経験は不要でした"
+  - "中心の考え: メモをカメラのノッチの周りに表示し、通話中の目線を自然に保ちます"
+  - "Swiftの構文はCodexが、製品の判断、UX、改善の繰り返しは私が担当しました"
+  - "AIの助けがあれば、ネイティブアプリの公開は1人の週末プロジェクトとして現実的です"
+faq:
+  - q: "通話中にメモを読みながら目線を保つには？"
+    a: "文字をカメラのすぐ隣に置くことです。ノッチのあるMacBookなら、NotchCueがそのすぐ下に短いメモを表示するので、目線がレンズの近くに残ります。"
+  - q: "Swiftを知らなくてもMacアプリを作れますか？"
+    a: "私はSwiftをほとんど知らずに作りました。ウィンドウのコードは、私の説明をもとにCodexが書き、動く最初の版は週末でできました。それでも、機種の違うMacBookで正しい位置に出すには、Appleの文書を読む必要がありました。"
+  - q: "NotchCueは他のテレプロンプターと何が違いますか？"
+    a: "多くは、動画の収録用に長い原稿をスクロールします。NotchCueは、矢印キーで進める要点を並べた小さなウィンドウで、会議からフォーカスを奪いません。"
+---
+
+ビデオ通話での目線は、理屈の上では解決済みで、実際にはうまくいっていません。メモは2台目の画面か、Notionか、もっと悪いことに頭の中にあります。左に目をやった瞬間、相手に伝わります。
+
+カメラのある場所にぴったり置けるツールが欲しいと思いました。MacBook Proなら、画面上部のノッチの部分です。そこにある文字は見た目の上でカメラと一体になるので、自然に目を合わせたまま読むことが初めて可能になります。
+
+## なぜ買わずに作ったのか
+
+既存のプロンプターアプリを調べました。ほとんどは動画の収録用で、長い台本を一定の速さで流します。私が必要としていたのは、それではありません。必要だったのは次のものです。
+
+- ノッチのそばに常に表示される小さなウィンドウ
+- 手動で進められる箇条書き
+- 全画面を占領しないこと
+- さっと開いて、さっと消えること
+
+App Storeに合うものはありませんでした。だから作りました。
+
+## Codexとの進め方
+
+始めたとき、[Swift](https://developer.apple.com/swift/)の知識は最小限で、最近の[AppKit](https://developer.apple.com/documentation/appkit)の経験もありませんでした。[Codex](https://openai.com/codex/)が、できることの範囲を変えました。
+
+進め方は次のとおりです。
+
+<Steps
+  items={[
+    { title: "画面を説明する", meta: "1", body: "欲しいものを普通の言葉で説明。ウィンドウの位置、動き、キーボードショートカット。" },
+    { title: "Codexが生成する", meta: "2", body: "Swift/AppKitの骨組み、定型コード、ウィンドウの枠、NSPanelの設定。" },
+    { title: "確認して試す", meta: "3", body: "シミュレーターで動かし、頭の中のイメージと比べ、説明を直す。" },
+    { title: "繰り返す", meta: "4", body: "動きが合うまで続ける。たいてい1機能につき3-5回。" }
+  ]}
+/>
+
+Codexは定型的な部分が得意です。ウィンドウの枠、キーボードショートカット、メニューバーのアイコン、NSPanelの設定。知識の穴も埋めてくれます。「このウィンドウは常に手前に置き、Mission Controlには出さず、フォーカスも奪わないでほしい」と動きを説明すると、正しいNSPanelの設定が返ってきました。
+
+Codexにできないのは、センスの部分です。最初のウィンドウの大きさは合わず、余白は窮屈で、フォントの選び方もずれていました。UXの判断はすべて私がしました。Codexが実行し、私が決めます。
+
+## 技術的な構成
+
+NotchCueは、意図した制約がいくつかある、標準的なmacOSのユーティリティです。
+
+<DataTable
+  columns={[
+    { key: "choice", label: "選択", mono: true },
+    { key: "effect", label: "得られるもの" },
+  ]}
+  rows={[
+    { choice: "NSPanel + .nonactivatingPanel", effect: "会議のウィンドウからフォーカスを奪わない" },
+    { choice: "NSWindow.Level.floating", effect: "常に手前、システムの警告よりは下" },
+    { choice: "手動で進めるモード", effect: "矢印キーで箇条書きを切り替える" },
+    { choice: "ノッチに合わせた配置", effect: "MacBookの機種ごとに正しいY方向のずれ" },
+  ]}
+/>
+
+最も面白い課題は、ノッチの検出でした。Codexで80%までは進めました。残りの20%(複数ディスプレイへの対応と、MacBookの機種ごとの正確なノッチの高さ)は、自分でAppleのドキュメントを掘り下げる必要がありました。
+
+## ここから分かること
+
+AIの助けを借りた個人のネイティブアプリ開発は、多くの人が思うより遠くまで行けます。NotchCueは、週末だけでアイデアから動くビルドになりました。1年前なら、Swiftの知識か外部の開発者が必要だったはずです。
+
+この型は繰り返せます。意図を説明し、出力を確認し、センスで調整し、公開する。その後、ほかに3つの小さなmacOSユーティリティでも使いました。
+
+<Callout type="tip" title="この型は繰り返せます">
+意図を説明し、出力を確認し、センスで調整し、公開する。SwiftでもAstroでも、構文は学べて製品の判断は自分のものである分野なら、どこでも通用します。小さく始め、判断は自分で持ち、構文はモデルに任せましょう。
+</Callout>
+
+---
+
+**関連記事:** [10以上のマイクロアプリから学んだAI開発](/jp/insights/how-to-build-micro-saas-with-ai-tools/) · [誰も欲しがらなかった市場のために予約エンジンを作った](/jp/insights/how-to-build-booking-engine-product-architecture/)

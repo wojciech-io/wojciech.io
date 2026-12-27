@@ -1,9 +1,25 @@
 ---
-// The model pages, under the heading of each one.
+// The model pages: one bar in the same place at the top of each of them.
 import { EN, _, type T } from '../../lib/models-i18n';
 interface Props { at: 'pick' | 'compare' | 'jobs' | 'all' | 'method'; t?: T }
 const { at, t = EN } = Astro.props;
 const PAGES = [['pick', '/models/', _('Pick a model')], ['compare', '/models/compare/', _('Compare')], ['jobs', '/models/jobs/', _('Models by job')], ['all', '/models/all/', _('All models')], ['method', '/models/method/', _('Method')]] as const;
 ---
 
-<nav class="m-sub" aria-label={t('AI models')}><ul>{PAGES.map(([id, href, name]) => <li><a href={t.path(href)} aria-current={id === at ? 'page' : undefined}>{t(name)}</a></li>)}</ul></nav>
+<nav class="m-sub" aria-label={t('AI models')} transition:name="m-sub"><ul data-sub>{PAGES.map(([id, href, name]) => <li><a href={t.path(href)} aria-current={id === at ? 'page' : undefined}>{t(name)}</a></li>)}</ul></nav>
+
+<script>
+  /* On a phone the bar is one row that scrolls. It opens where the reader left it, then brings the open page into view. */
+  const KEY = 'm-sub-x';
+  document.addEventListener('astro:page-load', () => {
+    const row = document.querySelector<HTMLElement>('[data-sub]'); const on = row?.querySelector<HTMLElement>('[aria-current="page"]'); if (!row || !on) return;
+    if (row.scrollWidth <= row.clientWidth) return;
+    row.scrollLeft = Number(sessionStorage.getItem(KEY)) || 0;
+    const a = on.getBoundingClientRect(); const b = row.getBoundingClientRect(); const pad = 20;
+    if (a.left < b.left + pad || a.right > b.right - pad) {
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      row.scrollTo({ left: row.scrollLeft + (a.left + a.width / 2) - (b.left + b.width / 2), behavior: still ? 'auto' : 'smooth' });
+    }
+    row.addEventListener('scroll', () => sessionStorage.setItem(KEY, String(row.scrollLeft)), { passive: true });
+  });
+</script>
