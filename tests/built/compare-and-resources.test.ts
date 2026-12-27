@@ -2,6 +2,7 @@ import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { LEAD_MAGNETS } from '../../src/data/leadMagnets';
+import { MAGNETS_BY_LANG } from '../../src/data/leadMagnetsByLang';
 
 const DIST = join(process.cwd(), 'dist');
 const read = (path: string) => readFileSync(join(DIST, path, 'index.html'), 'utf8');
@@ -38,15 +39,21 @@ describe('the model comparison index', () => {
 });
 
 describe('the download pages', () => {
-  it.each(LEAD_MAGNETS.map((m) => [m.slug, m] as const))('%s says what it is, when it changed and where to read on', (slug, magnet) => {
-    const html = read(`resources/${slug}`);
+  const pages = [['', LEAD_MAGNETS] as const, ...Object.entries(MAGNETS_BY_LANG).map(([l, list]) => [`${l}/`, list] as const)].flatMap(([base, list]) =>
+    list.map((m) => [`${base}resources/${m.slug}`, base, m] as const),
+  );
+
+  it.each(pages)('%s says what it is, when it changed and where to read on', (path, base, magnet) => {
+    const html = read(path);
     const node = data(html).find((n) => n['@type'] === 'LearningResource')!;
     expect(node.dateModified).toBe(magnet.updated);
     expect(node.datePublished).toBe(magnet.published);
     expect(node.hasPart).toHaveLength(magnet.files.length);
     // A gated file is named, never addressed.
     expect(node.hasPart.some((f: Node) => f.url)).toBe(!magnet.gated);
-    expect(html).toContain('href="/solutions/"');
+    expect(html).toContain(`href="/${base}solutions/"`);
+    expect(html).toContain(`hreflang="pl" href="https://wojciech.io/pl/resources/${magnet.slug}/"`);
+    for (const f of magnet.files) expect(html).toContain(`href="${f.href}"`);
     for (const r of magnet.related) expect(existsSync(join(DIST, r.href, 'index.html')), r.href).toBe(true);
   });
 });

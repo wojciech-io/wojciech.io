@@ -26,7 +26,7 @@ export interface LastmodSources {
   articles: ReadonlyMap<string, string>;
   /** Short notes of the new site, `insights/<slug>.html` to the day it last changed. Same date in every language. */
   notes: Readonly<Record<string, string>>;
-  /** The downloads under /resources/, slug to the day the page or its files last changed. */
+  /** The downloads under /resources/, slug (or `locale:slug` for a translated page) to the day the page or its files last changed. */
   resources: Readonly<Record<string, string>>;
   /** The day the Solutions pages last changed, the same in every language. */
   solutionsChanged: string;
@@ -73,6 +73,7 @@ export function sitemapLastmod(pathname: string, src: LastmodSources): string | 
   if (rest.startsWith('/solutions/')) return latest(src.solutionsChanged);
   if (rest === '/compare/') return latest(src.modelsChecked, newestIn(ENGLISH_ARTICLES.has(locale) ? 'en' : locale));
   const resource = rest.match(/^\/resources\/(?:([^/]+)\/)?$/);
-  if (resource) return resource[1] ? src.resources[resource[1]] : latest(...Object.values(src.resources));
+  if (resource?.[1]) return src.resources[`${locale}:${resource[1]}`] ?? src.resources[resource[1]];
+  if (resource) return latest(...Object.entries(src.resources).filter(([key]) => !key.includes(':') || key.startsWith(`${locale}:`)).map(([, day]) => day));
   return undefined;
 }
