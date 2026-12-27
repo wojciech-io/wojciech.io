@@ -1,6 +1,6 @@
 ---
 title: "Die vier Schichten eines GTM-Agenten"
-description: "Identität, MCP-Werkzeuge, Kundengedächtnis, wiederverwendbare Skills: So sieht die Architektur aus, wenn der Agent echte GTM-Arbeit macht statt einer Demo."
+description: "Identität, MCP-Werkzeuge, Kundengedächtnis, wiederverwendbare Skills: So sieht die Architektur aus, wenn der Agent echte GTM-Arbeit erledigt, statt nur eine Demo zu sein."
 publishedAt: "2026-03-08"
 tags:
   - AI
@@ -14,19 +14,26 @@ coverImage: "/images/insights/gtm-ai-agent-four-layer-architecture-guide.webp"
 featured: false
 draft: false
 tldr:
-  - "Schicht 1: CLAUDE.md legt fest, wer der Agent ist. Rolle, Kundenkontext, Spielregeln"
+  - "Schicht 1: CLAUDE.md legt fest, wer der Agent ist: Rolle, Kundenkontext, Spielregeln"
   - "Schicht 2: MCP-Werkzeuge geben dem Agenten echte Fähigkeiten: im Web suchen, ins CRM schreiben, E-Mails verschicken"
   - "Schicht 3: Gedächtnisdateien pro Kunde enthalten ICP, Account-Historie und alles, was die Ansprache persönlich macht"
   - "Schicht 4: Skills sind wiederverwendbare Prompt-Programme: recherchieren, anreichern, entwerfen, aktualisieren"
 locale: "de"
 translationOf: "gtm-ai-agent-four-layer-architecture-guide"
+faq:
+  - q: "Welche vier Schichten hat ein GTM-Agent?"
+    a: "Eine CLAUDE.md-Datei mit den Regeln, MCP-Tools, die ihn mit echten Systemen verbinden, Speicherdateien über den Kunden und Skills für wiederkehrende Aufgaben."
+  - q: "Wie merkt sich der Agent Dinge zwischen den Sitzungen?"
+    a: "Er liest Dateien. Kundenprofil, Account-Recherche, freigegebene Antworten auf Einwände und das Aktivitätsprotokoll liegen in einem Memory-Ordner, sodass niemand sie erneut erklären muss."
+  - q: "Kann der Agent selbst E-Mails versenden?"
+    a: "Nein. Die Regeln in CLAUDE.md legen fest, dass er nur Entwürfe vorbereitet. Ein Mensch gibt jede E-Mail frei, bevor sie rausgeht."
 ---
 
-Mein GTM-Agent in [Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview) besteht aus vier Schichten. Eine einfachere Version, die Sie selbst starten können, steckt im [kostenlosen Starterpaket](/de/packs/gtm-agent/). Jede Schicht hat genau eine Aufgabe. Wer sie versteht, betreibt ein System. Wer nicht, hat einen Chatbot, der zwischen zwei Sitzungen alles vergisst.
+Mein GTM-Agent in [Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview) besteht aus vier Schichten. Eine einfachere Version, die Sie selbst starten können, steckt im [kostenlosen Starterpaket](/de/packs/gtm-agent/). Jede Schicht hat genau eine Aufgabe. Wer sie versteht, betreibt ein System. Wer nicht, hat einen Chatbot, der zwischen den Sitzungen alles vergisst.
 
 Hier geht es um das Innenleben: wie jede Schicht arbeitet, warum ich sie trenne und was kaputtgeht, wenn eine fehlt. Ich habe jede mindestens einmal weggelassen, und jedes Mal ging etwas anderes schief.
 
-<Diagram direction="column" caption="Jede Schicht baut auf der darüber auf. Die Identität lädt zuerst und setzt allem anderen Grenzen. Skills laufen zuletzt, weil sie die drei anderen voraussetzen.">
+<Diagram direction="column" caption="Jede Schicht baut auf der Schicht darüber auf. Die Identität wird zuerst geladen und setzt allem anderen Grenzen. Skills laufen zuletzt, weil sie die drei anderen voraussetzen.">
   <Box variant="accent" label="Schicht 1: CLAUDE.md" sub="Rolle des Agenten, Spielregeln" />
   <Arrow label="lädt zuerst, begrenzt den Rest" />
   <Box label="Schicht 2: MCP-Werkzeuge" sub="Websuche, CRM-Einträge, E-Mail-Entwürfe" />
@@ -38,7 +45,7 @@ Hier geht es um das Innenleben: wie jede Schicht arbeitet, warum ich sie trenne 
 
 ## Schicht 1: CLAUDE.md, die Identität des Agenten
 
-CLAUDE.md ist die erste Datei, die Claude Code beim Start einer Sitzung liest. Darin steht, wer der Agent ist, nicht was er kann.
+CLAUDE.md ist die erste Datei, die Claude Code beim Start einer Sitzung liest. Darin steht, wer der Agent ist, nicht, was er kann.
 
 Bei einem GTM-Agenten steht in CLAUDE.md zum Beispiel:
 
@@ -65,11 +72,11 @@ Mit Werkzeugen über [MCP (Model Context Protocol)](https://modelcontextprotocol
 Der GTM-Stack verwendet:
 
 - **Brave Search MCP**: Webrecherche ohne Halluzinationsrisiko, weil echte Seiten gelesen werden
-- **HubSpot MCP** (oder ein Clay-Webhook): CRM lesen und schreiben
+- **HubSpot MCP** (oder ein Clay-Webhook): CRM-Daten lesen und schreiben
 - **Gmail MCP**: Entwürfe anlegen (nie senden, nur entwerfen, so steht es in CLAUDE.md)
 - **Notion MCP**: fertige Recherche-Briefings im gemeinsamen Workspace ablegen
 
-Ohne MCP-Werkzeuge haben Sie ein Sprachmodell. Mit ihnen haben Sie einen Agenten, der in einer einzigen Sitzung ein Unternehmen nachschlägt, prüft, ob es im CRM steht, eine persönliche E-Mail entwirft und alles protokolliert.
+Ohne MCP-Werkzeuge haben Sie ein Sprachmodell. Mit ihnen haben Sie einen Agenten, der in einer einzigen Sitzung ein Unternehmen recherchiert, prüft, ob es im CRM steht, eine persönliche E-Mail entwirft und alles protokolliert.
 
 ## Schicht 3: Gedächtnisdateien, dauerhafter Kontext
 
@@ -92,27 +99,27 @@ Niemand weist den Agenten neu ein. Er liest die Dateien.
 
 Ein Skill ist ein Prompt-Programm mit einer festen Aufgabe. Mein Agent hat fünf (das [Starterpaket](/de/packs/gtm-agent/) hat fünf eigene mit anderen Namen):
 
-**research**: Aus einem Firmennamen entsteht ein strukturiertes Briefing: Unternehmensprofil, aktuelle Signale, wahrscheinliche Probleme, ICP-Score.
+**research**: Erstellt aus einem Firmennamen ein strukturiertes Briefing: Unternehmensprofil, aktuelle Signale, wahrscheinliche Probleme, ICP-Score.
 
 **enrich**: Sucht zu Kontakt und Firma das LinkedIn-Profil, die Rolle und die wahrscheinlichen Prioritäten und ergänzt sie in der Gedächtnisdatei des Accounts.
 
-**draft**: Schreibt aus Kontakt und Account-Briefing eine persönliche erste E-Mail auf Basis der passenden Sequenzvorlage.
+**draft**: Schreibt anhand von Kontakt und Account-Briefing eine persönliche erste E-Mail auf Basis der passenden Sequenzvorlage.
 
 **update**: Trägt eine erledigte Aktion ins Protokoll ein und aktualisiert den Account im CRM.
 
 **score**: Bewertet eine Liste von Leads anhand der ICP-Definition und gibt sie nach Priorität sortiert zurück.
 
-Jeder Skill legt Eingaben, Ausgabeformat und Regeln fest, danach rufen Sie ihn mit Namen auf: `/research Acme Corp`. Der Agent liest die Definition, führt sie aus und liefert ein Ergebnis in vorhersehbarer Form. Genau darum geht es. Eine Antwort, die Sie von Hand umformatieren müssen, hätten Sie auch gleich selbst schreiben können.
+Jeder Skill legt Eingaben, Ausgabeformat und Regeln fest. Danach rufen Sie ihn über seinen Namen auf: `/research Acme Corp`. Der Agent liest die Definition, führt sie aus und liefert ein Ergebnis in vorhersehbarer Form. Genau darum geht es. Eine Antwort, die Sie von Hand umformatieren müssen, hätten Sie auch gleich selbst schreiben können.
 
 ## Warum es die Schichten braucht
 
-Die meisten GTM-Setups, die nur aus Prompts bestehen, scheitern am selben Punkt. Sie merken sich nichts. Jedes Gespräch beginnt bei null, und die ersten zehn Minuten gehen dafür drauf, den Kontext von letzter Woche noch einmal zu erklären. Ich habe vier Schichten gebraucht, um damit aufzuhören:
+Die meisten GTM-Setups, die nur aus Prompts bestehen, scheitern am selben Punkt. Sie merken sich nichts. Jedes Gespräch beginnt bei null, und die ersten zehn Minuten gehen dafür drauf, den Kontext von letzter Woche noch einmal zu erklären. Ich habe vier Schichten gebraucht, um das abzustellen:
 
 <Accordion items={[
-  { title: "Schicht 1: Die Identität bleibt", body: "CLAUDE.md lädt beim Start der Sitzung. Der Agent weiß, wer er ist, welche Regeln gelten und wo es keine Ausnahme gibt. Kein neues Briefing nötig." },
+  { title: "Schicht 1: Die Identität bleibt", body: "CLAUDE.md wird beim Start der Sitzung geladen. Der Agent weiß, wer er ist, welche Regeln gelten und wo es keine Ausnahmen gibt. Kein neues Briefing nötig." },
   { title: "Schicht 2: Die Fähigkeiten sind echt", body: "MCP-Werkzeuge verbinden den Agenten mit echten Systemen: CRM, Suche, E-Mail, Notizen. Er arbeitet mit den Daten und schreibt nicht nur über sie." },
   { title: "Schicht 3: Der Kontext wächst", body: "Gedächtnisdateien überdauern die Sitzung. Die Recherche vom Dienstag steht am Donnerstag bereit, die letzten Monat freigegebene Antwort auf einen Einwand ebenso." },
-  { title: "Schicht 4: Die Ausführung ist verlässlich", body: "Skills sind definierte Prompt-Programme mit festen Ein- und Ausgaben. Die Qualität ist jedes Mal gleich und hängt nicht davon ab, wie Sie die Bitte formulieren." },
+  { title: "Schicht 4: Die Ausführung ist verlässlich", body: "Skills sind definierte Prompt-Programme mit festen Ein- und Ausgaben. Die Qualität ist jedes Mal gleich und hängt nicht davon ab, wie Sie die Anfrage formulieren." },
 ]} />
 
 <StatRow>
@@ -123,7 +130,7 @@ Die meisten GTM-Setups, die nur aus Prompts bestehen, scheitern am selben Punkt.
 Der Unterschied liegt nicht in den Fähigkeiten, sondern in der Arbeitsweise.
 
 <KeyTakeaway title="Was kaputtgeht, wenn eine Schicht fehlt">
-Ohne Identität fragt der Agent in jeder Sitzung wieder nach dem Kontext. Ohne Werkzeuge haben Sie einen Texter, aber niemanden, der etwas erledigt. Ohne Gedächtnis ist die Recherche vom Dienstag am Donnerstag weg. Ohne Skills hängt die Qualität davon ab, wie Sie die Bitte an diesem Morgen formuliert haben. Erst mit allen vier Schichten ist ein GTM-Agent mehr als ein Chatbot.
+Ohne Identität fragt der Agent in jeder Sitzung wieder nach dem Kontext. Ohne Werkzeuge haben Sie einen Texter, aber niemanden, der etwas erledigt. Ohne Gedächtnis ist die Recherche vom Dienstag am Donnerstag weg. Ohne Skills hängt die Qualität davon ab, wie Sie die Anfrage an diesem Morgen formuliert haben. Erst mit allen vier Schichten ist ein GTM-Agent mehr als ein Chatbot.
 </KeyTakeaway>
 
 ---
