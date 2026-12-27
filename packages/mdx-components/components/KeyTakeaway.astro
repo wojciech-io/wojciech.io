@@ -1,5 +1,6 @@
 ---
 import '../styles/widgets.css';
+import { boxLabel } from '../lib/labels';
 
 interface Props {
   icon?: 'info' | 'warning' | 'tip' | 'check';
@@ -12,8 +13,7 @@ interface Props {
 const { icon, title, body, items = [], tone = 'accent' } = Astro.props;
 
 const resolvedIcon = icon ?? (tone === 'warning' ? 'warning' : 'info');
-const labels = { info: 'Key takeaway', warning: 'Watch out', tip: 'Tip', check: 'Confirmed' } as const;
-const label = title ?? labels[resolvedIcon];
+const label = title ?? boxLabel(resolvedIcon === 'info' ? 'takeaway' : resolvedIcon, Astro.url.pathname);
 const panelTone = resolvedIcon === 'warning' ? 'warn' : resolvedIcon === 'check' ? 'good' : undefined;
 ---
 

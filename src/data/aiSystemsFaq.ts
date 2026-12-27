@@ -49,7 +49,7 @@ export const AI_SYSTEMS_FAQ: Record<LocaleKey | 'en' | 'ar', PageFaq> = {
       { question: 'Sostituirà delle persone nel mio team?', answer: 'No. Toglie loro il lavoro che non dovrebbero fare. Il guadagno viene da assegnazione dei lead, arricchimento dei dati, bozze e report, non dai tagli al personale.' },
       { question: 'Abbiamo provato uno strumento AI e non è servito a niente. Perché stavolta dovrebbe andare diversamente?', answer: "Perché il problema non sono gli strumenti. L'AI sopra un CRM rotto produce solo sciocchezze più in fretta. Prima si sistemano i dati, poi il workflow, e solo dopo arriva il modello." },
       { question: 'Quanto costa tenerlo in funzione?', answer: 'Meno di quanto si aspetti la maggior parte dei team, e ti dico il costo di esercizio prima di costruire. Se il workflow non si ripaga, non si costruisce.' },
-      { question: 'I nostri dati sono al sicuro?', answer: 'Nessun dato che identifichi un cliente finisce in un modello di terzi senza il tuo consenso. Dove questo è un vincolo, il workflow viene progettato intorno a esso fin dall\'inizio.' },
+      { question: 'I nostri dati sono al sicuro?', answer: 'Nessun dato che identifica un cliente finisce in un modello di terzi senza il tuo consenso. Se per te è un vincolo, costruisco il workflow attorno a questa regola fin dall’inizio.' },
     ],
   },
   dk: {
@@ -73,10 +73,10 @@ export const AI_SYSTEMS_FAQ: Record<LocaleKey | 'en' | 'ar', PageFaq> = {
   jp: {
     heading: '最初によく聞かれること',
     items: [
-      { question: 'チームの人員を置き換えることになりますか？', answer: 'いいえ。本来やるべきではない作業をなくします。リードの振り分けやデータの補完、下書き、レポート作成を任せることで効果が出ます。' },
+      { question: '今いるメンバーの代わりになりますか？', answer: 'いいえ。本来やるべきではない作業をなくします。リードの振り分けやデータの補完、下書き、レポート作成を任せることで効果が出ます。' },
       { question: '以前AIツールを試しましたが、成果が出ませんでした。今回は何が違うのですか？', answer: '始める順番が違います。壊れたCRMにAIを載せても、でたらめが速く出てくるだけです。まずデータを直し、次にワークフローを整え、最後にモデルを入れます。' },
       { question: '運用にはいくらかかりますか？', answer: '予想より少なく済みます。運用コストは作り始める前にお伝えします。元が取れないワークフローは作りません。' },
-      { question: '私たちのデータは安全ですか？', answer: '顧客を特定できる情報を、許可なく外部のモデルに渡すことはありません。そうした条件がある場合は、最初からそれを前提にワークフローを設計します。' },
+      { question: '自社のデータは安全ですか？', answer: '顧客を特定できる情報を、許可なく外部のモデルに渡すことはありません。そうした条件がある場合は、最初からそれを前提にワークフローを設計します。' },
     ],
   },
   ar: {
