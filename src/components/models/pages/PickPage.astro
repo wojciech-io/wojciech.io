@@ -62,7 +62,21 @@ const [takeA, takeB] = t('Take {name}').split('{name}');
   {/* The opening: the film from edge to edge, the question and the prompt on it. It is a black room in both themes. */}
   <div class="m-hero">
     <Sub at="pick" t={t} />
-    <video class="m-hero__v" src="/models/film/makers.mp4" poster="/models/film/makers.webp" width="1280" height="720" muted loop playsinline preload="none" data-film data-pictures="/models/film/makers.bin" aria-hidden="true"></video>
+    <video class="m-hero__v" src="/models/film/makers.mp4" poster="/models/film/makers.webp" width="1280" height="720" muted loop playsinline autoplay preload="none" data-film data-pictures="/models/film/makers.bin" aria-hidden="true"></video>
+    {/* The film starts by itself, so it plays on a phone where the page script is late or never runs. Here, before it starts, it is stilled for somebody who asked for less motion or less data, and with ?film-check in the address the report opens and collects what goes wrong. */}
+    <script is:inline>
+      (() => {
+        const film = document.querySelector('video[data-film]');
+        if (film && (navigator.connection?.saveData || matchMedia('(prefers-reduced-motion: reduce)').matches)) { film.removeAttribute('autoplay'); film.pause(); }
+        if (!new URLSearchParams(location.search).has('film-check') || document.querySelector('pre[data-errors]')) return;
+        const box = document.createElement('pre'); box.dataset.errors = '';
+        box.style.cssText = 'position:fixed;inset:auto 8px 8px;z-index:9999;margin:0;padding:12px;border-radius:12px;background:#000;color:#d2ff00;font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;word-break:break-word';
+        box.textContent = 'page script: not started\n' + navigator.userAgent; document.body.append(box);
+        const note = (text) => { box.dataset.errors += '\nerror: ' + text; if (box.textContent.startsWith('page script: not started')) box.textContent += '\nerror: ' + text; };
+        addEventListener('error', (e) => note(e.message || (e.target && (e.target.src || e.target.href)) || 'unknown'), true);
+        addEventListener('unhandledrejection', (e) => note(String(e.reason)));
+      })();
+    </script>
     <div class="wrap m-pg">
       <header class="m-head">
         <h1 class="t-h1" set:html={t('Which AI model for <mark>which job?</mark>')} />
@@ -139,13 +153,13 @@ const [takeA, takeB] = t('Take {name}').split('{name}');
     const net = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     /* With ?film-check in the address the page says why the film stands still on this device. */
     if (new URLSearchParams(location.search).has('film-check')) {
-      const box = document.createElement('pre'); box.style.cssText = 'position:fixed;inset:auto 8px 8px;z-index:9999;margin:0;padding:12px;border-radius:12px;background:#000;color:#d2ff00;font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;word-break:break-word';
-      document.body.append(box); let said = 'not asked'; const first = document.querySelector<HTMLVideoElement>('video[data-film]');
+      const box = document.querySelector<HTMLElement>('pre[data-errors]') ?? document.body.appendChild(document.createElement('pre'));
+      let said = 'not asked'; const first = document.querySelector<HTMLVideoElement>('video[data-film]');
       if (net?.saveData || matchMedia('(prefers-reduced-motion: reduce)').matches) said = 'not asked, the device wants less motion or data'; else first?.play().then(() => { said = 'yes'; }, (e: Error) => { said = `no: ${e.name}`; });
       const tell = () => { const film = document.querySelector<HTMLVideoElement>('video[data-film]'); const frame = document.querySelector<HTMLCanvasElement>('canvas.m-hero__v');
         box.textContent = [`less motion: ${matchMedia('(prefers-reduced-motion: reduce)').matches}`, `save data: ${net?.saveData ?? 'unknown'}`, `play(): ${said}`,
           film ? `video: time ${film.currentTime.toFixed(2)} paused ${film.paused} ready ${film.readyState} net ${film.networkState} error ${film.error?.code ?? 'none'}` : 'video: replaced',
-          `pictures: ${frame ? `frame ${frame.dataset.frame ?? 'none yet'}` : 'not used'}`, navigator.userAgent].join('\n'); };
+          `pictures: ${frame ? `frame ${frame.dataset.frame ?? 'none yet'}` : 'not used'}`, navigator.userAgent].join('\n') + (box.dataset.errors ?? ''); };
       tell(); const tick = setInterval(tell, 500); document.addEventListener('astro:before-swap', () => { clearInterval(tick); box.remove(); }, { once: true });
     }
     if (net?.saveData || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
