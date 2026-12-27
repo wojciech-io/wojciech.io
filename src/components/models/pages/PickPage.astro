@@ -137,6 +137,17 @@ const [takeA, takeB] = t('Take {name}').split('{name}');
   /* A film plays while it is on screen, and stays on its first picture for somebody who asked for less motion or less data. */
   document.addEventListener('astro:page-load', () => {
     const net = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
+    /* With ?film-check in the address the page says why the film stands still on this device. */
+    if (new URLSearchParams(location.search).has('film-check')) {
+      const box = document.createElement('pre'); box.style.cssText = 'position:fixed;inset:auto 8px 8px;z-index:9999;margin:0;padding:12px;border-radius:12px;background:#000;color:#d2ff00;font:12px/1.5 ui-monospace,monospace;white-space:pre-wrap;word-break:break-word';
+      document.body.append(box); let said = 'not asked'; const first = document.querySelector<HTMLVideoElement>('video[data-film]');
+      if (net?.saveData || matchMedia('(prefers-reduced-motion: reduce)').matches) said = 'not asked, the device wants less motion or data'; else first?.play().then(() => { said = 'yes'; }, (e: Error) => { said = `no: ${e.name}`; });
+      const tell = () => { const film = document.querySelector<HTMLVideoElement>('video[data-film]'); const frame = document.querySelector<HTMLCanvasElement>('canvas.m-hero__v');
+        box.textContent = [`less motion: ${matchMedia('(prefers-reduced-motion: reduce)').matches}`, `save data: ${net?.saveData ?? 'unknown'}`, `play(): ${said}`,
+          film ? `video: time ${film.currentTime.toFixed(2)} paused ${film.paused} ready ${film.readyState} net ${film.networkState} error ${film.error?.code ?? 'none'}` : 'video: replaced',
+          `pictures: ${frame ? `frame ${frame.dataset.frame ?? 'none yet'}` : 'not used'}`, navigator.userAgent].join('\n'); };
+      tell(); const tick = setInterval(tell, 500); document.addEventListener('astro:before-swap', () => { clearInterval(tick); box.remove(); }, { once: true });
+    }
     if (net?.saveData || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     const seen = new IntersectionObserver((all) => all.forEach(({ target, isIntersecting }) => { const film = target as HTMLVideoElement; if (isIntersecting) { film.play().catch(() => pictures(film)); watch(film); } else film.pause(); }));
     document.querySelectorAll('video[data-film]').forEach((film) => seen.observe(film));
