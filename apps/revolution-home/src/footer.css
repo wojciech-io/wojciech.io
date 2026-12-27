@@ -38,21 +38,19 @@
 /* AI Espresso above the columns (Wojciech, 17.12.2026): the layout and words of the Astro block (chrome-astro.css), so both
    halves of the site close the same way. Repeated here because chrome.css copies only the footer's own classes. The footer
    is dark in both themes, so the form takes fixed colours instead of the theme's. */
-/* Two rows on one grid (Wojciech, 21.12.2026: "krzywo", the cover cut, the title lower than the field, an empty middle): the
-   title stands on the line of the e-mail field (--fnl-row is the field's height), the line under it on the baseline of the consent, the
-   cup is the drawn object of the covers, square and whole. The words take what they need and the form takes the rest. */
-.fnl { --fnl-row: 52px; display: grid; grid-template-columns: minmax(0, max-content) minmax(400px, 1fr); align-items: start; gap: 64px; width: min(1376px, 100% - 64px); margin-inline: auto; padding-block: 64px; border-bottom: 1px solid rgb(255 255 255 / .12); font: var(--w-text) var(--fs-body)/1.5 var(--font); color-scheme: dark; }
-.fnl__pitch { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: var(--fnl-row) auto; align-content: start; gap: 8px 28px; color: #f5f5f3; text-decoration: none; }
-/* the rendered cup of the newsletter page; it reaches into the padding, so the block keeps its height */
-.fnl__cup { grid-row: 1 / 3; width: 176px; height: auto; margin-block: -28px; }
-.fnl__t { align-self: center; font: var(--w-head) var(--fs-h3)/1.1 var(--font); letter-spacing: -.025em; }
+/* AI Espresso in the language of the covers (Wojciech, 27.12.2026): one graphite panel, the cup seen from above and cut by the edge.
+   The words and the form keep to one column, so nothing in them lies on the cup. */
+.fnl { position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 560px); align-content: center; gap: 28px; width: min(1376px, 100% - 64px); min-height: 400px; margin: 64px auto 0; padding: 56px 64px; border-radius: var(--r-md); background: linear-gradient(115deg, #131415 30%, #212426); font: var(--w-text) var(--fs-body)/1.5 var(--font); color-scheme: dark; }
+.fnl__pitch { display: grid; gap: 12px; color: #f5f5f3; text-decoration: none; }
+.fnl__cup { position: absolute; z-index: -1; inset-block-start: 50%; inset-inline-end: -150px; width: 860px; max-width: none; height: auto; translate: 0 -50%; }
+.fnl__t { font: var(--w-head) var(--fs-h2)/1.02 var(--font); letter-spacing: -.045em; }
 .fnl__s { max-width: 44ch; color: #b4b4b1; text-wrap: pretty; }
 .fnl .q-nlf, .fnl .q-nlok { width: 100%; max-width: none; margin: 0; }
 .fnl .q-nlf input[type='email'] { background: rgb(255 255 255 / .08); box-shadow: inset 0 0 0 1px rgb(255 255 255 / .16); color: #f5f5f3; }
 .fnl .q-nlf input[type='email']::placeholder { color: #a3a3a0; }
 .fnl .q-nlf input[type='email']:focus { box-shadow: inset 0 0 0 2px var(--lime); }
 .fnl .q-nlf input[aria-invalid] { box-shadow: inset 0 0 0 2px #f5f5f3; }
-/* 44 px is the tap target; the consent keeps to its top, so its first line stays on the line of the words beside it (.fnl__s) */
+/* 44 px is the tap target; the consent keeps to its top, close to the field */
 .fnl .q-nlf__c { min-height: 44px; align-content: start; color: #b4b4b1; }
 .fnl .q-nlf__c input { accent-color: var(--lime); }
 .fnl .q-nlf__c a { color: #f5f5f3; text-decoration: underline; text-underline-offset: 3px; text-decoration-thickness: 1px; }
@@ -63,10 +61,9 @@
   .fnl__pitch:hover .fnl__t { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 5px; }
   .fnl .q-btn--lime:hover { background: #e2ff57; color: #0a0a0a; }
 }
-@media (max-width: 1099px) { .fnl { gap: 40px; } }
+@media (max-width: 1099px) { .fnl { grid-template-columns: minmax(0, 420px); padding-inline: 40px; } .fnl__cup { width: 720px; inset-inline: 415px auto; } }
 @media (max-width: 899px) {
-  .fnl { grid-template-columns: minmax(0, 1fr); gap: 24px; width: calc(100% - 40px); padding-block: 48px; }
-  .fnl__pitch { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; gap: 8px 16px; align-content: center; } .fnl__cup { grid-column: 2; width: 132px; margin-block: -8px; } .fnl__t { grid-area: 1 / 1; align-self: end; } .fnl__s { grid-area: 2 / 1; }
+  .fnl { width: calc(100% - 40px); margin-top: 40px; }
   .fnl .q-nlf input[type='email'] { font-size: 16px; }
 }
 @media (hover: hover) {
@@ -93,4 +90,10 @@
   .pf__socs a { flex: 0 1 44px; min-width: 0; }
   .pf__up { margin-inline-start: auto; }
   .pf__base { padding-bottom: max(28px, env(safe-area-inset-bottom)); }
+}
+
+/* phones: the cup above the words, cut by the top edge; the title starts below the saucer */
+@media (max-width: 767px) {
+  .fnl { grid-template-columns: minmax(0, 1fr); gap: 24px; min-height: 0; padding: 256px 20px 24px; background: linear-gradient(180deg, #212426, #131415 60%); }
+  .fnl__cup { inset-block-start: -150px; inset-inline: auto -70px; width: 430px; translate: none; } .fnl__t { font-size: 36px; }
 }

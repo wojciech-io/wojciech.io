@@ -1,0 +1,463 @@
+---
+title: "Claude CodeとCodexでサイトを作り直した話"
+seoTitle: "Claude CodeとCodexでサイトを作り直した話"
+description: "AIエージェントを使い、FramerからAstroとCloudflare Pagesへ移行した全記録。私が指示したこと、エージェントが作ったもの、人の関与が本当に効いた場面を紹介します。"
+publishedAt: "2026-05-14"
+updatedAt: "2026-05-18"
+tags:
+  - AI
+  - Codex
+  - Claude Code
+  - Cloudflare
+  - Astro
+  - Terraform
+  - i18n
+tldr:
+  - "Framer時代のポートフォリオから、バージョン管理されたAstroとCloudflare Pagesの仕組みへの、本物の移行でした。"
+  - "仕事を動かしたのは、プロダクトオーナーとしての人です。方向、見る目、範囲、批評、承認、最終判断は私が持ち続けました。"
+  - "Claude Codeは大きめの実装をまとめて担当。Codexは範囲を絞った修正、QA、デプロイの確認、本番の確認を担当しました。"
+  - "Cloudflare Pagesが合ったのは、サイトが静的で、DNSとホスティングを単純にする必要があり、デプロイ後の確認を繰り返せる必要があったからです。"
+  - "基盤の設定(CF Pages、ブランチのルール、ドメイン)は、管理画面ではなくTerraformで管理しています。"
+  - "複数のエージェントが別々のブランチで並行して働くには、調整の層が必要です。命名規則、CI、CODEOWNERSがその層になります。"
+  - "成果は、保守できるポートフォリオの仕組みです。公開サイト、アプリ、記事、証拠、問い合わせの流れ、そして次の改善の土台がそろいました。"
+featured: false
+draft: false
+locale: "jp"
+translationOf: "astro-cloudflare-pages-portfolio-ai-workflow"
+coverType: builder
+coverImage: "/images/insights/astro-cloudflare-pages-portfolio-ai-workflow.webp"
+faq:
+  - q: "AIエージェントだけでウェブサイトを丸ごと作れますか？"
+    a: "このサイトの大半はエージェントが書きましたが、何を作るかを決めたのはエージェントではありません。方向を決め、公開するものを選び、スクリーンショットを確認し、リリースを毎回承認したのは私です。"
+  - q: "2つのコーディングエージェントが互いの作業を上書きしないようにするには？"
+    a: "同じブランチで2つのエージェントを同時に働かせないことです。それぞれに、誰が作ったか分かる接頭辞付きのブランチを持たせ、変更はすべてプルリクエストを通してmainに入れます。"
+  - q: "AstroのサイトをCloudflare Pagesに置くのはなぜですか？"
+    a: "サイトがほぼ静的なので、単純なビルドで足ります。ホスティング、DNS、HTTPS、リダイレクトも1か所にまとまります。サーバー側で描画するNext.jsアプリなら、Vercelを検討します。"
+  - q: "Cloudflareの設定をTerraformで管理するのはなぜですか？"
+    a: "画面で手作業で変えた設定は、すぐに把握できなくなります。Terraformなら適用する前に差分が見え、設定の履歴がリポジトリに残ります。"
+sources:
+  - url: "https://developers.google.com/search/docs/specialty/international/localized-versions?hl=en"
+    quote: "Each language version must list itself as well as all other language versions."
+    claim: "Every language version needs hreflang links to all versions"
+    checkedAt: "2026-12-27"
+  - url: "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches"
+    quote: "Protected branches are also available in public and private repositories with GitHub Pro"
+    claim: "Branch protection on a private repository needs a paid GitHub plan"
+    checkedAt: "2026-12-27"
+---
+
+この記事は、[アウトバウンドとCRMのGTMエージェント](/jp/insights/how-to-build-gtm-ai-agent-outbound-crm/)と対になる事例です。先の記事ではGTMエージェントの構成を分解しました。こちらでは、ポートフォリオの仕組みそのものをどう作り直したかを分解します。
+
+公開サイトは[wojciech.io](https://wojciech.io/)です。アプリ形式のポートフォリオはapp.wojciech.ioにあります。作り直しの目的は、両方を1つの仕組みの一部だと感じられるようにすることでした。公開の立ち位置、公開した証拠、アプリ、履歴書、文章、問い合わせ、これからの事例です。
+
+できあがったのは、プロンプト1つで作ったサイトではありません。AIエージェント、コード、レビュー、デプロイの確認、そしてとても人間的な見る目の層を組み合わせた、段階のある制作でした。
+
+---
+
+## 作り直した理由
+
+このポートフォリオは、いくつかの技術の時代を通ってきました。何年も前はWordPressに近い世界にありました。公開には十分柔軟でしたが、個人の作業の場としては必要以上に重いものでした。その後Framerに移りました。見た目の速さ、仕上がり、素早い改善が優先だった頃には合っていました。
+
+今回の作り直しは次の一歩です。ビジュアルなサイト制作ツールから、コードを起点にし、エージェントの助けを借りてCloudflare Pagesで動く仕組みへ移りました。
+
+Framer時代の版は役に立ちましたが、仕組みのほうがその枠を超えていました。
+
+新しい版には、自己紹介以上の役割が必要でした。
+
+<TwoUp
+  left={{ title: '以前(Framer時代)', items: ['ビジュアルな制作、素早い改善', 'バージョン管理なし、Git履歴なし', '限られたMDX、content collectionsなし', '画面は1つ、広げにくい'] }}
+  right={{ title: '以後(Astro + CF)', items: ['コードが起点、エージェントが編集可能', '完全なGit履歴、ブランチのプレビュー', 'MDX記事、44個の独自コンポーネント', '7つの画面、1つの仕組み'] }}
+/>
+
+一番大きな変化は、「ページとしてのサイト」から「作業の場としてのポートフォリオ」への移行でした。
+
+---
+
+## この過程での私の役割
+
+この制作で最も重要な役割は、Claude CodeでもCodexでもありません。人が判断を続ける流れでした。
+
+私の仕事は次のとおりです。
+
+- サイトが何になるべきかを決める
+- 古いコンテンツを残すか、書き直すか、転送するか、捨てるかを決める
+- 見た目の方向を決める
+- 仕組みをアプリ形式のポートフォリオに近づけておく
+- ありきたりなAIの出力を退ける
+- 公開できるほど強い証拠はどれかを決める
+- スクリーンショットを見て、違和感のある部分を指摘する
+- 最終的なデプロイの方向を承認する。
+
+エージェントは作業を速めましたが、見る目を持っていたわけではありません。
+
+この違いは大切です。エージェントによる制作は速く進みますが、方向を引き締める人がいて初めて、速さが役に立ちます。
+
+---
+
+## Framerではなくコードを選んだ理由
+
+見た目の構成と素早い公開が優先なら、Framerは強力です。このプロジェクトでは優先するものが変わりました。
+
+必要だったもの:
+
+- バージョン管理されたコンテンツ
+- MDXの記事
+- 再利用できるコンポーネント
+- 予測できるリダイレクト
+- サイトマップ、RSS、robots、正規URL、記事の構造化データ
+- Gitの履歴
+- 繰り返せるビルド
+- デプロイ後の確認
+- エージェントが一から始めずに直せるデザインシステム。
+
+この時点で、コードベースのほうが優れた制御の中心になりました。
+
+---
+
+## VercelではなくCloudflareを選んだ理由
+
+Vercelに反対する決定ではありません。Vercelは強力なプラットフォームで、特にNext.jsの製品やサーバー側で描画するアプリケーションに向いています。
+
+このプロジェクトには、Cloudflare Pagesのほうがすっきり合いました。
+
+- 公開サイトはほぼ静的
+- Astroの出力は単純なビルド
+- DNSと独自ドメインの設定は、もともと公開作業の一部
+- HTTPS、エッジでのホスティング、リダイレクト、ドメインの確認を近くに置ける
+- Cloudflare Web Analyticsなら、重い解析ツールを足さなくても十分に見える
+- アプリ形式のポートフォリオにも、独自ドメインの簡単な確認が必要。
+
+実用的な判断でした。サイトの形に合うプラットフォームを使う、ということです。
+
+<Callout type="tip" title="まとめるという論拠">
+DNS、CDN、WAF、ホスティング、デプロイの確認が同じプラットフォームにあれば、運用する対象は1つの画面と1つのAPIになります。[Cloudflareに付いてくるセキュリティとIDの一式](/jp/insights/cloudflare-migration-zero-trust-free-tier/)については、別の記事に書きました。
+</Callout>
+
+---
+
+## 技術の構成
+
+最終的な構成は、あえて単純にしました。
+
+```text
+Astro                       : フレームワーク
+Tailwind CSS                : スタイルとデザイントークン
+MDX content collections     : 記事と構造化コンテンツ
+GitHub                      : 信頼できる唯一の情報源, CI, CODEOWNERS
+GitHub Actions              : pushとPRごとのビルド検証
+Cloudflare Pages            : ホスティング、ブランチのプレビュー、独自ドメイン
+Cloudflare DNS              : DNS, HTTPS, エッジの性能
+Cloudflare Web Analytics    : 軽い解析
+Terraform (CF provider v4)  : CFの全設定をコードで管理
+Playwright                  : デプロイ後のブラウザでの確認
+Claude Code                 : 大きな実装、エージェントのセッション
+Codex                       : 範囲を絞った修正、QA、競合の解消
+```
+
+公開サイトと記事はAstroが、画面の仕組みはTailwindとデザイントークンが担います。信頼できる情報源はGitHubです。本番の配信はCloudflare Pages、ブラウザが実際に何を描画するかの確認はPlaywrightです。
+
+Cloudflareの設定はTerraformで管理します。Pagesのプロジェクト設定、ブランチのデプロイのルール、独自ドメインです。1人のプロジェクトでは省きやすく、後から作り直すと高くつく層です。
+
+AIツールは作業の流れの一部であって、設計そのものではありません。
+
+---
+
+## 作業の分け方
+
+最もすっきりした分け方は、ツールの人気ではなく役割によるものでした。
+
+<Tabs labels={['Claude Code', 'Codex', '人による確認']}>
+  <Fragment slot="0">大きめの実装のまとまり: 土台、ページの構造、コンポーネント、コンテンツの移行、記事のテンプレート、ページ全般の実装。文書が明確で、範囲が決まっているときに最もうまく働きました。</Fragment>
+  <Fragment slot="1">技術的な改善: リポジトリの今の状態を読む、範囲を絞って直す、競合を解消する、ビルドを走らせる、ブラウザの自動操作で画面を確認する、デプロイ後に本番を確認する、スクリーンショットを見て細部を詰める。</Fragment>
+  <Fragment slot="2">画面が正しいと感じられるか、文章が自分らしいか、大きすぎる部分やありきたりな部分がないか、公開できる状態かを決める。作って直したのはエージェント、指示して受け入れたのは私です。</Fragment>
+</Tabs>
+
+---
+
+## 複数エージェントの調整
+
+このプロジェクトでは複数のエージェントが同時に働きました。2つの別アカウントのClaude Code、Codex、そして時々の手作業のコミットです。この組み合わせには、開発者1人の作業にはない調整の問題があります。
+
+解決策は、3つの部品でできた調整の層でした。
+
+### 作り手で分けるブランチ名
+
+どのエージェントも自分のブランチに書き、`main`には直接書きません。
+
+```text
+claude/serene-joliot-904970   # Claude Code(自動生成、どちらのアカウントからも)
+codex/fix-footer-links        # Codex(接頭辞と短い説明)
+feat/work-page-redesign       # Wojciechの手作業のコミット
+```
+
+Claude Codeはworktreeを自動で作ります。Codexには`codex/`の接頭辞を使うよう設定しました。コミットを調べなくても、ブランチの一覧を見れば変更の出どころが分かります。
+
+### エージェントが衝突しない仕組み
+
+最も大事なルール: 同じブランチで2つのエージェントを同時に動かさない。
+
+実際の流れ:
+- Claude Codeは新しいブランチでworktreeを開き、作業を終えてPRを出します。
+- Codexは別のブランチで、QA、修正、範囲を絞った変更を行います。
+- 両方のセッションが同じファイルに触れた場合は、後のマージがPRの中で競合を解消します。ローカルでも対話形式でも行いません。
+
+```mermaid
+flowchart TD
+    CC1["Claude Code\n(アカウント1)"] -->|"claude/branch-a"| GH
+    CC2["Claude Code\n(アカウント2)"] -->|"claude/branch-b"| GH
+    CX["Codex"] -->|"codex/patch-x"| GH
+    WL["Wojciech\n(手作業)"] -->|"feat/some-change"| GH
+
+    GH["GitHub\n(main branch)"] --> CI["GitHub Actions CI\nnpm ci + npm run build"]
+    CI -->|"pass"| PR["Pull Request\nレビュー + マージ"]
+    PR --> MAIN["main"]
+    MAIN --> CF["Cloudflare Pages\n本番デプロイ"]
+
+    TF["Terraform"] -->|"設定を管理"| CF
+    TF -->|"状態はリポジトリに"| GH
+```
+
+### セッションの間をきれいに保つもの
+
+- どのセッションも、マージ済みか閉じたブランチで終わります。長く残る機能ブランチはありません。
+- マージ後は、ローカルのworktreeを削除します: `git worktree remove`。
+- CFの画面で変更した後に`terraform plan`を実行すれば、ずれが問題になる前に見えます。
+
+---
+
+## 基盤の層
+
+Cloudflare Pagesの設定は、画面ではなくすべてTerraformで管理しています。
+
+これが大切な理由は、画面の設定が、自分の思っていた内容と初めて食い違ったときに分かります。
+
+Terraformの設定の範囲:
+
+```hcl
+resource "cloudflare_pages_project" "wojciech_io" {
+  name              = "wojciech-io"
+  production_branch = "main"
+
+  source {
+    config {
+      preview_deployment_setting = "custom"
+      preview_branch_includes    = ["claude/**"]  # プレビューはエージェントのブランチだけ
+    }
+  }
+
+  deployment_configs {
+    production {
+      environment_variables = {
+        PUBLIC_CF_BEACON_TOKEN = "..."
+      }
+      compatibility_date = "2026-05-10"
+      usage_model        = "standard"
+      fail_open          = true
+    }
+  }
+}
+
+resource "cloudflare_pages_domain" "wojciech_io_custom" {
+  domain = "wojciech.io"
+}
+```
+
+型は次のとおりです。
+
+```text
+terraform plan    # 何が変わるかを表示
+terraform apply   # 適用する
+git commit        # 設定の変更が履歴に残る
+```
+
+手作業のクリック、CF側の更新、不注意な変更で画面の設定がずれても、見えなくなる前に`terraform plan`が差分を示します。状態はリポジトリにコミットされています。設定はPRでレビューできます。
+
+実際に見つかった例を1つ挙げます。最初のapplyの後、CloudflareのAPIは何も告げずに`usage_model`を`standard`から`bundled`に下げ、`compatibility_date`を`2024-01-01`に戻し、`fail_open`を`false`に切り替えました。Terraformがなければ、この変更は見えないままでした。`terraform plan`でずれが見え、`terraform apply`が2秒で正しい状態に戻しました。
+
+---
+
+## 仕組みの判断としての多言語対応
+
+サイトは英語、ポーランド語、イタリア語の3つの言語で公開されています。実装は意図して選んだもので、画面の機能としてだけでなく、仕組みの選択として記録する価値があります。
+
+**URLかlocalStorageか。** 選んだ言語を`localStorage`に保存するのは簡単ですが、共有が壊れます。利用者が言語をポーランド語にしてリンクを共有しても、相手には相手の`localStorage`の内容、たいてい英語が表示されます。URLによるルートなら解決します。`/pl/`と`/it/`は本物のルートで、共有も索引もできます。SEOにとっても、相手のブラウザの状態を選べない経路でリンクを共有するときにも大切です。
+
+**実装の仕組み。** `defineConfig`によるAstroの本格的なi18nではなく、各言語版は薄い静的なページです。`/pl/index.astro`と`/it/index.astro`が、同じLayoutとコンポーネントを読み込みます。コンポーネントでは、翻訳する文字列をHTML要素の`data-en`、`data-pl`、`data-it`属性に置きます。小さな`setLang()`関数がURLのパスから言語を読み取り、属性を持つ各要素の`textContent`を差し替えます。フレームワークのルートも仮想DOMの再描画もなく、読み込み時に属性を狙って調べるだけです。
+
+**`defineConfig`のi18nを使わない理由。** 5から10ページの個人サイトで、コンテンツを言語別のフォルダー(`/en/`、`/pl/`、`/it/`)に組み替えると、解決するより多くの手間が生まれます。薄いページのほうが保守しやすく、Astroのバージョンにも縛られません。代わりに、この方法は15から20ページを超えるときれいに広がりません。
+
+**`initialLang`と`define:vars`。** Layoutは`initialLang`というプロパティを受け取ります。これをAstroの`define:vars`ディレクティブで渡すので、URLから分かる言語が`localStorage`の値より優先されます。翻訳版のURLを初めて開いたときに、違う言語が一瞬見えるのを防ぎます。
+
+**SEO。** 各言語版には、3つの言語すべての正規URLを指す`<link rel="alternate" hreflang="...">`が入っています。Googleが言語版を正しく結び付けるための最低限です。
+
+**サイズの代償。** 3つの言語の文字列が、全ページのHTMLに入っています。ランディングページなら許容できます。増える量はわずかで、デプロイも単純になります。何百本もの記事を持つコンテンツの基盤には、正しい設計ではありません。
+
+---
+
+## セキュリティと手順の強化
+
+エージェントによる制作では、1人の制作にはない隙が生まれます。複数のエージェント、複数のアカウント、自動のpushがあるなら、リポジトリには明確な手順の管理が必要です。
+
+### 用意したもの
+
+**CODEOWNERS**
+
+```
+* @wojciechluszczynski
+```
+
+リポジトリの全ファイルの所有者は1人です。GitHubはそれに従ってPRのレビュー依頼を送ります。単純ですが、所有者が関わらないまま`main`にマージされるものはなくなります。
+
+**すべてのpushとPRでCI**
+
+```yaml
+on:
+  push:
+    branches: ["main", "claude/**"]
+  pull_request:
+    branches: ["main"]
+```
+
+エージェントのpushごとにビルドが走ります。Claude CodeやCodexが壊れたAstroのビルドを作っても、PRが進む前にCIが見つけます。`main`へのマージのビルド成果物は7日間残ります。
+
+**ブランチの保護**
+
+GitHubの非公開リポジトリでブランチを保護するには、GitHub Proが必要です。代わりに選んだのは、習慣で守る命名規則です。エージェントは自分の接頭辞を、人は`feat/`か`fix/`を使います。判断する人が1人のプロジェクトなら、これで十分です。リポジトリを公開するか、チームが大きくなれば、ブランチの保護に費用をかける価値が出ます。
+
+**AIクローラーのアクセス**
+
+Cloudflareの「Block AI bots」を画面で有効にすると、ClaudeBot、GPTBot、Google-Extendedなどに対する`Disallow`ルールが、合成されたrobots.txtに入ります。この設定がオンになっていて、何も告げずにAIの索引を止めていました。
+
+対処は、これをオフにして「Content Signals Policy」に切り替えることでした。リポジトリの`robots.txt`を上書きせず、尊重します。リポジトリの`robots.txt`は、すべてのクローラーを明示的に許可しています。
+
+Googleでは問題なく順位が付いていたのに、AIアシスタントの検索結果にサイトが出なかった理由は、この設定1つでした。
+
+<Callout type="warning" title="CFの画面の罠">
+Cloudflareの「Block AI bots」は、多くのアカウントで標準でオンです。AIの索引を止めるDisallowルールを、何も告げずに入れます。「Content Signals Policy」に切り替え、自分のrobots.txtでアクセスを管理してください。
+</Callout>
+
+---
+
+## スプリントの進め方
+
+作業はまとまりごとに進めました。
+
+<Steps items={[
+  { title: "スプリント0: 監査と方向", body: "旧サイトの棚卸し、移行の判断、やめるもの、新サイトが証明すべきこと。" },
+  { title: "スプリント1: 土台", body: "Astro、Tailwind、トークン、レイアウト、メタデータ、content collections、再利用できるコンポーネント。" },
+  { title: "スプリント2: 主要ページと証拠", body: "トップ、実績、AIの仕組み、自己紹介、証拠のカード、推薦の声、アプリへのリンク。骨組みから物語へ。" },
+  { title: "スプリント3: コンテンツと公開", body: "記事の仕組み、リダイレクト、RSS、サイトマップ、robots、構造化メタデータ、公開前の確認。" },
+  { title: "スプリント4: 公開後の強化", body: "アプリ、履歴書、技術の構成、年表、問い合わせ、切り替え、フッター、ライト/ダークモード、見た目の一貫性。" },
+]} />
+
+この最後のスプリントが重要でした。サイトがページの寄せ集めではなく、仕組みになるのはここだからです。
+
+---
+
+## デプロイと確認
+
+デプロイの流れは、あえて退屈にしてあります。
+
+```text
+build
+commit
+push
+deploy
+本番を確認
+```
+
+大事なのは確認の部分です。
+
+デプロイ後に確かめることの例:
+
+- 独自ドメインで新しいビルドが返ってくるか
+- ページが`200`を返すか
+- 記事と画面に、あるべき要素があるか
+- `/insights/`に正しい記事が並ぶか
+- RSSに新しい記事が入っているか
+- パソコンとスマートフォンで、横にはみ出さずに表示されるか
+- テーマの切り替えが正しく動くか
+- 問い合わせの流れが、意図した状態を示すか
+
+デプロイのプレビューは役に立ちます。真実は独自ドメインにあります。
+
+---
+
+## テストの進め方
+
+テストは3つの層を組み合わせました。
+
+### ビルドの確認
+
+`npm run build`で、Astroのサイト、content collections、MDX、ルート、RSS、サイトマップ、静的な出力を検証します。
+
+### ブラウザでの確認
+
+Playwrightで、実際に描画されるものを確かめます。
+
+- パソコンのレイアウト
+- スマートフォンのレイアウト
+- 記事ページ
+- 記事の一覧
+- フッターとナビゲーション
+- ライト/ダークの切り替え
+- 問い合わせの状態
+- はみ出し。
+
+### 人の目での確認
+
+人の目は、自動の確認では分からないものを見つけます。
+
+- 見た目の優先順位
+- 口調
+- リズム
+- 各部分が同じ製品らしく感じられるか
+- ページがありきたりになっていないか。
+
+この組み合わせは、どれか1つのツールに頼るよりうまくいきました。
+
+---
+
+## 変わったこと
+
+作り直しで、保守できるポートフォリオの仕組みができました。
+
+- [wojciech.io](https://wojciech.io/)は、Cloudflare Pagesで動くコード起点のAstroサイトになりました
+- app.wojciech.ioは、公開サイトにより近づきました
+- Insightsは、構造化メタデータ、RSS、サイトマップ、正規URLを持つ本物のMDX記事です
+- 基盤の設定(Pagesのプロジェクト、ブランチのプレビュー、ドメイン、環境変数)はTerraformで管理され、バージョン管理されています
+- どのエージェントのpushでもCIが走り、壊れたビルドが気づかれずに`main`に届くことはありません
+- どのエージェントが出したPRでも、CODEOWNERSが適切な人にレビューを回します
+- AIクローラーがサイトを読めます。止めていたCloudflareの設定はオフにしました
+- 複数のエージェントが、別々のブランチで互いの邪魔をせずに同時に働けます
+- デプロイは繰り返せて、独自ドメインで確認できます。
+
+本当の価値は、AIがサイトを作ったことではありません。
+
+本当の価値は、サイトの裏に作業の流れができ、その流れもバージョン管理されていることです。
+
+---
+
+## もう一度使いたいこと
+
+型は単純です。
+
+1. ツールではなく、製品の目標から始める。
+2. 見る目、範囲、承認は人が持つ。
+3. 大きな実装のまとまりはClaude Codeに渡す。
+4. レビュー、QA、修正、デプロイの確認はCodexに渡す。
+5. 画面の疑問は、意見ではなくスクリーンショットで決める。
+6. 本番の確認を、作業の流れの一部にしておく。
+7. Terraformは初日から入れる。画面だけの設定は、いずれ見えないところでずれます。
+8. ブランチの命名規則で、どのエージェントの仕事か一目で分かるようにする。
+9. 2つ目のエージェントを足す前にCIを入れる。自動のセッションが壊したビルドは、人が壊したビルドより見つけにくいものです。
+10. クローラーのアクセスをはっきり確認する。CFの画面の「Block AI bots」は多くのアカウントで標準でオンになっていて、何も告げずにAIの索引を止めます。
+11. 基盤のための基盤を足すのではなく、不要な部品を取り除く。
+
+エージェントで作っても、判断は不要になりません。
+
+判断はもっと重要になります。エージェントがリポジトリにpushするとき、手順の整い方は、軽くなるどころか重みを増します。
+
+---
+
+**関連記事:** [10以上のマイクロアプリから学んだAI開発](/jp/insights/how-to-build-micro-saas-with-ai-tools/) · [アウトバウンドとCRMのGTMエージェント](/jp/insights/how-to-build-gtm-ai-agent-outbound-crm/)

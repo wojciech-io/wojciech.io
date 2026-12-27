@@ -23,6 +23,12 @@ export const PAGE_SCENES: Record<string, string> = {
   'insights/find-ecommerce-friction.html': 'friction',
 };
 
+/** The words on the picture of AI Espresso. They are set per card, never baked into the picture (DESIGN.md, 22.12.2026). */
+export const ESPRESSO_NOTE: Record<string, { big: string; small: string[] }> = Object.fromEntries(Object.entries({
+  en: ['stories', 'a day'], pl: ['newsy', 'dziennie'], de: ['News', 'am Tag'], es: ['noticias', 'al día'], it: ['notizie', 'al giorno'],
+  dk: ['nyheder', 'om dagen'], no: ['nyheter', 'om dagen'], jp: ['本のニュース', '毎朝'], ar: ['أخبار', 'كل يوم'],
+}).map(([lang, small]) => [lang, { big: '3', small }]));
+
 /** Pages Astro builds, by path without the language. */
 const ASTRO_SCENES: Record<string, string> = {
   insights: 'insights', compare: 'compare', now: 'now', resources: 'library', terms: 'terms', 'ai-systems': 'autonomous-ai-agents-compared',

@@ -61,9 +61,9 @@ const [takeA, takeB] = t('Take {name}').split('{name}');
   <Marks />
   {/* The opening: the film from edge to edge, the question and the prompt on it. It is a black room in both themes. */}
   <div class="m-hero">
+    <Sub at="pick" t={t} />
     <video class="m-hero__v" src="/models/film/makers.mp4" poster="/models/film/makers.webp" width="1280" height="720" muted loop playsinline preload="none" data-film data-pictures="/models/film/makers.bin" aria-hidden="true"></video>
     <div class="wrap m-pg">
-      <Sub at="pick" t={t} />
       <header class="m-head">
         <h1 class="t-h1" set:html={t('Which AI model for <mark>which job?</mark>')} />
         <p class="pg-lede">{t('Say what you need. You get the model to take, why, and what it costs.')}</p>
@@ -132,11 +132,13 @@ const [takeA, takeB] = t('Take {name}').split('{name}');
     const run = (now: number) => { if (!canvas.isConnected || !on) return; from ||= now; const n = reel.length; if (n) reel.seek((Math.floor((now - from) / 125) % n) / (n - 1)); requestAnimationFrame(run); };
     film.replaceWith(canvas); void reel.load(); requestAnimationFrame(run);
   };
+  /* Some phones say yes to a video and then never start it. A film that still stands on its first picture after a while runs as pictures too. */
+  const watch = (film: HTMLVideoElement) => { if (film.dataset.watch) return; film.dataset.watch = '1'; setTimeout(() => { if (film.isConnected && !film.currentTime) pictures(film); }, 2500); };
   /* A film plays while it is on screen, and stays on its first picture for somebody who asked for less motion or less data. */
   document.addEventListener('astro:page-load', () => {
     const net = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection;
     if (net?.saveData || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const seen = new IntersectionObserver((all) => all.forEach(({ target, isIntersecting }) => { const film = target as HTMLVideoElement; if (isIntersecting) film.play().catch(() => pictures(film)); else film.pause(); }));
+    const seen = new IntersectionObserver((all) => all.forEach(({ target, isIntersecting }) => { const film = target as HTMLVideoElement; if (isIntersecting) { film.play().catch(() => pictures(film)); watch(film); } else film.pause(); }));
     document.querySelectorAll('video[data-film]').forEach((film) => seen.observe(film));
   });
 </script>
