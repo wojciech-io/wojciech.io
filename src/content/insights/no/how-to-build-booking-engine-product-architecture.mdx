@@ -1,0 +1,74 @@
+---
+title: "En bookingløsning for et marked ingen andre ville ha"
+description: "Små campingplasser trengte kalender, priser og SMS. De store plattformene gjorde alt annet for komplisert. Så jeg bygde det de faktisk trengte."
+publishedAt: "2025-12-08"
+tags:
+  - Product
+  - Booking
+  - Web app
+  - B2C
+category: "Products"
+locale: "no"
+translationOf: "how-to-build-booking-engine-product-architecture"
+coverType: "product"
+coverImage: "/images/insights/how-to-build-booking-engine-product-architecture.webp"
+featured: false
+draft: false
+tldr:
+  - "Små bookingmarkeder blir oversett fordi generelle plattformer bygger for mye av feil ting"
+  - "Den viktigste innsikten: campingplasser trenger kalender, priser og bekreftelse på SMS. Ingenting annet betyr noe ved lansering"
+  - "Bygd for mobil først fordi 80%+ av søkene etter campingplasser skjer på telefon, ofte ved porten"
+  - "Inntekten er et gebyr per transaksjon, ikke et SaaS-abonnement, så vi har samme interesse som campingplassene"
+faq:
+  - q: "Hvorfor bygge et bookingsystem for campingplasser?"
+    a: "De fleste bookingene kom på telefon eller gjennom en portal som tar 15 til 18% per reservasjon. Store bookingsystemer var for kompliserte for en liten campingplass med 40 plasser."
+  - q: "Bør campinggjester betale alt når de booker?"
+    a: "Et lite depositum på nett og resten ved ankomst virket best. Full betaling på forhånd senket konverteringen, og booking uten betaling ga problemer med avbestillinger."
+  - q: "Hvorfor bekrefte en booking på SMS?"
+    a: "I testene mine ble 94% av tekstmeldingene åpnet innen 2 minutter, mot 34% av e-postene innen 10 minutter. Det betyr noe når meldingen inneholder koden til porten og nummeret på plassen."
+---
+
+Det polske markedet for campingplasser og bobilplasser hadde et problem: de fleste bestillinger skjer på telefon eller via en oppføring på booking.com som koster eieren 15 til 18% per reservasjon. Ingen av delene er bra.
+
+Telefonbestilling er tapt inntekt (ingen henvendelser sent på kvelden, ingen synlighet i søk, ikke noe mersalg). [Booking.com](https://www.booking.com/) fungerer for hoteller. For en campingplass med 40 plasser, et bord med benker og et komposttoalett er det dyrt og altfor mye.
+
+Så jeg bygde en bookingløsning for akkurat dette hullet.
+
+## Rammene som formet produktet
+
+**Eierne er ikke teknikere.** Administrasjonen måtte virke på en Samsung Galaxy med Chrome på campingplassens wifi. Ingen innføring på telefon, ingen hjelpetekster, ikke noe budsjett til opplæring. Flaten måtte forklare seg selv.
+
+**Gjestene bestiller på mobilen.** Tall fra den første eierens gamle side viste 82% mobil. Bestillingen måtte kunne gjøres med én tommel: velg datoer, velg plass, betal, ferdig. Uten å opprette konto.
+
+**Prisene er uregelmessige.** Campingplasser har helgepriser, høysesongpriser, rabatt for tidlig bestilling, siste liten-priser og pris per plass eller per person avhengig av eieren. En generell bookingløsning gjør dette enten for enkelt eller for komplisert. Jeg bygde en fleksibel prismatrise som dekker de 80% av tilfellene uten at man må ha doktorgrad for å sette den opp.
+
+## Tekniske valg
+
+<Tabs labels={['Backend', 'Betaling', 'Varsler', 'Administrasjon']}>
+  <Fragment slot="0">Postgres med en rett fram modell for ledighet: plasser, datoblokker, reservasjoner. Sjekken av ledighet er en enkel spørring på overlappende intervaller. Den er enkel med vilje, for den må være rask og riktig, ikke smart.</Fragment>
+  <Fragment slot="1">[Stripe](https://stripe.com/), ikke Przelewy24 eller PayU. Den er bedre å utvikle med, og dekning av internasjonale kort betyr noe når gjestene er turister. Polske kort virker fullt ut gjennom Stripe.</Fragment>
+  <Fragment slot="2">SMS via [Twilio](https://www.twilio.com/). I test ble 34% av e-postbekreftelsene åpnet innen 10 minutter. For SMS var det 94% innen 2 minutter. Når bekreftelsen inneholder koden til porten og nummeret på plassen, betyr den forskjellen noe i praksis.</Fragment>
+  <Fragment slot="3">Enkel CRUD-flate med en visuell kalender over ledighet. De mest brukte visningene: dagens ankomster, ukens kalender og redigering av priser. Alt annet er sekundært.</Fragment>
+</Tabs>
+
+## Dette ville jeg endret
+
+Færre enn ventet betalte på nett hos den første gruppen campingplasser. Polske campinggjester er vant til å betale ved ankomst. Konverteringen med full forhåndsbetaling var akseptabel. Med "reserver nå, betal ved ankomst" var den markert høyere, men ga bry med avbestillinger.
+
+En bedre modell, et lite depositum på nett og resten ved ankomst, ville vært riktig valg fra dag én. Jeg la den til i den tredje måneden.
+
+## Lærdommen om nisjemarkeder
+
+<KeyTakeaway title="Nisje er ikke det samme som lite">
+Nisjemarkeder er ikke små markeder. Camping i Polen er en kategori i vekst der det mangler en ordentlig løsning for booking. Det samlede markedet er ikke bittelite, det er bare ikke betjent. Riktig vei er å gjøre mindre, men gjøre det riktig. En nisjeplattform kan gjøre tre ting svært godt og vinne, fordi alternativene gjør tretti ting greit nok.
+</KeyTakeaway>
+
+<BeforeAfter
+  label="Slik endret betalingen seg"
+  before={{ title: "Full forhåndsbetaling", body: "Sterkere tegn på tillit, lavere konvertering. Polske campinggjester er vant til å betale ved ankomst. Avbestillinger var enkle å håndtere, men det kom for få bestillinger." }}
+  after={{ title: "Depositum + resten ved ankomst", body: "Lite depositum på nett, resten på stedet. Høyere konvertering, litt risiko for avbestilling, men bedre i praksis for begge parter. Den burde vært med fra dag én." }}
+/>
+
+---
+
+**Relatert:** [Når du bør bygge GTM-verktøyet selv, og når du bør kjøpe](/no/insights/gtm-tools-build-vs-buy-decision-framework/) · [Hva 10+ mikroapper lærte meg om å bygge med AI](/no/insights/how-to-build-micro-saas-with-ai-tools/)
