@@ -11,7 +11,7 @@ import { versionPreviewTree } from './src/lib/previewAssetVersions.ts';
 import { cardsForAstroPages, mountedUrls, mountNewSite } from './src/lib/mountRoot.ts';
 import { startTreeAfterStyles } from './src/lib/startAfterStyles.ts';
 import { buildPreviewLocales } from './src/lib/revolutionLocalePages.ts';
-import { NOTE_PUBLISHED, SOLUTIONS_CHANGED } from './src/data/rootSeo.ts';
+import { NOTE_PUBLISHED, NOTES_CHANGED, SOLUTIONS_CHANGED } from './src/data/rootSeo.ts';
 import { LEAD_MAGNETS } from './src/data/leadMagnets.ts';
 import { articleChangedOn, sitemapLastmod } from './src/lib/sitemapLastmod.ts';
 
@@ -117,7 +117,7 @@ function buildArticleDateMap() {
 
 const lastmodSources = {
   articles: buildArticleDateMap(),
-  notes: NOTE_PUBLISHED,
+  notes: Object.fromEntries(Object.keys(NOTE_PUBLISHED).map((page) => [page, NOTES_CHANGED])),
   solutionsChanged: SOLUTIONS_CHANGED,
   resources: Object.fromEntries(LEAD_MAGNETS.map((m) => [m.slug, m.updated])),
   // The day the model prices and scores were last checked; the model pages and the comparison index change with it.
