@@ -125,18 +125,17 @@ describe('the AI Espresso bar', () => {
   const astro = read(root, 'src', 'components', 'layout', 'FooterNewsletter.astro');
 
   it('shows the rendered cup of the newsletter page in both halves of the site', () => {
-    expect(react).toMatch(/<img className="fnl__cup" src="\/revolution\/h\/espresso\/cup-3d-foot\.webp" alt=""/);
-    expect(astro).toMatch(/<img class="fnl__cup" src="\/revolution\/h\/espresso\/cup-3d-foot\.webp" alt=""/);
+    expect(react).toMatch(/<img className="fnl__cup" src="\/revolution\/h\/espresso\/cup-top-dark\.webp" alt=""/);
+    expect(astro).toMatch(/<img class="fnl__cup" src="\/revolution\/h\/espresso\/cup-top-dark\.webp" alt=""/);
     expect(react).not.toMatch(/fnl[\s\S]{0,200}resource-newsletter-d-s/);
     expect(astro).not.toMatch(/resource-newsletter-d-s/);
   });
 
-  it('puts the title on the line of the e-mail field in both stylesheets', () => {
+  it('draws one panel with the cup cut by its edge in both stylesheets', () => {
     for (const css of [read(src, 'footer.css'), read(root, 'src', 'styles', 'chrome-astro.css')]) {
-      expect(rule(css, '.fnl')).toMatch(/--fnl-row: 52px/);
-      expect(rule(css, '.fnl__pitch')).toMatch(/grid-template-rows: var\(--fnl-row\) auto/);
-      expect(rule(css, '.fnl__t')).toMatch(/align-self: center/);
-      // the consent keeps its 44 px tap target but not centred in it, so its first line stays on the line under the title
+      expect(rule(css, '.fnl')).toMatch(/overflow: hidden/);
+      expect(rule(css, '.fnl__cup')).toMatch(/position: absolute; z-index: -1/);
+      // the consent keeps its 44 px tap target
       expect(rule(css, '.fnl .q-nlf__c')).toMatch(/min-height: 44px; align-content: start/);
     }
   });

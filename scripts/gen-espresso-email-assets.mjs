@@ -11,7 +11,8 @@
 //   head-<mail>.jpg   the head of the confirmation and the welcome note: black, the title in the site's typeface, an icon cut
 //                     by the edge. The title is a picture because Gmail would set it in its own font.
 //   button-confirm.png the one button of the confirmation, for the same reason
-//   key-espresso.png  the lime key of the site with the cup: the mark of AI Espresso in every head
+//   key-espresso.png  the cup from above with the logo as its foam: the mark of AI Espresso in every head. The same cup, a
+//                     render (public/revolution/h/espresso/cup-top-dark.webp), stands on the welcome note and the espresso tiles
 //   fonts/            the typeface of the site, for the programs that do load web fonts (Apple Mail among them)
 // It also writes apps/subscribe/src/email/marks.ts: the marks that have a picture and the name each one shows.
 // Chromium draws them (as it draws the covers), so run it where Playwright can start a browser. Run it again after a
@@ -111,7 +112,20 @@ const draw = async (cls, inner, o) => {
 };
 const head = (title, ic) => `<div class="t">${title}</div><div class="m" style="--m:${mask(icon(ic))}"></div>`;
 await draw('head black', head('Confirm your<br><b>subscription</b>', 'envelope-simple'), { path: `${OUT}head-confirm.jpg`, type: 'jpeg', quality: 86 });
-await draw('head black', head('You’re <b>in</b>', 'coffee'), { path: `${OUT}head-welcome.jpg`, type: 'jpeg', quality: 86 });
+// --- AI Espresso itself: the rendered cup. No lime tile round "in": beside a black title it read as LinkedIn (27.12.2026)
+const render = `data:image/webp;base64,${(await readFile(at('../public/revolution/h/espresso/cup-top-dark.webp'))).toString('base64')}`;
+const LOGO = 'M11.4 26h7.6V39.5a4.6 4.6 0 0 0 9.2 0V26h7.6V39.5a4.6 4.6 0 0 0 9.2 0V11.5h7.6V39.5A12.2 12.2 0 0 1 32 48.348A12.2 12.2 0 0 1 11.4 39.5z';
+/** The cup with its middle at x, y; the porcelain is about half as wide as the picture. */
+const cupAt = (size, x, y) => `<img src="${render}" alt="" style="position:absolute;max-width:none;width:${size}px;left:${x - size / 2}px;top:${y - size / 2}px">`;
+const graphite = (w, h, inner, radius = 0) => `<div style="position:relative;overflow:hidden;width:${w}px;height:${h}px;border-radius:${radius}px;background:linear-gradient(135deg,#2a2e30,#0c0d0e)">${inner}</div>`;
+const jpg = (file) => ({ path: `${OUT}${file}`, type: 'jpeg', quality: 86 });
+await sharpPage.addStyleTag({ content: '.cup{display:inline-block}html,body{background:transparent}' });
+await draw('cup', graphite(600, 300, `${cupAt(600, 486, 170)}<p style="position:absolute;left:32px;top:28px;font-size:58px;line-height:1.05;font-weight:500;letter-spacing:-.045em;color:#fff">You’re in</p><div style="position:absolute;left:32px;bottom:30px;display:flex;align-items:center;gap:10px;font-size:20px;font-weight:500;letter-spacing:-.02em;color:#fff"><svg width="34" height="34" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#D2FF00"/><path d="${LOGO}" fill="#0A0A0A"/></svg>AI Espresso</div>`), jpg('head-welcome.jpg'));
+await draw('cup', graphite(300, 300, cupAt(560, 190, 200)), jpg('hero-espresso.jpg'));
+await draw('cup', graphite(162, 162, cupAt(300, 100, 104)), jpg('cut-espresso.jpg'));
+await draw('cup', graphite(138, 138, cupAt(248, 68, 70)), jpg('icon-espresso.jpg'));
+await sharpPage.setViewportSize({ width: 600, height: 400 });
+await draw('cup', graphite(78, 84, cupAt(141, 37.5, 43.5), 21), { path: `${OUT}key-espresso.png`, type: 'png', omitBackground: true });
 await draw('btn', 'Confirm subscription', { path: `${OUT}button-confirm.png`, type: 'png' });
 await browser.close();
 
@@ -119,10 +133,6 @@ await writeFile(at('../apps/subscribe/src/email/marks.ts'), `// Written by scrip
 // (hero-<id>.jpg, cut-<id>.jpg and icon-<id>.jpg) and the name the big picture prints on it. A topic prints no name.
 export const MARKS: Record<string, string> = ${JSON.stringify(Object.fromEntries([...marks].map(([id, { name }]) => [id, name]).sort(([a], [b]) => a.localeCompare(b))), null, 2)};
 `);
-
-// --- the lime key with the cup, the geometry of scripts/gen-model-email-keys.mjs
-const cup = icon('coffee').match(/d="([^"]+)"/)[1];
-await sharp(Buffer.from(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 56" width="156" height="168"><defs><linearGradient id="g" x1="0" y1="0" x2=".6" y2="1"><stop offset="0" stop-color="#f1ffab"/><stop offset=".5" stop-color="#D2FF00"/><stop offset="1" stop-color="#D2FF00"/></linearGradient></defs><rect x=".5" y="4.5" width="51" height="51" rx="14" fill="#8dad00"/><rect x=".5" y=".5" width="51" height="51" rx="14" fill="url(#g)" stroke="#0a0a0a" stroke-opacity=".08"/><path transform="translate(14 14) scale(.09375)" d="${cup}" fill="#0a0a0a"/></svg>`)).png({ palette: true, colours: 64 }).toFile(`${OUT}key-espresso.png`);
 
 // --- the typeface
 for (const w of [400, 500, 600]) await copyFile(at(`../public/revolution/h/wojciech-io-${w}.woff2`), `${OUT}fonts/wojciech-io-${w}.woff2`);
