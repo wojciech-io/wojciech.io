@@ -2,9 +2,8 @@
    Built from the parts of the other inner pages (q-* in pages3.css); what is new is in solutions.css (s-*). */
 import './solutions.css';
 import { Cover } from './covers';
-import { Obj } from './obj';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
-import { SOLUTIONS, ROLES, INDEX, PATHS, bookHref, type RoleId, type Solution, type ProofItem, type Extra } from './data/solutions';
+import { SOLUTIONS, ROLES, INDEX, bookHref, type RoleId, type Solution, type ProofItem } from './data/solutions';
 import { PROOFS } from './data/proofs';
 import { ProofPanel } from './proof-panel';
 import { AppUI } from './ui';
@@ -91,29 +90,9 @@ function ProofCard({ p, i }: { p: ProofItem; i: number }) {
   );
 }
 
-function Paths({ s, e }: { s: Solution; e: Extract<Extra, { t: 'paths' }> }) {
-  const cards = [{ ...PATHS.audit, when: e.audit }, { ...PATHS.build, when: e.build }];
-  return (
-    <In className="wrap q-sec s-paths-sec" id="paths">
-      <p className="q-kick">How we can work</p>
-      <h2 className="h2">Which path <mark>fits</mark></h2>
-      <div className="s-paths">{cards.map((c, i) => (
-        <article key={c.label} className="s-path" style={{ ['--i' as string]: i }}>
-          <p className="s-path__k">{c.label}</p>
-          <Obj n={i ? 'layers' : 'gauge'} className="s-path__pic" />
-          <h3>{c.h}</h3>
-          <p className="s-path__when">{c.when}</p>
-          <ul className="q-ticks">{c.items.map((x) => <li key={x}><Tick />{x}</li>)}</ul>
-          <p className="s-path__keep"><span>You keep</span><b>{c.keep}</b></p>
-          <a className={`q-btn ${i ? 'q-btn--ink' : 'q-btn--ghost'}`} href={bookHref(s.slug)} target="_blank" rel="noopener" {...track(s.slug)}>{c.cta}</a>
-        </article>))}</div>
-    </In>
-  );
-}
 function ExtraBlock({ s }: { s: Solution }) {
   const e = s.extra;
   if (!e) return null;
-  if (e.t === 'paths') return <Paths s={s} e={e} />;
   if (e.t === 'keep') return (
     <In className="wrap q-sec q-fqs">
       <div className="q-sec__l"><p className="q-kick">{e.kick}</p><h2 className="h2">{e.h}</h2></div>
@@ -139,21 +118,24 @@ function Book({ slug }: { slug: string }) {
 /* ---------- one problem ---------- */
 export function SolutionPage() {
   const s = SOLUTIONS.find((x) => x.slug === document.body.dataset.solution) ?? SOLUTIONS[0];
-  const [role, pick] = useRole();
+  const role = readRole(); // picked on the index; the links and the booking keep it
   const others = SOLUTIONS.filter((x) => x.slug !== s.slug);
   const q = role ? `?role=${role}` : '';
   return (
     <main id="main" className="q-pg s-pg">
-      <header className="wrap q-lh s-hd">
-        <div className="q-lh__tx">
+      <header className="s-top">
+        {(['light', 'dark'] as const).map((t) => (
+          <picture key={t} className={`s-top__pic s-top__pic--${t}`} aria-hidden="true">
+            <source media="(max-width: 759px)" srcSet={`/revolution/h/solutions/top-${s.slug}${t === 'light' ? '-lm' : '-m'}.webp`} />
+            <img src={`/revolution/h/solutions/top-${s.slug}${t === 'light' ? '-l' : ''}.webp`} alt="" width="1600" height="900" loading={t === 'light' ? 'eager' : 'lazy'} />
+          </picture>
+        ))}
+        <div className="wrap s-top__tx">
           <nav className="x-crumbs" aria-label="Breadcrumb"><a href="./index.html">Home</a><i aria-hidden="true">/</i><a href={`solutions.html${q}`}>{INDEX.crumb}</a><i aria-hidden="true">/</i><b aria-current="page">{s.label}</b></nav>
-          <p className="q-kick"><span className="num">{s.n}</span> · {s.label}</p>
           <h1 className="q-h1 s-h1">{s.h1}</h1>
-          <blockquote className="s-ask"><p>“{s.question}”</p></blockquote>
-          <p className="q-lede">{s.build}</p>
+          <p className="q-lede">{s.lede}</p>
           <div className="q-acts"><a className="q-btn q-btn--lime" href={bookHref(s.slug)} target="_blank" rel="noopener" {...track(s.slug)}>Book a call</a><Jump className="q-btn q-btn--ghost" to="build">See what I build</Jump></div>
         </div>
-        <Screen s={s} />
       </header>
 
       <In className="wrap q-sec">
@@ -164,21 +146,13 @@ export function SolutionPage() {
       </In>
 
       <In className="wrap q-sec q-fqs" id="build">
-        <div className="q-sec__l"><p className="q-kick">The system</p><h2 className="h2">{s.builds.h}</h2></div>
+        <div className="q-sec__l"><p className="q-kick">The system</p><h2 className="h2">{s.builds.h}</h2><Screen s={s} /></div>
         <ol className="s-builds">{s.builds.items.map((x, i) => <li key={x} style={{ ['--i' as string]: i }}><span className="num">{String(i + 1).padStart(2, '0')}</span>{x}</li>)}</ol>
-      </In>
-
-      <In className="wrap q-sec q-rel s-proof">
-        <p className="q-kick">Proof</p>
-        <h2 className="h2">Where I built <mark>this</mark></h2>
-        <p className="q-p">Each case and app shows its status. Screens run on sample data.</p>
-        <div className={`q-rel__grid s-fill s-fill--${s.proof.length}`}>{s.proof.map((p, i) => <ProofCard key={p.href} p={p} i={i} />)}</div>
-      </In>
-
-      <In className="wrap q-sec q-fqs s-roles-sec" id="role">
-        <div className="q-sec__l"><p className="q-kick">By role</p><h2 className="h2">What changes <mark>for you</mark></h2><RolePick role={role} pick={pick} /></div>
-        <ul className="s-roles" aria-live="polite">{ROLES.map((r) => (
-          <li key={r.id} className={role === r.id ? 'on' : role ? 'off' : ''}><span>{r.prefix}</span><p>{s.roles[r.id]}</p></li>))}</ul>
+        <div className="s-proof">
+          <p className="q-kick">Proof</p>
+          <p className="q-p">Each case and app shows its status. Screens run on sample data.</p>
+          <div className={`q-rel__grid s-fill s-fill--${s.proof.length}`}>{s.proof.map((p, i) => <ProofCard key={p.href} p={p} i={i} />)}</div>
+        </div>
       </In>
 
       <ExtraBlock s={s} />

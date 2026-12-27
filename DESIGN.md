@@ -73,6 +73,15 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
+- **2026-12-27, a problem page opens with one object.** The owner turned down the old opening, a heading beside a
+  small app screen nobody could read. Now one rendered object that shows the problem without words fills the first
+  screen from edge to edge. In the light theme it stands in a real room (plaster wall, concrete floor, sun through a
+  window), because the owner found plain light grey flat;
+  the wall behind the words is almost white (about #e8eaea), because a grey one made the page hard to read; in the dark one it stands on black. The title is short, with
+  one sentence under it, and on a phone it sits on the wall above the whole object. The objects: a message frozen in ice, a leaking bucket of coins, a sunken step, three
+  dials that disagree, a card file that spills, a pocket tool. Each has one lime part. The picture is decoration, so it
+  has an empty alt, and it is mirrored for Arabic. Over it stand the title, one sentence and two buttons; the app screen
+  moved down to What I build, and the quoted question left the page (it stays on the overview).
 - **2026-12-27, What is broken is one scene at a time: Today and After the fix.** The owner turned down the six tiles
   once they were live ("amateur, above all on a phone") and chose this out of three mockups, then asked for more drawing
   and less text in it. A scene is two panels side by side. Each holds one small drawing in the language of the tools
@@ -128,6 +137,7 @@ Newest first. Add to this list when you reject something, so the next session do
   date as a strip on top. The owner turned down a first version without an object, cubes standing at an angle (they stand
   straight, equal and level now), a version with the number of the day as large type, and raised keys for days and hours:
   only the cubes have depth. Only the cubes of the picked day are loaded, after the window opens.
+- **2026-12-27, Pick a way in turns like a carousel.** The owner scored the three plans with coloured tabs 4 of 10: the objects were small and had nothing behind them. Each plan now opens with a cover built like the covers of the articles: the object of the plan, large, on a grey studio field with a lime glow, and the time it takes where a price would stand. The plan in front is sharp; its neighbours stand turned and blurred behind it and come forward on a click, on the two round buttons, or when the keyboard reaches them. Under 1200px the plans are a row to swipe, which cut the section on a phone from about 2100px to about 900px. The box by "You keep" and the mark in a circle by every point stay. The line with the price ("On request") is gone, since it said the same on every plan. The owner turned down rendered 3D objects in place of the drawn ones, and a cover with the figure as giant type (too much text, digits where the symbols were). A version with the small icons and the frame of "You keep" taken out went the same way.
 - **2026-12-24, What is broken and Pick a way in, polish.** The scene window stands on the dark plate with no dark veil over
   the table: the veil read as a fault. No text in a scene is under 12px. Money is written the way the language of the page
   writes it. In Polish a one-letter word never ends a line (`holdShortWords`). The colour of a plan stays behind its tab.
