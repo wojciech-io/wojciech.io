@@ -106,11 +106,15 @@ describe('problem pages of the /revolution/ preview', () => {
     expect(read(file)).toContain(`<h1 class="q-h1 s-h1">${p.h1}</h1>`);
   });
 
-  it.each(SOLUTIONS.map((s) => [s.slug, s] as const))('solutions/%s.html shows the question, every role line and a tagged Book a call', (slug, s) => {
+  it.each(SOLUTIONS.map((s) => [s.slug, s] as const))('solutions/%s.html shows the question, what I build with its proof, and a tagged Book a call', (slug, s) => {
     const html = read(`solutions/${slug}.html`);
     const text = rootText(html);
     expect(text).toContain(`“${s.question}”`);
-    for (const r of ROLES) expect(text).toContain(s.roles[r.id]);
+    for (const b of s.builds.items) expect(text).toContain(b);
+    for (const p of s.proof) expect(text).toContain(p.title);
+    // Cut by the owner on 27.12.2026: the role lines stay on the index, the ways to work together stay on the Home.
+    for (const r of ROLES) expect(text).not.toContain(s.roles[r.id]);
+    expect(text).not.toContain('How we can work');
     expect(html).toContain(`data-mp-cta="Book a call" data-mp-location="solutions_${slug}"`);
     expect(text).toContain('Sample data');
   });

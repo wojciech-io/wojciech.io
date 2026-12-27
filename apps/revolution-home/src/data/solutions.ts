@@ -26,7 +26,6 @@ export type Screen = { app: string; view: string; cap: string } | { proof: strin
 export type ProofItem = { kind: 'Case' | 'App' | 'Note' | 'Checklist'; title: string; status: string; line: string; href: string };
 
 export type Extra =
-  | { t: 'paths'; audit: string; build: string }
   | { t: 'prose'; kick: string; h: string; x: string[]; link?: [string, string] }
   | { t: 'keep'; kick: string; h: string; items: string[] };
 
@@ -125,7 +124,6 @@ export const SOLUTIONS: Solution[] = [
     },
     screen: { app: 'relora', view: 'inbox', cap: 'Relora, the personal CRM I built, on made-up contacts.' },
     proof: [CASE.handoff, APP.relora, APP.leadReview, { kind: 'Note', title: 'Put a review step before an AI-driven CRM update', status: 'Note', line: 'How the approval step works, version by version.', href: 'insights/ai-review-before-crm-write.html' }],
-    extra: { t: 'paths', audit: 'You know leads go cold, but not where.', build: 'You know where they go cold and want it fixed.' },
     faq: [
       ['Why do B2B leads go cold after the first call?', "Usually nobody owns the next step. Call notes stay in someone's head or inbox, the CRM has no reply deadline, and the follow-up waits for a free afternoon. Fix ownership and the deadline first. Faster drafting only helps once every lead has an owner."],
       ['Can AI write sales follow-ups without sending something wrong?', 'Yes, if it drafts and a person approves. The agent writes the reply from the call notes and the CRM record. Nothing is sent until the owner reads, edits and approves it, and the approval is logged on the record.'],
@@ -166,7 +164,6 @@ export const SOLUTIONS: Solution[] = [
     },
     screen: { app: 'adsai', view: 'today', cap: 'Spendra on Fernwood, a fictional company.' },
     proof: [APP.adsai, CASE.engine],
-    extra: { t: 'paths', audit: 'You do not know which campaigns bring pipeline.', build: 'You know the ad account and the CRM do not share an ID.' },
     faq: [
       ['How do I know which ad campaigns bring pipeline, not just clicks?', 'Give every lead the campaign ID at the form and keep it on the CRM record through every stage. Then pipeline per campaign is a standard CRM report. Without that ID, platform conversions and CRM deals will never match.'],
       ['Why does Google Ads report more conversions than my CRM?', 'The platform counts its own conversions in its own window, often including people who never became leads. The CRM counts records. Both can be correct and still disagree, so decide which one answers which question.'],
@@ -341,12 +338,6 @@ export const SOLUTIONS: Solution[] = [
     ],
   },
 ];
-
-/** The two paths a problem page offers (TRESC-HOME.md 5.3). Durations and prices wait for Wojciech, so they are not here. */
-export const PATHS = {
-  audit: { label: '01 · Audit', h: 'Find where revenue leaks', items: ['A map of your funnel, tools and owners', 'Your costliest leaks, ranked', 'A plan in the order to fix them'], keep: 'The audit and the plan', cta: 'Start with an audit' },
-  build: { label: '02 · Build', h: 'Fix the leak with a working system', items: ['Built inside your CRM, ads and forms', 'Agents that draft, people who approve', 'Tested on your data, handed over with docs'], keep: 'The system and its code', cta: 'Book a call' },
-};
 
 /** schema.org data for a problem page (FAQPage, BreadcrumbList) or, without a slug, for the index. */
 export function jsonLd(slug?: string): object[] {
