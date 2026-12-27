@@ -2,7 +2,7 @@
 title: "Umzug zu Cloudflare: mehr als nur Hosting"
 description: "Der Umzug zu Cloudflare Pages ist einfach. Oft übersehen wird der kostenlose Unterbau für Sicherheit und Identität: Zero Trust, Access, Tunnel und WAF."
 publishedAt: "2026-05-18"
-updatedAt: "2026-05-18"
+updatedAt: "2026-12-27"
 tags:
   - Cloudflare
   - Zero Trust
@@ -78,11 +78,11 @@ Bleibt das Hosting bei Cloudflare, sind DNS, CDN, WAF, Zero Trust Access und das
 
 Läuft eine Domain über den Proxy von Cloudflare (die orange Wolke in den DNS-Einstellungen), greift der DDoS-Schutz auf L3 und L4 sofort. Er lässt sich weder konfigurieren noch abwählen und ist für den gesamten Verkehr über den Proxy standardmäßig aktiv. Das Netz von Cloudflare fängt volumetrische Angriffe ab, bevor sie den Ursprungsserver erreichen.
 
-DDoS-Schutz auf Layer 7, also die Abwehr von HTTP-Fluten, gibt es über die verwalteten WAF-Regeln ebenfalls im kostenlosen Tarif. Sie decken gängige Angriffsmuster ab: SQLi, XSS, bekannte Exploits und IP-Bereiche bekannter Angreifer.
+DDoS-Schutz auf Layer 7, also die Abwehr von HTTP-Fluten, gibt es ebenfalls im kostenlosen Tarif. Die WAF ist eine eigene Funktion: Kostenlos bekommen Sie das Free Managed Ruleset von Cloudflare, das vor schweren und häufig ausgenutzten Schwachstellen schützt. Die vollständigen verwalteten Regeln und das OWASP-Regelwerk gibt es ab dem Pro-Tarif.
 
 Bot Fight Mode ist eine Einstellung mit einem Klick, die bekannte Bot-Infrastruktur auf die Probe stellt. Für ein statisches Portfolio ist der Effekt klein, denn es gibt kein Login-Formular zum Durchprobieren und keinen API-Endpunkt zum Abgreifen. Einschalten lohnt sich trotzdem: Bot-Verkehr bläht die Statistik auf, verbraucht Bandbreite und sucht manchmal nach Pfaden, die es nicht gibt.
 
-Rate Limiting ist im kostenlosen Tarif einfach gehalten: eine einzige Regel mit bis zu 100.000 Anfragen in zehn Minuten. Für eine persönliche Website deckt das die realistische Bedrohung ab. Für eine Anwendung mit viel Verkehr brauchen Sie den Pro-Tarif oder mehr.
+Rate Limiting ist im kostenlosen Tarif einfach gehalten: eine einzige Regel, die Anfragen in einem Fenster von 10 Sekunden zählt. Für eine persönliche Website reicht das. Für eine Anwendung mit viel Verkehr brauchen Sie den Pro-Tarif oder mehr.
 
 Ein Verhalten sollten Sie kennen: Schalten Sie im Cloudflare-Dashboard „Block AI bots“ ein, schreibt es `Disallow`-Regeln für ClaudeBot, GPTBot, Google-Extended und andere in eine künstliche robots.txt und überschreibt damit die robots.txt aus Ihrem Repository. Das war die Ursache des Problems mit der KI-Indexierung aus dem vorigen Artikel. Die Lösung: den Schalter ausstellen und die robots.txt aus dem Repository entscheiden lassen.
 
@@ -121,10 +121,10 @@ cloudflared tunnel login
 cloudflared tunnel create my-tunnel
 cloudflared tunnel route dns my-tunnel staging.example.com
 cloudflared tunnel run --url http://localhost:3000 my-tunnel`}
-  caption="Benannte Tunnel behalten denselben Hostnamen auf Dauer, anders als im kostenlosen Tarif von ngrok."
+  caption="Ein benannter Tunnel behält denselben Hostnamen, auf Ihrer eigenen Domain."
 />
 
-Der Tunnel bleibt bestehen und endet nicht mit der Sitzung. Im kostenlosen Tarif von ngrok schließt der Tunnel, sobald der Prozess stoppt, und jeder Neustart bringt eine neue URL. Ein benannter Cloudflare Tunnel behält denselben Hostnamen auf Dauer.
+Ein benannter Cloudflare Tunnel behält denselben Hostnamen auf Ihrer eigenen Domain, auch nach einem Neustart. Der kostenlose Tarif von ngrok gibt Ihnen ebenfalls eine feste, aber zugewiesene Adresse. Eine eigene Domain können Sie dort nicht verwenden.
 
 Typische Fälle:
 
@@ -132,7 +132,7 @@ Typische Fälle:
 - **Demo ohne Infrastruktur.** Die App lokal starten, die öffentliche URL weitergeben, den Tunnel danach schließen.
 - **Selbst gehostete Dienste im privaten Netz.** Ein Raspberry Pi oder Heimserver mit Home Assistant, Jellyfin oder einer eigenen API ist über eine saubere Domain erreichbar, ohne öffentliche IP und ohne Portweiterleitung.
 
-Im Vergleich zu ngrok ist Cloudflare Tunnel kostenlos, dauerhaft, ohne Bandbreitengrenze und direkt mit den Access-Regeln verbunden. Mit zwei Änderungen an der Konfiguration setzen Sie eine Anmeldung vor einen Tunnel.
+Im kostenlosen Tarif von ngrok ist außerdem bei 1 GB ausgehenden Daten im Monat Schluss. Cloudflare Tunnel ist kostenlos und direkt mit den Access-Regeln verbunden. Mit zwei Änderungen an der Konfiguration setzen Sie eine Anmeldung vor einen Tunnel.
 
 ---
 
