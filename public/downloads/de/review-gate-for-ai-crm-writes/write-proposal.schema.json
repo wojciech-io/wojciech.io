@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.test/schemas/write-proposal.schema.json",
+  "title": "Schreibvorschlag für das CRM",
+  "description": "Was ein AI-Schritt an eine prüfende Person übergeben darf. Es ist ein Vorschlag, nie ein Schreibvorgang. Jedes ausgefüllte Feld trägt einen Beleg; ein Feld ohne Beleg ist leer und steht als Lücke in der Liste.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["proposal_id", "revision", "source", "destination", "fields", "gaps", "proposed_action"],
+  "properties": {
+    "proposal_id": { "type": "string", "minLength": 1 },
+    "revision": { "type": "integer", "minimum": 1, "description": "Steigt mit jeder Änderung. Eine Freigabe gilt für eine Version." },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "ref"],
+      "properties": {
+        "type": { "enum": ["inbound_enquiry", "meeting_transcript", "email_thread", "other"] },
+        "ref": { "type": "string", "description": "Fester Verweis auf den Originaltext, damit man ihn später öffnen kann." }
+      }
+    },
+    "destination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["system", "object", "operation", "record_id"],
+      "properties": {
+        "system": { "type": "string" },
+        "object": { "enum": ["lead", "contact", "company", "deal", "note"] },
+        "operation": { "enum": ["create", "update"] },
+        "record_id": { "type": ["string", "null"], "description": "Null nur, wenn operation den Wert create hat." }
+      }
+    },
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["field", "value", "status", "evidence"],
+        "properties": {
+          "field": { "type": "string", "description": "Muss auf der Liste erlaubter Felder des Ziels stehen. Alles andere wird abgewiesen." },
+          "value": { "type": ["string", "number", "boolean", "null"] },
+          "status": { "enum": ["observed", "inferred", "missing"] },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["source_ref", "speaker", "excerpt"],
+              "properties": {
+                "source_ref": { "type": "string" },
+                "speaker": { "enum": ["buyer", "seller", "system"], "description": "Wer es gesagt hat. Der Eindruck eines Verkäufers ist keine Aussage des Käufers." },
+                "excerpt": { "type": "string", "minLength": 1, "description": "Wörtlicher Text aus der Quelle. Ein Skript prüft, ob er dort steht." }
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "status": { "const": "missing" } } },
+            "then": { "properties": { "value": { "const": null }, "evidence": { "maxItems": 0 } } }
+          },
+          {
+            "if": { "properties": { "status": { "enum": ["observed", "inferred"] } } },
+            "then": { "properties": { "evidence": { "minItems": 1 }, "value": { "not": { "const": null } } } }
+          },
+          {
+            "if": { "properties": { "status": { "const": "observed" } } },
+            "then": { "properties": { "evidence": { "items": { "properties": { "speaker": { "enum": ["buyer", "system"] } } } } } }
+          }
+        ]
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["field", "question"],
+        "properties": {
+          "field": { "type": "string" },
+          "question": { "type": "string", "description": "Was man den Käufer fragt, um dieses Feld zu füllen." }
+        }
+      }
+    },
+    "proposed_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["summary", "idempotency_key"],
+      "properties": {
+        "summary": { "type": "string", "description": "Ein Satz, der genau die Aktion beschreibt, die freigegeben wird." },
+        "idempotency_key": { "type": "string", "description": "Gleicher Schlüssel, gleicher Schreibvorgang, ein Datensatz. Eine wiederholte Anfrage kann keinen zweiten anlegen." }
+      }
+    },
+    "approval": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["approved_by", "approved_at", "approved_revision"],
+      "properties": {
+        "approved_by": { "type": "string" },
+        "approved_at": { "type": "string", "format": "date-time" },
+        "approved_revision": { "type": "integer", "minimum": 1 }
+      },
+      "description": "Füllt die prüfende Person aus, nie das Modell. Der Schreibdienst lehnt ab, wenn approved_revision nicht gleich revision ist."
+    }
+  }
+}

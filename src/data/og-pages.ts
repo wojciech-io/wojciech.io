@@ -1,3 +1,6 @@
+import { chromeText } from './chrome';
+import { nowCopy } from './now';
+
 export interface OGPageMeta {
   title: string;
   eyebrow: string;
@@ -35,11 +38,6 @@ export const OG_PAGES: Record<string, OGPageMeta> = {
     title: 'AI & GTM Insights · Operator Notes',
     eyebrow: 'Insights',
     description: 'Field notes on AI systems, GTM architecture, and revenue design.',
-  },
-  now: {
-    title: "What I'm Working On Now",
-    eyebrow: 'Now',
-    description: 'Current focus: systems, clients, reading, and thinking.',
   },
   resources: {
     title: 'Resources · Tools and Templates for Operators',
@@ -135,12 +133,6 @@ export const OG_PAGES: Record<string, OGPageMeta> = {
     eyebrow: 'رؤى',
     description: 'ملاحظات ميدانية عن أنظمة الذكاء الاصطناعي ومعمارية GTM وتصميم الإيراد.',
   },
-  'ar-now': {
-    lang: 'ar',
-    title: 'ما الذي أعمل عليه الآن',
-    eyebrow: 'الآن',
-    description: 'التركيز الحالي: الأنظمة، والعملاء، والقراءة، والتفكير.',
-  },
   'ar-stack': {
     lang: 'ar',
     title: 'تقنيات الإنتاج · على ماذا بُني هذا فعلًا',
@@ -178,6 +170,15 @@ export const OG_PAGES: Record<string, OGPageMeta> = {
     description: 'AI-native revenue operator. أنظمة إيراد لشركات B2B SaaS.',
   },
 };
+
+for (const [lang, t] of Object.entries(nowCopy)) {
+  OG_PAGES[lang === 'en' ? 'now' : `${lang}-now`] = {
+    title: t.h1.replace(/\.$/, ''),
+    eyebrow: chromeText(lang as keyof typeof nowCopy)('Now'),
+    description: t.lead,
+    ...(lang === 'ar' && { lang: 'ar' as const }),
+  };
+}
 
 /** The set of page slugs that will be pre-rendered by getStaticPaths. */
 export const OG_PAGE_SLUGS = Object.keys(OG_PAGES) as (keyof typeof OG_PAGES)[];

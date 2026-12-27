@@ -1,0 +1,463 @@
+---
+title: "Come ho rifatto il mio sito con Claude Code e Codex"
+seoTitle: "Come ho rifatto il mio sito con Claude Code e Codex"
+description: "Tutta la migrazione da Framer ad Astro e Cloudflare Pages con agenti AI: cosa ho diretto io, cosa hanno costruito loro e dove la persona ha contato davvero."
+publishedAt: "2026-05-14"
+updatedAt: "2026-05-18"
+tags:
+  - AI
+  - Codex
+  - Claude Code
+  - Cloudflare
+  - Astro
+  - Terraform
+  - i18n
+tldr:
+  - "È stata una migrazione vera: da un portfolio dell'epoca di Framer a un sistema versionato con Astro e Cloudflare Pages."
+  - "A guidare il lavoro è stata una persona nel ruolo di product owner: direzione, gusto, perimetro, critica, approvazioni e decisioni finali sono rimasti a me."
+  - "Claude Code ha gestito i blocchi di costruzione più grandi. Codex ha gestito correzioni mirate, QA, controlli sul deploy e verifica in produzione."
+  - "Cloudflare Pages era adatto perché il sito è statico, DNS e hosting dovevano essere semplici e la verifica del deploy doveva essere ripetibile."
+  - "La configurazione dell'infrastruttura (CF Pages, regole dei branch, dominio) è gestita con Terraform, non con le dashboard."
+  - "Più agenti che lavorano in parallelo su branch separati hanno bisogno di un livello di coordinamento. Regole sui nomi, CI e CODEOWNERS formano quel livello."
+  - "Il risultato è un sistema di portfolio facile da mantenere: sito pubblico, app, articoli, prove, percorso di contatto e una base per quello che verrà."
+featured: false
+draft: false
+locale: "it"
+translationOf: "astro-cloudflare-pages-portfolio-ai-workflow"
+coverType: builder
+coverImage: "/images/insights/astro-cloudflare-pages-portfolio-ai-workflow.webp"
+faq:
+  - q: "Gli agenti AI possono costruire un intero sito da soli?"
+    a: "Hanno scritto la maggior parte di questo, ma non hanno deciso che cosa dovesse essere. Io ho dato la direzione, scelto cosa pubblicare, controllato gli screenshot e approvato ogni rilascio."
+  - q: "Come eviti che due agenti di programmazione si sovrascrivano a vicenda?"
+    a: "Non far mai lavorare due agenti sullo stesso branch nello stesso momento. Ognuno ha il proprio branch con un prefisso che mostra chi l'ha creato, e ogni modifica arriva su main con una pull request."
+  - q: "Perché ospitare un sito Astro su Cloudflare Pages?"
+    a: "Il sito è per lo più statico, quindi basta una build semplice. Anche hosting, DNS, HTTPS e redirect stanno in un solo posto. Per un'app Next.js con rendering sul server guarderei Vercel."
+  - q: "Perché tenere le impostazioni di Cloudflare in Terraform?"
+    a: "Delle impostazioni cambiate a mano in una dashboard si perde facilmente traccia. Terraform mostra la differenza prima che tu la applichi, e la configurazione ha una cronologia nel repository."
+sources:
+  - url: "https://developers.google.com/search/docs/specialty/international/localized-versions?hl=en"
+    quote: "Each language version must list itself as well as all other language versions."
+    claim: "Every language version needs hreflang links to all versions"
+    checkedAt: "2026-12-27"
+  - url: "https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-protected-branches/about-protected-branches"
+    quote: "Protected branches are also available in public and private repositories with GitHub Pro"
+    claim: "Branch protection on a private repository needs a paid GitHub plan"
+    checkedAt: "2026-12-27"
+---
+
+Questo è il caso di studio che accompagna [Un agente GTM per outbound e CRM](/it/insights/how-to-build-gtm-ai-agent-outbound-crm/). Quel primo articolo smonta un agente GTM. Questo racconta come è stato ricostruito il sistema del portfolio.
+
+Il sito pubblico è [wojciech.io](https://wojciech.io/). Il portfolio in forma di app è app.wojciech.io. Lo scopo era far sentire entrambi come parti di un unico sistema: posizionamento pubblico, prove pubblicate, app, CV, testi, contatti e futuri casi di studio.
+
+Il risultato non è stato un sito nato da un solo prompt. È stato un processo di costruzione ordinato, con agenti AI, codice, revisione, controlli sul deploy e uno strato di gusto molto umano.
+
+---
+
+## Perché rifarlo
+
+Il portfolio ha attraversato diverse epoche tecnologiche. Anni fa era più vicino al mondo WordPress: abbastanza flessibile per pubblicare, ma più pesante di quanto serva a uno spazio di lavoro personale. Poi sono passato a Framer, che aveva senso quando la priorità erano velocità visiva, rifinitura e modifiche rapide.
+
+Questa ricostruzione è stata il passo successivo: da un costruttore visuale di siti a un sistema su Cloudflare Pages che parte dal codice e si costruisce con l'aiuto degli agenti.
+
+La versione dell'epoca di Framer era utile, ma al sistema stava ormai stretta.
+
+La nuova versione doveva fare di più che presentare una biografia:
+
+<TwoUp
+  left={{ title: 'Prima (Framer)', items: ['Costruttore visuale, modifiche rapide', 'Nessuna versione, nessuna cronologia Git', 'MDX limitato, niente content collections', 'Una sola superficie, difficile da estendere'] }}
+  right={{ title: 'Dopo (Astro + CF)', items: ['Prima il codice, modificabile dagli agenti', 'Cronologia Git completa, anteprime per branch', 'Articoli MDX, 44 componenti propri', 'Sette superfici, un solo sistema'] }}
+/>
+
+Il cambiamento principale è stato passare da "sito come pagina" a "portfolio come superficie di lavoro".
+
+---
+
+## Il mio ruolo nel processo
+
+Il ruolo più importante non è stato quello di Claude Code né quello di Codex. È stato quello della persona che decideva.
+
+Il mio compito era:
+
+- definire che cosa dovesse diventare il sito;
+- decidere quali vecchi contenuti tenere, riscrivere, reindirizzare o eliminare;
+- dare la direzione visiva;
+- tenere il sistema vicino al portfolio in forma di app;
+- respingere i testi generici dell'AI;
+- decidere quali prove fossero abbastanza solide da pubblicare;
+- controllare gli screenshot e dirlo quando una sezione non funzionava;
+- approvare la direzione finale del deploy.
+
+Gli agenti hanno accelerato il lavoro, ma il gusto non era loro.
+
+La distinzione conta. Con gli agenti si costruisce in fretta, ma la velocità aiuta solo se qualcuno tiene ferma la direzione.
+
+---
+
+## Perché il codice invece di Framer
+
+Framer è forte quando la priorità sono la composizione visiva e la pubblicazione rapida. In questo progetto la priorità è cambiata.
+
+Mi servivano:
+
+- contenuti versionati;
+- articoli MDX;
+- componenti riutilizzabili;
+- redirect prevedibili;
+- sitemap, RSS, robots, URL canonici e dati strutturati per gli articoli;
+- cronologia Git;
+- build ripetibili;
+- verifica del deploy;
+- un design system che gli agenti potessero correggere senza ricominciare da zero.
+
+A quel punto una base di codice era il centro di controllo migliore.
+
+---
+
+## Perché Cloudflare invece di Vercel
+
+Non è stata una scelta contro Vercel. Vercel è una piattaforma forte, soprattutto per prodotti in Next.js e applicazioni renderizzate sul server.
+
+Per questo progetto Cloudflare Pages era più adatto:
+
+- il sito pubblico è per lo più statico;
+- Astro produce una build semplice;
+- DNS e dominio personalizzato facevano già parte del lancio;
+- HTTPS, hosting ai margini della rete, redirect e verifica del dominio potevano stare vicini;
+- Cloudflare Web Analytics dava visibilità sufficiente senza aggiungere uno stack di analisi più pesante;
+- anche il portfolio in forma di app aveva bisogno di una verifica semplice del dominio personalizzato.
+
+La decisione è stata pragmatica: usare la piattaforma che corrisponde alla forma del sito.
+
+<Callout type="tip" title="L'argomento per tenere tutto insieme">
+Quando DNS, CDN, WAF, hosting e verifica del deploy sono sulla stessa piattaforma, restano da gestire una dashboard e un'API. In un altro articolo ho scritto di tutto lo [stack di sicurezza e identità che arriva con Cloudflare](/it/insights/cloudflare-migration-zero-trust-free-tier/).
+</Callout>
+
+---
+
+## Lo stack
+
+Lo stack finale è volutamente semplice:
+
+```text
+Astro                       : framework
+Tailwind CSS                : stili e design token
+MDX content collections     : articoli e contenuti strutturati
+GitHub                      : fonte di verità, CI, CODEOWNERS
+GitHub Actions              : controllo della build a ogni push e PR
+Cloudflare Pages            : hosting, anteprime per branch, dominio personalizzato
+Cloudflare DNS              : DNS, HTTPS, prestazioni ai margini della rete
+Cloudflare Web Analytics    : analisi leggera
+Terraform (CF provider v4)  : infrastruttura come codice per tutta la configurazione CF
+Playwright                  : verifica nel browser dopo il deploy
+Claude Code                 : grandi blocchi di implementazione, sessioni degli agenti
+Codex                       : correzioni mirate, QA, risoluzione dei conflitti
+```
+
+Astro regge il sito pubblico e il sistema di articoli. Tailwind e i design token reggono il sistema di UI. GitHub è la fonte di verità. Cloudflare Pages serve la produzione. Playwright controlla ciò che il browser mostra davvero.
+
+Terraform gestisce la configurazione di Cloudflare: impostazioni del progetto Pages, regole di deploy per branch, dominio personalizzato. È il livello che in un progetto da soli si salta facilmente e che poi costa caro ricostruire.
+
+Gli strumenti AI fanno parte del flusso di lavoro, non sono l'architettura.
+
+---
+
+## Come è stato diviso il lavoro
+
+La divisione più pulita è stata per ruolo, non per popolarità degli strumenti.
+
+<Tabs labels={['Claude Code', 'Codex', 'Revisione umana']}>
+  <Fragment slot="0">Blocchi di implementazione più grandi: fondamenta, strutture di pagina, componenti, migrazione dei contenuti, modelli di articolo, implementazione estesa delle pagine. Funzionava meglio quando il compito aveva una documentazione chiara e un perimetro definito.</Fragment>
+  <Fragment slot="1">Iterazione tecnica: leggere lo stato attuale del repo, fare correzioni mirate, risolvere conflitti, eseguire build, controllare la UI con l'automazione del browser, verificare la produzione dopo il deploy e sistemare i dettagli dopo la revisione degli screenshot.</Fragment>
+  <Fragment slot="2">Decidere se la UI dava la sensazione giusta, se il testo suonava come me, se una sezione era troppo grande o troppo generica e se il sistema era pronto per la pubblicazione. Gli agenti producevano e correggevano. Io dirigevo e accettavo.</Fragment>
+</Tabs>
+
+---
+
+## Coordinare più agenti
+
+In questo progetto hanno lavorato più agenti contemporaneamente: Claude Code su due account separati, Codex e qualche commit manuale. Questa combinazione ha creato un problema di coordinamento che chi sviluppa da solo non ha.
+
+La soluzione è stata un livello di coordinamento fatto di tre componenti:
+
+### Nomi dei branch in base all'origine
+
+Ogni agente scrive sul proprio branch, mai direttamente su `main`.
+
+```text
+claude/serene-joliot-904970   # Claude Code (nome automatico, da uno dei due account)
+codex/fix-footer-links        # Codex (prefisso con breve descrizione)
+feat/work-page-redesign       # commit manuali di Wojciech
+```
+
+Claude Code crea i worktree in automatico. Codex è configurato per usare il prefisso `codex/`. Così l'origine di ogni modifica si vede nell'elenco dei branch, senza aprire i commit.
+
+### Come convivono gli agenti senza conflitti
+
+La regola chiave: mai due agenti sullo stesso branch nello stesso momento.
+
+In pratica:
+- Claude Code apre un worktree su un nuovo branch, completa un blocco e apre una PR.
+- Codex lavora su un branch separato per QA, correzioni o modifiche mirate.
+- Se entrambe le sessioni hanno toccato lo stesso file, il secondo merge risolve il conflitto nella PR: non in locale e non in modo interattivo.
+
+```mermaid
+flowchart TD
+    CC1["Claude Code\n(account 1)"] -->|"claude/branch-a"| GH
+    CC2["Claude Code\n(account 2)"] -->|"claude/branch-b"| GH
+    CX["Codex"] -->|"codex/patch-x"| GH
+    WL["Wojciech\n(manuale)"] -->|"feat/some-change"| GH
+
+    GH["GitHub\n(main branch)"] --> CI["GitHub Actions CI\nnpm ci + npm run build"]
+    CI -->|"pass"| PR["Pull Request\nrevisione + merge"]
+    PR --> MAIN["main"]
+    MAIN --> CF["Cloudflare Pages\ndeploy in produzione"]
+
+    TF["Terraform"] -->|"gestisce la configurazione"| CF
+    TF -->|"stato nel repo"| GH
+```
+
+### Che cosa tiene in ordine le sessioni
+
+- Ogni sessione finisce con un branch unito o chiuso. Niente feature branch di lunga durata.
+- Dopo il merge il worktree viene rimosso in locale: `git worktree remove`.
+- `terraform plan` dopo ogni modifica nella dashboard CF mostra le divergenze prima che diventino un problema.
+
+---
+
+## Il livello dell'infrastruttura
+
+La configurazione di Cloudflare Pages è gestita interamente con Terraform, non dalla dashboard.
+
+I motivi diventano evidenti solo la prima volta che le impostazioni della dashboard non coincidono con quello che credevi di aver configurato.
+
+La configurazione Terraform copre:
+
+```hcl
+resource "cloudflare_pages_project" "wojciech_io" {
+  name              = "wojciech-io"
+  production_branch = "main"
+
+  source {
+    config {
+      preview_deployment_setting = "custom"
+      preview_branch_includes    = ["claude/**"]  # solo i branch degli agenti hanno un'anteprima
+    }
+  }
+
+  deployment_configs {
+    production {
+      environment_variables = {
+        PUBLIC_CF_BEACON_TOKEN = "..."
+      }
+      compatibility_date = "2026-05-10"
+      usage_model        = "standard"
+      fail_open          = true
+    }
+  }
+}
+
+resource "cloudflare_pages_domain" "wojciech_io_custom" {
+  domain = "wojciech.io"
+}
+```
+
+Lo schema è:
+
+```text
+terraform plan    # mostra che cosa cambierebbe
+terraform apply   # lo applica
+git commit        # la modifica è ora nella cronologia delle versioni
+```
+
+Se la dashboard CF diverge, per un clic manuale, un aggiornamento della piattaforma o una modifica distratta, `terraform plan` mostra la differenza prima che diventi invisibile. Lo stato è salvato nel repo. La configurazione si può rivedere in una PR.
+
+Un caso concreto che ha intercettato: dopo il primo apply, l'API di Cloudflare ha declassato in silenzio `usage_model` da `standard` a `bundled`, ha riportato `compatibility_date` a `2024-01-01` e ha girato `fail_open` su `false`. Senza Terraform quelle modifiche sarebbero rimaste invisibili. Con Terraform, `terraform plan` ha mostrato la divergenza e `terraform apply` ha ripristinato lo stato corretto in due secondi.
+
+---
+
+## Le lingue come decisione di sistema
+
+Il sito esce in tre lingue: inglese, polacco e italiano. La scelta di implementazione è stata voluta e merita di essere documentata come decisione di sistema, non solo come funzione dell'interfaccia.
+
+**URL contro localStorage.** Salvare la lingua attiva in `localStorage` è veloce da implementare, ma rompe la condivisione. Se qualcuno imposta il polacco e condivide un link, chi lo riceve vede quello che dice il proprio `localStorage`: probabilmente l'inglese. Il routing basato sull'URL risolve il problema: `/pl/` e `/it/` sono percorsi reali, condivisibili e indicizzabili. Conta per la SEO e per i link condivisi su canali in cui non controlli lo stato del browser altrui.
+
+**Come funziona l'implementazione.** Invece della i18n completa di Astro con `defineConfig`, ogni versione linguistica è una pagina statica sottile: `/pl/index.astro`, `/it/index.astro`, e ognuna importa lo stesso Layout e gli stessi componenti. Nei componenti, i testi traducibili sono salvati come attributi `data-en`, `data-pl` e `data-it` sugli elementi HTML. Una piccola funzione `setLang()` legge la lingua attiva dal percorso dell'URL e poi sostituisce `textContent` in ogni elemento con quegli attributi. Nessun routing di framework, nessun nuovo rendering di un DOM virtuale: solo una scansione mirata degli attributi al caricamento della pagina.
+
+**Perché non la i18n di `defineConfig`.** Per un sito personale da cinque a dieci pagine, riorganizzare la cartella dei contenuti in sottocartelle per lingua (`/en/`, `/pl/`, `/it/`) creerebbe più lavoro di quanto ne risolva. Le pagine sottili sono più facili da mantenere e non vincolano a una versione di Astro. Il compromesso: questo approccio non cresce bene oltre le quindici o venti pagine.
+
+**`initialLang` e `define:vars`.** Il componente Layout accetta la prop `initialLang`. Viene inserita con la direttiva `define:vars` di Astro, così la lingua rilevata dall'URL ha la precedenza su qualsiasi valore in `localStorage`. In questo modo al primo caricamento di un URL localizzato non compare per un attimo la lingua sbagliata.
+
+**SEO.** Ogni versione linguistica include tag `<link rel="alternate" hreflang="...">` che puntano agli URL canonici di tutte e tre le lingue. È il minimo perché Google colleghi correttamente le versioni.
+
+**Il compromesso sul peso.** I testi di tutte e tre le lingue sono dentro l'HTML di ogni pagina. Per le landing page è accettabile: il peso in più è piccolo e il deploy è più semplice. Per una piattaforma di contenuti con centinaia di articoli non sarebbe l'architettura giusta.
+
+---
+
+## Sicurezza e processo più solidi
+
+Costruire con gli agenti apre una superficie di rischio che chi costruisce da solo non ha. Con più agenti, più account e push automatici, il repository ha bisogno di controlli di processo espliciti.
+
+### Che cosa è stato messo in atto
+
+**CODEOWNERS**
+
+```
+* @wojciechluszczynski
+```
+
+Tutti i file del repo appartengono a una sola persona. GitHub indirizza di conseguenza le richieste di revisione delle PR. È semplice, ma significa che nulla arriva su `main` senza che quella persona sia coinvolta.
+
+**CI a ogni push e PR**
+
+```yaml
+on:
+  push:
+    branches: ["main", "claude/**"]
+  pull_request:
+    branches: ["main"]
+```
+
+Ogni push di un agente avvia una build. Se Claude Code o Codex produce una build Astro rotta, la CI la intercetta prima che la PR possa andare avanti. Il risultato della build dei merge su `main` viene conservato per sette giorni.
+
+**Protezione dei branch**
+
+La protezione dei branch nei repo privati di GitHub richiede GitHub Pro. L'alternativa è stata una regola sui nomi tenuta viva dall'abitudine: gli agenti usano il loro prefisso, le persone usano `feat/` o `fix/`. Basta per un progetto in cui decide una sola persona. Se un giorno il repo diventa pubblico o il team cresce, la protezione dei branch varrà il suo costo.
+
+**Accesso dei crawler AI**
+
+L'impostazione "Block AI bots" di Cloudflare, se attivata dalla dashboard, inserisce regole `Disallow` per ClaudeBot, GPTBot, Google-Extended e altri in un robots.txt sintetico. Quell'impostazione era attiva e bloccava in silenzio l'indicizzazione da parte dell'AI.
+
+La soluzione è stata disattivarla e passare a "Content Signals Policy", che rispetta il `robots.txt` del repo invece di sovrascriverlo. Il `robots.txt` del repo consente esplicitamente tutti i crawler.
+
+Quella singola impostazione era il motivo per cui il sito non compariva nei risultati di ricerca degli assistenti AI, pur essendo ben posizionato su Google.
+
+<Callout type="warning" title="La trappola della dashboard CF">
+"Block AI bots" di Cloudflare è attivo in partenza su molti account. Inserisce in silenzio regole Disallow che azzerano l'indicizzazione da parte dell'AI. Passa a "Content Signals Policy" e controlla l'accesso con il tuo robots.txt.
+</Callout>
+
+---
+
+## Il modello a sprint
+
+Il lavoro è andato avanti a blocchi.
+
+<Steps items={[
+  { title: "Sprint 0: audit e direzione", body: "Inventario del vecchio sito, decisioni sulla migrazione, che cosa ritirare, che cosa il nuovo sito doveva dimostrare." },
+  { title: "Sprint 1: fondamenta", body: "Astro, Tailwind, token, layout, metadati, content collections, componenti riutilizzabili." },
+  { title: "Sprint 2: pagine principali e prove", body: "Home, progetti, sistemi AI, chi sono, schede delle prove, testimonianze, link alle app. Dallo scheletro al racconto." },
+  { title: "Sprint 3: contenuti e lancio", body: "Sistema di articoli, redirect, RSS, sitemap, robots, metadati strutturati, controlli di lancio." },
+  { title: "Sprint 4: rinforzo dopo il lancio", body: "App, CV, stack, cronologia, contatti, interruttori, footer, modalità chiara e scura, coerenza visiva." },
+]} />
+
+L'ultimo sprint è stato importante, perché è lì che un sito diventa un sistema invece di una raccolta di pagine.
+
+---
+
+## Deploy e verifica
+
+Il flusso di deploy è volutamente noioso:
+
+```text
+build
+commit
+push
+deploy
+verifica la produzione
+```
+
+La parte importante è la verifica.
+
+Dopo il deploy i controlli includono:
+
+- il dominio personalizzato restituisce la nuova build?
+- la pagina restituisce `200`?
+- ci sono gli elementi attesi dell'articolo e della UI?
+- `/insights/` elenca gli articoli giusti?
+- l'RSS include il nuovo articolo?
+- desktop e mobile si vedono senza sbordare in orizzontale?
+- il cambio di tema funziona bene?
+- il percorso di contatto mostra lo stato previsto?
+
+Un'anteprima del deploy è utile. La verità sta sul dominio personalizzato.
+
+---
+
+## Il modello di test
+
+I test univano tre livelli.
+
+### Controlli della build
+
+`npm run build` convalida il sito Astro, le content collections, MDX, i percorsi, l'RSS, la sitemap e l'output statico.
+
+### Controlli nel browser
+
+Playwright verifica ciò che viene mostrato davvero:
+
+- layout su desktop;
+- layout su mobile;
+- pagine degli articoli;
+- elenco degli insights;
+- footer e navigazione;
+- passaggio da chiaro a scuro;
+- stato dei contatti;
+- contenuti che sbordano.
+
+### Revisione manuale
+
+La revisione manuale coglie ciò che i controlli automatici non vedono:
+
+- gerarchia visiva;
+- tono;
+- ritmo;
+- se una sezione sembra parte dello stesso prodotto;
+- se la pagina sta diventando troppo generica.
+
+Questa combinazione ha funzionato meglio che affidarsi a un solo strumento.
+
+---
+
+## Che cosa è cambiato
+
+La ricostruzione ha prodotto un sistema di portfolio facile da mantenere:
+
+- [wojciech.io](https://wojciech.io/) è ora un sito Astro su Cloudflare Pages che parte dal codice;
+- app.wojciech.io è più allineato al sito pubblico;
+- gli Insights sono veri articoli MDX con metadati strutturati, RSS, sitemap e URL canonici;
+- la configurazione dell'infrastruttura (progetto Pages, anteprime per branch, dominio, variabili d'ambiente) è gestita con Terraform e versionata;
+- la CI parte a ogni push di qualsiasi agente: nessuna build rotta arriva su `main` senza essere notata;
+- CODEOWNERS indirizza tutte le revisioni delle PR alla persona giusta, qualunque agente abbia aperto la PR;
+- i crawler AI possono accedere al sito: l'impostazione della dashboard Cloudflare che li bloccava è disattivata;
+- più agenti possono lavorare insieme su branch separati senza pestarsi i piedi;
+- il deploy è ripetibile e verificabile sul dominio personalizzato.
+
+Il vero valore non è che l'AI abbia fatto un sito.
+
+Il vero valore è che ora dietro il sito c'è un flusso di lavoro. E anche quel flusso è versionato.
+
+---
+
+## Che cosa riutilizzerei
+
+Lo schema è semplice:
+
+1. Parti dall'obiettivo del prodotto, non dallo strumento.
+2. Lascia a una persona gusto, perimetro e approvazione.
+3. Affida a Claude Code grandi blocchi di implementazione.
+4. Affida a Codex revisione, QA, correzioni e verifica del deploy.
+5. Risolvi i dubbi sulla UI con gli screenshot, non con le opinioni.
+6. Tieni la verifica in produzione dentro il flusso di lavoro.
+7. Aggiungi Terraform dal primo giorno. La configurazione in una dashboard è una divergenza invisibile che aspetta il suo momento.
+8. Usa regole per i nomi dei branch, così si capisce a colpo d'occhio quale agente ha fatto cosa.
+9. Attiva la CI prima di aggiungere il secondo agente. Una build rotta da una sessione automatica è più difficile da notare di una rotta da una persona.
+10. Controlla esplicitamente l'accesso dei crawler. L'interruttore "Block AI bots" della dashboard CF è attivo in partenza su molti account e disattiva in silenzio l'indicizzazione da parte dell'AI.
+11. Togli le parti mobili che non servono invece di aggiungere infrastruttura fine a sé stessa.
+
+Costruire con gli agenti non elimina il giudizio.
+
+Lo rende più importante. E l'ordine nel processo conta di più, non di meno, quando ci sono agenti che fanno push sul tuo repo.
+
+---
+
+**Correlati:** [Cosa ho imparato da più di 10 micro-app con l'AI](/it/insights/how-to-build-micro-saas-with-ai-tools/) · [Un agente GTM per outbound e CRM](/it/insights/how-to-build-gtm-ai-agent-outbound-crm/)

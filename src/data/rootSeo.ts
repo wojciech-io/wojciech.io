@@ -13,9 +13,9 @@ export const ROOT_DESCRIPTIONS: Record<string, Record<PreviewLocaleKey, string>>
     es: 'Veinte años en marketing, growth y GTM, de la comunicación municipal al SaaS B2B. Puestos, empresas y lo que hago ahora.',
     it: 'Vent’anni di marketing, growth e GTM, dalla comunicazione di un comune al SaaS B2B. Ruoli, aziende e quello che faccio oggi.',
     dk: 'Tyve år med marketing, growth og GTM, fra kommunal kommunikation til B2B SaaS. Roller, virksomheder og hvad jeg laver nu.',
-    no: 'Tjue år med markedsføring, growth og GTM, fra kommunal kommunikasjon til B2B SaaS. Roller, selskaper og hva jeg gjør nå.',
+    no: 'Tjue år med markedsføring og GTM, fra kommunal kommunikasjon til B2B SaaS. Alle roller og selskaper, og verktøyene jeg bruker.',
     jp: 'マーケティング、グロース、GTMに20年。自治体の広報からB2B SaaSまでの役職と企業、そして現在の仕事を紹介します。',
-    ar: 'عشرون عامًا في التسويق والنمو وGTM، من التواصل البلدي إلى شركات B2B SaaS. المناصب والشركات وما أعمل عليه اليوم.',
+    ar: 'عشرون عامًا في التسويق والنمو وGTM، من المكتب الصحفي للبلدية إلى شركات B2B SaaS في خمسة أسواق. المناصب والشركات والأدوات وما أعمل عليه اليوم.',
   },
   'cases.html': {
     en: 'Companies I worked for and systems I built: what was broken, what I changed and what can be checked.',
@@ -26,7 +26,7 @@ export const ROOT_DESCRIPTIONS: Record<string, Record<PreviewLocaleKey, string>>
     dk: 'Virksomheder, jeg har arbejdet for, og systemer, jeg har bygget: hvad der ikke virkede, hvad jeg ændrede, og hvad der kan efterprøves.',
     no: 'Selskaper jeg har jobbet for, og systemer jeg har bygget: hva som ikke virket, hva jeg endret, og hva som kan etterprøves.',
     jp: '働いてきた企業と、つくってきたシステム。何が壊れていたか、何を変えたか、何を確認できるかをまとめています。',
-    ar: 'شركات عملت فيها وأنظمة بنيتها: ما الذي كان معطّلًا، وما الذي غيّرته، وما الذي يمكن التحقق منه.',
+    ar: 'الشركات التي عملت فيها والأنظمة التي بنيتها، وما غيّرته فيها وما يمكن التحقق منه.',
   },
   'contact.html': {
     en: 'Book a 30-minute call or describe the problem in a short form. I read every message myself.',
@@ -45,10 +45,10 @@ export const ROOT_DESCRIPTIONS: Record<string, Record<PreviewLocaleKey, string>>
     de: 'Arbeitsdateien für GTM, Growth und Marketing: Checklisten, Vorlagen, Prompts und kleine Apps zum Öffnen und Kopieren.',
     es: 'Archivos de trabajo para GTM, growth y marketing: listas, plantillas, prompts y pequeñas apps para abrir y copiar.',
     it: 'File di lavoro per GTM, growth e marketing: checklist, modelli, prompt e piccole app da aprire e copiare.',
-    dk: 'Arbejdsfiler til GTM, growth og marketing: tjeklister, skabeloner, prompts og små apps, du kan åbne og kopiere.',
-    no: 'Arbeidsfiler for GTM, growth og markedsføring: sjekklister, maler, prompter og små apper du kan åpne og kopiere.',
+    dk: 'Her ligger mine arbejdsfiler til GTM og growth: tjeklister, skabeloner, prompts og små apps, som du frit kan åbne og kopiere.',
+    no: 'Arbeidsfiler for GTM, growth og markedsføring: sjekklister, maler, prompter, workflows, repoer og små apper du kan åpne og kopiere.',
     jp: 'GTM、グロース、マーケティングの実務ファイル。チェックリスト、テンプレート、プロンプト、小さなアプリを開いてそのまま使えます。',
-    ar: 'ملفات عمل لـGTM والنمو والتسويق: قوائم تحقق وقوالب وأوامر وتطبيقات صغيرة يمكنك فتحها ونسخها.',
+    ar: 'ملفات عمل لـ GTM والنمو والتسويق: قوائم فحص وقوالب وموجّهات وتطبيقات صغيرة يمكنك فتحها ونسخها.',
   },
   'stack.html': {
     en: 'The tools I use for CRM, outbound, analytics, content and code, and what each one is for.',
@@ -59,7 +59,7 @@ export const ROOT_DESCRIPTIONS: Record<string, Record<PreviewLocaleKey, string>>
     dk: 'De værktøjer, jeg bruger til CRM, outbound, analyse, indhold og kode, og hvad hvert af dem er til.',
     no: 'Verktøyene jeg bruker til CRM, outbound, analyse, innhold og kode, og hva hvert av dem er til.',
     jp: 'CRM、アウトバウンド、分析、コンテンツ、コードに使っているツールと、それぞれの役割。',
-    ar: 'الأدوات التي أستخدمها لإدارة علاقات العملاء والتواصل المباشر والتحليلات والمحتوى والبرمجة، ووظيفة كل منها.',
+    ar: 'الأدوات التي أستخدمها في CRM والتواصل المباشر والتحليلات والمحتوى والبرمجة، ووظيفة كل منها.',
   },
 };
 
@@ -98,7 +98,7 @@ export const ROOT_TITLES: Record<string, Record<PreviewLocaleKey, string>> = {
     de: 'Fallstudien: Unternehmen und gebaute Systeme',
     es: 'Casos: empresas y sistemas que construí',
     it: 'Case study: aziende e sistemi che ho costruito',
-    dk: 'Cases: virksomheder og systemer, jeg har bygget',
+    dk: 'Cases: virksomheder og systemer, jeg har arbejdet med',
     no: 'Caser: selskaper og systemer jeg har bygget',
     jp: '事例：働いた企業とつくったシステム',
     ar: 'دراسات الحالة: الشركات والأنظمة التي بنيتها',

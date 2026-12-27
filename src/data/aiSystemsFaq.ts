@@ -55,37 +55,37 @@ export const AI_SYSTEMS_FAQ: Record<LocaleKey | 'en' | 'ar', PageFaq> = {
   dk: {
     heading: 'Det spørger folk om først',
     items: [
-      { question: 'Erstatter det folk på mit team?', answer: 'Nej. Det fjerner det arbejde, de ikke burde lave. Gevinsten kommer fra fordeling af leads, berigelse af data, udkast og rapportering, ikke fra fyringer.' },
+      { question: 'Erstatter det folk på mit team?', answer: 'Nej, det fjerner det manuelle arbejde, de ikke burde bruge tid på. Gevinsten kommer fra fordeling af leads, berigelse af data, udkast og rapportering.' },
       { question: 'Vi prøvede et AI-værktøj, og det blev ikke til noget. Hvorfor skulle det være anderledes nu?', answer: 'Fordi værktøjerne ikke er problemet. AI oven på et CRM, der ikke fungerer, producerer bare vrøvl hurtigere. Først bliver dataene bragt i orden, så arbejdsgangen, og til sidst kommer modellen.' },
       { question: 'Hvad koster det i drift?', answer: 'Mindre, end de fleste teams regner med, og du får driftsprisen, før vi bygger. Hvis arbejdsgangen ikke kan betale for sig selv, bliver den ikke bygget.' },
-      { question: 'Er vores data sikre?', answer: 'Data, der kan identificere en kunde, kommer ikke ind i en tredjeparts model uden dit ja. Hvor det er et krav, bliver arbejdsgangen designet efter det fra starten.' },
+      { question: 'Er vores data sikre?', answer: 'Data, der kan identificere en kunde, ryger ikke ind i en tredjepartsmodel uden dit ja. Når det er et krav, bygger jeg arbejdsgangen efter det fra starten.' },
     ],
   },
   no: {
     heading: 'Dette spør folk om først',
     items: [
-      { question: 'Erstatter dette folk på teamet mitt?', answer: 'Nei. Det fjerner arbeidet de ikke burde gjøre. Gevinsten kommer fra fordeling av leads, berikelse av data, utkast og rapportering, ikke fra nedbemanning.' },
-      { question: 'Vi prøvde et AI-verktøy, og det ble ingenting av det. Hvorfor skulle det bli annerledes nå?', answer: 'Fordi verktøyene ikke er problemet. AI oppå et CRM som ikke fungerer, produserer bare tull raskere. Først blir dataene satt i orden, så arbeidsflyten, og til slutt kommer modellen.' },
+      { question: 'Erstatter dette folk på teamet mitt?', answer: 'Nei, det fjerner oppgavene de ikke burde bruke tid på. Du sparer tid på fordeling av leads, berikelse av data, utkast og rapportering.' },
+      { question: 'Vi prøvde et AI-verktøy, og det ble ingenting av det. Hvorfor skulle det bli annerledes nå?', answer: 'Verktøyene er sjelden problemet. AI oppå et rotete CRM produserer bare tull raskere. Først rydder jeg i dataene og arbeidsflyten, før jeg kobler på modellen.' },
       { question: 'Hva koster det i drift?', answer: 'Mindre enn de fleste team regner med, og du får driftskostnaden før vi bygger. Hvis arbeidsflyten ikke kan betale for seg selv, blir den ikke bygget.' },
-      { question: 'Er dataene våre trygge?', answer: 'Data som kan identifisere en kunde, går ikke inn i en tredjeparts modell uten ditt ja. Der det er et krav, blir arbeidsflyten utformet rundt det fra starten.' },
+      { question: 'Er dataene våre trygge?', answer: 'Data som kan identifisere en kunde, går ikke inn i en ekstern modell uten at du godkjenner det. Der det er et krav, bygger jeg arbeidsflyten rundt det fra start.' },
     ],
   },
   jp: {
     heading: '最初によく聞かれること',
     items: [
-      { question: 'チームの人員を置き換えることになりますか？', answer: 'いいえ。本来やるべきではない作業をなくします。効果が出るのは、リードの振り分け、データの補完、下書き、レポート作成であり、人員削減ではありません。' },
-      { question: '以前AIツールを試しましたが、成果が出ませんでした。今回は何が違うのですか？', answer: '問題はツールではないからです。壊れたCRMにAIを載せても、でたらめが速く出てくるだけです。まずデータを直し、次にワークフロー、最後にモデルを入れます。' },
-      { question: '運用にはいくらかかりますか？', answer: '多くのチームの予想より少なく済みます。運用コストは作り始める前にお伝えします。元が取れないワークフローは作りません。' },
-      { question: '私たちのデータは安全ですか？', answer: '顧客を特定できる情報を、許可なく外部のモデルに渡すことはありません。それが条件になる場合は、最初からそれを前提にワークフローを設計します。' },
+      { question: 'チームの人員を置き換えることになりますか？', answer: 'いいえ。本来やるべきではない作業をなくします。リードの振り分けやデータの補完、下書き、レポート作成を任せることで効果が出ます。' },
+      { question: '以前AIツールを試しましたが、成果が出ませんでした。今回は何が違うのですか？', answer: '始める順番が違います。壊れたCRMにAIを載せても、でたらめが速く出てくるだけです。まずデータを直し、次にワークフローを整え、最後にモデルを入れます。' },
+      { question: '運用にはいくらかかりますか？', answer: '予想より少なく済みます。運用コストは作り始める前にお伝えします。元が取れないワークフローは作りません。' },
+      { question: '私たちのデータは安全ですか？', answer: '顧客を特定できる情報を、許可なく外部のモデルに渡すことはありません。そうした条件がある場合は、最初からそれを前提にワークフローを設計します。' },
     ],
   },
   ar: {
     heading: 'أول ما يسألني عنه الناس',
     items: [
       { question: 'هل سيحلّ هذا محلّ أشخاص في فريقي؟', answer: 'لا. إنه يزيل عنهم العمل الذي لا ينبغي أن يقوموا به. يأتي المكسب من توزيع العملاء المحتملين وإثراء البيانات وكتابة المسودات وإعداد التقارير، لا من تقليص عدد الموظفين.' },
-      { question: 'جرّبنا أداة ذكاء اصطناعي ولم تصل إلى شيء. لماذا سيختلف الأمر الآن؟', answer: 'لأن المشكلة ليست في الأدوات. الذكاء الاصطناعي فوق CRM معطوب ينتج هراءً أسرع. تُصلَح البيانات أولًا، ثم سير العمل، ثم يأتي النموذج.' },
-      { question: 'كم تكلفة التشغيل؟', answer: 'أقل مما تتوقعه معظم الفرق، وأخبرك بتكلفة التشغيل قبل أن نبدأ البناء. إذا لم يغطِّ سير العمل تكلفته، فلن يُبنى.' },
-      { question: 'هل بياناتنا آمنة؟', answer: 'لا تدخل أي بيانات تكشف هوية عميل إلى نموذج طرف ثالث دون موافقتك. وحيث يكون ذلك قيدًا، يُصمَّم سير العمل على أساسه من البداية.' },
+      { question: 'جرّبنا أداة ذكاء اصطناعي سابقًا ولم تنفع. ما الذي سيتغير الآن؟', answer: 'تشغيل الذكاء الاصطناعي فوق CRM معطوب يضاعف الأخطاء فقط. نبدأ بإصلاح البيانات، ثم مسار العمل، وبعدها نضيف النموذج.' },
+      { question: 'كم تكلفة التشغيل؟', answer: 'أقل مما تتوقعه معظم الفرق. أحدد لك تكلفة التشغيل قبل أن نبدأ، وإذا لم يغطِّ مسار العمل تكلفته فلن نبنيه.' },
+      { question: 'هل بياناتنا آمنة؟', answer: 'لا تصل أي بيانات تعرّف بهوية عملائك إلى نموذج خارجي دون موافقتك. وإذا كان لديك قيد أمني، أصمّم مسار العمل حوله من البداية.' },
     ],
   },
 };

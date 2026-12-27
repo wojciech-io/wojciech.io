@@ -78,7 +78,7 @@ const targets = [
   { id: 'growthhub', from: 'public/images/work/growthhub.webp' },
   { id: 'klaro', from: 'public/images/work/klaro.webp' },
   { id: 'wojciech-coach', from: 'public/images/work/wojciech-coach.webp' },
-  { id: 'academy', from: 'public/images/work/academy.webp' },
+  { id: 'academy', from: 'public/images/work/academy.webp', position: 'centre' },
 
   // Open-source repo: the GitHub page is the artifact, but it renders as GitHub
   // chrome rather than as the work. Use the case-study art instead.
@@ -87,8 +87,8 @@ const targets = [
 
 await mkdir(OUT, { recursive: true });
 
-const toThumb = (buf) =>
-  sharp(buf).resize(THUMB_W, THUMB_H, { fit: 'cover', position: 'top' }).webp({ quality: 82 }).toBuffer();
+const toThumb = (buf, position = 'top') =>
+  sharp(buf).resize(THUMB_W, THUMB_H, { fit: 'cover', position }).webp({ quality: 82 }).toBuffer();
 
 // Tile N images across one landscape thumb: each pane gets an equal slice, is
 // scaled to fit (never cropped, so no screen loses its edges), and sits on a
@@ -140,7 +140,7 @@ for (const t of locals) {
     await access(src);
     // Optional crop (e.g. to remove chrome or a client name) before thumbnailing.
     const input = t.crop ? await sharp(src).extract(t.crop).toBuffer() : src;
-    const webp = await toThumb(input);
+    const webp = await toThumb(input, t.position);
     await writeFile(path.join(OUT, `${t.id}.webp`), webp);
     results.push({ id: t.id, src: t.crop ? 'repo:crop' : 'repo', ok: true, kb: Math.round(webp.length / 1024) });
   } catch (err) {
