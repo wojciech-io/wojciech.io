@@ -91,7 +91,7 @@ export function NewsletterPage({ Mark }: { Mark: MarkT }) {
           <div className="es-top__tx">
             <p className="es-brand">AI Espresso</p>
             <h1 className="q-h1">AI moved <mark>overnight</mark></h1>
-            <p className="q-lede">Three changes that touch GTM work, in your inbox on weekday mornings. Under three minutes.</p>
+            <p className="q-lede">Three changes that affect GTM work, in your inbox on weekday mornings. Under three minutes.</p>
             {confirmed
               ? <div className="q-nlok" role="status"><b>You’re in. Thanks for confirming.</b><span>A short welcome note is on its way. The next issue lands on a weekday morning.</span></div>
               : <SignUp id="nl-top" />}
@@ -106,7 +106,7 @@ export function NewsletterPage({ Mark }: { Mark: MarkT }) {
       <Podcast at="newsletter" />
 
       <section className="wrap es-sec" id="issues">
-        <div className="es-sec__h"><h2 className="h2">Taste it <mark>first</mark></h2><p className="q-p">Sixteen June issues. Three stories in each, with the page they came from.</p></div>
+        <div className="es-sec__h"><h2 className="h2">Taste it <mark>first</mark></h2><p className="q-p">Sixteen June issues. Three stories in each, with links to the source pages.</p></div>
         <Inbox Mark={Mark} />
       </section>
 

@@ -58,7 +58,7 @@ export const LEAD_MAGNETS: LeadMagnet[] = [
     slug: 'form-to-crm-handoff-audit',
     title: 'Form-to-CRM handoff audit',
     inShort:
-      'A 15-point checklist and a test-submission sheet that show whether a website enquiry reaches your CRM with its source, an owner and a response clock. Run it on one form in an afternoon.',
+      'A 15-point checklist and a test-submission sheet that show whether a website inquiry reaches your CRM with its source, an owner and a response clock. Run it on one form in an afternoon.',
     gets: [
       'A 15-point checklist grouped into fields, source and UTM, owner, SLA, record and test, each with a pass condition and what a failure looks like.',
       'Four points marked as stop points, because a failure there means leads can go missing. You know what to fix first.',
@@ -111,7 +111,7 @@ export const LEAD_MAGNETS: LeadMagnet[] = [
     ],
     card: {
       description:
-        'A 15-point checklist and a test-submission sheet that show whether a website enquiry reaches your CRM with its source, an owner and a response clock.',
+        'A 15-point checklist and a test-submission sheet that show whether a website inquiry reaches your CRM with its source, owner, and response clock.',
       tags: ['RevOps', 'CRM', 'Forms', 'Checklist'],
       label: 'Get the audit',
     },
@@ -120,11 +120,11 @@ export const LEAD_MAGNETS: LeadMagnet[] = [
     slug: 'review-gate-for-ai-crm-writes',
     title: 'Review gate for AI that writes to your CRM',
     inShort:
-      'Ten rules, a write-proposal schema and an evaluator prompt that keep an AI step from changing your CRM until a person has approved one specific version. Built for agents that draft lead and meeting updates.',
+      'Ten rules, a write-proposal schema, and an evaluator prompt that stop an AI step from updating your CRM until a reviewer approves a specific version. Built for agents that draft lead and meeting updates.',
     gets: [
-      'One page of ten rules. They cover the single write boundary, evidence for every field, approval tied to a revision and a write that is safe to repeat.',
-      'A JSON Schema for the proposal. It rejects a field with a value and no evidence, and an "observed" claim that came from the seller.',
-      'A valid example proposal on a fictional enquiry, including the gaps and the questions that fill them.',
+      'Ten rules on a single page. They cover the single write boundary, evidence for every field, revision-locked approval, and writes that are safe to retry.',
+      'A JSON Schema for the proposal. It rejects any populated field without evidence, as well as any "observed" claim that came from the seller.',
+      'A valid example proposal for a fictional inquiry, including the gaps and the questions to fill them.',
       'An evaluator prompt that grades a proposal against its source and reports any instruction hidden in the source text.',
       'A table of the checks your write service should run in code, and a layered test plan that starts with scripted tests and ends with a reviewed pilot.',
     ],
@@ -142,7 +142,7 @@ export const LEAD_MAGNETS: LeadMagnet[] = [
       {
         href: '/downloads/review-gate-for-ai-crm-writes/example-proposal.json',
         label: 'Example proposal',
-        note: 'A valid proposal on a fictional enquiry',
+        note: 'A valid proposal for a fictional inquiry',
       },
       {
         href: '/downloads/review-gate-for-ai-crm-writes/evaluator-prompt.md',
@@ -155,7 +155,7 @@ export const LEAD_MAGNETS: LeadMagnet[] = [
     gated: false,
     offer: {
       heading: 'Audit in a week',
-      body: 'Have an AI step that drafts CRM updates? In five working days I test its write boundary, evidence handling and approvals against ambiguous inputs, and give you a ranked list of gaps. Fixed scope, read-only.',
+      body: 'Have an AI step that drafts CRM updates? In five business days, I test its write boundary, evidence handling, and approval flow against ambiguous inputs, then deliver a ranked list of gaps. Fixed scope, read-only.',
     },
     cta: {
       heading: 'Want me to audit your AI step in a week?',
@@ -164,7 +164,7 @@ export const LEAD_MAGNETS: LeadMagnet[] = [
     meta: {
       title: 'Review gate for AI that writes to your CRM',
       description:
-        'Ten rules, a write-proposal schema and an evaluator prompt that put a person between an AI draft and a CRM update.',
+        'Ten rules, a write-proposal schema, and an evaluator prompt that put a human reviewer between an AI draft and any CRM update.',
     },
     cover: 'claude-duet-consent-boundary',
     published: '2026-11-20',
@@ -185,7 +185,7 @@ export const LEAD_MAGNETS: LeadMagnet[] = [
     ],
     card: {
       description:
-        'Ten rules, a write-proposal schema and an evaluator prompt that keep an AI step from changing your CRM until a person has approved one version.',
+        'Ten rules, a write-proposal schema, and an evaluator prompt that stop an AI step from updating your CRM until someone approves a specific version.',
       tags: ['AI agents', 'CRM', 'Schema', 'Prompt'],
       label: 'Open the kit',
     },
@@ -194,13 +194,13 @@ export const LEAD_MAGNETS: LeadMagnet[] = [
     slug: 'ai-search-visibility-test-set',
     title: 'AI search visibility test set',
     inShort:
-      'A sheet of 30 repeatable buyer questions and a counting method that tell you whether AI answers cite a correct page on your site, and whether that turns into visits. Run it monthly and change one thing at a time.',
+      'A sheet of 30 repeatable buyer questions and a counting method to check whether AI answers cite the right page on your site and drive visits. Run it monthly, changing one thing at a time.',
     gets: [
-      '30 question templates in six clusters (problem, category, how-to, evaluation, comparison, brand), so a gain in one intent cannot hide a loss in another.',
+      '30 question templates across six clusters (problem, category, how-to, evaluation, comparison, brand), so gains in one intent don’t hide losses in another.',
       'Definitions for a run, a mention, a usable link, a correct citation and a correct answer, so two people count the same way.',
-      'A method that sets AI citations next to the visits and next steps your analytics already measures, without treating one as the other.',
-      'A monthly run log and summary sheet with example rows on a fictional company.',
-      'A table that maps what you see to the first thing to check. Causes covered include an unclear page, a fact buried too low, a missing comparison page and a public URL that cannot be fetched.',
+      'A method that tracks AI citations alongside the visits and next steps your analytics already measure, without confusing the two.',
+      'A monthly run log and summary sheet with example rows for a fictional company.',
+      'A table mapping what you see to the first thing to check. It covers unclear pages, facts buried too low, missing comparison pages, and public URLs that can’t be fetched.',
     ],
     files: [
       {
@@ -211,7 +211,7 @@ export const LEAD_MAGNETS: LeadMagnet[] = [
       {
         href: '/downloads/ai-search-visibility-test-set/test-set-30-questions.csv',
         label: '30-question sheet',
-        note: 'Templates with fictional filled examples (CSV)',
+        note: 'Templates with filled fictional examples (CSV)',
       },
       {
         href: '/downloads/ai-search-visibility-test-set/monthly-run-log-template.csv',
@@ -232,7 +232,7 @@ export const LEAD_MAGNETS: LeadMagnet[] = [
     meta: {
       title: 'AI search visibility test set: 30 questions and a method',
       description:
-        'A 30-question sheet, counting method and monthly log to check whether AI answers cite a correct page on your site.',
+        'A 30-question sheet, counting method, and monthly log to check whether AI answers cite the right page on your site and drive visits.',
     },
     cover: 'agentic-visibility-ai-agents-as-customers',
     published: '2026-11-20',
@@ -249,11 +249,11 @@ export const LEAD_MAGNETS: LeadMagnet[] = [
     related: [
       { kind: 'Article', title: 'AI agents are becoming your customers', href: '/insights/agentic-visibility-ai-agents-as-customers/' },
       { kind: 'Service', title: 'Marketing traced to pipeline', href: '/marketing/' },
-      { kind: 'Problem', title: 'Nobody trusts the number', href: '/solutions/nobody-trusts-the-number/' },
+      { kind: 'Problem', title: 'Nobody trusts the numbers', href: '/solutions/nobody-trusts-the-number/' },
     ],
     card: {
       description:
-        'A sheet of 30 repeatable buyer questions and a counting method for AI citations and the visits they bring.',
+        'A sheet of 30 repeatable buyer questions and a method to count AI citations and the visits they bring.',
       tags: ['AI search', 'GEO', 'SEO', 'Workbook'],
       label: 'Get the test set',
     },
@@ -262,12 +262,12 @@ export const LEAD_MAGNETS: LeadMagnet[] = [
     slug: 'wordpress-migration-checklist',
     title: 'WordPress migration checklist',
     inShort:
-      'A 20-point checklist and a redirect map template for moving a company site off WordPress without losing search traffic, content or consent. Start it weeks before the domain switch and check it again the day before.',
+      'A 20-point checklist and a redirect map template for moving a company site off WordPress without losing search traffic, content, or consent. Start weeks before the domain switch and run a final pass the day before.',
     gets: [
-      'A 20-point checklist in six groups: inventory, redirect map, content, consent and tracking, release and rollback, domain switch. Each point has a pass condition and what a failure looks like.',
-      'Five stop points. A failure on any of them means traffic, content or consent can be lost on the day, so the domain does not switch until they pass.',
+      'A 20-point checklist across six stages: inventory, redirect map, content, consent and tracking, release and rollback, and domain switch. Each item includes a pass rule and what failure looks like.',
+      'Five stop points. Failing any of them puts traffic, content, or consent at risk on launch day, so the domain doesn’t switch until all five pass.',
       'A redirect map template with one row per old URL: its evidence, the decision, the target, the status code and two test columns.',
-      'Example rows on a fictional site, including a pattern rule, an old plugin redirect folded into one hop and a merged page that failed its first test.',
+      'Sample rows for a fictional site, including a pattern rule, an old plugin redirect collapsed into one hop, and a merged page that failed its first test.',
       'Checks people skip: old file URLs linked from other sites, tracking that fires before consent, and editing tools left in the production build.',
     ],
     files: [
@@ -320,13 +320,13 @@ export const LEAD_MAGNETS: LeadMagnet[] = [
     slug: 'saas-tool-cost-ledger',
     title: 'SaaS tool cost ledger',
     inShort:
-      'A spreadsheet that turns every software tool you pay for into one monthly line and checks it against the books once a month. You see the monthly total, how much of it is a guess and which lines nobody can explain.',
+      'A spreadsheet that turns every paid software tool into one monthly line item and checks it against your books once a month. You see the monthly total, how much of it is estimated, and which charges nobody can explain.',
     gets: [
-      'A workbook with five sheets: how to use it, tools, areas, summary and settings. Formulas turn yearly, per-user and foreign-currency prices into one monthly figure.',
-      'A match column that compares each line with what the books say and flags the ones that differ by more than your tolerance.',
-      'A summary that shows the monthly and yearly cost, the share confirmed by an invoice, the lines to explain and the amounts nobody can price.',
-      'A guide with seven rules, the columns explained and a monthly routine of six steps.',
-      'Twelve fictional tools as example rows, including a duplicate, an estimate, an unknown amount and a free plan with a limit.',
+      'A workbook with five sheets: how to use it, tools, areas, summary, and settings. Formulas convert annual, per-user, and foreign-currency pricing into a single monthly figure.',
+      'A match column that compares each line against your books and flags discrepancies above your tolerance.',
+      'A summary showing monthly and annual totals, the share backed by invoices, lines that need explanation, and unpriced items.',
+      'A guide covering seven rules, column definitions, and a six-step monthly routine.',
+      'Twelve fictional tools as sample rows, including a duplicate, an estimate, an unknown cost, and a free plan with a usage limit.',
     ],
     files: [
       {
@@ -342,7 +342,7 @@ export const LEAD_MAGNETS: LeadMagnet[] = [
       {
         href: '/downloads/saas-tool-cost-ledger/tool-cost-ledger-sample.csv',
         label: 'Sample rows',
-        note: 'The same rows with the monthly cost worked out (CSV)',
+        note: 'The same sample rows with monthly costs calculated (CSV)',
       },
     ],
     gated: true,
@@ -353,7 +353,7 @@ export const LEAD_MAGNETS: LeadMagnet[] = [
     meta: {
       title: 'SaaS tool cost ledger: a monthly spreadsheet template',
       description:
-        'A spreadsheet template that turns every software tool into one monthly line, checked against the books, with the guesses counted.',
+        'A spreadsheet template that turns every software tool into one monthly line, reconciled against your books with estimates totaled separately.',
     },
     cover: 'saas-tool-costs-ledger-growth-dashboard',
     published: '2026-12-20',
@@ -370,7 +370,7 @@ export const LEAD_MAGNETS: LeadMagnet[] = [
     related: [
       { kind: 'Case', title: 'Tool cost ledger and growth dashboard', href: '/work/tool-cost-ledger/' },
       { kind: 'Article', title: 'Know what your SaaS tools cost, and trust the growth numbers', href: '/insights/saas-tool-costs-ledger-growth-dashboard/' },
-      { kind: 'Problem', title: 'Nobody trusts the number', href: '/solutions/nobody-trusts-the-number/' },
+      { kind: 'Problem', title: 'Nobody trusts the numbers', href: '/solutions/nobody-trusts-the-number/' },
     ],
     card: {
       description:
