@@ -83,6 +83,8 @@ Widać to już po nazwach. Anthropic tłumaczy, że fable pochodzi od łaciński
   <figcaption>Oficjalna grafika premierowa: piątka z motyli na piątą generację. Grafika: Anthropic.</figcaption>
 </figure>
 
+### Co wolno każdemu z modeli
+
 **Claude Fable 5** jest od dziś w API i w każdym planie, z włączonymi zabezpieczeniami. Gdy trafi na oznaczony temat, nie odmawia, tylko po cichu odpowiada jako Opus 4.8. Według Anthropic dzieje się tak w mniej niż 5% sesji.
 
 **Claude Mythos 5** to ten sam model bez części zabezpieczeń. Dostają go tylko zweryfikowane zespoły cyberobrony przez Project Glasswing, a program dla biologii ma ruszyć później. Anthropic nazywa go swoim najmocniejszym modelem do cyberbezpieczeństwa.
@@ -96,6 +98,8 @@ Widać to już po nazwach. Anthropic tłumaczy, że fable pochodzi od łaciński
   <Arrow label="oznaczone" dashed />
   <Box label="Odpowiada Opus 4.8" sub="fallback, bez odmowy" variant="muted" />
 </Diagram>
+
+### Co to zmienia, gdy budujesz na API
 
 Jeśli budujesz na API, ta zmiana dotyczy ciebie bezpośrednio. Ciche przełączenie jest wygodniejsze niż odmowa, ale w jednej sesji mogą odpowiadać dwa różne modele. W testach i pętlach agentowych zapisuj, który odpowiedział, bo inaczej pomieszasz wyniki dwóch modeli.
 
@@ -116,6 +120,8 @@ Jeśli budujesz na API, ta zmiana dotyczy ciebie bezpośrednio. Ciche przełącz
 Najpierw pokażę, co już działa. Ta strona to cały system, a jego duża część opiera się na Claude.
 
 Działa na Astro i Cloudflare, bez serwera, którym trzeba się opiekować. Na osiem języków tłumaczy ją pipeline na DeepL, który zbudowałem. Chroni on nazwy marek, żeby tłumacz nie zrobił z „Opusa” zwykłego rzeczownika. Powstało w nim 89 wersji artykułów w siedmiu językach i wszystkie są w repozytorium, więc możesz je policzyć. Aktualizuję też `llms.txt`, żeby modele mogły te teksty znaleźć. Cały kod jest w repozytorium tej strony.
+
+### Strona w liczbach
 
 <DataTable
   columns={[
@@ -182,6 +188,8 @@ Liczby dla trzech modeli są dwie sekcje niżej. Opłaciło się już samo przyg
 
 Żeby ocenić audyt tego repozytorium, musiałem najpierw wiedzieć, co jest w nim nie tak. Pierwszego dnia Fable 5 dostał więc infrastrukturę strony: workera od failovera, ręczne przełączanie w GitHub Actions i Terraform. Znalazł sześć problemów, a ja sprawdziłem każdy w kodzie, linia po linii. Jeden z nich prędzej czy później wyłączyłby stronę.
 
+### Jak działałaby ta pętla
+
 Monitor sprawdza, czy działa `wojciech.io`. Po przełączeniu awaryjnym ta domena wskazuje jednak na kopię zapasową. W czasie prawdziwej awarii monitor zobaczyłby działającą kopię, uznał, że już po wszystkim, i przełączył DNS z powrotem na zepsuty serwer główny. Po pięciu minutach znowu failover. Przez całą awarię strona co pięć minut działałaby i przestawała działać.
 
 <Diagram caption="Co robiłby mój monitor podczas prawdziwej awarii">
@@ -193,6 +201,8 @@ Monitor sprawdza, czy działa `wojciech.io`. Po przełączeniu awaryjnym ta dome
   <Arrow label="powrót" dashed />
   <Box label="Znowu zepsuty serwer główny" variant="muted" />
 </Diagram>
+
+### Poprawka w publicznym repo
 
 Poprawiłem to tego samego dnia. Zanim monitor przywróci DNS, sprawdza teraz bezpośrednio serwer główny, a jeśli ten nie działa, zostaje przy kopii. Najważniejszy fragment pochodzi z [commita e734c2f w publicznym repo](https://github.com/wojciech-io/wojciech.io/commit/e734c2f0585771000ab080649db2558f95788c4c), więc możesz sprawdzić każdą linię:
 
@@ -370,6 +380,8 @@ Kiedy wybieram który model:
 Najbardziej liczę na to, że nie zgubi wątku.
 
 Moje pętle agentowe psują się zawsze tak samo: w którymś kroku model gubi kontekst i zaczyna zmyślać. Pipeline tłumaczeń przepuszcza każdy blok artykułu przez tłumaczenie, odtworzenie i ponowne złożenie, i to w siedmiu językach. Pętla wzbogacania danych zagląda do CRM w wielu krokach. Za zgubiony wątek płacę ponownym uruchomieniem albo czytaniem każdej linii, jak dziś rano, cztery razy.
+
+### Obietnica do sprawdzenia: długie zadania
 
 Fable ma rozwiązać właśnie ten problem: pamiętać kontekst przez miliony tokenów i kończyć długie zadania. Najgłośniejszy przykład to Stripe, który w jeden dzień przeprowadził migrację w kodzie liczącym 50 milionów linii Ruby. Według Anthropic zespół robiłby to ręcznie dwa miesiące. Łatwiej sprawdzić wynik testu kodowania:
 
