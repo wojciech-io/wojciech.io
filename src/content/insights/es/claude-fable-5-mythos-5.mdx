@@ -83,6 +83,8 @@ El nombre lo delata. Anthropic dice que fable viene del latín *fabula*, «lo qu
   <figcaption>La imagen oficial del lanzamiento: un cinco hecho de mariposas. Quinta generación, metamorfosis, ya lo pillas. Imagen: Anthropic.</figcaption>
 </figure>
 
+### Qué puede hacer cada modelo
+
 **Claude Fable 5** está desde hoy en la API y en todos los planes. Con las salvaguardas activas. Cuando una petición toca un tema marcado no la rechaza, responde en silencio con Opus 4.8. Anthropic dice que ocurre en menos del 5% de las sesiones.
 
 **Claude Mythos 5** es el mismo modelo de base con algunas salvaguardas levantadas. Está reservado a especialistas en ciberdefensa verificados a través de Project Glasswing, y le seguirá un programa de biología. Anthropic lo llama el modelo de ciberseguridad más fuerte que ha creado.
@@ -96,6 +98,8 @@ El nombre lo delata. Anthropic dice que fable viene del latín *fabula*, «lo qu
   <Arrow label="marcada" dashed />
   <Box label="Responde Opus 4.8" sub="cambio de modelo, sin rechazo" variant="muted" />
 </Diagram>
+
+### Qué cambia si construyes sobre la API
 
 Es el detalle del lanzamiento que afecta a cualquiera que construya sobre la API. Un cambio silencioso es mejor experiencia que un rechazo tajante. También significa que dos modelos distintos pueden responder en una misma sesión. Si ejecutas evaluaciones o bucles de agentes, conviene registrar cuál respondió, o tus números mezclarán dos modelos sin que lo notes.
 
@@ -116,6 +120,8 @@ Es el detalle del lanzamiento que afecta a cualquiera que construya sobre la API
 Antes de contarte qué cambia Fable, esto es lo que cambia. Este sitio no es un folleto. Es un sistema, y Claude es una pieza que sostiene carga.
 
 Funciona con Astro y Cloudflare, serverless, sin nada que vigilar. El sitio sale en ocho idiomas mediante un pipeline de DeepL que construí yo, con una capa que protege las marcas para que el traductor nunca convierta «Opus» en un nombre común. Ese pipeline ha producido 89 versiones localizadas de artículos en siete idiomas, todas en las colecciones de contenido de este repo, donde puedes contarlas. La capa de descubrimiento, `llms.txt`, se mantiene al día para que los modelos encuentren el trabajo. Nada de eso es una demo. Está en el repo que hay detrás de esta página.
+
+### El sitio en cifras
 
 <DataTable
   columns={[
@@ -182,6 +188,8 @@ Los números completos de los tres modelos están dos secciones más abajo. Prep
 
 Para puntuar modelos en una auditoría de este repo, primero tenía que saber qué tiene mal de verdad. Así que el primer día puse a Fable 5 con la infraestructura de este sitio: el worker de failover, la salida de emergencia de GitHub Actions, el Terraform. Volvió con seis hallazgos que pude verificar línea por línea en el código. Uno de ellos era un incidente de producción a la espera de fecha.
 
+### Cómo habría funcionado el bucle
+
 El monitor que vigila este sitio comprueba la salud de `wojciech.io`, el dominio en vivo. Tras un failover, ese dominio apunta al respaldo. Así que en cualquier caída real el monitor vería un respaldo sano, daría la caída por terminada y devolvería el DNS al primario roto. Cinco minutos después: otra vez failover. Durante toda la caída, mi sitio habría oscilado entre funcionar y estar roto cada cinco minutos.
 
 <Diagram caption="El bucle en el que habría entrado mi monitor de failover durante una caída real">
@@ -193,6 +201,8 @@ El monitor que vigila este sitio comprueba la salud de `wojciech.io`, el dominio
   <Arrow label="restauración" dashed />
   <Box label="Otra vez el primario roto" variant="muted" />
 </Diagram>
+
+### La corrección, en el repo público
 
 La corrección salió el mismo día: ahora el monitor comprueba directamente el origen primario antes de restaurar el DNS y, si no, se queda en el respaldo. Esta es la parte central, del [commit e734c2f en el repo público](https://github.com/wojciech-io/wojciech.io/commit/e734c2f0585771000ab080649db2558f95788c4c), para que leas cada línea en vez de fiarte de mi palabra:
 
@@ -370,6 +380,8 @@ Qué modelo y cuándo, en una tabla:
 No «más listo». Una cosa: no pierde el hilo.
 
 Todos los bucles de agentes que ejecuto mueren igual. El modelo pierde el contexto en el paso N y empieza a inventar. Mi pipeline de localización pasa cada bloque de un artículo por traducir, restaurar y reconstruir, por siete idiomas. El bucle de enriquecimiento toca un CRM en muchos pasos. La deriva es el impuesto que pago, y hoy lo pago volviendo a ejecutar o leyendo cada línea a mano, como hice cuatro veces esta mañana.
+
+### La promesa por comprobar: ejecuciones largas
 
 La promesa principal de Fable es justo este fallo: mantener el contexto en millones de tokens y terminar ejecuciones largas de agentes sin perder el hilo. El ejemplo más sonado es Stripe, con una migración de toda su base de código, 50 millones de líneas de Ruby, en un solo día, un trabajo que según Anthropic llevaría a un equipo dos meses a mano. La versión comprobable es la evaluación de programación:
 

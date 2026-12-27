@@ -185,6 +185,9 @@ export const ROOT_TITLES: Record<string, Record<PreviewLocaleKey, string>> = {
 /** The day the text or design of the Solutions pages last changed (#1079). Move it when they change: the sitemap reads it. */
 export const SOLUTIONS_CHANGED = '2026-12-23';
 
+/** The day the words of /stack/ last changed, the same in every language. Move it when the list of tools changes. */
+export const STACK_CHANGED = '2026-12-19';
+
 /**
  * When each short note under insights/ was first published: the commit that added all seven (#776, 20.11.2026).
  * The notes carry no date in their markup, and an article without one reads as undated to search engines. A new
