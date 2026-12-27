@@ -177,12 +177,15 @@ describe('the Search Console 404s of 2026-12-20', () => {
   };
 
   it.each([
-    ['/jp/insights/ai-production-stack/', '/insights/ai-production-stack/'],
-    ['/jp/insights/ai-production-stack', '/insights/ai-production-stack/'],
     ['/claude-code-vs-clay', '/insights/claude-code-vs-clay/'],
     ['/claude-code-vs-clay/', '/insights/claude-code-vs-clay/'],
     ['/dk/insights/b2b-crm-revenue-operations-system-guide/', '/insights/b2b-crm-revenue-operations-system-guide/'],
   ])('%s is one permanent redirect to %s', (from, to) => expectOneHop(from, to));
+
+  it('serves the Japanese AI stack article itself, now that it is translated', () => {
+    const at = '/jp/insights/ai-production-stack/';
+    expect(resolve(at), at).toMatchObject({ status: 200, final: at, chain: [] });
+  });
 
   it('has every problem page in every language, with no redirect left in front of it', () => {
     const slugs = [...pages.keys()].filter((r) => /^\/solutions\/[^/]+\/$/.test(r)).map((r) => r.split('/')[2]);

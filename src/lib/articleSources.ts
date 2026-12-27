@@ -21,6 +21,8 @@ const PUBLISHERS: Record<string, string> = {
   'deepseek.com': 'DeepSeek', 'meta.com': 'Meta', 'cloudflare.com': 'Cloudflare',
   'venturebeat.com': 'VentureBeat', 'arcprize.org': 'ARC Prize', 'hercules.app': 'Hercules',
   'modelcontextprotocol.io': 'Model Context Protocol',
+  'web.dev': 'Google', 'hubspot.com': 'HubSpot', 'stripe.com': 'Stripe', 'clay.com': 'Clay', 'apollo.io': 'Apollo',
+  'ngrok.com': 'ngrok', 'sentry.io': 'Sentry',
   'github.com': 'GitHub', 'linkedin.com': 'LinkedIn', 'youtube.com': 'YouTube',
 };
 

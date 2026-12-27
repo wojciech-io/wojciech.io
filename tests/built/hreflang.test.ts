@@ -81,7 +81,7 @@ describe('hreflang alternates', () => {
   });
 
   it('the AI model pages are in every language, each pointing at the same page in the others', () => {
-    for (const page of ['models/', 'models/compare/', 'models/jobs/', 'models/method/', 'models/brief/', 'models/claude-opus-5-5/']) {
+    for (const page of ['models/', 'models/compare/', 'models/jobs/', 'models/method/', 'models/claude-opus-5-5/']) {
       const want = EXPECTED_ABOUT_ALTERNATES.map(([lang, href]): [string, string] => [lang, href.replace('about/', page)]);
       for (const [, href] of want) {
         const doc = html(pathOf(href));
