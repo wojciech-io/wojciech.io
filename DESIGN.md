@@ -73,6 +73,16 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
+- **2026-12-27, six pages get a picture of their own.** GTM, Marketing and Growth opened on the same numbered list, Contact
+  had no picture and Library had an empty right half. Now (`page-pics.tsx`):
+  one rendered 3D object on each of GTM (four tools wired into one unit with a score and an approval switch), Marketing
+  (a desk of faders, the channel without deals is off), Growth (the steps, the biggest loss in lime) and Library (a drawer
+  of files), and on Contact the ticket of Book a call that fills in with the answers. Each object is rendered twice, white for the
+  light page and graphite for the dark one, transparent, with its shadow on the page itself. One lime part each. Only
+  digits and makers' marks are on them, so nothing needs translating; made-up figures say "Sample data" beside them.
+  Library lost its grey band and has the same top as the other three. Rejected by the owner on the way: black panels in
+  the light theme, small flat HTML drawings beside the headline, the grey Library band. On Cases the picture of the first case stands clean: the name
+  and the sentence are beside it once. Rejected by the owner: Stack as a keyboard of 21 tools with a compact list under it.
 - **2026-12-27, a problem page opens with one object.** The owner turned down the old opening, a heading beside a
   small app screen nobody could read. Now one rendered object that shows the problem without words fills the first
   screen from edge to edge. In the light theme it stands in a real room (plaster wall, concrete floor, sun through a
