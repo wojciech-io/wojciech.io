@@ -110,7 +110,7 @@ describe('problem pages of the /revolution/ preview', () => {
     const html = read(`solutions/${slug}.html`);
     const text = rootText(html);
     expect(text).toContain(s.build);
-    for (const pic of [`top-${s.slug}.webp`, `top-${s.slug}-m.webp`]) {
+    for (const pic of ['', '-m', '-l', '-lm'].map((v) => `top-${s.slug}${v}.webp`)) {
       expect(read(`solutions/${s.slug}.html`)).toContain(pic);
       expect(existsSync(join(PAGES, 'h', 'solutions', pic))).toBe(true);
     }

@@ -73,9 +73,9 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
-- **2026-12-27, a problem page opens with one object on black.** The owner turned down the old opening, a heading beside a
+- **2026-12-27, a problem page opens with one object.** The owner turned down the old opening, a heading beside a
   small app screen nobody could read. Now one rendered object that shows the problem without words fills the first
-  screen from edge to edge, in both themes: a message frozen in ice, a leaking bucket of coins, a sunken step, three
+  screen from edge to edge, on light grey in the light theme and on black in the dark one: a message frozen in ice, a leaking bucket of coins, a sunken step, three
   dials that disagree, a card file that spills, a pocket tool. Each has one lime part. The picture is decoration, so it
   has an empty alt, and it is mirrored for Arabic. Over it stand the title, one sentence and two buttons; the app screen
   moved down to What I build, and the quoted question left the page (it stays on the overview).
