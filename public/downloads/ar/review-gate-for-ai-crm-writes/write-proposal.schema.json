@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.test/schemas/write-proposal.schema.json",
+  "title": "مقترح كتابة في الـ CRM",
+  "description": "ما يجوز لخطوة بالذكاء الاصطناعي أن تسلّمه إلى المراجع. هو مقترح وليس كتابة أبدًا. كل حقل مملوء معه دليل؛ والحقل الذي لا دليل له يبقى فارغًا ويظهر في قائمة النواقص.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["proposal_id", "revision", "source", "destination", "fields", "gaps", "proposed_action"],
+  "properties": {
+    "proposal_id": { "type": "string", "minLength": 1 },
+    "revision": { "type": "integer", "minimum": 1, "description": "يزيد مع كل تعديل. الموافقة صالحة لنسخة واحدة." },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "ref"],
+      "properties": {
+        "type": { "enum": ["inbound_enquiry", "meeting_transcript", "email_thread", "other"] },
+        "ref": { "type": "string", "description": "مرجع ثابت إلى النص الأصلي، ليمكن فتحه لاحقًا." }
+      }
+    },
+    "destination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["system", "object", "operation", "record_id"],
+      "properties": {
+        "system": { "type": "string" },
+        "object": { "enum": ["lead", "contact", "company", "deal", "note"] },
+        "operation": { "enum": ["create", "update"] },
+        "record_id": { "type": ["string", "null"], "description": "يكون null فقط عندما تكون operation هي create." }
+      }
+    },
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["field", "value", "status", "evidence"],
+        "properties": {
+          "field": { "type": "string", "description": "يجب أن يكون في قائمة الحقول المسموح بها للوجهة. كل ما عدا ذلك يُرفض." },
+          "value": { "type": ["string", "number", "boolean", "null"] },
+          "status": { "enum": ["observed", "inferred", "missing"] },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["source_ref", "speaker", "excerpt"],
+              "properties": {
+                "source_ref": { "type": "string" },
+                "speaker": { "enum": ["buyer", "seller", "system"], "description": "من قال ذلك. انطباع البائع ليس كلام المشتري." },
+                "excerpt": { "type": "string", "minLength": 1, "description": "نص حرفي من المصدر. يتحقق سكربت من وجوده فيه." }
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "status": { "const": "missing" } } },
+            "then": { "properties": { "value": { "const": null }, "evidence": { "maxItems": 0 } } }
+          },
+          {
+            "if": { "properties": { "status": { "enum": ["observed", "inferred"] } } },
+            "then": { "properties": { "evidence": { "minItems": 1 }, "value": { "not": { "const": null } } } }
+          },
+          {
+            "if": { "properties": { "status": { "const": "observed" } } },
+            "then": { "properties": { "evidence": { "items": { "properties": { "speaker": { "enum": ["buyer", "system"] } } } } } }
+          }
+        ]
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["field", "question"],
+        "properties": {
+          "field": { "type": "string" },
+          "question": { "type": "string", "description": "ما الذي يُسأل عنه المشتري لملء هذا الحقل." }
+        }
+      }
+    },
+    "proposed_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["summary", "idempotency_key"],
+      "properties": {
+        "summary": { "type": "string", "description": "جملة واحدة تصف بدقة الإجراء الذي تتم الموافقة عليه." },
+        "idempotency_key": { "type": "string", "description": "المفتاح نفسه يعني الكتابة نفسها وسجلًا واحدًا. لا يستطيع الطلب المعاد أن ينشئ سجلًا آخر." }
+      }
+    },
+    "approval": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["approved_by", "approved_at", "approved_revision"],
+      "properties": {
+        "approved_by": { "type": "string" },
+        "approved_at": { "type": "string", "format": "date-time" },
+        "approved_revision": { "type": "integer", "minimum": 1 }
+      },
+      "description": "يملؤه المراجع، ولا يملؤه النموذج أبدًا. ترفض خدمة الكتابة إذا لم يساوِ approved_revision قيمة revision."
+    }
+  }
+}
