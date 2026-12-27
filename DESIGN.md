@@ -73,6 +73,15 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
+- **2026-12-27, a problem page opens with one object.** The owner turned down the old opening, a heading beside a
+  small app screen nobody could read. Now one rendered object that shows the problem without words fills the first
+  screen from edge to edge. In the light theme it stands in a real room (plaster wall, concrete floor, sun through a
+  window), because the owner found plain light grey flat;
+  the wall behind the words is almost white (about #e8eaea), because a grey one made the page hard to read; in the dark one it stands on black. The title is short, with
+  one sentence under it, and on a phone it sits on the wall above the whole object. The objects: a message frozen in ice, a leaking bucket of coins, a sunken step, three
+  dials that disagree, a card file that spills, a pocket tool. Each has one lime part. The picture is decoration, so it
+  has an empty alt, and it is mirrored for Arabic. Over it stand the title, one sentence and two buttons; the app screen
+  moved down to What I build, and the quoted question left the page (it stays on the overview).
 - **2026-12-27, What is broken is one scene at a time: Today and After the fix.** The owner turned down the six tiles
   once they were live ("amateur, above all on a phone") and chose this out of three mockups, then asked for more drawing
   and less text in it. A scene is two panels side by side. Each holds one small drawing in the language of the tools

@@ -1,11 +1,25 @@
 /* The problem pages and their index (solutions.tsx). Everything else comes from pages3.css (q-*). */
 
 .s-h1 { font-size: var(--fs-h1); }
-.s-hd .q-lede { color: var(--ink); }
-
-/* the buyer's question, in their words */
-.s-ask { margin: 24px 0 0; padding: 0 0 0 18px; border-left: 3px solid var(--lime); }
-.s-ask p { margin: 0; max-width: 560px; font: var(--w-head) var(--fs-h3)/1.4 var(--font); letter-spacing: -.01em; text-wrap: pretty; }
+/* the opening of a problem page: one object from edge to edge, on light grey or on black with the theme. No words in the picture; it is mirrored for Arabic */
+.q-pg:has(> .s-top) { padding-top: 60px; }
+.s-top { position: relative; display: grid; overflow: hidden; background: var(--paper-2); min-height: clamp(700px, 190vw, 1000px); } :root[data-theme="dark"] .s-top { background: #000; }
+:root:not([data-theme="dark"]) .s-top__pic--dark, :root[data-theme="dark"] .s-top__pic--light { display: none; }
+/* one picture fills the whole opening: the title stands on the wall, the object on the floor under it (phone) or beside it (wide) */
+.s-top__pic { position: absolute; inset: 0; } .s-top__pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
+[dir="rtl"] .s-top__pic { scale: -1 1; }
+.s-top__tx { position: relative; z-index: 1; align-self: start; width: 100%; padding-block: 28px 0; }
+.s-top .q-lede { max-width: 24em; color: var(--ink); }
+/* on the wall the thin parts need more ink: the path above the title, and a white second button */
+:root:not([data-theme="dark"]) .s-top .x-crumbs :is(a, i) { color: #3a3a3a; } :root:not([data-theme="dark"]) .s-top .q-btn--ghost { background: #fff; border-color: transparent; }
+.q-sec__l .s-screen { margin-top: 28px; }
+@media (min-width: 900px) { .q-pg:has(> .s-top) { padding-top: 64px; } }
+@media (min-width: 760px) {
+  .s-top { min-height: clamp(440px, 56.25vw, max(440px, min(900px, calc(100svh - 64px)))); }
+  .s-top__pic img { object-position: 100% 70%; }
+  .s-top__tx { align-self: center; padding-block: 40px; } .s-top__tx > * { max-width: min(680px, 45vw); } .s-top .q-lede { max-width: 36vw; }
+  .s-top .s-h1 { font-size: min(var(--fs-h1), 5.4vw); }
+}
 
 /* the product screen: what it is, then the screen */
 .s-screen { margin: 0; min-width: 0; }
@@ -22,7 +36,8 @@
 
 /* proof cards carry one more line */
 .s-proofc span { font: var(--w-text) var(--fs-body)/1.45 var(--font); color: var(--mut); }
-.s-proof .q-p { margin: 20px 0 28px; }
+.s-proof { grid-column: 1 / -1; margin-top: 24px; }
+.s-proof .q-p { margin: 8px 0 24px; }
 /* a last row that is not full is filled: two or four proofs stand in twos, five as three and two */
 @media (min-width: 600px) { .s-fill > :last-child:nth-child(odd) { grid-column: 1 / -1; } }
 @media (min-width: 900px) {
@@ -31,27 +46,10 @@
   .s-fill--3 > :last-child:nth-child(odd) { grid-column: auto; } .s-fill--5 > :last-child:nth-child(odd) { grid-column: span 3; }
 }
 
-/* role switcher */
+/* role switcher, on the index */
 .s-pick { display: grid; gap: 10px; margin-top: 28px; }
 .s-pick__l { font: var(--w-ui) var(--t-eyebrow) var(--font); letter-spacing: var(--track-eyebrow); color: var(--mut); }
 .s-pick .q-tabs { margin: 0; }
-.s-roles { list-style: none; margin: 0; padding: 0; border-top: 1.5px solid var(--ink); }
-.s-roles li { display: grid; gap: 6px; padding: 22px 0; border-bottom: 1px solid var(--line); transition: opacity var(--d-2, .3s) var(--out); }
-.s-roles span { font: var(--w-ui) var(--fs-small) var(--font); color: var(--mut); }
-.s-roles p { margin: 0; font: var(--w-head) var(--fs-h3)/1.4 var(--font); letter-spacing: -.01em; text-wrap: pretty; }
-.s-roles li.on p { background: linear-gradient(transparent 58%, color-mix(in srgb, var(--lime) 70%, transparent) 58%); width: fit-content; }
-.s-roles li.off { opacity: .45; }
-
-/* which path fits */
-.s-paths { display: grid; gap: 14px; margin-top: 32px; }
-.s-path { display: flex; flex-direction: column; padding: 24px 22px; border-radius: var(--r-md); background: var(--q-soft); }
-.s-path__k { margin: 0; font: var(--w-ui) var(--fs-small) var(--font); color: var(--mut); }
-.s-path__pic { --oz: 128px; margin: 14px 0 6px -10px; }
-.s-path h3 { margin: 12px 0 0; font: var(--w-head) var(--fs-h2)/.95 var(--font-display); letter-spacing: var(--track-display); }
-.s-path__when { margin: 14px 0 0; font: var(--w-head) var(--fs-body)/1.45 var(--font); }
-.s-path__keep { display: flex; flex-wrap: wrap; gap: 4px 10px; margin: 22px 0 24px; padding-top: 14px; border-top: 1px solid var(--line); font: var(--w-text) var(--fs-body) var(--font); }
-.s-path__keep span { color: var(--mut); }
-.s-path .q-btn { align-self: flex-start; margin-top: auto; }
 
 .s-big-ticks li { font-size: var(--fs-lead); }
 .s-prose p { margin: 0 0 16px; max-width: 620px; font: var(--w-text) var(--fs-lead)/1.6 var(--font); color: var(--mut); text-wrap: pretty; }
@@ -115,8 +113,5 @@
 @media (hover: hover) { .s-card:hover .s-card__pic img { scale: 1.03; } .s-card:hover h2 { text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .12em; } }
 
 @media (min-width: 900px) {
-  .s-hd { align-items: center; }
   .s-list { grid-template-columns: 1fr 1fr; gap: 72px 32px; }
-  .s-paths { grid-template-columns: 1fr 1fr; }
-  .s-path { padding: 32px; }
 }
