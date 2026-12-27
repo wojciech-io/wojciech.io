@@ -10,6 +10,7 @@
 export const COVERS = {
   calendar: '10% 30%',
   cost: '74% 100%',
+  espresso: '50% 50%',
   gauge: '50% 78%',
   keys: '50% 50%',
   layers: '9% 40%',
@@ -106,7 +107,7 @@ export const MENU: readonly MenuGroup[] = [
         { t: 'AI Wrapped', d: 'How old are you with AI? One question, one picture', href: '/wrapped/', cover: 'wrapped', tag: 'Hot' },
         { t: 'Model comparisons', d: 'Head to head, scored on the work', href: '/compare/', cover: 'versus' },
         { t: 'Operator playbooks', d: 'What I run, step by step', href: '/insights/?cat=Operator%20Playbooks', cover: 'terminal' },
-        { t: 'AI Espresso', d: 'One short note on what changed in AI', href: '/newsletter/', cover: 'cost' },
+        { t: 'AI Espresso', d: 'One short note on what changed in AI', href: '/newsletter/', cover: 'espresso' },
         { t: 'Library', d: 'Free tools, repos, prompts and demos', href: '/library/', cover: 'layers' },
         { t: 'Stack', d: 'The tools that power my CLI', href: '/stack/', cover: 'keys' },
         { t: 'Lekto', d: 'An AI course for GTM teams', href: '/apps/lekto/' },

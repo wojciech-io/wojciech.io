@@ -20,9 +20,9 @@ export const AI_SYSTEMS_FAQ: Record<LocaleKey | 'en' | 'ar', PageFaq> = {
     heading: 'O to pytacie najpierw',
     items: [
       { question: 'Czy to zastąpi ludzi w moim zespole?', answer: 'Nie. Zdejmie z nich pracę, której nie powinni robić. Zysk bierze się z przydzielania leadów, uzupełniania danych, pisania szkiców i raportów, a nie ze zwolnień.' },
-      { question: 'Próbowaliśmy narzędzia AI i nic z tego nie wyszło. Dlaczego teraz ma być inaczej?', answer: 'Bo problemem nie są narzędzia. AI na zepsutym CRM tylko szybciej produkuje bzdury. Najpierw naprawiam dane, potem proces, a dopiero na końcu dokładam model.' },
+      { question: 'Próbowaliśmy narzędzia AI i nic z tego nie wyszło. Dlaczego teraz ma być inaczej?', answer: 'AI na zepsutym CRM tylko szybciej produkuje bzdury. Najpierw porządkuję dane i sam proces, a model dokładam na końcu.' },
       { question: 'Ile kosztuje utrzymanie?', answer: 'Mniej, niż zakłada większość zespołów. Koszt działania podaję, zanim zaczniemy budować. Jeśli proces nie zarobi na siebie, nie powstaje.' },
-      { question: 'Czy nasze dane są bezpieczne?', answer: 'Dane, po których da się rozpoznać klienta, nie trafiają do zewnętrznego modelu bez Twojej zgody. Jeśli to ograniczenie jest ważne, projektuję proces pod nie od początku.' },
+      { question: 'Czy nasze dane są bezpieczne?', answer: 'Dane, po których da się rozpoznać klienta, nie trafiają do zewnętrznego modelu bez twojej zgody. Jeśli to dla ciebie wymóg, projektuję proces pod niego od początku.' },
     ],
   },
   de: {
@@ -30,7 +30,7 @@ export const AI_SYSTEMS_FAQ: Record<LocaleKey | 'en' | 'ar', PageFaq> = {
     items: [
       { question: 'Ersetzt das Leute in meinem Team?', answer: 'Nein. Es nimmt ihnen Arbeit ab, die sie nicht machen sollten. Der Gewinn kommt aus Lead-Verteilung, Datenanreicherung, Entwürfen und Reporting, nicht aus Stellenabbau.' },
       { question: 'Wir haben ein AI-Tool ausprobiert und es hat nichts gebracht. Warum sollte es diesmal anders sein?', answer: 'Weil die Tools nicht das Problem sind. AI auf einem kaputten CRM produziert nur schneller Unsinn. Zuerst werden die Daten in Ordnung gebracht, dann der Workflow, dann kommt das Modell.' },
-      { question: 'Was kostet der laufende Betrieb?', answer: 'Weniger, als die meisten Teams erwarten. Die laufenden Kosten nenne ich, bevor wir bauen. Wenn sich ein Workflow nicht selbst trägt, wird er nicht gebaut.' },
+      { question: 'Was kostet der laufende Betrieb?', answer: 'Weniger, als die meisten Teams erwarten. Die laufenden Kosten nenne ich, bevor wir anfangen. Wenn sich ein Workflow nicht selbst trägt, baue ich ihn nicht.' },
       { question: 'Sind unsere Daten sicher?', answer: 'Daten, die Kunden erkennbar machen, gehen ohne ausdrückliche Zustimmung nicht in ein Modell von Drittanbietern. Wo das eine Vorgabe ist, wird der Workflow von Anfang an darauf ausgelegt.' },
     ],
   },
@@ -40,7 +40,7 @@ export const AI_SYSTEMS_FAQ: Record<LocaleKey | 'en' | 'ar', PageFaq> = {
       { question: '¿Esto va a sustituir a gente de mi equipo?', answer: 'No. Les quita el trabajo que no deberían estar haciendo. La ganancia viene de asignar leads, completar datos, redactar borradores y preparar informes, no de recortar plantilla.' },
       { question: 'Probamos una herramienta de IA y no llegó a nada. ¿Por qué ahora sería distinto?', answer: 'Porque el problema no son las herramientas. La IA sobre un CRM roto solo produce disparates más rápido. Primero se arreglan los datos, después el workflow y al final entra el modelo.' },
       { question: '¿Cuánto cuesta mantenerlo en marcha?', answer: 'Menos de lo que espera la mayoría de los equipos, y te digo el coste de funcionamiento antes de construir. Si el workflow no se paga solo, no se construye.' },
-      { question: '¿Están seguros nuestros datos?', answer: 'Ningún dato que identifique a un cliente entra en un modelo de terceros sin tu permiso. Si eso es una restricción, el workflow se diseña en torno a ella desde el principio.' },
+      { question: '¿Están seguros nuestros datos?', answer: 'Ningún dato que identifique a un cliente entra en un modelo de terceros sin tu permiso. Si eso es un límite, el workflow se diseña con esa regla desde el principio.' },
     ],
   },
   it: {
