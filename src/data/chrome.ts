@@ -23,6 +23,12 @@ export const CHROME_OWN: Record<string, Partial<Record<UiLocale, string>>> = {
   updated: { pl: 'aktualizacja', de: 'aktualisiert', es: 'actualizado', it: 'aggiornato', dk: 'opdateret', no: 'oppdatert', jp: '更新', ar: 'آخر تحديث' },
   'Model pages': { pl: 'Strony modeli', de: 'Modellseiten', es: 'Páginas de los modelos', it: 'Pagine dei modelli', dk: 'Modelsider', no: 'Modellsider', jp: 'モデルのページ', ar: 'صفحات النماذج' },
   'How I work on this': { pl: 'Jak nad tym pracuję', de: 'Wie ich daran arbeite', es: 'Cómo trabajo en esto', it: 'Come ci lavoro', dk: 'Sådan arbejder jeg med det', no: 'Slik jobber jeg med dette', jp: 'この分野での仕事', ar: 'كيف أعمل على هذا' },
+  'The pages behind the numbers and quotes in this article.': {
+    pl: 'Strony, z których pochodzą liczby i cytaty w tym artykule.', de: 'Die Seiten, von denen die Zahlen und Zitate in diesem Artikel stammen.',
+    es: 'Las páginas de donde salen las cifras y las citas de este artículo.', it: 'Le pagine da cui vengono i numeri e le citazioni di questo articolo.',
+    dk: 'Siderne bag tallene og citaterne i denne artikel.', no: 'Sidene bak tallene og sitatene i denne artikkelen.',
+    jp: 'この記事の数字と引用の出典です。', ar: 'الصفحات التي أُخذت منها الأرقام والاقتباسات في هذا المقال.',
+  },
   Now: { pl: 'Teraz', de: 'Aktuell', es: 'Ahora', it: 'Adesso', dk: 'Lige nu', no: 'Akkurat nå', jp: '現在', ar: 'الآن' },
 };
 
