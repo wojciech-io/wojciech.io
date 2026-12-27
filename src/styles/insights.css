@@ -146,30 +146,45 @@
 .z-crumbs a { color: var(--ink); text-decoration: none; }
 @media (hover: hover) { .z-crumbs a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; } }
 
-.z-agrid { display: grid; grid-template-columns: clamp(216px, 20vw, 280px) minmax(0, 700px); justify-content: space-between; gap: 40px clamp(40px, 5vw, 64px); }
+.z-agrid { display: grid; grid-template-columns: clamp(216px, 24vw, 340px) minmax(0, 700px); justify-content: space-between; gap: 40px clamp(40px, 5vw, 64px); }
 .z-agrid::before { content: ""; grid-column: 1 / -1; height: 1px; background: var(--line); }
 /* Taller than the screen (a long list, a short window): the rail scrolls on its own. */
 .z-rail { position: sticky; top: 96px; align-self: start; display: flex; flex-direction: column; gap: 24px; max-height: calc(100dvh - 112px); margin-inline: -4px; padding: 0 4px 4px; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
 .z-rail > * { flex-shrink: 0; }
 .z-rail__h { margin: 0 0 10px; font: var(--w-ui) var(--fs-small)/1.3 var(--font); }
 .z-toc ol, .z-fold ol { display: grid; margin: 0; padding: 0; list-style: none; }
-.z-toc a { display: block; padding: 7px 0; padding-inline-start: 12px; border-inline-start: 2px solid var(--line); color: var(--ink-2); font: var(--w-text) var(--fs-ui)/1.35 var(--font); text-decoration: none; transition: color var(--d-2), border-color var(--d-2); }
-.z-toc a[aria-current] { border-color: var(--ink); color: var(--ink); font-weight: var(--w-ui); }
+.z-toc a { display: block; padding: 5px 0; padding-inline-start: 18px; border-inline-start: 3px solid var(--line); color: var(--ink-2); font: var(--w-text) var(--fs-body)/1.35 var(--font); text-decoration: none; text-wrap: pretty; transition: color var(--d-2), border-color var(--d-2); }
+/* the line fills up to the section being read */
+.z-toc li:has(~ li > a[aria-current]) > a, .z-toc a[aria-current] { border-color: var(--ink); }
+.z-toc a[aria-current] { color: var(--ink); font-weight: var(--w-ui); }
 @media (hover: hover) { .z-toc a:hover { color: var(--ink); } }
-.z-railcard { display: flex; flex-direction: column; gap: 8px; padding: 16px 16px 18px; border-radius: var(--r-md); background: var(--paper-2); color: var(--ink); text-decoration: none; }
-.z-railcard b { font: var(--w-ui) var(--fs-body)/1.25 var(--font); }
-.z-railcard span { color: var(--ink-2); font: var(--w-text) var(--fs-ui)/1.45 var(--font); }
-.z-railcard i { display: grid; place-items: center; height: 42px; margin-top: 6px; border-radius: var(--r-sm); background: var(--lime); color: #0a0a0a; font: var(--w-ui) var(--fs-ui) var(--font); transition: background-color var(--d-1), color var(--d-1); }
-@media (hover: hover) { .z-railcard:hover i { background: var(--ink); color: var(--paper); } }
+/* lime in both themes, like the author portrait; the timer stands out over the upper edge */
+.z-railcard { display: flex; flex-direction: column; margin-top: 24px; padding: 0 20px 20px; border-radius: var(--r-md); background: var(--lime); color: #0a0a0a; text-decoration: none; }
+.z-railcard img { align-self: center; width: 236px; max-width: 100%; height: auto; margin: -46px 0 -14px; }
+.z-railcard b { font: var(--w-head) 28px/1.08 var(--font-display); letter-spacing: -.035em; text-wrap: balance; }
+:root[lang='ar'] .z-railcard b { letter-spacing: 0; line-height: 1.25; }
+.z-railcard span { margin-top: 10px; font: var(--w-text) var(--fs-ui)/1.45 var(--font); text-wrap: pretty; }
+.z-railcard i { display: grid; place-items: center; height: 46px; margin-top: 16px; border-radius: var(--r-sm); background: #0a0a0a; color: #fff; font: var(--w-ui) var(--fs-ui) var(--font); transition: background-color var(--d-1), color var(--d-1); }
+/* a low window: the contents and the button matter more than the picture */
+@media (min-width: 900px) and (max-height: 860px) { .z-railcard { margin-top: 0; padding-top: 20px; } .z-railcard img { display: none; } .z-railcard b { font-size: 24px; } }
+@media (min-width: 900px) and (max-height: 760px) { .z-railcard span { display: none; } }
+@media (hover: hover) { .z-railcard:hover i { background: #fff; color: #0a0a0a; } }
 .z-art { min-width: 0; }
 .z-art > :first-child, .z-art > .w.w:first-child { margin-top: 0; }
 .z-art .prose-content > :first-child { margin-top: 0; }
 .z-fold { display: none; }
 .article-share { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; }
 .article-share__l { font: var(--w-ui) var(--fs-ui)/1.3 var(--font); }
-.article-share__b { display: flex; flex-wrap: wrap; gap: 6px; }
+.article-share__b { display: flex; flex-wrap: wrap; gap: 2px; }
 .article-share .hidden { display: none; }
-.article-share .is-copied { border-color: var(--lime); background: var(--lime); color: #0a0a0a; }
+.article-share .z-ic { width: 40px; height: 40px; border: 0; transition: background-color var(--d-1), color var(--d-1); }
+.article-share svg { scale: 1.2; }
+/* the first mark lines up with the text under it */
+.article-share--bare .article-share__b { margin-inline-start: -10px; }
+@media (max-width: 899px) { .article-share .z-ic { width: 44px; height: 44px; } .article-share__b { margin-inline-start: -12px; } }
+@media (hover: hover) { .article-share .z-ic:hover { background: var(--paper-2); } }
+.article-share .z-ic.is-copied { background: var(--lime); color: #0a0a0a; }
+.article-share__ok, .is-copied .article-share__link { display: none; } .is-copied .article-share__ok { display: block; }
 .article-share--bare .article-share__l { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .z-faq { margin-top: 56px; }
 .z-faq h2 { margin: 0 0 8px; }
