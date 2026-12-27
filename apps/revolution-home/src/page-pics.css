@@ -15,24 +15,67 @@
 }
 
 /* ---- Contact: the ticket of Book a call (book.css), beside the questions ---- */
-.c-pair { display: grid; gap: 16px; width: min(720px, 100%); }
-.c-pair .c-card { width: 100%; }
-.bt { --n: 11px; --foot: 104px; box-sizing: border-box; display: flex; flex-direction: column; border-radius: var(--r-md); color: var(--ink); background: color-mix(in srgb, var(--ink) 5%, var(--bg)); font-family: var(--font);
-  -webkit-mask: radial-gradient(circle at 0 calc(100% - var(--foot)), #0000 calc(var(--n) - .5px), #000 var(--n)), radial-gradient(circle at 100% calc(100% - var(--foot)), #0000 calc(var(--n) - .5px), #000 var(--n)); -webkit-mask-composite: source-in;
-  mask: radial-gradient(circle at 0 calc(100% - var(--foot)), #0000 calc(var(--n) - .5px), #000 var(--n)), radial-gradient(circle at 100% calc(100% - var(--foot)), #0000 calc(var(--n) - .5px), #000 var(--n)); mask-composite: intersect; }
-.bt__h { margin: 0; display: flex; align-items: center; gap: 12px; padding: 24px 26px 18px; font-size: var(--fs-h5); letter-spacing: -.02em; } .bt__h b { font-weight: var(--w-head); } .bt__h img { border-radius: var(--r-sm); }
-.bt dl { flex: 1; margin: 0; padding: 0 26px 14px; }
-.bt dl div { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 48px; border-top: 1px solid color-mix(in srgb, var(--ink) 14%, transparent); }
+/* one ticket: the questions on the left, the stub (.bt) on the right, torn along the dashed line. The rows of both halves
+   sit on the same rules, so --head, --row and --foot are shared. */
+.c-pair { --n: 11px; --head: 104px; --row: 76px; --foot: 104px; --stub: 372px; --rule: color-mix(in srgb, var(--ink) 14%, transparent); --card: color-mix(in srgb, var(--ink) 5%, var(--bg)); --cut: 2px dashed color-mix(in srgb, var(--ink) 28%, transparent);
+  display: grid; width: min(720px, 100%); }
+.c-pair .c-card, .bt { box-sizing: border-box; width: 100%; background: var(--card); box-shadow: none; --hole: #0000 calc(var(--n) - .5px), #000 var(--n); -webkit-mask-composite: source-in; mask-composite: intersect; }
+.c-pair .c-card { display: flex; flex-direction: column; border-radius: var(--r-md) var(--r-md) 0 0; -webkit-mask-image: radial-gradient(circle at 0 100%, var(--hole)), radial-gradient(circle at 100% 100%, var(--hole)); mask-image: radial-gradient(circle at 0 100%, var(--hole)), radial-gradient(circle at 100% 100%, var(--hole)); }
+.c-pair .c-card__track { flex: 1; }
+.c-pair .c-q { gap: 0; padding: 0 24px; min-height: 0; }
+.c-pair .c-q legend { box-sizing: border-box; min-height: var(--head); margin: 0; padding: 22px 0 18px; align-content: center; gap: 8px; line-height: 1.1; }
+.c-pair .c-areas, .c-pair .c-opts { display: block; }
+.c-pair .c-areas button, .c-pair .c-opts button { position: relative; box-sizing: border-box; display: grid; align-content: center; gap: 4px; width: 100%; min-height: var(--row); padding: 12px 44px 12px 0; border-radius: 0; border-top: 1px solid var(--rule); background: none; box-shadow: none; color: var(--ink); text-align: start; translate: none; scale: none; font-size: var(--fs-h5); font-weight: var(--w-ui); letter-spacing: -.02em; }
+[dir=rtl] .c-pair .c-areas button, [dir=rtl] .c-pair .c-opts button { padding: 12px 0 12px 44px; }
+.c-pair .c-areas b { font-size: var(--fs-h5); }
+.c-pair .c-areas small { font-size: var(--fs-ui); letter-spacing: 0; font-weight: var(--w-text); }
+.c-pair .c-areas i, .c-pair .c-opts button::after { content: ""; position: absolute; inset: calc(50% - 12px) auto auto auto; inset-inline-end: 0; width: 24px; height: 24px; border-radius: var(--r-xs); box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--ink) 32%, transparent); transition: background var(--d-2), box-shadow var(--d-2); }
+.c-pair .c-opts button::after { border-radius: 50%; }
+/* over the dark theme's own rule for a chosen tile */
+:root[data-theme] .c-pair .c-areas button.on { background: none; box-shadow: none; }
+.c-pair .c-areas button.on i { box-shadow: none; background: var(--lime) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M7 12.5l3.4 3.4L17 8.6' fill='none' stroke='%230A0A0A' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+.c-pair .c-opts button.on::after { box-shadow: none; background: radial-gradient(circle, var(--black) 0 4.5px, var(--lime) 5px); }
+@media (hover: hover) { .c-pair .c-areas button:not(.on):hover i, .c-pair .c-opts button:not(.on):hover::after { box-shadow: inset 0 0 0 1.5px var(--ink); } }
+.c-pair .c-areas button:focus-visible, .c-pair .c-opts button:focus-visible { outline: 2px solid var(--ink); outline-offset: -2px; }
+.c-pair .c-q textarea { box-sizing: border-box; height: calc(var(--row) * 4); padding: 20px 0; border-radius: 0; border-top: 1px solid var(--rule); background: none; box-shadow: none; font-size: var(--fs-h5); line-height: 1.45; letter-spacing: -.01em; }
+.c-pair .c-q textarea:focus { border-top-color: var(--ink); box-shadow: inset 0 1px 0 var(--ink); }
+.c-pair .c-pre { padding: 20px 0; border-radius: 0; border-top: 1px solid var(--rule); background: none; color: var(--ink); font: var(--w-text) var(--fs-body)/1.55 var(--font); overflow-wrap: anywhere; }
+.c-pair .c-card__acts { box-sizing: border-box; flex-wrap: wrap; min-height: var(--foot); margin: 0 24px; padding: 18px 0; border-top: 1px solid var(--rule); }
+.c-pair .c-next-btn:disabled, :root[data-theme=dark] .c-pair .c-next-btn:disabled { background: none; color: var(--mut); box-shadow: inset 0 0 0 1px var(--rule); }
+.c-steps { display: flex; align-items: center; gap: 14px; margin-inline-start: auto; font-size: var(--fs-small); color: var(--mut); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.c-steps i { display: flex; gap: 4px; } .c-steps u { width: 22px; height: 4px; border-radius: 2px; background: var(--rule); transition: background var(--d-2); } .c-steps u.on { background: var(--ink); }
+
+.bt { display: flex; flex-direction: column; border-radius: 0 0 var(--r-md) var(--r-md); color: var(--ink); font-family: var(--font); -webkit-mask-image: radial-gradient(circle at 0 0, var(--hole)), radial-gradient(circle at 100% 0, var(--hole)); mask-image: radial-gradient(circle at 0 0, var(--hole)), radial-gradient(circle at 100% 0, var(--hole)); }
+.bt::before { content: ""; margin: 0 18px; border-top: var(--cut); }
+.bt__h { box-sizing: border-box; min-height: 84px; margin: 0; display: flex; align-items: center; gap: 12px; padding: 0 24px; font-size: var(--fs-h5); letter-spacing: -.02em; } .bt__h b { font-weight: var(--w-head); } .bt__h img { border-radius: var(--r-sm); }
+.bt dl { flex: 1; margin: 0; padding: 0 24px; display: flex; flex-direction: column; }
+.bt dl div { flex: 1; box-sizing: border-box; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 52px; border-top: 1px solid var(--rule); }
 .bt dt { font-size: var(--fs-ui); color: var(--mut); } .bt dd { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 4px 6px; margin: 0; padding-block: 8px; font-size: var(--fs-ui); font-weight: var(--w-ui); }
 .bt .on span { padding: 4px 9px; border-radius: var(--r-xs); background: var(--lime); color: var(--black); }
-.bt .is-empty dd { width: 88px; height: 8px; padding: 0; border-radius: var(--r-xs); background: color-mix(in srgb, var(--ink) 14%, transparent); }
+.bt .is-empty dd { width: 88px; height: 8px; padding: 0; border-radius: var(--r-xs); background: var(--rule); }
 .bt .is-empty span { display: none; }
-.bt__f { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: var(--foot); box-sizing: border-box; margin: 0 20px; padding: 0 6px; border-top: 2px dashed color-mix(in srgb, var(--ink) 28%, transparent); }
+.bt__f { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: var(--foot); box-sizing: border-box; margin: 0 24px; border-top: 1px solid var(--rule); }
 .bt__f b { flex: none; font-size: 40px; font-weight: var(--w-head); line-height: 1; letter-spacing: -.04em; } .bt__f span { max-width: 170px; font-size: var(--fs-small); line-height: 1.4; color: var(--mut); text-align: end; }
+.c-card-wrap .c-way { padding: 18px 0; border-top: 1px solid var(--line); border-radius: 0; background: none; box-shadow: none; text-align: start; }
+@media (hover: hover) { .c-card-wrap .c-way:hover { background: none; } }
 @media (max-width: 1179px) { .bt .is-empty { display: none; } }
+@media (max-width: 760px) { .c-card-wrap .c-ways { gap: 0; } .c-steps i { display: none; } .c-pair .c-alt { order: 1; width: 100%; } }
+@media (min-width: 761px) {
+  .c-card-wrap .c-ways { gap: 28px; }
+  .c-pair .c-q { padding: 0 36px; } .c-pair .c-card__acts { margin: 0 36px; }
+  .c-pair .c-q legend { grid-template-columns: 1fr minmax(0, auto); align-items: center; column-gap: 28px; } .c-pair .c-q legend small { max-width: 270px; line-height: 1.4; text-align: end; }
+  .bt__h, .bt dl { padding-inline: 36px; } .bt__f { margin-inline: 36px; }
+  .c-pair .c-areas button { grid-template-columns: 190px 1fr; align-items: center; }
+}
 @media (min-width: 1180px) {
-  .c-pair { grid-template-columns: 720px 372px; gap: 28px; width: auto; }
-  .c-card-wrap .c-ways, .c-card-wrap .c-progress { width: 1120px; }
+  .c-pair { --x: calc(100% - var(--stub)); --hole: #0000 calc(var(--n) - .5px), #000 var(--n); grid-template-columns: 1fr var(--stub); width: 1120px; border-radius: var(--r-md); background: var(--card);
+    -webkit-mask: radial-gradient(circle at var(--x) 0, var(--hole)), radial-gradient(circle at var(--x) 100%, var(--hole)); -webkit-mask-composite: source-in;
+    mask: radial-gradient(circle at var(--x) 0, var(--hole)), radial-gradient(circle at var(--x) 100%, var(--hole)); mask-composite: intersect; }
+  [dir=rtl] .c-pair { --x: var(--stub); }
+  .c-pair .c-card, .bt { background: none; border-radius: 0; -webkit-mask: none; mask: none; }
+  .bt { position: relative; } .bt::before { position: absolute; inset-block: 20px; inset-inline-start: -1px; margin: 0; border-top: 0; border-inline-start: var(--cut); }
+  .bt__h { min-height: var(--head); } .bt__h, .bt dl { padding-inline: 32px; } .bt__f { margin-inline: 32px; }
+  .c-card-wrap .c-ways { width: 1120px; }
 }
 
 /* ---- Library: the same top as the pages above, on the page's own colour ---- */

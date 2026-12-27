@@ -28,7 +28,7 @@ function useIn<T extends HTMLElement>() {
 }
 
 const FACES = ['/revolution/h/me-face.webp', '/revolution/h/img/robert-sikorski-getresponse.webp', '/revolution/h/img/ida-sofie-visnes-tekhuset.webp', '/revolution/h/img/dariusz-golebiewski-mbank.webp', '/revolution/h/img/johanna-adolfsen.webp'];
-const STEPS = ['Where does it hurt?', 'How big is the team?', 'When do you want to start?', 'Anything I should read first?'];
+const STEPS = ['What do you need help with?', 'How big is the team?', 'When do you want to start?', 'Anything I should read first?'];
 
 /* ?q= is what the visitor typed into a prompt on another page (main.tsx, early-inline.js); it starts the note. It leaves
    the address right after the mount, before analytics reads it, and stays in the history entry for a reload. */
@@ -56,7 +56,7 @@ export function ContactPage() {
   const [nref, ninn] = useIn<HTMLOListElement>();
   const toggle = (a: string) => setAreas((xs) => (xs.includes(a) ? xs.filter((x) => x !== a) : [...xs, a]));
   const pick = (set: (n: number) => void, i: number) => { set(i); setTimeout(() => setStep((s) => Math.min(s + 1, 4)), 260); };
-  const brief = useMemo(() => `Hi Wojciech,\n\nWhere it hurts: ${areas.join(', ') || 'Not sure yet'}\nTeam: ${SIZE[size] ?? '?'} people\nTiming: ${WHEN[when] ?? '?'}${note.trim() ? `\n\n${note.trim()}` : ''}\n`, [areas, size, when, note]);
+  const brief = useMemo(() => `Hi Wojciech,\n\nTopic: ${areas.join(', ') || 'Not sure yet'}\nTeam: ${SIZE[size] ?? '?'} people\nTiming: ${WHEN[when] ?? '?'}${note.trim() ? `\n\n${note.trim()}` : ''}\n`, [areas, size, when, note]);
   const mailto = `mailto:${MAIL}?subject=${encodeURIComponent(`Brief: ${areas.join(', ') || 'revenue'}`)}&body=${encodeURIComponent(brief)}`;
   const copy = () => { navigator.clipboard?.writeText(MAIL); setCopied(true); setTimeout(() => setCopied(false), 1600); };
   const done = step === 4;
@@ -90,11 +90,11 @@ export function ContactPage() {
             {step > 0 && <button type="button" className="c-back" onClick={() => setStep(step - 1)}><Ph n="arrow-left" /> Back</button>}
             <button type="submit" className="c-next-btn" disabled={!can}>{done ? 'Send by email' : step === 3 ? 'Review the brief' : 'Next'}</button>
             {done && <a className="c-alt" href={CAL} target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="contact_brief">Or book a call with it</a>}
+            <span className="c-steps"><i aria-hidden="true">{STEPS.map((x, i) => <u key={x} className={i <= step ? 'on' : undefined} />)}</i>{String(Math.min(step + 1, 4)).padStart(2, '0')} / 04</span>
           </div>
         </form>
         <BriefTicket areas={areas} team={SIZE[size]} start={WHEN[when]} note={note.trim() !== ''} />
         </div>
-        <div className="c-progress"><span>{done ? 'Ready to send' : 'Write your brief'}</span><i><u style={{ width: `${(Math.min(step, 4) / 4) * 100}%` }} /></i><span>{String(Math.min(step + 1, 4)).padStart(2, '0')} / 04</span></div>
         <div className="c-ways">
           <a className="c-way" href={CAL} target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="contact"><small>Skip the brief</small><b>Book a 30-minute call</b></a>
           <button className="c-way" onClick={copy}><small>{copied ? 'Copied' : 'Email'}</small><b>{MAIL.split('@')[0]}<span>@</span>{MAIL.split('@')[1]}</b></button>

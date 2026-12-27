@@ -23,7 +23,7 @@ export function LensPic({ k }: { k: keyof typeof LABEL }) {
 export function BriefTicket({ areas, team, start, note }: { areas: string[]; team?: string; start?: string; note: boolean }) {
   /* "Added" is always in the page (hidden while the row is empty), so the translation tables see it */
   const rows: [string, ReactNode][] = [
-    ['Where it hurts', areas.length ? areas.map((a) => <span key={a}>{a}</span>) : null],
+    ['Topic', areas.length ? areas.map((a) => <span key={a}>{a}</span>) : null],
     ['Team', team ? <span>{team}</span> : null],
     ['Start', start ? <span>{start}</span> : null],
     ['Notes', note],
