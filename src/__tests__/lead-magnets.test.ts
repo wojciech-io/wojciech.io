@@ -70,7 +70,7 @@ describe('lead magnets', () => {
     const lists = [['en', RESOURCES], ['ar', RESOURCES_AR], ...NON_EN_LOCALES.map((l) => [l, localizedResources(l)] as const)] as const;
     for (const [lang, list] of lists) {
       expect(list).toHaveLength(RESOURCES.length);
-      const base = lang in MAGNETS_BY_LANG ? `/${lang}` : '';
+      const base = lang === 'en' ? '' : `/${lang}`;
       for (const magnet of LEAD_MAGNETS) expect(list.map((r) => r.href), lang).toContain(`${base}/resources/${magnet.slug}/`);
       for (const r of list) expect(drawnCover(r.cover), r.title).not.toBeNull();
     }

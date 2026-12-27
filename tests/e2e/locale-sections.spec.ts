@@ -10,7 +10,7 @@ const SECTIONS = {
   '/': { lang: 'en', cases: 'Cases', apps: 'Apps I built', work: 'How we can work', references: 'References', people: 'People I worked with', more: 'Read more' },
   '/de/': { lang: 'de-DE', cases: 'Fallstudien', apps: 'Apps, die ich gebaut habe', work: 'So können wir zusammenarbeiten', references: 'Referenzen', people: 'Mit wem ich gearbeitet habe', more: 'Mehr lesen' },
   '/pl/': { lang: 'pl', cases: 'Case studies', apps: 'Aplikacje, które zbudowałem', work: 'Jak możemy współpracować', references: 'Referencje', people: 'Ludzie, z którymi pracowałem', more: 'Czytaj więcej' },
-  '/jp/': { lang: 'ja-JP', cases: '事例', apps: 'つくったアプリ', work: 'ご一緒する方法', references: '推薦コメント', people: '一緒に働いた人たち', more: '続きを読む' },
+  '/jp/': { lang: 'ja-JP', cases: '事例', apps: 'つくったアプリ', work: 'ご依頼の進め方', references: '推薦コメント', people: '一緒に働いた人たち', more: '続きを読む' },
   '/it/': { lang: 'it-IT', cases: 'Case study', apps: 'App che ho costruito', work: 'Come possiamo lavorare insieme', references: 'Referenze', people: 'Persone con cui ho lavorato', more: 'Leggi altro' },
 } as const;
 

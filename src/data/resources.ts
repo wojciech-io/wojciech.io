@@ -1,6 +1,5 @@
 // The cards of /resources/ in every language. The downloads come first; their pages, files and dates are in
-// leadMagnets.ts. The download pages exist in English and in the languages of leadMagnetsByLang.ts; the others link to the
-// English page and say so.
+// leadMagnets.ts, and their translations in leadMagnetsByLang.ts.
 import { LEAD_MAGNETS } from './leadMagnets';
 import { MAGNETS_BY_LANG } from './leadMagnetsByLang';
 import { SITE } from './site';
@@ -87,8 +86,8 @@ export const RESOURCES: Resource[] = [
 /** The five downloads on the Arabic index: name, description, label. */
 const MAGNETS_AR: Record<string, [string, string, string]> = {
   'form-to-crm-handoff-audit': ['تدقيق وصول النماذج إلى الـ CRM', 'قائمة من 15 نقطة وجدول لإرسال نماذج تجريبية، تبيّن هل يصل طلب الزائر إلى الـ CRM ومعه مصدره ومسؤول عنه ووقت للرد.', 'احصل على القائمة'],
-  'review-gate-for-ai-crm-writes': ['بوابة مراجعة للذكاء الاصطناعي الذي يكتب في الـ CRM', 'عشر قواعد ومخطط JSON وموجّه تقييم، تمنع الذكاء الاصطناعي من تعديل الـ CRM قبل أن يوافق شخص على نسخة محددة.', 'افتح الملفات'],
-  'ai-search-visibility-test-set': ['اختبار الظهور في بحث الذكاء الاصطناعي', 'جدول من 30 سؤالًا يطرحها المشترون، وطريقة لعدّ الإحالات إلى موقعك في إجابات الذكاء الاصطناعي والزيارات التي تأتي منها.', 'احصل على الاختبار'],
+  'review-gate-for-ai-crm-writes': ['بوابة مراجعة لتعديلات الذكاء الاصطناعي في الـ CRM', 'عشر قواعد ومخطط JSON وموجّه تقييم، تمنع الذكاء الاصطناعي من تعديل الـ CRM قبل أن يوافق شخص على نسخة محددة.', 'افتح الملفات'],
+  'ai-search-visibility-test-set': ['اختبار الظهور في بحث الذكاء الاصطناعي', 'جدول من 30 سؤالًا يطرحها المشترون، وطريقة لحساب الإشارات إلى موقعك في إجابات الذكاء الاصطناعي والزيارات الناتجة عنها.', 'احصل على الاختبار'],
   'wordpress-migration-checklist': ['قائمة الانتقال من WordPress', 'قائمة من 20 نقطة وقالب لخريطة إعادة التوجيه، لنقل موقع الشركة من WordPress دون خسارة زيارات البحث أو المحتوى أو الموافقات.', 'احصل على القائمة'],
   'saas-tool-cost-ledger': ['سجل تكاليف أدوات SaaS', 'جدول يحوّل كل أداة تدفع ثمنها إلى سطر شهري واحد، ويقارنه بدفاتر الحسابات مرة في الشهر.', 'احصل على القالب'],
 };
@@ -96,7 +95,7 @@ const MAGNETS_AR: Record<string, [string, string, string]> = {
 export const RESOURCES_AR: Resource[] = [
   ...LEAD_MAGNETS.map((m): Resource => {
     const [title, description, label] = MAGNETS_AR[m.slug];
-    return { title, description, tags: m.card.tags, href: `/resources/${m.slug}/`, label, cover: m.cover };
+    return { title, description, tags: m.card.tags, href: `/ar/resources/${m.slug}/`, label, cover: m.cover };
   }),
   {
     title: 'Claude Code GTM Agent Starter Pack',
@@ -127,17 +126,17 @@ export const RESOURCES_AR: Resource[] = [
   {
     title: 'كيف تبني وكيل GTM بـ Claude Code',
     cover: 'gtm-ai-agent-four-layer-architecture-guide',
-    description: 'نظام التواصل الخارجي الذي بُني عليه المجلد المجاني، طبقة بعد طبقة: ملف CLAUDE.md، وأدوات البيانات، وملفات الذاكرة، والمهارات الخمس. مع كلفة التشغيل الواحد. المقال بالإنجليزية.',
+    description: 'نظام التواصل الخارجي الذي بُني عليه المجلد المجاني، طبقة بعد طبقة: ملف CLAUDE.md، وأدوات البيانات، وملفات الذاكرة، والمهارات الخمس. مع كلفة التشغيل الواحد.',
     tags: ["Claude Code", "GTM", "AI", "Guide"],
-    href: '/insights/claude-code-vs-clay/',
+    href: '/ar/insights/claude-code-vs-clay/',
     label: 'اقرأ الدليل',
   },
   {
     title: 'أدوات الذكاء الاصطناعي التي أستخدمها والتي تركتها',
     cover: 'ai-production-stack',
-    description: 'الأدوات التي أستخدمها في عمل العملاء وفي منتجاتي، في أربع طبقات: الاستدلال، والتنفيذ، والبحث، والـ CRM. وقائمة ما تركته هي غالبًا النصف الأنفع. المقال بالإنجليزية.',
+    description: 'الأدوات التي أستخدمها في عمل العملاء وفي منتجاتي، في أربع طبقات: الاستدلال، والتنفيذ، والبحث، والـ CRM. وقائمة ما تركته هي غالبًا النصف الأنفع.',
     tags: ["AI", "Stack", "Tools", "Reference"],
-    href: '/insights/ai-production-stack/',
+    href: '/ar/insights/ai-production-stack/',
     label: 'اقرأ القائمة',
   },
   {
@@ -158,17 +157,11 @@ export const RESOURCES_AR: Resource[] = [
   },
 ];
 
-/** Where the seven cards after the downloads lead in a language. Only Polish has the two articles. */
+/** Where the seven cards after the downloads lead in a language. */
 const restHref = (href: string, lang: LocaleKey) => {
   if (href.startsWith('/bites/')) return href;
-  if (href.startsWith('/insights/') && lang !== 'pl') return href;
   return `/${lang}${href}`;
 };
-
-const translated = (lang: string) => (MAGNETS_BY_LANG as Partial<Record<string, typeof LEAD_MAGNETS>>)[lang];
-
-/** Where a download card leads: the page in that language if there is one, else the English page. */
-const magnetHref = (slug: string, lang: LocaleKey) => `${translated(lang) ? `/${lang}` : ''}/resources/${slug}/`;
 
 /** The same cards in one of the seven languages of [locale]. */
 export function localizedResources(lang: LocaleKey): Resource[] {
@@ -176,12 +169,12 @@ export function localizedResources(lang: LocaleKey): Resource[] {
   return RESOURCES.map((r, i): Resource => {
     const magnet = LEAD_MAGNETS[i];
     const [title, description, label] = magnet ? copy.magnets[magnet.slug] : copy.rest[i - LEAD_MAGNETS.length];
-    return { ...r, title, description, label, href: magnet ? magnetHref(magnet.slug, lang) : restHref(r.href, lang) };
+    return { ...r, title, description, label, href: magnet ? `/${lang}/resources/${magnet.slug}/` : restHref(r.href, lang) };
   });
 }
 
 /** The day the index of a language last changed: it lists the downloads, so the newest of them. */
-export const resourcesChanged = (lang: string) => (translated(lang) ?? LEAD_MAGNETS).map((m) => m.updated).sort().at(-1)!;
+export const resourcesChanged = (lang: string) => ((MAGNETS_BY_LANG as Partial<Record<string, typeof LEAD_MAGNETS>>)[lang] ?? LEAD_MAGNETS).map((m) => m.updated).sort().at(-1)!;
 export const RESOURCES_CHANGED = resourcesChanged('en');
 
 /** Breadcrumbs and the list, as structured data. */
