@@ -30,7 +30,7 @@ export const BOOK_PROBLEMS: Record<string, string> = {
   'leads-go-cold': 'Leads go cold',
   'ad-budget-leaks': 'Ad budget leaks',
   'funnel-drops': 'Funnel drops',
-  'nobody-trusts-the-number': 'Nobody trusts the number',
+  'nobody-trusts-the-number': 'Nobody trusts the numbers',
   'crm-is-a-mess': 'The CRM is a mess',
   'internal-tool': 'We need an internal tool',
 };

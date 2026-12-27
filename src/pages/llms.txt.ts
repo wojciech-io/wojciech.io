@@ -202,7 +202,7 @@ Everything listed below is Wojciech's original work: designed, built and operate
 
 **Dacapo**: a prototype that explains why a return rate fell, year on year, by channel and mix.
 
-**Vetta**: an agent that reads an enquiry and drafts the reply. A person approves it before anything reaches the CRM. Demo: ${origin}/apps/vetta/
+**Vetta**: an agent that reads an inquiry and drafts the reply. A person approves it before anything reaches the CRM. Demo: ${origin}/apps/vetta/
 
 **Unisono**: spend, leads and cost per lead on aligned snapshots, with the rule for late data shown in the report. Demo: ${origin}/apps/unisono/
 

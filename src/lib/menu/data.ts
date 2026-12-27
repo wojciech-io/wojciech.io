@@ -51,10 +51,10 @@ export const MENU: readonly MenuGroup[] = [
     main: {
       h: 'What is broken?',
       items: [
-        { t: 'Leads go cold', d: 'Replies drafted before the lead cools', href: '/solutions/leads-go-cold/' },
+        { t: 'Leads go cold', d: 'Replies drafted before leads go cold', href: '/solutions/leads-go-cold/' },
         { t: 'Ad budget leaks', d: 'Ad spend traced to pipeline', href: '/solutions/ad-budget-leaks/', cover: 'record' },
         { t: 'Funnel drops', d: 'Find the step that loses people', href: '/solutions/funnel-drops/', cover: 'pricing' },
-        { t: 'Nobody trusts the number', d: 'Every team reads the same pipeline', href: '/solutions/nobody-trusts-the-number/', cover: 'gauge' },
+        { t: 'Nobody trusts the numbers', d: 'Every team reads the same pipeline', href: '/solutions/nobody-trusts-the-number/', cover: 'gauge' },
         { t: 'The CRM is a mess', d: 'Duplicates, owners, stages', href: '/solutions/crm-is-a-mess/', cover: 'terminal' },
         { t: 'We need an internal tool', d: 'A small app your team runs', href: '/solutions/internal-tool/', cover: 'calendar' },
       ],
@@ -105,7 +105,7 @@ export const MENU: readonly MenuGroup[] = [
       items: [
         { t: 'The AI encyclopedia', d: 'Best result, best value, lowest price', href: '/models/', cover: 'score' },
         { t: 'AI Wrapped', d: 'How old are you with AI? One question, one picture', href: '/wrapped/', cover: 'wrapped', tag: 'Hot' },
-        { t: 'Model comparisons', d: 'Head to head, scored on the work', href: '/compare/', cover: 'versus' },
+        { t: 'Model comparisons', d: 'Head to head, scored on real tasks', href: '/compare/', cover: 'versus' },
         { t: 'Operator playbooks', d: 'What I run, step by step', href: '/insights/?cat=Operator%20Playbooks', cover: 'terminal' },
         { t: 'AI Espresso', d: 'One short note on what changed in AI', href: '/newsletter/', cover: 'espresso' },
         { t: 'Library', d: 'Free tools, repos, prompts and demos', href: '/library/', cover: 'layers' },
