@@ -179,11 +179,9 @@ describe('the Search Console 404s of 2026-12-20', () => {
   it.each([
     ['/claude-code-vs-clay', '/insights/claude-code-vs-clay/'],
     ['/claude-code-vs-clay/', '/insights/claude-code-vs-clay/'],
-    ['/dk/insights/b2b-crm-revenue-operations-system-guide/', '/insights/b2b-crm-revenue-operations-system-guide/'],
   ])('%s is one permanent redirect to %s', (from, to) => expectOneHop(from, to));
 
-  it('serves the Japanese AI stack article itself, now that it is translated', () => {
-    const at = '/jp/insights/ai-production-stack/';
+  it.each(['/jp/insights/ai-production-stack/', '/dk/insights/b2b-crm-revenue-operations-system-guide/'])('serves the translated article %s itself', (at) => {
     expect(resolve(at), at).toMatchObject({ status: 200, final: at, chain: [] });
   });
 
