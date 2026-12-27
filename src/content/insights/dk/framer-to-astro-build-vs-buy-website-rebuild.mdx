@@ -1,0 +1,293 @@
+---
+title: "Fra Framer til Astro: derfor byggede jeg siden om"
+description: "De ærlige afvejninger bag ombygningen af wojciech.io: hvorfor jeg skiftede til Astro, hvad MDX og flere sprog ændrede, og hvilken gæld jeg valgte."
+publishedAt: "2026-05-19"
+tags:
+  - Astro
+  - MDX
+  - i18n
+  - Build vs Buy
+  - AI Workflow
+category: "Operator Playbooks"
+locale: "dk"
+translationOf: "framer-to-astro-build-vs-buy-website-rebuild"
+coverType: "builder"
+coverImage: "/images/insights/framer-to-astro-build-vs-buy-website-rebuild.webp"
+featured: false
+draft: false
+tldr:
+  - "Framer var ikke det forkerte værktøj. Det var det rigtige til visuelle forsøg og derefter det forkerte sted at styre en portefølje i vækst fra."
+  - "Astro gav mening, fordi siden blev til indhold, ruter, komponenter, regler for deploy og kildekode, som agenter kan redigere."
+  - "Sproglaget er kedeligt med vilje: rigtige URL'er, fælles sidekomponenter og data-attributter, hvor et helt i18n-bibliotek ville være for meget."
+  - "MDX er det, der giver mest: artikler kan have diagrammer, tal, bokse og beviser uden at blive til enkeltstående landingssider."
+  - "Der er gæld i systemet. Den har et navn og en grænse, og den er acceptabel, til siden bliver til en større udgivelse."
+  - "Det egentlige spørgsmål om at bygge eller købe handlede ikke om pris. Det handlede om kontrol, om det, der vokser oven på sig selv, og om hvad agenter skulle kunne redigere."
+faq:
+  - q: "Hvornår er Framer et bedre valg end Astro?"
+    a: "Når siden mest består af kampagnesider, når de, der redigerer den, ikke arbejder med kode, og når hurtigt design betyder mere end kontrol over ruter og historik."
+  - q: "Hvorfor flyttede jeg denne side fra Framer til Astro?"
+    a: "Sidens opgave ændrede sig. Jeg havde brug for artikler i MDX, sprogversioner med deres egne adresser, omdirigeringer, en historik over ændringer og kode, som AI-agenter kan læse, rette og teste."
+  - q: "Er Astro billigere end Framer?"
+    a: "Frameworket er gratis, arbejdet er ikke. Du overtager opdateringer, fejl i builds og vedligeholdelse, som et betalt værktøj ellers klarer for dig, så prisen alene er en svag grund til at flytte."
+---
+
+De fleste historier om ombygninger er for pæne.
+
+De får det gamle værktøj til at se naivt ud, det nye til at se uundgåeligt ud og flytningen til at ligne en lige linje fra "no-code har grænser" til "rigtig udvikling." Sådan gik det ikke her.
+
+Jeg flyttede ikke siden fra Framer til Astro, fordi Framer var dårligt. Framer gjorde det, jeg havde brug for dengang: det gav visuel fart. Jeg flyttede, fordi sidens opgave ændrede sig.
+
+Siden var ikke længere et sæt polerede sider, men en lille arbejdsflade: offentlig positionering, beviser, apps, tekster, sprogversioner, omdirigeringer, tjek ved deploy og en arbejdsgang, hvor AI-agenter kan lave ændringer uden at gætte sig frem i en visuel editor.
+
+Det er et andet valg mellem at bygge og at købe.
+
+<StatRow cols={3}>
+  <Stat value="3" label="Sprog" sub="Engelsk, polsk, italiensk" />
+  <Stat value="1" label="Indholdskilde pr. side" sub="Fælles sidekomponenter i Astro" />
+  <Stat value="MDX" label="Artikelsystem" sub="Komponenter inde i lange tekster" />
+</StatRow>
+
+## Valget handlede ikke om pris
+
+Den dovne måde at stille spørgsmålet på er prisen.
+
+"Framer koster penge. Astro er gratis. Altså vinder Astro."
+
+Det er et dårligt argument. En kodebase er aldrig gratis. Den kræver vedligehold, lokal opsætning, builds, der fejler, opdatering af afhængigheder, valg om ruter og dømmekraft. En visuel editor tager et abonnement, men fjerner også en masse, du ellers skulle drive.
+
+Det egentlige spørgsmål var dette:
+
+**Hvad har jeg brug for at styre, og hvad kan jeg trygt leje?**
+
+Til den første version af siden gav det mening at leje det visuelle lag. Flaskehalsen var ikke ruter eller artiklernes opbygning. Flaskehalsen var at få en skarp offentlig side på nettet hurtigt.
+
+Til den nuværende version flyttede flaskehalsen sig. Jeg havde brug for versionsstyret indhold, MDX, genbrugelige artikelkomponenter, rigtige URL'er for hvert sprog, forudsigelige omdirigeringer og et repo, som Claude Code og Codex kunne undersøge, rette, bygge og kontrollere.
+
+På det tidspunkt var editoren ikke længere bare en editor. Den var kontrolrummet.
+
+Og kontrolrummet ville jeg have i kode.
+
+## Det gav Framer mig
+
+Framer gav fart i kompositionen.
+
+Det er godt til det, det er lavet til: at lade én person få en side til at føles færdig uden at bygge et designsystem helt fra bunden. For en personlig side er det reel værdi. De fleste personlige sider har ikke brug for et framework. De har brug for smag, fokus og en deadline.
+
+Problemet opstår, når siden begynder at samle driftskrav:
+
+- lange tekniske tekster;
+- et struktureret indeks over artikler;
+- RSS og sitemap;
+- kanoniske URL'er og omdirigeringer;
+- sprogruter, der kan deles og indekseres;
+- ændringer, der bliver gennemgået som kode;
+- genbrugelige komponenter til beviser;
+- forhåndsvisning før deploy;
+- kontrol i produktion;
+- vedligehold med hjælp fra AI.
+
+Intet af det gør en visuel editor "dårlig." Det flytter bare tyngdepunktet væk fra visuel komposition og over mod design af systemer.
+
+<Compare labelA="Køb editoren" labelB="Byg systemet" tagA="rigtigt i starten" tagB="rigtigt nu">
+<Fragment slot="a">
+
+- Hurtige visuelle forsøg
+- Billig opsætning
+- Mindre infrastruktur at eje
+- Godt til et lille antal polerede sider
+- Bedst, når det vigtigste er, at ikke-teknikere kan redigere
+
+</Fragment>
+<Fragment slot="b">
+
+- Versionsstyret indhold og komponenter
+- Rigtige ruter og omdirigeringer
+- MDX-artikler med egne byggeklodser
+- Kontrol af build og deploy
+- Bedre at arbejde i for AI-agenter og ved kodegennemgang
+
+</Fragment>
+</Compare>
+
+## Det ændrede Astro
+
+Astro passede, fordi siden for det meste er statisk, men ikke simpel.
+
+Jeg har ikke brug for et helt applikationsframework til en offentlig portefølje med tekster. Jeg har brug for solide filbaserede ruter, komponenter, content collections, MDX og et resultat, som [Cloudflare Pages](https://pages.cloudflare.com/) kan levere billigt og stabilt.
+
+Astro giver mig den form uden at tvinge siden til at være en app i browseren.
+
+<Diagram caption="Ombygningen gjorde siden fra flade til arbejdsflade">
+  <Box label="Positionering" sub="forside, om mig, arbejde" />
+  <Arrow />
+  <Box label="Indholdssystem" sub="MDX, RSS, sitemap" variant="accent" />
+  <Arrow />
+  <Box label="Deploylag" sub="GitHub, Cloudflare Pages" />
+  <Arrow />
+  <Box label="Agenternes arbejdsgang" sub="ret, byg, kontrollér" variant="muted" />
+</Diagram>
+
+Det vigtige er ikke, at Astro er på mode. Det er, at Astro gjorde siden læselig.
+
+Ruterne ligger i `src/pages`. Fælles sideindhold ligger i `src/components/pages`. Artiklerne ligger i `src/content/insights`. Designtokens ligger i CSS. Et build går enten igennem eller ej.
+
+Det er den slags struktur, en agent kan arbejde i.
+
+## MDX er dér, siden vokser oven på sig selv
+
+Almindelig Markdown havde været nok til enkle indlæg. Det var ikke nok til den slags tekster, jeg vil have på siden.
+
+Artiklerne er ikke kun essays. De har ofte brug for:
+
+- diagrammer;
+- sammenligninger;
+- fremhævede bokse;
+- tal;
+- procesforløb;
+- skærmbilleder;
+- afsnit om, hvad man bør og ikke bør;
+- kort med beviser;
+- blokke med opfordring til handling.
+
+Hvis hver artikel laver den opmærkning i hånden, bliver siden en kirkegård af enkeltstående HTML. Er komponenterne tilgængelige i MDX, bliver artikelsystemet et lille udgivelsesprodukt.
+
+Det er gearingen.
+
+<Callout type="tip" title="Det nyttige ved MDX er ikke formateringen">
+
+Det nyttige er, at lange tekster kan bruge de samme gennemarbejdede komponenter som resten af siden. En artikel kan have struktur uden at blive til en særlig landingsside.
+
+</Callout>
+
+I praksis er det enkelt: jeg kan skrive en artikel om et system og sætte de samme byggeklodser ind, som jeg bruger til at forklare produkter og arbejdsgange andre steder.
+
+## Valget om sprog: kedeligt med vilje
+
+Siden udkommer nu på engelsk, polsk og italiensk. Løsningen er ikke en smuk platform til flersprogethed. Den er et praktisk system til den nuværende størrelse.
+
+Der er to mønstre:
+
+1. Forsiden bruger en typet ordbog i `src/i18n/translations.ts`.
+2. Hovedsiderne bruger fælles Astro-komponenter med attributterne `data-en`, `data-pl` og `data-it`, som et lille script skifter mellem ud fra URL'en.
+
+Hver oversat side har en rigtig rute: `/pl/about/`, `/it/apps/` og så videre. De engelske sider i roden er stadig de kanoniske.
+
+Det vigtige valg var, at sproget ligger i URL'en og ikke kun i localStorage. Et delt link skal have sproget med. Søgemaskiner skal se sprogversionerne som rigtige sider. Brugerne skal ikke være afhængige af, hvad der tilfældigvis ligger i deres browser.
+
+<DoDont
+  do={[
+    "Bruge rigtige URL'er pr. sprog til sider, folk deler",
+    "Holde sidens tekst i én fælles Astro-komponent",
+    "Acceptere lidt støj i opmærkningen, når det sparer et større framework",
+    "Sætte navn på det punkt, hvor mønstret holder op med at skalere",
+  ]}
+  dont={[
+    "Kopiere rodsider og oversatte sider i hånden",
+    "Tilføje i18next, fordi arkitekturen gerne vil se voksen ud",
+    "Gemme sproget i localStorage og lade, som om links kan flyttes",
+    "Oversætte artikler, før der er en reel grund til at udgive dem",
+  ]}
+/>
+
+Er løsningen med attributter elegant? Ikke særligt.
+
+Er den rigtig til omkring et dusin offentlige sider med tre sprogversioner og én ejer? Ja.
+
+Det er den del, folk springer over, når de taler arkitektur. Et enklere system med en kendt grænse er ofte bedre end et mere formelt system, der tilføjer proces, før processen findes.
+
+## Den gæld, jeg accepterede
+
+Der er gæld i ombygningen. Jeg tog den med vilje.
+
+Sproglaget har to mønstre. Forsidens tekst ligger i en typet ordbog. Sidernes tekst ligger i fælles komponenter med `data-*`-attributter. Artiklerne findes kun på engelsk. Listen over MDX-komponenter vedligeholdes i hånden. Der er intet CMS. Vil en ikke-tekniker redigere, skal repoet åbnes.
+
+Det er gæld.
+
+Men gæld er ikke automatisk et problem. Problemet er gæld uden navn: gæld, som ingen kan se, ingen kan sætte pris på, og ingen ved, hvordan man kommer ud af.
+
+Denne gæld er synlig og har en grænse.
+
+<Callout type="warning" title="Grænsen for skalering er klar">
+
+Bliver dette til en udgivelse med stor mængde, skal det nuværende sprogmønster erstattes af en rigtig indholdsmodel pr. sprog. Skal flere ikke-teknikere kunne udgive, er et CMS besværet værd. Indtil da ville de systemer være ceremoni.
+
+</Callout>
+
+Den nuværende arkitektur er ærlig om størrelsen:
+
+<Tabs labels={['Sådan ser det ud nu', 'Hvornår der skal opgraderes']}>
+  <Fragment slot="0">Én ejer. Et lille antal offentlige sider. Artikler kun på engelsk. Hurtige rettelser med hjælp fra agenter. Ændringer under versionsstyring. Ingen redaktion. Til den form er gælden billigere end abstraktionen.</Fragment>
+  <Fragment slot="1">Bliver det til en udgivelse med stor mængde: en rigtig indholdsmodel pr. sprog. Skal flere redaktører kunne udgive: et CMS. Kommer antallet af artikler over 50: sandsynligvis et søgeindeks. Indtil da ville de systemer være ceremoni, der sænker farten.</Fragment>
+</Tabs>
+
+## Sådan ændrede AI valget om at bygge
+
+AI-agenter ændrede regnestykket, men ikke på den dovne "AI byggede min hjemmeside"-måde.
+
+Den nyttige ændring er, at kode blev lettere at drive.
+
+Claude Code kan lave en større bunke arbejde, når retningen er skrevet ned. Codex kan undersøge repoet, lave afgrænsede rettelser, køre `npm run build`, tjekke resultatet og kontrollere produktionen. Begge værktøjer arbejder bedre, når systemet er tekst, filer, komponenter og tests.
+
+En visuel editor kan være hurtig for et menneske. En kodebase er lettere at gennemskue for en agent.
+
+Det betød noget her, fordi siden ikke skal fryse fast efter lanceringen. Den skal blive ved med at optage artikler, beviser, komponenter, links til apps, rettelser og tjek ved deploy.
+
+<Diagram direction="column" caption="Agentløkken virker, fordi systemet kan gennemskues">
+  <Box label="Menneskelig dømmekraft" sub="smag, omfang, godkendelse" variant="accent" />
+  <Arrow direction="down" />
+  <Box label="Repoets kontekst" sub="dokumentation, komponenter, indhold" />
+  <Arrow direction="down" />
+  <Box label="Agentens rettelse" sub="redigér, byg, kontrollér" />
+  <Arrow direction="down" />
+  <Box label="Tjek i produktion" sub="sandheden er det rigtige domæne" variant="muted" />
+</Diagram>
+
+Menneskets rolle forsvandt ikke. Den blev vigtigere.
+
+Når agenter kan producere hurtigere, giver en svag retning mere svagt resultat. Opgaven er at holde laget med dømmekraft stramt: hvad hører hjemme på siden, hvad skal skæres væk, hvad lyder som mig, hvad er bevis, og hvad er bare struktur til pynt.
+
+## Hvornår jeg ikke ville vælge denne løsning
+
+Jeg ville ikke vælge denne arkitektur til enhver side.
+
+Jeg ville blive i Framer, Webflow eller en anden editor, når:
+
+- hovedopgaven er visuelle kampagnesider;
+- de, der redigerer, ikke er teknikere;
+- marketing skal kunne sætte sider hurtigt sammen uden et repo;
+- der ikke er et system til lange tekniske tekster;
+- kontrol over ruter og kildehistorik ikke er vigtig;
+- siden har mere gavn af fart i designet end af teknisk kontrol.
+
+Jeg ville vælge et tungere framework eller et CMS, når:
+
+- der er mange redaktører;
+- hver artikel skal findes i flere oversættelser;
+- arbejdet med indhold kræver gennemgang og rettigheder;
+- sider dannes ud fra store strukturerede datasæt;
+- det bliver centralt, hvad brugere gør, når de er logget ind;
+- redaktionens tempo vokser fra Git.
+
+Astro er den rigtige mellemvej her, fordi siden er statisk nok til at forblive enkel og struktureret nok til at kræve kode.
+
+## Operatørens regel
+
+Her er den regel, jeg ville bruge igen:
+
+**Køb fart, når fladen er produktet. Byg kontrol, når systemet bag fladen er produktet.**
+
+Framer købte fart til den første version. Astro købte kontrol til den nuværende.
+
+Skiftet var ikke en afvisning af visuelle editorer. Det var en erkendelse af, at siden havde fået en ny opgave.
+
+Den offentlige side er nu kun det synlige lag. Under den ligger det egentlige system: MDX, komponenter, ruter, sprog, tjek ved deploy, adgang for crawlere, kontrol i produktion og en arbejdsgang, hvor agenter kan lave ændringer uden at ødelægge sidens form.
+
+Det system er værd at eje.
+
+Gælden i det er også værd at sætte navn på.
+
+Det er den ærlige udgave af flytningen.
+
+---
+
+**Relateret:** [Sådan genopbyggede jeg min side med Claude Code og Codex](/dk/insights/astro-cloudflare-pages-portfolio-ai-workflow/) · [Flytning til Cloudflare: hvad du får ud over hosting](/dk/insights/cloudflare-migration-zero-trust-free-tier/) · [Hvornår du skal bygge dit GTM-værktøj, og hvornår købe](/dk/insights/gtm-tools-build-vs-buy-decision-framework/)

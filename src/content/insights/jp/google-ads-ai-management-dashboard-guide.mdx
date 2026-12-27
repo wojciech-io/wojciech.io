@@ -1,0 +1,101 @@
+---
+title: "Google広告の画面を自作のダッシュボードに置き換えた"
+seoTitle: "Google広告の画面を自作のダッシュボードに置き換えた"
+description: "Google広告の画面は、あなたの判断ではなくGoogleの売上のために作られています。そこで、予算、ROAS、ICP適合、次の行動を1画面で見られるSpendraを作りました。"
+publishedAt: "2026-03-22"
+tags:
+  - AI
+  - Ads
+  - GTM
+  - Operator tooling
+category: "AI Systems"
+locale: "jp"
+translationOf: "google-ads-ai-management-dashboard-guide"
+coverType: "chart"
+coverImage: "/images/insights/google-ads-ai-management-dashboard-guide.webp"
+featured: false
+draft: false
+tldr:
+  - "Google広告の画面は、オペレーターの判断ではなくGoogleの売上に合わせて最適化されています"
+  - "Spendraは、予算、ROAS、ICP適合、アラート、次の行動を1つの画面にまとめます"
+  - "Reactと、代わりにAds APIからデータを取得する軽いバックエンドで作りました"
+  - "止めるもの、調べるもの、伸ばすものがすぐ分かります。レポートを探し回る必要はありません"
+faq:
+  - q: "Google Adsのダッシュボードを自作する理由は？"
+    a: "Google Adsの画面は、設定を変えるには便利ですが、次に何をすべきかを教えるのは苦手です。私のダッシュボードは、判断すべきことの一覧、各キャンペーンの状態、警告を1か所に表示します。"
+  - q: "Google Adsのダッシュボードに機械学習は必要ですか？"
+    a: "私のものは使っていません。単純なルールで、しきい値、崩れた傾向、顧客像に合わない流入を確かめます。毎日当てはめれば十分です。"
+  - q: "最初に何を作るべきですか？"
+    a: "警告です。急な落ち込みや費用の問題に早く気づくことに一番価値があり、改善点の一覧は後でかまいません。"
+sources:
+  - url: "https://developers.google.com/google-ads/api/docs/oauth/multi-user-authentication?hl=en"
+    quote: "Securely store each user's refresh token in your datastore"
+    claim: "Working with several Google Ads accounts means handling an OAuth refresh token for each user"
+    checkedAt: "2026-12-27"
+---
+
+Google広告の画面は、判断のためには作られていません。設定のために作られています。この2つは違います。
+
+成果を見ようとして広告の画面を開きます。5つのタブを行き来し、2つのブラウザウィンドウで数字を見比べ、頭の中に組み立てた全体像は次に開くときには消えています。「今、何をすべきか」という本当の問いには、最後まで答えが出ません。
+
+Spendraは、その問いに答えようとした試みです。
+
+<BeforeAfter
+  label="オペレーターが困っている隙間"
+  before={{ title: "Google広告の画面", body: "5つのタブ、2つのブラウザウィンドウ、すぐ消える全体像。オペレーターの判断ではなく、Googleの売上に最適化されている。", caption: "設定のための画面" }}
+  after={{ title: "Spendra", body: "予算、ROAS、ICP適合、アラート、次の行動が1つの画面に。1クリックで実行、1クリックで後回し。", caption: "判断のための画面" }}
+/>
+
+## 広告ダッシュボードの問題
+
+広告ダッシュボードの多く([Supermetrics](https://supermetrics.com)、[Looker Studio](https://lookerstudio.google.com))は、より多くのデータをよりきれいなグラフで見せます。足りないのはそこではありません。「キャンペーン別のROASはこうです」と「だから、こうすべきです」の間が抜けているのです。
+
+広告運用で重要な判断は、繰り返しが多く、ほとんどが論理で決まります。
+
+- ICPに合わない流入で予算を使っているキャンペーンはどれか
+- CTRは高いのにコンバージョンが低いキーワードはどれか、それはなぜか
+- 効率を落とさずに伸ばせる余地はどこにあるか
+- まだ気づいていない不具合は何か
+
+こうした問いには答えがあります。答えはデータの中にあります。取り出すには、毎日確認する腕の良いアナリストか、それを自動でやる仕組みが必要です。
+
+## Spendraの画面
+
+画面は3つの部分に分かれています。
+
+<Tabs labels={['判断キュー', '状況ボード', 'アラート']}>
+  <Fragment slot="0">優先順位の付いた行動のリストです。「キャンペーンXを停止。ICPの基準を7日間下回っています」「キャンペーンYの予算を20%増額。ROAS 4.2、伸ばす余地を確認済み」。どの項目にも根拠のデータがその場に付きます。1クリックで実行、1クリックで後回しです。</Fragment>
+  <Fragment slot="1">有効な全キャンペーンの状態を表示します。良好、不調、停止中、要確認。色で分けます。グラフも推移もなく、今の状態だけです。オペレーターはボードを見れば、どこを確認すべきか分かります。</Fragment>
+  <Fragment slot="2">予算の異常、CTRの急落、消化ペースの問題。普通は毎日確認しないと見つからないものです。問題になる前にここに出てきます。</Fragment>
+</Tabs>
+
+## ICPのレイヤー
+
+作るのに最も時間がかかったのは、ICPとの照合です。ROASが黒字でも、すべての流入に買う価値があるわけではありません。B2B SaaSやファストフードのフランチャイズなど、買い手の像が重要な分野では、コンバージョンの件数だけを見ると判断を誤ります。
+
+そこで、業種、企業規模、役割というシンプルなICPの定義を加えました。システムがキャンペーンのシグナル(検索語句、ランディングページ、取得できる場合はコンバージョンした人の役職)をICPの定義と照らし合わせ、ずれを知らせます。利益が出ているように見えて、実は違う層を集めているキャンペーンが見つかります。
+
+## 構成
+
+<Steps items={[
+  { title: "Ads APIの取得", body: "軽いNodeのサービスが定期的に取得。複数アカウントのOAuth更新も担当。" },
+  { title: "Postgresの履歴", body: "推移データ用の小さなインスタンス。データウェアハウスもSnowflakeもなし。変化に気づけるだけの履歴。" },
+  { title: "ルールによるスコア", body: "基準の超過、傾向の変化、ICPとのずれ。単純なロジックを毎回同じように使うほうが、高価なモデルをたまに使うより強い。" },
+  { title: "Reactの画面", body: "データの取り決めは厳密に。各画面がオペレーターの具体的な問いに対応。余計な抽象化はなし。" },
+]} />
+
+機械学習のモデルは使っていません。「知性」は、書き出したルールです。意図してそうしました。
+
+## 今ならこうする
+
+最も甘く見ていたのは、Ads APIの認証の複雑さです。複数アカウントのOAuth更新は本当に面倒です。次はもっと早い段階で切り離します。
+
+また、全部入りの画面ではなく、アラートをMVPとして始めます。最も価値が高いのは、悪いことを早く見つけることです。最適化のキューはその次です。
+
+## まとめ
+
+広告運用のための本格的なツールは、高価でも複雑でもなくて構いません。[Google広告](https://ads.google.com)の画面は変わらないでしょう。支出を減らす手助けをする理由が、Googleにはないからです。Googleの画面のためではなく、自分の判断のためのレイヤーを作ってください。[GTMツールを作るか買うか](/jp/insights/gtm-tools-build-vs-buy-decision-framework/)と、この考え方の土台にある[収益の仕組みの設計原則](/jp/insights/b2b-revenue-system-design-operator-framework/)についても書いています。Spendraが動く様子は[実績のページ](/jp/work/)でご覧ください。
+
+---
+
+**関連記事:** [キャンペーンは頭打ちになり、仕組みは積み上がる](/jp/insights/b2b-revenue-system-design-operator-framework/) · [アウトバウンドとCRMのGTMエージェント](/jp/insights/how-to-build-gtm-ai-agent-outbound-crm/)

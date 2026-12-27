@@ -1,0 +1,17 @@
+---
+// The four app pages in every language but English, see src/data/apps.ts.
+import KadePage from '../../../components/apps/KadePage.astro';
+import LektoPage from '../../../components/apps/LektoPage.astro';
+import NotchCuePage from '../../../components/apps/NotchCuePage.astro';
+import WeftPage from '../../../components/apps/WeftPage.astro';
+import { APP_COPY, APP_SLUGS, type AppLocale, type AppSlug } from '../../../data/apps';
+
+export function getStaticPaths() {
+  return Object.keys(APP_COPY).filter((l) => l !== 'en').flatMap((locale) => APP_SLUGS.map((app) => ({ params: { locale, app } })));
+}
+
+const { locale, app } = Astro.params as { locale: AppLocale; app: AppSlug };
+const Page = { kade: KadePage, lekto: LektoPage, notchcue: NotchCuePage, weft: WeftPage }[app];
+---
+
+<Page locale={locale} />
