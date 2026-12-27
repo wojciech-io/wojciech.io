@@ -32,7 +32,7 @@ type Path = {
 
 export const PATHS: Path[] = [
   { id: 'audit', n: '01', pic: 'gauge', label: 'Audit', badge: null, h: 'Find where revenue leaks',
-    pts: ['A map of your funnel, tools and owners', 'Your costliest leaks, ranked', 'A plan in the order to fix them'],
+    pts: ['A map of your funnel, tools and owners', 'Your costliest leaks, ranked', 'A step-by-step plan to fix them'],
     time: ['24', 'hours', 'from access'], keep: 'The audit and the plan', cta: 'Start with an audit' },
   /* badge: "Most teams start here" waits for question 13 */
   { id: 'build', n: '02', pic: 'layers', label: 'Build', badge: null, h: 'Fix the leak with a working system',

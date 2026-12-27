@@ -30,7 +30,7 @@ export const PROOFS: Record<string, Proof> = {
     states: [{
       go: 'Send the submission again',
       rows: [{ k: 'Form', b: 'Demo request, website', s: 'Received' }, { k: 'Fields', b: '6 of 6 mapped to the CRM', s: 'Mapped' }, { k: 'Owner', b: 'Picked by the routing rule', s: 'Assigned' }, { k: 'Event', b: 'form_submit recorded', s: 'Tracked', on: true }],
-      read: 'One submission ended as one CRM record with one owner.',
+      read: 'One submission created one CRM record with one owner.',
       walk: ['Submitting a demo request on the website.', 'The form received it.', 'Six of six fields went to the matching CRM fields.', 'The routing rule picked the owner.', 'The measurement event was recorded.'],
       foot: ['Form to sales record', '1 record, 1 owner'],
     }],
@@ -48,7 +48,7 @@ export const PROOFS: Record<string, Proof> = {
   'insights/dashboard-with-late-data': {
     t: 'One dashboard', k: 'Fictional data · same window', aria: 'Spend, leads and cost per lead for one window. Fictional values.', mode: 'toggle', toggle: 'CRM a day late',
     states: [
-      { stats: [{ n: '600', l: 'Spend, updated 08:00' }, { n: '24', l: 'Leads' }, { n: '25', l: 'Cost per lead' }], read: 'All three inputs cover the same window, so the ratio can be read.' },
+      { stats: [{ n: '600', l: 'Spend, updated 08:00' }, { n: '24', l: 'Leads' }, { n: '25', l: 'Cost per lead' }], read: 'All three inputs cover the same window, so you can read the ratio.' },
       { stats: [{ n: '600', l: 'Spend, updated 08:00' }, { n: '24', l: 'Leads', tag: 'as of yesterday', late: true }, { n: '25', l: 'Cost per lead', tag: 'earlier snapshot', late: true }], read: 'Spend stands on its own with its timestamp. The ratio is marked, so nobody decides on it by accident.' },
     ],
   },
@@ -62,7 +62,7 @@ export const PROOFS: Record<string, Proof> = {
   'insights/keep-ownership-through-handoffs': {
     t: 'Integration brief for a new lead', k: 'Fictional card · column Review', aria: 'A card in the Review column with its owner and next action. Fictional values.', mode: 'toggle', toggle: 'Hand off',
     states: [
-      { rows: [{ k: 'Status', b: 'Review' }, { k: 'Owner', b: 'Writer', s: 'Writer', on: true }, { k: 'Next action', b: 'Revise the intro after comments' }], read: 'The card is in Review and the writer acts. A state such as “Waiting” would not say who.' },
+      { rows: [{ k: 'Status', b: 'Review' }, { k: 'Owner', b: 'Writer', s: 'Writer', on: true }, { k: 'Next action', b: 'Revise the intro after comments' }], read: 'The card is in Review, and the writer owns the next step. A status like “Waiting” wouldn’t say who.' },
       { rows: [{ k: 'Status', b: 'Review' }, { k: 'Owner', b: 'Editor', s: 'Editor', on: true }, { k: 'Next action', b: 'Check the claims and approve by Thursday' }], read: 'Still Review, new owner, new action. “Waiting” became “Sales owner to confirm integration scope on Thursday”.' },
     ],
   },

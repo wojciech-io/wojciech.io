@@ -17,7 +17,7 @@ tldr:
   - "The work was driven by a human product owner loop: direction, taste, scope, critique, approvals, and final decisions stayed with me."
   - "Claude Code handled larger build batches; Codex handled focused patches, QA, deployment checks, and production verification."
   - "Cloudflare Pages fit because the site is static, DNS and hosting needed to be simple, and deploy verification had to be repeatable."
-  - "Infrastructure config (CF Pages, branch rules, domain) is managed via Terraform: not dashboards."
+  - "Infrastructure config (CF Pages, branch rules, domain) is managed via Terraform, not through dashboards."
   - "Multiple agents working in parallel on separate branches require a coordination layer. Naming conventions, CI, and CODEOWNERS form that layer."
   - "The output is a maintainable portfolio system: public site, app surface, articles, proof, contact flow, and a foundation for future iteration."
 featured: false
@@ -48,7 +48,7 @@ This is the companion case study to [The Claude Code GTM Agent Starter Pack](/in
 
 The public site is [wojciech.io](https://wojciech.io/). The app-style portfolio surface is app.wojciech.io. The point of the rebuild was to make both feel like parts of one operating system: public positioning, shipped proof, apps, CV, writing, contact, and future case studies.
 
-The result was not a one-prompt website. It was a structured build process with AI agents, code, review, deployment checks, and a very human taste layer.
+The result was not a one-prompt website. It was a structured build process with AI agents, code, review, deployment checks, and human taste.
 
 ---
 
@@ -197,7 +197,7 @@ The key rule: never two agents on the same branch simultaneously.
 In practice:
 - Claude Code opens a worktree on a new branch, completes a batch, raises a PR.
 - Codex works on a separate branch for QA, patches, or focused changes.
-- If both sessions touched the same file, the second merge resolves the conflict in the PR: not locally, and not interactively.
+- If both sessions touched the same file, the second merge resolves the conflict in the PR, not locally and not interactively.
 
 ```mermaid
 flowchart TD
@@ -268,23 +268,23 @@ terraform apply   ← applies it
 git commit        ← the config change is now in version history
 ```
 
-If the CF dashboard drifts: through a manual click, a CF platform update, or a careless change: `terraform plan` shows the diff before it becomes invisible. The state is committed in the repo. The config is reviewable in a PR.
+If the CF dashboard drifts (through a manual click, a CF platform update, or a careless change), `terraform plan` shows the diff before it becomes invisible. The state is committed in the repo. The config is reviewable in a PR.
 
 One specific fix this caught: after the first apply, Cloudflare's API silently downgraded `usage_model` from `standard` to `bundled`, reset `compatibility_date` to `2024-01-01`, and flipped `fail_open` to `false`. Without Terraform, those changes would have been invisible. With it, `terraform plan` showed the drift and `terraform apply` restored the correct state in two seconds.
 
 ---
 
-## Internationalisation as a system decision
+## Internationalization as a system decision
 
-The site ships in three languages: English, Polish, and Italian. The implementation decision was deliberate and worth documenting as a system choice: not just a UI feature.
+The site ships in three languages: English, Polish, and Italian. The implementation decision was deliberate and worth documenting as a system choice, not just a UI feature.
 
-**The URL vs localStorage problem.** Storing the active language in `localStorage` is quick to implement, but it breaks sharing. If a user sets the language to Polish and shares a link, the recipient sees whatever their `localStorage` says: likely English. URL-based routing solves this: `/pl/` and `/it/` are real routes, shareable and indexable. This matters for SEO and for link sharing through channels where you cannot control the recipient's browser state.
+**The URL vs localStorage problem.** Storing the active language in `localStorage` is quick to implement, but it breaks sharing. If a user sets the language to Polish and shares a link, the recipient sees whatever their `localStorage` says, likely English. URL-based routing solves this: `/pl/` and `/it/` are real routes, shareable and indexable. This matters for SEO and for link sharing through channels where you cannot control the recipient's browser state.
 
-**How the implementation works.** Rather than full Astro i18n with `defineConfig`, each language variant is a thin static wrapper page: `/pl/index.astro`, `/it/index.astro`, each importing the same Layout and components. On the component level, translatable strings are stored as `data-en`, `data-pl`, and `data-it` attributes on HTML elements. A small `setLang()` function reads the active language from the URL path, then swaps `textContent` on every attributed element. No framework routing, no virtual DOM re-render: just a targeted attribute scan on page load.
+**How the implementation works.** Instead of full Astro i18n with `defineConfig`, the site uses thin static wrapper pages for language variants (`/pl/index.astro`, `/it/index.astro`), each importing the same Layout and components. On the component level, translatable strings are stored as `data-en`, `data-pl`, and `data-it` attributes on HTML elements. A small `setLang()` function reads the active language from the URL path, then swaps `textContent` on every attributed element. No framework routing, no virtual DOM re-render: just a targeted attribute scan on page load.
 
 **Why not `defineConfig` i18n.** For a personal site with five to ten pages, restructuring the content directory into locale subfolders (`/en/`, `/pl/`, `/it/`) would create more overhead than it solves. Thin wrapper pages are easier to maintain and require no Astro version constraints. The tradeoff: this approach does not scale cleanly past fifteen or twenty pages.
 
-**`initialLang` and `define:vars`.** The Layout component accepts an `initialLang` prop. This is injected via Astro's `define:vars` directive so the URL-detected language has priority over any `localStorage` value. This prevents the flash-of-wrong-language on first load of a localised URL.
+**`initialLang` and `define:vars`.** The Layout component accepts an `initialLang` prop. This is injected via Astro's `define:vars` directive so the URL-detected language has priority over any `localStorage` value. This prevents a flash of the wrong language on the first load of a localized URL.
 
 **SEO.** Each language variant includes `<link rel="alternate" hreflang="...">` tags pointing to the canonical URLs for all three languages. This is the minimum required for Google to correctly associate language variants.
 
@@ -326,7 +326,7 @@ Branch protection on private GitHub repos requires GitHub Pro. The alternative w
 
 Cloudflare's "Block AI bots" setting, if enabled from the dashboard, injects `Disallow` rules for ClaudeBot, GPTBot, Google-Extended, and others into a synthetic robots.txt. That setting was enabled and was silently blocking AI indexing.
 
-The fix was to disable it and switch to "Content Signals Policy": which respects the `robots.txt` in the repo instead of overriding it. The repo's `robots.txt` explicitly allows all crawlers.
+The fix was to disable it and switch to "Content Signals Policy", which respects the `robots.txt` in the repo instead of overriding it. The repo's `robots.txt` explicitly allows all crawlers.
 
 That one setting was the reason the site was not visible in AI assistant search results despite ranking fine on Google.
 
@@ -373,7 +373,7 @@ After deployment, the checks include:
 - are the expected article and UI markers present?
 - does `/insights/` list the right posts?
 - does RSS include the new article?
-- does desktop and mobile render without horizontal overflow?
+- do desktop and mobile render without horizontal overflow?
 - does the theme toggle behave correctly?
 - does the contact flow show the intended state?
 
@@ -432,7 +432,7 @@ The rebuild produced a maintainable portfolio system:
 
 The real value is not that AI made a website.
 
-The real value is that the site now has a workflow behind it: and the workflow is also under version control.
+The real value is that the site now has a workflow behind it, and the workflow is also under version control.
 
 ---
 
@@ -454,7 +454,7 @@ The pattern is simple:
 
 Agentic building does not remove judgment.
 
-It makes judgment more important: and process hygiene matters more, not less, when agents are pushing to your repo.
+It makes judgment more important, and process hygiene matters more, not less, when agents are pushing to your repo.
 
 ---
 

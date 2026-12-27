@@ -110,7 +110,7 @@ function ExtraBlock({ s }: { s: Solution }) {
 function Book({ slug }: { slug: string }) {
   return (
     <In className="wrap q-sec">
-      <Closing h="Is there a system worth fixing?"><a className="q-btn q-btn--ink" href={bookHref(slug)} target="_blank" rel="noopener" {...track(slug)}>Book a call</a><a className="q-btn q-btn--ghost" href="contact.html">Write a brief</a></Closing>
+      <Closing h="Have a system worth fixing?"><a className="q-btn q-btn--ink" href={bookHref(slug)} target="_blank" rel="noopener" {...track(slug)}>Book a call</a><a className="q-btn q-btn--ghost" href="contact.html">Write a brief</a></Closing>
     </In>
   );
 }

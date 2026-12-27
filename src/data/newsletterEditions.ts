@@ -31,7 +31,7 @@ export const editions: Edition[] = [
   {
     date: '2026-06-28',
     tag: 'Runtime',
-    title: 'Production needs runtime, memory, a gate.',
+    title: 'Production needs runtime, memory and a gate.',
     lead: 'Google frames the agent stack as services not one library, Tencent EdgeOne deploys agents like web apps, HubSpot wires G2 signals into Breeze Agents over MCP.',
   },
   {
@@ -85,7 +85,7 @@ export const editions: Edition[] = [
   {
     date: '2026-06-17',
     tag: 'Ops',
-    title: 'The agent really costs now.',
+    title: 'Agents have real costs now.',
     lead: 'GitHub prices code quality with an org-wide switch, Vercel runs sandboxes 24h, Linear ships fixes via Claude Code and Codex.',
   },
   {
@@ -97,7 +97,7 @@ export const editions: Edition[] = [
   {
     date: '2026-06-12',
     tag: 'Workflow',
-    title: 'Agent workflow grows up.',
+    title: 'Agent workflows grow up.',
     lead: 'GitHub ships agent workflows to public beta, Copilot CLI consolidates settings, Linear wires Claude Code and Codex into issues.',
   },
   {
@@ -109,7 +109,7 @@ export const editions: Edition[] = [
   {
     date: '2026-06-10',
     tag: 'Scope',
-    title: 'Workflow gets a budget and a scope.',
+    title: 'Workflows get a budget and a scope.',
     lead: 'Okta trims MCP to user permissions, Vercel frames model routing as a financial call, the skills market needs a scanner not a marketplace.',
   },
 ];

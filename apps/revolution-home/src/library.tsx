@@ -216,7 +216,7 @@ export function LibraryPage({ theme }: { theme: string }) {
       </header>
       {apps && (
         <section className="wrap lb-apps">
-          <div className="lb-top"><h2>Apps and demos</h2><p>Demos run on made-up data.</p></div>
+          <div className="lb-top"><h2>Apps and demos</h2><p>Demos run on sample data.</p></div>
           <div className="lb-grid">{apps.map((i) => <AppCard key={i.slug} i={i} dark={theme === 'dark'} />)}</div>
         </section>
       )}
