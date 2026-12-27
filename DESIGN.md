@@ -73,6 +73,16 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
+- **2026-12-27, What is broken is one scene at a time: Today and After the fix.** The owner turned down the six tiles
+  once they were live ("amateur, above all on a phone") and chose this out of three mockups, then asked for more drawing
+  and less text in it. A scene is two panels side by side. Each holds one small drawing in the language of the tools
+  section (thin outlines, pills, grey bars), one large figure and one sentence; lime marks one thing per panel. The
+  figures are made up, so the first panel says "Example" in every language, and they carry no currency sign or
+  thousands separator so they read the same everywhere. A computer shows one scene beside its name, its sentence and
+  its link; six bars, a count and two arrows change it. A phone shows the scenes as a row to swipe, the next one in
+  sight, and the same controls and the arrow keys move it. All six scenes are in the page from the start.
+  Rejected on the way: a table of all six with a figure pair in each row, an accordion of six names, grey gradient
+  panels with black chips, and panels that held only rows of text ("not graphic enough").
 - **2026-12-25, What is broken is six tiles the visitor picks from.** The owner's question was whether a visitor
   understands that they are here to find their own problem. So the name of the problem is the largest thing on a tile,
   the lead says "Find your problem", and under each name stands one sentence about what is done with it and one link.
