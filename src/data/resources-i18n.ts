@@ -176,7 +176,7 @@ export const RESOURCES_COPY: Record<LocaleKey, ResourcesPageCopy> = {
     description: 'Checklists, hojas y carpetas gratis para Claude Code de los sistemas que construyo: formularios y CRM, búsqueda con IA, migración web y costes.',
     h1: 'Checklists y plantillas para usar hoy',
     lede: 'Archivos gratis de los sistemas que construyo: checklists, hojas de cálculo y carpetas para Claude Code. En algunos te pido el correo primero.',
-    note: 'Las cinco primeras páginas y todos los archivos están en inglés. Último cambio:',
+    note: 'Page Optimizer y la plantilla CLAUDE.md están en inglés. Último cambio:',
     ctaHeading: '¿Quieres conectarlo a tu sistema?',
     ctaText: 'Empieza por la descarga. Si quieres, lo adapto a tu CRM, tus datos y tu equipo.',
     cta: 'Reserva una llamada',
