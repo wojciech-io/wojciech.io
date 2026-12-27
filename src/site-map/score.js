@@ -1,6 +1,6 @@
 // Czego brakuje na stronie. Kryterium zwraca [ile, powód]: 1 = jest, 0.5 = częściowo, 0 = brak, null = nie dotyczy tej strony.
 export const SHORT = ['ai-review-before-crm-write','dashboard-with-late-data','evaluate-ai-search-visibility','find-ecommerce-friction','keep-ownership-through-handoffs','measure-mature-cohorts','overlap-safe-email-audiences'].map(s => `/insights/${s}/`);
-export const HUBS = ['/models/','/models/all/','/models/compare/','/models/jobs/','/models/method/','/models/brief/'];
+export const HUBS = ['/models/','/models/all/','/models/compare/','/models/jobs/','/models/method/'];
 const isArt = r => r.p.startsWith('/insights/') && r.p !== '/insights/';
 export const isPair = p => /^\/models\/compare\/.+/.test(p);
 const isModel = r => r.p.startsWith('/models/') && !HUBS.includes(r.p) && !isPair(r.p);
@@ -27,7 +27,8 @@ const CRIT = [
     {id:'crumbs', f:r => r.p === '/' ? null : [r.bc, r.bc ? 'są' : 'brak']},
     {id:'kind', f:r => r.p === '/' ? null : [r.k.length ? 1 : 0, r.k.length ? r.k.join(', ') : 'tylko ogólne dane, takie same jak na każdej stronie']},
     {id:'sources', f:r => isArt(r) || r.p === '/compare/' || r.p === '/models/method/' ? [r.s > 1 ? 1 : r.s ? .5 : 0, num(r.s,'źródło','źródła','źródeł')] : null},
-    {id:'faq', f:r => isArt(r) || isModel(r) || isService(r) ? [r.faq ? 1 : r.q > 2 ? .5 : 0, r.faq ? 'są, z danymi FAQPage' : r.q > 2 ? 'pytania są w treści, brak danych FAQPage' : 'brak'] : null},
+    // Krótkie notatki opisują jeden krok i nie mają pytań: dopisane na siłę powtarzałyby treść.
+    {id:'faq', f:r => SHORT.includes(r.p) ? null : isArt(r) || isModel(r) || isService(r) ? [r.faq ? 1 : r.q > 2 ? .5 : 0, r.faq ? 'są, z danymi FAQPage' : r.q > 2 ? 'pytania są w treści, brak danych FAQPage' : 'brak'] : null},
     {id:'date', f:r => isArt(r) || /^\/(models|compare|resources|now|stack)\//.test(r.p) ? [r.dm ? 1 : 0, r.dm || 'brak'] : null},
     {id:'cite', f:r => { const n = Math.round(r.c / Math.max(1,r.hn)), k = lim(r).k; return [n <= 600*k ? 1 : n <= 1000*k ? .5 : 0, `średnio ${zn(n)} na nagłówek`]; }}
 ];

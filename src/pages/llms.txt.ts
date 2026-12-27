@@ -134,7 +134,6 @@ export const GET: APIRoute = async ({ site }) => {
 ${PAIRS.map((p) => `- [${p.a.model} vs ${p.b.model}](${origin}/models/compare/${p.slug}/): ${p.description}`).join('\n')}
 - [All AI models by type and maker](${origin}/models/all/): every model in four types (language, image, video and voice), grouped by maker, each linking to its own page with its place and its price per task, image, clip or million characters.
 - [How the AI model picks are made](${origin}/models/method/): the rule behind every pick and every mark, shown on real numbers, with the sources.
-- [One brief, 15 AI models](${origin}/models/brief/): fifteen models got the same brief for ten works, from a slide to working code. We changed no work by hand. One model, Claude Fable 5.2, revised its own after our comments, and the page says so. Each work has our pick.
 - [Model comparisons](${origin}/compare/): every AI model comparison on this site, indexed by model. Published price, the independent Artificial Analysis score, and measured cost per finished task rather than price per million tokens.
 - [Contact](${origin}/contact/): a short brief form (four questions, it writes the email for you), a 30-minute call on the live calendar, email or LinkedIn.
 - [AI Espresso newsletter](${origin}/newsletter/): three AI changes that touch GTM work, every weekday morning, under three minutes. Free.
