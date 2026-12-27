@@ -642,7 +642,7 @@ function End() {
         {document.body.dataset.page !== 'newsletter' && (
           <section className="fnl" aria-label="AI Espresso">
             <a className="fnl__pitch" href={R('newsletter.html')} {...mp('newsletter.html', 'footer')}>
-              <img className="fnl__cup" src="/revolution/h/espresso/cup-3d-foot.webp" alt="" width={352} height={336} loading="lazy" decoding="async" />
+              <img className="fnl__cup" src="/revolution/h/espresso/cup-top-dark.webp" alt="" width={1400} height={1400} loading="lazy" decoding="async" />
               <span className="fnl__t">AI Espresso</span>
               <span className="fnl__s">Three AI stories with your first coffee. Under three minutes.</span>
             </a>

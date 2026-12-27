@@ -8,6 +8,7 @@ import { SITE } from '../../data/site';
 import { FILES, LANES } from '../../data/packs/gtm-agent';
 import { LINK_DAYS, type Pack } from '../../lib/packs';
 import { LANG_META, packAlternates, packT, type Lang } from '../../lib/packs-i18n';
+import Icon from '../ui/Icon.astro';
 import GtmAgentStage from './GtmAgentStage.astro';
 import PackFiles from './PackFiles.astro';
 import PackForm from './PackForm.astro';
@@ -38,6 +39,14 @@ const words = {
   yes: t('Thank you. One question in two weeks, then nothing else.'),
   stale: t('That did not save. The link in your email still works.'),
 };
+
+/* The three shelves of free files. The pictures come from scripts/render-pack.py. */
+const _ = (s: string) => s;
+const MORE = [
+  { href: '/resources/', label: _('Checklists and templates'), img: 'clipboard' },
+  { href: '/library/', label: _('Apps, prompts and repos'), img: 'keys' },
+  { href: '/insights/', query: '?cat=sales', label: _('Articles about AI in sales'), img: 'issues' },
+];
 
 const title = t('{title}: a free folder for Claude Code', { title: t(pack.title) });
 const description = t('Describe your best customers. Claude Code finds similar companies, checks each website and drafts the first email. A free folder for one email address.');
@@ -92,16 +101,22 @@ const schema = [
     </section>
 
     <section class="pk-end" aria-labelledby="pk-take">
-      <h2 id="pk-take">{t('Take the folder')}</h2>
-      <PackForm t={t} id="pk-e2" pack={pack.id} privacy={privacy} />
+      <div class="pk-end__tx">
+        <h2 id="pk-take">{t('Take the folder')}</h2>
+        <PackForm t={t} id="pk-e2" pack={pack.id} privacy={privacy} />
+      </div>
+      <img class="pk-end__img" src="/revolution/h/packs/folder.webp" srcset="/revolution/h/packs/folder-750.webp 750w, /revolution/h/packs/folder.webp 1500w" sizes="(max-width: 899px) 92vw, 700px" width="1500" height="1200" alt="" loading="lazy" decoding="async" />
     </section>
 
     <nav class="pk-more" aria-labelledby="pk-more">
       <h2 id="pk-more">{t('More free files')}</h2>
       <ul>
-        <li><a href={t.path('/resources/')}>{t('Checklists and templates')}</a></li>
-        <li><a href={t.path('/library/')}>{t('Apps, prompts and repos')}</a></li>
-        <li><a href={`${t.path('/insights/')}?cat=sales`}>{t('Articles about AI in sales')}</a></li>
+        {MORE.map((m) => (
+          <li><a href={`${t.path(m.href)}${m.query ?? ''}`}>
+            <span class="pk-more__p"><img src={`/revolution/h/packs/${m.img}.webp`} srcset={`/revolution/h/packs/${m.img}-600.webp 600w, /revolution/h/packs/${m.img}.webp 1200w`} sizes="(max-width: 899px) 92vw, 440px" width="1200" height="900" alt="" loading="lazy" decoding="async" /></span>
+            <b>{t(m.label)}<Icon name="arrow-right" class="h-5 w-5" /></b>
+          </a></li>
+        ))}
       </ul>
     </nav>
   </div>

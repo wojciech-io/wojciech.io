@@ -21,7 +21,7 @@ import { appSchema, caseSchema, siteSchema } from '../data/siteSchema';
 import { COMPANIES } from '../../apps/revolution-home/src/data/companies';
 import { NOTE_SOURCES } from '../../apps/revolution-home/src/data/note-sources';
 import { ogArt, ogScene, renderOgImage, type OgArt } from './ogImage';
-import { astroScenes, PAGE_SCENES } from '../data/ogScenes';
+import { ESPRESSO_NOTE, astroScenes, PAGE_SCENES } from '../data/ogScenes';
 import { NOT_MOUNTED, rootHref, rootPath, type RootLinkContext } from './rootPages';
 
 const SITE = 'https://wojciech.io';
@@ -416,7 +416,7 @@ export async function mountNewSite(dist: string): Promise<number> {
       const from = join(dist, 'revolution', l.key === 'en' ? '' : l.key, page);
       if (!existsSync(from)) throw new Error(`mountRoot: ${from} is missing`);
       const source = readFileSync(from, 'utf8');
-      const card = await writeCard(dist, l.key, page.replace(/\.html$/, '').replace('/', '-'), { title: pageText(source, page, l).heading, lang: l.key, art: await artOf(page), client });
+      const card = await writeCard(dist, l.key, page.replace(/\.html$/, '').replace('/', '-'), { title: pageText(source, page, l).heading, lang: l.key, art: await artOf(page), client, note: page === 'newsletter.html' ? ESPRESSO_NOTE[l.key] : undefined });
 
       const to = file(dist, page, l.key);
       mkdirSync(dirname(to), { recursive: true });
