@@ -83,6 +83,8 @@ Der Name verrät es. Laut Anthropic kommt fable vom lateinischen *fabula*, „da
   <figcaption>Das offizielle Bild zum Start: eine Fünf aus Schmetterlingen. Fünfte Generation, Metamorphose, Sie verstehen schon. Bild: Anthropic.</figcaption>
 </figure>
 
+### Was jedes Modell darf
+
 **Claude Fable 5** ist ab heute in der API und in jedem Tarif. Schutzmaßnahmen aktiv. Trifft eine Anfrage ein markiertes Thema, lehnt es nicht ab, sondern antwortet still mit Opus 4.8. Laut Anthropic passiert das in weniger als 5% der Sitzungen.
 
 **Claude Mythos 5** ist dasselbe Modell mit einigen gelockerten Schutzmaßnahmen. Es ist über Project Glasswing geprüften Fachleuten der Cyberabwehr vorbehalten, ein Programm für Biologie soll folgen. Anthropic nennt es das stärkste Cyber-Modell, das es je gebaut hat.
@@ -96,6 +98,8 @@ Der Name verrät es. Laut Anthropic kommt fable vom lateinischen *fabula*, „da
   <Arrow label="markiert" dashed />
   <Box label="Opus 4.8 antwortet" sub="Ausweichen, keine Ablehnung" variant="muted" />
 </Diagram>
+
+### Was das heißt, wenn Sie auf der API bauen
 
 Das ist das eine Detail des Starts, das jeden betrifft, der auf der API baut. Stilles Ausweichen ist für Nutzer angenehmer als eine harte Ablehnung. Es heißt aber auch, dass in einer Sitzung zwei verschiedene Modelle antworten können. Wenn Sie Tests oder Agentenschleifen betreiben, protokollieren Sie, welches geantwortet hat, sonst mischen Ihre Zahlen unbemerkt zwei Modelle.
 
@@ -116,6 +120,8 @@ Das ist das eine Detail des Starts, das jeden betrifft, der auf der API baut. St
 Bevor ich sage, was Fable ändert, zeige ich, was es ändert. Diese Website ist kein Prospekt. Sie ist ein System, und Claude ist darin ein tragendes Teil.
 
 Sie läuft auf Astro und Cloudflare, serverlos, nichts zu betreuen. Die Website erscheint in acht Sprachen über eine DeepL-Pipeline, die ich gebaut habe, mit einem Schutz für Marken, damit der Übersetzer aus „Opus“ nie ein gewöhnliches Substantiv macht. Diese Pipeline hat 89 lokalisierte Artikelversionen in sieben Sprachen erzeugt, und jede liegt in den Content Collections dieses Repos, wo Sie sie zählen können. Die Schicht für die Auffindbarkeit, `llms.txt`, bleibt aktuell, damit Modelle die Arbeit finden. Nichts davon ist eine Demo. Es liegt im Repo hinter dieser Seite.
+
+### Die Website in Zahlen
 
 <DataTable
   columns={[
@@ -182,6 +188,8 @@ Die vollständigen Zahlen aller drei Modelle folgen zwei Abschnitte weiter unten
 
 Um Modelle an einer Prüfung dieses Repos zu messen, musste ich erst wissen, was daran wirklich falsch ist. Also setzte ich Fable 5 am ersten Tag auf die Infrastruktur hinter dieser Website an: den Failover-Worker, den Notausgang über GitHub Actions, das Terraform. Es kam mit sechs Funden zurück, die ich Zeile für Zeile im Code bestätigen konnte. Einer davon war ein Produktionsausfall, der nur noch auf seinen Termin wartete.
 
+### Wie die Schleife gelaufen wäre
+
 Der Monitor, der diese Website bewacht, prüft den Zustand von `wojciech.io`, der Live-Domain. Nach einem Failover zeigt diese Domain auf das Backup. Bei einem echten Ausfall hätte der Monitor also ein gesundes Backup gesehen, den Ausfall für beendet erklärt und das DNS auf den defekten Primärserver zurückgestellt. Fünf Minuten später: wieder Failover. Für die ganze Dauer des Ausfalls wäre meine Website im Fünf-Minuten-Takt zwischen erreichbar und defekt gependelt.
 
 <Diagram caption="Die Schleife, in die mein Failover-Monitor bei einem echten Ausfall geraten wäre">
@@ -193,6 +201,8 @@ Der Monitor, der diese Website bewacht, prüft den Zustand von `wojciech.io`, de
   <Arrow label="Rückstellung" dashed />
   <Box label="Wieder der defekte Primärserver" variant="muted" />
 </Diagram>
+
+### Die Korrektur im öffentlichen Repo
 
 Die Korrektur ging am selben Tag live: Der Monitor prüft jetzt den Primärserver direkt, bevor er das DNS zurückstellt, und bleibt sonst auf dem Backup. Das ist der Kern davon, aus [Commit e734c2f im öffentlichen Repo](https://github.com/wojciech-io/wojciech.io/commit/e734c2f0585771000ab080649db2558f95788c4c). So können Sie jede Zeile lesen, statt mir zu glauben:
 
@@ -370,6 +380,8 @@ Welches Modell wann, in einer Tabelle:
 Nicht „klüger“. Eine Sache: Es verliert den Faden nicht.
 
 Jede Agentenschleife, die ich betreibe, stirbt auf dieselbe Weise. Das Modell verliert bei Schritt N den Kontext und fängt an zu erfinden. Meine Lokalisierungs-Pipeline schickt jeden Block eines Artikels durch Übersetzen, Wiederherstellen und Neubauen, mal sieben Sprachen. Die Anreicherung berührt über viele Schritte ein CRM. Das Abdriften ist die Steuer, die ich zahle, und heute zahle ich sie, indem ich neu starte oder jede Zeile von Hand lese, wie heute Morgen viermal.
+
+### Das Versprechen auf dem Prüfstand: lange Läufe
 
 Das Hauptversprechen von Fable gilt genau dieser Schwäche: Kontext über Millionen von Token halten, lange Agentenläufe beenden, ohne den Faden zu verlieren. Das lauteste Beispiel ist Stripe mit einer Migration der ganzen Codebasis über 50 Millionen Zeilen Ruby an einem einzigen Tag, eine Arbeit, für die ein Team laut Anthropic von Hand zwei Monate bräuchte. Überprüfbar ist der Coding-Test:
 

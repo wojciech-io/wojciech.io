@@ -46,6 +46,22 @@ const breadcrumbSchema = {
     { '@type': 'ListItem', position: 2, name: 'Insights', item: SITE.url + `/${locale}/insights/` },
   ],
 };
+const articleListSchema = {
+  '@context': 'https://schema.org',
+  '@type': 'Blog',
+  name: pageCopy.title,
+  description: pageCopy.description,
+  url: `${SITE.url}/${locale}/insights/`,
+  inLanguage: localeCopy.htmlLang,
+  author: { '@id': `${SITE.url}/#person` },
+  blogPost: allPosts.slice(0, 10).map((p) => ({
+    '@type': 'BlogPosting',
+    headline: p.data.title,
+    description: p.data.description,
+    url: `${SITE.url}/${locale}/insights/${insightSlug(p)}/`,
+    datePublished: p.data.publishedAt.toISOString(),
+  })),
+};
 ---
 
 <Layout
@@ -56,7 +72,7 @@ const breadcrumbSchema = {
   canonical={`/${locale}/insights/`}
   ogImage="/og/pages/insights.png"
   alternates={localizedInsightIndexAlternates()}
-  schema={breadcrumbSchema}
+  schema={[breadcrumbSchema, articleListSchema]}
 >
   <InsightsIndex
     locale={locale}

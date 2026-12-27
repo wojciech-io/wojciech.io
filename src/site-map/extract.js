@@ -1,5 +1,5 @@
 // Czyta jedną stronę z jej HTML. Ten sam kod działa przy budowaniu (pliki z dist) i w przeglądarce (żywa strona).
-const KIND = new Set(['BlogPosting','Article','TechArticle','Blog','ItemList','CollectionPage','Service','Dataset','WebApplication','SoftwareApplication','Course','ProfilePage','ContactPage','PodcastSeries']);
+const KIND = new Set(['BlogPosting','Article','TechArticle','Blog','ItemList','CollectionPage','Service','Dataset','WebApplication','SoftwareApplication','Course','ProfilePage','ContactPage','PodcastSeries','LearningResource','SoftwareSourceCode']);
 const HTML_LANG = {jp:'ja',no:'nb',dk:'da'};
 export const LANGS = ['en','pl','de','es','it','ar','jp','dk','no'];
 const SITE = 'https://wojciech.io';

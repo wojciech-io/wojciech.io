@@ -1,6 +1,8 @@
 // The cards of /resources/ in every language. The downloads come first; their pages, files and dates are in
-// leadMagnets.ts. The five download pages and all files are in English only: the other languages say so on the page.
+// leadMagnets.ts. The download pages exist in English and in the languages of leadMagnetsByLang.ts; the others link to the
+// English page and say so.
 import { LEAD_MAGNETS } from './leadMagnets';
+import { MAGNETS_BY_LANG } from './leadMagnetsByLang';
 import { SITE } from './site';
 import type { LocaleKey } from './locale-codes';
 import { RESOURCES_COPY } from './resources-i18n';
@@ -163,18 +165,24 @@ const restHref = (href: string, lang: LocaleKey) => {
   return `/${lang}${href}`;
 };
 
+const translated = (lang: string) => (MAGNETS_BY_LANG as Partial<Record<string, typeof LEAD_MAGNETS>>)[lang];
+
+/** Where a download card leads: the page in that language if there is one, else the English page. */
+const magnetHref = (slug: string, lang: LocaleKey) => `${translated(lang) ? `/${lang}` : ''}/resources/${slug}/`;
+
 /** The same cards in one of the seven languages of [locale]. */
 export function localizedResources(lang: LocaleKey): Resource[] {
   const copy = RESOURCES_COPY[lang];
   return RESOURCES.map((r, i): Resource => {
     const magnet = LEAD_MAGNETS[i];
     const [title, description, label] = magnet ? copy.magnets[magnet.slug] : copy.rest[i - LEAD_MAGNETS.length];
-    return { ...r, title, description, label, href: magnet ? r.href : restHref(r.href, lang) };
+    return { ...r, title, description, label, href: magnet ? magnetHref(magnet.slug, lang) : restHref(r.href, lang) };
   });
 }
 
-/** The day the index last changed: it lists the downloads, so the newest of them. */
-export const RESOURCES_CHANGED = LEAD_MAGNETS.map((m) => m.updated).sort().at(-1)!;
+/** The day the index of a language last changed: it lists the downloads, so the newest of them. */
+export const resourcesChanged = (lang: string) => (translated(lang) ?? LEAD_MAGNETS).map((m) => m.updated).sort().at(-1)!;
+export const RESOURCES_CHANGED = resourcesChanged('en');
 
 /** Breadcrumbs and the list, as structured data. */
 export function resourcesSchema(o: { home: string; name: string; description: string; lang: string; base: string; items: Resource[] }) {
@@ -196,7 +204,7 @@ export function resourcesSchema(o: { home: string; name: string; description: st
       description: o.description,
       url,
       inLanguage: o.lang,
-      dateModified: RESOURCES_CHANGED,
+      dateModified: resourcesChanged(o.base.slice(1)),
       author: { '@id': `${SITE.url}/#person` },
       isPartOf: { '@id': `${SITE.url}/#website` },
       mainEntity: {
