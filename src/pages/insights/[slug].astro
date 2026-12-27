@@ -67,6 +67,7 @@ import {
   sortInsights,
 } from '../../lib/insights';
 import { articleFaq } from '../../lib/articleLinks';
+import { sourceCitations } from '../../lib/articleSources';
 import { relatedArticles } from '../../lib/relatedArticles';
 
 const mdxComponents = {
@@ -127,6 +128,7 @@ const authorSchema = {
   url: SITE.url + '/',
 };
 const ogImageURL = new URL(ogImage, Astro.site).href;
+const citation = sourceCitations(post);
 const articleSchema = {
   '@context': 'https://schema.org',
   '@type': 'BlogPosting',
@@ -142,6 +144,7 @@ const articleSchema = {
   articleSection: post.data.tags[0] ?? 'Insights',
   author: authorSchema,
   publisher: authorSchema,
+  ...(citation.length ? { citation } : {}),
   about: [
     'AI-native GTM systems',
     'growth operating models',

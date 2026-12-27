@@ -24,6 +24,17 @@ describe('structured data', () => {
   });
 });
 
+describe('sources of an article', () => {
+  it.each(['', '/pl', '/de', '/ar'])('%s/ shows the sources its data cites', (prefix) => {
+    const doc = html(`${prefix}/insights/claude-code-vs-codex/`);
+    const list = /<section class="z-src"[\s\S]*?<\/section>/.exec(doc)?.[0] ?? '';
+    const cited = [...doc.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)]
+      .flatMap((m) => [JSON.parse(m[1])].flat()).find((b) => b['@type'] === 'BlogPosting').citation as { url: string }[];
+    expect(cited.length).toBeGreaterThan(1);
+    for (const { url } of cited) expect(list).toContain(`href="${url}"`);
+  });
+});
+
 describe('links between the parts of the site', () => {
   it.each(['', '/pl', '/de'])('a comparison in %s/ leads to the pages of its models, in its language', (prefix) => {
     const doc = html(`${prefix}/insights/gpt-6-astra-vs-claude/`);

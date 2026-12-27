@@ -8,7 +8,7 @@
  *
  *   - an article: `updatedAt`, else `publishedAt` (the field was read from `publishedAt` only, so a
  *     rewritten article kept its first date);
- *   - a short note of the new site: the day it was published (NOTE_PUBLISHED);
+ *   - a short note of the new site: the day the notes last changed (NOTES_CHANGED);
  *   - the article lists: the newest article or note in that language;
  *   - the model pages: the day the prices and scores were last checked (models.json);
  *   - the comparison index: the newer of that day and the newest article in that language;
@@ -24,7 +24,7 @@
 export interface LastmodSources {
   /** `locale:slug` to the day the article was last changed. English has the locale `en`. */
   articles: ReadonlyMap<string, string>;
-  /** Short notes of the new site, `insights/<slug>.html` to the day published. Same date in every language. */
+  /** Short notes of the new site, `insights/<slug>.html` to the day it last changed. Same date in every language. */
   notes: Readonly<Record<string, string>>;
   /** The downloads under /resources/, slug to the day the page or its files last changed. */
   resources: Readonly<Record<string, string>>;

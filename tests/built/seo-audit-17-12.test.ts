@@ -2,7 +2,7 @@ import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
-import { NOTE_PUBLISHED } from '../../src/data/rootSeo';
+import { NOTE_PUBLISHED, NOTES_CHANGED } from '../../src/data/rootSeo';
 import { TITLE_LIMIT } from '../../src/data/site';
 import { PREVIEW_LOCALES } from '../../src/data/revolution-i18n/locales';
 import { rootPath } from '../../src/lib/rootPages';
@@ -74,6 +74,7 @@ describe('the short notes under /insights/', () => {
         const article = blocks(doc!).find((b) => b['@type'] === 'BlogPosting');
         expect(article, path).toBeDefined();
         expect(article!.datePublished, path).toBe(NOTE_PUBLISHED[note]);
+        expect(article!.dateModified, path).toBe(NOTES_CHANGED);
         expect(article!.headline, path).toBeTruthy();
         expect(String(article!.image), path).toMatch(/^https:\/\/wojciech\.io\/og\/site\//);
         expect((article!.author as Record<string, string>)['@id'], path).toBe(`${SITE}/#person`);
