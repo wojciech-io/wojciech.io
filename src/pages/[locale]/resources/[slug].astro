@@ -1,0 +1,16 @@
+---
+// The downloads in the languages that have them, see src/data/leadMagnetsByLang.ts.
+import MagnetPage from '../../../components/resources/MagnetPage.astro';
+import type { LeadMagnet } from '../../../data/leadMagnets';
+import { MAGNETS_BY_LANG, type MagnetLang } from '../../../data/leadMagnetsByLang';
+
+export function getStaticPaths() {
+  return Object.entries(MAGNETS_BY_LANG).flatMap(([locale, magnets]) =>
+    magnets.map((magnet) => ({ params: { locale, slug: magnet.slug }, props: { magnet, locale } })),
+  );
+}
+
+const { magnet, locale } = Astro.props as { magnet: LeadMagnet; locale: MagnetLang };
+---
+
+<MagnetPage magnet={magnet} locale={locale} />

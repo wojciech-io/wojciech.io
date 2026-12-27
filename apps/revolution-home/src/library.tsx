@@ -1,5 +1,6 @@
 /* Library: everything built in the open. Apps are windows. The rest is a list, one row per file or repo, and a reader
    beside it that shows the real file at a size you can read. On a phone the reader opens under its row. */
+import { FileDrawer } from './page-pics';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 import { createPortal } from 'react-dom';
 import './library.css';
@@ -202,12 +203,15 @@ export function LibraryPage({ theme }: { theme: string }) {
   return (
     <main id="main" className="y-pg lb-pg">
       <AppSprite />
-      <header className="y-band">
+      <header className="y-band y-band--files">
         <div className="wrap">
+          <div className="lb-hd">
           <p className="y-kick">Library</p>
           <h1>Free tools, files and demos</h1>
           <p className="y-lede">Everything I built in the open: {n.tool} apps and demos, {n.resource} repos, prompts and workflows. Use them, copy them, take them apart. {n.insight} written notes live in <a href="insights.html">Insights</a>.</p>
           <div className="y-chips" role="group" aria-label="Library">{[['All', () => true] as [string, (i: Item) => boolean], ...GROUPS].map(([t, f], k) => <button key={t} type="button" aria-pressed={k - 1 === sh} className={k - 1 === sh ? 'on' : ''} onClick={() => { setSh(k - 1); set(null); }}>{t}<small>{all.filter(f).length}</small></button>)}</div>
+          </div>
+          <FileDrawer />
         </div>
       </header>
       {apps && (

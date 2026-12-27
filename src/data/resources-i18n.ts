@@ -1,5 +1,5 @@
 // /resources/ in the seven languages of [locale]. English and Arabic live in resources.ts.
-// The five download pages and every file are in English, and `note` says so on the page.
+// Where the download pages and files are in English, `note` says so on the page (see leadMagnetsByLang.ts).
 import type { LocaleKey } from './locale-codes';
 
 /** Name, what it is, what the click does. */
@@ -205,7 +205,7 @@ export const RESOURCES_COPY: Record<LocaleKey, ResourcesPageCopy> = {
     description: 'Darmowe checklisty, arkusze i foldery do Claude Code z systemów, które buduję: formularze i CRM, wyszukiwarki AI, przenoszenie stron i koszty narzędzi.',
     h1: 'Checklisty i szablony, których użyjesz dzisiaj',
     lede: 'Darmowe pliki z systemów, które buduję: checklisty, arkusze i foldery do Claude Code. Przy części najpierw podajesz adres e-mail.',
-    note: 'Pięć pierwszych stron i wszystkie pliki są po angielsku. Ostatnia zmiana:',
+    note: 'Page Optimizer i szablon CLAUDE.md są po angielsku. Ostatnia zmiana:',
     ctaHeading: 'Podłączyć któryś do twojego systemu?',
     ctaText: 'Sam plik to początek. Dopasuję go do twojego CRM, danych i zespołu.',
     cta: 'Umów rozmowę',

@@ -9,7 +9,7 @@ const src: LastmodSources = {
     ['de:old-post', '2026-10-01'],
   ]),
   notes: { 'insights/a-short-note.html': '2026-11-20' },
-  resources: { 'a-checklist': '2026-12-20', 'a-sheet': '2026-12-22' },
+  resources: { 'a-checklist': '2026-12-20', 'a-sheet': '2026-12-22', 'pl:a-checklist': '2026-12-27' },
   solutionsChanged: '2026-12-21',
   modelsChecked: '2026-12-19',
 };
@@ -72,6 +72,8 @@ describe('sitemapLastmod', () => {
     expect(sitemapLastmod('/resources/a-checklist/', src)).toBe('2026-12-20');
     expect(sitemapLastmod('/resources/', src)).toBe('2026-12-22');
     expect(sitemapLastmod('/ar/resources/', src)).toBe('2026-12-22');
+    expect(sitemapLastmod('/pl/resources/a-checklist/', src)).toBe('2026-12-27');
+    expect(sitemapLastmod('/pl/resources/', src)).toBe('2026-12-27');
   });
 
   it('dates a comparison index that lists English articles by those articles', () => {

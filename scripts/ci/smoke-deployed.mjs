@@ -293,11 +293,11 @@ export function buildChecks({ timeoutMs }) {
     page('/models/'),
     { name: 'rss.xml is a real feed', url: `${ROOT}/rss.xml`, run: () => expectRss(`${ROOT}/rss.xml`, o) },
     { name: 'sitemap-index.xml is valid and lists real pages', url: `${ROOT}/sitemap-index.xml`, run: () => expectSitemap(`${ROOT}/sitemap-index.xml`, o) },
-    // Search Console 404 report of 2026-12-20. Each of these was a 404 and must stay a single permanent redirect.
-    moved(`${ROOT}/jp/insights/ai-production-stack/`, `${ROOT}/insights/ai-production-stack/`),
+    // Search Console 404 report of 2026-12-20. Each of these was a 404; none may become one again.
     moved(`${ROOT}/claude-code-vs-clay`, `${ROOT}/insights/claude-code-vs-clay/`),
-    moved(`${ROOT}/dk/insights/b2b-crm-revenue-operations-system-guide/`, `${ROOT}/insights/b2b-crm-revenue-operations-system-guide/`),
-    // This one is a page of its own since the problem pages were translated.
+    // These three are pages of their own since the articles and the problem page were translated.
+    page('/jp/insights/ai-production-stack/'),
+    page('/dk/insights/b2b-crm-revenue-operations-system-guide/'),
     page('/pl/solutions/crm-is-a-mess/'),
     // A retired draft. It must not come back to life as a 200 or a redirect to the home page.
     { name: '/insights/component-showcase/ stays a 404', url: `${ROOT}/insights/component-showcase/`, run: () => expectGone(`${ROOT}/insights/component-showcase/`, o) },

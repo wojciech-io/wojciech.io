@@ -12,7 +12,7 @@ import { topicName, topicsOf } from '../../lib/topics';
 import { insightLocaleLabels, insightSlug, readTime, type InsightPost } from '../../lib/insights';
 import { MODELS } from '../../data/models';
 import { articleFaq, modelsIn, serviceOf } from '../../lib/articleLinks';
-import { articleSources } from '../../lib/articleSources';
+import { sourcesByPublisher } from '../../lib/articleSources';
 import Cover from '../ui/Cover.astro';
 import FAQ from '../ui/FAQ.astro';
 import Ph from '../ui/Ph.astro';
@@ -60,7 +60,7 @@ const updated = post.data.updatedAt && iso(post.data.updatedAt) !== iso(post.dat
 const models = modelsIn(post, MODELS, original);
 const service = serviceOf(post);
 const questions = articleFaq(post).show;
-const sources = articleSources(post);
+const sources = sourcesByPublisher(post);
 const share = { url: canonicalURL, title: post.data.title, copyLabel: labels.copyLink, copiedLabel: labels.linkCopied };
 ---
 
@@ -136,7 +136,18 @@ const share = { url: canonicalURL, title: post.data.title, copyLabel: labels.cop
       {sources.length > 0 && (
         <section class="z-src" aria-labelledby="sources-heading" data-pagefind-ignore>
           <h2 class="t-h3" id="sources-heading">{t('Sources')}</h2>
-          <ul>{sources.map((s) => <li><a href={s.url} target="_blank" rel="noopener noreferrer"><bdi lang="en" translate="no"><b>{s.who}</b> {s.what}</bdi>{s.copied && <> <time datetime={iso(s.copied)}>{short(s.copied)}</time></>}</a></li>)}</ul>
+          <p>{t('The pages behind the numbers and quotes in this article.')}</p>
+          <dl>
+            {sources.map(({ who, mark, pages }) => (
+              <div>
+                <dt lang="en" translate="no">
+                  <i aria-hidden="true">{mark ? <svg viewBox="0 0 24 24"><path d={mark} fill="currentColor" /></svg> : who[0].toUpperCase()}</i>
+                  {who}
+                </dt>
+                {pages.map((s) => <dd><a href={s.url} target="_blank" rel="noopener noreferrer"><bdi lang="en" translate="no">{s.what}</bdi>{s.copied && <time datetime={iso(s.copied)}>{short(s.copied)}</time>}</a></dd>)}
+              </div>
+            ))}
+          </dl>
         </section>
       )}
 
