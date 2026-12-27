@@ -20,9 +20,9 @@ export const AI_SYSTEMS_FAQ: Record<LocaleKey | 'en' | 'ar', PageFaq> = {
     heading: 'O to pytacie najpierw',
     items: [
       { question: 'Czy to zastąpi ludzi w moim zespole?', answer: 'Nie. Zdejmie z nich pracę, której nie powinni robić. Zysk bierze się z przydzielania leadów, uzupełniania danych, pisania szkiców i raportów, a nie ze zwolnień.' },
-      { question: 'Próbowaliśmy narzędzia AI i nic z tego nie wyszło. Dlaczego teraz ma być inaczej?', answer: 'Bo problemem nie są narzędzia. AI na zepsutym CRM tylko szybciej produkuje bzdury. Najpierw naprawiam dane, potem proces, a dopiero na końcu dokładam model.' },
+      { question: 'Próbowaliśmy narzędzia AI i nic z tego nie wyszło. Dlaczego teraz ma być inaczej?', answer: 'AI na zepsutym CRM tylko szybciej produkuje bzdury. Najpierw porządkuję dane i sam proces, a model dokładam na końcu.' },
       { question: 'Ile kosztuje utrzymanie?', answer: 'Mniej, niż zakłada większość zespołów. Koszt działania podaję, zanim zaczniemy budować. Jeśli proces nie zarobi na siebie, nie powstaje.' },
-      { question: 'Czy nasze dane są bezpieczne?', answer: 'Dane, po których da się rozpoznać klienta, nie trafiają do zewnętrznego modelu bez Twojej zgody. Jeśli to ograniczenie jest ważne, projektuję proces pod nie od początku.' },
+      { question: 'Czy nasze dane są bezpieczne?', answer: 'Dane, po których da się rozpoznać klienta, nie trafiają do zewnętrznego modelu bez twojej zgody. Jeśli to dla ciebie wymóg, projektuję proces pod niego od początku.' },
     ],
   },
   de: {

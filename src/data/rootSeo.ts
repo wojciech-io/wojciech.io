@@ -8,7 +8,7 @@ import type { PreviewLocaleKey } from './revolution-i18n/locales';
 export const ROOT_DESCRIPTIONS: Record<string, Record<PreviewLocaleKey, string>> = {
   'about.html': {
     en: 'Twenty years in marketing, growth and GTM, from city communications to B2B SaaS. Roles, companies and what I do now.',
-    pl: 'Dwadzieścia lat w marketingu, growth i GTM: od komunikacji miasta po B2B SaaS. Stanowiska, firmy i to, czym zajmuję się teraz.',
+    pl: 'Dwadzieścia lat w marketingu i GTM: od urzędu miasta po B2B SaaS. Zobacz, w jakich firmach pracowałem i czym zajmuję się teraz.',
     de: 'Zwanzig Jahre Marketing, Growth und GTM, von der Stadtkommunikation bis B2B SaaS. Stationen, Unternehmen und meine Arbeit heute.',
     es: 'Veinte años en marketing, growth y GTM, de la comunicación municipal al SaaS B2B. Puestos, empresas y lo que hago ahora.',
     it: 'Vent’anni tra marketing, growth e GTM, dalla comunicazione di un comune al SaaS B2B. Ruoli, aziende e ciò che faccio oggi.',
@@ -19,7 +19,7 @@ export const ROOT_DESCRIPTIONS: Record<string, Record<PreviewLocaleKey, string>>
   },
   'cases.html': {
     en: 'Companies I worked for and systems I built: what was broken, what I changed and what can be checked.',
-    pl: 'Firmy, w których pracowałem, i systemy, które zbudowałem: co nie działało, co zmieniłem i co da się sprawdzić.',
+    pl: 'Firmy, w których pracowałem, i systemy sprzedaży oraz marketingu, które zbudowałem: co nie działało, co zmieniłem i co da się sprawdzić.',
     de: 'Unternehmen, für die ich gearbeitet habe, und Systeme, die ich gebaut habe: was nicht lief, was ich geändert habe und was sich prüfen lässt.',
     es: 'Empresas en las que trabajé y sistemas que construí: qué fallaba, qué cambié y qué se puede comprobar.',
     it: 'Aziende in cui ho lavorato e sistemi che ho costruito: che cosa non funzionava, che cosa ho cambiato e che cosa si può verificare.',
@@ -52,7 +52,7 @@ export const ROOT_DESCRIPTIONS: Record<string, Record<PreviewLocaleKey, string>>
   },
   'stack.html': {
     en: 'The tools I use for CRM, outbound, analytics, content and code, and what each one is for.',
-    pl: 'Narzędzia, których używam do CRM, outboundu, analityki, treści i kodu, oraz to, do czego służy każde z nich.',
+    pl: 'Narzędzia, których używam na co dzień do CRM, outboundu, analityki, treści i kodu. Do czego służy każde z nich.',
     de: 'Die Tools, die ich für CRM, Outbound, Analytics, Content und Code nutze, und wofür jedes da ist.',
     es: 'Las herramientas que uso para CRM, outbound, analítica, contenido y código, y para qué sirve cada una.',
     it: 'Gli strumenti che uso per CRM, outbound, analytics, contenuti e codice, e a che cosa serve ciascuno.',
