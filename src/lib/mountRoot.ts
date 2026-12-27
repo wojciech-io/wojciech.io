@@ -12,7 +12,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import sharp from 'sharp';
-import { NOTE_PUBLISHED, ROOT_DESCRIPTIONS, ROOT_TITLES } from '../data/rootSeo';
+import { NOTE_PUBLISHED, NOTES_CHANGED, ROOT_DESCRIPTIONS, ROOT_TITLES } from '../data/rootSeo';
 import { PREVIEW_LOCALES, TRANSLATED_PAGES, type PreviewLocale } from '../data/revolution-i18n/locales';
 import { hreflangToOgLocale } from '../data/locales';
 import { PINTEREST_DOMAIN_VERIFY, SITE as SITE_DATA, personName, titleWithSite } from '../data/site';
@@ -198,7 +198,7 @@ export function mountPage(source: string, page: string, locale: PreviewLocale, o
   const article = published ? {
     '@context': 'https://schema.org', '@type': 'BlogPosting', '@id': `${url}#article`, url,
     headline: text.heading, description: text.description, image: `${SITE}${image}`, inLanguage: locale.htmlLang,
-    datePublished: published, author: { '@type': 'Person', '@id': `${SITE}/#person`, name, url: `${SITE}/` },
+    datePublished: published, dateModified: NOTES_CHANGED, author: { '@type': 'Person', '@id': `${SITE}/#person`, name, url: `${SITE}/` },
     publisher: { '@id': `${SITE}/#person` }, mainEntityOfPage: { '@id': `${url}#webpage` }, isPartOf: { '@id': `${SITE}/#website` },
     ...(sources ? { citation: sources.map(([, name, url]) => ({ '@type': 'CreativeWork', name, url })) } : {}),
   } : null;
@@ -235,7 +235,7 @@ export function mountPage(source: string, page: string, locale: PreviewLocale, o
     ...(index ? [`<link rel="canonical" href="${url}">`] : ['<meta name="robots" content="noindex, follow">']),
     ...alternates,
     `<meta property="og:type" content="${published ? 'article' : 'website'}">`,
-    ...(published ? [`<meta property="article:published_time" content="${published}T00:00:00.000Z">`, `<meta property="article:author" content="${SITE}/about/">`] : []),
+    ...(published ? [`<meta property="article:published_time" content="${published}T00:00:00.000Z">`, `<meta property="article:modified_time" content="${NOTES_CHANGED}T00:00:00.000Z">`, `<meta property="article:author" content="${SITE}/about/">`] : []),
     `<meta property="og:url" content="${url}">`,
     `<meta property="og:title" content="${title}">`,
     `<meta property="og:description" content="${description}">`,
