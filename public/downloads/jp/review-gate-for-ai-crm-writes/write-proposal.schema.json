@@ -1,0 +1,105 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.test/schemas/write-proposal.schema.json",
+  "title": "CRMへの書き込み提案",
+  "description": "AIの工程が確認者に渡せるもの。提案であり、書き込みではない。入力された項目には根拠が付く。根拠のない項目は空にし、足りない情報として一覧に載せる。",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["proposal_id", "revision", "source", "destination", "fields", "gaps", "proposed_action"],
+  "properties": {
+    "proposal_id": { "type": "string", "minLength": 1 },
+    "revision": { "type": "integer", "minimum": 1, "description": "変更のたびに増える。承認はひとつの版に対して有効。" },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "ref"],
+      "properties": {
+        "type": { "enum": ["inbound_enquiry", "meeting_transcript", "email_thread", "other"] },
+        "ref": { "type": "string", "description": "元の文章への変わらない参照。後から開けるようにするため。" }
+      }
+    },
+    "destination": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["system", "object", "operation", "record_id"],
+      "properties": {
+        "system": { "type": "string" },
+        "object": { "enum": ["lead", "contact", "company", "deal", "note"] },
+        "operation": { "enum": ["create", "update"] },
+        "record_id": { "type": ["string", "null"], "description": "operationがcreateのときだけnull。" }
+      }
+    },
+    "fields": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["field", "value", "status", "evidence"],
+        "properties": {
+          "field": { "type": "string", "description": "書き込み先で許可された項目の一覧にあること。それ以外は拒否する。" },
+          "value": { "type": ["string", "number", "boolean", "null"] },
+          "status": { "enum": ["observed", "inferred", "missing"] },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["source_ref", "speaker", "excerpt"],
+              "properties": {
+                "source_ref": { "type": "string" },
+                "speaker": { "enum": ["buyer", "seller", "system"], "description": "誰が言ったか。営業の印象は購入者の発言ではない。" },
+                "excerpt": { "type": "string", "minLength": 1, "description": "元の文章からの正確な引用。そこに存在するかをスクリプトで確認する。" }
+              }
+            }
+          }
+        },
+        "allOf": [
+          {
+            "if": { "properties": { "status": { "const": "missing" } } },
+            "then": { "properties": { "value": { "const": null }, "evidence": { "maxItems": 0 } } }
+          },
+          {
+            "if": { "properties": { "status": { "enum": ["observed", "inferred"] } } },
+            "then": { "properties": { "evidence": { "minItems": 1 }, "value": { "not": { "const": null } } } }
+          },
+          {
+            "if": { "properties": { "status": { "const": "observed" } } },
+            "then": { "properties": { "evidence": { "items": { "properties": { "speaker": { "enum": ["buyer", "system"] } } } } } }
+          }
+        ]
+      }
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["field", "question"],
+        "properties": {
+          "field": { "type": "string" },
+          "question": { "type": "string", "description": "この項目を埋めるために購入者に尋ねること。" }
+        }
+      }
+    },
+    "proposed_action": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["summary", "idempotency_key"],
+      "properties": {
+        "summary": { "type": "string", "description": "承認する操作を正確に表す一文。" },
+        "idempotency_key": { "type": "string", "description": "同じキーなら、同じ書き込み、ひとつのレコード。要求がくり返されても、もうひとつ作られることはない。" }
+      }
+    },
+    "approval": {
+      "type": ["object", "null"],
+      "additionalProperties": false,
+      "required": ["approved_by", "approved_at", "approved_revision"],
+      "properties": {
+        "approved_by": { "type": "string" },
+        "approved_at": { "type": "string", "format": "date-time" },
+        "approved_revision": { "type": "integer", "minimum": 1 }
+      },
+      "description": "確認者が記入し、モデルは記入しない。approved_revisionがrevisionと一致しなければ、書き込みサービスは拒否する。"
+    }
+  }
+}
