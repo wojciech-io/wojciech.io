@@ -126,14 +126,14 @@ export function SolutionPage() {
       <header className="s-top">
         {(['light', 'dark'] as const).map((t) => (
           <picture key={t} className={`s-top__pic s-top__pic--${t}`} aria-hidden="true">
-            <source media="(max-width: 1023px)" srcSet={`/revolution/h/solutions/top-${s.slug}${t === 'light' ? '-lm' : '-m'}.webp`} />
+            <source media="(max-width: 759px)" srcSet={`/revolution/h/solutions/top-${s.slug}${t === 'light' ? '-lm' : '-m'}.webp`} />
             <img src={`/revolution/h/solutions/top-${s.slug}${t === 'light' ? '-l' : ''}.webp`} alt="" width="1600" height="900" loading={t === 'light' ? 'eager' : 'lazy'} />
           </picture>
         ))}
         <div className="wrap s-top__tx">
           <nav className="x-crumbs" aria-label="Breadcrumb"><a href="./index.html">Home</a><i aria-hidden="true">/</i><a href={`solutions.html${q}`}>{INDEX.crumb}</a><i aria-hidden="true">/</i><b aria-current="page">{s.label}</b></nav>
           <h1 className="q-h1 s-h1">{s.h1}</h1>
-          <p className="q-lede">{s.build}</p>
+          <p className="q-lede">{s.lede}</p>
           <div className="q-acts"><a className="q-btn q-btn--lime" href={bookHref(s.slug)} target="_blank" rel="noopener" {...track(s.slug)}>Book a call</a><Jump className="q-btn q-btn--ghost" to="build">See what I build</Jump></div>
         </div>
       </header>

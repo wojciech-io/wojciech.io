@@ -109,7 +109,7 @@ describe('problem pages of the /revolution/ preview', () => {
   it.each(SOLUTIONS.map((s) => [s.slug, s] as const))('solutions/%s.html opens with its picture, then what I build with its proof, and a tagged Book a call', (slug, s) => {
     const html = read(`solutions/${slug}.html`);
     const text = rootText(html);
-    expect(text).toContain(s.build);
+    expect(text).toContain(s.lede);
     for (const pic of ['', '-m', '-l', '-lm'].map((v) => `top-${s.slug}${v}.webp`)) {
       expect(read(`solutions/${s.slug}.html`)).toContain(pic);
       expect(existsSync(join(PAGES, 'h', 'solutions', pic))).toBe(true);

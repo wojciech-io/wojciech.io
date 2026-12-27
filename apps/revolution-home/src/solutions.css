@@ -3,27 +3,22 @@
 .s-h1 { font-size: var(--fs-h1); }
 /* the opening of a problem page: one object from edge to edge, on light grey or on black with the theme. No words in the picture; it is mirrored for Arabic */
 .q-pg:has(> .s-top) { padding-top: 60px; }
-.s-top { position: relative; display: grid; overflow: hidden; background: var(--paper-2); } :root[data-theme="dark"] .s-top { background: #000; }
+.s-top { position: relative; display: grid; overflow: hidden; background: var(--paper-2); min-height: clamp(700px, 190vw, 1000px); } :root[data-theme="dark"] .s-top { background: #000; }
 :root:not([data-theme="dark"]) .s-top__pic--dark, :root[data-theme="dark"] .s-top__pic--light { display: none; }
-.s-top__pic { order: 2; } .s-top__pic img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; mask: linear-gradient(transparent, #000 16%); }
-@media (min-width: 600px) and (max-width: 1023px) { .s-top__pic { width: 600px; margin-inline: auto; mask: linear-gradient(90deg, transparent, #000 4%, #000 96%, transparent); } }
+/* one picture fills the whole opening: the title stands on the wall, the object on the floor under it (phone) or beside it (wide) */
+.s-top__pic { position: absolute; inset: 0; } .s-top__pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
 [dir="rtl"] .s-top__pic { scale: -1 1; }
-.s-top__tx { position: relative; z-index: 1; padding-block: 28px 0; }
-.s-top .q-lede { max-width: 26em; }
+.s-top__tx { position: relative; z-index: 1; align-self: start; width: 100%; padding-block: 28px 0; }
+.s-top .q-lede { max-width: 24em; color: var(--ink); }
+/* on the wall the thin parts need more ink: the path above the title, and a white second button */
+:root:not([data-theme="dark"]) .s-top .x-crumbs :is(a, i) { color: #3a3a3a; } :root:not([data-theme="dark"]) .s-top .q-btn--ghost { background: #fff; border-color: transparent; }
 .q-sec__l .s-screen { margin-top: 28px; }
 @media (min-width: 900px) { .q-pg:has(> .s-top) { padding-top: 64px; } }
-@media (min-width: 1024px) {
-  .s-top { align-items: center; min-height: min(760px, calc(100svh - 64px)); }
-  .s-top__pic { position: absolute; inset: 0; margin: 0; } .s-top__pic img { height: 100%; aspect-ratio: auto; object-position: 100% 60%; mask: none; }
-  .s-top__tx { padding-block: 48px; } .s-top__tx > * { max-width: min(680px, 52vw); }
-}
-/* on a very wide screen it stops growing, stays beside the title and fades out at both sides */
-@media (min-width: 1600px) { .s-top__pic { width: 1600px; margin-inline: auto; mask: linear-gradient(90deg, transparent, #000 3%, #000 97%, transparent); } }
-/* narrower than 1440 the picture keeps the width of the page, so the object never grows into the title */
-@media (min-width: 1024px) and (max-width: 1439px) {
-  .s-top { min-height: min(760px, calc(100svh - 64px), 58vw); }
-  .s-top__pic img { position: absolute; inset: auto 0 0; height: auto; aspect-ratio: 16 / 9; mask: linear-gradient(transparent, #000 12%); }
-  .s-top__tx > * { max-width: 45vw; } .s-top .q-lede { max-width: 38vw; } .s-top .s-h1 { font-size: min(var(--fs-h1), 5.4vw); }
+@media (min-width: 760px) {
+  .s-top { min-height: clamp(440px, 56.25vw, max(440px, min(900px, calc(100svh - 64px)))); }
+  .s-top__pic img { object-position: 100% 70%; }
+  .s-top__tx { align-self: center; padding-block: 40px; } .s-top__tx > * { max-width: min(680px, 45vw); } .s-top .q-lede { max-width: 36vw; }
+  .s-top .s-h1 { font-size: min(var(--fs-h1), 5.4vw); }
 }
 
 /* the product screen: what it is, then the screen */

@@ -39,6 +39,8 @@ export type Solution = {
   title: string;
   description: string;
   h1: string;
+  /** The line under the H1: one short sentence. The fuller one is `build`, on the index. */
+  lede: string;
   /** The buyer's question, in the buyer's words. */
   question: string;
   /** What gets built, two sentences (5.2). */
@@ -97,6 +99,7 @@ export const SOLUTIONS: Solution[] = [
     title: 'Leads go cold after the first call · Wojciech Luszczynski',
     description: 'Why B2B leads stop replying after the first call, and the system that gives every lead an owner and a drafted reply the same hour.',
     h1: 'Leads go cold after the first call',
+    lede: 'A draft reply is ready an hour after the call.',
     question: 'Why do leads stop replying after the first call?',
     build: 'An agent drafts each reply from your call notes the same hour. Nothing goes out until a person approves it.',
     roles: {
@@ -137,7 +140,8 @@ export const SOLUTIONS: Solution[] = [
     menu: 'Ad spend traced to pipeline',
     title: 'Ad budget leaks: spend tied to pipeline · Wojciech Luszczynski',
     description: 'Tie ad spend to CRM pipeline per campaign, see which campaign to pause and how much it frees.',
-    h1: 'Your ad budget leaks before it reaches pipeline',
+    h1: 'Your ad budget leaks',
+    lede: 'See every day which campaign to pause.',
     question: 'We spend more on ads every quarter. Which part of it brings pipeline?',
     build: 'Spend tied to CRM pipeline, campaign by campaign. A daily view names the campaign to pause and the money it frees.',
     roles: {
@@ -178,6 +182,7 @@ export const SOLUTIONS: Solution[] = [
     title: 'Find the funnel step that loses people · Wojciech Luszczynski',
     description: 'A step-by-step funnel from first visit to booked call or order, and the one step worth testing first.',
     h1: 'Find the step where people stop',
+    lede: 'I map your funnel and show what to test first.',
     question: 'Traffic is fine. Demo requests are not. Where do people stop?',
     build: 'A step-by-step funnel from first visit to booked call, and the one step to test first.',
     roles: {
@@ -225,6 +230,7 @@ export const SOLUTIONS: Solution[] = [
     title: 'One pipeline number everyone trusts · Wojciech Luszczynski',
     description: 'One reporting model over ads, analytics and CRM, with dated snapshots, so every team brings the same number.',
     h1: 'Nobody trusts the number',
+    lede: 'Ads, analytics and CRM in one report.',
     question: "Marketing, sales and finance each bring a different number to Monday's meeting.",
     build: 'One reporting model over ads, analytics and CRM. A late feed is marked, never mixed in.',
     roles: {
@@ -264,7 +270,8 @@ export const SOLUTIONS: Solution[] = [
     menu: 'Duplicates, owners, stages',
     title: 'Fix a messy CRM without starting over · Wojciech Luszczynski',
     description: 'Merge duplicates, give every record an owner and make every form write to the CRM the same way.',
-    h1: 'Fix the CRM without starting over',
+    h1: 'Clean up your CRM',
+    lede: 'No duplicates, and every record has an owner.',
     question: 'Duplicates, deals without owners, stages nobody uses. Can we fix the CRM without starting over?',
     build: 'Duplicates merged, one owner per record, stages that match how you sell. Every form writes to the CRM the same way.',
     roles: {
@@ -301,7 +308,8 @@ export const SOLUTIONS: Solution[] = [
     menu: 'A small app your team runs',
     title: 'Internal tools for revenue teams · Wojciech Luszczynski',
     description: 'Small apps on your own CRM and ad data, with an approval step, handed over to your team with code and docs.',
-    h1: 'An internal tool your team can run',
+    h1: 'A tool your team can run',
+    lede: 'A small app built on your own data.',
     question: 'We need a tool that fits how we work, and IT has no time for it this year.',
     build: 'A small app on your own data, with an approval step where it matters. Your team runs it after handover.',
     roles: {
