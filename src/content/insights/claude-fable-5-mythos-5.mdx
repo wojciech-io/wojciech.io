@@ -82,6 +82,8 @@ The naming is the tell. Anthropic says fable comes from the Latin *fabula*, "tha
   <figcaption>The official launch art: a five made of butterflies. Fifth generation, metamorphosis, you get it. Image: Anthropic.</figcaption>
 </figure>
 
+### What each model is allowed to do
+
 **Claude Fable 5** is on the API and every plan today. Safeguards on. When a request hits a flagged topic it does not refuse, it quietly answers with Opus 4.8 instead. Anthropic says this happens in under 5% of sessions.
 
 **Claude Mythos 5** is the same underlying model, some safeguards lifted. Restricted to vetted cyberdefenders through Project Glasswing, with a biology program to follow. Anthropic calls it the strongest cyber model it has built.
@@ -95,6 +97,8 @@ The naming is the tell. Anthropic says fable comes from the Latin *fabula*, "tha
   <Arrow label="flagged" dashed />
   <Box label="Opus 4.8 answers" sub="fallback, no refusal" variant="muted" />
 </Diagram>
+
+### What this means if you build on the API
 
 This is the one launch detail that touches anyone building on the API. A silent fallback is better UX than a hard refusal. It also means two different models can answer inside one session. If you run evals or agent loops, you want to log which one replied, or your numbers quietly mix two models.
 
@@ -115,6 +119,8 @@ This is the one launch detail that touches anyone building on the API. A silent 
 Before I tell you what Fable changes, here is what it is changing. This site is not a brochure. It is a system, and Claude is load-bearing inside it.
 
 It runs on Astro and Cloudflare, serverless, nothing to babysit. The site ships in eight languages through a DeepL pipeline I built, with a brand-protection layer so the translator never turns "Opus" into a common noun. That pipeline has produced 89 localized article versions across seven languages, every one of them sitting in this repo's content collections where you can count them. The discovery layer, `llms.txt`, stays current so models can find the work. None of that is a demo. It is in the repo behind this page.
+
+### The site in numbers
 
 <DataTable
   columns={[
@@ -181,6 +187,8 @@ The full three-model numbers are two sections down. Setting them up already paid
 
 To score models on an audit of this repo I first had to know what is actually wrong with it. So on day one I put Fable 5 on the infrastructure behind this site: the failover worker, the GitHub Actions escape hatch, the Terraform. It came back with six findings I could verify line by line in the code. One of them was a production incident waiting for a date.
 
+### How the loop would have run
+
 The monitor that guards this site checks the health of `wojciech.io`, the live domain. After a failover that domain points at the backup. So during any real outage the monitor would see a healthy backup, decide the outage was over, and flip DNS back to the broken primary. Five minutes later: failover again. For the whole length of the outage, my site would have see-sawed between working and broken on a five-minute clock.
 
 <Diagram caption="The loop my failover monitor would have run during a real outage">
@@ -192,6 +200,8 @@ The monitor that guards this site checks the health of `wojciech.io`, the live d
   <Arrow label="restore" dashed />
   <Box label="Broken primary again" variant="muted" />
 </Diagram>
+
+### The fix, in the public repo
 
 The fix shipped the same day: the monitor now checks the primary origin directly before restoring DNS, and holds on the backup otherwise. This is the heart of it, from [commit e734c2f in the public repo](https://github.com/wojciech-io/wojciech.io/commit/e734c2f0585771000ab080649db2558f95788c4c), so you can read every line instead of taking my word:
 
@@ -369,6 +379,8 @@ Which model when, in one table:
 Not "smarter." One thing: it holds the thread.
 
 Every agent loop I run dies the same way. The model loses context at step N and starts inventing. My localization pipeline runs every block of an article through translate, restore and rebuild, times seven languages. The enrichment loop touches a CRM across many steps. The drift is the tax I pay, and today I pay it by re-running or by reading every line by hand, like I did four times this morning.
+
+### The claim to check: long runs
 
 Fable's headline claim is exactly this failure mode: hold context across millions of tokens, finish long agentic runs without losing the plot. The loudest proof point is Stripe running a codebase-wide migration across 50 million lines of Ruby in a single day, work Anthropic says would take a team two months by hand. The checkable version is the coding eval:
 
