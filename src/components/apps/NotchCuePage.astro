@@ -1,0 +1,174 @@
+---
+import CTABand from '../ui/CTABand.astro';
+import Icon from '../ui/Icon.astro';
+import Layout from '../../layouts/Layout.astro';
+import { APP_COPY, appPage, type AppLocale } from '../../data/apps';
+import { personName } from '../../data/site';
+import { appSchema, breadcrumbSchema } from '../../data/siteSchema';
+
+const { locale } = Astro.props as { locale: AppLocale };
+const { common: c, notchcue: t } = APP_COPY[locale];
+const { base, url, home, layout } = appPage('notchcue', locale);
+const DMG = '/apps/notchcue/downloads/NotchCue.dmg';
+const OG = '/apps/notchcue/assets/notchcue-og.jpg';
+const shots = ['call', 'hero', 'desk'].map((name) => `/apps/notchcue/assets/notchcue-${name}-20260510`);
+const schema = [
+  breadcrumbSchema([{ name: 'wojciech.io', url: home }, { name: 'NotchCue', url }]),
+  appSchema({
+    type: 'SoftwareApplication', name: 'NotchCue', url, lang: layout.htmlLang, category: 'UtilitiesApplication', description: t.description,
+    more: { operatingSystem: 'macOS 14 or later', downloadUrl: `https://wojciech.io${DMG}`, image: `https://wojciech.io${OG}` },
+  }),
+];
+---
+
+<Layout {...layout} ogImage={OG} schema={schema}>
+  <section class="pg">
+    <div class="wrap">
+      <div class="animate-fade-up mb-4"><span class="kick">{t.kick}</span></div>
+      <h1 class="animate-fade-up t-h1 [animation-delay:60ms] text-[var(--color-text)] max-w-[800px] mb-7">
+        {t.h1[0]}<br>
+        <span class="text-[var(--color-text-muted)]">{t.h1[1]}</span>
+      </h1>
+      <p class="t-lead animate-fade-up [animation-delay:120ms] max-w-[34rem] text-[var(--color-text-muted)] mb-10">{t.lead}</p>
+      <div class="animate-fade-up [animation-delay:180ms] flex flex-wrap items-center gap-3">
+        <a href={DMG} class="btnx btnx--lime">
+          <span>{t.download}</span>
+          <small class="font-normal">{t.file}</small>
+        </a>
+        <a href="#how" class="btnx btnx--ghost">{t.seeHow}</a>
+      </div>
+      <p class="t-caption animate-fade-up [animation-delay:240ms] mt-4 text-[var(--color-text-dim)]">{t.note}</p>
+    </div>
+
+    <div class="wrap animate-fade-up [animation-delay:300ms] mt-14">
+      <div class="reveal-up rounded-[var(--radius-card)] overflow-hidden">
+        <img
+          src={`${shots[1]}.webp`}
+          srcset={`${shots[1]}-800.webp 800w, ${shots[1]}.webp 1600w`}
+          sizes="(min-width: 896px) 848px, calc(100vw - 48px)"
+          alt={t.alt}
+          class="w-full h-auto block"
+          loading="eager"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="pg-sec">
+    <div class="wrap">
+      <div class="grid gap-3 sm:grid-cols-3">
+        {t.trust.map(([title, body]) => (
+          <div class="panel panel--pad reveal-up flex flex-col gap-1">
+            <strong class="t-small font-semibold text-[var(--color-text)]">{title}</strong>
+            <span class="t-caption text-[var(--color-text-muted)]">{body}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="pg-sec">
+    <div class="wrap grid md:grid-cols-2 gap-3">
+      {[[c.problem, ...t.problem], [c.fix, ...t.fix]].map(([kick, heading, text]) => (
+        <div class="panel reveal-up p-8 md:p-10">
+          <p class="kick text-[var(--color-text-dim)] mb-3">{kick}</p>
+          <h2 class="t-h3 text-[var(--color-text)] mb-4">{heading}</h2>
+          <p class="t-small text-[var(--color-text-muted)]">{text}</p>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <section id="how" class="pg-sec">
+    <div class="wrap">
+      <p class="kick reveal-up text-[var(--color-text-dim)] mb-3">{c.how}</p>
+      <h2 class="reveal-up t-h2 text-[var(--color-text)] mb-12 max-w-lg">{t.how}</h2>
+      <div class="grid md:grid-cols-3 gap-3">
+        {t.steps.map(([title, body], i) => (
+          <article class="panel reveal-up flex flex-col overflow-hidden">
+            <div class="overflow-hidden">
+              <img
+                src={`${shots[i]}-800.webp`}
+                srcset={`${shots[i]}-800.webp 800w, ${shots[i]}.webp 1600w`}
+                sizes="(min-width: 1152px) 368px, (min-width: 768px) 33vw, calc(100vw - 48px)"
+                alt={title}
+                class="w-full h-48 object-cover object-top"
+                loading="lazy"
+              />
+            </div>
+            <div class="p-6 flex-1 flex flex-col gap-2">
+              <span class="kick text-[var(--color-text-dim)]">{c.step.replace('{n}', String(i + 1))}</span>
+              <h3 class="t-lead font-medium text-[var(--color-text)]">{title}</h3>
+              <p class="t-small text-[var(--color-text-muted)]">{body}</p>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="pg-sec">
+    <div class="wrap">
+      <div class="grid md:grid-cols-2 gap-12 items-center">
+        <div>
+          <p class="kick reveal-up text-[var(--color-text-dim)] mb-3">{t.calls[0]}</p>
+          <h2 class="reveal-up t-h2 text-[var(--color-text)] mb-4">{t.calls[1]}</h2>
+          <p class="t-small reveal-up text-[var(--color-text-muted)]">{t.calls[2]}</p>
+        </div>
+        <div class="reveal-up rounded-[var(--radius-card)] overflow-hidden">
+          <video autoplay muted loop playsinline preload="metadata" poster={`${shots[1]}-800.webp`} class="w-full h-auto block">
+            <source src="/apps/notchcue/assets/notchcue-demo.mp4" type="video/mp4" />
+          </video>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pg-sec">
+    <div class="wrap">
+      <h2 class="t-h2 reveal-up mb-8">{c.does}</h2>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
+        {t.features.map(([title, body]) => (
+          <article class="panel reveal-up p-6">
+            <h3 class="t-lead font-medium text-[var(--color-text)] mb-2">{title}</h3>
+            <p class="t-small text-[var(--color-text-muted)]">{body}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="pg-sec">
+    <div class="wrap flex flex-wrap items-center justify-between gap-6">
+      <div class="reveal-up">
+        <p class="kick text-[var(--color-text-dim)] mb-2">{c.by}</p>
+        <a href={`${base}/`} class="group flex items-center gap-2 no-underline">
+          <span class="t-body font-semibold text-[var(--color-text)] group-hover:text-[var(--color-text-muted)] transition-colors" dir="ltr">{personName(locale)}</span>
+          <Icon name="external-link" class="opacity-40 rtl:-scale-x-100 h-3 w-3" />
+        </a>
+      </div>
+      <div class="reveal-up flex flex-wrap gap-2">
+        {['Swift', 'Codex', 'AI-built', 'macOS native'].map((tag) => <span class="tag" dir="ltr">{tag}</span>)}
+      </div>
+    </div>
+  </section>
+
+  <section class="pg-sec">
+    <div class="wrap">
+      <img src="/apps/notchcue/assets/notchcue-icon.webp" alt="NotchCue" class="reveal-up w-16 h-16 mb-6 rounded-[var(--r-md)]" />
+      <h2 class="reveal-up t-h2 text-[var(--color-text)] mb-5">
+        {t.tryIt[0]}<br><span class="text-[var(--color-text-muted)]">{t.tryIt[1]}</span>
+      </h2>
+      <p class="t-body reveal-up text-[var(--color-text-muted)] mb-8 max-w-xl">{t.tryText}</p>
+      <div class="reveal-up flex flex-wrap items-center gap-3">
+        <a href={DMG} class="btnx btnx--lime">
+          <span>{t.download}</span>
+          <small class="font-normal" dir="ltr">NotchCue.dmg / macOS 14+</small>
+        </a>
+        <a href="mailto:hello@wojciech.io?subject=NotchCue early access" class="btnx btnx--ghost">{t.feedback}</a>
+      </div>
+    </div>
+  </section>
+
+  <CTABand picture="keys" heading={c.desk} subtext={t.ask} cta={c.book} ctaHref={`${base}/contact/`} ctaSecondary={c.work} ctaSecondaryHref={`${base}/work/`} />
+</Layout>

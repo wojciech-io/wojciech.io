@@ -1,0 +1,101 @@
+---
+title: "Jeg skiftede Google Ads ud med mit eget dashboard"
+seoTitle: "Jeg skiftede Google Ads ud med mit eget dashboard"
+description: "Fladen i Google Ads er lavet til Googles omsætning, ikke dine valg. Så jeg byggede Spendra: budget, ROAS, ICP-match og næste skridt samlet ét sted."
+publishedAt: "2026-03-22"
+tags:
+  - AI
+  - Ads
+  - GTM
+  - Operator tooling
+category: "AI Systems"
+locale: "dk"
+translationOf: "google-ads-ai-management-dashboard-guide"
+coverType: "chart"
+coverImage: "/images/insights/google-ads-ai-management-dashboard-guide.webp"
+featured: false
+draft: false
+tldr:
+  - "Fladen i Google Ads er optimeret til Googles omsætning, ikke til operatørens beslutninger"
+  - "Spendra viser budget, ROAS, ICP-match, advarsler og næste skridt samlet ét sted"
+  - "Bygget med React og en let backend, der henter data fra Ads API for dig"
+  - "Operatøren ser, hvad der skal sættes på pause, undersøges eller skaleres. Ingen jagt gennem rapporter"
+faq:
+  - q: "Hvorfor bygge sit eget dashboard til Google Ads?"
+    a: "Fladen i Google Ads er god til at ændre indstillinger og svag til at fortælle, hvad du skal gøre nu. Mit dashboard viser en liste over beslutninger, tilstanden for hver kampagne og advarsler ét sted."
+  - q: "Kræver et dashboard til Google Ads machine learning?"
+    a: "Mit bruger det ikke. Enkle regler tjekker grænser, brudte tendenser og trafik, der ikke passer til kundeprofilen. Brugt hver dag er de nok."
+  - q: "Hvad skal man bygge først?"
+    a: "Advarslerne. Det er mest værd at fange et pludseligt fald eller et problem med forbruget tidligt, og listen over forbedringer kan vente."
+sources:
+  - url: "https://developers.google.com/google-ads/api/docs/oauth/multi-user-authentication?hl=en"
+    quote: "Securely store each user's refresh token in your datastore"
+    claim: "Working with several Google Ads accounts means handling an OAuth refresh token for each user"
+    checkedAt: "2026-12-27"
+---
+
+Google Ads er ikke bygget til at træffe beslutninger. Det er bygget til opsætning. Der er forskel.
+
+Du åbner Ads for at se, hvordan det går. Du ender med at klikke gennem fem faner, sammenligne tal i to browservinduer og bygge et overblik i hovedet, som er væk ved næste session. Det egentlige spørgsmål, "hvad skal jeg gøre lige nu?", får aldrig et svar.
+
+Spendra er mit forsøg på at svare på det.
+
+<BeforeAfter
+  label="Operatørens hul"
+  before={{ title: "Google Ads", body: "Fem faner, to browservinduer og et overblik, der forsvinder. Optimeret til Googles omsætning, ikke til operatørens beslutninger.", caption: "Flade til opsætning" }}
+  after={{ title: "Spendra", body: "Budget, ROAS, ICP-match, advarsler og næste skridt samlet ét sted. Ét klik for at handle, ét klik for at udskyde.", caption: "Flade til beslutninger" }}
+/>
+
+## Problemet med annoncedashboards
+
+De fleste annoncedashboards ([Supermetrics](https://supermetrics.com), [Looker Studio](https://lookerstudio.google.com)) giver dig flere data i pænere grafer. Det er ikke dér, hullet er. Hullet ligger mellem "her er din ROAS pr. kampagne" og "her er, hvad du bør gøre ved den."
+
+De beslutninger, der tæller i betalt annoncering, gentager sig og er for det meste logiske:
+
+- Hvilke kampagner brænder budget af uden trafik, der passer til ICP?
+- Hvilke søgeord har høj CTR, men lav konvertering, og hvorfor?
+- Hvor er der plads til at skalere, uden at afkastet falder?
+- Hvad er gået i stykker, som jeg ikke har opdaget endnu?
+
+De spørgsmål har svar. Svarene ligger i dataene. At få dem frem kræver enten en dygtig analytiker, der tjekker hver dag, eller et system, der gør det automatisk.
+
+## Sådan ser Spendra ud
+
+Fladen har tre dele:
+
+<Tabs labels={['Beslutningskø', 'Statustavle', 'Advarsler']}>
+  <Fragment slot="0">En prioriteret liste over handlinger: "Sæt kampagne X på pause, under grænsen for ICP i 7 dage." "Hæv budgettet på kampagne Y med 20%, ROAS 4.2, der er plads til mere." Hvert punkt har tallene bag sig med det samme. Ét klik for at handle, ét klik for at udskyde.</Fragment>
+  <Fragment slot="1">Alle aktive kampagner med status: sund, underpræsterer, på pause, skal gennemgås. Med farvekoder. Ingen grafer, ingen tendenser, kun tilstanden lige nu. Operatøren ser tavlen og ved, hvor der skal kigges.</Fragment>
+  <Fragment slot="2">Udsving i budgettet, pludselige fald i CTR, problemer med forbrugstakten. Ting, der normalt kræver et dagligt tjek at fange. Her dukker de op, før de bliver til problemer.</Fragment>
+</Tabs>
+
+## ICP-laget
+
+Det tog længst tid at bygge matchet mod ICP. Ikke al trafik er værd at købe, selv med en rentabel ROAS: er du i B2B SaaS, franchise inden for hurtigmad eller et andet segment, hvor køberens profil betyder noget, er det rå antal konverteringer et misvisende signal.
+
+Jeg tilføjede et enkelt lag med definition af ICP: branche, virksomhedsstørrelse, rolle. Systemet holder signaler fra kampagnerne (søgetermer, landingsside, jobtitler på dem, der konverterer, hvor de findes) op mod definitionen og markerer, når det ikke passer. Det fanger kampagner, der ser rentable ud, men trækker det forkerte segment ind.
+
+## Arkitektur
+
+<Steps items={[
+  { title: "Hentning fra Ads API", body: "Let Node-tjeneste med planlagte kørsler. Klarer fornyelse af OAuth for flere konti." },
+  { title: "Historik i Postgres", body: "En lille instans til tendenser. Intet data warehouse, ingen Snowflake. Lige nok historik til at opdage brud." },
+  { title: "Regelbaseret scoring", body: "Overskredne grænser, brud på tendensen, tegn på forkert ICP. Enkel logik, der bruges hver gang, slår dyre modeller, der bruges tilfældigt." },
+  { title: "Frontend i React", body: "Stram datakontrakt. Hver visning svarer på et bestemt spørgsmål fra operatøren. Ingen unødig abstraktion." },
+]} />
+
+Ingen ML-model. "Intelligensen" er regler, der er skrevet ned. Det er et bevidst valg.
+
+## Det ville jeg gøre anderledes
+
+Det, jeg undervurderede mest, var, hvor besværlig godkendelsen i Ads API er. Fornyelse af OAuth for flere konti er virkelig irriterende. Det ville jeg pakke væk tidligere.
+
+Jeg ville også starte med advarslerne som MVP, ikke hele cockpittet. Det mest værdifulde er at fange dårlige ting tidligt. Køen med optimeringer kommer i anden række.
+
+## Det vigtigste
+
+Gode værktøjer til betalt annoncering behøver ikke være dyre eller komplicerede. [Google Ads](https://ads.google.com) ændrer ikke sin flade, for de har ingen grund til at hjælpe dig med at bruge mindre. Byg det lag, der tjener dine beslutninger, ikke deres flade. Jeg har skrevet om, [hvornår man skal bygge eller købe GTM-værktøjer](/dk/insights/gtm-tools-build-vs-buy-decision-framework/), og om de bredere [principper for omsætningssystemer](/dk/insights/b2b-revenue-system-design-operator-framework/), som dette følger. Se Spendra i brug på [siden med mit arbejde](/dk/work/).
+
+---
+
+**Relateret:** [Kampagner går i stå, systemer vokser videre](/dk/insights/b2b-revenue-system-design-operator-framework/) · [En GTM-agent til outbound og CRM](/dk/insights/how-to-build-gtm-ai-agent-outbound-crm/)
