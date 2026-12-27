@@ -106,10 +106,14 @@ describe('problem pages of the /revolution/ preview', () => {
     expect(read(file)).toContain(`<h1 class="q-h1 s-h1">${p.h1}</h1>`);
   });
 
-  it.each(SOLUTIONS.map((s) => [s.slug, s] as const))('solutions/%s.html shows the question, what I build with its proof, and a tagged Book a call', (slug, s) => {
+  it.each(SOLUTIONS.map((s) => [s.slug, s] as const))('solutions/%s.html opens with its picture, then what I build with its proof, and a tagged Book a call', (slug, s) => {
     const html = read(`solutions/${slug}.html`);
     const text = rootText(html);
-    expect(text).toContain(`“${s.question}”`);
+    expect(text).toContain(s.build);
+    for (const pic of [`top-${s.slug}.webp`, `top-${s.slug}-m.webp`]) {
+      expect(read(`solutions/${s.slug}.html`)).toContain(pic);
+      expect(existsSync(join(PAGES, 'h', 'solutions', pic))).toBe(true);
+    }
     for (const b of s.builds.items) expect(text).toContain(b);
     for (const p of s.proof) expect(text).toContain(p.title);
     // Cut by the owner on 27.12.2026: the role lines stay on the index, the ways to work together stay on the Home.

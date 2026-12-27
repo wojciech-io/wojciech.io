@@ -123,16 +123,17 @@ export function SolutionPage() {
   const q = role ? `?role=${role}` : '';
   return (
     <main id="main" className="q-pg s-pg">
-      <header className="wrap q-lh s-hd">
-        <div className="q-lh__tx">
+      <header className="s-top">
+        <picture className="s-top__pic" aria-hidden="true">
+          <source media="(max-width: 1023px)" srcSet={`/revolution/h/solutions/top-${s.slug}-m.webp`} />
+          <img src={`/revolution/h/solutions/top-${s.slug}.webp`} alt="" width="1600" height="900" fetchPriority="high" />
+        </picture>
+        <div className="wrap s-top__tx">
           <nav className="x-crumbs" aria-label="Breadcrumb"><a href="./index.html">Home</a><i aria-hidden="true">/</i><a href={`solutions.html${q}`}>{INDEX.crumb}</a><i aria-hidden="true">/</i><b aria-current="page">{s.label}</b></nav>
-          <p className="q-kick"><span className="num">{s.n}</span> · {s.label}</p>
           <h1 className="q-h1 s-h1">{s.h1}</h1>
-          <blockquote className="s-ask"><p>“{s.question}”</p></blockquote>
           <p className="q-lede">{s.build}</p>
           <div className="q-acts"><a className="q-btn q-btn--lime" href={bookHref(s.slug)} target="_blank" rel="noopener" {...track(s.slug)}>Book a call</a><Jump className="q-btn q-btn--ghost" to="build">See what I build</Jump></div>
         </div>
-        <Screen s={s} />
       </header>
 
       <In className="wrap q-sec">
@@ -143,7 +144,7 @@ export function SolutionPage() {
       </In>
 
       <In className="wrap q-sec q-fqs" id="build">
-        <div className="q-sec__l"><p className="q-kick">The system</p><h2 className="h2">{s.builds.h}</h2></div>
+        <div className="q-sec__l"><p className="q-kick">The system</p><h2 className="h2">{s.builds.h}</h2><Screen s={s} /></div>
         <ol className="s-builds">{s.builds.items.map((x, i) => <li key={x} style={{ ['--i' as string]: i }}><span className="num">{String(i + 1).padStart(2, '0')}</span>{x}</li>)}</ol>
         <div className="s-proof">
           <p className="q-kick">Proof</p>

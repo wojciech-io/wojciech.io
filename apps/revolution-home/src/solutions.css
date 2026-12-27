@@ -1,11 +1,32 @@
 /* The problem pages and their index (solutions.tsx). Everything else comes from pages3.css (q-*). */
 
 .s-h1 { font-size: var(--fs-h1); }
-.s-hd .q-lede { color: var(--ink); }
-
-/* the buyer's question, in their words */
-.s-ask { margin: 24px 0 0; padding: 0 0 0 18px; border-left: 3px solid var(--lime); }
-.s-ask p { margin: 0; max-width: 560px; font: var(--w-head) var(--fs-h3)/1.4 var(--font); letter-spacing: -.01em; text-wrap: pretty; }
+/* the opening of a problem page: one object on black from edge to edge, in both themes. No words in the picture; it is mirrored for Arabic */
+.q-pg:has(> .s-top) { padding-top: 60px; }
+.s-top { position: relative; display: grid; overflow: hidden; background: #000; color: #fff; }
+.s-top__pic { display: block; order: 2; } .s-top__pic img { display: block; width: 100%; height: auto; aspect-ratio: 1 / 1; object-fit: cover; mask: linear-gradient(transparent, #000 16%); }
+@media (min-width: 600px) and (max-width: 1023px) { .s-top__pic { width: 600px; margin-inline: auto; mask: linear-gradient(90deg, transparent, #000 14%, #000 86%, transparent); } }
+[dir="rtl"] .s-top__pic { scale: -1 1; }
+.s-top__tx { position: relative; z-index: 1; padding-block: 28px 0; }
+.s-top .x-crumbs { color: rgb(255 255 255 / .6); } .s-top .x-crumbs b { color: #fff; } @media (hover: hover) { .s-top .x-crumbs a:hover { color: #fff; } }
+.s-top .q-lede { max-width: 26em; color: rgb(255 255 255 / .78); }
+.s-top .q-btn--ghost { color: #fff; box-shadow: inset 0 0 0 1.5px rgb(255 255 255 / .32); }
+@media (hover: hover) { .s-top .q-btn--lime:hover { background: #fff; color: #0A0A0A; } .s-top .q-btn--ghost:hover { box-shadow: inset 0 0 0 1.5px #fff; } }
+.q-sec__l .s-screen { margin-top: 28px; }
+@media (min-width: 900px) { .q-pg:has(> .s-top) { padding-top: 64px; } }
+@media (min-width: 1024px) {
+  .s-top { align-items: center; min-height: min(760px, calc(100svh - 64px)); }
+  .s-top__pic { position: absolute; inset: 0; margin: 0; } .s-top__pic img { height: 100%; aspect-ratio: auto; object-position: 100% 60%; mask: none; }
+  .s-top__tx { padding-block: 48px; } .s-top__tx > * { max-width: min(680px, 52vw); }
+}
+/* on a very wide screen it stops growing, stays beside the title and fades out at both sides */
+@media (min-width: 1600px) { .s-top__pic { width: 1600px; margin-inline: auto; mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); } }
+/* narrower than 1440 the picture keeps the width of the page, so the object never grows into the title */
+@media (min-width: 1024px) and (max-width: 1439px) {
+  .s-top { min-height: min(760px, calc(100svh - 64px), 58vw); }
+  .s-top__pic img { position: absolute; inset: auto 0 0; height: auto; aspect-ratio: 16 / 9; mask: linear-gradient(transparent, #000 12%); }
+  .s-top__tx > * { max-width: 45vw; } .s-top .q-lede { max-width: 38vw; } .s-top .s-h1 { font-size: min(var(--fs-h1), 5.4vw); }
+}
 
 /* the product screen: what it is, then the screen */
 .s-screen { margin: 0; min-width: 0; }
@@ -99,6 +120,5 @@
 @media (hover: hover) { .s-card:hover .s-card__pic img { scale: 1.03; } .s-card:hover h2 { text-decoration: underline; text-decoration-thickness: .06em; text-underline-offset: .12em; } }
 
 @media (min-width: 900px) {
-  .s-hd { align-items: center; }
   .s-list { grid-template-columns: 1fr 1fr; gap: 72px 32px; }
 }
