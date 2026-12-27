@@ -39,13 +39,13 @@ tldr:
   - "Cheaper per cached token is not cheaper to run. Artificial Analysis's blended price fell from $7.70 to $7.17, but running its full index cost $13,129 on Fable 5.1 against $11,161 on Fable 5."
 faq:
   - q: "What changed between Claude Fable 5 and Fable 5.1?"
-    a: "The list price stayed at $10 per million input tokens and $50 output, and cache reads fell from $1 to $0.25 per million. Anthropic lists gains in long-running agentic coding, knowledge work with documents and spreadsheets, research, vision, long context and computer use. On the Artificial Analysis Intelligence Index v4.3 it scores 53 against Fable 5's 50. Three API changes are breaking, and several default behaviours differ, including less predictable parallel tool calling."
+    a: "The list price stayed at $10 per million input tokens and $50 output, and cache reads fell from $1 to $0.25 per million. Anthropic lists gains in long-running agentic coding, knowledge work with documents and spreadsheets, research, vision, long context and computer use. On the Artificial Analysis Intelligence Index v4.3 it scores 53 against Fable 5's 50. Three API changes are breaking, and several default behaviors differ, including less predictable parallel tool calling."
   - q: "What are the breaking changes in Claude Fable 5.1?"
     a: "Three. Setting tool_choice to any or to a named tool returns a 400 error, so forced tool use no longer works. Thinking blocks produced by Fable 5.1 cannot be read by any earlier model, so a router that falls back mid-conversation silently loses that reasoning. And modifying anything before a Fable 5.1 thinking block, including the system prompt or tools, invalidates every thinking block after it."
   - q: "Is Claude Fable 5.1 cheaper than Fable 5?"
-    a: "Per cached token, yes: cache reads cost $0.25 per million on Fable 5.1 against $1 on Fable 5, and Artificial Analysis's blended price fell from $7.70 to $7.17. Per full evaluation, no: running Artificial Analysis's index cost $13,128.86 on Fable 5.1 against $11,160.86 on Fable 5. Cache-heavy agent loops get cheaper; workloads that make Fable 5.1 write more get dearer."
+    a: "Per cached token, yes: cache reads cost $0.25 per million on Fable 5.1 against $1 on Fable 5, and Artificial Analysis's blended price fell from $7.70 to $7.17. Per full evaluation, no: running Artificial Analysis's index cost $13,128.86 on Fable 5.1 against $11,160.86 on Fable 5. Cache-heavy agent loops get cheaper; workloads that make Fable 5.1 write more get more expensive."
   - q: "How do I migrate from Fable 5 to Fable 5.1?"
-    a: "Change the model ID from claude-fable-5 to claude-fable-5-1, then remove any tool_choice of type any or tool, and move schema enforcement to strict tool use or structured outputs. Make the conversation history append-only, and run a session with the prefix mismatch behaviour set to drop_block while logging input_transformations to find where your code edits history. Then re-tune effort and re-run your evals."
+    a: "Change the model ID from claude-fable-5 to claude-fable-5-1, then remove any tool_choice of type any or tool, and move schema enforcement to strict tool use or structured outputs. Make the conversation history append-only, and run a session with the prefix mismatch behavior set to drop_block while logging input_transformations to find where your code edits history. Then re-tune effort and re-run your evals."
 coverImage: "/images/insights/claude-fable-5-1-vs-fable-5.webp"
 ---
 
@@ -53,7 +53,7 @@ coverImage: "/images/insights/claude-fable-5-1-vs-fable-5.webp"
   Anthropic released Claude Fable 5.2 on 9 November 2026 at $8 / $40 per million tokens, against $10 / $50 for Fable 5.1. Everything below still describes 5.1. For the new model, read [Fable 5.2 against GPT-6 Astra](/insights/claude-fable-5-2-vs-gpt-6-astra/).
 </Callout>
 
-Fable 5.1 is the rare upgrade where the price stays put and one line of the bill gets cheaper. It is also an upgrade that will break integrations which change nothing but the model ID.
+Fable 5.1 is the rare upgrade where the price stays put and one line of the bill gets cheaper. It is also an upgrade that will break integrations that change nothing but the model ID.
 
 Same docs page. Most people read the first fact and never reach the second.
 
@@ -83,10 +83,10 @@ Anthropic says it plainly: if you already call Claude Fable 5, three changes are
 
 **2. Earlier models cannot read its thinking blocks.** The preservation runs one way. Fable 5.1 reads thinking from older Claude models, and no older model reads Fable 5.1's. If you run a router or a fallback that switches models mid-conversation, the API drops the unreadable blocks before the model sees them. Without a specific beta header, it does that silently.
 
-**3. Editing earlier turns invalidates thinking.** Change anything before a Fable 5.1 thinking block, including the system prompt or the tools array, and the next request errors, or drops the block if you opt into that behaviour. Injecting a status line into an old turn and removing it on the next request counts. So does rebuilding the system prompt between requests.
+**3. Editing earlier turns invalidates thinking.** Change anything before a Fable 5.1 thinking block, including the system prompt or the tools array, and the next request errors, or drops the block if you opt into that behavior. Injecting a status line into an old turn and removing it on the next request counts. So does rebuilding the system prompt between requests.
 
 <Callout type="warning" title="The third change can pass every test you run">
-  Anthropic enforces the history check for new accounts created on or after 31 August 2026. On an older account the API records the mismatch and does nothing about it unless you ask. An integration can pass all its tests today on a long-standing account and start failing when it runs under an account created after that date, a client's or a new team's. Test with the drop behaviour switched on before you migrate, not after.
+  Anthropic enforces the history check for new accounts created on or after 31 August 2026. On an older account the API records the mismatch and does nothing about it unless you ask. An integration can pass all its tests today on a long-standing account and start failing when it runs under an account created after that date, a client's or a new team's. Test with the drop behavior switched on before you migrate, not after.
 </Callout>
 
 Claude Code, claude.ai, Claude Managed Agents and the Claude Agent SDK keep the history intact for you, so all of this lands on code that builds its own `messages` array. That code has to change.
@@ -115,7 +115,7 @@ These differences show up with no code change, and none of them fails loudly:
 - **Whole-file rewrites for small edits**, which cost more output tokens than a targeted change.
 - **Unmarked quotations in summaries.** It is more likely to reproduce source passages without marking them as quotes.
 
-That last one matters more than it looks if you publish summaries, and Anthropic's own prompting guide for Fable 5.1 gives it a section of its own. Read it before a summary goes out under your name.
+That last one matters more than it looks if you publish summaries, and Anthropic's prompting guide for Fable 5.1 gives it a section of its own. Read it before a summary goes out under your name.
 
 ## Should you move?
 
@@ -124,7 +124,7 @@ Yes, once the three breaking changes are handled. The index gain is 3.7 points a
 The order I would do it in:
 
 1. Search for `tool_choice` set to `any` or `tool` and move that enforcement to strict tool use or structured outputs.
-2. Run a session with the prefix mismatch behaviour set to `drop_block` and log `input_transformations`. That tells you exactly where your code edits history.
+2. Run a session with the prefix mismatch behavior set to `drop_block` and log `input_transformations`. That tells you exactly where your code edits history.
 3. Replace injected per-turn reminders with turn-scoped system messages.
 4. Change the model ID.
 5. Re-run evals, and watch token counts on agent loops for the one-call-per-turn pattern.
@@ -153,6 +153,6 @@ Per cached token, yes, and the blended price fell from $7.70 to $7.17. Per full 
 
 ### How do I migrate from Fable 5 to Fable 5.1?
 
-Remove forced tool use, make history append-only, test with the drop behaviour on and log `input_transformations`, then change the model ID and re-run your evals.
+Remove forced tool use, make history append-only, test with the drop behavior on and log `input_transformations`, then change the model ID and re-run your evals.
 
 If your integration builds its own message history and you want a second pair of eyes before migrating, [the contact page](/contact/) is the fastest route to me.

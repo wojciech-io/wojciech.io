@@ -1,6 +1,6 @@
 ---
 title: "From Framer to Astro: why I rebuilt this site"
-description: "The honest trade-offs behind rebuilding wojciech.io: why I moved from a visual builder to Astro, what MDX and i18n changed, and which debt I accepted on purpose."
+description: "The honest trade-offs behind rebuilding wojciech.io: why I moved from a visual builder to Astro, what MDX and i18n changed, and what debt I accepted on purpose."
 publishedAt: "2026-05-19"
 tags:
   - Astro
@@ -24,9 +24,9 @@ faq:
   - q: "When is Framer a better choice than Astro?"
     a: "When the site is mostly campaign pages, the people editing it do not work with code, and speed of design matters more than control over routes and history."
   - q: "Why did I move this site from Framer to Astro?"
-    a: "The job of the site changed. I needed articles in MDX, language versions with their own addresses, redirects, a history of changes and code that AI agents can read, edit and test."
+    a: "The job of the site changed. I needed articles in MDX, language versions with their own URLs, redirects, a history of changes, and code that AI agents can read, edit, and test."
   - q: "Is Astro cheaper than Framer?"
-    a: "The framework is free, the work is not. You take on updates, build errors and maintenance that a paid builder handles for you, so price alone is a weak reason to move."
+    a: "The framework is free; the work is not. You take on updates, build errors, and maintenance that a paid builder handles for you, so price alone is a weak reason to move."
 ---
 
 Most rebuild stories are too clean.
@@ -51,7 +51,7 @@ The lazy build-vs-buy frame is price.
 
 "Framer costs money. Astro is free. Therefore Astro wins."
 
-That is a bad argument. A codebase is never free. It asks for maintenance, local setup, build failures, dependency updates, routing decisions, and judgment. A visual builder charges a subscription, but it also removes a lot of operational surface area.
+That is a bad argument. A codebase is never free. It comes with maintenance, local setup, build failures, dependency updates, routing decisions, and judgment. A visual builder charges a subscription, but it also removes a lot of operational surface area.
 
 The real question was this:
 
@@ -67,7 +67,7 @@ And I wanted the control plane in code.
 
 ## What Framer bought me
 
-Framer bought speed of composition.
+Framer bought composition speed.
 
 It is good at the thing it is designed to do: let one person make a page feel finished without building a design system from first principles. For a personal site, that is real value. Most personal sites do not need a framework. They need taste, focus, and a deadline.
 
@@ -125,11 +125,11 @@ Astro gives me that shape without forcing the site into a client-side app.
   <Box label="Agent workflow" sub="patch, build, verify" variant="muted" />
 </Diagram>
 
-The important part is not that Astro is trendy. It is that Astro made the site legible.
+The important part is that Astro made the site legible.
 
 Routes live in `src/pages`. Shared page content lives in `src/components/pages`. Articles live in `src/content/insights`. Design tokens live in CSS. A build either passes or it does not.
 
-That is the kind of structure an agent can work inside.
+That is the kind of structure an agent can work with.
 
 ## MDX is where the site compounds
 
@@ -161,7 +161,7 @@ The practical result is simple: I can write an article about a system and drop i
 
 ## The i18n decision: deliberately boring
 
-The site now ships in English, Polish, and Italian. The i18n implementation is not a beautiful internationalization platform. It is a practical system for the current scale.
+The site now ships in English, Polish, and Italian. The i18n implementation is not a polished internationalization platform. It is a practical system for the current scale.
 
 There are two patterns:
 
@@ -170,7 +170,7 @@ There are two patterns:
 
 Every localized page has a real route: `/pl/about/`, `/it/apps/`, and so on. The root English pages remain canonical.
 
-The important decision was URL-based language, not localStorage-only language. A shared link should carry the language with it. Search engines should see language variants as real pages. Users should not depend on whatever state exists in their browser.
+The important decision was putting the language in the URL instead of keeping it only in localStorage. A shared link should carry the language with it. Search engines should see language variants as real pages. Users should not depend on whatever state exists in their browser.
 
 <DoDont
   do={[
@@ -189,9 +189,9 @@ The important decision was URL-based language, not localStorage-only language. A
 
 Is the attribute-based approach elegant? Not especially.
 
-Is it correct for roughly a dozen public pages with three language variants and one owner? Yes.
+Is it right for roughly a dozen public pages with three language variants and one owner? Yes.
 
-That is the part people skip in architecture discussions. A simpler system with a known edge is often better than a more formal system that adds process before the process exists.
+That is the part people skip in architecture discussions. A simpler system with a known limit is often better than a more formal system that adds process before the process exists.
 
 ## The debt I accepted
 
@@ -224,7 +224,7 @@ AI agents changed the calculus, but not in the lazy "AI built my website" way.
 
 The useful change is that code became easier to operate.
 
-Claude Code can implement a larger batch when the direction is documented. Codex can inspect the repo, make focused patches, run `npm run build`, check output, and verify production. Both tools work better when the system is text, files, components, and tests.
+Claude Code can implement a larger batch when the direction is documented. Codex can inspect the repo, make focused patches, run `npm run build`, check the output, and verify production. Both tools work better when the system is text, files, components, and tests.
 
 A visual builder can be fast for a human. A codebase is more inspectable for an agent.
 
@@ -266,7 +266,7 @@ I would choose a heavier framework or CMS when:
 - authenticated user behavior becomes central;
 - editorial velocity outgrows Git.
 
-Astro is the right middle for this site because the site is static enough to stay simple and structured enough to need code.
+Astro is the right middle ground for this site because the site is static enough to stay simple and structured enough to need code.
 
 ## The operator rule
 

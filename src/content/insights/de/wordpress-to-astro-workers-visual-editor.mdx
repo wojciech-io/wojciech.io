@@ -15,7 +15,7 @@ coverImage: "/images/insights/wordpress-to-astro-workers-visual-editor.webp"
 featured: false
 draft: false
 tldr:
-  - "Das Team bearbeitet Texte, Bilder und Filme auf einer privaten Kopie der Website. Ein Admin gibt einen freigegebenen Stand für die Produktion frei, und ein Schritt nimmt ihn zurück"
+  - "Das Team bearbeitet Texte, Bilder und Filme auf einer privaten Kopie der Website. Ein Admin veröffentlicht einen freigegebenen Stand in der Produktion, und in einem Schritt lässt er sich zurücknehmen"
   - "Jede alte URL bekam ein Jahr an Analyse- und Suchdaten und eine Entscheidung. Tests prüfen jede Redirect-Regel und schlagen bei einer Kette oder Schleife fehl"
   - "Die Geschwindigkeit wird vor und nach dem Umzug auf dieselbe Weise gemessen. Die Zahlen in diesem Artikel sind Beispielwerte und keine Ergebnisse der Firma"
 faq:
@@ -44,7 +44,7 @@ sources:
 
 Eine Softwarefirma in einem vertikalen B2B-Markt hatte eine WordPress-Website. Jede Textänderung wartete auf einen Entwickler. Auf dem Handy waren die Seiten langsam. Jahre voller Plugins hatten Redirects hinterlassen, die niemand erklären konnte. Und der Umzug durfte die Firma keinen Suchtraffic kosten.
 
-Ich habe den Neubau geleitet, vom ersten Commit bis zur Umstellung der Domain. Es ist statisches Astro auf Cloudflare Workers, das Team bearbeitet es direkt auf der Seite, und in die Produktion gelangt immer nur ein Stand, den jemand freigegeben hat.
+Ich habe den Neubau geleitet, vom ersten Commit bis zur Umstellung der Domain. Die neue Website ist statisches Astro auf Cloudflare Workers. Das Team bearbeitet sie direkt auf der Seite, und in die Produktion gelangt immer nur ein Stand, den jemand freigegeben hat.
 
 Die Zahlen unten und im weiteren Artikel sind Beispielwerte. Sie zeigen den Umfang der Arbeit und sind keine Ergebnisse der Firma.
 
@@ -57,9 +57,9 @@ Die Zahlen unten und im weiteren Artikel sind Beispielwerte. Sie zeigen den Umfa
 
 ## Warum das Team einen visuellen Editor bekam
 
-Die erste Idee war ein Headless CMS mit Formularen. Die zweite war ein einfaches Textfeld. Beide verloren aus demselben Grund: Menschen denken in Seiten und nicht in Feldern. Niemand will in einem Formular nach „Hero-Untertitel, Variante B“ suchen. Man will den Satz anklicken, den man meint, und ihn ändern.
+Die erste Idee war ein Headless CMS mit Formularen. Die zweite war ein einfaches Textfeld. Beide schieden aus demselben Grund aus: Menschen denken in Seiten und nicht in Feldern. Niemand will in einem Formular nach „Hero-Untertitel, Variante B“ suchen. Man will den Satz anklicken, den man meint, und ihn ändern.
 
-Deshalb lebt der Editor auf einer privaten Kopie der Website. Sie öffnen eine Seite und überschreiben den Satz, den Sie meinen. Ein neues Bild ziehen Sie auf das alte, und ein Kommentar wird an die Stelle geheftet, um die es geht. Jedes Speichern ist ein Commit, jede Änderung hat also einen Autor, eine Uhrzeit und einen Weg zurück.
+Deshalb läuft der Editor auf einer privaten Kopie der Website. Sie öffnen eine Seite und überschreiben den Satz, den Sie meinen. Ein neues Bild ziehen Sie auf das alte, und ein Kommentar wird an die Stelle geheftet, um die es geht. Jedes Speichern ist ein Commit, jede Änderung hat also einen Autor, eine Uhrzeit und einen Weg zurück.
 
 <ThemePair
   light="/images/insights/wordpress-astro-release-editor-light.webp"
@@ -99,7 +99,7 @@ Der Editor hat feste Grenzen, und der Server setzt sie durch. Kein Trick im Brow
   ]}
 />
 
-Ein Job prüft alle paar Minuten und schiebt die Produktion nur weiter, wenn die private Kopie den Commit des Releases bereits ausliefert. Veröffentlichen kann nur eine Person. Das bin ich.
+Ein Job prüft das alle paar Minuten und aktualisiert die Produktion nur, wenn die private Kopie den Commit des Releases bereits ausliefert. Veröffentlichen kann nur eine Person. Das bin ich.
 
 Das Zurücknehmen schreibt den Verlauf nie um. Es erzeugt einen neuen Commit mit dem vorherigen Inhalt, und ein Test schlägt fehl, wenn irgendetwas im Release-Ablauf einen Force-Push versucht. Der Produktions-Build enthält keinen Editor, und auch das prüft ein Test.
 
@@ -119,11 +119,11 @@ Die Redirects, die sich in den Plugins der alten Website angesammelt hatten, kam
   caption="Ein Testlauf, nachgebaut mit fiktiven Daten. Der eine Fehler ist der nützliche Teil: Eine zusammengelegte Seite zeigte auf ein Ziel, das es noch nicht gab."
 />
 
-Die Inhalte zogen per Skript um und nicht von Hand. Artikel wurden Wort für Wort importiert, und der Import stoppt bei jedem veränderten Wort. Bilder wurden einmal konvertiert, in zwei Breiten, wodurch die Mediathek viel leichter wurde. Alte Mediendateien antworten weiter unter ihren alten Pfaden, weil andere Websites und alte Newsletter darauf verlinken. Das alte WordPress bleibt nur als Backup.
+Die Inhalte zogen per Skript um und nicht von Hand. Artikel wurden Wort für Wort importiert, und der Import stoppt bei jedem veränderten Wort. Bilder wurden einmal konvertiert, in zwei Breiten, wodurch die Mediathek viel schlanker wurde. Alte Mediendateien bleiben unter ihren alten Pfaden abrufbar, weil andere Websites und alte Newsletter darauf verlinken. Das alte WordPress bleibt nur als Backup.
 
-## Einwilligung ohne das bezahlte Tool
+## Einwilligung ohne das kostenpflichtige Tool
 
-Ein eigenes Banner ersetzte das bezahlte Consent-Tool. Die Regeln sind kurz. Vor der Einwilligung lädt nichts Optionales. Keine Antwort gilt als Nein. Annehmen und Ablehnen sehen gleich aus. Die Antwort wird mit der Version der Richtlinie gespeichert, und wenn sich die Richtlinie ändert, wird neu gefragt.
+Ein eigenes Banner ersetzte das kostenpflichtige Consent-Tool. Die Regeln sind kurz. Vor der Einwilligung lädt nichts Optionales. Keine Antwort gilt als Nein. Annehmen und Ablehnen sehen gleich aus. Die Antwort wird mit der Version der Richtlinie gespeichert, und wenn sich die Richtlinie ändert, wird neu gefragt.
 
 Ein Test in der Produktion lädt die Seite, zeichnet jede Anfrage vor einer Antwort auf und schlägt fehl, wenn eine davon an eine Analyse- oder Werbedomain geht.
 
@@ -146,10 +146,10 @@ Die Zahlen in dieser Tabelle sind Beispielwerte. Übertragbar ist die Methode: e
 
 ## Wer was gemacht hat
 
-Ich habe den Stack und die Richtung des Editors gewählt, über jeden Redirect entschieden, Hosting und DNS eingerichtet und halte den Release-Knopf. Parallele Claude-Code-Sitzungen haben unter meiner Leitung den größten Teil des Codes geschrieben, und ich habe das Ergebnis geprüft. Texte und Redaktion lagen bei der Content-Leitung.
+Ich habe den Stack und die Richtung des Editors gewählt, über jeden Redirect entschieden, Hosting und DNS eingerichtet, und ich bediene den Release-Knopf. Parallele Claude-Code-Sitzungen haben unter meiner Leitung den größten Teil des Codes geschrieben, und ich habe das Ergebnis geprüft. Texte und Redaktion lagen bei der Content-Leitung.
 
 <Callout type="tip" title="Nehmen Sie die Checkliste">
-  Die Prüfungen aus diesem Umzug stehen in einer [Checkliste für die WordPress-Migration](/de/resources/wordpress-migration-checklist/): 20 Punkte mit je einer Bestehensbedingung, fünf Haltepunkte und eine Vorlage für die Redirect-Liste mit Beispielzeilen. Die Fallseite heißt [Website-Neubau mit visuellem Editor](/de/work/saas-website-rebuild/).
+  Die Prüfungen aus diesem Umzug stehen in einer [Checkliste für die WordPress-Migration](/de/resources/wordpress-migration-checklist/): 20 Punkte mit je einer Bestehensbedingung, fünf Haltepunkte und eine Vorlage für die Redirect-Liste mit Beispielzeilen. Die Fallstudie heißt [Website-Neubau mit visuellem Editor](/de/work/saas-website-rebuild/).
 </Callout>
 
 ## Was in diesem Artikel fehlt
