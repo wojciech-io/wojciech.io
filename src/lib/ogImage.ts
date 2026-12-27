@@ -39,6 +39,8 @@ export interface OgImageInput {
   art?: OgArt;
   /** The client's logo, white, beside the mark. */
   client?: OgArt;
+  /** A number and its words on the picture, in the language of the card. */
+  note?: { big: string; small: string[] };
 }
 
 export const OG_IMAGE_WIDTH = 1200;
@@ -187,7 +189,7 @@ function place(art: OgArt, rtl: boolean): Node {
   return box({ position: 'absolute', width: `${w}px`, height: `${h}px`, bottom: '0px', ...(rtl ? { left: '24px' } : { right: '24px' }) }, img(art.src, w, h));
 }
 
-export async function renderOgImage({ title: raw, lang = 'en', art, client }: OgImageInput) {
+export async function renderOgImage({ title: raw, lang = 'en', art, client, note }: OgImageInput) {
   // a number stays with its noun and a one-letter word never ends a line
   const title = raw.replace(/(^|\s)(\d+|\p{L}) (?=\p{L})/gu, '$1$2\u00a0');
   const rtl = lang === 'ar';
@@ -208,6 +210,10 @@ export async function renderOgImage({ title: raw, lang = 'en', art, client }: Og
   const svg = await satori(
     box({ width: '1200px', height: '630px', position: 'relative', background: INK, padding: `${PAD - 8}px ${PAD}px ${PAD - 8}px`, fontFamily: family, color: PAPER, flexDirection: 'column', justifyContent: 'space-between', alignItems: rtl ? 'flex-end' : 'flex-start' }, [
       ...(art ? [place(art, rtl)] : []),
+      ...(note ? [box({ position: 'absolute', top: '40px', left: rtl ? '32px' : '632px', flexDirection: 'column', alignItems: 'flex-start', fontWeight: 600 }, [
+        box({ fontSize: '132px', lineHeight: 1, letterSpacing: '-0.05em', fontFamily: 'Wio' }, note.big),
+        ...note.small.map((l) => box({ fontSize: '27px', lineHeight: 1.3, color: '#B4B8B8', letterSpacing: rtl || cjk ? '0' : '-0.02em', ...(rtl ? { flexDirection: 'row-reverse', columnGap: '7px' } : {}) }, rtl ? l.split(' ').map((w) => box({}, w)) : l)),
+      ])] : []),
       box({ flexDirection: 'column', alignItems: rtl ? 'flex-end' : 'flex-start', fontSize: `${size}px`, fontWeight: 600, lineHeight: rtl ? 1.28 : cjk ? 1.2 : 1.04, letterSpacing: rtl || cjk ? '0' : '-0.045em' }, lines.map(line)),
       box({ flexDirection: rtl ? 'row-reverse' : 'row', alignItems: 'center', gap: '16px' }, [
         img(TILE, 56, 56),
