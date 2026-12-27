@@ -6,6 +6,7 @@ import { forgetHero, HERO_KEY } from './hero-test';
 import { withdrawConsent } from '../../../src/utils/consent-banner';
 import './pages3.css';
 import { Obj } from './obj';
+import { LensPic } from './page-pics';
 import { Fragment, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
 import { LENSES, type Lens } from './data/lens';
 import NOTES from './data/notes.json';
@@ -67,29 +68,6 @@ function Demo({ id, label }: { id: string; label?: string }) {
     <section className="q-demo" id="demo" aria-label={label}>
       <div className="wrap"><div className="q-demo__frame"><div data-rev-demo={id}><p className="q-demo__ns">This interactive demo needs JavaScript. All of its data is made up.</p></div></div></div>
     </section>
-  );
-}
-
-/* ---------- the hero rail: steps that light up one after the other ---------- */
-function Rail({ k, steps, note, who }: Lens['rail'] & { who: string }) {
-  const [ref, seen] = useIn<HTMLDivElement>('0%');
-  const [at, setAt] = useState(0), [hold, setHold] = useState<number | null>(null);
-  useEffect(() => {
-    if (!seen || hold !== null || calm()) return;
-    const t = setTimeout(() => setAt((at + 1) % steps.length), 1900); return () => clearTimeout(t);
-  }, [seen, at, hold, steps.length]);
-  const on = hold ?? at;
-  return (
-    <div ref={ref} className={`q-rail${seen ? ' in' : ''}`} onPointerLeave={() => setHold(null)}>
-      <div className="q-rail__hd"><b>{k}</b><span className="q-chip">Sample flow</span></div>
-      <ol>{steps.map(([t, d], i) => (
-        <li key={t} className={i === on ? 'on' : i < on ? 'done' : ''} style={{ ['--i' as string]: i }} onPointerEnter={() => setHold(i)}>
-          <span className="q-rail__n num">{String(i + 1).padStart(2, '0')}</span>
-          <span className="q-rail__t"><b>{t}</b><small>{d}</small></span>
-          <i className="q-rail__bar" aria-hidden="true" />
-        </li>))}</ol>
-      <p className="q-rail__note"><img src="/revolution/h/me-face.webp" alt="" width="40" height="40" /><span>{note}<small>Wojciech Luszczynski · {who}</small></span></p>
-    </div>
   );
 }
 
@@ -226,7 +204,7 @@ export function LensPage({ Mark }: { Mark: MarkT }) {
           <p className="q-lede">{L.lede}</p>
           <div className="q-acts"><a className="q-btn q-btn--lime" href={CAL} target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="lens_hero">Book a call</a><Go className="q-btn q-btn--ghost" href="#case">See the case</Go></div>
         </div>
-        <Rail {...L.rail} who={L.title} />
+        <LensPic k={L.key} />
       </header>
 
       <In className="wrap q-sec">
