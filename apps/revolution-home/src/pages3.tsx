@@ -204,7 +204,7 @@ export function LensPage({ Mark }: { Mark: MarkT }) {
           <p className="q-lede">{L.lede}</p>
           <div className="q-acts"><a className="q-btn q-btn--lime" href={CAL} target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="lens_hero">Book a call</a><Go className="q-btn q-btn--ghost" href="#case">See the case</Go></div>
         </div>
-        <LensPic k={L.key} Mark={Mark} />
+        <LensPic k={L.key} />
       </header>
 
       <In className="wrap q-sec">

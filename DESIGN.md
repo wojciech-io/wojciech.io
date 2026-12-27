@@ -74,11 +74,14 @@ These are the visual tells of a generated site, ranked by how often people name 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
 - **2026-12-27, six pages get a picture of their own.** GTM, Marketing and Growth opened on the same numbered list, Contact
-  had no picture and Library had an empty right half. Now (`page-pics.tsx`): four tools wired into one account, a desk of
-  faders where the channel without deals is off, steps with the biggest loss in lime, the ticket of Book a call that fills
-  in with the answers, and a drawer of files that are really in `public/downloads`. They stand on the page with no panel: light on the light page,
-  graphite on the dark one (the owner rejected black panels in the light theme). They are HTML and CSS, so every word is
-  in the translation tables, and made-up figures say "Sample". On Cases the picture of the first case stands clean: the name
+  had no picture and Library had an empty right half. Now (`page-pics.tsx`):
+  one rendered 3D object on each of GTM (four tools wired into one unit with a score and an approval switch), Marketing
+  (a desk of faders, the channel without deals is off), Growth (the steps, the biggest loss in lime) and Library (a drawer
+  of files), and on Contact the ticket of Book a call that fills in with the answers. Each object is rendered twice, white for the
+  light page and graphite for the dark one, transparent, with its shadow on the page itself. One lime part each. Only
+  digits and makers' marks are on them, so nothing needs translating; made-up figures say "Sample data" beside them.
+  Library lost its grey band and has the same top as the other three. Rejected by the owner on the way: black panels in
+  the light theme, small flat HTML drawings beside the headline, the grey Library band. On Cases the picture of the first case stands clean: the name
   and the sentence are beside it once. Rejected by the owner: Stack as a keyboard of 21 tools with a compact list under it.
 - **2026-12-27, What is broken is one scene at a time: Today and After the fix.** The owner turned down the six tiles
   once they were live ("amateur, above all on a phone") and chose this out of three mockups, then asked for more drawing
