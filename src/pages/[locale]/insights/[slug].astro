@@ -72,6 +72,7 @@ import {
   type InsightLocale,
 } from '../../../lib/insights';
 import { articleFaq } from '../../../lib/articleLinks';
+import { sourceCitations } from '../../../lib/articleSources';
 import { relatedArticles } from '../../../lib/relatedArticles';
 
 const mdxComponents = {
@@ -143,6 +144,7 @@ const authorSchema = {
   url: SITE.url + '/',
 };
 const questions = articleFaq(post).schema;
+const citation = sourceCitations(post);
 const schema = [
   {
     '@context': 'https://schema.org',
@@ -159,6 +161,7 @@ const schema = [
     articleSection: post.data.category ?? 'Insights',
     author: authorSchema,
     publisher: authorSchema,
+    ...(citation.length ? { citation } : {}),
   },
   {
     '@context': 'https://schema.org',
