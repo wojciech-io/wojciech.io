@@ -42,7 +42,7 @@ function Marketing({ Mark }: { Mark: MarkT }) {
       <p className="lp__hd"><b>Budget</b><span>Sample data</span></p>
       <div className="lp__desk">{CHANNELS.map(([t, level, deals], i) => (
         <div key={t} className={i === 0 ? 'is-top' : level ? undefined : 'is-off'} style={v({ '--v': level / 100, '--i': i })}>
-          <span className={`ky${level ? '' : ' ky--night'}`}><Mark n={t} /></span>
+          <span className="ky"><Mark n={t} /></span>
           <span className="lp__tr"><i /><u /></span>
           <b>{deals}</b>
         </div>))}</div>
