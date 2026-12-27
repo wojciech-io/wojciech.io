@@ -21,11 +21,12 @@ describe('/now/', () => {
     for (const card of ['now', 'pl-now', 'ar-now']) expect(astroScenes(card)[0]).toBe('now');
   });
 
-  it('has every part of the rail in both themes', () => {
-    for (const [, file] of page.matchAll(/url\((\/images\/now\/[\w-]+\.webp)\)/g)) expect(existsSync(`public${file}`), file).toBe(true);
+  it('uses the one cup of AI Espresso and pictures that exist', () => {
+    expect(page).toContain('espresso/cup-top-dark.webp');
+    for (const [, file] of page.matchAll(/src="(\/[\w/-]+\.webp)"/g)) expect(existsSync(`public${file}`), file).toBe(true);
   });
 
-  it('reads the log from the site, so no date is typed into the page', () => {
+  it('reads the dates from the site, so no date is typed into the page', () => {
     expect(page).toContain('models.checked');
     expect(page).not.toMatch(/20\d\d-\d\d-\d\d/);
   });
