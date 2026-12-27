@@ -6,7 +6,7 @@ Pliki w zestawie:
 
 | Plik | Do czego |
 |---|---|
-| `test-set-30-questions.csv` | 30 szablonów pytań w sześciu grupach, ze zmyślonymi przykładami |
+| `test-set-30-questions.csv` | 30 szablonów pytań w sześciu grupach, z fikcyjnymi przykładami |
 | `monthly-run-log-template.csv` | Jeden wiersz na próbę, surowe obserwacje |
 | `monthly-summary-template.csv` | Jeden wiersz na wyszukiwarkę i miesiąc, liczby i następna zmiana |
 
@@ -94,7 +94,7 @@ Wpisz zmianę w kolumnie `zmiana_od_zeszlego_miesiaca`. Za miesiąc zadaj te sam
 5. Wybierz jedną zmianę. Zapisz ją i opublikuj.
 6. Za miesiąc powtórz. Nie dodawaj pytań, dopóki zestaw nie popracuje kilka miesięcy.
 
-Przykładowe wiersze używają zmyślonych wyszukiwarek, zmyślonej firmy i zmyślonych liczb. Pokazują układ i nie mówią nic o tym, jak działa jakakolwiek prawdziwa wyszukiwarka. Usuń je przed startem.
+Przykładowe wiersze używają fikcyjnych wyszukiwarek, fikcyjnej firmy i fikcyjnych liczb. Pokazują układ i nie mówią nic o tym, jak działa jakakolwiek prawdziwa wyszukiwarka. Usuń je przed startem.
 
 ---
 

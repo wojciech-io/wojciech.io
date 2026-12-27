@@ -84,7 +84,7 @@ Zaliczone, jeśli przez pierwszy miesiąc jedna osoba co kilka dni sprawdza bł�
 
 ## Kolumny mapy przekierowań
 
-Szablon ma jeden wiersz na stary adres. Przykładowe wiersze dotyczą zmyślonej strony (`example.test`).
+Szablon ma jeden wiersz na stary adres. Przykładowe wiersze dotyczą fikcyjnej strony (`example.test`).
 
 | Kolumna | Co wpisać |
 |---|---|

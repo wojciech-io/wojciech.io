@@ -102,7 +102,7 @@ Trzymaj w zestawie testów te trzy scenariusze. Sprawdzają miejsca, w których 
 | `wynik` | Zaliczone albo niezaliczone |
 | `kto_naprawia`, `uwagi` | Kto to naprawi i co było widać |
 
-Przykładowe wiersze używają zmyślonego formularza i adresów example.test. Usuń je przed startem.
+Przykładowe wiersze używają fikcyjnego formularza i adresów example.test. Usuń je przed startem.
 
 Używaj adresów testowych, które kontrolujesz, i posprzątaj testowe rekordy, żeby nie weszły do raportów.
 

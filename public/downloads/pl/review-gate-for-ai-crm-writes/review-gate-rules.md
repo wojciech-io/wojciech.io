@@ -55,7 +55,7 @@ Mierz to dla samego pilotażu. Nie podawaj żadnej z tych liczb jako wyniku, dop
 | Plik | Do czego |
 |---|---|
 | `write-proposal.schema.json` | JSON Schema (draft 2020-12) propozycji. Zawiera zasady 4 do 8, więc zła propozycja odpada w walidacji, zanim ktokolwiek ją przeczyta. |
-| `example-proposal.json` | Poprawna propozycja dla zmyślonego zapytania, z dwoma brakami. |
+| `example-proposal.json` | Poprawna propozycja dla fikcyjnego zapytania, z dwoma brakami. |
 | `evaluator-prompt.md` | Prompt dla drugiego modelu, który ocenia propozycję względem źródła. Traktuje źródło jako dane i zgłasza każde ukryte w nim polecenie. |
 
 Nazwy pól i wartości w schemacie są po angielsku, bo czyta je kod.

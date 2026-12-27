@@ -2,7 +2,7 @@
 
 Rejestr wszystkich narzędzi, za które płaci firma: jedna miesięczna kwota na narzędzie, raz w miesiącu porównana z księgowością. Odpowiada na dwa pytania: ile miesięcznie kosztuje nasze oprogramowanie i których pozycji nikt nie umie wyjaśnić. Skoroszyt (`saas-tool-cost-ledger.xlsx`) liczy sam. Plik CSV (`tool-cost-ledger-sample.csv`) ma te same przykładowe wiersze dla narzędzi, które nie czytają formuł.
 
-Wszystkie narzędzia, opiekunowie i kwoty w plikach są zmyślone.
+Wszystkie narzędzia, opiekunowie i kwoty w plikach są fikcyjne.
 
 ---
 
