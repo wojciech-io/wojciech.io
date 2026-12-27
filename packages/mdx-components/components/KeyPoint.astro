@@ -1,5 +1,6 @@
 ---
 import '../styles/widgets.css';
+import { boxLabel } from '../lib/labels';
 
 interface Props {
   title?: string;
@@ -10,14 +11,14 @@ interface Props {
 const { title, items = [], type = 'takeaway' } = Astro.props;
 
 const config = {
-  takeaway: { label: 'Key takeaway', tone: undefined, list: 'w-list w-list--dot' },
-  warning: { label: 'Watch out', tone: 'warn', list: 'w-list w-list--dot' },
-  result: { label: 'Result', tone: undefined, list: 'w-list' },
+  takeaway: { tone: undefined, list: 'w-list w-list--dot' },
+  warning: { tone: 'warn', list: 'w-list w-list--dot' },
+  result: { tone: undefined, list: 'w-list' },
 }[type];
 ---
 
 <div class="w w-panel" data-tone={config.tone} role="note">
-  <p class="w-eyebrow">{title ?? config.label}</p>
+  <p class="w-eyebrow">{title ?? boxLabel(type, Astro.url.pathname)}</p>
   {items.length > 0 ? (
     <ul class={config.list}>
       {items.map((item) => <li>{item}</li>)}

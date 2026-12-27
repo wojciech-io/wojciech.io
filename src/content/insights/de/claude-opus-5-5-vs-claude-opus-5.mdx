@@ -47,10 +47,10 @@ sources:
     claim: "Opus 5 erreicht 51 zu 5,86 Dollar je Indexaufgabe mit 140 Millionen erzeugten Token und gilt nun als veraltet"
     checkedAt: "2026-12-22"
 tldr:
-  - "Opus 5.5 listet zu 4 / 20 Dollar gegen Opus 5 mit 5 / 25 Dollar, und Cache-Lesungen fallen von 0,50 auf 0,20 Dollar, weil Anthropic dieses Modell auf einen Cache-Faktor von 0,05x statt der üblichen 0,1x gesetzt hat."
-  - "Artificial Analysis bewertet Opus 5.5 mit 58 und Opus 5 mit 51, Platz eins von 212 Modellen gegen Platz elf. Die Kosten je Indexaufgabe bewegten sich kaum: 5,98 gegen 5,86 Dollar, weil Opus 5.5 260 Millionen Token schrieb gegen 140 Millionen bei Opus 5."
+  - "Opus 5.5 kostet 4 / 20 Dollar gegenüber Opus 5 mit 5 / 25 Dollar, und Cache-Lesungen fallen von 0,50 auf 0,20 Dollar, weil Anthropic dieses Modell auf einen Cache-Faktor von 0,05x statt der üblichen 0,1x gesetzt hat."
+  - "Artificial Analysis bewertet Opus 5.5 mit 58 und Opus 5 mit 51, Platz eins von 212 Modellen gegen Platz elf. Die Kosten je Indexaufgabe änderten sich kaum: 5,98 gegen 5,86 Dollar, weil Opus 5.5 260 Millionen Token erzeugte gegenüber 140 Millionen bei Opus 5."
   - "Dieser Lauf war bei max effort. Bei den Standardeinstellungen meldet Anthropic inzwischen 78% weniger je gelöster Aufgabe als Opus 5 in einem Coding-Benchmark und 40% weniger bei typischen Lasten. Das sind Zahlen des Anbieters."
-  - "Vier brechende Änderungen treffen Code, der bereits auf Opus 5 läuft: Denken lässt sich nicht abschalten, erzwungene Werkzeugnutzung gibt 400 zurück, Denkblöcke sind an das Modell gebunden, und das ältere Computer-Use-Werkzeug wird abgelehnt."
+  - "Vier inkompatible Änderungen treffen Code, der bereits auf Opus 5 läuft: Denken lässt sich nicht abschalten, erzwungene Werkzeugnutzung gibt 400 zurück, Denkblöcke sind an das Modell gebunden, und das ältere Computer-Use-Werkzeug wird abgelehnt."
 faq:
   - q: "Ist Claude Opus 5.5 günstiger als Claude Opus 5?"
     a: "Pro Token ja, um 20%: $4 je Million Eingabetoken und $20 Ausgabe gegen $5 und $25. Cache-Lesungen fallen stärker, von $0.50 auf $0.20, weil Anthropic Cache-Treffer auf Opus 5.5 mit 0,05x der Basiseingabe bepreist statt der üblichen 0,1x. Je fertiger Aufgabe ist es nicht automatisch. Artificial Analysis mass $5.98 je Indexaufgabe auf Opus 5.5 und $5.86 auf Opus 5, weil das neuere Modell bei max effort 260 Millionen Token schrieb gegen 140 Millionen des älteren."
@@ -99,14 +99,14 @@ Dann ließ Artificial Analysis seinen Benchmark auf beiden laufen, und das neuer
 
 ## Die Cache-Zeile ist die eigentliche Preissenkung
 
-Alle werden $5 auf $4 zitieren. Das ist nicht die Zeile, die eine Agentenrechnung bewegt.
+Alle werden die Senkung von $5 auf $4 zitieren. Das ist nicht die Zeile, die eine Agentenrechnung verändert.
 
 Anthropic bepreist Cache-Treffer und -Auffrischungen auf Opus 5.5 mit dem 0,05-Fachen des Basiseingabepreises, während der Großteil der Reihe das 0,1-Fache nutzt. Das bringt eine Cache-Lesung von $0.50 auf $0.20 je Million Token, eine Senkung um 60%, und zwar bei der Komponente, die lang laufende Schleifen dominiert.
 
 Anthropics eigener Kostenleitfaden sagt, dass Agentenschleifen über einen vollen Tag echten Verkehrs im Median 84% ihrer Eingabe aus dem Cache lesen. Wenn das Ihre Last beschreibt, ist die Eingabeseite Ihrer Rechnung gerade um mehr als die Hälfte gefallen. Die plakativen 20% sind die kleinere Hälfte der Geschichte.
 
 <KeyPoint title="Das Wichtigste">
-  Opus 5.5 liest Cache nun zu $0.20 je Million, demselben Satz, den GPT-6 Sol verlangt, bei einem Modell, das zum doppelten Eingabepreis von Sol listet. Vergleichen Sie Anbieter auf der Zeile, die Ihr Verkehr tatsächlich trifft.
+  Opus 5.5 liest Cache nun zu $0.20 je Million, demselben Satz, den GPT-6 Sol verlangt, bei einem Modell mit dem doppelten Eingabepreis von Sol. Vergleichen Sie Anbieter bei der Zeile, die bei Ihrem Verkehr tatsächlich anfällt.
 </KeyPoint>
 
 ## Sieben Punkte hoch, und jetzt Erster
@@ -119,13 +119,13 @@ Dieselbe Seite hat auf der Opus-5-Seite bereits ein Veraltet-Banner gesetzt, das
 
 Opus 5.5 erzeugte im Indexlauf **260 Millionen Token**. Opus 5 erzeugte 140 Millionen. Bei max effort denkt das neuere Modell fast doppelt so lange, und eine Senkung des Satzes um 20% deckt keinen Anstieg der geschriebenen Token um 86%.
 
-Bei den Standardwerten kehrt sich das Bild um. Anthropics Kostenleitfaden führt den Umstieg jetzt mit den Standardstufen auf, high bei Opus 5 und medium bei Opus 5.5. In einer Teilmenge von SWE-bench Pro löst Opus 5.5 etwa gleich viele Aufgaben, 92,8% gegen 91,9%, zu 78% geringeren Kosten je gelöster Aufgabe. Zu den Preisen von Opus 5 wären es immer noch etwa 69% weniger, der größte Teil der Ersparnis kommt also von weniger Token und nicht von der Preissenkung. Für typische Lasten nennt Anthropic 40%. Das sind Zahlen des Anbieters, einen unabhängigen Lauf bei medium habe ich nicht gefunden.
+Bei den Standardwerten kehrt sich das Bild um. Anthropics Kostenleitfaden führt den Umstieg jetzt mit den Standardstufen auf, high bei Opus 5 und medium bei Opus 5.5. In einer Teilmenge von SWE-bench Pro löst Opus 5.5 etwa gleich viele Aufgaben, 92,8% gegen 91,9%, zu 78% geringeren Kosten je gelöster Aufgabe. Zu den Preisen von Opus 5 wären es immer noch etwa 69% weniger, der größte Teil der Ersparnis kommt also von weniger Token und nicht von der Preissenkung. Für typische Lasten nennt Anthropic 40%. Das sind Zahlen des Anbieters. Einen unabhängigen Lauf bei medium habe ich nicht gefunden.
 
 Also: bei max effort besser je Aufgabe und ungefähr gleich je Dollar, im Standard deutlich günstiger. Wer Opus 5 ohne effort-Angabe aufruft, landet mit der neuen Modell-ID bei medium, und die Rechnung sollte sinken. Wer effort fest auf max setzt, sollte keine Ersparnis einplanen, bis ein Lauf auf der eigenen Last sie zeigt.
 
 ## Vier Dinge, an denen Ihre Portierung scheitert
 
-Das ist der Teil, der in jeder Zusammenfassung fehlt, die ich diese Woche gelesen habe. Anthropic dokumentiert vier brechende Änderungen gegenüber Code, der bereits auf Opus 5 läuft.
+Das ist der Teil, der in jeder Zusammenfassung fehlt, die ich diese Woche gelesen habe. Anthropic dokumentiert vier inkompatible Änderungen für Code, der bereits auf Opus 5 läuft.
 
 <DataTable
   columns={[
@@ -135,18 +135,18 @@ Das ist der Teil, der in jeder Zusammenfassung fehlt, die ich diese Woche gelese
   ]}
   rows={[
     { change: "Denken lässt sich nicht abschalten", what: "Eine Anfrage mit thinking type disabled oder manuellem budget_tokens gibt 400 invalid_request_error zurück.", fix: "Das thinking-Feld weglassen oder adaptive senden, dann die Tiefe über effort steuern." },
-    { change: "Erzwungene Werkzeugnutzung entfällt", what: "tool_choice auf any oder auf ein benanntes Werkzeug gibt 400 zurück. Die Token-Zählung prüft genauso.", fix: "tool_choice auf auto mit strenger Werkzeugnutzung belassen oder das Schema auf strukturierte Ausgaben verlegen." },
+    { change: "Erzwungene Werkzeugnutzung entfällt", what: "tool_choice auf any oder auf ein benanntes Werkzeug gibt 400 zurück. Die Token-Zählung prüft das genauso.", fix: "tool_choice auf auto mit strenger Werkzeugnutzung belassen oder das Schema auf strukturierte Ausgaben verlegen." },
     { change: "Denkblöcke sind modellgebunden", what: "Opus 5.5 liest Blöcke von Opus 5 und früheren Opus, Sonnet und Haiku, aber nicht von Fable oder Mythos.", fix: "Inhaltsblöcke über den Typ statt über die Position wählen und Denkblöcke unverändert zurückgeben." },
     { change: "Älteres Computer-Use-Werkzeug abgelehnt", what: "Auf der Claude API und Google Cloud wird computer_20251124 nicht akzeptiert.", fix: "Auf das aktuelle Computer-Use-Werkzeug wechseln, bevor Sie die Modell-ID tauschen." },
-    { change: "Text zwischen Werkzeugaufrufen (nicht brechend)", what: "Er kommt nun in Denkblöcken an, die bei der Standardanzeige leer sind, Fortschrittsströme verstummen also.", fix: "Einen Anzeigewert setzen, der den Text zurückgibt, wenn Nutzer diesen Strom beobachten." }
+    { change: "Text zwischen Werkzeugaufrufen (nicht brechend)", what: "Er kommt nun in Denkblöcken an, die bei der Standardanzeige leer sind, Fortschrittsströme verstummen also.", fix: "Einen Anzeigewert setzen, der den Text zurückgibt, wenn Nutzer diesen Stream verfolgen." }
   ]}
   highlight={[0, 1]}
   caption="Aus Anthropics eigener Neuerungsseite zu Opus 5.5. Die ersten drei gelten auch für Claude Fable 5.1."
 />
 
-Die fünfte Zeile ist die, die Ihre Nutzer erreicht statt Ihrer Logs. Eine Anwendung, die Text zwischen Werkzeugaufrufen als Fortschritt streamt, wirft keinen Fehler. Sie verstummt nur zwischen den Aufrufen, und Stille sieht aus wie ein Hänger.
+Die fünfte Zeile erreicht Ihre Nutzer statt Ihrer Logs. Eine Anwendung, die Text zwischen Werkzeugaufrufen als Fortschritt streamt, wirft keinen Fehler. Sie verstummt nur zwischen den Aufrufen, und Stille sieht aus wie ein Hänger.
 
-## Der Standard hat sich verschoben, also Ihr Verhalten auch
+## Der Standard hat sich verschoben, und damit auch Ihr Verhalten
 
 Auf Opus 5.5 ist adaptives Denken dauerhaft aktiv, effort steuert die Tiefe, und der Standard dieses Modells ist medium, während der Rest der Reihe auf high steht.
 
@@ -156,7 +156,7 @@ Fällt die Qualität nach der Portierung, erhöhen Sie den Aufwand, bevor Sie da
 
 ## Welches ich nehmen würde
 
-Opus 5 hat ehrlich gesagt keinen verbleibenden Fall. Es ist auf jeder Zeile teurer, sieben Punkte zurück, und Artificial Analysis hat es als veraltet markiert. Die Frage ist nicht, ob Sie wechseln, sondern wie.
+Für Opus 5 spricht ehrlich gesagt nichts mehr. Es ist in jeder Zeile teurer, liegt sieben Punkte zurück, und Artificial Analysis hat es als veraltet markiert. Die Frage ist nicht, ob Sie wechseln, sondern wie.
 
 <DataTable
   columns={[
@@ -165,13 +165,13 @@ Opus 5 hat ehrlich gesagt keinen verbleibenden Fall. Es ist auf jeder Zeile teur
     { key: "why", label: "Warum" }
   ]}
   rows={[
-    { work: "Cache-lastige Agentenschleifen auf Opus 5", pick: "Jetzt wechseln", why: "Cache-Lesungen fallen um 60%. Das ist die grösste Einzelzeile dieser Rechnung." },
-    { work: "Code mit erzwungener Werkzeugnutzung oder abgeschaltetem Denken", pick: "Erst reparieren, dann wechseln", why: "Beides gibt auf Opus 5.5 eine 400 zurück. Die Portierung scheitert laut beim ersten Aufruf." },
+    { work: "Cache-lastige Agentenschleifen auf Opus 5", pick: "Jetzt wechseln", why: "Cache-Lesungen fallen um 60%. Das ist die größte Einzelzeile dieser Rechnung." },
+    { work: "Code mit erzwungener Werkzeugnutzung oder abgeschaltetem Denken", pick: "Erst reparieren, dann wechseln", why: "Beides gibt auf Opus 5.5 400 zurück. Die Portierung scheitert laut beim ersten Aufruf." },
     { work: "Oberfläche, die Fortschritt zwischen Werkzeugaufrufen streamt", pick: "display setzen, dann wechseln", why: "Kein Fehler, nur Stille. Schlimmer als ein Ausfall, weil nichts Sie alarmiert." },
     { work: "Kosten sind bereits die Grenze", pick: "Wechseln und Aufwand senken", why: "Die Ersparnis kommt aus medium effort, dem Standard: 78% weniger je gelöster Aufgabe in Anthropics Test. Bei max effort waren es 2% mehr." },
     { work: "Gespräche, die zu Fable oder Mythos springen", pick: "Denkblöcke prüfen", why: "Opus 5.5 liest keine Denkblöcke von Fable oder Mythos." }
   ]}
-  caption="Der Umstieg lohnt sich. Planen Sie einen Nachmittag für die vier brechenden Änderungen ein, statt ihn wie einen Textaustausch zu behandeln."
+  caption="Der Umstieg lohnt sich. Planen Sie einen Nachmittag für die vier inkompatiblen Änderungen ein, statt ihn wie einen Textaustausch zu behandeln."
 />
 
 Für die anbieterübergreifende Fassung dieser Entscheidung enthält [GPT-6 Sol gegen Opus 5.5](/de/insights/gpt-6-sol-vs-claude-opus-5-5/) die Rechnung je Aufgabe. Alle weiteren Paarungen stehen im [Modellvergleich](/de/compare/).
@@ -180,7 +180,7 @@ Für die anbieterübergreifende Fassung dieser Entscheidung enthält [GPT-6 Sol 
 
 Ein unabhängiger Lauf bei medium effort. Als ich das schrieb, hielt ich es für möglich, dass sich der Abstand beim Standard umkehrt. Anthropics eigener Test sagt genau das, mit 78% weniger je gelöster Aufgabe. Ich würde das gern von jemand anderem bestätigt sehen.
 
-Beide Fragen, mit denen dieser Abschnitt einmal öffnete, sind inzwischen beantwortet, und beide gingen zugunsten von Opus 5.5 aus. Es erzeugt etwa 95 Ausgabetoken pro Sekunde gegen 54 bei Opus 5, und im Coding Agent Index erreicht Claude Code mit Opus 5.5 66 Punkte zu $13.04 je Aufgabe gegen Opus 5 mit 60 zu $10.79. Sechs Punkte für 21% mehr je Aufgabe ist das klarste Argument für den Umstieg auf dieser Seite.
+Beide Fragen, mit denen dieser Abschnitt einmal begann, sind inzwischen beantwortet, und beide gingen zugunsten von Opus 5.5 aus. Es erzeugt etwa 95 Ausgabetoken pro Sekunde gegen 54 bei Opus 5, und im Coding Agent Index erreicht Claude Code mit Opus 5.5 66 Punkte zu $13.04 je Aufgabe gegen Opus 5 mit 60 zu $10.79. Sechs Punkte für 21% mehr je Aufgabe sind das klarste Argument für den Umstieg auf dieser Seite.
 
 ## Fragen, die gestellt wurden
 

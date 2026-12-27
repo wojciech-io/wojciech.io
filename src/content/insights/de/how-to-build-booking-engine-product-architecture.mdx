@@ -13,17 +13,24 @@ coverImage: "/images/insights/how-to-build-booking-engine-product-architecture.w
 featured: false
 draft: false
 tldr:
-  - "Buchungen in Nischenmärkten sind schlecht versorgt, weil allgemeine Plattformen den Aufwand an der falschen Stelle treiben"
+  - "Nischenmärkte sind bei Buchungen schlecht versorgt, weil allgemeine Plattformen den Aufwand an der falschen Stelle treiben"
   - "Die wichtigste Erkenntnis: Campingplätze brauchen Kalender, Preise und eine Bestätigung per SMS. Mehr zählt zum Start nicht"
-  - "Zuerst fürs Handy gebaut, denn 80%+ der Campingplatz-Suchen laufen am Telefon, oft direkt an der Schranke"
-  - "Verdient wird an einer Gebühr pro Buchung statt an einem Abo. So wollen beide Seiten dasselbe"
+  - "Zuerst fürs Handy gebaut, denn über 80% der Campingplatz-Suchen laufen mobil, oft direkt an der Schranke"
+  - "Verdient wird über eine Gebühr pro Buchung statt über ein Abo. So wollen beide Seiten dasselbe"
 locale: "de"
 translationOf: "how-to-build-booking-engine-product-architecture"
+faq:
+  - q: "Warum eine Buchungssoftware für Campingplätze bauen?"
+    a: "Die meisten Buchungen kamen per Telefon oder über ein Portal, das 15 bis 18% pro Reservierung nimmt. Große Buchungssysteme waren für einen kleinen Platz mit 40 Stellplätzen zu komplex."
+  - q: "Sollten Gäste bei der Buchung den vollen Betrag zahlen?"
+    a: "Am besten hat eine kleine Anzahlung online funktioniert, mit dem Rest bei der Anreise. Volle Vorauszahlung senkte die Conversion, und Buchungen ganz ohne Zahlung führten zu Problemen mit Stornierungen."
+  - q: "Warum eine Buchung per SMS bestätigen?"
+    a: "In meinen Tests wurden 94% der SMS innerhalb von 2 Minuten geöffnet, gegenüber 34% der E-Mails innerhalb von 10 Minuten. Das zählt, wenn in der Nachricht der Torcode und die Stellplatznummer stehen."
 ---
 
 Der polnische Markt für Zelt- und Wohnmobilplätze hatte ein Problem: Gebucht wird meist am Telefon oder über einen Eintrag bei booking.com, der den Betreiber 15 bis 18% pro Reservierung kostet. Beides ist nicht gut.
 
-Buchungen am Telefon sind verlorener Umsatz (keine Anfragen spät am Abend, nicht auffindbar, kein Zusatzverkauf). [Booking.com](https://www.booking.com/) funktioniert für Hotels. Für einen Campingplatz mit 40 Stellplätzen, einem Picknicktisch und einer Komposttoilette ist es teuer und viel zu groß.
+Buchungen am Telefon bedeuten entgangenen Umsatz (keine Anfragen spät am Abend, nicht auffindbar, kein Zusatzverkauf). [Booking.com](https://www.booking.com/) funktioniert für Hotels. Für einen Campingplatz mit 40 Stellplätzen, einem Picknicktisch und einer Komposttoilette ist es teuer und viel zu groß.
 
 Also habe ich genau für diese Lücke ein eigenes Buchungssystem gebaut.
 
@@ -31,7 +38,7 @@ Also habe ich genau für diese Lücke ein eigenes Buchungssystem gebaut.
 
 **Die Betreiber sind keine Technikleute.** Die Verwaltung musste auf einem Samsung Galaxy mit Chrome im WLAN eines Campingplatzes laufen. Kein Einführungsgespräch, keine Hilfeseiten, kein Budget für Schulungen. Die Oberfläche musste sich selbst erklären.
 
-**Gäste buchen am Handy.** Die Statistik der alten Website des ersten Betreibers zeigte 82% mobile Zugriffe. Die Buchung musste mit einem Daumen gehen: Daten wählen, Stellplatz wählen, zahlen, fertig. Ohne Benutzerkonto.
+**Gäste buchen am Handy.** Die alte Website des ersten Betreibers kam laut Statistik auf 82% mobile Zugriffe. Die Buchung musste mit einem Daumen gehen: Daten wählen, Stellplatz wählen, zahlen, fertig. Ohne Benutzerkonto.
 
 **Die Preise sind unregelmäßig.** Es gibt Wochenendpreise, Hochsaisonpreise, Frühbucherrabatte, Last-Minute-Preise und je nach Betreiber Preise pro Stellplatz oder pro Person. Allgemeine Buchungssysteme machen das entweder zu simpel oder zu kompliziert. Ich habe eine flexible Preismatrix gebaut, die 80% der Fälle abdeckt und sich ohne Doktortitel einrichten lässt.
 
@@ -39,7 +46,7 @@ Also habe ich genau für diese Lücke ein eigenes Buchungssystem gebaut.
 
 <Tabs labels={["Backend", "Zahlungen", "Benachrichtigungen", "Verwaltung"]}>
   <Fragment slot="0">Postgres mit einem einfachen Modell für die Verfügbarkeit: Stellplätze, gesperrte Tage, Reservierungen. Die zentrale Prüfung ist eine schlichte Abfrage auf überlappende Zeiträume. Das ist Absicht, denn sie muss schnell und richtig sein, nicht raffiniert.</Fragment>
-  <Fragment slot="1">[Stripe](https://stripe.com/), nicht Przelewy24 oder PayU. Es ist angenehmer für Entwickler, und bei Touristen zählt, dass ausländische Karten funktionieren. Polnische Karten nimmt Stripe ohne Lücken an.</Fragment>
+  <Fragment slot="1">[Stripe](https://stripe.com/), nicht Przelewy24 oder PayU. Für Entwickler ist das angenehmer, und bei Touristen zählt, dass ausländische Karten funktionieren. Polnische Karten nimmt Stripe problemlos an.</Fragment>
   <Fragment slot="2">SMS über [Twilio](https://www.twilio.com/). Im Test wurden 34% der Bestätigungen per E-Mail innerhalb von 10 Minuten geöffnet. Bei SMS waren es 94% innerhalb von 2 Minuten. Bei einer Buchungsbestätigung mit Torcode und Platznummer macht das im Betrieb einen Unterschied.</Fragment>
   <Fragment slot="3">Einfache Oberfläche zum Anlegen und Bearbeiten, mit einem Kalender für die Verfügbarkeit. Am meisten genutzt werden die Ankünfte von heute, der Kalender dieser Woche und die Preise. Alles andere ist Nebensache.</Fragment>
 </Tabs>
@@ -53,7 +60,7 @@ Richtig wäre von Anfang an eine Anzahlung gewesen: ein kleiner Betrag online, d
 ## Was die Nische lehrt
 
 <KeyTakeaway title="Nische heißt nicht klein">
-Nischenmärkte sind keine kleinen Märkte. Camping wächst in Polen, und bei der Buchung klafft eine echte Lücke. Der Markt ist nicht winzig, er wird nur nicht bedient. Richtig ist es, weniger zu machen, das aber gut. Eine Plattform für eine Nische kann drei Dinge hervorragend können und gewinnen, weil die Alternativen dreißig Dinge mittelmäßig machen.
+Nischenmärkte sind keine kleinen Märkte. Camping wächst in Polen, und bei der Buchung klafft eine echte Lücke. Der Markt ist nicht winzig, er wird nur nicht bedient. Richtig ist es, weniger zu machen, das aber gut. Eine Plattform für eine Nische kann drei Dinge hervorragend beherrschen und gewinnen, weil die Alternativen dreißig Dinge mittelmäßig machen.
 </KeyTakeaway>
 
 <BeforeAfter
