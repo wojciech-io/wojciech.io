@@ -71,14 +71,14 @@ The GTM stack uses:
 
 - **Brave Search MCP**: web research without hallucination risk (reads real pages)
 - **HubSpot MCP** (or Clay webhook): CRM read/write
-- **Gmail MCP**: draft creation (never send, only draft, per the rules in CLAUDE.md)
-- **Notion MCP**: log completed research briefs to the shared workspace
+- **Gmail MCP**: draft creation (only creates drafts, never sends, per the rules in CLAUDE.md)
+- **Notion MCP**: logging completed research briefs to the shared workspace
 
-Without MCP tools, you have a language model. With them, you have an agent that can look up a company, check if they're in the CRM, draft a personalized email, and log the work: in a single session.
+Without MCP tools, you have a language model. With them, you have an agent that can look up a company, check if they're in the CRM, draft a personalized email, and log the work in a single session.
 
 ## Layer 3: Client memory files: persistent context
 
-The `/memory/` directory holds everything the agent needs to know about the client that doesn't change session-to-session:
+The `/memory/` directory holds everything the agent needs to know about the client that doesn't change from session to session:
 
 ```
 /memory/
@@ -99,15 +99,15 @@ A skill is a prompt program with a job. My agent has five (the [starter pack](/p
 
 **research**: Given a company name, produces a structured research brief: company overview, recent signals, likely pain points, ICP fit score.
 
-**enrich**: Given a contact name and company, finds LinkedIn profile, role, likely priorities, and adds to the accounts memory file.
+**enrich**: Given a contact name and company, finds their LinkedIn profile, role, and likely priorities, and adds them to the accounts memory file.
 
 **draft**: Given a contact and their account brief, produces a personalized first-touch email using the appropriate sequence template.
 
-**update**: Given a completed action, logs it to the activity log and updates the relevant account file in CRM.
+**update**: Given a completed action, logs it to the activity log and updates the relevant account file in the CRM.
 
 **score**: Given a batch of leads, scores each against the ICP definition and returns a prioritized list.
 
-Each one declares its inputs, its output shape and its rules, then you call it by name: `/research Acme Corp`. The agent reads the definition, runs it, and hands back something with a predictable shape, which is the whole point. An answer you have to reformat by hand is an answer you wrote yourself.
+Each one declares its inputs, its output shape, and its rules. Then you call it by name: `/research Acme Corp`. The agent reads the definition, runs it, and hands back something with a predictable shape, which is the whole point. An answer you have to reformat by hand is an answer you wrote yourself.
 
 ## Why the layers matter
 
@@ -115,7 +115,7 @@ Most prompt-based GTM setups collapse for one reason. They are stateless, so eve
 
 <Accordion items={[
   { title: "Layer 1: Identity is persistent", body: "CLAUDE.md loads at session start. The agent knows who it is, what rules apply, and what constraints are non-negotiable. No re-briefing." },
-  { title: "Layer 2: Capabilities are real", body: "MCP tools connect to actual systems: CRM, search, email, notes. The agent acts on data, not just generates text about it." },
+  { title: "Layer 2: Capabilities are real", body: "MCP tools connect to actual systems: CRM, search, email, notes. The agent acts on data instead of just generating text about it." },
   { title: "Layer 3: Context accumulates", body: "Memory files persist between sessions. Research from Tuesday is available Thursday. Objection handling approved last month carries forward." },
   { title: "Layer 4: Execution is consistent", body: "Skills are defined prompt programs with structured inputs and outputs. Same quality every run, not dependent on how you phrase the request." },
 ]} />
@@ -125,10 +125,10 @@ Most prompt-based GTM setups collapse for one reason. They are stateless, so eve
   <Stat value="$200-500/mo" label="Equivalent commercial stack" />
 </StatRow>
 
-The gap isn't capability. It's the operating model.
+The gap is the operating model, not capability.
 
 <KeyTakeaway title="Skip a layer and here is what breaks">
-Drop identity and the agent re-asks for context every session. Drop tools and you have a writer, not an operator. Drop memory and Tuesday's research is gone by Thursday. Drop skills and quality depends on how you phrased the request that morning. The four layers are not features. They are the four ways a GTM agent stops being a chatbot.
+Drop identity and the agent re-asks for context every session. Drop tools and you have a writer, not an operator. Drop memory and Tuesday's research is gone by Thursday. Drop skills and quality depends on how you phrased the request that morning. The four layers are how a GTM agent stops being a chatbot.
 </KeyTakeaway>
 
 ---

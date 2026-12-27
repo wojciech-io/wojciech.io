@@ -23,7 +23,7 @@ locale: "de"
 translationOf: "cloudflare-migration-zero-trust-free-tier"
 ---
 
-[Der vorige Artikel](/de/insights/astro-cloudflare-pages-portfolio-ai-workflow/) beschrieb den Neubau dieses Portfolios auf Astro und Cloudflare Pages: den Stack, die Arbeit mit mehreren Agenten, die Terraform-Konfiguration und das Deployment-Modell. Dort ging es um den Bau der Website. Hier geht es um das, was mit der Plattform mitkam: eine Schicht für Sicherheit und Identität, die die meisten übersehen, weil sie sich nicht deshalb angemeldet haben.
+[Der vorige Artikel](/de/insights/astro-cloudflare-pages-portfolio-ai-workflow/) beschrieb den Neubau dieses Portfolios auf Astro und Cloudflare Pages: den Stack, die Arbeit mit mehreren Agenten, die Terraform-Konfiguration und das Deployment-Modell. Dort ging es um den Bau der Website. Hier geht es um das, was die Plattform mitbringt: eine Schicht für Sicherheit und Identität, die die meisten übersehen, weil sie sich nicht dafür angemeldet haben.
 
 ---
 
@@ -39,7 +39,7 @@ Der Haken: Nichts davon läuft automatisch. Mit dem Umzug bekommen Sie Zugriff a
 
 ## Hosting und Deployment
 
-Vor der Sicherheit die Grundlage: Cloudflare Pages ist die Hosting-Schicht. Die Website ist ein statischer Astro-Build. Jeder Push auf den Branch `main` bei GitHub löst bei Cloudflare einen Build und ein Deployment ins weltweite Edge-Netz aus. Pushes auf andere Branches bekommen eine eigene Vorschau-URL, eine Änderung lässt sich also auf einer echten Domain prüfen, bevor sie in Produktion geht.
+Vor der Sicherheit die Grundlage: Cloudflare Pages ist die Hosting-Schicht. Die Website ist ein statischer Astro-Build. Jeder Push auf den Branch `main` bei GitHub löst bei Cloudflare einen Build und ein Deployment ins weltweite Edge-Netz aus. Pushes auf andere Branches bekommen eine eigene Vorschau-URL. Eine Änderung lässt sich also auf einer echten Domain prüfen, bevor sie in Produktion geht.
 
 <Flow
   steps={[
@@ -51,7 +51,7 @@ Vor der Sicherheit die Grundlage: Cloudflare Pages ist die Hosting-Schicht. Die 
   caption="Ein Push auf main ist das ganze Deployment: Build und weltweite Auslieferung laufen automatisch."
 />
 
-Hier gab es eine echte Wahl. Vercel und Netlify sind die naheliegenden Alternativen, und beide sind hervorragende Produkte. Entschieden hat, dass alles an einem Ort liegt.
+Hier gab es eine echte Wahl. Vercel und Netlify sind die naheliegenden Alternativen, und beide sind hervorragende Produkte. Den Ausschlag gab, dass alles an einem Ort liegt.
 
 <Compare labelA="Cloudflare Pages" labelB="Vercel" tagA="gewählt" tagB="Alternative">
 <Fragment slot="a">
@@ -70,7 +70,7 @@ Hier gab es eine echte Wahl. Vercel und Netlify sind die naheliegenden Alternati
 </Fragment>
 </Compare>
 
-Bleibt das Hosting bei Cloudflare, sind DNS, CDN, WAF, Zero Trust Access und das Ziel des Deployments dieselbe Plattform, konfiguriert über dieselbe API. Für eine Website, die sich auf die unten beschriebene Sicherheit stützt, würde ein getrennter Hosting-Anbieter bedeuten, das Edge an zwei Orten zu verwalten. Vercel ist das stärkere Produkt für Anwendungen, die stark auf ein Framework setzen. Für eine statische Website, die ohnehin durch das Netz von Cloudflare läuft, macht Pages weniger Reibung.
+Bleibt das Hosting bei Cloudflare, liegen DNS, CDN, WAF, Zero Trust Access und das Deployment-Ziel auf derselben Plattform, konfiguriert über dieselbe API. Für eine Website, die sich auf die unten beschriebene Sicherheit stützt, würde ein separater Hosting-Anbieter bedeuten, das Edge an zwei Orten zu verwalten. Vercel ist das stärkere Produkt für Anwendungen, die stark auf ein Framework setzen. Für eine statische Website, die ohnehin durch das Netz von Cloudflare läuft, sorgt Pages für weniger Reibung.
 
 ---
 
@@ -80,24 +80,24 @@ Läuft eine Domain über den Proxy von Cloudflare (die orange Wolke in den DNS-E
 
 DDoS-Schutz auf Layer 7, also die Abwehr von HTTP-Fluten, gibt es ebenfalls im kostenlosen Tarif. Die WAF ist eine eigene Funktion: Kostenlos bekommen Sie das Free Managed Ruleset von Cloudflare, das vor schweren und häufig ausgenutzten Schwachstellen schützt. Die vollständigen verwalteten Regeln und das OWASP-Regelwerk gibt es ab dem Pro-Tarif.
 
-Bot Fight Mode ist eine Einstellung mit einem Klick, die bekannte Bot-Infrastruktur auf die Probe stellt. Für ein statisches Portfolio ist der Effekt klein, denn es gibt kein Login-Formular zum Durchprobieren und keinen API-Endpunkt zum Abgreifen. Einschalten lohnt sich trotzdem: Bot-Verkehr bläht die Statistik auf, verbraucht Bandbreite und sucht manchmal nach Pfaden, die es nicht gibt.
+Bot Fight Mode ist eine Ein-Klick-Einstellung, die bekannte Bot-Infrastruktur prüft. Für ein statisches Portfolio ist der Effekt gering, denn es gibt kein Login-Formular zum Durchprobieren und keinen API-Endpunkt zum Abgreifen. Einschalten lohnt sich trotzdem: Bot-Verkehr bläht die Statistik auf, verbraucht Bandbreite und sucht manchmal nach Pfaden, die es nicht gibt.
 
 Rate Limiting ist im kostenlosen Tarif einfach gehalten: eine einzige Regel, die Anfragen in einem Fenster von 10 Sekunden zählt. Für eine persönliche Website reicht das. Für eine Anwendung mit viel Verkehr brauchen Sie den Pro-Tarif oder mehr.
 
-Ein Verhalten sollten Sie kennen: Schalten Sie im Cloudflare-Dashboard „Block AI bots“ ein, schreibt es `Disallow`-Regeln für ClaudeBot, GPTBot, Google-Extended und andere in eine künstliche robots.txt und überschreibt damit die robots.txt aus Ihrem Repository. Das war die Ursache des Problems mit der KI-Indexierung aus dem vorigen Artikel. Die Lösung: den Schalter ausstellen und die robots.txt aus dem Repository entscheiden lassen.
+Ein Verhalten sollten Sie kennen: Schalten Sie im Cloudflare-Dashboard „Block AI bots“ ein, schreibt Cloudflare `Disallow`-Regeln für ClaudeBot, GPTBot, Google-Extended und andere in eine generierte robots.txt und überschreibt damit die robots.txt aus Ihrem Repository. Das verursachte das Problem mit der AI-Indexierung aus dem vorigen Artikel. Die Lösung: den Schalter ausstellen und die robots.txt aus dem Repository entscheiden lassen.
 
 ---
 
 ## Zero Trust Access
 
-Cloudflare Access ist ein Identitäts-Proxy. Er sitzt vor jeder URL, die Sie festlegen, und verlangt eine Anmeldung, bevor er die Anfrage an den Ursprungsserver weitergibt. Der Nutzer berührt Ihren Server nie direkt, er meldet sich zuerst bei Cloudflare an.
+Cloudflare Access ist ein Identitäts-Proxy. Er sitzt vor jeder URL, die Sie festlegen, und verlangt eine Anmeldung, bevor er die Anfrage an den Ursprungsserver weitergibt. Der Nutzer greift nie direkt auf Ihren Server zu. Er meldet sich zuerst bei Cloudflare an.
 
 Praktisch geht es um interne Tools. Wenn Sie n8n, Grafana, Supabase Studio oder eine Staging-Umgebung auf einem privaten Server oder VPS betreiben, haben Sie meist zwei Möglichkeiten: einen Port ins Internet öffnen (schlecht) oder ein VPN einrichten (Pflegeaufwand). Access ist die dritte: Der Port bleibt zu, vor den Hostnamen kommt eine Access-Regel, und Cloudflare übernimmt die Anmeldung.
 
 Die Konfiguration ist überschaubar:
 
 1. Den Hostnamen im DNS von Cloudflare anlegen (über den Proxy).
-2. Im Zero-Trust-Dashboard eine Access-Anwendung anlegen und auf den Hostnamen richten.
+2. Im Zero-Trust-Dashboard eine Access-Anwendung erstellen und mit dem Hostnamen verknüpfen.
 3. Eine Regel festlegen: Nutzer mit passender E-Mail-Adresse, aus einer GitHub-Organisation oder einer Google-Workspace-Domain zulassen.
 4. Wer die URL aufruft, sieht eine Anmeldeseite von Cloudflare. Die Anmeldung läuft über einen Einmalcode per E-Mail, GitHub OAuth oder Google, ohne dass Sie Konten anlegen.
 
@@ -109,7 +109,7 @@ Besonders nützlich ist das, wenn ein externer Mitarbeiter oder Partner vorüber
 
 ## Cloudflare Tunnel
 
-Tunnel löst ein anderes Problem: einen lokal laufenden Dienst über eine öffentliche URL erreichbar zu machen, ohne Ports in der Firewall zu öffnen.
+Tunnel löst ein anderes Problem: Sie machen damit einen lokal laufenden Dienst über eine öffentliche URL erreichbar, ohne Ports in der Firewall zu öffnen.
 
 Der Mechanismus ist eine dauerhafte ausgehende Verbindung von Ihrem Rechner oder Server zum Edge von Cloudflare. Der Dienst `cloudflared` baut den Tunnel auf. Cloudflare leitet eingehende Anfragen hindurch an den Port, den Sie lokal angeben. Auf dem Host muss kein eingehender Port offen sein.
 
@@ -128,7 +128,7 @@ Ein benannter Cloudflare Tunnel behält denselben Hostnamen auf Ihrer eigenen Do
 
 Typische Fälle:
 
-- **Lokale Entwicklung mit echter URL.** Webhooks testen, OAuth-Callbacks oder einem Kunden einen Zwischenstand zeigen, ohne zu deployen.
+- **Lokale Entwicklung mit echter URL.** Webhooks und OAuth-Callbacks testen oder einem Kunden einen Zwischenstand zeigen, ohne zu deployen.
 - **Demo ohne Infrastruktur.** Die App lokal starten, die öffentliche URL weitergeben, den Tunnel danach schließen.
 - **Selbst gehostete Dienste im privaten Netz.** Ein Raspberry Pi oder Heimserver mit Home Assistant, Jellyfin oder einer eigenen API ist über eine saubere Domain erreichbar, ohne öffentliche IP und ohne Portweiterleitung.
 
@@ -168,7 +168,7 @@ Der ehrliche Vergleich:
 
 Sind Datenschutz und Unabhängigkeit vom Anbieter die Vorgabe, oder darf Ihre Infrastruktur nicht über Dritte laufen, ist Open Source der richtige Weg. Besonders WireGuard lohnt sich, egal was Sie sonst nutzen. Das Protokoll zu verstehen ist nützlich.
 
-Sind Zeit und Betriebsaufwand die Grenze, gewinnt Cloudflare aus praktischen Gründen. Für Einzelunternehmer oder kleine Teams ohne eigenen Betrieb ist die Abwägung klar.
+Sind Zeit und Betriebsaufwand der Engpass, gewinnt Cloudflare aus praktischen Gründen. Für Einzelunternehmer oder kleine Teams ohne eigenes Betriebsteam ist die Abwägung klar.
 
 ---
 
@@ -180,9 +180,9 @@ WAF-Regeln, Access-Regeln, Tunnel-Konfigurationen, Regeln fürs Rate Limiting: N
 
 Für eine persönliche Website oder ein paar interne Tools ist das vertretbar. Die Konfiguration ist einfach genug, um sie neu aufzubauen, und die Ersparnis im Betrieb über drei oder vier Jahre ist erheblich.
 
-Für ein Unternehmen mit Compliance-Vorgaben oder mit Bedarf an mehreren Clouds ist die Bindung ein echter Kostenfaktor. Infrastructure-as-Code (Terraform mit dem Cloudflare-Provider) hält die Konfiguration immerhin versioniert und prüfbar, läuft aber trotzdem nur gegen die API von Cloudflare.
+Für ein Unternehmen mit Compliance-Vorgaben oder mit Bedarf an mehreren Clouds ist die Bindung ein echter Kostenfaktor. Infrastructure-as-Code (Terraform mit dem Cloudflare-Provider) hält die Konfiguration immerhin versioniert und prüfbar, funktioniert aber trotzdem nur mit der API von Cloudflare.
 
-Die praktische Regel: Nutzen Sie vom ersten Tag an Terraform für die gesamte Cloudflare-Konfiguration. Was nur im Dashboard eingestellt ist, driftet unsichtbar und wird beim Umzug zur Last.
+Die praktische Regel: Nutzen Sie vom ersten Tag an Terraform für die gesamte Cloudflare-Konfiguration. Was nur im Dashboard eingestellt ist, driftet unbemerkt und wird beim Umzug zur Last.
 
 ---
 
@@ -190,7 +190,7 @@ Die praktische Regel: Nutzen Sie vom ersten Tag an Terraform für die gesamte Cl
 
 WAF und DDoS-Schutz sagen Ihnen, dass die Website erreichbar und geschützt ist. Sie sagen Ihnen nicht, ob der Code im Browser eines Besuchers Fehler wirft. Das ist eine eigene Aufgabe, und Cloudflare deckt sie nicht ab.
 
-Bei wojciech.io übernimmt das Sentry. Es ist kein Produkt von Cloudflare, passt aber gut zu Hosting und Sicherheit, und der kostenlose Tarif reicht für eine Website dieser Größe. Das SDK startet nur in Produktions-Builds, erfasst nicht behandelte Fehler und eine Stichprobe von Leistungsdaten und meldet sie mit vollständigen Stack-Traces an ein Dashboard.
+Bei wojciech.io übernimmt das Sentry. Es ist kein Produkt von Cloudflare, passt aber gut zu Hosting und Sicherheit, und der kostenlose Tarif reicht für eine Website dieser Größe. Das SDK startet nur in Produktions-Builds, erfasst nicht behandelte Fehler sowie stichprobenartig Leistungsdaten und meldet sie mit vollständigen Stack-Traces an ein Dashboard.
 
 <Callout type="tip" title="Der DSN ist kein Geheimnis">
 
@@ -198,7 +198,7 @@ Ein Sentry-DSN kennzeichnet das Projekt für eingehende Ereignisse und ist dafü
 
 </Callout>
 
-Der praktische Wert ist ein sauberes Signal. Auf einer statischen Website kann wenig kaputtgehen, ein Fehler in Sentry ist also ein echtes Ereignis und kein Hintergrundrauschen. Geht doch etwas kaputt, etwa ein fremdes Skript, eine browserspezifische API oder ein schlechtes Deployment, taucht es mit Stack-Trace auf, statt auf die Meldung eines Besuchers zu warten.
+Der praktische Wert ist ein sauberes Signal. Auf einer statischen Website kann wenig kaputtgehen. Ein Fehler in Sentry ist also ein echtes Ereignis und kein Hintergrundrauschen. Geht doch etwas kaputt, etwa ein fremdes Skript, eine browserspezifische API oder ein fehlerhaftes Deployment, taucht es mit Stack-Trace auf, und Sie müssen nicht auf die Meldung eines Besuchers warten.
 
 ---
 

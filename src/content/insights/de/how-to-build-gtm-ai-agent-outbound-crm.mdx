@@ -37,7 +37,7 @@ Es braucht nur Claude Code, eine Handvoll Tools über [MCP](https://modelcontext
 
 Für meine Arbeitsweise hat es aber Grenzen:
 
-- Sie kaufen Credits für Anreicherung, keine Intelligenz. Clay leitet Daten von Drittanbietern durch, etwa [Clearbit](https://clearbit.com/), [Apollo](https://www.apollo.io/) oder LinkedIn-Scrapern, und rechnet pro Zeile ab. Was das LLM dabei überlegt, ist dünn.
+- Sie kaufen Credits für Anreicherung, keine Intelligenz. Clay leitet Daten von Drittanbietern wie [Clearbit](https://clearbit.com/), [Apollo](https://www.apollo.io/) oder LinkedIn-Scrapern durch und rechnet pro Zeile ab. Die Analyse des LLM ist dabei dünn.
 - Die grafische Pipeline kann viel, ist aber empfindlich. Komplexe Logik lässt sich darin schwer prüfen, versionieren oder übergeben.
 - Es schreibt nicht. Sie können Daten in eine Variable ziehen und in eine Vorlage einsetzen, aber die eigentliche Überlegung fehlt: *warum dieser Kontakt für diesen Account gerade jetzt wichtig ist*.
 
@@ -117,7 +117,7 @@ So sieht eine Sitzung aus, wenn ich eine neue Account-Liste bearbeite:
 5. Für die besten 10: `claude /draft [company] v2`, einzeln, und ich prüfe jeden Entwurf, bevor ich ihn übernehme
 6. Versendete Sequenzen mit `/log` eintragen
 
-Gesamtzeit für 50 Accounts: etwa 45 Minuten, in denen der Agent allein arbeitet, plus 30 Minuten Prüfung durch mich. Mit Clay und Texterstellung dauert dasselbe mindestens 3 bis 4 Stunden, und die Textqualität ist nicht vergleichbar.
+Gesamtzeit für 50 Accounts: etwa 45 Minuten, in denen der Agent allein arbeitet, plus 30 Minuten, in denen ich prüfe. Mit Clay und Texterstellung dauert das mindestens 3 bis 4 Stunden, und die Textqualität ist nicht vergleichbar.
 
 ---
 
@@ -125,19 +125,19 @@ Gesamtzeit für 50 Accounts: etwa 45 Minuten, in denen der Agent allein arbeitet
 
 Die Kosten sind ein wichtiger Punkt. Grob gerechnet, pro Lauf mit 50 Accounts:
 
-- Claude API (claude-sonnet-4 zum aktuellen Preis): etwa $2 bis $4 pro vollem Lauf, je nach Tiefe der Recherche
+- Claude API (claude-sonnet-4 zum aktuellen Preis): etwa $2 bis $4 pro komplettem Lauf, je nach Tiefe der Recherche
 - MCP-Aufrufe: Die Brave Search API kostet etwa $0.003 pro Anfrage. Puppeteer hoste ich selbst, da fällt nur Rechenzeit an
 - Eigenes Scoring-MCP: minimal, da geht nur strukturiertes JSON hinein und heraus
 
-Zum Vergleich Clay: $800 bis $2,400 im Monat für einen Tarif mit brauchbar vielen Credits plus LLM-Zeilen. Bei meinem Volumen und Einsatzzweck kostet der Agent etwa 5 bis 10% davon, und Überlegung und Texte sind besser.
+Zum Vergleich Clay: $800 bis $2,400 im Monat für einen Tarif mit ausreichend Credits plus LLM-Zeilen. Bei meinem Volumen und Einsatzzweck kostet der Agent etwa 5 bis 10% davon, und Begründung sowie Texte sind besser.
 
-Der Preis dafür ist die Bauzeit, vermutlich 20 Stunden für CLAUDE.md, MCP-Einrichtung, Skills und Scoring-Tool. Für ein Team, das diese Zeit nicht hat, ist Clay die richtige Wahl. Wer sie investieren kann, hat sie schnell wieder heraus.
+Der Preis dafür ist die Zeit für den Aufbau, vermutlich 20 Stunden für CLAUDE.md, MCP-Einrichtung, Skills und Scoring-Tool. Für ein Team, das diese Zeit nicht hat, ist Clay die richtige Wahl. Wer sie investieren kann, spart sie schnell wieder ein.
 
 ---
 
 ## So ist meine CLAUDE.md aufgebaut
 
-Diese Datei lässt sich am besten wiederverwenden. Das ist die Vorlage, bei der ich gelandet bin:
+Diese Datei lässt sich am besten wiederverwenden. Bei dieser Vorlage bin ich schließlich geblieben:
 
 <CodeBlock
   filename="Vorlage für CLAUDE.md"
@@ -174,13 +174,13 @@ Das Paket hat fünf eigene Befehle, deshalb heißen sie anders als oben:
 
 - `/find-accounts` sucht Firmen, die zu Ihrem Profil passen, und bewertet sie, mit einer Quelle für jedes Signal
 - `/check-accounts` öffnet die Quellen noch einmal und markiert jede Firma mit PASS, HOLD oder DROP
-- `/write-emails` entwirft die erste E-Mail an jede Firma, die bestanden hat
+- `/write-emails` entwirft die erste E-Mail an jede Firma, die diese Prüfung bestanden hat
 - `/write-follow-ups` entwirft die zweite und dritte E-Mail
 - `/research-person` stellt vor einem Gespräch eine Seite über eine Person zusammen
 
-Dazu kommen die CLAUDE.md, Vorlagen für Ihr Kundenprofil, ein fertiges Beispiel mit erfundenen Firmen und ein Skript, das die Ergebnisse prüft. Das Paket nutzt die Websuche, die in Claude Code eingebaut ist, Sie binden also keine MCP-Server an. Mein Scoring-MCP und die Verbindung zum CRM sind nicht enthalten.
+Dazu kommen die CLAUDE.md, Vorlagen für Ihr Kundenprofil, ein fertiges Beispiel mit erfundenen Firmen und ein Skript, das die Ergebnisse prüft. Das Paket nutzt die eingebaute Websuche von Claude Code. Sie binden also keine MCP-Server an. Mein Scoring-MCP und die Verbindung zum CRM sind nicht enthalten.
 
-Gedacht ist es für Leute im GTM, die selbst bauen wollen, statt auf einen SaaS-Aufsatz für $400 im Monat zu warten.
+Gedacht ist es für Leute im GTM, die selbst bauen wollen, statt auf ein aufgesetztes SaaS-Tool für $400 im Monat zu warten.
 
 Sie brauchen:
 - Claude Code, angemeldet
@@ -203,7 +203,7 @@ An beidem arbeite ich gerade. Sobald es stabil läuft, beschreibe ich es hier.
 
 ---
 
-Bauen Sie etwas Ähnliches oder möchten Sie das Starterpaket in Aktion sehen? [Buchen Sie ein Gespräch](/de/contact/), ich gehe die Architektur gern mit Ihnen durch.
+Bauen Sie etwas Ähnliches oder möchten Sie das Starterpaket in Aktion sehen? [Buchen Sie ein Gespräch](/de/contact/). Ich gehe die Architektur gern mit Ihnen durch.
 
 ---
 
