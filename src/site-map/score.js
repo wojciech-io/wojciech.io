@@ -1,6 +1,6 @@
 // Czego brakuje na stronie. Kryterium zwraca [ile, powód]: 1 = jest, 0.5 = częściowo, 0 = brak, null = nie dotyczy tej strony.
 export const SHORT = ['ai-review-before-crm-write','dashboard-with-late-data','evaluate-ai-search-visibility','find-ecommerce-friction','keep-ownership-through-handoffs','measure-mature-cohorts','overlap-safe-email-audiences'].map(s => `/insights/${s}/`);
-export const HUBS = ['/models/','/models/all/','/models/compare/','/models/jobs/','/models/method/','/models/brief/'];
+export const HUBS = ['/models/','/models/all/','/models/compare/','/models/jobs/','/models/method/'];
 const isArt = r => r.p.startsWith('/insights/') && r.p !== '/insights/';
 export const isPair = p => /^\/models\/compare\/.+/.test(p);
 const isModel = r => r.p.startsWith('/models/') && !HUBS.includes(r.p) && !isPair(r.p);
