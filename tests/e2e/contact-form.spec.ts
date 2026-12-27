@@ -24,6 +24,25 @@ test.describe('Contact page', () => {
     await expect(page.locator('a[href*="linkedin.com/in/wojciech"]')).not.toHaveCount(0);
   });
 
+  for (const scheme of ['light', 'dark'] as const) {
+    test(`the pictures of the next question are there before it opens (${scheme})`, async ({ page }) => {
+      const asked: string[] = [];
+      page.on('request', (r) => asked.push(r.url()));
+      await page.emulateMedia({ colorScheme: scheme });
+      await page.addInitScript((t) => localStorage.setItem('ws-theme', t), scheme);
+      await page.goto('/contact/');
+      const waiting = (step: number) => page.locator('.c-q').nth(step).locator('.c-ob img').evaluateAll((all) =>
+        all.filter((im) => getComputedStyle(im).display !== 'none' && !(im as HTMLImageElement).naturalWidth).length);
+      await expect.poll(() => waiting(1)).toBe(0);
+      const card = page.locator('.c-card');
+      await card.getByRole('button', { name: /Marketing/ }).click();
+      await card.getByRole('button', { name: 'Next' }).click();
+      await expect.poll(() => waiting(2)).toBe(0);
+      const other = scheme === 'light' ? /\/c-\w+-d\.webp$/ : /\/c-[a-z0-9]+\.webp$/;
+      expect(asked.filter((u) => other.test(u))).toEqual([]);
+    });
+  }
+
   test('a blocked calendar is replaced by a link to it and the mail address', async ({ page }) => {
     // nothing beyond the site itself answers, so the free times never load
     await page.route(/^https?:\/\/(?!localhost|127\.0\.0\.1)/, (route) => route.abort());
