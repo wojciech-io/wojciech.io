@@ -1,6 +1,7 @@
 import { existsSync, readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { nowCopy } from '../data/now';
+import { astroScenes } from '../data/ogScenes';
 
 const page = readFileSync('src/components/pages/NowContent.astro', 'utf8');
 
@@ -14,6 +15,10 @@ describe('/now/', () => {
   it('is written in nine languages, each in its own words', () => {
     expect(Object.keys(nowCopy)).toHaveLength(9);
     expect(new Set(Object.values(nowCopy).map((t) => t.h1)).size).toBe(9);
+  });
+
+  it('has the calendar on the share card in every language', () => {
+    for (const card of ['now', 'pl-now', 'ar-now']) expect(astroScenes(card)[0]).toBe('now');
   });
 
   it('has every part of the rail in both themes', () => {
