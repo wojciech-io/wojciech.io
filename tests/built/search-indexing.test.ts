@@ -27,5 +27,6 @@ describe('links between pages', () => {
     expect(html('/library/')).toContain('href="/apps/weft/"');
     expect(html('/library/')).toContain('href="/apps/notchcue/"');
     expect(html('/pl/library/')).toContain('href="/pl/apps/weft/"');
+    expect(html('/de/library/')).toContain('href="/de/apps/notchcue/"');
   });
 });

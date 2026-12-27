@@ -37,19 +37,20 @@ describe('case studies', () => {
   });
 });
 
+const EVERY = ['', '/pl', '/de', '/es', '/it', '/dk', '/no', '/jp', '/ar'];
 describe('apps', () => {
   it.each(inAll('apps/').map(([path]) => path))('%s is a web application', (path) => {
     const b = own(path, 'app');
     expect(b['@type']).toBe('WebApplication');
     expect(b.applicationCategory).toBe('BusinessApplication');
   });
-  it.each(['/apps/kade/', '/apps/notchcue/', '/ar/apps/notchcue/'])('%s is a Mac application', (path) => {
+  it.each(EVERY.flatMap((l) => [`${l}/apps/kade/`, `${l}/apps/notchcue/`]))('%s is a Mac application', (path) => {
     const b = own(path, 'app');
     expect(b['@type']).toBe('SoftwareApplication');
     expect(b.operatingSystem).toMatch(/^macOS/);
     if (b.downloadUrl) expect(assetExists(String(b.downloadUrl).replace(SITE, ''))).toBe(true);
   });
-  it.each(['', '/pl'])('%s/apps/: Weft is a web application and Lekto a course', (prefix) => {
+  it.each(EVERY)('%s/apps/: Weft is a web application and Lekto a course', (prefix) => {
     expect(own(`${prefix}/apps/weft/`, 'app')['@type']).toBe('WebApplication');
     expect(own(`${prefix}/apps/lekto/`, 'course')['@type']).toBe('Course');
   });
