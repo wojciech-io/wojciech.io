@@ -181,7 +181,7 @@ export const LEAD_MAGNETS_IT = magnetsInLanguage('it', '2026-12-27', {
       ],
     },
     related: [
-      { kind: 'Case', title: 'Registro dei costi degli strumenti e dashboard della growth', href: '/it/work/tool-cost-ledger/' },
+      { kind: 'Case', title: 'Registro dei costi software e dashboard di growth', href: '/it/work/tool-cost-ledger/' },
       { kind: 'Article', title: 'Quanto costano davvero i tuoi strumenti SaaS', href: '/it/insights/saas-tool-costs-ledger-growth-dashboard/' },
       { kind: 'Problem', title: 'Nessuno si fida del numero', href: '/it/solutions/nobody-trusts-the-number/' },
     ],

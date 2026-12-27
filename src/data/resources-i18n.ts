@@ -74,7 +74,7 @@ export const RESOURCES_COPY: Record<LocaleKey, ResourcesPageCopy> = {
     },
     rest: [
       ['Claude Code GTM Agent Starter Pack', 'En gratis mappe til Claude Code. Du beskriver dine bedste kunder, og den finder lignende virksomheder, tjekker hver af dem på deres eget website og skriver et udkast til den første mail. Fem kommandoer, et opdigtet eksempel og en test, du selv kan køre.', 'Hent den gratis mappe'],
-      ['Page Optimizer: et plugin til Claude Code', 'Seks skills, der gennemgår en landingsside og retter det, der ikke virker: tekst, farvekontrast, små skærme og hvordan AI-søgning læser den. Gratis og uden login.', 'Hent pluginet'],
+      ['Page Optimizer: et plugin til Claude Code', 'Seks skills, der gennemgår en landingsside og retter det, der ikke virker: tekst, farvekontrast, små skærme og hvordan AI-søgning læser den. Gratis og uden login.', 'Hent pluginnet'],
       ['CLAUDE.md-skabelon til GTM-agenter', 'En CLAUDE.md, du selv udfylder: hvem agenten er, hvilke virksomheder der passer, hvordan den skriver, fem navngivne kommandoer og hvornår den skal stoppe. Skriv dine data i parenteserne, og åbn Claude Code i mappen.', 'Hent skabelonen'],
       ['Sådan bygger du en GTM-agent med Claude Code', 'Outbound-systemet bag mappen, lag for lag: CLAUDE.md, dataværktøjer, hukommelsesfiler og fem skills. Med prisen på én kørsel.', 'Læs guiden'],
       ['AI-værktøjer, jeg bruger, og dem, jeg droppede', 'Værktøjer fra kundearbejde og egne produkter i fire lag: ræsonnement, udførelse, research og CRM. Listen over dem, jeg droppede, er ofte den mest nyttige.', 'Læs listen'],
@@ -153,14 +153,14 @@ export const RESOURCES_COPY: Record<LocaleKey, ResourcesPageCopy> = {
     cta: 'Prenota una chiamata',
     ctaSecondary: 'Guarda cosa costruisco',
     magnets: {
-      'form-to-crm-handoff-audit': ['Audit: dal modulo al CRM', '15 controlli e un foglio per inviare moduli di prova. Vedi se ogni richiesta arriva nel CRM con la fonte, un responsabile e un tempo di risposta.', 'Prendi la checklist'],
-      'review-gate-for-ai-crm-writes': ['Controllo per l’AI che scrive nel CRM', 'Dieci regole, uno schema JSON e un prompt di verifica. L’AI non modifica nulla nel CRM finché una persona non approva quella versione.', 'Guarda i file'],
-      'ai-search-visibility-test-set': ['Test di visibilità nella ricerca AI', 'Un foglio con 30 domande che fanno i clienti e un metodo per contare quante risposte AI citano il tuo sito e quante visite arrivano da lì.', 'Prendi il test'],
-      'wordpress-migration-checklist': ['Checklist per lasciare WordPress', '20 controlli e un modello per i redirect, per spostare il sito aziendale senza perdere traffico organico, contenuti o consensi.', 'Prendi la checklist'],
+      'form-to-crm-handoff-audit': ['Audit: dal modulo al CRM', '15 controlli e un foglio per inviare moduli di prova. Vedi se ogni richiesta arriva nel CRM con la fonte, un responsabile e un tempo di risposta.', 'Scarica la checklist'],
+      'review-gate-for-ai-crm-writes': ['Controllo per l’AI che scrive nel CRM', 'Dieci regole, uno schema JSON e un prompt di verifica. L’AI non modifica nulla nel CRM finché una persona non approva quella versione.', 'Vedi i file'],
+      'ai-search-visibility-test-set': ['Test di visibilità nella ricerca AI', 'Un foglio con 30 domande che fanno i clienti e un metodo per contare quante risposte AI citano il tuo sito e quante visite arrivano da lì.', 'Scarica il test'],
+      'wordpress-migration-checklist': ['Checklist per lasciare WordPress', '20 controlli e un modello per i redirect, per spostare il sito aziendale senza perdere traffico organico, contenuti o consensi.', 'Scarica la checklist'],
       'saas-tool-cost-ledger': ['Registro dei costi SaaS', 'Un foglio con una riga per ogni strumento a pagamento, da confrontare con la contabilità una volta al mese.', 'Prendi il modello'],
     },
     rest: [
-      ['Claude Code GTM Agent Starter Pack', 'Una cartella gratis per Claude Code. Descrivi i tuoi clienti migliori: cerca aziende simili, controlla i loro siti e prepara la bozza della prima mail. Cinque comandi, un esempio fittizio e un test da lanciare tu.', 'Prendi la cartella gratuita'],
+      ['Claude Code GTM Agent Starter Pack', 'Una cartella gratis per Claude Code. Descrivi i tuoi clienti migliori: cerca aziende simili, controlla i loro siti e prepara la bozza della prima mail. Cinque comandi, un esempio fittizio e un test da lanciare tu.', 'Scarica la cartella gratuita'],
       ['Page Optimizer: un plugin per Claude Code', 'Sei skill che controllano una landing page e riscrivono quello che non va: testo, contrasto, schermi piccoli e leggibilità per la ricerca AI. Gratis, senza login.', 'Scarica il plugin'],
       ['Modello CLAUDE.md per agenti GTM', 'Un file CLAUDE.md da compilare: ruolo dell’agente, aziende target, stile di scrittura, cinque comandi e regole di stop. Sostituisci i testi tra parentesi e apri Claude Code nella cartella.', 'Scarica il modello'],
       ['Come costruire un agente GTM con Claude Code', 'Il sistema outbound dietro la cartella, strato per strato: CLAUDE.md, strumenti per i dati, file di memoria e cinque skill. Con il costo di ogni esecuzione.', 'Leggi la guida'],

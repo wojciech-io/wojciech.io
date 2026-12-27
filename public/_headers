@@ -65,9 +65,11 @@
 
 /revolution/assets/*.js
   Cache-Control: no-cache
+  X-Robots-Tag: noindex
 
 /revolution/vendor/*.js
   Cache-Control: no-cache
+  X-Robots-Tag: noindex
 
 # The chunks of the React bundles have a content hash in their name, so a changed file is a new address and the old one
 # can be kept for good. `!` takes off the no-cache of the rule above, which also matches them.
@@ -83,6 +85,15 @@
 # listed 48 of them as "crawled, not indexed" (Search Console, 2026-12-24). They stay fetchable: a block in
 # robots.txt would stop Google from rendering the translated pages at all.
 /revolution/assets/i18n/*
+  X-Robots-Tag: noindex
+
+# The feeds are the same: Google reads them to find articles, but listed five of them, and some 15 copies of
+# home.js (one per deploy), as "crawled, not indexed", and the check of that report failed (2026-12-26).
+# The scripts get their `noindex` in the two rules for *.js above. It does not stop Google from running them.
+/rss.xml
+  X-Robots-Tag: noindex
+
+/*/rss.xml
   X-Robots-Tag: noindex
 
 # The demos are shown in a frame inside a page. On their own they have no way back to the site and no text
