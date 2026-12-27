@@ -12,7 +12,7 @@ import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import sharp from 'sharp';
-import { NOTE_PUBLISHED, NOTES_CHANGED, ROOT_DESCRIPTIONS, ROOT_TITLES } from '../data/rootSeo';
+import { NOTE_PUBLISHED, NOTES_CHANGED, ROOT_DESCRIPTIONS, ROOT_TITLES, STACK_CHANGED } from '../data/rootSeo';
 import { PREVIEW_LOCALES, TRANSLATED_PAGES, type PreviewLocale } from '../data/revolution-i18n/locales';
 import { hreflangToOgLocale } from '../data/locales';
 import { PINTEREST_DOMAIN_VERIFY, SITE as SITE_DATA, personName, titleWithSite } from '../data/site';
@@ -110,7 +110,7 @@ export function pageText(source: string, page: string, locale: PreviewLocale): {
 }
 
 /** The kind of page schema.org knows each page as; a WebPage unless named here. */
-const PAGE_TYPES: Record<string, string> = { 'about.html': 'ProfilePage', 'contact.html': 'ContactPage', 'cases.html': 'CollectionPage', 'solutions.html': 'CollectionPage' };
+const PAGE_TYPES: Record<string, string> = { 'about.html': 'ProfilePage', 'contact.html': 'ContactPage', 'cases.html': 'CollectionPage', 'solutions.html': 'CollectionPage', 'library.html': 'CollectionPage', 'stack.html': 'CollectionPage' };
 /** Pages that sit under another one, for the breadcrumb: a case under Work, a problem under Solutions. */
 export const parentOf = (page: string): string | null => (page.startsWith('work/') ? 'cases.html' : page.startsWith('solutions/') ? 'solutions.html' : null);
 /** Text of a bit of markup: tags go until none is left, then any stray angle bracket, then entities are read. */
@@ -223,6 +223,7 @@ export function mountPage(source: string, page: string, locale: PreviewLocale, o
     '@context': 'https://schema.org', '@type': PAGE_TYPES[page] ?? 'WebPage', '@id': `${url}#webpage`, url,
     name: text.title, description: text.description, inLanguage: locale.htmlLang,
     isPartOf: { '@id': `${SITE}/#website` }, about: { '@id': `${SITE}/#person` },
+    ...(page === 'stack.html' ? { dateModified: STACK_CHANGED } : {}),
     ...(page === 'about.html' || page === 'contact.html' ? { mainEntity: { '@id': `${SITE}/#person` } } : {}),
   };
   const about = index ? pageSchema(source, page, url, text, locale.htmlLang, parent) : [];

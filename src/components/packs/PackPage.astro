@@ -47,7 +47,9 @@ const schema = [
     { '@type': 'ListItem', position: 1, name: t('Home'), item: `${SITE.url}${t.path('/')}` },
     { '@type': 'ListItem', position: 2, name: t(pack.title), item: url },
   ] },
-  { '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${url}#page`, name: title, description, url, inLanguage: meta.html, isAccessibleForFree: true, isPartOf: { '@id': `${SITE.url}/#website` }, author: { '@id': `${SITE.url}/#person` } },
+  { '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${url}#page`, name: title, description, url, inLanguage: meta.html, isAccessibleForFree: true, isPartOf: { '@id': `${SITE.url}/#website` }, author: { '@id': `${SITE.url}/#person` }, mainEntity: { '@id': `${url}#folder` } },
+  // The folder itself: text files that Claude Code runs. Its files are in English on every page.
+  { '@context': 'https://schema.org', '@type': 'SoftwareSourceCode', '@id': `${url}#folder`, name: t(pack.title), description, url, inLanguage: 'en', runtimePlatform: 'Claude Code', isAccessibleForFree: true, author: { '@id': `${SITE.url}/#person` } },
 ];
 ---
 
@@ -93,6 +95,15 @@ const schema = [
       <h2 id="pk-take">{t('Take the folder')}</h2>
       <PackForm t={t} id="pk-e2" pack={pack.id} privacy={privacy} />
     </section>
+
+    <nav class="pk-more" aria-labelledby="pk-more">
+      <h2 id="pk-more">{t('More free files')}</h2>
+      <ul>
+        <li><a href={t.path('/resources/')}>{t('Checklists and templates')}</a></li>
+        <li><a href={t.path('/library/')}>{t('Apps, prompts and repos')}</a></li>
+        <li><a href={`${t.path('/insights/')}?cat=sales`}>{t('Articles about AI in sales')}</a></li>
+      </ul>
+    </nav>
   </div>
   <script type="application/json" id="pk-words" set:html={JSON.stringify(words).replace(/</g, '\\u003c')} />
 </Layout>
