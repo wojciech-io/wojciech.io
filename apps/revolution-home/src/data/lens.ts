@@ -11,6 +11,7 @@ export type Lens = {
   kick: string;
   h1: [string, string];
   lede: string;
+  rail: { k: string; steps: [string, string][]; note: string };
   builds: { h: [string, string]; items: Build[] };
   proof: 'cost' | 'pov' | 'cohort';
   case: {
@@ -35,6 +36,18 @@ export const LENSES: Record<Lens['key'], Lens> = {
     kick: 'For B2B SaaS past 2M ARR',
     h1: ['GTM in', 'one pipeline'],
     lede: 'I wire CRM, outbound and paid into one pipeline. One owner, one number for the Monday review.',
+    rail: {
+      k: 'The pipeline',
+      steps: [
+        ['Accounts', 'A cold list goes in'],
+        ['Enrich', 'LinkedIn, Apollo, HubSpot, Clearbit'],
+        ['Score', 'ICP classification and account scoring'],
+        ['Draft', 'Sequences written from account signals'],
+        ['Human check', 'Nothing is sent until a person approves it'],
+        ['Review queue', 'Scored accounts and drafts, ready'],
+      ],
+      note: 'CRM, outbound and paid usually run as three separate projects. I turn them into one pipeline with one owner.',
+    },
     builds: {
       h: ['What I build', 'for GTM'],
       items: [
@@ -72,6 +85,15 @@ export const LENSES: Record<Lens['key'], Lens> = {
     kick: 'For B2B SaaS past 2M ARR',
     h1: ['Marketing traced', 'to pipeline'],
     lede: 'Every channel I run shows its deals in the CRM. If it can’t, I fix the tracking or cut it.',
+    rail: {
+      k: 'The point of view',
+      steps: [
+        ['Source is in the CRM', 'Keep it, review it monthly'],
+        ['No source', 'Fix the tracking: source rules shared by the CRM and analytics'],
+        ['Still no trace', 'Cut the channel: spend moves to one that can show its pipeline'],
+      ],
+      note: 'If a channel cannot be traced to pipeline, I fix the tracking or cut the channel.',
+    },
     builds: {
       h: ['Marketing', 'I build'],
       items: [
@@ -107,6 +129,16 @@ export const LENSES: Record<Lens['key'], Lens> = {
     kick: 'For B2B SaaS past 2M ARR',
     h1: ['Growth measured', 'in revenue'],
     lede: 'One test a week on the step that leaks the most. I read the result in revenue.',
+    rail: {
+      k: 'One test a week',
+      steps: [
+        ['Rank', 'By size of the leak, not by ease of the test'],
+        ['Test', 'One test a week, on the step that leaks the most'],
+        ['Read', 'I read it in revenue, not sign-ups'],
+        ['Back to the list', 'The ranked backlog is reordered'],
+      ],
+      note: 'I measure growth in activation, retention and paid conversion.',
+    },
     builds: {
       h: ['How it', 'runs'],
       items: [

@@ -73,12 +73,6 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
-- **2026-12-27, six pages get a picture of their own.** GTM, Marketing and Growth opened on the same numbered list, Contact
-  had no picture and Library had an empty right half. Now (`page-pics.tsx`): four tools wired into one account, a desk of
-  faders where the channel without deals is off, steps with the biggest loss in lime, the ticket of Book a call that fills
-  in with the answers, and a drawer of files that are really in `public/downloads`. They are HTML and CSS, so every word is
-  in the translation tables, and made-up figures say "Sample". On Cases the picture of the first case stands clean: the name
-  and the sentence are beside it once. Rejected by the owner: Stack as a keyboard of 21 tools with a compact list under it.
 - **2026-12-27, What is broken is one scene at a time: Today and After the fix.** The owner turned down the six tiles
   once they were live ("amateur, above all on a phone") and chose this out of three mockups, then asked for more drawing
   and less text in it. A scene is two panels side by side. Each holds one small drawing in the language of the tools
