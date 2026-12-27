@@ -1,25 +1,32 @@
 ---
-// The model pages: one bar in the same place at the top of each of them.
+// The bar of the model pages: the name of the section on one side, its five pages on the other. It stands right under
+// the menu on every one of them. In a narrow window the pages open as a list under the name of the open one.
 import { EN, _, type T } from '../../lib/models-i18n';
-interface Props { at: 'pick' | 'compare' | 'jobs' | 'all' | 'method'; t?: T }
-const { at, t = EN } = Astro.props;
+interface Props { at: 'pick' | 'compare' | 'jobs' | 'all' | 'method'; t?: T; /** the model or the pair the page is about */ crumb?: string }
+const { at, t = EN, crumb } = Astro.props;
 const PAGES = [['pick', '/models/', _('Pick a model')], ['compare', '/models/compare/', _('Compare')], ['jobs', '/models/jobs/', _('Models by job')], ['all', '/models/all/', _('All models')], ['method', '/models/method/', _('Method')]] as const;
+const open = PAGES.find(([id]) => id === at)![2];
 ---
 
-<nav class="m-sub" aria-label={t('AI models')} transition:name="m-sub"><ul data-sub>{PAGES.map(([id, href, name]) => <li><a href={t.path(href)} aria-current={id === at ? 'page' : undefined}>{t(name)}</a></li>)}</ul></nav>
+<nav class="m-bar" aria-label={t('AI models')} transition:name="m-sub" data-bar>
+  <div class="wrap m-bar__in">
+    <p class="m-bar__t"><a href={t.path('/models/')}><i aria-hidden="true"></i>{t('AI models')}</a>{crumb && <span>{crumb}</span>}</p>
+    <button class="m-bar__b" type="button" aria-expanded="false" aria-controls="m-bar-pages" data-bar-open>{t(open)}<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg></button>
+    <ul id="m-bar-pages">{PAGES.map(([id, href, name]) => <li><a href={t.path(href)} aria-current={id === at ? 'page' : undefined}><span>{t(name)}</span></a></li>)}</ul>
+  </div>
+  <div class="m-bar__dim" data-bar-shut></div>
+</nav>
 
 <script>
-  /* On a phone the bar is one row that scrolls. It opens where the reader left it, then brings the open page into view. */
-  const KEY = 'm-sub-x';
+  /* The list of pages in a narrow window: the button opens it, and Escape, a tap outside or a link shuts it. */
   document.addEventListener('astro:page-load', () => {
-    const row = document.querySelector<HTMLElement>('[data-sub]'); const on = row?.querySelector<HTMLElement>('[aria-current="page"]'); if (!row || !on) return;
-    if (row.scrollWidth <= row.clientWidth) return;
-    row.scrollLeft = Number(sessionStorage.getItem(KEY)) || 0;
-    const a = on.getBoundingClientRect(); const b = row.getBoundingClientRect(); const pad = 20;
-    if (a.left < b.left + pad || a.right > b.right - pad) {
-      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-      row.scrollTo({ left: row.scrollLeft + (a.left + a.width / 2) - (b.left + b.width / 2), behavior: still ? 'auto' : 'smooth' });
-    }
-    row.addEventListener('scroll', () => sessionStorage.setItem(KEY, String(row.scrollLeft)), { passive: true });
+    const bar = document.querySelector<HTMLElement>('[data-bar]'); const button = bar?.querySelector<HTMLButtonElement>('[data-bar-open]'); if (!bar || !button) return;
+    const stop = new AbortController(); const { signal } = stop;
+    const set = (on: boolean) => { bar.classList.toggle('is-open', on); button.setAttribute('aria-expanded', String(on)); };
+    button.addEventListener('click', () => set(!bar.classList.contains('is-open')), { signal });
+    bar.querySelector('[data-bar-shut]')?.addEventListener('click', () => set(false), { signal });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && bar.classList.contains('is-open')) { set(false); button.focus(); } }, { signal });
+    document.addEventListener('click', (e) => { if (!bar.contains(e.target as Node)) set(false); }, { signal });
+    document.addEventListener('astro:before-swap', () => stop.abort(), { once: true });
   });
 </script>

@@ -52,7 +52,7 @@ describe('the download pages', () => {
     // A gated file is named, never addressed.
     expect(node.hasPart.some((f: Node) => f.url)).toBe(!magnet.gated);
     expect(html).toContain(`href="/${base}solutions/"`);
-    expect(html).toContain(`hreflang="pl" href="https://wojciech.io/pl/resources/${magnet.slug}/"`);
+    for (const lang of Object.keys(MAGNETS_BY_LANG)) expect(html).toContain(`href="https://wojciech.io/${lang}/resources/${magnet.slug}/"`);
     for (const f of magnet.files) expect(html).toContain(`href="${f.href}"`);
     for (const r of magnet.related) expect(existsSync(join(DIST, r.href, 'index.html')), r.href).toBe(true);
   });

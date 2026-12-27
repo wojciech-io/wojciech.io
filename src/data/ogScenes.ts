@@ -49,7 +49,8 @@ function pairScene(slug: string): string | undefined {
 
 /** Scene names to try for an Astro page, best first. */
 export function astroScenes(path: string): string[] {
-  const key = path.replace(/\/$/, '');
+  // the card of /now/ has a name per language (pl-now), its picture is the same
+  const key = path.replace(/\/$/, '').replace(/^[a-z]{2}-(?=now$)/, '');
   const slug = key.replace(/^(insights|compare)\//, '');
   return [ASTRO_SCENES[key], slug, pairScene(slug), 'insights'].filter((s): s is string => Boolean(s));
 }
