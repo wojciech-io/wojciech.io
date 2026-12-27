@@ -5,7 +5,7 @@ import CTABand from '../../components/ui/CTABand.astro';
 import ResourceGrid from '../../components/resources/ResourceGrid.astro';
 import { everyLanguageAlternates, htmlLangForLocale, ogLocaleForLocale } from '../../data/localizedPages';
 import { localizedHomeList, type LocaleKey } from '../../data/locales';
-import { RESOURCES_CHANGED, localizedResources, resourcesSchema } from '../../data/resources';
+import { resourcesChanged, localizedResources, resourcesSchema } from '../../data/resources';
 import { RESOURCES_COPY } from '../../data/resources-i18n';
 import '../../styles/insights.css';
 
@@ -17,7 +17,8 @@ const { lang } = Astro.props as { lang: LocaleKey };
 const c = RESOURCES_COPY[lang];
 const htmlLang = htmlLangForLocale(lang);
 const items = localizedResources(lang);
-const changed = new Date(RESOURCES_CHANGED).toLocaleDateString(htmlLang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
+const changedOn = resourcesChanged(lang);
+const changed = new Date(changedOn).toLocaleDateString(htmlLang, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' });
 ---
 
 <Layout
@@ -36,7 +37,7 @@ const changed = new Date(RESOURCES_CHANGED).toLocaleDateString(htmlLang, { day: 
         <p class="kick">{c.name}</p>
         <h1 class="t-h1">{c.h1}</h1>
         <p class="pg-lede">{c.lede}</p>
-        <p class="kick cmp-count">{c.note} <time datetime={RESOURCES_CHANGED}>{changed}</time>.</p>
+        <p class="kick cmp-count">{c.note} <time datetime={changedOn}>{changed}</time>.</p>
       </div>
       <div class="pg-sec">
         <ResourceGrid items={items} />
