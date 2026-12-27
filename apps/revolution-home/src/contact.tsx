@@ -1,6 +1,7 @@
 /* r32 contact: three ways in, and a brief that writes itself as you click (after Ramp's "talk to sales", in the site's own language) */
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Ph } from './ph';
+import { BriefTicket } from './page-pics';
 
 const CAL = 'https://cal.com/wojciech-luszczynski/30-minutes';
 const MAIL = 'hello@wojciech.io';
@@ -71,6 +72,7 @@ export function ContactPage() {
       </section>
 
       <section className="wrap c-card-wrap">
+        <div className="c-pair">
         <form className="c-card" onSubmit={(e) => { e.preventDefault(); if (done) location.href = mailto; else if (can) setStep(step + 1); }}>
           <div className="c-card__track" style={{ translate: `${-Math.min(step, 4) * 100}% 0` }}>
             <fieldset className="c-q" aria-hidden={step !== 0}><legend>{STEPS[0]}<small>Pick one or more</small></legend>
@@ -90,6 +92,8 @@ export function ContactPage() {
             {done && <a className="c-alt" href={CAL} target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="contact_brief">Or book a call with it</a>}
           </div>
         </form>
+        <BriefTicket areas={areas} team={SIZE[size]} start={WHEN[when]} note={note.trim() !== ''} />
+        </div>
         <div className="c-progress"><span>{done ? 'Ready to send' : 'Write your brief'}</span><i><u style={{ width: `${(Math.min(step, 4) / 4) * 100}%` }} /></i><span>{String(Math.min(step + 1, 4)).padStart(2, '0')} / 04</span></div>
         <div className="c-ways">
           <a className="c-way" href={CAL} target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="contact"><small>Skip the brief</small><b>Book a 30-minute call</b></a>
