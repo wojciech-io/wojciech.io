@@ -1,0 +1,153 @@
+---
+title: "AI-verktøyene jeg faktisk kjører i produksjon"
+description: "Alle AI-verktøyene i aktiv bruk i kundearbeidet og produktene mine: hva som fikk plass, hva som røk ut, og hvordan alt jobber sammen."
+publishedAt: "2026-05-22"
+tags:
+  - AI
+  - Stack
+  - Tools
+  - Production
+  - Claude Code
+featured: false
+draft: false
+coverType: "system"
+coverImage: "/images/insights/ai-production-stack.webp"
+category: "AI Systems"
+locale: "no"
+translationOf: "ai-production-stack"
+tldr:
+  - "Oppsettet har fire lag: resonnering, utførelse, research og CRM/data. Hvert lag har en bestemt jobb og en klar grunn til å være der."
+  - "Det som røk ut, betyr like mye som det som ble: Zapier, Notion AI og flere verktøy for berikelse overlevde ikke møtet med ekte produksjonsarbeid."
+  - "Testen for ethvert AI-verktøy: gir det et bedre resultat, eller flytter det bare rundt på arbeidet?"
+---
+
+Det finnes en versjon av denne artikkelen jeg ikke kommer til å skrive: den med 47 verktøy, en sammenligningstabell og karakterer fra en til ti. Den har du lest. Den hjalp ikke.
+
+Dette er en annen versjon: hvert AI-verktøy som kjører i produksjonen min nå, den konkrete jobben det gjør, og hvorfor det fikk plassen. Jeg forteller også hva som røk ut. Den delen er som regel nyttigere enn listen over det som ble.
+
+Én presisering: jeg skiller mellom verktøy som **gir et bedre resultat**, og verktøy som bare **flytter rundt på arbeidet**. Den første typen blir. Den andre sluker tiden din og får deg til å føle deg produktiv uten å løse noe.
+
+<KeyTakeaway
+  title="Testen i praksis"
+  body="Et verktøy blir bare hvis det gjør resultatet bedre, korter ned tiden til en beslutning eller gjør konteksten mer pålitelig. Pakker det bare en manuell prosess inn i en penere flate, ryker det ut."
+/>
+
+---
+
+## Oppsettet lag for lag
+
+<ProcessFlow
+  direction="vertical"
+  steps={[
+    { tag: "Lag 1", label: "Resonnering", body: "Claude Sonnet/Opus til kompleks diagnose, ICP-analyse og GTM-arkitektur. Brukes når oppgaven krever at motstridende hensyn veies mot hverandre, og at konklusjonen kan forsvares." },
+    { tag: "Lag 2", label: "Utførelse", body: "Claude Code kjører agentoppsettet: research, berikelse, utkast til innhold og klassifisering i CRM. Laget kobler intelligensen til det ferdige arbeidet." },
+    { tag: "Lag 3", label: "Research", body: "Exa MCP til research på nettet i sanntid. Nettleserautomatisering til sider som blokkerer crawlere. Perplexity til sammenfattet bakgrunnsresearch." },
+    { tag: "Lag 4", label: "CRM + data", body: "HubSpot MCP til arbeidet i CRM. GA4 og Amplitude som datakildene resonneringslaget jobber ut fra." }
+  ]}
+/>
+
+### Lag 1: Resonnering
+
+[Claude Sonnet / Opus](https://www.anthropic.com/claude) til kompleks diagnose: ICP-analyse, gjennomgang av GTM-arkitektur og posisjonering. Overalt der oppgaven krever at flere motstridende hensyn holdes på plass samtidig, og at konklusjonen kan forsvares, ikke bare at det neste sannsynlige tokenet gjettes.
+
+Jeg bruker ikke Claude til alt. Rutinemessige utkast, enkle omskrivinger og rett fram research trenger ikke hele resonneringslaget. Å bruke Opus til å skrive om en emnelinje er som å bruke en momentnøkkel til å henge opp en bilderamme.
+
+Testen i praksis: *Kan jeg komme fram til samme svar uten?* Hvis ja, bruker jeg det ikke. Noen oppgaver krever virkelig resonnering: å veie fordeler og ulemper, samle motstridende signaler eller bygge et sammenhengende argument av spredte innspill. Da er det dette laget jeg griper til.
+
+### Lag 2: Utførelse
+
+[Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview) kjører agentoppsettet. Research, berikelse, utkast til innhold fra gjennomgangen og klassifisering i CRM: alt kjører her. Det er verktøyet som flytter mest, og det har ingenting med smarthet å gjøre. Det er det som kobler intelligenslaget til det ferdige arbeidet.
+
+Det viktigste oppsettet: `CLAUDE.md` per kunde, MCP-verktøy for datatilgang og Skills for navngitte deloppgaver. Jeg har skrevet om [outbound-oppsettet i detalj](/insights/claude-code-vs-clay/) og om [hvordan det kjører i kundeoppdrag](/no/insights/claude-code-client-gtm/). Kortversjonen: Claude Code med god kontekst fra operatøren gjør arbeid som før krevde et team.
+
+**Cursor** til kode som skal ligge i et repo. Når jeg bygger en MCP-server, utvider en Cloudflare Worker eller slipper en funksjon i et av produktene mine, tar Cursor seg av redigeringen. Claude Code tar seg av tenkningen og agentarbeidet, Cursor av IDE-et og gjennomgangen av endringer.
+
+De overlapper ikke. Claude Code er en operatør, Cursor er en editor. Ulike jobber, ulike sammenhenger.
+
+### Lag 3: Research
+
+[Exa](https://exa.ai/) til research på nettet i sanntid mens agenten kjører. Exa er bygget for LLM-er: semantisk søk, rene svar og ikke noe styr med blokkerte crawlere. Det tok over for Brave Search hos meg etter noen måneder, fordi resultatene på research om selskaper jevnt over er bedre.
+
+**Nettleserautomatisering via MCP** (bygget på Playwright) til sider som blokkerer vanlig skraping: selskapssider på LinkedIn, noen SaaS-prissider, signaler fra Glassdoor. Dette er ikke til crawling i stor skala, men til den håndfullen verdifulle sider per oppdrag der statisk søk ikke er nok.
+
+[Perplexity](https://www.perplexity.ai/) til rask bakgrunnsresearch om bransjer, markeder eller tekniske temaer når jeg trenger et sammenfattet utgangspunkt i stedet for rå søkeresultater. Jeg behandler det som noe som skriver en researchbrief, ikke som en kilde. Alt viktig det finner, sjekker jeg selv.
+
+### Lag 4: CRM og data
+
+[HubSpot](https://www.hubspot.com/) MCP til arbeidet i CRM: lese kontakter og selskaper, klassifisere etter ICP-kriterier, markere problemer med datakvaliteten og gjøre oppdateringer klare. Det meste av CRM-arbeidet var før manuelt og ujevnt. Med MCP-en i loopen er logikken i klassifiseringen lik hver gang og kan etterprøves.
+
+**GA4 / Amplitude** til analyse uten et AI-lag på toppen. De er datakilden Claude resonnerer ut fra. Jeg henter ut rapporter eller bruker GA4 Data API direkte og gir de strukturerte dataene til resonneringslaget. "Her er de siste 90 dagene med tilgang per kanal og konvertering per kohort: hva er diagnosen?" Den oppgaven løser resonneringslaget godt når dataene er rene.
+
+---
+
+## Hva som røk ut
+
+<Comparison
+  left="Byttet ut"
+  right="Erstattet av"
+  leftItems={[
+    "Zapier : visuelle arbeidsflyter som knekker når de blir komplekse",
+    "Notion AI : lite kontekstvindu, generiske resultater",
+    "Berikelse i Apollo/Clearbit : betaling per kreditt, overfladisk resonnering",
+    "GPT-4 / Gemini : ingen egen jobb i dette oppsettet"
+  ]}
+  rightItems={[
+    "MCP-servere : kan inspiseres og versjonsstyres, knekker ikke når innloggingen endres",
+    "Claude med hele kunnskapskonteksten : tenker på tvers av strukturen",
+    "Agentens research : bedre resultater til mitt formål",
+    "Claude (ett sammenhengende resonneringslag med klare jobber)"
+  ]}
+/>
+
+Dette er delen som vanligvis mangler i oversikter over AI-verktøy.
+
+**Zapier**: erstattet av MCP-servere. Zapier er utmerket til å koble apper uten kode, men hver komplekse arbeidsflyt jeg prøvde å bygge i det, ble et vedlikeholdsproblem. MCP-servere krever mer arbeid i starten og litt kode, men de kan inspiseres og versjonsstyres, og de knekker ikke når en app endrer innloggingen.
+
+**Notion AI**: gjorde seg aldri fortjent til plassen. Resultatene var generiske. Kontekstvinduet var begrenset til den aktuelle siden, så det kunne ikke resonnere på tvers av den egentlige kunnskapsstrukturen min. Jeg skriver i Notion, men jeg tenker med Claude.
+
+**Berikelse i Apollo/Clearbit**: erstattet av agentens research til mitt konkrete formål. I stor skala med et salgsteam gir kreditter til berikelse fortsatt mening. Til kvaliteten på research og personalisering jeg trenger i kundearbeidet, gir agentoppsettet bedre resultater til en lavere pris.
+
+**GPT-4 / Gemini**: ikke i aktiv bruk. Det er fine modeller. Oppsettet henger allerede sammen, og én modell til uten en konkret jobb gir flere beslutninger og ikke bedre resultater. Spørsmålet er ikke "er modellen god?" Det er "gjør den noe som dagens oppsett ikke gjør?"
+
+---
+
+## Logikken bak
+
+Oppsettet er ikke en liste over verktøy. Det er et sett med beslutninger om **hvor intelligensen sitter i arbeidsflyten** og **hva hvert lag har ansvaret for**.
+
+Resonneringslaget: holder dømmekraften, stiller diagnosen, legger logikken fast.
+Utførelseslaget: kjører arbeidet, leverer resultatet, holder styr på konteksten.
+Researchlaget: gir de andre lagene data fra den virkelige verden.
+Datalaget: lagrer hva som skjedde, og hva det betyr.
+
+Hvert verktøy får plassen sin ved å gjøre en av disse jobbene bedre enn alternativet. Når det slutter med det, fordi resultatet blir dårligere, vedlikeholdet dyrere eller det finnes noe bedre, ryker det ut.
+
+<DoDont
+  doLabel="Beholder plassen"
+  dontLabel="Ryker ut"
+  do={[
+    "Gir et målbart bedre resultat enn det manuelle alternativet",
+    "Korter ned tiden til en beslutning eller gjør konteksten mer pålitelig",
+    "Kan inspiseres, versjonsstyres og vedlikeholdes av operatøren",
+    "Har en bestemt jobb som ingen andre verktøy i oppsettet gjør"
+  ]}
+  dont={[
+    "Pakker en manuell prosess inn i en penere flate uten å gjøre resultatet bedre",
+    "Gir flere beslutninger uten å gi bedre kvalitet",
+    "Knekker når innlogging eller API endres hos leverandøren",
+    "Gjentar noe et annet lag allerede dekker"
+  ]}
+/>
+
+Oppsettet kommer til å endre seg. Noe av det som står her, er borte om et halvt år. Det er helt greit. Logikken bak er den samme.
+
+<Tabs labels={['Resonnering', 'Utførelse', 'Research', 'CRM + data']}>
+  <Fragment slot="0">Claude Sonnet/Opus til kompleks diagnose. ICP-analyse, gjennomgang av GTM-arkitektur og posisjonering. Testen i praksis: kan jeg komme fram til samme svar uten? Hvis ja, hopper jeg over det. Krever oppgaven resonnering på tvers av motstridende hensyn, er dette laget.</Fragment>
+  <Fragment slot="1">Claude Code kjører agentoppsettet. Research, berikelse, utkast til innhold og klassifisering i CRM. Cursor tar seg av IDE-laget. De overlapper ikke: Claude Code er en operatør, Cursor er en editor.</Fragment>
+  <Fragment slot="2">Exa MCP til research på nettet i sanntid. Nettleserautomatisering bygget på Playwright til blokkerte sider. Perplexity til sammenfattet bakgrunnsresearch, som en brief og ikke som en kilde.</Fragment>
+  <Fragment slot="3">HubSpot MCP til arbeidet i CRM. GA4 og Amplitude som datakilden resonneringslaget jobber ut fra. Rene data inn, strukturert diagnose ut.</Fragment>
+</Tabs>
+
+---
+
+Bygger du et AI-oppsett for en GTM-funksjon og vil ha et ekstra blikk på hva som skal bli og hva som skal ut, så [book en samtale](/no/contact/).
