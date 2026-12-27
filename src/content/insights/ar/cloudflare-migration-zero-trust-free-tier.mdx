@@ -1,0 +1,264 @@
+---
+title: "الانتقال إلى Cloudflare: ما الذي تحصل عليه غير الاستضافة"
+description: "الانتقال إلى Cloudflare Pages سهل. ما يفوت معظم الناس هو طبقة الأمان والهوية المجانية المرافقة له: Zero Trust وAccess وTunnel وWAF."
+publishedAt: "2026-05-18"
+updatedAt: "2026-12-27"
+tags:
+  - Cloudflare
+  - Zero Trust
+  - Security
+  - Infrastructure
+  - Ops
+tldr:
+  - "السبب الواضح للانتقال هو Cloudflare Pages. أما Zero Trust Access وTunnels وWAF والحماية من DDoS فهي الأسباب الأقل وضوحًا."
+  - "تتضمن خطة Cloudflare المجانية حزمة أمان كانت ستكلف مئات الدولارات شهريًا لو اشتريت أجزاءها منفصلة."
+  - "يغني Zero Trust Access عن VPN للأدوات الداخلية: إعداد واحد ولا خادم تصونه."
+  - "تتيح Tunnels الخدمات المحلية دون فتح منافذ في جدار الحماية. مفيدة للعروض وبيئات الاختبار والتطوير."
+  - "العيب: كل شيء خاص بـ Cloudflare. مفيد إن كنت تستخدمها أصلًا، وتقييد إن لم تكن."
+featured: false
+draft: false
+locale: "ar"
+translationOf: "cloudflare-migration-zero-trust-free-tier"
+coverType: system
+coverImage: "/images/insights/cloudflare-migration-zero-trust-free-tier.webp"
+faq:
+  - q: "ما الحماية التي تتضمنها خطة Cloudflare المجانية؟"
+    a: "الحماية من DDoS، ومجموعة أساسية من قواعد WAF المُدارة، وBot Fight Mode، وقاعدة واحدة لتحديد معدل الطلبات، وTunnel، وAccess لما يصل إلى 50 مستخدمًا. تعمل الحماية من DDoS من البداية. أما Access وTunnel فتعدّهما بنفسك."
+  - q: "كيف أحمي أداة داخلية دون VPN؟"
+    a: "ضع Cloudflare Access أمام عنوانها. يسجّل الناس الدخول برمز عبر البريد أو بـ GitHub أو Google قبل أن يصل الطلب إلى خادمك، ويمكنك إبقاء المنفذ مغلقًا."
+  - q: "ما عيب الاعتماد على Cloudflare في كل شيء؟"
+    a: "تعتمد على شركة واحدة. لا تنتقل قواعد WAF وسياسات Access والأنفاق إلى مزود آخر، فإن غادرت بنيتها من جديد."
+sources:
+  - url: "https://developers.cloudflare.com/ddos-protection/"
+    quote: "Standard, unmetered DDoS protection (layers 3-7)"
+    claim: "DDoS protection on layers 3 to 7 is on every plan, the free one included"
+    checkedAt: "2026-12-27"
+  - url: "https://developers.cloudflare.com/waf/managed-rules/"
+    quote: "Provides protection against high-impact and widely exploited vulnerabilities."
+    claim: "The free plan has the Free Managed Ruleset; the full managed rules start on Pro"
+    checkedAt: "2026-12-27"
+  - url: "https://developers.cloudflare.com/waf/rate-limiting-rules/"
+    quote: "Counting periods 10 s"
+    claim: "The free plan has one rate limiting rule that counts over 10 seconds"
+    checkedAt: "2026-12-27"
+  - url: "https://www.cloudflare.com/plans/zero-trust-services/"
+    quote: "50 user limit"
+    claim: "Zero Trust Access is free for up to 50 users"
+    checkedAt: "2026-12-27"
+  - url: "https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/"
+    quote: "without a publicly routable IP address"
+    claim: "Tunnel uses an outbound connection, so no inbound port has to be open"
+    checkedAt: "2026-12-27"
+  - url: "https://ngrok.com/docs/pricing-limits/free-plan-limits"
+    quote: "The dev domain is the only domain available on the free plan."
+    claim: "The free ngrok plan gives one assigned address and 1 GB of transfer a month"
+    checkedAt: "2026-12-27"
+  - url: "https://docs.sentry.io/concepts/key-terms/dsn-explainer/"
+    quote: "DSNs are safe to keep public"
+    claim: "A Sentry DSN is not a secret"
+    checkedAt: "2026-12-27"
+---
+
+تناول [المقال السابق](/ar/insights/astro-cloudflare-pages-portfolio-ai-workflow/) إعادة بناء ملف الأعمال هذا على Astro وCloudflare Pages: التقنيات، والعمل مع عدة وكلاء، وإعداد Terraform، وطريقة النشر. كان ذلك المقال عن بناء الموقع. وهذا عما جاء مع المنصة: طبقة أمان وهوية يغفل عنها معظم الناس لأنها ليست سبب تسجيلهم.
+
+---
+
+## خطة Cloudflare المجانية حزمة أمان لا يشغّلها أحد
+
+يرى معظم الناس Cloudflare شبكة CDN معها تسجيل نطاقات. كان ذلك منطقيًا قبل عشر سنوات. أما اليوم فتقدم المنصة حزمة أمان كاملة متاحة في الخطة المجانية: WAF مُدار، وحماية من DDoS على L3 وL7، وZero Trust Access، وTunnels، وWARP، وBot Fight Mode، وتحديد معدل الطلبات.
+
+لو جمعت ما يعادلها من حلول منفصلة: [Akamai](https://www.akamai.com/) أو [Imperva](https://www.imperva.com/) لـ WAF، و[Okta](https://www.okta.com/) أو Duo للهوية، و[Tailscale](https://tailscale.com/) أو WireGuard للأنفاق، وCloudflare نفسها أو [Fastly](https://www.fastly.com/) لـ CDN، لوصلت إلى مئات الدولارات شهريًا قبل بلوغ خطط الشركات الكبيرة. في خطة Cloudflare المجانية أو Pro معظم هذا مشمول.
+
+العيب أن لا شيء من هذا تلقائي. تحصل على هذه الإمكانات عند الانتقال، لكن عليك أن تشغّلها بنفسك.
+
+---
+
+## الاستضافة والنشر
+
+قبل الأمان، الأساس: Cloudflare Pages هي طبقة الاستضافة. الموقع بناء Astro ثابت. كل push إلى فرع `main` على GitHub يطلق بناءً لدى Cloudflare ونشرًا على شبكتها العالمية. وتحصل الفروع الأخرى على عنوان معاينة خاص بها، فيمكن مراجعة التغيير على نطاق حقيقي قبل وصوله إلى الإنتاج.
+
+<Flow
+  steps={[
+    { label: 'Commit', sub: 'git push' },
+    { label: 'GitHub', sub: 'فرع main' },
+    { label: 'Cloudflare Pages', sub: 'بناء + نشر', active: true },
+    { label: 'متاح', sub: 'edge CDN' },
+  ]}
+  caption="الـ push إلى main هو عملية النشر كلها: البناء والتوزيع العالمي تلقائيان."
+/>
+
+كان هناك خيار حقيقي هنا. Vercel وNetlify هما البديلان الواضحان، وكلاهما منتج ممتاز. العامل الحاسم كان جمع كل شيء في مكان واحد.
+
+<Compare labelA="Cloudflare Pages" labelB="Vercel" tagA="المختار" tagB="البديل">
+<Fragment slot="a">
+
+- منصة واحدة: استضافة وDNS وWAF وZero Trust وTunnels: واجهة API واحدة وفاتورة واحدة
+- تغطي الخطة المجانية نقل بيانات غير محدود وميزات الأمان الموصوفة أدناه
+- الشبكة نفسها التي يمر بها النطاق أصلًا عبر CDN
+
+</Fragment>
+<Fragment slot="b">
+
+- أفضل تجربة تطوير مع أطر العمل وأكثر مسارات المعاينة صقلًا
+- دعم من الدرجة الأولى لـ Next.js ودوال serverless وedge
+- منصة منفصلة: سيكون DNS والأمان في مكان آخر
+
+</Fragment>
+</Compare>
+
+إبقاء الاستضافة على Cloudflare يعني أن DNS وCDN وWAF وZero Trust Access ووجهة النشر كلها منصة واحدة تُعَدّ عبر واجهة API نفسها. وموقع يعتمد على حزمة الأمان الموصوفة أدناه سيحتاج، لو كانت استضافته لدى مزود آخر، إلى إدارة الحافة في مكانين. Vercel منتج أقوى للتطبيقات الثقيلة المبنية على أطر عمل. أما لموقع ثابت يمر أصلًا عبر شبكة Cloudflare، فإن Pages هي الخيار الأقل عناءً.
+
+---
+
+## WAF وDDoS في Cloudflare
+
+حين يمر النطاق عبر Cloudflare (إعداد السحابة البرتقالية في لوحة DNS)، تعمل الحماية من DDoS على L3 وL4 فورًا. لا يمكن ضبطها ولا الاستغناء عنها: هي مفعّلة افتراضيًا لكل حركة المرور هذه. تمتص شبكة Cloudflare الهجمات الكبيرة قبل أن تصل إلى الخادم.
+
+والحماية من DDoS على الطبقة 7، التي توقف سيول طلبات HTTP، موجودة في الخطة المجانية أيضًا. أما WAF فأمر منفصل: تحصل الخطة المجانية على Free Managed Ruleset من Cloudflare، وهي تغطي الثغرات الخطيرة والمستغلة على نطاق واسع. وتبدأ القواعد المُدارة الكاملة ومجموعة OWASP من خطة Pro.
+
+يعد Bot Fight Mode إعدادًا بنقرة واحدة يتحدى بنى الروبوتات المعروفة. لملف أعمال ثابت يكون الأثر العملي محدودًا: لا نموذج دخول لتخمينه ولا واجهة API لجمع بياناتها. ومع ذلك يستحق التفعيل: حركة الروبوتات تضخّم الإحصاءات، وتستهلك نقل البيانات، وتبحث أحيانًا عن مسارات غير موجودة.
+
+تحديد معدل الطلبات في الخطة المجانية أساسي: قاعدة واحدة تحسب الطلبات خلال 10 ثوانٍ. لموقع شخصي هذا يكفي. أما التطبيق كثير الزيارات فيحتاج إلى خطة Pro أو أعلى.
+
+هناك سلوك يستحق المعرفة: إذا فعّلت "Block AI bots" من لوحة Cloudflare، فإنها تضيف قواعد `Disallow` لـ ClaudeBot وGPTBot وGoogle-Extended وغيرها إلى ملف robots.txt مُصطنع يتجاوز ملف robots.txt في مستودعك. كان هذا سبب مشكلة الفهرسة لدى الذكاء الاصطناعي الموصوفة في المقال السابق. الحل هو إيقاف هذا الخيار وترك ملف robots.txt في المستودع يتحكم في الوصول.
+
+---
+
+## Zero Trust Access
+
+يعمل Cloudflare Access وسيطًا للهوية. يقف أمام أي عنوان URL تحدده، ويفرض التحقق من الهوية قبل تمرير الطلب إلى الخادم. لا يلمس المستخدم خادمك مباشرة: يسجّل الدخول لدى Cloudflare أولًا.
+
+الاستخدام العملي هو الأدوات الداخلية. إذا كنت تشغّل n8n أو Grafana أو Supabase Studio أو بيئة اختبار على خادم خاص أو VPS، فأمامك عادةً خياران: فتح منفذ على الإنترنت (سيئ)، أو إعداد VPN (عبء صيانة). Access خيار ثالث: أبقِ المنفذ مغلقًا، وضع سياسة Access أمام اسم المضيف، ودع Cloudflare تتولى التحقق.
+
+الإعداد بسيط:
+
+1. أضف اسم المضيف إلى Cloudflare DNS (عبر الوسيط).
+2. أنشئ تطبيق Access في لوحة Zero Trust ووجّهه إلى اسم المضيف.
+3. حدّد سياسة: اسمح للمستخدمين المطابقين لنمط بريد أو لمنظمة GitHub أو لنطاق Google Workspace.
+4. يرى زوار العنوان شاشة دخول مستضافة لدى Cloudflare. يسجّلون الدخول برمز لمرة واحدة عبر البريد أو GitHub OAuth أو Google، دون إنشاء حسابات من جهتك.
+
+تدعم الخطة المجانية ما يصل إلى 50 مستخدمًا. هذا يكفي معظم من يعملون وحدهم والفرق الصغيرة.
+
+وهو مفيد خصوصًا حين تمنح متعاقدًا أو طرفًا خارجيًا وصولًا مؤقتًا إلى بيئة اختبار دون إنشاء حساب له في أي مكان، ودون فتح منفذ، ودون إرسال بيانات دخول عبر Slack.
+
+---
+
+## Cloudflare Tunnel
+
+يحل Tunnel مشكلة مختلفة: إتاحة خدمة تعمل محليًا عبر عنوان URL عام دون فتح منافذ في جدار الحماية.
+
+الآلية اتصال صادر دائم من جهازك أو خادمك إلى شبكة Cloudflare. ينشئ برنامج `cloudflared` النفق. وتمرر Cloudflare الطلبات الواردة عبره إلى المنفذ المحلي الذي تحدده. لا حاجة إلى فتح أي منفذ وارد على المضيف.
+
+<CodeBlock
+  lang="bash"
+  filename="Terminal"
+  code={`# ثبّت cloudflared ثم:
+cloudflared tunnel login
+cloudflared tunnel create my-tunnel
+cloudflared tunnel route dns my-tunnel staging.example.com
+cloudflared tunnel run --url http://localhost:3000 my-tunnel`}
+  caption="يحتفظ النفق المسمّى باسم المضيف نفسه على نطاقك."
+/>
+
+يحتفظ Cloudflare Tunnel المسمّى باسم المضيف نفسه على نطاقك، حتى بعد إعادة التشغيل. وتمنحك خطة ngrok المجانية عنوانًا واحدًا مخصصًا لا يتغير أيضًا، لكن لا يمكنك استخدام نطاقك معه.
+
+استخدامات شائعة:
+
+- **تطوير محلي بعنوان URL حقيقي.** اختبار webhooks، أو استدعاءات OAuth، أو مشاركة عمل غير مكتمل مع عميل دون نشر.
+- **عرض دون بنية تحتية.** شغّل التطبيق محليًا، وأعطِ العنوان العام لمن تريد، وأغلق النفق عند الانتهاء.
+- **خدمات تستضيفها بنفسك على شبكة خاصة.** يمكن الوصول إلى Raspberry Pi أو خادم منزلي يشغّل Home Assistant أو Jellyfin أو واجهة API شخصية عبر نطاق نظيف دون IP عام أو قواعد توجيه منافذ.
+
+تتوقف خطة ngrok المجانية أيضًا عند 1 GB من البيانات الصادرة شهريًا. أما Cloudflare Tunnel فمجاني ويتكامل مباشرة مع سياسات Access، فتضع تسجيل دخول أمام النفق بتعديلين في الإعداد.
+
+---
+
+## WARP والشبكات الخاصة
+
+عميل Cloudflare للأجهزة هو WARP: برنامج مبني على WireGuard يصل الجهاز بشبكة Zero Trust لدى Cloudflare. عمليًا يعمل بديلًا خفيفًا عن VPN.
+
+استخدامه داخل Zero Trust: إذا كانت لديك عدة أجهزة، مثل محطة تطوير وخادم اختبار وجهاز بناء، يمكنك تسجيل كل منها في WARP، وتحديد نطاق شبكة خاصة في لوحة Zero Trust، وتوجيه الحركة بينها عبر شبكة Cloudflare دون أن يحتاج أي منها إلى IP عام أو منافذ مفتوحة.
+
+ليس هذا حلًا كاملًا للشبكات المتداخلة. للاتصال المعقد بين الخدمات يكون [Tailscale](https://tailscale.com) أو WireGuard مع عقدة تنسيق أكثر مرونة. لكن في إعداد صغير يحتاج فيه حاسوب مطوّر إلى الوصول إلى قاعدة بيانات اختبار أو واجهة API خاصة، يكون WARP مع سياسة شبكة بسيطة إعدادًا من عشر دقائق يغني عن خادم VPN كنت ستضطر إلى صيانته.
+
+<KeyTakeaway
+  icon="info"
+  title="مكسب جمع كل شيء"
+  body="القيمة الحقيقية في Cloudflare ليست ميزة بعينها. إنها أن WAF وDDoS وZero Trust وTunnels وWARP والاستضافة كلها في لوحة واحدة بواجهة API واحدة. الحلول المنفصلة أفضل في مهامها الفردية، أما الجمع فيكسب في تقليل عبء التشغيل."
+/>
+
+---
+
+## البديل مفتوح المصدر
+
+لكل ما سبق بدائل مفتوحة المصدر. يتولى Caddy مع Authelia تسجيل الدخول أمام الخدمات على نحو يشبه Zero Trust Access. ويتولى WireGuard أو Tailscale الشبكات الخاصة على نحو يشبه WARP وTunnel. ويتولى Fail2ban وModSecurity ترشيحًا يشبه WAF.
+
+المقارنة الصريحة:
+
+| | Cloudflare | مفتوح المصدر |
+|---|---|---|
+| وقت الإعداد | دقائق | ساعات إلى أيام |
+| عبء التشغيل | شبه معدوم | مستمر |
+| التقيّد بالمزود | مرتفع | لا يوجد |
+| التكلفة | مجاني إلى منخفض | تكلفة البنية التحتية |
+| المرونة | منظومة Cloudflare فقط | بلا قيود |
+
+إذا كان القيد هو الخصوصية والاستقلال عن المزودين، أو كنت تشغّل بنية تحتية لا يجوز أن تمر عبر طرف ثالث، فالمسار مفتوح المصدر هو الصحيح. ويستحق WireGuard خصوصًا أن تشغّله مهما كان ما تستخدمه غيره، ففهم البروتوكول مفيد.
+
+وإذا كان القيد هو الوقت وعبء التشغيل، فحزمة Cloudflare تكسب لأسباب عملية. لمن يعمل وحده أو لفريق صغير بلا وظيفة تشغيل مخصصة، المقايضة واضحة.
+
+---
+
+## العيب
+
+كل ما في هذه الحزمة خاص بـ Cloudflare.
+
+قواعد WAF، وسياسات Access، وإعدادات الأنفاق، وقواعد تحديد المعدل: لا شيء منها قابل للنقل. إذا غادرت Cloudflare فستبني هذه الطبقات من الصفر على المنصة الجديدة. لا صيغة تصدير، ولا معيار مفتوح لسياسات Access، ولا مزود Terraform يجعل قواعد WAF لديك تعمل في مكان آخر.
+
+لموقع شخصي أو مجموعة صغيرة من الأدوات الداخلية هذه مقايضة مقبولة. الإعداد بسيط بما يكفي لإعادة بنائه، والتوفير في التشغيل خلال ثلاث أو أربع سنوات كبير.
+
+أما لمؤسسة لديها متطلبات امتثال، أو تحتاج إلى التنقل بين عدة سحابات، فالتقيّد تكلفة حقيقية. البنية التحتية ككود (Terraform مع مزود Cloudflare) تُبقي الإعداد على الأقل تحت التحكم بالإصدارات وقابلًا للمراجعة، لكنه يظل يعمل مع واجهة API الخاصة بـ Cloudflare وحدها.
+
+القاعدة العملية: استخدم Terraform لكل إعدادات Cloudflare من اليوم الأول. الإعداد الموجود في اللوحة فقط ينحرف في الخفاء ويصبح عبئًا عند الانتقال.
+
+---
+
+## المراقبة
+
+تخبرك WAF والحماية من DDoS أن الموقع متاح ومحمي. ولا تخبرك هل يُظهر الكود في متصفح الزائر أخطاء. هذه مسألة منفصلة لا تغطيها Cloudflare.
+
+في wojciech.io هذه الطبقة هي Sentry. ليست منتجًا من Cloudflare، لكن المراقبة تنسجم طبيعيًا مع الاستضافة والأمان، والخطة المجانية تكفي موقعًا بهذا الحجم. لا يعمل SDK إلا في نسخ الإنتاج، ويلتقط الأخطاء غير المعالجة وعينة من قياسات الأداء، ويرسلها إلى لوحة مع تتبع كامل للخطأ.
+
+<Callout type="tip" title="الـ DSN ليس سرًا">
+
+يحدد DSN في Sentry المشروع الذي تنتمي إليه الأحداث الواردة، وهو مصمم ليكون في كود العميل. ما يحتاج إلى حماية هو رمز المصادقة المستخدم وقت البناء لرفع source maps: مكانه متغير بيئة، لا المستودع أبدًا.
+
+</Callout>
+
+القيمة العملية هي نقاء الإشارة. في موقع ثابت لا يوجد كثير مما قد يتعطل، فالخطأ في Sentry حدث حقيقي لا ضجيج. وحين يتعطل شيء، كسكربت طرف ثالث أو واجهة خاصة بمتصفح أو نشر سيئ، يظهر مع تتبع الخطأ بدل انتظار زائر يبلّغ عنه.
+
+---
+
+## ما أستخدمه
+
+في wojciech.io هذه حزمة Cloudflare الفعّالة:
+
+- **Pages**: استضافة الإنتاج، ومعاينات الفروع، ونطاق خاص
+- **قواعد WAF المُدارة**: مفعّلة افتراضيًا عبر DNS مع الوسيط
+- **Bot Fight Mode**: مفعّل
+- **Zero Trust Access**: مستخدم لأداتين داخليتين
+
+المخطط: نفق دائم للوصول إلى التطوير المحلي، بدل الطريقة الحالية، أي تشغيل ngrok عند الحاجة.
+
+استغرق إعداد Access نحو ربع ساعة. وكان WAF وBot Fight Mode بنقرة واحدة. ومنذ تفعيلها كان عبء التشغيل صفرًا.
+
+---
+
+## ختامًا
+
+الانتقال إلى Cloudflare Pages قرار استضافة في الأساس. لكن حزمة الأمان المرافقة له، أي WAF والحماية من DDoS وZero Trust Access وTunnels، هي السبب الأقل وضوحًا للبقاء.
+
+إن كنت على Cloudflare أصلًا، فمعظم هذا متاح الآن. فعّل Bot Fight Mode، وشغّل قواعد WAF المُدارة، وإن كانت لديك أدوات داخلية فأعدّ سياسة Access أساسية. يستغرق معظم ذلك ربع ساعة ولا يكلف شيئًا.
+
+---
+
+**ذو صلة:** [كيف أعدت بناء موقعي بـ Claude Code وCodex](/ar/insights/astro-cloudflare-pages-portfolio-ai-workflow/) · [وكيل GTM للتواصل الخارجي والـ CRM](/ar/insights/how-to-build-gtm-ai-agent-outbound-crm/)
