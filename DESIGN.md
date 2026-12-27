@@ -76,7 +76,8 @@ Newest first. Add to this list when you reject something, so the next session do
 - **2026-12-27, a problem page opens with one object.** The owner turned down the old opening, a heading beside a
   small app screen nobody could read. Now one rendered object that shows the problem without words fills the first
   screen from edge to edge. In the light theme it stands in a real room (plaster wall, concrete floor, sun through a
-  window), because the owner found plain light grey flat; in the dark one it stands on black. The title is short, with
+  window), because the owner found plain light grey flat;
+  the wall behind the words is almost white (about #e8eaea), because a grey one made the page hard to read; in the dark one it stands on black. The title is short, with
   one sentence under it, and on a phone it sits on the wall above the whole object. The objects: a message frozen in ice, a leaking bucket of coins, a sunken step, three
   dials that disagree, a card file that spills, a pocket tool. Each has one lime part. The picture is decoration, so it
   has an empty alt, and it is mirrored for Arabic. Over it stand the title, one sentence and two buttons; the app screen
