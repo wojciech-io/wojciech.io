@@ -1,0 +1,130 @@
+---
+import CTABand from '../ui/CTABand.astro';
+import Layout from '../../layouts/Layout.astro';
+import { APP_COPY, appPage, type AppLocale } from '../../data/apps';
+import { personName } from '../../data/site';
+import { breadcrumbSchema, courseSchema } from '../../data/siteSchema';
+
+const { locale } = Astro.props as { locale: AppLocale };
+const { common: c, lekto: t } = APP_COPY[locale];
+const { base, url, home, layout } = appPage('lekto', locale);
+const name = personName(locale);
+const numbers = ['20', '10', '10', '200+'];
+const schema = [
+  breadcrumbSchema([{ name: 'wojciech.io', url: home }, { name: 'Lekto', url }]),
+  // the lessons are in Polish, whatever the language of the page
+  courseSchema({ name: 'Lekto', url, lang: 'pl', description: t.description }),
+];
+---
+
+<Layout {...layout} schema={schema}>
+  <section class="pg">
+    <div class="wrap">
+      <div class="animate-fade-up mb-4"><span class="kick">{t.kick}</span></div>
+      <h1 class="animate-fade-up t-h1 [animation-delay:60ms] text-[var(--color-text)] max-w-[800px] mb-7">
+        {t.h1[0]}<br>
+        <span class="text-[var(--color-text-muted)]">{t.h1[1]}</span>
+      </h1>
+      <p class="t-lead animate-fade-up [animation-delay:120ms] max-w-[38rem] text-[var(--color-text-muted)] mb-10">{t.lead}</p>
+      <div class="animate-fade-up [animation-delay:180ms] flex flex-wrap gap-3">
+        <a href="#program" class="btnx btnx--lime">{t.see}</a>
+        <a href="mailto:hello@wojciech.io?subject=Lekto" class="btnx btnx--ghost">{t.talk}</a>
+      </div>
+      <div class="animate-fade-up [animation-delay:240ms] mt-12 grid grid-cols-2 sm:grid-cols-4 gap-3">
+        {t.proof.map((label, i) => (
+          <div class="panel px-6 py-5">
+            <p class="t-h2 tabular-nums text-[var(--color-text)]"><span dir="ltr">{numbers[i]}</span> {i < 3 && t.years}</p>
+            <p class="t-caption text-[var(--color-text-dim)] mt-0.5">{label}</p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="pg-sec">
+    <div class="wrap">
+      <p class="kick reveal-up text-[var(--color-text-dim)] mb-3">{c.how}</p>
+      <h2 class="reveal-up t-h2 text-[var(--color-text)] mb-4 max-w-2xl">{t.how[0]}</h2>
+      <p class="t-small reveal-up text-[var(--color-text-muted)] mb-10 max-w-2xl">{t.how[1]}</p>
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-3">
+        {t.workflow.map(([title, body], i) => (
+          <article class="panel reveal-up p-6">
+            <span class="kick text-[var(--color-accent)] mb-3 block">{c.step.replace('{n}', `0${i + 1}`)}</span>
+            <h3 class="t-lead font-medium text-[var(--color-text)] mb-2">{title}</h3>
+            <p class="t-small text-[var(--color-text-muted)]">{body}</p>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section id="program" class="pg-sec">
+    <div class="wrap">
+      <p class="kick reveal-up text-[var(--color-text-dim)] mb-3">{t.program[0]}</p>
+      <h2 class="reveal-up t-h2 text-[var(--color-text)] mb-4">{t.program[1]}</h2>
+      <p class="t-small reveal-up text-[var(--color-text-muted)] mb-10 max-w-2xl">{t.program[2]}</p>
+      <div class="grid md:grid-cols-2 gap-5">
+        {t.series.map(([title, body], i) => (
+          <article class="panel reveal-up p-6 md:p-8">
+            <div class="flex items-start gap-4 mb-4">
+              <span class="t-small shrink-0 flex items-center justify-center w-10 h-10 rounded-[var(--r-xs)] bg-[var(--color-accent-cta)] text-[var(--color-accent-text)] font-semibold">{i + 1}</span>
+              <div>
+                <h3 class="t-lead font-medium text-[var(--color-text)]">{title}</h3>
+                <p class="t-caption text-[var(--color-text-dim)] mt-0.5">{t.seriesNo.replace('{n}', String(i + 1))}</p>
+              </div>
+            </div>
+            <p class="t-small text-[var(--color-text-muted)] mb-4">{body}</p>
+            <div class="flex flex-wrap gap-1.5">
+              {t.chips[i].map((chip) => <span class="tag">{chip}</span>)}
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="pg-sec">
+    <div class="wrap">
+      <p class="kick reveal-up text-[var(--color-text-dim)] mb-3">{t.access[0]}</p>
+      <h2 class="reveal-up t-h2 text-[var(--color-text)] mb-4">{t.access[1]}</h2>
+      <p class="t-small reveal-up text-[var(--color-text-muted)] mb-10 max-w-2xl">{t.access[2]}</p>
+      <div class="grid sm:grid-cols-3 gap-5">
+        {t.plans.map(([plan, price, body], i) => (
+          <div class="panel panel--pad reveal-up">
+            <p class="kick text-[var(--color-accent)] mb-3">{plan}</p>
+            <h3 class="t-h3 text-[var(--color-text)] mb-2">{price}</h3>
+            <p class="t-small text-[var(--color-text-muted)] mb-5">{body}</p>
+            {i === 2
+              ? <a href="mailto:hello@wojciech.io?subject=Lekto Cohort" class="btnx btnx--lime">{t.waitlist}</a>
+              : <span class="tag">{t.soon}</span>}
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <section class="pg-sec">
+    <div class="wrap flex flex-wrap items-center justify-between gap-6">
+      <div class="reveal-up max-w-xl">
+        <p class="kick text-[var(--color-text-dim)] mb-3">{t.teacher[0]}</p>
+        <h2 class="t-h3 text-[var(--color-text)] mb-2">{name}</h2>
+        <p class="t-small text-[var(--color-text-muted)]">{t.teacher[1]}</p>
+      </div>
+      <div class="reveal-up shrink-0">
+        <img src="/images/wojciech-avatar-2026-384.webp" alt={name} width="96" height="96" loading="lazy" class="w-24 h-24 rounded-full object-cover" />
+      </div>
+    </div>
+  </section>
+
+  <section class="pg-sec">
+    <div class="wrap">
+      <h2 class="reveal-up t-h2 text-[var(--color-text)] mb-5">{t.close[0]}</h2>
+      <p class="t-body reveal-up text-[var(--color-text-muted)] mb-8 max-w-xl">{t.close[1]}</p>
+      <div class="reveal-up">
+        <a href="mailto:hello@wojciech.io?subject=Lekto" class="btnx btnx--lime">{t.write}</a>
+      </div>
+    </div>
+  </section>
+
+  <CTABand picture="keys" heading={t.ask[0]} subtext={t.ask[1]} cta={c.book} ctaHref={`${base}/contact/`} ctaSecondary={c.stack} ctaSecondaryHref={`${base}/stack/`} />
+</Layout>

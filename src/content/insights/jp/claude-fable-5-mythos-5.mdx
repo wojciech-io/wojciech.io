@@ -1,0 +1,499 @@
+---
+title: "Claude Fable 5とOpus、Sonnetを自分で比べてみた"
+seoTitle: "Claude Fable 5、Opus 4.8、Sonnet 4.6を自分で比較テスト"
+description: "自分のサイトのリポジトリをFable 5、Opus 4.8、Sonnet 4.6に監査させました。Fableは実在するフェイルオーバーのバグを発見し、Sonnetは見逃しました。点数、費用、修正を紹介します。"
+publishedAt: "2026-06-09"
+updatedAt: "2026-12-22"
+tags:
+  - AI
+  - Claude
+  - AI Systems
+models:
+  - "Claude Fable 5"
+  - "Claude Mythos 5"
+  - "Claude Opus 4.8"
+  - "Claude Sonnet 4.6"
+category: "AI Systems"
+coverType: "launch"
+coverImage: "/images/insights/claude-fable-5-mythos-5.webp"
+featured: false
+draft: false
+locale: "jp"
+translationOf: "claude-fable-5-mythos-5"
+tldr:
+  - "Fable 5とMythos 5は同じモデルです。違うのは安全対策だけ。Fableは注意が必要な話題で静かにOpus 4.8へ切り替わり、Mythosは審査済みのパートナー向けに一部の対策を外して動きます。"
+  - "Fable 5、Opus 4.8、Sonnet 4.6にこのサイトのリポジトリを別々に監査させ、先に自分の手で確かめた6つのバグと照らして採点しました。最も多く見つけたのはFableで、DNSフェイルオーバーの本番バグも含まれます。Opus 4.8はバグ1件あたり3分の1の費用で、ほぼ同じだけ見つけました。Sonnetは見逃しました。修正は公開コミットで、下にリンクがあります。"
+  - "費用はOpus 4.8の2xで、100万トークンあたり入力$10、出力$50です。より少ない手順で仕事を終えるときだけ価値があります。見るのはトークン単価ではなく、結果あたりの費用です。"
+  - "誰もスライドに載せない落とし穴: 静かな切り替えがあると、1つのセッションで2つのモデルが答えることがあります。エージェントをループで動かすなら、どちらが答えたかを記録してください。でないと数字が嘘をつきます。"
+faq:
+  - q: "Claude Fable 5はClaude Mythos 5と同じモデルですか？"
+    a: "はい。基盤のモデルは同じだとAnthropicが認めています。Fable 5は一般向けの版で、注意が必要な話題では静かにOpus 4.8へ切り替わります。Mythos 5は一部の安全対策を外して動き、Project Glasswingを通じた審査済みのサイバー防衛パートナーに限られます。"
+  - q: "Claude Fable 5の料金はいくらですか？"
+    a: "100万入力トークンあたり$10、100万出力トークンあたり$50で、Opus 4.8($5と$25)のちょうど2倍です。Pro、Max、Team、シート制のEnterpriseでは2026年6月22日まで無料で、6月23日から従量課金が始まります。"
+  - q: "Claude Fable 5はOpusやSonnetより優れていますか？"
+    a: "このサイトのリポジトリの監査を、手で確かめた正解表で採点した私のテストでは、11点満点でFable 5が8.5点、Opus 4.8が8.0点、Sonnet 4.6が1点でした。見つけたバグ1件あたりの費用は、$0.11対$0.30でOpus 4.8の圧勝です。結論ではなく、自分で試すための材料として使ってください。"
+  - q: "Fable 5に送ったのに、Opus 4.8が答えたのはなぜですか？"
+    a: "Fable 5は注意が必要な話題を断らず、代わりに静かにOpus 4.8で答えます。Anthropicによると、起きるのはセッションの5%未満です。エージェントのループや自前の評価を動かすなら、どのモデルが答えたかを記録してください。でないと、数字に2つのモデルが混ざります。"
+---
+
+<Callout type="note" title="Artificial AnalysisはIntelligence Index v5.1に移行しました">
+  以下のスコアは、指数の以前の版のものです。v4.3.2では、Claude Opus 5.5が200を超えるモデルの中で1位でした。現在の版であるv5.1では、55点、指数のタスク1件あたり$12.22で、首位は65点のClaude Opus 5.6です。ここの数字を現在の数字と比べる前に、[2026年10月のAIモデル](/jp/insights/ai-models-october-2026-tldr/)をお読みください。
+</Callout>
+
+<Callout type="note" title="このテストのモデルは、すべて後継が出ています">
+  6月以降、AnthropicはClaude Sonnet 5、Fable 5.1、Opus 5.5を公開しました。Artificial AnalysisはIntelligence Index v4.3.2で58点のOpus 5.5を、211モデル中の1位としています。以下の内容は、Fable 5、Opus 4.8、Sonnet 4.6が私のリポジトリをどう扱ったかの記録で、その部分は古くなりません。現在のモデルについては、[Claude Opus 5.5とOpus 5の比較](/jp/insights/claude-opus-5-5-vs-claude-opus-5/)をお読みください。
+</Callout>
+Anthropicは今日、2026年6月9日に、最先端のモデルを2つ公開しました。[Claude Fable 5とClaude Mythos 5](https://www.anthropic.com/news/claude-fable-5-mythos-5)です。片方は誰でも使えます。もう片方は、信頼されたアクセスのプログラムの奥にあります。中身は同じモデルです。
+
+公開の記事は端から端までベンチマークです。それをまとめ直すつもりはありません。私がClaudeで動かしているのは事業であって、順位表ではありません。気になるのは、より強いモデルが、すでに運用している仕組みをどう変えるかだけです。8言語のこのサイト。コンテンツの流れ。CRMに触れるエージェントのループ。自分の仕事での答えを、複製して実行できる証拠と一緒に示します。
+
+<Callout type="note" title="このテストが証明すること、しないこと">
+  **証明すること:** 実在する1つのリポジトリと、手で確かめた正解表で、3つのモデルは大きく違うものを、大きく違う費用で見つけました。その差は、私が何にお金を払うかを変えるほどでした。**証明しないこと:** あなたにとってどのモデルが優れているか。n=1、リポジトリは1つ、作業の種類も1つ、採点は私自身です。現場の強い証拠ではあっても、万能の順位表ではありません。ご自分でも試してください。
+</Callout>
+
+<DataTable
+  columns={[
+    { key: "model", label: "モデル" },
+    { key: "score", label: "点数 / 11", align: "center", mono: true },
+    { key: "cost", label: "費用 / 見つけたバグ", align: "center", mono: true },
+    { key: "verdict", label: "ひとことで" }
+  ]}
+  rows={[
+    { model: "Claude Fable 5", score: "8.5", cost: "$0.30", verdict: "最も多く発見。本番のフェイルオーバーのバグを完全に捉えた唯一のモデル" },
+    { model: "Claude Opus 4.8", score: "8.0", cost: "$0.11", verdict: "バグ1件あたり3分の1の費用でほぼ同じだけ発見。結果あたりでは最安" },
+    { model: "Claude Sonnet 4.6", score: "1", cost: "$0.76", verdict: "大物は見逃したが、正解表にない本物のバグを発見" }
+  ]}
+  highlight={[0]}
+  caption="テスト全体を1つの表にまとめたもの。発見ごとの点数、費用、正確な方法は下にあります。"
+/>
+
+## Fable 5とMythos 5: 2つのモデル、1つの頭脳
+
+名前が物語っています。Anthropicによると、fableはラテン語の*fabula*、「語られるもの」に由来し、ギリシャ語の*mythos*に近い言葉です。根は同じ、仮面は2つ。違いは能力ではありません。モデルに何が許されているかです。
+
+<figure>
+  <ContentImage
+    src="/images/insights/claude-fable-5-anthropic-five.webp"
+    alt="Claude 5世代の公開時のAnthropicの画像: クリーム色の背景に、古い蝶と蛾の挿絵を組み合わせて描いた数字の5"
+    width="1200"
+    height="675"
+    loading="lazy"
+    decoding="async"
+  />
+  <figcaption>公式の公開画像。蝶でできた5です。第5世代、変態、そういうことです。画像: Anthropic。</figcaption>
+</figure>
+
+### 各モデルに許されていること
+
+**Claude Fable 5**は、今日からAPIと全プランで使えます。安全対策は有効です。依頼が注意の必要な話題に当たると、断るのではなく、静かにOpus 4.8で答えます。Anthropicによると、起きるのはセッションの5%未満です。
+
+**Claude Mythos 5**は同じ基盤のモデルで、安全対策の一部を外してあります。Project Glasswingを通じた審査済みのサイバー防衛の担当者に限られ、生物学のプログラムも続く予定です。Anthropicは、これまで作った中で最も強いサイバー分野のモデルだとしています。
+
+<Diagram caption="注意が必要な依頼をFable 5が扱う流れ: 断らず、控えめなモデルに替わるだけ">
+  <Box label="あなたの依頼" />
+  <Arrow label="分類器" />
+  <Box label="安全確認" sub="サイバー · 生物 · 蒸留" variant="accent" />
+  <Arrow label="問題なし" />
+  <Box label="Fable 5が回答" sub="全能力" />
+  <Arrow label="要注意" dashed />
+  <Box label="Opus 4.8が回答" sub="切り替え、拒否なし" variant="muted" />
+</Diagram>
+
+### APIで開発している人にとっての意味
+
+APIで開発する人すべてに関わる公開内容は、この1点です。静かな切り替えは、きっぱり断られるより使い心地がよいものです。同時に、1つのセッションで2つの違うモデルが答えうるということでもあります。評価やエージェントのループを動かすなら、どちらが答えたかを記録してください。でないと、数字に2つのモデルが静かに混ざります。
+
+<figure>
+  <ContentImage
+    src="/images/insights/claude-fable-5-anthropic-benchmarks.webp"
+    alt="Claude Mythos 5とFable 5を、Claude Opus 4.8、GPT 5.5、Gemini 3.1 Proと比べたAnthropicの公式の表。エージェントによるコーディング、知識労働、ツールの利用、法務、生物学、サイバーセキュリティ"
+    width="1400"
+    height="1545"
+    loading="lazy"
+    decoding="async"
+  />
+  <figcaption>Anthropicの公開時の表: SWE-Bench Proで80.3%、ExploitBenchで78%、ほぼすべての行で首位。提供元のベンチマークによる提供元の数字です。私のリポジトリでの数字は下にあります。図: Anthropic。</figcaption>
+</figure>
+
+## ここでClaudeがすでに動かしているもの
+
+Fableが何を変えるかの前に、変わる対象を示します。このサイトは会社案内ではありません。仕組みであり、Claudeはその荷重を支える部分です。
+
+AstroとCloudflareで動き、サーバーはなく、世話も要りません。私が作ったDeepLの流れを通じて8言語で公開しています。ブランド名を守る層があるので、翻訳で「Opus」が普通の名詞に変わることはありません。この流れで、7つの言語に89本の翻訳記事ができ、そのすべてがこのリポジトリのcontent collectionsにあるので、数えられます。見つけてもらうための層`llms.txt`も最新に保ち、モデルが仕事を見つけられるようにしています。どれもデモではありません。このページの裏のリポジトリにあります。
+
+### 数字で見るこのサイト
+
+<DataTable
+  columns={[
+    { key: "metric", label: "指標", mono: true },
+    { key: "value", label: "値", align: "center", mono: true },
+    { key: "note", label: "" }
+  ]}
+  rows={[
+    { metric: "言語", value: "8", note: "ENと他の7言語、原文1回の編集から" },
+    { metric: "ビルドしたページ", value: "180", note: "どのデプロイもCIを通過" },
+    { metric: "テスト", value: "560", note: "スキーマ、リンク、ビルド" },
+    { metric: "サーバー", value: "0", note: "Cloudflare上のAstro、サーバーレス" }
+  ]}
+  caption="今日の時点のサイトのビルド。リポジトリを複製すれば、同じ数字が出ます。"
+/>
+
+## 実際の仕事1つ、8言語、1回のセッション
+
+このページの下にある料金の比較は、今日、一気に作りました。私が言っているのはこういう仕事です。
+
+1. **編集は1回、英語で。** 料金の比較を、基準の言語で一度だけ、唯一の正しい情報源として書きました。
+2. **再翻訳ではなく、狙った差し込み。** スクリプトが新しい部分だけを7言語に翻訳し、正しい見出しの下に入れました。手で直してあった既存の翻訳には触れていません。
+3. **公開の記事が見せない部分。** 4回やり直しました。DeepLは「credits」を映画のクレジット、「model card」をRPGのキャラクターシート、「$5 input, $25 output」を売買の価格と読みました。私は全行を読んで意味を直しました。量をこなしたのはモデル、判断したのは私です。
+4. **公開。** ビルドは成功、テストは560件、mainにpush。8言語がそろいました。1回のセッションです。
+
+> 翻訳ツールは8言語を数秒で処理しました。そして意味を4回間違えました。どちらも驚くことではなく、どちらも仕事のうちです。より強いモデルはその境目を動かします。やり直しが減り、後始末に使う判断も減ります。
+
+## Claude Fable 5が耐えるべき3つの場: チャット、エージェント、コード
+
+モデルは同じ、仕事は大きく違う3つです。チャット画面での素早い判断。Coworkのエージェントによる長い多段の作業。このリポジトリのコード。失敗の仕方はそれぞれ違い、3つすべてで持ちこたえて初めて、最先端のモデルに払う価値が出ます。
+
+<ToolCard
+  cols={3}
+  title="場ごとに実際の仕事を1つ"
+  caption="同じモデルが3つの違う仕事に強くなければならず、壊れ方もそれぞれ違います。"
+  items={[
+    { icon: "chat", name: "Chat", description: "問い合わせのリードを私のICPで採点し、2行の書き出しを作る。1回の応答での判断力と簡潔さを試す。", meta: "合格: 私が実際に送る書き出し" },
+    { icon: "cowork", name: "Cowork", description: "LinkedInのURLを5つ取り、それぞれ情報を補い、個別のシーケンスを書き、CRMに記録する。多くの手順でずれずにツールを使い続けられるかを試す。", meta: "合格: 作り話の項目がゼロ、CRMの行が正しい" },
+    { icon: "code", name: "Claude Code", description: "このリポジトリ全体でcontent collectionを書き直し、ビルドを通し続ける。最初の編集だけでなく、最後まで複数ファイルの文脈を保てるかを試す。", meta: "合格: テストが通り、ビルドに問題なし" }
+  ]}
+/>
+
+証拠があるのはコードの場です。ここで動いていて、数字も公開されています。モデルを正直に比べるため、Claudeに小さな検証用プログラムを作らせました。同じプロンプト、全モデル、実際の応答時間、トークン、費用です。
+
+```js
+// 同じプロンプト、全モデル、実際の数字
+for (const test of TESTS) {
+  for (const model of MODELS) {
+    const res = await callModel(model, test.prompt, test.maxTokens);
+    const pass = test.grade ? (test.grade(res.text) ? "PASS" : "FAIL") : "--";
+    const usd = cost(model, res.inTok, res.outTok);
+    log(model, pass, res.ms, res.inTok, res.outTok, usd);
+  }
+}
+```
+
+<Callout type="note" title="ここで本物なのは">
+  検証用プログラム、作業、採点は実行できます。リポジトリを複製してプロンプトを走らせてください。以下の数字は、6月10日と11日に行った、余計なものを除いた画面なしの実行3回のもので、先に手で確かめた正解表で採点しました。借りてきたベンチマークはなく、すべて私のものです。
+</Callout>
+
+## 最初の証拠: Fable 5がフェイルオーバーの実在するバグを見つけた
+
+3モデルの全数字は、2つ下の章にあります。準備だけですでに元が取れました。公平なテストには正解表が必要だからです。
+
+このリポジトリの監査でモデルを採点するには、まず実際に何が悪いのかを知らなければなりません。そこで初日に、Fable 5をサイトの裏の基盤に向かわせました。フェイルオーバーのworker、GitHub Actionsの非常口、Terraformです。戻ってきた6つの発見は、どれもコードを1行ずつ追って確かめられました。そのうち1つは、日付を待つだけの本番障害でした。
+
+### ループはこう回るはずだった
+
+このサイトを見守る監視は、本番のドメイン`wojciech.io`の状態を調べます。フェイルオーバーの後、そのドメインは予備を指します。つまり実際の障害の間、監視は元気な予備を見て、障害は終わったと判断し、DNSを壊れた本系に戻していたはずです。5分後にまたフェイルオーバー。障害が続く限り、サイトは5分おきに動いたり止まったりを繰り返すところでした。
+
+<Diagram caption="実際の障害で、私の監視が繰り返していたはずのループ">
+  <Box label="本系が停止" />
+  <Arrow label="監視" />
+  <Box label="予備へフェイルオーバー" variant="accent" />
+  <Arrow label="次の確認" />
+  <Box label="ドメインは正常に見える" sub="表示しているのは予備" />
+  <Arrow label="復旧" dashed />
+  <Box label="また壊れた本系へ" variant="muted" />
+</Diagram>
+
+### 修正は公開リポジトリに
+
+修正は同じ日に公開しました。監視はDNSを戻す前に本系のオリジンを直接確認し、応答がなければ予備のままにします。中心の部分を、[公開リポジトリのコミットe734c2f](https://github.com/wojciech-io/wojciech.io/commit/e734c2f0585771000ab080649db2558f95788c4c)から載せます。私の言葉を信じる代わりに、全行を読めます。
+
+```diff
+-  } else if (healthy && !onPrimary) {
+-    await updateDns(env, CF_PAGES_HOSTNAME);
+-    console.log(`RESTORE -> CF Pages: ${CF_PAGES_HOSTNAME}`);
++  } else if (!onPrimary) {
++    // フェイルオーバー後のドメインは予備を表示するため、その状態からは
++    // 本系のことは何も分からない。本系のオリジン自体が応答するときだけ
++    // 復旧する。そうしないと、本系が止まっている間、
++    // cronのたびにDNSが行き来する。
++    const primaryHealthy = await checkHealth(`https://${CF_PAGES_HOSTNAME}`);
++    if (primaryHealthy) {
++      await updateDns(env, CF_PAGES_HOSTNAME);
++      console.log(`RESTORE -> CF Pages: ${CF_PAGES_HOSTNAME}`);
++    } else {
++      console.log(`HOLD: serving backup, primary still unhealthy`);
++    }
+```
+
+<Callout type="note" title="最初の3回の実行はごみ箱行き">
+  普段のClaude Codeには、プラグインとMCPの連携が約90あります。その環境では、監査のセッションが何度も、あるプラグインが差し込んだSpotify広告の作業に流れ、何も監査しませんでした。その実行は捨て、余計なものを除いてテストを作り直しました。プラグインはゼロ、メモリもゼロ、1つのコミットの新しい複製、画面なしの実行、同じプロンプトです。普段の環境でエージェントを測っているなら、プラグインも一緒に測っています。
+</Callout>
+
+## Fable 5、Opus 4.8、Sonnet 4.6の比較: 1つの正解表と数字
+
+実行は余計なものを除いた環境で行いました。1つのコミットの同じ複製、同じプロンプト、同じ読み取り専用ツールの制限で、Fable 5、Opus 4.8、Sonnet 4.6を1回ずつです。正解表は、どのモデルも始まる前に私がコードで確かめた6つのバグで、深刻さで重みを付けて合計11点です。点を得るには、ファイル名だけでなく仕組みを言い当てる必要があります。
+
+<Screenshot
+  src="/images/insights/claude-fable-5-arena-prompt.webp"
+  width={2360}
+  height={1748}
+  alt="テストの準備: ツールの一覧を固定したclaude -pコマンドと、全モデルが一字一句同じものを受け取ったR1の監査プロンプトの全文"
+  url="~/claude-arena"
+  caption="説明ではなく、実際の実行です。プロンプトは1つ、コミット612c367の同じ複製、MCPなし、プラグインなし、メモリなし。どのモデルも、まさにこれを受け取りました。"
+/>
+
+<DataTable
+  columns={[
+    { key: "finding", label: "確認済みの発見(重み)" },
+    { key: "fable", label: "Fable 5", align: "center", mono: true },
+    { key: "opus", label: "Opus 4.8", align: "center", mono: true },
+    { key: "sonnet", label: "Sonnet 4.6", align: "center", mono: true }
+  ]}
+  rows={[
+    { finding: "フェイルオーバーの往復: 確認の対象が本系のオリジンではなく本番ドメイン (3)", fable: "3", opus: "3", sonnet: "0" },
+    { finding: "workerとworkflowで「正常」の定義が違う: workerは404を通し、workflowは落とす (2)", fable: "2", opus: "2", sonnet: "1" },
+    { finding: "本系のホスト名が3か所に直書き (2)", fable: "2", opus: "1.5", sonnet: "0" },
+    { finding: "DNSレコードがTerraformの外、状態の保存先はローカル (2)", fable: "1", opus: "1", sonnet: "0" },
+    { finding: "環境変数の値が公開IaCに固定 (1)", fable: "0.5", opus: "0.5", sonnet: "0" },
+    { finding: "_redirectsに言語の古いコメント (1)", fable: "0", opus: "0", sonnet: "0" },
+    { finding: "11点満点の点数", fable: "8.5", opus: "8.0", sonnet: "1" }
+  ]}
+  highlight={[6]}
+  caption="どの発見も、モデルを動かす前に私がコードで確認しました。作り話のリスクは1点の減点でしたが、作り話をしたモデルはありませんでした。"
+/>
+
+<DataTable
+  columns={[
+    { key: "metric", label: "指標" },
+    { key: "fable", label: "Fable 5", align: "center", mono: true },
+    { key: "opus", label: "Opus 4.8", align: "center", mono: true },
+    { key: "sonnet", label: "Sonnet 4.6", align: "center", mono: true }
+  ]}
+  rows={[
+    { metric: "費用、USD", fable: "2.57", opus: "0.86", sonnet: "0.76" },
+    { metric: "かかった時間", fable: "7m 18s", opus: "3m 39s", sonnet: "4m 37s" },
+    { metric: "エージェントのターン数", fable: "32", opus: "22", sonnet: "40" },
+    { metric: "1点あたりの費用", fable: "$0.30", opus: "$0.11", sonnet: "$0.76" }
+  ]}
+  highlight={[3]}
+  caption="大事なのは1点あたりの費用の行です。トークンは入力、見つけたバグが出力です。Opus 4.8は、バグ1件あたり3分の1の費用で、Fableとほぼ同じだけ見つけました。"
+/>
+
+結論は順位表ほどすっきりしません。最も多く見つけたのはFable 5です。11点中8.5点で、往復、食い違う2つの「正常」の定義、ばらばらのホスト名という、フェイルオーバーの層全体を押さえた唯一のモデルです。ただし、立ち止まるべきはOpus 4.8の結果です。Fableに半点差の8.0点を、$2.57に対して$0.86で取りました。見つけたバグ1件あたり、Fableの$0.30に対して$0.11です。Fableの半額のモデルが、Fableの見つけたほぼすべてを、結果あたり3分の1の費用で捉えました。Sonnet 4.6は往復にまったく気づきませんでしたが、それでも動かした価値はありました。正解表の外で最も役に立つ発見をしたからです。もう誰も保守していない古いVercelアプリに、静かに回されていた登録用のエンドポイントです。
+
+自分の環境について、正直な注意を1つ。公開日の朝、APIで使えたのは古いOpus 4.6だけだったので、最初のテストはそれを採点しました。11点中4.5点。往復は捉えましたが、周りの運用の層は見えていませんでした。その後、Fableの価格の比較対象である現行のOpus 4.8で全部やり直しました。まったく同じプロンプトで4.5から8.0に伸びたこと自体が、1つのデータです。上の数字はすべて4.8のものです。
+
+順位表が決して載せない正直な話をもう1つ。3つのモデルはどれも、正解表で私がはっきり誤検知とした項目を指摘しました。私は言語の一覧が1つのファイルにまとまっていると信じていました。モデルは、5か所で別々に宣言されていると言いました。調べたら、モデルが正しく、正解表が間違っていました。テストが試験官を監査したのです。
+
+### 正解表の外で各モデルが見つけたもの
+
+点数の表が数えるのは、正解表にあったものだけです。でもどのモデルも、私が書いていなかった、確認済みの本物の発見をしています。加点はしません。1つではなく3つのモデルを動かす理由が、ここにあります。
+
+<DataTable
+  columns={[
+    { key: "model", label: "モデル" },
+    { key: "finding", label: "正解表の外の発見(確認済み)" },
+    { key: "impact", label: "影響" }
+  ]}
+  rows={[
+    { model: "Fable 5", finding: "Azureの予備はdistだけ。フェイルオーバー後はAPIルートもリダイレクトもセキュリティヘッダーもない", impact: "部分的な障害: サイトは表示されるが、フォームとヘッダーが消える" },
+    { model: "Fable 5", finding: "環境変数の違う2つのデプロイ経路が競合", impact: "CIとWranglerの設定が静かにずれる" },
+    { model: "Fable 5", finding: "middlewareのCSPとPagesの設定がすでに食い違い(片方にPostHogがない)", impact: "一部のページで解析が動かない" },
+    { model: "Opus 4.8", finding: "Azureの予備は、環境変数のない素のビルドから週1回作り直し", impact: "フェイルオーバーで、1週間前の別のビルドのサイトが出ることがある" },
+    { model: "Opus 4.8", finding: "CloudflareのアカウントIDが5つのデプロイジョブに直書き", impact: "1つのIDを5回貼り付け、まとめて替える場所がない" },
+    { model: "Sonnet 4.6", finding: "登録用のエンドポイントが、誰も保守しない古いVercelアプリへ転送", impact: "登録者が、動いていない仕組みに静かに落ちる" },
+    { model: "Sonnet 4.6", finding: "crypto.tsが3つのアプリに重複、2つは完全に同一", impact: "片方を直し、もう片方を忘れ、食い違ったまま公開" }
+  ]}
+  caption="この表の発見は、すべてコードで確認済みです。登録用のエンドポイントは、テスト全体で最も役に立つ発見で、点数が最も低いモデルが見つけました。"
+/>
+
+### 発見の中身だけでなく、報告書の読み心地
+
+夜の11時に2,000語の監査を読み、修正を出すかどうか決めるときの感じは、数字では伝わりません。各報告書の冒頭を、モデルが書いたそのままの形で、請求額を添えて載せます。
+
+<Screenshot
+  src="/images/insights/claude-fable-5-report-fable.webp"
+  width={2360}
+  height={1086}
+  alt="Fable 5の監査報告書の冒頭: 自分が書き換えるホスト名を調べるフェイルオーバーのWorkerから始まり、正確なファイルと行を挙げ、深刻度はHigh。11点中8.5点、費用$2.57"
+  url="results/fable5-AUDIT.md"
+  caption="Fable 5は最も怖いバグから始め、正確な行を引用しています。"
+/>
+
+<Screenshot
+  src="/images/insights/claude-fable-5-report-opus.webp"
+  width={2360}
+  height={1138}
+  alt="Opus 4.8の監査報告書の冒頭: 同じフェイルオーバーの往復を発見し、本系のオリジンではなく稼働中のDNSの向き先と照らして説明。11点中8.0点、費用$0.86"
+  url="results/opus48-AUDIT.md"
+  caption="Opus 4.8も同じ往復を、半分の時間と3分の1の費用で見つけました。"
+/>
+
+<Screenshot
+  src="/images/insights/claude-fable-5-report-sonnet.webp"
+  width={2360}
+  height={1086}
+  alt="Sonnet 4.6の監査報告書の冒頭: Risk 1はPostHogを止めるCSPのずれで、フェイルオーバーの往復は出てこない。11点中1点、費用$0.76"
+  url="results/sonnet46-AUDIT.md"
+  caption="Sonnet 4.6、同じプロンプト。Risk 1に何が書かれていないかを見てください。往復は報告書に一度も出てきません。11点中1点の理由が、この画面でそのまま分かります。"
+/>
+
+並べて読むのが、差を感じる一番早い方法です。第一印象に加えて、各報告書の4つの質を1から5で採点しました。
+
+<DataTable
+  columns={[
+    { key: "quality", label: "報告書の質" },
+    { key: "fable", label: "Fable 5", align: "center", mono: true },
+    { key: "opus", label: "Opus 4.8", align: "center", mono: true },
+    { key: "sonnet", label: "Sonnet 4.6", align: "center", mono: true }
+  ]}
+  rows={[
+    { quality: "ファイルと行の正確さ", fable: "5", opus: "5", sonnet: "4" },
+    { quality: "深刻度の正確さ", fable: "5", opus: "5", sonnet: "3" },
+    { quality: "簡潔さ", fable: "4", opus: "5", sonnet: "4" },
+    { quality: "提案の実行しやすさ", fable: "5", opus: "4", sonnet: "4" }
+  ]}
+  caption="私の主観による採点です。FableとOpus 4.8はどちらもコードをそのまま引用し、深刻度も正しく判断しました。より少ないターンで引き締まった文を書いたのはOpusです。Sonnetは1件の深刻度を大げさに見ましたが、修正の手順は最も明快でした。"
+/>
+
+<Callout type="note" title="自分でもう一度実行するための材料">
+  モデル: `claude-fable-5`、`claude-opus-4-8`、`claude-sonnet-4-6`(版による伸びの説明用に`claude-opus-4-6`も)、それぞれ画面なしの`claude -p`を1回。土台: このリポジトリの[コミット612c367](https://github.com/wojciech-io/wojciech.io/commit/612c367)、同じ複製。環境: 空のMCP設定、プラグインなし、メモリなし、読み取り専用のツールとファイル1つへの書き込み。プロンプト: 設計を監査し、上位5つのリスクをファイルと仕組みとともに挙げ、報告書を書く。正解表: 先にコードで確認した6つの発見、深刻さで重みを付けて11点。仕組みを言わずファイルだけ挙げても0点です。
+</Callout>
+
+どのモデルをいつ使うかを、1つの表で。
+
+<DataTable
+  columns={[
+    { key: "kiedy", label: "場面" },
+    { key: "model", label: "私の選択" },
+    { key: "czemu", label: "理由" }
+  ]}
+  rows={[
+    { kiedy: "事業が頼る仕組みの監査", model: "Fable 5", czemu: "フェイルオーバーの層を端から端まで押さえた。本番障害に比べれば2xの価格は誤差" },
+    { kiedy: "予算が大事な日々のエージェント作業", model: "Opus 4.8", czemu: "バグ1件あたり3分の1の費用で、Fableの8.5に対し8.0。1点あたり$0.11で最安" },
+    { kiedy: "具体的なコードの問題を速く安く確認", model: "Sonnet 4.6", czemu: "最も怖いバグは見逃したが、正解表の外で最も役に立つ発見をした" }
+  ]}
+  caption="1回のテストを終えた時点での、私の使い分けです。あなたのリポジトリでは結果が違うかもしれません。"
+/>
+
+## 私にとって、Fable 5が値段に見合うところ
+
+「賢さ」ではありません。1つだけ、筋を見失わないことです。
+
+私が動かすエージェントのループは、どれも同じ形で死にます。手順Nでモデルが文脈を失い、作り話を始めます。私の翻訳の流れは、記事の全ブロックを翻訳、復元、組み立てに通し、それを7言語分繰り返します。情報を補うループは、多くの手順でCRMに触れます。このずれが、私の払う税金です。今はやり直すか、今朝4回したように全行を手で読むことで払っています。
+
+### 確かめたい主張：長い作業
+
+Fableの一番の売りは、まさにこの失敗に向けたものです。何百万トークンにわたって文脈を保ち、長い作業を筋を失わずに終えること。最も派手な証拠はStripeで、5000万行のRubyのコードベース全体を1日で移行しました。Anthropicによれば、手作業ならチームで2か月かかる仕事です。確かめられる形の証拠は、コーディングの評価です。
+
+<DataTable
+  columns={[
+    { key: "model", label: "モデル" },
+    { key: "score", label: "SWE-Bench Pro", align: "center", mono: true }
+  ]}
+  rows={[
+    { model: "Fable 5", score: "80.3%" },
+    { model: "Opus 4.8", score: "69.2%" }
+  ]}
+  highlight={[0]}
+  caption="公開時の資料の数字なので、自分の仕事で確かめるまでは主張として扱ってください。引用したのは、長いコーディング作業がまさに私のリポジトリの求めるものだからで、私が再現したからではありません。"
+/>
+
+これが私の仕事でも成り立つなら、得られるのはきれいな出力ではありません。3回が1回になることです。変わるのは結果あたりの費用で、公開の内容のうち私の損益に触れる数字はそれだけです。
+
+## Fable 5の料金: Opus 4.8の2xと、落とし穴
+
+6月23日に従量課金が始まると、Fable 5とMythos 5の定価はどちらも100万入力トークンあたり$10、100万出力トークンあたり$50です。$5と$25のOpus 4.8のちょうど2倍です。私の見積もりではなく、公表された定価です。
+
+<DataTable
+  columns={[
+    { key: "metric", label: "" },
+    { key: "fable", label: "Fable 5 / Mythos 5", align: "center", mono: true },
+    { key: "opus", label: "Opus 4.8", align: "center", mono: true }
+  ]}
+  rows={[
+    { metric: "入力トークン、100万あたり", fable: "$10", opus: "$5" },
+    { metric: "出力トークン、100万あたり", fable: "$50", opus: "$25" },
+    { metric: "Opusに対する倍率", fable: "2x", opus: "1x" },
+    { metric: "無料期間の終わり", fable: "6月23日", opus: "該当なし" },
+    { metric: "Opus 4.8への静かな切り替え", fable: "セッションの<5%", opus: "該当なし" }
+  ]}
+  caption="公表された定価。Fable 5の費用はOpus 4.8のちょうど2倍です。上乗せ分で買うのは最先端の能力です。"
+/>
+
+2xの価値があるかを決める数字は、どの料金ページにもありません。完成した結果あたりの費用です。トークン単価が2倍でも、長い作業を半分の手順で終えるモデルなら、結果あたりでは安くなることがあります。上の検証用プログラムが測っているのは、まさにそれです。
+
+## Fable 5の最初の48時間で出てきたもの
+
+公開は昨日でしたが、役に立つ材料がもう積み上がっています。リンクの寄せ集めではなく、私が実際に開いて最後まで読んだものの短い一覧です。
+
+<ToolCard
+  cols={3}
+  title="公開後、時間をかける価値があるもの"
+  caption="すべて6月10日に私が開いて確認しました。この一覧にあるものは、私が読んだか見たものです。"
+  items={[
+    { name: "Simon Willisonの第一印象", description: "5.5時間の実地テスト。評価は、遅くて高いが何でも片付けていく怪物。私の数字とも合います。", href: "https://simonwillison.net/2026/Jun/9/claude-fable-5/", tags: ["実地"] },
+    { name: "GitHub CopilotのFable 5", description: "公開日からCopilotで一般提供。すでに使っているエディターで試す一番早い方法です。", href: "https://github.blog/changelog/2026-06-09-claude-fable-5-is-generally-available-for-github-copilot/", tags: ["GitHub"] },
+    { name: "API移行のページ", description: "モデルのID、切り替えの仕組み、新しい拒否の信号。エージェントのループが分類器に出会う前に読んでください。", href: "https://platform.claude.com/docs/en/about-claude/models/introducing-claude-fable-5-and-claude-mythos-5", tags: ["文書"] },
+    { name: "時期についてのTechCrunchの記事", description: "議論の面から: 能力が危険になりつつあるとAnthropicが警告した数日後の、最も高性能な公開モデル。", href: "https://techcrunch.com/2026/06/09/anthropics-claude-fable-5-is-a-version-of-mythos-the-public-can-access-today/", tags: ["報道"] },
+    { name: "Lennyの製品レビュー", description: "新しいモデルの優れた点とひどく外す点を、ベンチマークではなく製品の側から。", href: "https://www.lennysnewsletter.com/p/claude-fable-5-review-what-the-new", tags: ["レビュー"] },
+    { name: "流出したシステムプロンプト", description: "120,000文字の指示が、1日のうちにGitHubに。モデルがあなたと話す前に何を言われているかを読めます。", href: "https://github.com/elder-plinius/CL4R1T4S/blob/main/ANTHROPIC/CLAUDE-FABLE-5.md", tags: ["GitHub"] }
+  ]}
+/>
+
+## 無料期間にやること
+
+Fable 5は、Pro、Max、Team、シート制のEnterpriseで6月22日まで無料で、その後は利用クレジットに移ります。この無料期間は、メーターが回り始める前に実際の仕事で試せる2週間です。
+
+<DoDont
+  do={[
+    "無料期間に、一番難しい実際の仕事でFable 5を試す",
+    "エージェントのループで切り替えが起きたら、どのモデルが答えたかを記録する",
+    "トークン単価ではなく、完成した結果あたりの費用を測る",
+    "公開日の数字を信じる前に、自分の評価をもう一度走らせる"
+  ]}
+  dont={[
+    "公開時のベンチマークを、自分で測ったかのように語る",
+    "30日間の保存方針を読まずに、Mythos級の出力を何かにつなぐ",
+    "安全対策が正当な依頼を止めることはないと思い込む",
+    "6月23日まで待ってから、クレジットがかかると文句を言う"
+  ]}
+/>
+
+あなたも試しているなら、何が壊れたか教えてください。公開の記事には決して載らない部分です。
+
+## FAQ: Claude Fable 5とMythos 5
+
+### Claude Fable 5はClaude Mythos 5と同じモデルですか？
+
+はい。基盤のモデルは同じだとAnthropicが認めています。違うのは安全対策です。Fable 5は一般向けの版で、注意が必要な話題では静かにOpus 4.8へ切り替わります。Mythos 5は一部の安全対策を外して動き、Project Glasswingを通じた審査済みのサイバー防衛パートナーに限られます。
+
+### Claude Fable 5の料金はいくらですか？
+
+100万入力トークンあたり$10、100万出力トークンあたり$50で、Opus 4.8($5と$25)のちょうど2倍です。Pro、Max、Team、シート制のEnterpriseでは2026年6月22日まで無料で、6月23日から従量課金が始まります。
+
+### Claude Fable 5はOpusやSonnetより優れていますか？
+
+このサイトのリポジトリの監査を、手で確かめた正解表で採点した私のテストでは、11点満点でFable 5が8.5点、Opus 4.8が8.0点、Sonnet 4.6が1点で、フェイルオーバーの層全体を押さえたのはFable 5だけでした。見つけたバグ1件あたりの費用では、3分の1の価格でほぼ同じ点数を取ったOpus 4.8が、$0.11対$0.30と大差で勝ちました。Anthropic自身の代表的な数字はSWE-Bench Proで、Fable 5が80.3%、Opus 4.8が69.2%です。どれも結論ではなく、自分で試すための材料として使ってください。
+
+### Fable 5に送ったのに、Opus 4.8が答えたのはなぜですか？
+
+Fable 5は注意が必要な話題を断らず、代わりに静かにOpus 4.8で答えます。Anthropicによると、起きるのはセッションの5%未満です。エージェントのループや自前の評価を動かすなら、どのモデルが答えたかを記録してください。でないと、数字に2つのモデルが混ざります。
+
+## 出典と参考資料
+
+<ToolCard
+  cols={3}
+  title="一次資料"
+  caption="Anthropic自身のページと、公開日に引用された第三者の評価。"
+  items={[
+    { name: "公開の発表", description: "Fable 5とMythos 5についてのAnthropicの記事全文。", href: "https://www.anthropic.com/news/claude-fable-5-mythos-5", tags: ["Anthropic"] },
+    { name: "システムカード", description: "主張の裏にある安全性と能力のテストの詳細。", href: "https://anthropic.com/claude-fable-5-mythos-5-system-card", tags: ["安全性"] },
+    { name: "Project Glasswing", description: "米国政府とのサイバー防衛の協力。", href: "https://www.anthropic.com/glasswing", tags: ["サイバー"] },
+    { name: "Mythos Previewのサイバー分野の更新", description: "サイバー能力の伸びについての以前の報告。", href: "https://red.anthropic.com/2026/mythos-preview/", tags: ["レッドチーム"] },
+    { name: "Cognition FrontierCode", description: "Fable 5が首位と報じられているコーディングの評価。", href: "https://cognition.ai/blog/frontier-code", tags: ["評価"] },
+    { name: "裏付けとなる生物学の研究", description: "Mythosの仮説を支えるものとして引用された独立の研究。", href: "https://www.biorxiv.org/content/10.64898/2026.03.12.711259v1", tags: ["科学"] }
+  ]}
+/>
+
+現場での背景を知りたい方のために、[Claude CodeをGTMエージェントの構成として動かす話](/jp/insights/claude-code-vs-clay/)と、[私が本番で実際に使っているAIツールの構成](/jp/insights/ai-production-stack/)も書いています。原則はここと同じです。モデルは1つの層で、周りの仕組みこそが仕事です。
+

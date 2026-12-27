@@ -835,7 +835,7 @@ export function everyLanguageAlternates(path: string) {
 }
 
 /**
- * The hreflang set of a page that exists in English and Arabic only (/now/, /apps/notchcue/). Both
+ * The hreflang set of a page that exists in English and Arabic only (/now/). Both
  * versions give the same set; before 17.12.2026 only the Arabic one did, and a link that is not returned is ignored.
  */
 export function englishArabicAlternates(path: string) {
