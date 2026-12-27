@@ -82,7 +82,7 @@ export const MAGNET_UI: Record<MagnetLang, MagnetUi> = {
     gets: 'Co dostajesz',
     getFiles: 'Pobierz pliki',
     files: 'Pliki',
-    gateText: 'Zapisz się na AI Espresso, mój newsletter na dni robocze, a pliki otworzą się na tej stronie.',
+    gateText: 'Zapisz się na AI Espresso, mój newsletter wysyłany w dni robocze, a pliki pojawią się na tej stronie.',
     email: 'Adres e-mail',
     placeholder: 'ty@firma.pl',
     honeypot: 'Zostaw to pole puste',
