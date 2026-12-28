@@ -1,141 +1,143 @@
 import './broken.css';
-import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
-import { PROBLEMS, SOLUTION } from './data/broken';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { PROBLEMS, SOLUTION, type Chart, type Figure, type Problem } from './data/broken';
+import { BK_DEFS, BK_MODELS } from './data/broken-models';
 
-/* Six problems, one at a time. Each is a scene of two panels, Today and After the fix: a small drawing, one large figure
-   and one sentence. The figures are an example and the first panel says so. Beside the scene stand the name of the
-   problem, what is done with it and the link to its page.
-   All six scenes are in the page from the start, so every language gets them from the build. On a computer one is shown
-   and the bars and the two arrows change it; on a phone they are a row you swipe, and the same controls scroll it. */
+/* Six problems by name. The visitor picks one and its scene opens: the figure today and after the fix in one measure, the
+   object of the problem on a lit stage, a small chart and a card with the one decision. On a computer the names are a list
+   beside the stage; on a phone the scene opens under its name. All six scenes are in the page from the start, so every
+   language gets them from the build and the first one reads with scripts off. The figures are an example and the scene says so. */
 
-type Scene = { today: [ReactNode, string, string]; fixed: [ReactNode, string, string] };
+const Fig = ({ f }: { f: Figure }) => <><b>{f[0]}</b><span>{f[1]}</span></>;
 
-const Pill = ({ as, children }: { as?: 'ghost' | 'lime'; children: string }) => <span className={as ? `brk-pl is-${as}` : 'brk-pl'}>{children}</span>;
-const Col = ({ v, h, l, dots = 0, lime }: { v: string; h: number; l: string; dots?: number; lime?: boolean }) => (
-  <div>
-    <b>{v}</b>
-    <i className={lime ? 'is-lime' : undefined} style={{ height: `${h}cqw` }}>{Array.from({ length: dots }, (_, i) => <u key={i} />)}</i>
-    <small>{l}</small>
-  </div>
+const curve = (d: number[], max: number) => d.map((v, i) => {
+  const x = i * 50, y = 100 - (100 * v) / max;
+  if (!i) return `M0 ${y.toFixed(1)}`;
+  const py = 100 - (100 * d[i - 1]) / max;
+  return `C${x - 29} ${py.toFixed(1)} ${x - 21} ${y.toFixed(1)} ${x} ${y.toFixed(1)}`;
+}).join(' ');
+
+function Plot({ c }: { c: Chart }) {
+  if (c.k === 'line') {
+    const last = c.today[c.today.length - 1], top = (v: number) => `${100 - (100 * v) / c.max}%`;
+    return (
+      <div className="bk-ln">
+        <div className="bk-ln__y"><span>{c.max}</span><span>{c.max / 2}</span><span>0</span></div>
+        <div className="bk-ln__p">
+          <svg viewBox="0 0 300 100" preserveAspectRatio="none">
+            <path className="is-rule" d="M0 0H300M0 50H300M0 100H300" />
+            <path className="is-area" d={`${curve(c.today, c.max)}V100H0Z`} />
+            {c.limit && <path className="is-limit" d={`M0 ${100 - (100 * c.limit) / c.max}H300`} />}
+            <path className="is-today" d={curve(c.today, c.max)} />
+            {c.fixed && <path className="is-fixed" d={curve(c.fixed, c.max)} />}
+          </svg>
+          <i className={c.limit ? 'is-over' : undefined} style={{ top: top(last) }} />
+          {c.fixed && <i className="is-lime" style={{ top: top(c.fixed[c.fixed.length - 1]) }} />}
+          {c.limit && <em style={{ top: top(c.limit) }}>Limit</em>}
+        </div>
+      </div>
+    );
+  }
+  if (c.k === 'dots') {
+    const row = (n: number, lime?: boolean) => (
+      <svg viewBox="0 0 100 15.4" className={lime ? 'is-lime' : undefined}>
+        {Array.from({ length: 100 }, (_, i) => <rect key={i} className={i < n ? 'is-on' : undefined} x={Math.floor(i / 4) * 4} y={(i % 4) * 4} width="3" height="3" rx=".5" />)}
+      </svg>
+    );
+    return (
+      <div className="bk-rw">
+        <div><span>Today</span>{row(c.today)}<b>{c.today}</b></div>
+        <div><span>After the fix</span>{row(c.fixed, true)}<b>{c.fixed}</b></div>
+      </div>
+    );
+  }
+  if (c.k === 'bars') {
+    return (
+      <div className="bk-rw is-bars">
+        {c.rows.map(([l, v, s], i) => (
+          <div key={l}><span>{l}</span><div>
+            <p><i className={i ? (c.lime ? 'is-lime' : 'is-grey') : undefined} style={{ width: `${(100 * v) / c.rows[0][1]}%` }} /><b>{s}</b></p>
+            {c.fixed && <p><i className="is-lime" style={{ width: `${(100 * c.fixed[0]) / c.rows[0][1]}%` }} /><b>{c.fixed[1]}</b></p>}
+          </div></div>
+        ))}
+      </div>
+    );
+  }
+  return (
+    <div className="bk-mg">
+      <div>{c.rows.map((l) => <span key={l}>{l}</span>)}</div>
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none">
+        <path d="M0 14C50 14 50 38 100 38M0 50H100M0 86C50 86 50 62 100 62" />
+      </svg>
+      <b>{c.into}</b>
+    </div>
+  );
+}
+
+const Scene = ({ p }: { p: Problem }) => (
+  <figure className="brk__st">
+    <div className="brk__sc">
+      <div className="brk__cmp">
+        <p className="brk__q">{p.ask}</p>
+        <dl>
+          <div><dt>Today</dt><dd><Fig f={p.today} /></dd></div>
+          <div className="is-fixed"><dt>After the fix</dt><dd><Fig f={p.fixed} /></dd></div>
+        </dl>
+      </div>
+      <div className="brk__ob" aria-hidden="true" dangerouslySetInnerHTML={{ __html: BK_MODELS[p.model] }} />
+    </div>
+    <div className="brk__ps">
+      <div className="bk-pn">
+        <div className="bk-pn__h"><b>{p.plot}</b>{p.note && <small>{p.note}</small>}</div>
+        <div className="bk-ch" aria-hidden="true"><Plot c={p.chart} /></div>
+      </div>
+      <div className="bk-pn is-card">
+        <div className="bk-pn__h"><b>{p.card}</b><small>{p.meta}</small></div>
+        <p>{p.msg}</p>
+        <span className="bk-act">{p.act}</span>
+      </div>
+    </div>
+    <figcaption>Sample data</figcaption>
+  </figure>
 );
-const Step = ({ l, v, w, as }: { l: string; v: string; w: number; as?: 'open' | 'lime' }) => (
-  <div className={as ? `is-${as}` : undefined} style={{ width: `${w}%` }}><span>{l}</span><b>{v}</b></div>
-);
-const Rec = ({ n, children }: { n: string; children: ReactNode }) => <div><b>{n}</b>{children}</div>;
 
-const SCENES: Record<string, Scene> = {
-  'leads-go-cold': {
-    today: [<div className="brk-g brk-tl"><div><Pill>Demo request</Pill><Pill as="ghost">No reply</Pill></div><p><i /><i /><i /></p></div>, '3 days', 'The buyer waits, then contacts a competitor.'],
-    fixed: [<div className="brk-g brk-tl is-near"><div><Pill>Demo request</Pill><Pill as="lime">Reply</Pill></div><p className="is-one"><i /></p></div>, '1 h', 'From request to reply.'],
-  },
-  'ad-budget-leaks': {
-    today: [<div className="brk-g brk-cl"><Col v="190" h={15} l="A" /><Col v="280" h={22} l="B" /><Col v="190" h={15} l="C" /></div>, '660', 'Euros a day on three campaigns. Nobody knows which one brings deals.'],
-    fixed: [<div className="brk-g brk-cl"><Col v="190" h={15} l="3 deals" dots={3} /><Col v="280" h={22} l="0 deals" lime /><Col v="190" h={15} l="2 deals" dots={2} /></div>, '280', 'Euros a day went to the campaign with no deals. It is paused.'],
-  },
-  'funnel-drops': {
-    today: [<div className="brk-g brk-fn"><Step l="Page" v="1000" w={100} /><Step l="Form" v="?" w={64} as="open" /><Step l="Sent" v="?" w={48} as="open" /></div>, '?', 'Traffic comes in, inquiries do not. Nobody knows where people drop off.'],
-    fixed: [<div className="brk-g brk-fn"><Step l="Page" v="1000" w={100} /><Step l="Form" v="120" w={64} as="lime" /><Step l="Sent" v="90" w={48} /></div>, '880', 'Out of 1000 people, this many never start the form. Testing starts here.'],
-  },
-  'nobody-trusts-the-number': {
-    today: [<div className="brk-g brk-cl"><Col v="482" h={22} l="Marketing" /><Col v="417" h={19} l="Sales" /><Col v="361" h={16.5} l="Finance" /></div>, '≠', 'Every team reports a different number.'],
-    fixed: [<div className="brk-g brk-cl is-level"><Col v="417" h={19} l="Marketing" /><Col v="417" h={19} l="Sales" /><Col v="417" h={19} l="Finance" /></div>, '417', 'The same number in one report.'],
-  },
-  'crm-is-a-mess': {
-    today: [<div className="brk-g brk-st is-three"><Rec n="ACME Inc."><span>no owner</span></Rec><Rec n="acme.com"><span>no owner</span></Rec><Rec n="Acme Ltd"><span>no owner</span></Rec></div>, '3×', 'The same customer in three records.'],
-    fixed: [<div className="brk-g brk-st"><Rec n="Acme"><Pill as="lime">Owner: Anna</Pill></Rec></div>, '1×', 'One record, one owner, the full history.'],
-  },
-  'internal-tool': {
-    today: [<div className="brk-g brk-nd"><b>Spreadsheet</b><s /><b>Email</b><s /><b>Notes</b></div>, '3×', 'You retype the same quote by hand.'],
-    fixed: [<div className="brk-g brk-nd"><Rec n="Quote"><Pill as="lime">Approve</Pill></Rec></div>, '1×', 'You enter it once. Approval takes one click.'],
-  },
-};
-
-const Panel = ({ s, fixed }: { s: [ReactNode, string, string]; fixed?: boolean }) => (
-  <div className={fixed ? 'brk-pn is-fixed' : 'brk-pn'}>
-    <div className="brk-pn__h">{fixed ? <span>After the fix</span> : <><span>Today</span><span>Example</span></>}</div>
-    {s[0]}
-    <div className="brk-pn__b"><div className={fixed ? 'brk-big' : 'brk-big is-grey'}>{s[1]}</div><p>{s[2]}</p></div>
-  </div>
-);
-const Arrow = ({ back }: { back?: boolean }) => (
-  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d={back ? 'M10 3 5 8l5 5' : 'M6 3l5 5-5 5'} /></svg>
-);
-
-const N = PROBLEMS.length;
-const isRow = () => matchMedia('(max-width: 899px)').matches;
-const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
+const isPhone = () => matchMedia('(max-width: 899px)').matches;
 
 export function Broken({ ask }: { ask?: ReactNode }) {
   const [k, setK] = useState(0);
-  const rail = useRef<HTMLDivElement>(null);
+  const box = useRef<HTMLElement>(null);
   useEffect(() => { if (location.hash === '#broken') document.getElementById('broken')?.scrollIntoView(); }, []);
-
-  /* phone: the scene at the start edge of the row is the current one */
-  useEffect(() => {
-    const r = rail.current;
-    if (!r) return;
-    const sync = () => {
-      if (!isRow()) return;
-      const rtl = getComputedStyle(r).direction === 'rtl';
-      const box = r.getBoundingClientRect();
-      let best = 0, d = Infinity;
-      [...r.children].forEach((a, i) => {
-        const b = a.getBoundingClientRect();
-        const x = Math.abs(rtl ? box.right - b.right : b.left - box.left);
-        if (x < d) { d = x; best = i; }
-      });
-      if (Math.abs(r.scrollLeft) >= r.scrollWidth - r.clientWidth - 2) best = N - 1;
-      setK(best);
-    };
-    r.addEventListener('scroll', sync, { passive: true });
-    return () => r.removeEventListener('scroll', sync);
-  }, []);
-
-  const go = (i: number) => {
-    if (i < 0 || i >= N) return;
-    const r = rail.current;
-    if (r && isRow()) {
-      const a = r.children[i] as HTMLElement, rtl = getComputedStyle(r).direction === 'rtl';
-      const box = r.getBoundingClientRect(), b = a.getBoundingClientRect();
-      const pad = parseFloat(getComputedStyle(r).scrollPaddingInlineStart) || 0;
-      r.scrollBy({ left: rtl ? b.right - box.right + pad : b.left - box.left - pad, behavior: calm() ? 'auto' : 'smooth' });
-    } else setK(i);
-  };
-  const keys = (e: KeyboardEvent) => {
-    if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
-    const rtl = getComputedStyle(e.currentTarget).direction === 'rtl';
-    e.preventDefault();
-    go(k + ((e.key === 'ArrowRight') !== rtl ? 1 : -1));
+  const pick = (i: number) => {
+    if (i === k) return;
+    setK(i);
+    /* phone: the scene above closes and the page moves, so keep the picked name in view */
+    if (isPhone()) requestAnimationFrame(() => box.current?.querySelectorAll('.brk__i')[i]?.scrollIntoView({ block: 'nearest' }));
   };
 
   return (
-    <section className="brk wrap" id="broken" aria-labelledby="brk-h">
+    <section className="brk wrap" id="broken" aria-labelledby="brk-h" ref={box}>
+      <svg className="brk__defs" width="0" height="0" aria-hidden="true" dangerouslySetInnerHTML={{ __html: `<defs>${BK_DEFS}</defs>` }} />
       <div className="brk__top">
         <h2 className="h2" id="brk-h">What is <mark>broken?</mark></h2>
-        <p className="brk__lead">Find your problem.<span>Each one shows what I do about it.</span></p>
+        <p className="brk__lead">Find your problem.<span>Each one shows today and after the fix.</span></p>
       </div>
-      <div className="brk__ctl" onKeyDown={keys}>
-        <div className="brk__seg">
-          {PROBLEMS.map((p, i) => <button key={p.slug} type="button" aria-label={p.t} aria-current={i === k ? 'true' : undefined} onClick={() => go(i)} />)}
-        </div>
-        <span className="brk__n" aria-hidden="true">{k + 1} / {N}</span>
-        <div className="brk__ar">
-          <button type="button" aria-label="Previous problem" disabled={k === 0} onClick={() => go(k - 1)}><Arrow back /></button>
-          <button type="button" aria-label="Next problem" disabled={k === N - 1} onClick={() => go(k + 1)}><Arrow /></button>
-        </div>
-      </div>
-      <div className="brk__rail" ref={rail} tabIndex={0} role="group" aria-label="Six problems" onKeyDown={keys}>
-        {PROBLEMS.map((p, i) => (
-          <article key={p.slug} className={i === k ? 'brk__s is-on' : 'brk__s'}>
-            <div className="brk__dip"><Panel s={SCENES[p.slug].today} /><Panel s={SCENES[p.slug].fixed} fixed /></div>
-            <div className="brk__t">
-              <h3 id={`brk-t-${p.slug}`}>{p.t}</h3>
+      {PROBLEMS.map((p, i) => (
+        <article key={p.slug} className={i === k ? 'brk__i is-on' : 'brk__i'} style={{ '--i': i } as CSSProperties}>
+          <div className="brk__it">
+            <h3>
+              <button type="button" id={`brk-t-${p.slug}`} aria-expanded={i === k} aria-controls={`brk-a-${p.slug}`} onClick={() => pick(i)}>
+                <span>{p.t}</span>
+                <span className="brk__d" aria-hidden="true"><span><Fig f={p.today} /></span><span><Fig f={p.fixed} /></span></span>
+              </button>
+            </h3>
+            <div className="brk__a" id={`brk-a-${p.slug}`}>
               <p>{p.fix}</p>
               <a className="brk__go" id={`brk-go-${p.slug}`} href={SOLUTION(p.slug)} aria-labelledby={`brk-t-${p.slug} brk-go-${p.slug}`}>How I fix it</a>
             </div>
-          </article>
-        ))}
-      </div>
+          </div>
+          <Scene p={p} />
+        </article>
+      ))}
       {ask && <div className="brk__ask"><p>Something else? Write it in your own words.</p>{ask}</div>}
     </section>
   );

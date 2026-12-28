@@ -21,8 +21,7 @@ export function People() {
   return (
     <section className="hs wrap" id="people" aria-labelledby="people-h">
       <div className="hs__top">
-        <p className="eyebrow">References</p>
-        <h2 className="hs__h2" id="people-h">People I worked with</h2>
+        <h2 className="hs__h2" id="people-h">People I <mark>worked with</mark></h2>
       </div>
       <ul className="hs-people">
         {shown.map((p) => (

@@ -90,6 +90,47 @@ describe('one rhythm between the Home sections', () => {
   });
 });
 
+describe('the four parts of the Home', () => {
+  const main = read(src, 'main.tsx');
+  const sections = read(src, 'home-sections.css');
+  const blocks = main.slice(main.indexOf('function HomeBlocks'));
+
+  it('runs problem, proof, offer, reading in that order', () => {
+    const order = ['<Pipeline', 'className="hs-proof"', 'id="work"', '<Cases />', '<Receipts />', '</div>', '<Paths />', '<People />', '<WrappedPromo', '<Reads />', '<End '];
+    // each one is looked for after the one before it
+    let from = 0;
+    const missing = order.filter((t) => { const i = blocks.indexOf(t, from); if (i >= 0) from = i + t.length; return i < 0; });
+    expect(missing).toEqual([]);
+    // What is broken opens the page after the logos; AI Wrapped is drawn once, in the reading
+    expect(main.match(/<WrappedPromo/g)).toHaveLength(1);
+    expect(main).toMatch(/<Broken ask=.*\/>\s*<HomeBlocks/);
+  });
+
+  it('paints the proof on one grey ground from edge to edge, with paper frames on it', () => {
+    expect(rule(sections, '.hs-proof')).toMatch(/margin-top: var\(--section\); background: var\(--paper-2\)/);
+    expect(rule(sections, '.hs-proof .app')).toMatch(/background: var\(--paper\)/);
+    expect(rule(sections, '.hs-case')).toMatch(/background: var\(--paper\)/);
+    expect(rule(sections, '.hs-proof + .hs')).toMatch(/padding-top: var\(--section\)/);
+    // the band of 27.12 is gone: one section alone no longer changes the ground
+    expect(sections + read(src, 'paths.tsx')).not.toMatch(/hs--band/);
+  });
+
+  it('gives every section heading the marker and no small label above it', () => {
+    for (const f of ['broken.tsx', 'paths.tsx', 'cases.tsx', 'people.tsx', 'receipts.tsx']) {
+      const tsx = read(src, f);
+      expect(tsx, f).toMatch(/<h2 [^>]*>[^<]*<mark>[^<]+<\/mark>[^<]*<\/h2>/);
+      expect(tsx, f).not.toMatch(/className="eyebrow"/);
+    }
+    for (const id of ['paths-h', 'cases-h', 'people-h']) {
+      const key = [...['paths.tsx', 'cases.tsx', 'people.tsx'].map((f) => read(src, f))].join('').match(new RegExp(`id="${id}">(.+?)</h2>`))![1];
+      for (const l of ['pl', 'de', 'es', 'it', 'dk', 'no', 'jp', 'ar']) {
+        const t = JSON.parse(read(root, 'src', 'data', 'revolution-i18n', `${l}.json`)) as Record<string, string>;
+        expect(t[key], `${l}: ${key}`).toMatch(/<mark>[^<]+<\/mark>/);
+      }
+    }
+  });
+});
+
 describe('People on the Home', () => {
   const people = read(src, 'people.tsx');
   const sections = read(src, 'home-sections.css');

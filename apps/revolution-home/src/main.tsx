@@ -684,6 +684,8 @@ export function HomeBlocks({ theme }: { theme?: string }) {
   }, [theme]);
   return (<>
     <Pipeline Mark={Mark} />
+    {/* the proof stands on one grey ground: the apps, then the cases and the results */}
+    <div className="hs-proof">
     <section className="apps wrap" id="work">
       <div className="sec__top">
         <h2 className="h2">Apps I <mark>built</mark></h2>
@@ -693,8 +695,11 @@ export function HomeBlocks({ theme }: { theme?: string }) {
     </section>
     <Cases />
     <Receipts />
+    </div>
     <Paths />
     <People />
+    {/* AI Wrapped stood under the logos until 28.12.2026; it now opens the reading at the end, after the offer */}
+    <WrappedPromo theme={t} />
     <Reads />
     <End />
   </>);
@@ -745,8 +750,6 @@ function Page() {
         : variant === 'c' && HeroC ? <HeroC phone={phone} ask={phone ? <Prompt flow /> : <Prompt />} person={<Me />} />
         : phone ? <PhoneHero /> : <Hero />}
       <div className="logos" aria-label="Where I worked"><div>{[0, 1].flatMap((c) => logos.map((l) => <LogoLink key={c + l.src} l={l} hidden={!!c}><img src={l.src} alt={c ? '' : l.alt} aria-hidden={c ? true : undefined} style={vars({ '--k': l.k ?? 1 })} /></LogoLink>))}</div></div>
-      {/* AI Wrapped, promoted from 21.12.2026 (Wojciech, 20.12): the first block after the logos */}
-      <WrappedPromo theme={theme} />
       {/* with b the prompt stands under the six problems: that hero is the window alone (Wojciech, 16.12) */}
       <Broken ask={variant === 'b' ? <Prompt spot="problems" /> : undefined} />
       <HomeBlocks theme={theme} />
