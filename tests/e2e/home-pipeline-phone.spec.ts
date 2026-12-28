@@ -37,11 +37,15 @@ for (const reducedMotion of ['reduce', 'no-preference'] as const) {
 }
 
 test('a browser that darkens light pages leaves the light theme alone', async ({ page }) => {
+  // both halves of the site: the React Home and an Astro page
   for (const path of ['/', '/insights/']) {
-    await page.goto(path);
     const scheme = () => page.evaluate(() => getComputedStyle(document.documentElement).colorScheme.split(' ').sort().join(' '));
-    expect(await scheme()).toBe('light only');
-    await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
-    expect(await scheme()).toBe('dark');
+    await page.goto(path);
+    await page.evaluate(() => localStorage.setItem('ws-theme', 'light'));
+    await page.reload();
+    expect(await scheme(), path).toBe('light only');
+    await page.evaluate(() => localStorage.setItem('ws-theme', 'dark'));
+    await page.reload();
+    expect(await scheme(), path).toBe('dark');
   }
 });
