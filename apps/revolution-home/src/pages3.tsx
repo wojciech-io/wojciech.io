@@ -5,6 +5,7 @@
 import { forgetHero, HERO_KEY } from './hero-test';
 import { withdrawConsent } from '../../../src/utils/consent-banner';
 import './pages3.css';
+import { NextPic } from './next-card';
 import { Obj } from './obj';
 import { LensPic } from './page-pics';
 import { Fragment, useEffect, useRef, useState, type ComponentType, type ReactNode } from 'react';
@@ -185,7 +186,7 @@ function Related({ items, h = 'Read next' }: { items: [string, string, string][]
     <In className="wrap q-sec q-rel">
       <h2 className="q-h3">{h}</h2>
       <div className="q-rel__grid">{items.map(([c, t, href], i) => (
-        <a key={href} className="q-relc" href={href} {...ext(href)} {...mp(href, 'lens_related')} style={{ ['--i' as string]: i }}><small>{c}</small><b>{t}</b></a>))}</div>
+        <a key={href} className="q-relc" href={href} {...ext(href)} {...mp(href, 'lens_related')} style={{ ['--i' as string]: i }}><NextPic href={href} /><small>{c}</small><b>{t}</b></a>))}</div>
     </In>
   );
 }
