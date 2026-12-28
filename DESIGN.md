@@ -73,6 +73,11 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
+- **2026-12-28, a model page opens on the key of its maker.** The flat mark on a lime tile read as a template. Now the mark is
+  on a lime key that stands above the dark or white keys of the other makers (`scripts/model-covers.mjs`, `Cover.astro`), the
+  way it is on the approved article covers. There are three angles, and models of one maker take them in turn. Not chosen:
+  the mark as a stone monument in mist or a studio, with or without a person beside it, chips, speakers, lenses and film
+  reels with the mark on them, layers of paper, blocks, reeded glass, lime fur, and liquid chrome.
 - **2026-12-28, the weak spots got pictures that say something.** The company cards on Cases and the top of a company page
   use the drawn cover of the work, with the logo beside the words and not on the picture. The checklist on the lens pages
   lies on the ground of the covers instead of a lime field, and the three steps on Contact are one more ticket with the objects
