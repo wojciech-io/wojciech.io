@@ -12,6 +12,9 @@ import { Closing } from './closing';
 import { SceneFilm } from './scene-film';
 import { SixBlocks } from './six-blocks';
 
+/* phone: a title this short would leave the second line empty (solutions.css) */
+const CUT: Record<string, string> = { 'crm-is-a-mess': '7em', 'nobody-trusts-the-number': '7em', 'ad-budget-leaks': '8.3em' };
+
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
 const ext = (h: string) => (/^https?:/.test(h) ? { target: '_blank', rel: 'noopener' } : {});
 const Tick = () => <Ph n="check" s={14} />;
@@ -124,7 +127,7 @@ export function SolutionPage() {
   const q = role ? `?role=${role}` : '';
   return (
     <main id="main" className="q-pg s-pg">
-      <header className="s-top">
+      <header className="s-top" style={CUT[s.slug] ? { ['--cut' as string]: CUT[s.slug] } : undefined}>
         <div className="wrap s-top__tx">
           <nav className="x-crumbs" aria-label="Breadcrumb"><a href="./index.html">Home</a><i aria-hidden="true">/</i><a href={`solutions.html${q}`}>{INDEX.crumb}</a><i aria-hidden="true">/</i><b aria-current="page">{s.label}</b></nav>
           <h1 className="q-h1 s-h1">{s.h1}</h1>
