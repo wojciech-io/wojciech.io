@@ -50,11 +50,11 @@ const SCENE: Record<string, ReactNode> = {
   </>,
   adsai: <div className="apc-ledger apc-pane apc-f">
     {ROW.map((d, j) => (
-      <div key={INTO[j]} className="apc-row"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinejoin="round" strokeLinecap="round">{d}</svg><span>{INTO[j]}</span><b>€{INTO_EUR[j]}</b></div>))}
-    <div className="apc-row is-out"><span>{INTO[3]}</span><b>€{INTO_EUR[3]}</b></div>
+      <div key={INTO[j]} className="apc-row"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.65" strokeLinejoin="round" strokeLinecap="round">{d}</svg><span>{INTO[j]}</span><b>{INTO_EUR[j]}<small>EUR</small></b></div>))}
+    <div className="apc-row is-out"><span>{INTO[3]}</span><b>{INTO_EUR[3]}<small>EUR</small></b></div>
   </div>,
   growth: <>
-    <div className="apc-meas apc-f"><span>{WINDOWS.growth.crumb[0]}</span><b>18.0<small>%</small></b></div>
+    <div className="apc-meas apc-f"><span>{WINDOWS.growth.crumb[0]}</span><b>18<small>%</small></b></div>
     <svg className="apc-trend apc-f" viewBox="0 0 330 238" fill="none" preserveAspectRatio="none">
       <defs>
         <linearGradient id="apc-area" x1="0" x2="0" y1="0" y2="1"><stop stopColor="currentColor" stopOpacity=".14" /><stop offset="1" stopColor="currentColor" stopOpacity="0" /></linearGradient>

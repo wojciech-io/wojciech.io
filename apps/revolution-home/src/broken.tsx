@@ -34,7 +34,7 @@ export function Broken({ ask }: { ask?: ReactNode }) {
               <div className="brk-t__ob" aria-hidden="true" dangerouslySetInnerHTML={{ __html: BK_MODELS[p.model] }} />
               <div className="brk-t__fig"><p className="brk-t__q">{p.ask}</p><dl>
                 <div className="brk-t__was"><dt>Today</dt><dd><b>{p.today[0]}</b><span>{p.today[1]}</span></dd></div>
-                <div className={p.fixed[0].length + p.fixed[1].length > 5 ? 'brk-t__now is-long' : 'brk-t__now'}><dt>After the fix</dt><dd><b data-one={p.fixed[0].startsWith('1') ? '' : undefined}>{p.fixed[0]}</b><span>{p.fixed[1]}</span></dd></div>
+                <div className="brk-t__now"><dt>After the fix</dt><dd><b data-one={p.fixed[0].startsWith('1') ? '' : undefined}>{p.fixed[0]}</b><span>{p.fixed[1]}</span></dd></div>
               </dl></div>
             </div>
             <div className="brk-t__body">
