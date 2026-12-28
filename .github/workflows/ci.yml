@@ -230,20 +230,6 @@ jobs:
           CI: "true"
           PW_SKIP_BUILD: "1"
 
-      # TEMPORARY, removed before review: is the focus test steady on Linux now?
-      - name: Stress the flaky tests
-        if: matrix.id == 1 || matrix.id == 4
-        continue-on-error: true
-        run: |
-          if [ "${{ matrix.id }}" = 4 ]; then
-            npx playwright test tests/e2e/revolution-book-dialog.spec.ts tests/e2e/models-compare.spec.ts --project=mobile-safari -g "is one ticket|are down and the lit" --repeat-each=80 --retries=0 --reporter=line --output=stress
-          else
-            npx playwright test tests/e2e/menu.spec.ts --project=chromium-desktop -g "the search opens" --repeat-each=30 --retries=0 --reporter=line --output=stress
-          fi
-        env:
-          CI: "true"
-          PW_SKIP_BUILD: "1"
-
       # The rendered pages themselves, so a reviewer can look at a pull request
       # instead of trusting its description. Captured by screenshots.spec.ts,
       # which asserts nothing and therefore cannot fail the build.
