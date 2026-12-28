@@ -158,9 +158,16 @@ export function BookCall(props: BookProps) {
   useEffect(() => {
     const sel = focusNext.current;
     if (!sel) return;
-    focusNext.current = null;
-    // after the dialog has opened (book-dialog.tsx) and put the focus on its first control
-    const id = requestAnimationFrame(() => root.current?.querySelector<HTMLElement>(sel)?.focus({ preventScroll: sel === '.bk-h' }));
+    const focus = () => {
+      focusNext.current = null;
+      root.current?.querySelector<HTMLElement>(sel)?.focus({ preventScroll: sel === '.bk-h' });
+    };
+    // The step is on the page already, so the focus moves with it. A frame of waiting here once lost it: a render in between
+    // cancelled the frame, or the browser drew none, and "Your call is booked" was never read out.
+    const dialog = root.current?.closest('dialog');
+    if (!dialog || dialog.open) return focus();
+    // Only the first time: after the dialog has opened (book-dialog.tsx) and put the focus on its first control.
+    const id = requestAnimationFrame(focus);
     return () => cancelAnimationFrame(id);
   });
 

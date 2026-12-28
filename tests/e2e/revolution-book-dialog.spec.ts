@@ -78,6 +78,8 @@ async function stubWire(page: Page): Promise<Wire> {
 
 const dialog = (page: Page) => page.locator('dialog.bk-dialog');
 const bookLink = (page: Page) => page.locator(`a[href*="${BOOKING}"] >> visible=true`).first();
+/** React has drawn the page over the ready HTML. Before that, a link found on the page can be replaced while it is used. */
+const mounted = (page: Page) => page.waitForFunction(() => !(window as unknown as { __wioEarly?: unknown }).__wioEarly);
 /** The footer Book a call, which carries no path or problem of its own. */
 const footerBook = (page: Page) => page.locator(`a.pf__btn[href*="${BOOKING}"]`);
 const calls = (page: Page): Promise<Call[]> => page.evaluate(() => (window as any).__calls ?? []);
@@ -111,6 +113,7 @@ test.describe('Book a call dialog: every React page', () => {
     test(`a plain click on Book a call opens the dialog on ${path}`, async ({ page, context }) => {
       const wire = await stubWire(page);
       await page.goto(path);
+      await mounted(page);
       const link = bookLink(page);
       await link.scrollIntoViewIfNeeded();
       const popups: string[] = [];

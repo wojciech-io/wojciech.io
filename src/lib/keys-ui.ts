@@ -31,6 +31,8 @@ export function press(root: ParentNode, picks: Pressed[]): void {
     const old = [...room.children]; const now = [...box.children]; room.append(...now); const gone = () => old.forEach((e) => e.remove());
     if (matchMedia('(prefers-reduced-motion: reduce)').matches) { gone(); return; }
     old.filter((e) => e.tagName === 'P').forEach((e) => e.remove());
-    Promise.all(now.map((e) => e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' }).finished)).then(gone, gone);
+    // `finished` waits for the browser to draw, so where nothing is drawn the old pictures would stay under the new ones for good
+    const late = new Promise((done) => { setTimeout(done, 1000); });
+    Promise.race([Promise.all(now.map((e) => e.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 450, easing: 'ease-out' }).finished)), late]).then(gone, gone);
   });
 }
