@@ -7,6 +7,21 @@ const full = MODELS.find((m) => !m.retired && m.task && m.minutes && m.speed && 
 const other = MODELS.find((m) => m !== full && !m.retired && m.task && jobsOf(m.name).length)!;
 const [first, second] = jobsOf(full.name);
 
+describe('prices in the language of the page', () => {
+  it('writes the number of a price the way the language does and keeps the dollar sign', () => {
+    expect([11.54, 0.004, 3, 12400].map((n) => money(n))).toEqual(['$11.54', '$0.004', '$3', '$12,400']);
+    expect([11.54, 0.004, 3, 12400].map((n) => money(n, 'pl'))).toEqual(['$11,54', '$0,004', '$3', '$12\u00a0400']);
+    expect([11.54, 12400].map((n) => money(n, 'de'))).toEqual(['$11,54', '$12.400']);
+    expect([11.54, 12400].map((n) => money(n, 'jp'))).toEqual(['$11.54', '$12,400']);
+  });
+
+  it('fills a slot of a translated text the same way', () => {
+    const m = MODELS.find((x) => x.task !== undefined && !Number.isInteger(x.task))!;
+    expect(fill('{task}', m, 'pl').text).toBe(money(m.task!, 'pl'));
+    expect(fill('{task}', m, 'pl').text).not.toBe(money(m.task!));
+  });
+});
+
 describe('the values a text takes from the data', () => {
   it('are the ones the pages show', () => {
     const r = fill('{task}|{minutes}|{speed}|{priceIn}|{priceOut}|{context}|{index}', full);

@@ -11,7 +11,7 @@
  * text into a node it is translated again from that.
  */
 
-import { lookup, normalise } from '../../../src/lib/revolutionI18n';
+import { localBareNumbers, lookup, normalise } from '../../../src/lib/revolutionI18n';
 import { feedPath } from '../../../src/lib/feedPaths';
 import { rootHref } from '../../../src/lib/rootPages';
 
@@ -212,11 +212,11 @@ function applySegment(el: Element, html: string): void {
   });
 }
 
-function translateAttrs(el: Element, t: Record<string, string>): void {
+function translateAttrs(el: Element, t: Record<string, string>, lang: string): void {
   for (const name of ATTRS) {
     const en = englishAttr(el, name);
     if (en === null || !hasLetter(en)) continue;
-    const tr = lookup(t, normalise(en));
+    const tr = lookup(t, normalise(en), lang);
     if (tr !== undefined) setAttr(el, name, tr);
   }
 }
@@ -249,12 +249,14 @@ const OWN = '[data-own]';
 function walk(el: Element, cfg: I18nConfig): void {
   if (el.matches(OWN)) return;
   const t = cfg.t ?? {};
-  translateAttrs(el, t);
+  translateAttrs(el, t, cfg.lang);
   fixLink(el, cfg);
   if (RAW.has(el.localName)) return;
   if (isSegment(el)) {
-    el.querySelectorAll('*').forEach((c) => { translateAttrs(c, t); fixLink(c, cfg); });
-    const tr = lookup(t, normalise(serialise(el)));
+    el.querySelectorAll('*').forEach((c) => { translateAttrs(c, t, cfg.lang); fixLink(c, cfg); });
+    const en = normalise(serialise(el));
+    // "1.18M" is in no table: it stays, apart from the way its number is written
+    const tr = lookup(t, en, cfg.lang) ?? (en.includes('<') || localBareNumbers(en, cfg.lang) === en ? undefined : localBareNumbers(en, cfg.lang));
     if (tr !== undefined) applySegment(el, tr);
     return;
   }
@@ -262,8 +264,14 @@ function walk(el: Element, cfg: I18nConfig): void {
     if (c.nodeType === 1) walk(c as Element, cfg);
     else if (c.nodeType === 3) {
       const en = englishOf(c as Text);
-      if (!hasLetter(en)) continue;
-      const tr = lookup(t, normalise(en));
+      if (!hasLetter(en)) {
+        // no table holds a text without a letter ("18.0%"): its numbers are written the way the language writes them
+        const own = localBareNumbers(en, cfg.lang);
+        if (own !== en) setText(c as Text, own);
+        continue;
+      }
+      const own = localBareNumbers(normalise(en), cfg.lang);
+      const tr = lookup(t, normalise(en), cfg.lang) ?? (own === normalise(en) ? undefined : own);
       if (tr === undefined) continue;
       setText(c as Text, en.slice(0, en.length - en.trimStart().length) + tr + en.slice(en.trimEnd().length));
     }

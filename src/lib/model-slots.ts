@@ -33,9 +33,9 @@ export function valueOf(field: Field, m: Model, job?: string): number | undefine
   return v === undefined || v === null ? undefined : v;
 }
 /** The number as the page writes it. */
-export function shownOf(field: Field, m: Model, job?: string): string | undefined {
+export function shownOf(field: Field, m: Model, job?: string, lang?: string): string | undefined {
   const v = valueOf(field, m, job); if (v === undefined) return undefined;
-  return field === 'priceIn' || field === 'priceOut' || field === 'task' ? money(v) : field === 'context' ? tokens(v) : String(v);
+  return field === 'priceIn' || field === 'priceOut' || field === 'task' ? money(v, lang) : field === 'context' ? tokens(v) : String(v);
 }
 
 /** The model a slot names: the one the page is about, or another one by its slug. */
@@ -97,11 +97,11 @@ export function differs(en: unknown, own: unknown, at = ''): string[] {
 
 export interface Filled { text?: string; why?: string }
 /** The text with today's values in it. No text, and the reason, when a value is missing or a claim is no longer true. */
-export function fill(template: string, self: Model): Filled {
+export function fill(template: string, self: Model, lang?: string): Filled {
   let why: string | undefined;
   const text = template.replace(MARK, (_, c: string) => { if (!why && !claimHolds(c, self)) why = `claim: ${c.trim()}`; return ''; })
     .replace(SLOT, (all, slug: string | undefined, field: Field, job: string | undefined) => {
-      const m = whose(slug, self); const v = m && shownOf(field, m, job);
+      const m = whose(slug, self); const v = m && shownOf(field, m, job, lang);
       if (v === undefined) { why ??= `no value: ${all}`; return ''; }
       return v;
     });

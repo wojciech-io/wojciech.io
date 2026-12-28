@@ -40,11 +40,11 @@ const family = [...MODELS.filter((x) => x.maker === m.maker && x.slug !== m.slug
 /* next to the two that stand highest for its best job */
 const rivals = [...(jobs.length ? ranking(jobs[0].job.id).flatMap((e) => MODELS.find((x) => x.name === e.name) ?? []) : []), ...MODELS].filter((x, i, all) => x.slug !== m.slug && x.index && all.indexOf(x) === i).slice(0, 2);
 const facts: [string, string][] = [];
-if (m.priceIn !== undefined && m.priceOut !== undefined) facts.push([_('A million tokens in'), money(m.priceIn)], [_('A million tokens out'), money(m.priceOut)]);
+if (m.priceIn !== undefined && m.priceOut !== undefined) facts.push([_('A million tokens in'), money(m.priceIn, t.lang)], [_('A million tokens out'), money(m.priceOut, t.lang)]);
 if (m.context) facts.push([_('It can read at once'), t('{n} tokens', { n: tokens(m.context) })]);
 if (m.speed) facts.push([_('It writes'), t('{n} tokens a second', { n: m.speed })]);
 if (m.index) facts.push([_('Overall score'), `${m.index}`]);
-if (m.task) facts.push([_('An average task costs'), money(m.task)]);
+if (m.task) facts.push([_('An average task costs'), money(m.task, t.lang)]);
 if (m.minutes) facts.push([_('An average task takes'), t('{n} min', { n: Math.round(m.minutes) })]);
 /* where the scores come from and when they were read, so a reader or an assistant can quote them. A retired model is no longer read. */
 const AA = 'https://artificialanalysis.ai/models'; const read = !gone && !!(m.index || m.task || m.speed);
