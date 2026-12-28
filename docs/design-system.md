@@ -167,9 +167,8 @@ Panels have no shadow and no border.
 
 ## Favicon and brand mark
 
-- One mark, two forms. Up to 64px it is flat: a `#D2FF00` tile with the letter in `#0A0A0A`, its tall stroke running out through the top edge. From 180px it is the same letter cut into lime porcelain, a render.
+- One flat mark at every size: a `#D2FF00` tile with the letter in `#0A0A0A`, its tall stroke running out through the top edge. No relief, shading or render.
 - `node scripts/gen-brand-icons.mjs` writes every icon: the root set, the Arabic set and both sets under `public/revolution/`. Do not edit the files by hand.
-- The render and its outline live in `scripts/render-site-icon/`.
 - The same `favicon.svg` is the logo in the menu and the footer.
 - The mails, the comparison PDF and the share cards carry the same letter: `node scripts/gen-model-email-keys.mjs` writes `brand-mark.png`,
   `node scripts/gen-espresso-email-assets.mjs` draws the welcome note, and `src/lib/brandMark.ts` holds the outline for the PDF and the share cards.
