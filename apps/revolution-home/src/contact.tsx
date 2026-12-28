@@ -10,6 +10,7 @@ const SIZE = ['1 to 20', '20 to 100', '100 to 500', '500+'];
 const AREA_PIC = ['gtm', 'marketing', 'growth', 'system'];
 const WHEN = ['This month', 'This quarter', 'Just looking'];
 const NEXT: [string, string][] = [['You send the brief', 'Or book a slot right away. Either is fine.'], ['I read it before we talk', 'We skip the introductions and start with the problem.'], ['Thirty minutes together', 'You leave with one next step, whether or not we work together.']];
+const NEXT_PIC = ['mail', 'note', 'when1'];
 const FAQ: [string, string][] = [
   ['Which languages?', 'English or Polish. Written notes in either.'],
   ['Which time zones do you work in?', 'European hours and the US morning. Calls in English or Polish.'],
@@ -127,7 +128,7 @@ export function ContactPage() {
 
       <section className="wrap c-next">
         <h2 className="c-h2">What happens next</h2>
-        <ol ref={nref} className={ninn ? 'in' : ''}>{NEXT.map(([t, d], i) => <li key={t} style={{ transitionDelay: `${i * 160}ms` }}><em className={`ky${i === 2 ? ' on' : ''}`}>{String(i + 1).padStart(2, '0')}</em><b>{t}</b><p>{d}</p></li>)}</ol>
+        <ol ref={nref} className={ninn ? 'in' : ''}>{NEXT.map(([t, d], i) => <li key={t} style={{ transitionDelay: `${i * 160}ms` }}><Answer k={NEXT_PIC[i]} /><div><b>{t}</b><p>{d}</p></div></li>)}</ol>
       </section>
 
       <section className="wrap c-faq">
