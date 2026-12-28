@@ -22,11 +22,11 @@ tldr:
   - "Operatøren ser hva som bør settes på pause, undersøkes eller skaleres. Ingen leting gjennom rapporter"
 faq:
   - q: "Hvorfor bygge ditt eget dashbord for Google Ads?"
-    a: "Flaten i Google Ads er god til å endre innstillinger og svak til å fortelle hva du skal gjøre nå. Dashbordet mitt viser en liste over beslutninger, tilstanden til hver kampanje og varsler på ett sted."
+    a: "Grensesnittet i Google Ads er godt egnet til å endre innstillinger, men svakt til å fortelle hva du skal gjøre nå. Dashbordet mitt viser en liste over beslutninger, tilstanden til hver kampanje og varsler på ett sted."
   - q: "Trenger et dashbord for Google Ads maskinlæring?"
     a: "Mitt bruker det ikke. Enkle regler sjekker grenser, brutte trender og trafikk som ikke passer til kundeprofilen. Brukt hver dag er de nok."
   - q: "Hva bør du bygge først?"
-    a: "Varslene. Det er mest verdt å fange et plutselig fall eller et problem med forbruket tidlig, og listen over forbedringer kan vente."
+    a: "Varslene. Det mest verdifulle er å fange opp et plutselig fall eller et problem med forbruket tidlig, og listen over forbedringer kan vente."
 sources:
   - url: "https://developers.google.com/google-ads/api/docs/oauth/multi-user-authentication?hl=en"
     quote: "Securely store each user's refresh token in your datastore"
@@ -34,7 +34,7 @@ sources:
     checkedAt: "2026-12-27"
 ---
 
-Google Ads er ikke bygd for å ta beslutninger. Det er bygd for oppsett. Det er en forskjell.
+Google Ads er ikke bygd for å ta beslutninger. Det er bygd for oppsett.
 
 Du åpner Ads for å se hvordan det går. Du ender med å klikke gjennom fem faner, sammenligne tall i to nettleservinduer og bygge en oversikt i hodet som er borte ved neste økt. Det egentlige spørsmålet, "hva bør jeg gjøre akkurat nå?", får aldri et svar.
 
@@ -48,37 +48,37 @@ Spendra er mitt forsøk på å svare på det.
 
 ## Problemet med annonsedashbord
 
-De fleste annonsedashbord ([Supermetrics](https://supermetrics.com), [Looker Studio](https://lookerstudio.google.com)) gir deg flere data i penere grafer. Det er ikke der hullet er. Hullet ligger mellom "her er ROAS per kampanje" og "her er hva du bør gjøre med den."
+De fleste annonsedashbord ([Supermetrics](https://supermetrics.com), [Looker Studio](https://lookerstudio.google.com)) gir deg flere data i penere grafer. Det er ikke der gapet er. Gapet ligger mellom "her er ROAS per kampanje" og "her er hva du bør gjøre med den."
 
 Beslutningene som teller i betalt annonsering, gjentar seg og er stort sett logiske:
 
 - Hvilke kampanjer brenner budsjett uten trafikk som passer ICP?
 - Hvilke søkeord har høy CTR, men lav konvertering, og hvorfor?
 - Hvor er det rom for å skalere uten at avkastningen faller?
-- Hva er ødelagt som jeg ikke har oppdaget ennå?
+- Hva er galt som jeg ikke har oppdaget ennå?
 
 Disse spørsmålene har svar. Svarene ligger i dataene. Å få dem fram krever enten en dyktig analytiker som sjekker hver dag, eller et system som gjør det automatisk.
 
 ## Slik ser Spendra ut
 
-Flaten har tre deler:
+Grensesnittet har tre deler:
 
 <Tabs labels={['Beslutningskø', 'Statustavle', 'Varsler']}>
   <Fragment slot="0">En prioritert liste over handlinger: "Sett kampanje X på pause, under grensen for ICP i 7 dager." "Øk budsjettet på kampanje Y med 20%, ROAS 4.2, det er plass til mer." Hvert punkt har tallene rett ved siden av. Ett klikk for å handle, ett klikk for å utsette.</Fragment>
-  <Fragment slot="1">Alle aktive kampanjer med status: sunn, underpresterer, på pause, må gjennomgås. Med fargekoder. Ingen grafer, ingen trender, bare tilstanden nå. Operatøren ser tavlen og vet hvor man skal se.</Fragment>
-  <Fragment slot="2">Avvik i budsjettet, plutselige fall i CTR, problemer med forbrukstakten. Ting som normalt krever en daglig sjekk for å fange opp. Her dukker de opp før de blir problemer.</Fragment>
+  <Fragment slot="1">Alle aktive kampanjer med status: sunn, underpresterer, på pause, må gjennomgås. Med fargekoder. Ingen grafer, ingen trender, bare tilstanden nå. Operatøren ser på tavlen og vet hvor blikket skal rettes.</Fragment>
+  <Fragment slot="2">Avvik i budsjettet, plutselige fall i CTR, problemer med forbrukstakten. Ting som normalt krever en daglig sjekk for å fanges opp. Her dukker de opp før de blir problemer.</Fragment>
 </Tabs>
 
 ## ICP-laget
 
-Det som tok lengst tid å bygge, var matchen mot ICP. Ikke all trafikk er verdt å kjøpe, selv med lønnsom ROAS: er du i B2B SaaS, franchise innen hurtigmat eller et annet segment der kjøperens profil betyr noe, er det rå antallet konverteringer et misvisende signal.
+Det som tok lengst tid å bygge, var matchen mot ICP. Ikke all trafikk er verdt å kjøpe, selv med lønnsom ROAS: er du i B2B SaaS, franchise innen hurtigmat eller et annet segment der kjøperens profil betyr noe, er det rene antallet konverteringer et misvisende signal.
 
-Jeg la til et enkelt lag med definisjon av ICP: bransje, selskapsstørrelse, rolle. Systemet holder signaler fra kampanjene (søketermer, landingsside, stillingstitler på dem som konverterer, der de finnes) opp mot definisjonen og merker når det ikke passer. Det fanger opp kampanjer som ser lønnsomme ut, men trekker inn feil segment.
+Jeg la til et enkelt lag som definerer ICP: bransje, selskapsstørrelse, rolle. Systemet holder signaler fra kampanjene (søketermer, landingsside, stillingstitler på dem som konverterer, der de finnes) opp mot definisjonen og markerer når det ikke passer. Det fanger opp kampanjer som ser lønnsomme ut, men trekker inn feil segment.
 
 ## Arkitektur
 
 <Steps items={[
-  { title: "Henting fra Ads API", body: "Lett Node-tjeneste med planlagte kjøringer. Tar fornyelse av OAuth for flere kontoer." },
+  { title: "Henting fra Ads API", body: "Lett Node-tjeneste med planlagte kjøringer. Håndterer fornyelse av OAuth for flere kontoer." },
   { title: "Historikk i Postgres", body: "En liten instans for trender. Ikke noe datavarehus, ikke noe Snowflake. Akkurat nok historikk til å oppdage brudd." },
   { title: "Regelbasert scoring", body: "Brutte grenser, brudd på trenden, tegn på feil ICP. Enkel logikk som brukes hver gang, slår dyre modeller som brukes tilfeldig." },
   { title: "Frontend i React", body: "Stram datakontrakt. Hver visning svarer på et bestemt spørsmål fra operatøren. Ingen unødig abstraksjon." },
@@ -88,13 +88,13 @@ Ingen ML-modell. "Intelligensen" er regler som er skrevet ned. Det er et bevisst
 
 ## Dette ville jeg gjort annerledes
 
-Det jeg undervurderte mest, var hvor tungvint autentiseringen i Ads API er. Fornyelse av OAuth for flere kontoer er virkelig irriterende. Det ville jeg pakket bort tidligere.
+Det jeg undervurderte mest, var hvor tungvint autentiseringen i Ads API er. Fornyelse av OAuth for flere kontoer er virkelig irriterende. Det ville jeg kapslet inn tidligere.
 
-Jeg ville også startet med varslene som MVP, ikke hele cockpiten. Det mest verdifulle er å fange opp dårlige ting tidlig. Køen med optimaliseringer kommer i andre rekke.
+Jeg ville også startet med varslene som MVP, ikke hele dashbordet. Det mest verdifulle er å fange opp problemer tidlig. Køen med optimaliseringer kommer i andre rekke.
 
 ## Det viktigste
 
-Gode verktøy for betalt annonsering trenger ikke være dyre eller kompliserte. [Google Ads](https://ads.google.com) kommer ikke til å endre flaten sin, for de har ingen grunn til å hjelpe deg med å bruke mindre. Bygg laget som tjener beslutningene dine, ikke flaten deres. Jeg har skrevet om [når man bør bygge eller kjøpe GTM-verktøy](/no/insights/gtm-tools-build-vs-buy-decision-framework/) og om de bredere [prinsippene for inntektssystemer](/no/insights/b2b-revenue-system-design-operator-framework/) som dette følger. Se Spendra i bruk på [siden med arbeidet mitt](/no/work/).
+Gode verktøy for betalt annonsering trenger ikke være dyre eller kompliserte. [Google Ads](https://ads.google.com) kommer ikke til å endre grensesnittet sitt, for de har ingen grunn til å hjelpe deg med å bruke mindre. Bygg laget som støtter beslutningene dine, ikke grensesnittet deres. Jeg har skrevet om [når man bør bygge eller kjøpe GTM-verktøy](/no/insights/gtm-tools-build-vs-buy-decision-framework/) og om de bredere [prinsippene for inntektssystemer](/no/insights/b2b-revenue-system-design-operator-framework/) som dette følger. Se Spendra i bruk på [siden med arbeidet mitt](/no/work/).
 
 ---
 
