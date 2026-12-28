@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { SOLUTIONS, INDEX, ROLES, urlOf } from '../../apps/revolution-home/src/data/solutions';
-import { FILMS } from '../../apps/revolution-home/src/scene-film';
+import { FILMS } from '../../apps/revolution-home/src/data/films';
 
 /*
  * The problem pages of the /revolution/ preview: public/revolution/solutions.html and solutions/<slug>.html.

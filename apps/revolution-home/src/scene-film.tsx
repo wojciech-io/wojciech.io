@@ -1,17 +1,9 @@
 /* The rendered scene under the title of a problem page: a still, and over it a film that plays once and ends on that same still.
    Files: public/revolution/h/films/<name>-<version>.webp and .mp4; versions: l and d (16:9), lm and dm (phone, 4:5), light and dark.
-   A film that is finished is added to FILMS below; until then the still stands alone. Styles: .s-film in solutions.css. */
+   A film that is finished is added to data/films.ts; until then the still stands alone. Styles: .s-film in solutions.css. */
 import { useEffect, useRef, useState } from 'react';
+import { FILMS, type FilmVersion as Version } from './data/films';
 
-type Version = 'l' | 'd' | 'lm' | 'dm';
-export const FILMS: Record<string, Version[]> = {
-  'ad-budget-leaks': ['l', 'd'],
-  'leads-go-cold': ['d'],
-  'funnel-drops': ['d'],
-  'nobody-trusts-the-number': ['d'],
-  'crm-is-a-mess': ['d'],
-  'internal-tool': ['d'],
-};
 /* a window that is wider than 16:9 cuts the scene at the top or the bottom: the part that matters stays (default: the bottom) */
 const KEEP: Record<string, string> = { 'nobody-trusts-the-number': '25%', 'internal-tool': '20%' };
 const file = (name: string, v: Version, ext: string) => `/revolution/h/films/${name}-${v}.${ext}`;
