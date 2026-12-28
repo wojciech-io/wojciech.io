@@ -10,10 +10,10 @@ export const AI_SYSTEMS_FAQ: Record<LocaleKey | 'en' | 'ar', PageFaq> = {
   en: {
     heading: 'Questions people ask first',
     items: [
-      { question: 'Will this replace people on my team?', answer: 'No. It removes the work they should not be doing. The wins come from routing, enrichment, drafting and reporting, not from headcount.' },
-      { question: 'We tried an AI tool and it went nowhere. Why would this differ?', answer: 'Because tools are not the problem. AI on top of a broken CRM produces faster nonsense. The data layer gets fixed first, then the workflow, then the model.' },
+      { question: 'Will this replace people on my team?', answer: 'No. It removes the busywork they should not be doing. Gains come from routing, enrichment, drafting, and reporting.' },
+      { question: 'We tried an AI tool and it went nowhere. Why is this different?', answer: 'AI on a broken CRM produces bad output faster. I fix the data layer first, then rebuild the workflow, and add the model last.' },
       { question: 'What does this cost to run?', answer: 'Less than most teams expect, and I will tell you the running cost before we build. If the workflow cannot pay for itself, it does not get built.' },
-      { question: 'Is our data safe?', answer: 'Nothing customer-identifying goes into a third-party model without your say. Where that is a constraint, the workflow is designed around it from the start.' },
+      { question: 'Is our data safe?', answer: 'No customer-identifying data enters a third-party model without your consent. Where that is a constraint, the workflow is built around it from day one.' },
     ],
   },
   pl: {

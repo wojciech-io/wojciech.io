@@ -66,7 +66,7 @@ function Demo({ id, label }: { id: string; label?: string }) {
   }, [id]);
   return (
     <section className="q-demo" id="demo" aria-label={label}>
-      <div className="wrap"><div className="q-demo__frame"><div data-rev-demo={id}><p className="q-demo__ns">This interactive demo needs JavaScript. All of its data is made up.</p></div></div></div>
+      <div className="wrap"><div className="q-demo__frame"><div data-rev-demo={id}><p className="q-demo__ns">This interactive demo needs JavaScript. All data is fictional.</p></div></div></div>
     </section>
   );
 }
@@ -112,7 +112,7 @@ function Tools() {
       <div className="q-sec__l">
         <p className="q-kick">In production</p>
         <h2 className="h2">Tools I run <mark>it with</mark></h2>
-        <p className="q-p">Every screen is the running tool on made-up sample data.</p>
+        <p className="q-p">Every screen is the live tool running on sample data.</p>
         <div className="q-tabs q-tabs--lg" role="group" aria-label="Tools">{list.map((x, i) => <button key={x.k} type="button" aria-pressed={i === k} className={i === k ? 'on' : ''} onClick={() => setK(i)}><img src={`/revolution/h/screen/${x.icon}-mark.svg`} alt="" width="22" height="22" />{x.name}</button>)}</div>
         <p className="q-p q-tools__d" key={a.k}>{a.sum}</p>
         <a className="y-pill" href={`app.html?app=${a.q}`}>How {a.name} works</a>
@@ -336,7 +336,7 @@ export function NotePage() {
         </div></In>)}
 
       {N.next.length > 0 && <Related items={N.next.map((x) => [x.c, x.h, x.href])} h="Next up" />}
-      <Book h="Is there a system worth fixing?" />
+      <Book h="Have a system worth fixing?" />
     </main>
   );
 }

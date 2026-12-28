@@ -26,7 +26,7 @@ export const RESOURCES: Resource[] = [
   {
     title: 'Claude Code GTM Agent Starter Pack',
     cover: 'claude-code-vs-clay',
-    description: 'A free folder for Claude Code. You describe your best customers, and it finds companies like them, checks each one on its own website and drafts the first email. Five commands, an invented example and a check you can run yourself.',
+    description: 'A free folder for Claude Code. Describe your best customers, and it finds similar companies, checks each website, and drafts the first email. Includes five commands, a fictional example, and a check you can run yourself.',
     tags: ["Claude Code", "GTM", "AI"],
     href: '/packs/gtm-agent/',
     label: 'Get the free folder',
@@ -34,7 +34,7 @@ export const RESOURCES: Resource[] = [
   {
     title: 'Page Optimizer: a Claude Code plugin',
     cover: 'resource-page-optimizer',
-    description: 'Six skills that audit a landing page and rewrite what fails: copy, colour contrast, small screens and how AI search reads it. Free, no login.',
+    description: 'Six skills that audit a landing page and fix what fails: copy, color contrast, small screens, and how AI search reads it. Free, no login.',
     tags: ["Claude Code", "Landing page", "a11y", "SEO"],
     href: '/bites/page-optimizer.zip',
     label: 'Download the plugin',
@@ -43,7 +43,7 @@ export const RESOURCES: Resource[] = [
   {
     title: 'CLAUDE.md starter for GTM agents',
     cover: 'resource-claude-md',
-    description: 'A CLAUDE.md to fill in: who the agent is, which companies fit, how it writes, five named commands and when it must stop. Replace the brackets with your own data and open Claude Code in that folder.',
+    description: 'A CLAUDE.md template to fill in: who the agent is, which companies fit, how it writes, five named commands, and when it must stop. Replace the bracketed fields with your data and open Claude Code in that folder.',
     tags: ["Claude Code", "GTM", "Agent", "Template"],
     href: '/bites/claude-md-starter.zip',
     label: 'Download the template',
@@ -52,7 +52,7 @@ export const RESOURCES: Resource[] = [
   {
     title: 'How to build a Claude Code GTM agent',
     cover: 'gtm-ai-agent-four-layer-architecture-guide',
-    description: 'The outbound system behind the starter pack, layer by layer: the CLAUDE.md brief, the data tools, the memory files and the five skills. With what one run costs.',
+    description: 'The outbound system behind the starter pack, layer by layer: the CLAUDE.md brief, data tools, memory files, and five skills. Includes what one run costs.',
     tags: ["Claude Code", "GTM", "AI", "Guide"],
     href: '/insights/claude-code-vs-clay/',
     label: 'Read the guide',
@@ -68,7 +68,7 @@ export const RESOURCES: Resource[] = [
   {
     title: 'Apps I built and shipped',
     cover: 'macos-teleprompter-macbook-notch-native-app',
-    description: 'Spendra, Relora, a camper rental booking engine, NotchCue for macOS and a few small utilities. Open one to see its screens and how it was built.',
+    description: 'Spendra, Relora, a camper rental booking engine, NotchCue for macOS, and a few small utilities. Open any app to see screenshots and how it was built.',
     tags: ["Apps", "Portfolio"],
     href: '/work/',
     label: 'See the work',

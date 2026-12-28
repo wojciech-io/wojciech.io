@@ -6,15 +6,15 @@ export interface Issue { day: number; date: string; tag: string; title: string; 
 export const ISSUES: Issue[] = [
   { day: 30, date: '30 June', tag: 'Routing', title: 'Fast mode becomes architecture.', items: [
     { h: 'GitHub ships Opus 4.8 fast mode to Copilot.', line: 'It lands the same week Anthropic retires fast mode for 4.6.', why: 'Teams will pick models per task and per budget. The routing layer is the new architecture.', shot: 'routing', from: 'github.blog' },
-    { h: 'OpenAI folds Codex into ChatGPT Business seats.', line: 'One per-user price now covers ChatGPT and Codex.', why: 'Flat pricing makes agent coding a default, not a line item someone has to justify.', shot: 'seats', from: 'openai.com' },
-    { h: 'GitHub locks the Actions cache for untrusted triggers.', line: 'Forked pull requests get read-only cache.', why: 'Agentic CI runs more outside code. Cache isolation is now part of the threat model.', shot: 'cache', from: 'github.blog' },
+    { h: 'OpenAI folds Codex into ChatGPT Business seats.', line: 'One per-user price now covers ChatGPT and Codex.', why: 'Flat pricing turns agent coding into a default rather than a line item to justify.', shot: 'seats', from: 'openai.com' },
+    { h: 'GitHub locks the Actions cache for untrusted triggers.', line: 'Forked pull requests get a read-only cache.', why: 'Agentic CI runs more outside code. Cache isolation is now part of the threat model.', shot: 'cache', from: 'github.blog' },
   ] },
   { day: 29, date: '29 June', tag: 'Lifecycle', title: 'Agents become an operational resource.', items: [
     { h: 'AWS AgentCore moves agents into normal cloud workflows.', mk: 'AWS' },
     { h: 'Copilot Studio organizes them around knowledge and memory.', mk: 'Microsoft' },
     { h: 'Boomi ships an Agent Garden lifecycle API.', mk: 'Boomi' },
   ] },
-  { day: 28, date: '28 June', tag: 'Runtime', title: 'Production needs runtime, memory, a gate.', items: [
+  { day: 28, date: '28 June', tag: 'Runtime', title: 'Production needs runtime, memory and a gate.', items: [
     { h: 'Google frames the agent stack as services not one library.', mk: 'Google' },
     { h: 'Tencent EdgeOne deploys agents like web apps.', mk: 'Tencent' },
     { h: 'HubSpot wires G2 signals into Breeze Agents over MCP.', mk: 'HubSpot' },
@@ -59,7 +59,7 @@ export const ISSUES: Issue[] = [
     { h: 'GitHub Agent Finder tackles which tool the agent should know.', mk: 'GitHub' },
     { h: 'Vercel Eve treats the agent like a file directory.', mk: 'Vercel' },
   ] },
-  { day: 17, date: '17 June', tag: 'Ops', title: 'The agent really costs now.', items: [
+  { day: 17, date: '17 June', tag: 'Ops', title: 'Agents have real costs now.', items: [
     { h: 'GitHub prices code quality with an org-wide switch.', shot: 'quality', from: 'github.blog' },
     { h: 'Vercel runs sandboxes 24h.', shot: 'sandbox', from: 'vercel.com' },
     { h: 'Linear ships fixes via Claude Code and Codex.', shot: 'linear', from: 'linear.app' },
@@ -69,7 +69,7 @@ export const ISSUES: Issue[] = [
     { h: 'Copilot review gets central runner control.', shot: 'runner', from: 'github.blog' },
     { h: 'Anthropic retires old Sonnet 4 and Opus 4.', shot: 'retired', from: 'claude.com' },
   ] },
-  { day: 12, date: '12 June', tag: 'Workflow', title: 'Agent workflow grows up.', items: [
+  { day: 12, date: '12 June', tag: 'Workflow', title: 'Agent workflows grow up.', items: [
     { h: 'GitHub ships agent workflows to public beta.', mk: 'GitHub' },
     { h: 'Copilot CLI consolidates settings.', mk: 'GitHub' },
     { h: 'Linear wires Claude Code and Codex into issues.', mk: 'Linear' },
@@ -79,7 +79,7 @@ export const ISSUES: Issue[] = [
     { h: 'Copilot Chat surfaces agent session traces.', mk: 'GitHub' },
     { h: 'Claude Fable 5 arrives with retention controls.', mk: 'Claude' },
   ] },
-  { day: 10, date: '10 June', tag: 'Scope', title: 'Workflow gets a budget and a scope.', items: [
+  { day: 10, date: '10 June', tag: 'Scope', title: 'Workflows get a budget and a scope.', items: [
     { h: 'Okta trims MCP to user permissions.', shot: 'okta', from: 'okta.com' },
     { h: 'Vercel frames model routing as a financial call.', mk: 'Vercel' },
     { h: 'The skills market needs a scanner not a marketplace.', mk: 'Skills market' },

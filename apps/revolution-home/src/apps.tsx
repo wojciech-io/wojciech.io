@@ -59,7 +59,7 @@ const VIS: Record<string, ReactNode> = {
 const COPY: Record<string, Copy> = {
   relora: {
     h: 'Replies, drafted from your notes',
-    p: 'You talk to nine people at four companies. Relora reads your notes, drafts each answer and sends nothing until you approve it.',
+    p: 'You talk to nine people at four companies. Relora reads your notes, drafts each reply, and sends nothing until you approve it.',
   },
   adsai: {
     h: 'Every euro, mapped to a segment',
