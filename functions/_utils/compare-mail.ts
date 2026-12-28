@@ -27,7 +27,7 @@ export function compareMail(s: Sheet, to: string): Mail {
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(s.why)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="bg" style="background:#F3F3F3;"><tr><td align="center" style="padding:28px 12px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:620px;"><tr><td class="card pad" style="padding:40px 40px 36px;border-radius:16px;background:#FFFFFF;">
-<a href="${esc(utm(`${SITE}/models/`, 'compare_result', 'logo'))}" style="text-decoration:none;"><img src="${SITE}/images/email/brand-mark.png?v=1" width="36" height="36" alt="wojciech.io" style="display:block;border:0;border-radius:7px;"></a>
+<a href="${esc(utm(`${SITE}/models/`, 'compare_result', 'logo'))}" style="text-decoration:none;"><img src="${SITE}/images/email/brand-mark.png?v=2" width="36" height="36" alt="wojciech.io" style="display:block;border:0;border-radius:7px;"></a>
 <h1 class="ink take" style="margin:28px 0 0;color:#0A0A0A;font:500 40px/44px ${FONT};letter-spacing:-.035em;">${esc(s.take)}</h1>
 <p class="soft" style="margin:12px 0 32px;color:#626262;font:400 17px/26px ${FONT};">${esc(s.why)}</p>
 ${table(heads + s.facts.map((l) => row(l, n, 24, true)).join(''))}

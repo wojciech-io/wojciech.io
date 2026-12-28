@@ -171,6 +171,8 @@ Panels have no shadow and no border.
 - `node scripts/gen-brand-icons.mjs` writes every icon: the root set, the Arabic set and both sets under `public/revolution/`. Do not edit the files by hand.
 - The render and its outline live in `scripts/render-site-icon/`.
 - The same `favicon.svg` is the logo in the menu and the footer.
+- The mails, the comparison PDF and the share cards carry the same letter: `node scripts/gen-model-email-keys.mjs` writes `brand-mark.png`,
+  `node scripts/gen-espresso-email-assets.mjs` draws the welcome note, and `src/lib/brandMark.ts` holds the outline for the PDF and the share cards.
 - After any change raise the `?v=` of the icons: `git grep -n 'favicon.*?v='`
 
 ---
