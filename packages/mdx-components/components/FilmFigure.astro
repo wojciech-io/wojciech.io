@@ -1,0 +1,71 @@
+---
+/**
+ * FilmFigure: a rendered 3D scene in an article. The picture is the last frame; where a film exists it plays once,
+ * when it comes into view, and ends on that same picture. No film with reduced motion or a data saver.
+ * Files: public/revolution/h/films/<name>-<version>.webp, .mp4 and -0.webp (first frame), as on the problem pages.
+ * Versions: l and d (light and dark, 16:9), lm and dm (phone, 4:5). `films` names the finished ones.
+ *
+ *   <FilmFigure name="opus-sonnet-5-6-score" films="l d" alt="What the last frame shows">Caption</FilmFigure>
+ */
+import '../styles/widgets.css';
+
+interface Props { name: string; films: string; alt: string }
+
+const { name, films, alt } = Astro.props;
+const file = (v: string) => `/revolution/h/films/${name}-${v}`;
+---
+
+<figure class="w w-film" data-film={file('')} data-films={films}>
+  <div class="w-film__fr">
+    {['l', 'd'].map((t) => (
+      <picture class={`w-film__${t}`}>
+        <source media="(max-width: 759px)" srcset={`${file(`${t}m`)}.webp`} width="1080" height="1350" />
+        <img src={`${file(t)}.webp`} alt={alt} width="1600" height="900" loading="lazy" decoding="async" />
+      </picture>
+    ))}
+  </div>
+  <figcaption class="w-cap"><slot /></figcaption>
+</figure>
+
+<script>
+  function wireFilms() {
+    const saver = (navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData;
+    if (saver || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const phone = matchMedia('(max-width: 759px)');
+    document.querySelectorAll<HTMLElement>('[data-film]:not([data-ready])').forEach((fig) => {
+      fig.setAttribute('data-ready', '');
+      const frame = fig.querySelector<HTMLElement>('.w-film__fr')!;
+      const films = (fig.dataset.films ?? '').split(' ');
+      const played = new Set<string>();
+      let shown = '', seen = false;
+      const show = () => {
+        const v = `${document.documentElement.dataset.theme === 'dark' ? 'd' : 'l'}${phone.matches ? 'm' : ''}`;
+        if (v === shown) return;
+        shown = v;
+        frame.querySelector('video')?.remove();
+        if (!films.includes(v) || played.has(v)) return;
+        const el = document.createElement('video');
+        el.muted = true; el.playsInline = true; el.preload = 'none';
+        el.setAttribute('aria-hidden', 'true');
+        el.poster = `${fig.dataset.film}${v}-0.webp`; el.src = `${fig.dataset.film}${v}.mp4`;
+        /* a browser that refuses to play, or a film that ended: the picture under it is the last frame */
+        const done = () => { played.add(v); el.remove(); };
+        el.addEventListener('ended', () => played.add(v)); el.addEventListener('error', done);
+        frame.append(el);
+        if (seen) el.play().catch(() => { if (el.isConnected) done(); });
+      };
+      show();
+      new MutationObserver(show).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+      phone.addEventListener('change', show);
+      const io = new IntersectionObserver(([e]) => {
+        if (!e.isIntersecting) return;
+        io.disconnect(); seen = true;
+        const el = frame.querySelector('video');
+        el?.play().catch(() => { if (el.isConnected) el.remove(); });
+      }, { threshold: 0.5 });
+      io.observe(frame);
+    });
+  }
+  wireFilms();
+  document.addEventListener('astro:page-load', wireFilms);
+</script>
