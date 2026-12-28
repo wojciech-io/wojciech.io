@@ -11,6 +11,9 @@ export const FILMS: Record<string, FilmVersion[]> = {
   tekhuset: ['l', 'd'],
 };
 
+/* Scenes that fill the first screen (a company page): the still is there once more at 2880 px (<name>-l-2x.webp), and the phone version is 3:5. */
+export const FULL = new Set(['tekhuset']);
+
 /* The two lines over each film: what goes wrong, then what changes and the second at which the film shows it. */
 export const LINES: Record<string, { problem: string; fix: string; at: number }> = {
   'ad-budget-leaks': { problem: 'Two campaigns burn money.', fix: 'One sells. Keep that one.', at: 2.4 },

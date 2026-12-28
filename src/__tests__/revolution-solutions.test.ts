@@ -2,7 +2,7 @@ import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { SOLUTIONS, INDEX, ROLES, urlOf } from '../../apps/revolution-home/src/data/solutions';
-import { FILMS, LINES } from '../../apps/revolution-home/src/data/films';
+import { FILMS, FULL, LINES } from '../../apps/revolution-home/src/data/films';
 
 /*
  * The problem pages of the /revolution/ preview: public/revolution/solutions.html and solutions/<slug>.html.
@@ -147,6 +147,7 @@ describe('the scene on every problem page', () => {
     for (const v of ['l', 'd', 'lm', 'dm']) expect(existsSync(join(films, `${slug}-${v}.webp`)), `${slug}-${v}.webp`).toBe(true);
     for (const v of FILMS[slug] ?? []) expect(statSync(join(films, `${slug}-${v}.mp4`)).size, `${slug}-${v}.mp4`).toBeLessThan(3_000_000);
     for (const v of FILMS[slug] ?? []) expect(existsSync(join(films, `${slug}-${v}-0.webp`)), `${slug}-${v}-0.webp, the first frame`).toBe(true);
+    if (FULL.has(slug)) for (const v of ['l-2x', 'd-2x']) expect(existsSync(join(films, `${slug}-${v}.webp`)), `${slug}-${v}.webp, for sharp screens`).toBe(true);
     const html = readFileSync(join(PAGES, `${SOLUTIONS.some((s) => s.slug === slug) ? 'solutions' : 'work'}/${slug}.html`), 'utf8');
     // on a company page the title itself stands on the scene (co-hero), so the two lines are not repeated there
     if (!html.includes('co-hero')) for (const line of [LINES[slug].problem, LINES[slug].fix]) expect(html, 'both lines are in the prerendered page').toContain(line);

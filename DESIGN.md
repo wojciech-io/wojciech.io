@@ -73,11 +73,15 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
-- **2026-12-28, films outside the problem pages.** On a company page with a film (Tekhuset) the scene is the first screen and is
-  framed for the title: its upper half is a plain wall, and the title stands there, large and centred, with one sentence under it.
-  Below the scene one line names the company with the role and period, and the brands that belonged to it. Models: Mercury,
-  Superhuman, Ramp. Turned down by the owner: a large title over an empty right half with the scene under it, and the title in a
-  narrow column beside the scene with a table of facts. In an article a scene is a figure of the column width (`FilmFigure.astro`).
+- **2026-12-28, films outside the problem pages.** On a company page with a film (Tekhuset) the scene is the first screen. It
+  shows one lime object that rolls out from a row of grey ones; the wall is plain, so the title stands on its upper half with
+  one sentence under it. The title takes the size of the scale (`--fs-h1`) and is centred, a deliberate exception from the
+  left edge, because the object stands in the middle. Real brand logos lie on the boxes as raised lettering. The wall starts
+  and the floor ends in the colour of the page, and the film melts into its own last frame at double density. Below the scene
+  one line names the company with the role and period, and the brands that belonged to it. Models: Mercury, Superhuman, Ramp.
+  Turned down by the owner: a busy shop behind the title, a title with a size of its own, a large title over an empty right
+  half with the scene under it, and a narrow column beside the scene with a table of facts. In an article a scene is a figure
+  of the column width (`FilmFigure.astro`).
 - **2026-12-28, the weak spots got pictures that say something.** The company cards on Cases and the top of a company page
   use the drawn cover of the work, with the logo beside the words and not on the picture. The checklist on the lens pages
   lies on the ground of the covers instead of a lime field, and the three steps on Contact are one more ticket with the objects
