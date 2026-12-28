@@ -15,22 +15,29 @@
 .co-pic figcaption img.is-tall { height: 32px; }
 .co-pic figcaption b { font: var(--w-head) var(--fs-h5)/1.2 var(--font); letter-spacing: -.01em; }
 
-/* a company with a film opens like a problem page: the words on the plain page, under them the scene from edge to edge.
-   This scene needs its sign and its carts, so it is taller, and its two lines stand at the top left, on the empty wall beside the sign */
-.q-pg:has(> .co-top) { padding-top: 60px; }
-.co-top__tx { padding-block: 28px 32px; }
-.co-top__row { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 20px; } .co-top__row .x-crumbs { margin: 0; white-space: nowrap; }
-.co-top__logos { display: flex; align-items: center; gap: 14px; margin: 0; } .co-top__logos img { display: block; width: auto; max-width: 110px; height: 16px; object-fit: contain; filter: brightness(0); }
-:root[data-theme="dark"] .co-top__logos img { filter: brightness(0) invert(1); }
-.co-top .q-h1 { font-size: var(--fs-h1); } .co-top .q-lede { max-width: 44em; margin-top: 16px; color: var(--ink); } .co-top .q-meta { max-width: none; margin-top: 24px; }
+/* a company with a film: one frame for the first screen. The whole scene, never cut, and beside it the words at its top edge and the
+   facts at its bottom edge. On a phone the words, the scene from edge to edge, then the facts */
+.q-pg:has(> .co-film) { padding-top: 60px; }
+.co-film { display: grid; gap: 28px; padding-top: 28px; }
+.co-film > * { min-width: 0; }
+.co-film .x-crumbs { margin-bottom: 16px; }
+.co-film .q-lede { margin-top: 16px; color: var(--ink); }
+.co-film .q-meta { max-width: none; margin: 0; border-bottom: 1px solid var(--line); }
+.co-film__logos { display: flex; align-items: center; gap: 24px; margin: 0 0 20px; } .co-film__logos img { display: block; width: auto; max-width: 130px; height: 22px; object-fit: contain; filter: brightness(0); }
+:root[data-theme="dark"] .co-film__logos img { filter: brightness(0) invert(1); }
+@media (max-width: 759px) { .co-film .q-h1 { font-size: clamp(32px, 9.5vw, 40px); line-height: 1.06; } .co-film .s-film { margin-inline: calc(50% - 50vw); } }
 @media (min-width: 760px) {
-  .co-top__tx { padding-block: 32px 40px; } .co-top .q-h1 { max-width: none; } .co-top__logos { gap: 20px; } .co-top__logos img { height: 20px; }
-  .co-top .s-film { aspect-ratio: 16 / 7.6; max-height: none; }
-  .co-top .s-film__tx { inset: 0 0 auto; padding-block: 32px 190px; background: radial-gradient(ellipse 60% 100% at var(--from, 0) 0, color-mix(in srgb, var(--paper) 94%, transparent) 30%, transparent); } .co-top .s-film__tx p { max-width: 27vw; font-size: clamp(20px, 2vw, 32px); }
-  .co-top .q-meta { grid-template-columns: repeat(3, 1fr); gap: 0 32px; margin-top: 32px; } .co-top .q-meta > div { grid-template-columns: 1fr; align-content: start; gap: 4px; }
+  .co-film { padding-top: 32px; }
+  .co-film .s-film { max-height: none; border-radius: var(--r-md); }
+  .co-film .s-film__tx { inset: 0 0 auto; padding-block: 18px 110px; background: radial-gradient(ellipse 60% 100% at var(--from, 0) 0, color-mix(in srgb, var(--paper) 90%, transparent) 25%, transparent); }
+  .co-film .s-film__tx .wrap { width: auto; margin-inline: 22px; } .co-film .s-film__tx p { max-width: 27%; font-size: clamp(16px, 1.35vw, 20px); }
 }
-/* on a very wide window the text column begins under the sign: the two lines keep to the edge of the scene */
-@media (min-width: 1500px) { .co-top .s-film__tx .wrap { width: auto; max-width: none; margin-inline: 32px; padding-inline: 0; } }
+@media (min-width: 1100px) {
+  .co-film { grid-template: auto 1fr / minmax(0, 4fr) minmax(0, 8.2fr); gap: 32px 48px; }
+  .co-film .s-film { grid-area: 1 / 2 / 3; align-self: start; } .co-film__facts { align-self: end; }
+  .co-film .q-h1 { font-size: clamp(36px, 3.3vw, 48px); line-height: 1.06; text-wrap: balance; } .co-film .q-lede { font-size: var(--fs-body); }
+  .co-film .q-meta > div { grid-template-columns: 80px minmax(0, 1fr); }
+}
 
 /* what I did: a ruled list, the subject on the left and one line on the right */
 .co-pg .cr-num { margin-bottom: 32px; padding-bottom: 0; border-bottom: 0; }

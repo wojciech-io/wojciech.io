@@ -48,14 +48,17 @@ export function CompanyPage() {
   );
   return (
     <main id="main" className="q-pg co-pg">
-      {FILMS[c.slug] ? <header className="co-top">
-        <div className="wrap co-top__tx">
-          <div className="co-top__row"><nav className="x-crumbs" aria-label="Breadcrumb"><a href="cases.html">Cases</a><i aria-hidden="true">/</i><b aria-current="page">{c.name}</b></nav><p className="co-top__logos">{role.logos.slice(0, 2).map((l) => <LogoLink key={l.src} l={l}><img src={l.src} alt={l.alt} /></LogoLink>)}</p></div>
+      {FILMS[c.slug] ? <header className="wrap co-film">
+        <div className="co-film__tx">
+          <nav className="x-crumbs" aria-label="Breadcrumb"><a href="cases.html">Cases</a><i aria-hidden="true">/</i><b aria-current="page">{c.name}</b></nav>
           <h1 className="q-h1">{c.h1}</h1>
           <p className="q-lede">{c.lede}</p>
         </div>
         <SceneFilm name={c.slug} />
-        <div className="wrap">{meta}</div>
+        <div className="co-film__facts">
+          <p className="co-film__logos">{role.logos.slice(0, 2).map((l) => <LogoLink key={l.src} l={l}><img src={l.src} alt={l.alt} /></LogoLink>)}</p>
+          {meta}
+        </div>
       </header> : <header className="wrap co-hd">
         <div className="q-lh__tx">
           <nav className="x-crumbs" aria-label="Breadcrumb"><a href="cases.html">Cases</a><i aria-hidden="true">/</i><b aria-current="page">{c.name}</b></nav>

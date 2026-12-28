@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { FILMS, LINES, type FilmVersion as Version } from './data/films';
 
 /* a window that is wider than 16:9 cuts the scene at the top or the bottom: the part that matters stays (default: the bottom) */
-const KEEP: Record<string, string> = { 'nobody-trusts-the-number': '46%', 'internal-tool': '20%', tekhuset: '58%' };
+const KEEP: Record<string, string> = { 'nobody-trusts-the-number': '46%', 'internal-tool': '20%' };
 const file = (name: string, v: Version, ext: string) => `/revolution/h/films/${name}-${v}.${ext}`;
 const PHONE = '(max-width: 759px)';
 
