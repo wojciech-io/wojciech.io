@@ -101,6 +101,9 @@ for (const [half, path] of [['React', '/about/'], ['Astro', '/insights/']] as co
       await expect(field).toBeFocused();
       await field.fill('lead scoring');
       await expect(dialog.locator('a.pagefind-ui__result-link').first()).toBeVisible({ timeout: 10_000 });
+      // Each result loads by itself, so the second can be on screen before the first. Down pressed in between focuses a link that
+      // is no longer the first one a moment later.
+      await expect(dialog.locator('.pagefind-ui__loading')).toHaveCount(0);
       await page.keyboard.press('ArrowDown');
       await expect(dialog.locator('a.pagefind-ui__result-link').first()).toBeFocused();
       await page.keyboard.press('Escape');

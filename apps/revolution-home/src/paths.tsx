@@ -62,10 +62,9 @@ export function Paths() {
     setK(Math.max(0, Math.min(N - 1, i)));
   };
   return (
-    <section className="hs hs--band wrap" id="paths" aria-labelledby="paths-h">
+    <section className="hs wrap" id="paths" aria-labelledby="paths-h">
       <div className="hs__top">
-        <p className="eyebrow">How we can work</p>
-        <h2 className="hs__h2" id="paths-h">Pick a way in</h2>
+        <h2 className="hs__h2" id="paths-h">Pick <mark>a way in</mark></h2>
       </div>
       <ol className="hs-paths" ref={rail} onScroll={onScroll}>
         {PATHS.map((p, i) => {

@@ -10,6 +10,7 @@
  */
 import { createHash } from 'node:crypto';
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
+import { availableParallelism } from 'node:os';
 import { dirname, join } from 'node:path';
 import sharp from 'sharp';
 import { NOTE_PUBLISHED, NOTES_CHANGED, ROOT_DESCRIPTIONS, ROOT_TITLES, STACK_CHANGED } from '../data/rootSeo';
@@ -351,6 +352,12 @@ async function artOf(page: string): Promise<OgArt> {
 }
 const clientOf = async (page: string) => (LOGOS[page] ? ogArt(join(ART, `logo-${LOGOS[page]}.webp`), 'logo') : undefined);
 
+/** Runs the jobs a few at a time, as many as the machine has cores: drawing a card is most of the work of a page. */
+async function together(jobs: readonly (() => Promise<void>)[]): Promise<void> {
+  const queue = jobs.values();
+  await Promise.all(Array.from({ length: Math.min(availableParallelism(), 8) }, async () => { for (const job of queue) await job(); }));
+}
+
 /** Writes a card and returns its address, with a version: /og/* is cached for a year. */
 async function writeCard(dist: string, lang: string, name: string, input: Parameters<typeof renderOgImage>[0]): Promise<string> {
   const jpg = await sharp(await renderOgImage(input)).jpeg({ quality: 90, chromaSubsampling: '4:4:4', mozjpeg: true }).toBuffer();
@@ -369,7 +376,7 @@ const OWN_CARD = /\/apps\/notchcue\//;
 /** A share card in the new design for every page Astro still builds: articles, comparisons, terms. */
 export async function cardsForAstroPages(dist: string): Promise<number> {
   const taken = new Set(MOUNTED_PAGES.map((p) => rootPath(p).slice(1)));
-  let count = 0;
+  const jobs: (() => Promise<void>)[] = [];
   for (const l of PREVIEW_LOCALES) {
     const root = join(dist, l.key === 'en' ? '' : l.key);
     const skip = new Set(['revolution', 'og', 'decks', 'search', '_astro', ...PREVIEW_LOCALES.map((x) => x.key)]);
@@ -387,14 +394,16 @@ export async function cardsForAstroPages(dist: string): Promise<number> {
       const was = /<meta property="og:image" content="([^"]+)"/.exec(html)?.[1];
       const title = unesc(/<meta property="og:title" content="([^"]*)"/.exec(html)?.[1] ?? '').replace(/\s*·\s*wojciech\.io$/, '');
       if (!was || !title || OWN_CARD.test(was)) continue;
-      const art = await ogScene(astroScenes(at));
-      const card = await writeCard(dist, l.key, at.replace(/\/$/, '').replaceAll('/', '-') || 'home', { title, lang: l.key, art });
-      // og:image, twitter:image and the image of the structured data are the same address
-      writeFileSync(path, html.replaceAll(was, SITE + card));
-      count += 1;
+      jobs.push(async () => {
+        const art = await ogScene(astroScenes(at));
+        const card = await writeCard(dist, l.key, at.replace(/\/$/, '').replaceAll('/', '-') || 'home', { title, lang: l.key, art });
+        // og:image, twitter:image and the image of the structured data are the same address
+        writeFileSync(path, readFileSync(path, 'utf8').replaceAll(was, SITE + card));
+      });
     }
   }
-  return count;
+  await together(jobs);
+  return jobs.length;
 }
 
 /** The build step. Returns the number of pages written. */
@@ -409,10 +418,10 @@ function errorReporting(dist: string): string {
 export async function mountNewSite(dist: string): Promise<number> {
   const errorScript = errorReporting(dist);
   const own = new Map(PREVIEW_LOCALES.map((l) => [l.key, l.key === 'en' ? [] : astroPages(dist, l.key)]));
-  let count = 0;
+  const jobs: (() => Promise<void>)[] = [];
   for (const page of MOUNTED_PAGES) {
-    const client = await clientOf(page);
-    for (const l of mountedLocales(page)) {
+    for (const l of mountedLocales(page)) jobs.push(async () => {
+      const client = await clientOf(page);
       const from = join(dist, 'revolution', l.key === 'en' ? '' : l.key, page);
       if (!existsSync(from)) throw new Error(`mountRoot: ${from} is missing`);
       const source = readFileSync(from, 'utf8');
@@ -424,13 +433,13 @@ export async function mountNewSite(dist: string): Promise<number> {
       const upSource = up && join(dist, 'revolution', l.key === 'en' ? '' : l.key, up);
       const parent = up && upSource && existsSync(upSource) ? { name: pageText(readFileSync(upSource, 'utf8'), up, l).heading, url: SITE + rootPath(up, l.key) } : undefined;
       writeFileSync(to, mountPage(source, page, l, own.get(l.key) ?? [], card, errorScript, parent));
-      count += 1;
-    }
+    });
   }
+  await together(jobs);
   await cardForMaintenance(dist);
   const redirects = join(dist, '_redirects');
   writeFileSync(redirects, withPreviewRedirects(readFileSync(redirects, 'utf8')));
-  return count;
+  return jobs.length;
 }
 
 /** The page shown while the site is down stands alone, in English only; its share card is the scene of its subject too. */
