@@ -15,8 +15,8 @@ featured: false
 draft: false
 tldr:
   - "L'interfaccia di Google Ads è ottimizzata per i ricavi di Google, non per le decisioni di chi la usa"
-  - "Spendra riunisce budget, ROAS, idoneità all'ICP, avvisi e prossime azioni in un solo spazio"
-  - "Fatto con React e un backend leggero che interroga la Ads API al posto tuo"
+  - "Spendra riunisce budget, ROAS, allineamento all'ICP, avvisi e prossime azioni in un solo spazio"
+  - "Fatto con React e un backend leggero che interroga l'Ads API al posto tuo"
   - "Vedi cosa mettere in pausa, cosa analizzare e cosa far crescere, senza frugare nei report"
 locale: "it"
 translationOf: "google-ads-ai-management-dashboard-guide"
@@ -36,19 +36,19 @@ sources:
 
 L'interfaccia di Google Ads non è fatta per decidere. È fatta per configurare. Non è la stessa cosa.
 
-Entri in Ads per vedere come vanno le cose. Finisci per passare da cinque schede, confrontare numeri in due finestre e farti un'idea che alla sessione dopo è già svanita. La vera domanda, «cosa devo fare adesso?», resta senza risposta.
+Entri in Ads per vedere come vanno le cose. Finisci per passare tra cinque schede, confrontare numeri in due finestre e farti un'idea che alla sessione dopo è già svanita. La vera domanda, «cosa devo fare adesso?», resta senza risposta.
 
 Spendra è il mio tentativo di rispondere.
 
 <BeforeAfter
   label="Il vuoto tra i dati e la decisione"
   before={{ title: "Interfaccia di Google Ads", body: "Cinque schede, due finestre, un'idea in testa che svanisce. Ottimizzata per i ricavi di Google, non per le tue decisioni.", caption: "Interfaccia per configurare" }}
-  after={{ title: "Spendra", body: "Budget, ROAS, idoneità all'ICP, avvisi e prossime azioni in un solo spazio. Un clic per agire, uno per rimandare.", caption: "Interfaccia per decidere" }}
+  after={{ title: "Spendra", body: "Budget, ROAS, allineamento all'ICP, avvisi e prossime azioni in un solo spazio. Un clic per agire, uno per rimandare.", caption: "Interfaccia per decidere" }}
 />
 
 ## Il problema delle dashboard pubblicitarie
 
-Quasi tutte le dashboard pubblicitarie ([Supermetrics](https://supermetrics.com), [Looker Studio](https://lookerstudio.google.com)) ti danno più dati in grafici più belli. Il vuoto non è quello. È tra «ecco il tuo ROAS per campagna» ed «ecco cosa dovresti farci».
+Quasi tutte le dashboard pubblicitarie ([Supermetrics](https://supermetrics.com), [Looker Studio](https://lookerstudio.google.com)) ti danno più dati in grafici più belli. Non è questo ciò che manca. Il divario è tra «ecco il tuo ROAS per campagna» e «ecco cosa dovresti farci».
 
 Le decisioni che contano nella pubblicità a pagamento si ripetono e quasi sempre seguono una logica:
 
@@ -71,30 +71,30 @@ L'interfaccia ha tre sezioni:
 
 ## Lo strato ICP
 
-La parte che ha richiesto più tempo è stata il confronto con l'ICP. Non tutto il traffico vale la spesa, nemmeno con un ROAS in attivo: nel SaaS B2B, nel franchising della ristorazione veloce o in ogni segmento in cui conta il profilo di chi compra, il numero grezzo di conversioni inganna.
+La parte che ha richiesto più tempo è stata il confronto con l'ICP. Non tutto il traffico vale la spesa, nemmeno con un ROAS positivo: nel SaaS B2B, nel franchising della ristorazione veloce o in ogni segmento in cui conta il profilo di chi compra, il solo numero di conversioni inganna.
 
-Ho aggiunto una definizione semplice dell'ICP: settore, dimensione dell'azienda, ruolo. Il sistema incrocia i segnali di ogni campagna (termini di ricerca, landing page, ruoli di chi converte quando ci sono) con quella definizione e segnala quello che non torna. Così emergono campagne che sembrano redditizie ma attirano il segmento sbagliato.
+Ho aggiunto una definizione semplice dell'ICP: settore, dimensione dell'azienda, ruolo. Il sistema incrocia i segnali di ogni campagna (termini di ricerca, landing page, ruoli di chi converte, quando disponibili) con quella definizione e segnala quello che non torna. Così emergono campagne che sembrano redditizie ma attirano il segmento sbagliato.
 
 ## Architettura
 
 <Steps items={[
-  { title: "Interrogazione della Ads API", body: "Servizio Node leggero con richieste programmate. Rinnova OAuth per più account." },
-  { title: "Storico in Postgres", body: "Istanza piccola per i dati di tendenza. Niente data warehouse, niente Snowflake. Lo storico che basta per notare le rotture." },
-  { title: "Scoring a regole", body: "Soglie superate, rotture di tendenza, disallineamenti con l'ICP. Una logica semplice applicata sempre allo stesso modo batte modelli costosi applicati a caso." },
+  { title: "Interrogazione dell'Ads API", body: "Servizio Node leggero con richieste programmate. Rinnova OAuth per più account." },
+  { title: "Storico in Postgres", body: "Istanza piccola per i dati di tendenza. Niente data warehouse, niente Snowflake. Lo storico che basta per notare i cambi di tendenza." },
+  { title: "Scoring a regole", body: "Soglie superate, cambi di tendenza, disallineamenti con l'ICP. Una logica semplice applicata sempre allo stesso modo batte modelli costosi applicati a caso." },
   { title: "Frontend in React", body: "Contratto dati rigoroso. Ogni vista risponde a una domanda precisa. Nessuna astrazione superflua." },
 ]} />
 
-Non c'è un modello di ML. L'«intelligenza» sono regole scritte. È una scelta voluta.
+Non c'è un modello di ML. L'«intelligenza» è fatta di regole scritte. È una scelta voluta.
 
 ## Cosa farei diversamente
 
-Quello che ho sottovalutato di più è l'autenticazione della Ads API. Rinnovare OAuth per più account è una vera scocciatura. Lo isolerei prima.
+Quello che ho sottovalutato di più è l'autenticazione dell'Ads API. Rinnovare OAuth per più account è una vera scocciatura. Lo isolerei prima.
 
-Comincerei anche dalla barra degli avvisi come MVP, non dal cruscotto completo. L'azione che vale di più è accorgersi presto dei problemi. L'ottimizzazione viene dopo.
+Comincerei anche dalla barra degli avvisi come MVP, non dal cruscotto completo. La cosa che vale di più è accorgersi presto dei problemi. L'ottimizzazione viene dopo.
 
-## Cosa portarsi via
+## Cosa tenere a mente
 
-Uno strumento serio per la pubblicità a pagamento non deve per forza essere costoso o complicato. L'interfaccia di [Google Ads](https://ads.google.com) non cambierà: non hanno alcun incentivo ad aiutarti a spendere meglio. Costruisci lo strato che serve alle tue decisioni, non alla loro interfaccia. Ho scritto di [quando costruire e quando comprare gli strumenti GTM](/it/insights/gtm-tools-build-vs-buy-decision-framework/) e dei [principi per progettare sistemi di ricavi](/it/insights/b2b-revenue-system-design-operator-framework/) che questo approccio segue. Puoi vedere Spendra all'opera nella [pagina dei miei lavori](/it/work/).
+Uno strumento serio per la pubblicità a pagamento non deve per forza essere costoso o complicato. L'interfaccia di [Google Ads](https://ads.google.com) non cambierà: Google non ha alcun incentivo ad aiutarti a spendere meglio. Costruisci lo strato che serve alle tue decisioni, non alla sua interfaccia. Ho scritto di [quando costruire e quando comprare gli strumenti GTM](/it/insights/gtm-tools-build-vs-buy-decision-framework/) e dei [principi per progettare sistemi di ricavi](/it/insights/b2b-revenue-system-design-operator-framework/) che questo approccio segue. Puoi vedere Spendra all'opera nella [pagina dei miei lavori](/it/work/).
 
 ---
 

@@ -17,15 +17,15 @@ coverType: "system"
 featured: true
 draft: false
 tldr:
-  - "Alle leverandører selger nå en agent du kan la gå, og løkken er den samme i alle: våkne, handle, sjekke, sove. Forskjellen er hva som vekker den, hvor den kjører, hva som stopper den, og hvem som betaler."
-  - "Av de fem er det bare /loop i Claude Code som utløper av seg selv, etter 30 dager. Hercules leverer grensene sine som tomme felter. Grok Bot begrenser farten til 300 kjøringer i timen, ikke det samlede forbruket."
-  - "Et hardt forbrukstak fant jeg to steder: økter i Claude Managed Agents og kjøringer i Hercules, og i Hercules må du fylle det ut selv. Token-budsjettet til Gemini sjekkes mellom steg, så det kan overskrides med ett."
+  - "Alle leverandører selger nå en agent du kan la kjøre, og løkken er den samme i alle: våkne, handle, sjekke, sove. Forskjellen er hva som vekker den, hvor den kjører, hva som stopper den, og hvem som betaler."
+  - "Av de fem er det bare /loop i Claude Code som utløper av seg selv, etter 30 dager. Hercules kommer med tomme felt for grensene. Grok Bot begrenser farten til 300 kjøringer i timen, ikke det samlede forbruket."
+  - "Et hardt forbrukstak fant jeg to steder: økter i Claude Managed Agents og kjøringer i Hercules, og i Hercules må du fylle det ut selv. Token-budsjettet til Gemini sjekkes mellom steg, så det kan overskrides med ett steg."
   - "Svar på tre spørsmål før en agent kjører uten tilsyn: hva er det verste én kjøring kan gjøre med tilgangene sine, hva stopper en kjøring du har glemt, og hvem ser feilen i andre kjøring før den trettiende."
 faq:
   - q: "Kan en AI-agent jobbe videre mens laptopen min er av?"
     a: "Ja, hvis den kjører i skyen til leverandøren: planlagte oppgaver i skyen til Claude, rutiner i Grok Bot, ChatGPT-oppgaver på web og dots. Nei, hvis den kjører på maskinen din: Claude Code /loop, oppgaver i Claude Code Desktop og ChatGPT-oppgaver på desktop som trenger lokale filer."
   - q: "Hvilken AI-agent har et hardt forbrukstak?"
-    a: "Claude Managed Agents har et budsjett per økt som er et hardt tak beregnet etter listepriser, og Hercules har en forbruksgrense per kjøring. I Hercules er feltet tomt som standard, og det betyr ingen grense. max_total_tokens i Gemini på Antigravity-agenten sjekkes mellom modellsteg, så en kjøring kan gå over med opptil ett fullt steg."
+    a: "Claude Managed Agents har et budsjett per økt som er et hardt tak beregnet etter listepriser, og Hercules har en forbruksgrense per kjøring. I Hercules er feltet tomt som standard, og det betyr ingen grense. max_total_tokens i Antigravity-agenten til Gemini sjekkes mellom modellsteg, så en kjøring kan gå over med opptil ett fullt steg."
   - q: "Hva er Hercules?"
     a: "To produkter under ett navn: en AI-appbygger og Hercules Agents, som er AI-medarbeidere du setter opp én gang og lar gå. Agentene er i privat beta, starter fra en plan, hendelser i tilkoblede apper eller en Slack-melding og bruker de samme AI-credits som appbyggeren."
   - q: "Hva er Grok Bot?"
@@ -83,7 +83,7 @@ sources:
     checkedAt: "2026-11-01"
 ---
 
-Alle store laber selger deg nå en agent du kan la gå. Les fem sett dokumentasjon side om side, og løkken er den samme i alle: våkne, handle, sjekke, sovne igjen.
+Alle store AI-laber selger deg nå en agent du kan la kjøre. Leser du fem sett med dokumentasjon side om side, er løkken den samme i alle: våkne, handle, sjekke, sovne igjen.
 
 Forskjellen er hva som vekker den, hvor den kjører, hva som stopper den, og hvem som betaler. Lanseringene dekker det første. De tre andre står lenger nede i dokumentasjonen, og det er der regningen og skaden ligger.
 
@@ -118,7 +118,7 @@ Forskjellen er hva som vekker den, hvor den kjører, hva som stopper den, og hve
 
 En ChatGPT-oppgave kan bruke flere hendelser, men ikke kombinere dem med en plan, så "hver morgen, og også når kunden skriver" er to oppgaver. En oppgave i skyen til Claude kan ikke se de lokale filene dine, fordi den starter fra en fersk klone. Alt som trenger disken din, hører til på maskinen din, og da må maskinen stå på. Slike detaljer avgjør mer enn logoene.
 
-## Hva som stopper den, er det ingen skriver på lanseringssiden
+## Hva som stopper den, er det ingen som skriver om på lanseringssiden
 
 En glemt agent er en kostnad og en risiko. Derfor er den nyttige kolonnen ikke hva som starter en kjøring, men hva som avslutter en du har sluttet å tenke på.
 
@@ -133,7 +133,7 @@ En glemt agent er en kostnad og en risiko. Derfor er den nyttige kolonnen ikke h
     { p: "Claude Managed Agents", stop: "Et budsjett per økt som er et hardt tak. Ved taket går økten på pause med budget_reached", who: "Du, i API-et" },
     { p: "Oppgaver i skyen til Claude", stop: "100 planlagte kjøringer i timen per konto. En klassifikator i auto mode tillater eller blokkerer risikable handlinger, og etter gjentatte blokkeringer venter en forespørsel på et menneske", who: "Standard fra Anthropic" },
     { p: "Planlagte oppgaver i ChatGPT", stop: "Ingen tallgrense i dokumentasjonen. Kjøringer skjer uten tilsyn, og der retningslinjene tillater det, bruker de approval_policy never", who: "Du og administratoren din" },
-    { p: "ChatGPT dots", stop: "Ikke noe tak nevnt. Å stoppe en oppgave angrer ikke handlingene den allerede har utført", who: "Du" },
+    { p: "ChatGPT dots", stop: "Ikke noe tak nevnt. Å stoppe en oppgave reverserer ikke handlingene den allerede har utført", who: "Du" },
     { p: "Rutiner i Grok Bot", stop: "300 kjøringer i timen for alle rutiner til sammen, 200 for en enkelt. Dokumentasjonen ber deg kreve godkjenning for å sende, kjøpe, slette og publisere", who: "Takene til xAI, godkjenningene dine" },
     { p: "Gemini Antigravity-agenten", stop: "max_total_tokens, sjekket mellom modellsteg, så en kjøring kan gå over med ett fullt steg. Cachede tokens teller ikke med", who: "Du" },
     { p: "Hercules Agents", stop: "Forbruksgrense og tidsgrense, begge tomme som standard. Steggrensen er 200 som standard", who: "Du, hvis du fyller dem ut" },
@@ -141,7 +141,7 @@ En glemt agent er en kostnad og en risiko. Derfor er den nyttige kolonnen ikke h
   caption="En kjøring som treffer et tak i Hercules, får merket Stopped at cost limit eller Stopped at time limit i historikken. Grensene sjekkes mellom steg, så en kjøring kan gå litt over."
 />
 
-Les den siste raden to ganger. I Hercules er taket et tomt felt, og dokumentasjonen sier rett ut at et tomt felt betyr ingen grense. I Claude Code avslutter løkken seg selv etter 30 dager, og dokumentasjonen gir grunnen: det setter en grense for hvor lenge en glemt løkke kan gå. Ingen andre her har bygget en stopp som virker uten at du må huske å sette den opp.
+Les den siste raden to ganger. I Hercules er taket et tomt felt, og dokumentasjonen sier rett ut at et tomt felt betyr ingen grense. I Claude Code avslutter løkken seg selv etter 30 dager, og dokumentasjonen oppgir grunnen: det setter en grense for hvor lenge en glemt løkke kan gå. Ingen andre her har bygget en stopp som virker uten at du må huske å sette den opp.
 
 Tallet til Grok fortjener sin egen forklaring. 300 kjøringer i timen er en fartsgrense. Den stopper en løpsk agent på få minutter og gjør ingenting med en langsom lekkasje: en rutine som tar feil 200 ganger i timen i et døgn, gir 4,800 gale kjøringer innenfor grensen.
 
@@ -156,11 +156,11 @@ Tallet til Grok fortjener sin egen forklaring. 300 kjøringer i timen er en fart
 
 Pengene er der de fem er mest forskjellige, og der dokumentasjonen er minst presis.
 
-- **Oppgaver i skyen til Claude** trekker på forbruket i abonnementet på samme måte som interaktive økter. Med usage credits slått på kan de kjøre videre på målt merforbruk. Uten dem avvises ekstra kjøringer til vinduet nullstilles.
+- **Oppgaver i skyen til Claude** teller mot forbruket i abonnementet på samme måte som interaktive økter. Med usage credits slått på kan de kjøre videre på målt merforbruk. Uten dem avvises ekstra kjøringer til vinduet nullstilles.
 - **ChatGPT dots**: samtaler med doten din teller ikke mot forbruksgrensene i ChatGPT. Oppgaver den starter i Work eller Codex, gjør det.
 - **Grok Bot**: hver kjøring bruker av forbruket, så en rutine som kjører ofte, koster mer enn en som kjører sjelden, og det finnes en ukentlig grense og en månedlig for on-demand.
 - **Gemini**: betaling etter forbruk av tokens og verktøy. Google setter en typisk oppgave til $0.25 til $3.25 og en tung arbeidsflyt til 3 til 5 millioner tokens, omtrent $5. Regnekraften i sandkassen faktureres ikke i preview-perioden.
-- **Hercules**: AI-credits fra samme pott som appbyggeren. Guardrail-kontroller, scoring og Auto-improve trekker også på den.
+- **Hercules**: AI-credits fra samme pott som appbyggeren. Guardrail-kontroller, poengsetting og Auto-improve bruker også av den.
 
 ## Båndet som tre spørsmål
 
@@ -176,7 +176,7 @@ Pengene er der de fem er mest forskjellige, og der dokumentasjonen er minst pres
 
 Samme tankegang ligger bak innholdsstudioet jeg beskrev i [artikkelen om godkjenningsflyten](/no/insights/ai-content-studio-approval-workflow/): modellen godkjenner ingenting, og ett menneske godkjenner én bestemt versjon. Det er et bånd som er utformet før agenten, ikke satt på etter den første hendelsen.
 
-## Modellene under flyttet seg denne måneden
+## Modellene under endret seg denne måneden
 
 Agenten er bare så billig som modellen den kaller. Oktober endret flere av dem, og jeg gikk gjennom dem i [oktoberoversikten](/no/insights/ai-models-october-2026-tldr/). GPT-6.1 Terra kom til ChatGPT Work og Codex 26. oktober, og den er ikke i Chat. Antigravity-agenten til Google er bygget på Gemini 3.8 Flash, som har en annen prisprofil enn Claude Haiku 5.5, som [jeg satte opp mot Grok 4.7](/no/insights/claude-haiku-5-5-vs-grok-4-7/).
 
@@ -184,19 +184,19 @@ For selve verktøyene er det eldre paret fortsatt den mest direkte sammenligning
 
 ## Radar: Hercules, Grok Bot og et repo med 109,000 stjerner
 
-Dette er de folk deler i gruppechatter. Her er hva dokumentasjonen sier, uten tråden.
+Dette er det folk deler i gruppechatter. Her er det dokumentasjonen sier, uten tråden.
 
-**Hercules** er to produkter. App Builder er en chatstyrt appbygger der agenten kan lese og skrive en kodebase, søke på nettet, lage bilder og styre en nettleser for å teste sine egne endringer. Hercules Agents er den andre halvdelen: medarbeidere du beskriver én gang og lar gå, i privat beta og slått på per organisasjon. Det som skiller seg ut, er verktøyene rundt en kjøring. Hver kjøring tas opp, du kan merke kjøringer som gode eller dårlige, gjøre en kjøring om til et testtilfelle, gi kjøringer score og la Auto-improve lese historikken og foreslå rettelser under et credit-tak. Det er den eneste av de fem der dokumentasjonen beskriver en evalueringsløkke som følger med agenten. Det er også den der standarden er ingen forbruksgrense.
+**Hercules** er to produkter. App Builder er en chatstyrt appbygger der agenten kan lese og skrive i en kodebase, søke på nettet, lage bilder og styre en nettleser for å teste sine egne endringer. Hercules Agents er den andre halvdelen: medarbeidere du beskriver én gang og lar kjøre, i privat beta og slått på per organisasjon. Det som skiller seg ut, er verktøyene rundt en kjøring. Hver kjøring tas opp, du kan merke kjøringer som gode eller dårlige, gjøre en kjøring om til et testtilfelle, gi kjøringer poeng og la Auto-improve lese historikken og foreslå rettelser under et kreditt-tak. Det er den eneste av de fem der dokumentasjonen beskriver en evalueringsløkke som følger med agenten. Det er også den der det ikke er noen forbruksgrense som standard.
 
-**Grok Bot** behandler en vellykket oppgave som noe som skal fryses fast. Skills er lagrede instruksjoner, og rutiner sier når de skal kjøre. Takene er romslige, og sikkerhetsrådene står som tekst: hold skrivehandlinger bak godkjenning, bruk smale triggere, test før du slår på. Alt dette er råd du selv må følge, ikke en bryter du slår på.
+**Grok Bot** behandler en vellykket oppgave som noe som skal fryses fast. Skills er lagrede instruksjoner, og rutiner sier når de skal kjøre. Takene er romslige, og sikkerhetsrådene står som tekst: hold skrivehandlinger bak godkjenning, bruk snevre triggere, test før du slår den på. Alt dette er råd du selv må følge, ikke en bryter du slår på.
 
-**Paperclip** er et MIT-lisensiert repository med mer enn 109,000 GitHub-stjerner da jeg så på det. README-filen beskriver en Node.js-server og et React-grensesnitt som styrer et team av AI-agenter som driver en virksomhet, med organisasjonskart, oppgaver, budsjetter og godkjenninger, og det styrer kjøremiljøer som Claude Code, Codex, Cursor og Gemini CLI. Budsjetter kan settes per selskap, agent og prosjekt, og arbeidet går på pause ved den valgte grensen. Det er båndet som produkt, ett nivå over leverandørene. Jeg har lest README-filen og ikke kjørt det. Telemetri er slått på som standard og må slås av med en miljøvariabel, så prøv det i en container du kan kaste, ikke på maskinen som har nøklene dine. For én person med tre planlagte jobber er det mye selskap. For en som kjører Claude Code og Codex side om side, er utformingen av budsjetter og godkjenninger verdt å lese, også om du aldri installerer det.
+**Paperclip** er et MIT-lisensiert repository med mer enn 109,000 GitHub-stjerner da jeg så på det. README-filen beskriver en Node.js-server og et React-grensesnitt som styrer et team av AI-agenter som driver en virksomhet, med organisasjonskart, oppgaver, budsjetter og godkjenninger, og det styrer kjøremiljøer som Claude Code, Codex, Cursor og Gemini CLI. Budsjetter kan settes per selskap, agent og prosjekt, og arbeidet går på pause ved den valgte grensen. Det er båndet som produkt, ett nivå over leverandørene. Jeg har lest README-filen og ikke kjørt det. Telemetri er slått på som standard og må slås av med en miljøvariabel, så prøv det i en container du kan kaste, ikke på maskinen som har nøklene dine. For én person med tre planlagte jobber er det et helt selskap. For en som kjører Claude Code og Codex side om side, er utformingen av budsjetter og godkjenninger verdt å lese, også om du aldri installerer det.
 
 ## Den jeg selv ville brukt
 
 Hvis jobben bare leser, hvilken som helst av dem. Hvis den skriver, sender eller bruker penger, ville jeg begynt med båndet, ikke med logoen.
 
-1. Kjør den som en `/loop` i en uke, og slett den selv. Den utløper av seg selv, men først etter 30 dager, så ikke overlat fristen til standarden.
+1. Kjør den som en `/loop` i en uke, og slett den selv. Den utløper av seg selv, men først etter 30 dager, så ikke overlat fristen til standardinnstillingen.
 2. Er loggen kjedelig etter en uke, flytt den opp til en oppgave i skyen, og hold skrivehandlinger bak godkjenning.
 3. Kjører den gjennom API-et, sett øktbudsjettet på dag én. Et hardt tak er den eneste stoppen som ikke avhenger av et menneske.
 4. Velger du Hercules, fyll ut feltene for forbruk og tid før første kjøring, og les historikken etter de ti første.
@@ -213,7 +213,7 @@ Ja, hvis den kjører i skyen til leverandøren: planlagte oppgaver i skyen til C
 
 ### Hvilken AI-agent har et hardt forbrukstak?
 
-Claude Managed Agents har et budsjett per økt som er et hardt tak beregnet etter listepriser, og Hercules har en forbruksgrense per kjøring. I Hercules er feltet tomt som standard, og det betyr ingen grense. `max_total_tokens` i Gemini på Antigravity-agenten sjekkes mellom modellsteg, så en kjøring kan gå over med opptil ett fullt steg.
+Claude Managed Agents har et budsjett per økt som er et hardt tak beregnet etter listepriser, og Hercules har en forbruksgrense per kjøring. I Hercules er feltet tomt som standard, og det betyr ingen grense. `max_total_tokens` i Antigravity-agenten til Gemini sjekkes mellom modellsteg, så en kjøring kan gå over med opptil ett fullt steg.
 
 ### Hva er Hercules?
 
