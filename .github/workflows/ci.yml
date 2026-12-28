@@ -69,18 +69,32 @@ jobs:
 
       - run: npm run test:unit
 
-  # The suite took 12 to 15 minutes on one runner, the longest wait of every
-  # pull request. Four runners each take a quarter of the tests; the check that
-  # branch protection requires is the summary job below, under the old name.
+  # The suite is the longest wait of every pull request, so it runs on six
+  # runners. The check that branch protection requires is the summary job below,
+  # under the old name.
+  #
+  # One project per runner: WebKit takes three times as long as Chromium for the
+  # same tests, and with both in one list two runners finished in 6 minutes while
+  # the other two took 12. `weights` is how many tests each WebKit runner takes,
+  # in file order, set from the times of 28.12.2026: the ones in the header
+  # specs are slow, so that runner gets fewer. Weights only move the borders
+  # between runners. Every test still runs on exactly one of them, and new tests
+  # need no change here. If one runner falls far behind, move its border.
   e2e:
-    name: E2E shard ${{ matrix.shard }}/4
+    name: E2E ${{ matrix.project }} ${{ matrix.shard }}
     runs-on: ubuntu-latest
     needs: build
     timeout-minutes: 20
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3, 4]
+        include:
+          - { id: 1, project: chromium-desktop, shard: 1/2, weights: "1:1" }
+          - { id: 2, project: chromium-desktop, shard: 2/2, weights: "1:1" }
+          - { id: 3, project: mobile-safari, shard: 1/4, weights: "143:119:287:153" }
+          - { id: 4, project: mobile-safari, shard: 2/4, weights: "143:119:287:153" }
+          - { id: 5, project: mobile-safari, shard: 3/4, weights: "143:119:287:153" }
+          - { id: 6, project: mobile-safari, shard: 4/4, weights: "143:119:287:153" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -128,13 +142,17 @@ jobs:
       # Keyed on the image release date, which AWS and Azure runners share
       # (their full ImageVersion differs), so a new image starts from the
       # previous one's packages and apt fetches only what changed.
+      #
+      # Only the WebKit runners need any of it.
       - name: Resolve runner image
+        if: matrix.project == 'mobile-safari'
         id: image
         run: |
           echo "os=${ImageOS:-unknown}" >> "$GITHUB_OUTPUT"
           echo "release=${ImageVersion%%.*}" >> "$GITHUB_OUTPUT"
 
       - name: Cache WebKit system packages
+        if: matrix.project == 'mobile-safari'
         id: apt-cache
         uses: actions/cache@3edfce9056124e459a23f683a21433670d47daca # v4
         with:
@@ -145,6 +163,7 @@ jobs:
             apt-webkit-${{ steps.image.outputs.os }}-
 
       - name: Install browser system dependencies
+        if: matrix.project == 'mobile-safari'
         timeout-minutes: 6
         env:
           APT_CACHE_HIT: ${{ steps.apt-cache.outputs.cache-hit }}
@@ -205,8 +224,9 @@ jobs:
       # The static markup assertions that used to run here (seo, hreflang,
       # locale-html-lang, meta-assets) live in `npm run test:built`.
       - name: Run browser-dependent E2E
-        run: npx playwright test tests/e2e --shard=${{ matrix.shard }}/4
+        run: npx playwright test tests/e2e --project=${{ matrix.project }} --shard=${{ matrix.shard }}
         env:
+          PWTEST_SHARD_WEIGHTS: ${{ matrix.weights }}
           CI: "true"
           PW_SKIP_BUILD: "1"
 
@@ -217,7 +237,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: page-screenshots-${{ matrix.shard }}
+          name: page-screenshots-${{ matrix.id }}
           path: page-screenshots/
           if-no-files-found: warn
 
@@ -225,7 +245,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
-          name: playwright-report-${{ matrix.shard }}
+          name: playwright-report-${{ matrix.id }}
           path: playwright-report/
           retention-days: 7
 
