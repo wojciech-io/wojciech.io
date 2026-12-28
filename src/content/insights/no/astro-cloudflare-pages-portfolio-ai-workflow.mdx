@@ -19,7 +19,7 @@ tldr:
   - "Cloudflare Pages passet fordi siden er statisk, DNS og hosting måtte være enkelt, og kontrollen etter deploy måtte kunne gjentas."
   - "Oppsettet av infrastrukturen (CF Pages, regler for brancher, domene) styres med Terraform og ikke i dashbord."
   - "Flere agenter som jobber samtidig på hver sin branch, krever et lag for koordinering. Navneregler, CI og CODEOWNERS utgjør det laget."
-  - "Resultatet er et porteføljesystem som kan vedlikeholdes: offentlig side, app, artikler, bevis, kontaktløp og et grunnlag for det neste."
+  - "Resultatet er et porteføljesystem som kan vedlikeholdes: offentlig side, app, artikler, bevis, kontaktflyt og et grunnlag for det neste."
 featured: false
 draft: false
 locale: "no"
@@ -30,11 +30,11 @@ faq:
   - q: "Kan AI-agenter bygge en hel nettside på egen hånd?"
     a: "De skrev det meste av denne, men de bestemte ikke hva den skulle være. Jeg satte retningen, valgte hva som skulle publiseres, gikk gjennom skjermbilder og godkjente hver lansering."
   - q: "Hvordan hindrer du at to kodeagenter overskriver hverandre?"
-    a: "La aldri to agenter jobbe på samme branch samtidig. Hver får sin egen branch med et prefiks som viser hvem som laget den, og hver endring når main gjennom en pull request."
+    a: "La aldri to agenter jobbe på samme branch samtidig. Hver får sin egen branch med et prefiks som viser hvem som laget den, og hver endring kommer inn i main gjennom en pull request."
   - q: "Hvorfor hoste en Astro-side på Cloudflare Pages?"
     a: "Siden er stort sett statisk, så et enkelt bygg er nok. Hosting, DNS, HTTPS og omdirigeringer ligger også på ett sted. For en Next.js-app med rendering på serveren ville jeg sett på Vercel."
   - q: "Hvorfor ha innstillingene for Cloudflare i Terraform?"
-    a: "Innstillinger som endres for hånd i et dashbord, mister man lett oversikten over. Terraform viser forskjellen før du tar den i bruk, og oppsettet har en historikk i repoet."
+    a: "Innstillinger som endres for hånd i et dashbord, mister du lett oversikten over. Terraform viser forskjellen før du tar den i bruk, og oppsettet har en historikk i repoet."
 sources:
   - url: "https://developers.google.com/search/docs/specialty/international/localized-versions?hl=en"
     quote: "Each language version must list itself as well as all other language versions."
@@ -50,7 +50,7 @@ Dette er søsterartikkelen til [En GTM-agent for outbound og CRM](/no/insights/h
 
 Den offentlige siden er [wojciech.io](https://wojciech.io/). Porteføljen i app-form er app.wojciech.io. Meningen med ombyggingen var å få begge til å føles som deler av ett system: offentlig posisjonering, lanserte bevis, apper, CV, tekster, kontakt og kommende caser.
 
-Resultatet var ikke en nettside laget med én prompt. Det var en strukturert byggeprosess med AI-agenter, kode, gjennomgang, sjekker ved deploy og et svært menneskelig lag av smak.
+Resultatet var ikke en nettside laget med én prompt. Det var en strukturert byggeprosess med AI-agenter, kode, gjennomgang, sjekker ved deploy og tydelig menneskelig smak.
 
 ---
 
@@ -75,7 +75,7 @@ Det viktigste skiftet var fra "nettsiden som en side" til "porteføljen som en a
 
 ## Rollen min i arbeidet
 
-Den viktigste rollen i dette bygget var verken Claude Code eller Codex. Det var mennesket som tok beslutningene.
+Den viktigste rollen i denne ombyggingen var verken Claude Code eller Codex. Det var mennesket som tok beslutningene.
 
 Oppgaven min var å:
 
@@ -96,7 +96,7 @@ Den forskjellen betyr noe. Bygging med agenter går fort, men fart hjelper bare 
 
 ## Hvorfor kode i stedet for Framer
 
-Framer er sterkt når det viktigste er visuell komposisjon og rask publisering. I dette prosjektet endret det viktigste seg.
+Framer er sterkt når det viktigste er visuell komposisjon og rask publisering. I dette prosjektet ble andre ting viktigere.
 
 Jeg trengte:
 
@@ -123,14 +123,14 @@ For dette prosjektet passet Cloudflare Pages bedre:
 - den offentlige siden er stort sett statisk;
 - Astro gir et enkelt bygg;
 - DNS og eget domene var allerede en del av lanseringen;
-- HTTPS, hosting på kanten, omdirigeringer og kontroll av domenet kunne ligge tett sammen;
+- HTTPS, edge-hosting, omdirigeringer og kontroll av domenet kunne ligge tett sammen;
 - Cloudflare Web Analytics ga nok oversikt uten en tyngre analysepakke;
 - porteføljen i app-form trengte også enkel kontroll av eget domene.
 
 Valget var praktisk: bruk plattformen som passer til formen på siden.
 
 <Callout type="tip" title="Argumentet for å samle det">
-Når DNS, CDN, WAF, hosting og kontroll av deploy ligger på samme plattform, er det ett dashbord og ett API å drifte. Jeg har skrevet for seg om hele [pakken for sikkerhet og identitet som følger med Cloudflare](/no/insights/cloudflare-migration-zero-trust-free-tier/).
+Når DNS, CDN, WAF, hosting og kontroll av deploy ligger på samme plattform, er det ett dashbord og ett API å drifte. Jeg har skrevet separat om hele [pakken for sikkerhet og identitet som følger med Cloudflare](/no/insights/cloudflare-migration-zero-trust-free-tier/).
 </Callout>
 
 ---
@@ -154,9 +154,9 @@ Claude Code                 : store byggeoppgaver, agentøkter
 Codex                       : avgrensede rettelser, QA, løsing av konflikter
 ```
 
-Astro tar den offentlige siden og artiklene. Tailwind og designtokens tar flatene. GitHub er kilden til sannheten. Cloudflare Pages leverer produksjonen. Playwright sjekker hva nettleseren faktisk viser.
+Astro tar den offentlige siden og artiklene. Tailwind og designtokens tar flatene. GitHub er kilden til sannheten. Cloudflare Pages leverer siden i produksjon. Playwright sjekker hva nettleseren faktisk viser.
 
-Terraform styrer Cloudflare-oppsettet: innstillingene for prosjektet i Pages, regler for deploy av brancher, eget domene. Det er laget som er lett å hoppe over i et soloprosjekt og dyrt å gjenskape senere.
+Terraform styrer Cloudflare-oppsettet: innstillingene for prosjektet i Pages, regler for deploy av brancher, eget domene. Dette er et lag som er lett å hoppe over i et soloprosjekt og dyrt å gjenskape senere.
 
 AI-verktøyene er en del av arbeidsflyten, ikke selve arkitekturen.
 
@@ -176,7 +176,7 @@ Den ryddigste delingen var etter rolle, ikke etter hvilket verktøy som er popul
 
 ## Koordinering av flere agenter
 
-I dette prosjektet jobbet flere agenter samtidig: Claude Code på to separate kontoer, Codex og av og til commits for hånd. Den kombinasjonen ga et koordineringsproblem som én utvikler alene ikke har.
+I dette prosjektet jobbet flere agenter samtidig: Claude Code på to separate kontoer og Codex, i tillegg til manuelle commits. Den kombinasjonen ga et koordineringsproblem som én utvikler alene ikke har.
 
 Løsningen var et lag for koordinering med tre deler:
 
@@ -190,7 +190,7 @@ codex/fix-footer-links        # Codex (prefiks med kort beskrivelse)
 feat/work-page-redesign       # commits for hånd fra Wojciech
 ```
 
-Claude Code oppretter worktrees selv. Codex er satt opp til å bruke prefikset `codex/`. Da ser man kilden til hver endring i listen over brancher uten å åpne commits.
+Claude Code oppretter worktrees selv. Codex er satt opp til å bruke prefikset `codex/`. Da ser du kilden til hver endring i listen over brancher uten å åpne commits.
 
 ### Slik jobber agentene uten konflikter
 
@@ -199,7 +199,7 @@ Den viktigste regelen: aldri to agenter på samme branch samtidig.
 I praksis:
 - Claude Code åpner et worktree på en ny branch, gjør ferdig en oppgave og oppretter en PR.
 - Codex jobber på en egen branch med QA, rettelser eller avgrensede endringer.
-- Har begge øktene rørt samme fil, løser den andre mergen konflikten i PR-en: ikke lokalt og ikke interaktivt.
+- Har begge øktene rørt samme fil, løses konflikten i PR-en ved den andre mergen, ikke lokalt og ikke interaktivt.
 
 ```mermaid
 flowchart TD
@@ -225,7 +225,7 @@ flowchart TD
 
 ---
 
-## Laget med infrastruktur
+## Infrastrukturlaget
 
 Oppsettet av Cloudflare Pages styres utelukkende med Terraform og ikke i dashbordet.
 
@@ -278,13 +278,13 @@ En konkret feil dette fanget: etter den første apply nedgraderte API-et til Clo
 
 ## Flere språk som et systemvalg
 
-Siden kommer ut på tre språk: engelsk, polsk og italiensk. Løsningen var bevisst og verdt å dokumentere som et systemvalg og ikke bare som en funksjon i flaten.
+Siden finnes på tre språk: engelsk, polsk og italiensk. Løsningen var bevisst, og den er verdt å dokumentere som et systemvalg, ikke bare som en funksjon i flaten.
 
 **URL eller localStorage.** Det går raskt å lagre det valgte språket i `localStorage`, men det ødelegger deling. Setter en bruker språket til polsk og deler en lenke, ser mottakeren det som ligger i sin egen `localStorage`: sannsynligvis engelsk. Ruter i URL-en løser dette: `/pl/` og `/it/` er ordentlige ruter som kan deles og indekseres. Det betyr noe for SEO og for lenker som deles i kanaler der du ikke styrer nettleseren til mottakeren.
 
-**Slik virker det.** I stedet for full i18n i Astro med `defineConfig` er hver språkversjon en tynn statisk side: `/pl/index.astro`, `/it/index.astro`, som henter samme layout og samme komponenter. I komponentene ligger tekstene som oversettes, som attributtene `data-en`, `data-pl` og `data-it` på HTML-elementene. En liten funksjon, `setLang()`, leser det aktive språket i URL-en og bytter `textContent` på hvert element med attributtene. Ingen ruter i et rammeverk og ingen virtuell DOM: bare et målrettet gjennomløp av attributter når siden lastes.
+**Slik virker det.** I stedet for full i18n i Astro med `defineConfig` er hver språkversjon en tynn statisk side: `/pl/index.astro`, `/it/index.astro`, som henter samme layout og samme komponenter. I komponentene ligger tekstene som oversettes, som attributtene `data-en`, `data-pl` og `data-it` på HTML-elementene. En liten funksjon, `setLang()`, leser det aktive språket i URL-en og bytter `textContent` på hvert element med attributtene. Ingen ruting i et rammeverk og ingen virtuell DOM: bare en målrettet gjennomgang av attributter når siden lastes.
 
-**Hvorfor ikke i18n i `defineConfig`.** For en personlig side med fem til ti sider ville det gitt mer arbeid enn nytte å dele innholdet i mapper per språk (`/en/`, `/pl/`, `/it/`). Tynne sider er lettere å vedlikeholde og stiller ingen krav til versjonen av Astro. Prisen: løsningen skalerer ikke pent forbi femten eller tjue sider.
+**Hvorfor ikke i18n i `defineConfig`.** For en personlig side med fem til ti sider ville det gitt mer arbeid enn nytte å dele innholdet i mapper per språk (`/en/`, `/pl/`, `/it/`). Tynne sider er lettere å vedlikeholde og stiller ingen krav til versjonen av Astro. Prisen: løsningen skalerer ikke godt forbi femten eller tjue sider.
 
 **`initialLang` og `define:vars`.** Layouten tar imot egenskapen `initialLang`. Den settes inn med Astro-direktivet `define:vars`, så språket fra URL-en går foran enhver verdi i `localStorage`. Det hindrer at feil språk blinker fram første gang en oversatt URL lastes.
 
@@ -306,7 +306,7 @@ Bygging med agenter åpner flater som en utvikler alene ikke har. Flere agenter,
 * @wojciechluszczynski
 ```
 
-Alle filer i repoet eies av én person. GitHub sender forespørsler om gjennomgang etter det. Enkelt, men det betyr at ingenting merges til `main` uten at eieren er med.
+Alle filer i repoet eies av én person. GitHub sender forespørsler om gjennomgang ut fra det. Enkelt, men det betyr at ingenting merges til `main` uten at eieren er med.
 
 **CI ved hver push og hver PR**
 
@@ -340,7 +340,7 @@ Den ene innstillingen var grunnen til at siden ikke syntes i søkeresultatene ti
 
 ## Arbeidet i sprinter
 
-Arbeidet gikk i porsjoner.
+Arbeidet gikk i bolker.
 
 <Steps items={[
   { title: "Sprint 0: Gjennomgang og retning", body: "Oversikt over den gamle siden, valg om flytting, hva som skulle ut, og hva den nye siden måtte bevise." },
@@ -377,7 +377,7 @@ Etter deploy sjekkes blant annet:
 - er den nye artikkelen med i RSS?
 - vises siden på datamaskin og mobil uten vannrett rulling?
 - oppfører temabytteren seg riktig?
-- viser kontaktløpet tilstanden det skal?
+- viser kontaktflyten tilstanden den skal?
 
 En forhåndsvisning er nyttig. Det egne domenet er sannheten.
 
@@ -401,8 +401,8 @@ Playwright kontrollerer hva som faktisk vises:
 - listen over artikler;
 - bunntekst og navigasjon;
 - bytte mellom lyst og mørkt tema;
-- tilstanden i kontaktløpet;
-- innhold som renner over kanten.
+- tilstanden i kontaktflyten;
+- innhold som går utenfor kanten.
 
 ### Gjennomgang for hånd
 
@@ -426,7 +426,7 @@ Ombyggingen ga et porteføljesystem som kan vedlikeholdes:
 - app.wojciech.io ligger nærmere den offentlige siden;
 - Insights er ordentlige MDX-artikler med strukturerte metadata, RSS, sitemap og kanoniske URL-er;
 - oppsettet av infrastrukturen (Pages-prosjekt, forhåndsvisning av brancher, domene, miljøvariabler) styres med Terraform og er under versjonskontroll;
-- CI kjører ved hver push fra enhver agent: ingen ødelagte bygg når `main` ubemerket;
+- CI kjører ved hver push fra enhver agent: ingen ødelagte bygg kommer inn i `main` ubemerket;
 - CODEOWNERS sender alle PR-er til riktig person uansett hvilken agent som opprettet dem;
 - AI-crawlere kan nå siden: innstillingen i dashbordet til Cloudflare som blokkerte dem, er slått av;
 - flere agenter kan jobbe på hver sin branch samtidig uten å tråkke på hverandre;
@@ -449,7 +449,7 @@ Mønsteret er enkelt:
 5. Avgjør spørsmål om flaten med skjermbilder, ikke med meninger.
 6. Hold kontrollen i produksjon som en del av arbeidsflyten.
 7. Ta med Terraform fra første dag. Oppsett i et dashbord sklir ut i det skjulte før eller siden.
-8. Bruk navneregler for brancher, så man straks ser hvilken agent som står bak.
+8. Bruk navneregler for brancher, så du straks ser hvilken agent som står bak.
 9. Slå på CI før du legger til agent nummer to. Et ødelagt bygg fra en automatisk økt er vanskeligere å oppdage enn et fra et menneske.
 10. Sjekk tilgangen for crawlere uttrykkelig. Bryteren "Block AI bots" i CF-dashbordet er på som standard for mange kontoer og stopper AI-indeksering uten varsel.
 11. Fjern unødvendige deler i stedet for å legge til infrastruktur for dens egen skyld.

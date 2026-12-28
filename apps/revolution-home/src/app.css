@@ -25,9 +25,10 @@ body { background: var(--bg); color: var(--ink); font: var(--w-text) var(--fs-bo
 :where(h1, h2, h3, h4, h5, h6, [role="heading"], figcaption, dt, dd, legend, summary, button, label, small, b, strong, [class*="__h"], [class*="__t"], [class*="title"]) { text-wrap: balance; }
 :where(p, li, td, th, blockquote) { text-wrap: pretty; }
 a { color: inherit; } button, input { font: inherit; color: inherit; } img { display: block; max-width: 100%; }
-/* Skip link (17.12): the first stop of the keyboard on every React page, out of sight until it has the focus. */
-.skip { position: fixed; left: 16px; top: 16px; z-index: 10000; padding: 10px 16px; border-radius: 10px; background: var(--lime); color: #0A0A0A; font-weight: 600; font-size: 14px; text-decoration: none; transform: translateY(-200%); }
-.skip:focus-visible { transform: none; outline: 2px solid #0A0A0A; outline-offset: 2px; }
+/* Skip link (17.12): the first stop of the keyboard on every React page, out of sight until it has the focus.
+   Transparent too: Safari on iPhone shows what lies above the page behind the clock, and the lime came through. */
+.skip { position: fixed; left: 16px; top: 16px; z-index: 10000; padding: 10px 16px; border-radius: 10px; background: var(--lime); color: #0A0A0A; font-weight: 600; font-size: 14px; text-decoration: none; transform: translateY(-200%); opacity: 0; }
+.skip:focus-visible { transform: none; opacity: 1; outline: 2px solid #0A0A0A; outline-offset: 2px; }
 button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .wrap { width: min(1376px, 100% - 64px); margin-inline: auto; }
 mark { display: inline-block; background: var(--lime); color: var(--black); padding: .02em .1em 0; line-height: .92; }
@@ -2042,6 +2043,14 @@ body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-top); poi
 
 /* ---------- the end: a plain dark wall, then the lime footer with the navigation's small line icons ---------- */
 .end--dark { background: #0E0E0F !important; }
+/* iPhone: Safari paints the strip behind its address bar in the colour of the body, so the dark footer ended on a white band.
+   On a phone the end of every page is the dark panel alone, and the body takes its colour there, out of sight. */
+@media (max-width: 767px) {
+  @supports (animation-timeline: scroll()) {
+    body:has(.end--dark) { animation: end-ground linear both; animation-timeline: scroll(root); animation-range: calc(100% - 240px) calc(100% - 120px); }
+  }
+}
+@keyframes end-ground { to { background-color: #0E0E0F; } }
 
 /* 17.12: the strip of logos closes the first screen under each of the three heroes, on a computer and on a phone.
    The height of every hero is the screen less the strip, capped by the width as hero a's 1440x900 stage is

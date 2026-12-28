@@ -17,11 +17,11 @@ draft: false
 tldr:
   - "Små bookingmarkeder bliver overset, fordi generelle platforme bygger for meget af det forkerte"
   - "Den vigtigste indsigt: campingpladser har brug for kalender, priser og bekræftelse på SMS. Intet andet betyder noget ved lanceringen"
-  - "Bygget til mobilen først, fordi 80%+ af søgningerne efter campingpladser sker på telefon, ofte ved porten"
+  - "Bygget til mobilen først, fordi 80%+ af søgningerne efter campingpladser sker på telefonen, ofte ved porten"
   - "Indtægten er et gebyr pr. transaktion, ikke et SaaS-abonnement, så vi har samme interesse som campingpladserne"
 faq:
   - q: "Hvorfor bygge et bookingsystem til campingpladser?"
-    a: "De fleste bookinger kom på telefon eller gennem en portal, der tager 15 til 18% pr. reservation. Store bookingsystemer var for indviklede til en lille campingplads med 40 pladser."
+    a: "De fleste bookinger kom over telefonen eller gennem en portal, der tager 15 til 18% pr. reservation. Store bookingsystemer var for indviklede til en lille campingplads med 40 pladser."
   - q: "Skal campinggæster betale det hele, når de booker?"
     a: "Et lille depositum online og resten ved ankomst virkede bedst. Fuld betaling på forhånd sænkede konverteringen, og booking uden betaling gav problemer med afbestillinger."
   - q: "Hvorfor bekræfte en booking på SMS?"
@@ -30,37 +30,37 @@ faq:
 
 Det polske marked for campingpladser og pladser til autocampere havde et problem: de fleste bookinger sker over telefonen eller via en annonce på booking.com, der koster ejeren 15 til 18% pr. reservation. Ingen af delene er godt.
 
-Telefonbooking er tabt omsætning (ingen henvendelser sent om aftenen, ingen synlighed i søgning, intet mersalg). [Booking.com](https://www.booking.com/) virker til hoteller. Til en campingplads med 40 pladser, et bord med bænke og et komposttoilet er det dyrt og alt for meget.
+Telefonbooking er tabt omsætning (ingen henvendelser sent om aftenen, ingen synlighed i søgninger, intet mersalg). [Booking.com](https://www.booking.com/) virker til hoteller. Til en campingplads med 40 pladser, et bord med bænke og et komposttoilet er det dyrt og alt for meget.
 
 Så jeg byggede en bookingløsning til netop det hul.
 
 ## Rammerne, der formede produktet
 
-**Ejerne er ikke teknikere.** Administrationen skulle virke på en Samsung Galaxy med Chrome på campingpladsens wifi. Ingen introduktion over telefon, ingen hjælpetekster, intet budget til oplæring. Fladen skulle forklare sig selv.
+**Ejerne er ikke teknikere.** Administrationen skulle virke på en Samsung Galaxy med Chrome på campingpladsens wifi. Ingen introduktion over telefon, ingen hjælpetekster, intet budget til oplæring. Brugerfladen skulle forklare sig selv.
 
-**Gæsterne booker på mobilen.** Tal fra den første ejers gamle side viste 82% mobil. Bookingen skulle kunne klares med én tommelfinger: vælg datoer, vælg plads, betal, færdig. Uden at oprette en konto.
+**Gæsterne booker på mobilen.** Tal fra den første ejers gamle side viste 82% på mobil. Bookingen skulle kunne klares med én tommelfinger: vælg datoer, vælg plads, betal, færdig. Uden at oprette en konto.
 
-**Priserne er uregelmæssige.** Campingpladser har weekendpriser, højsæsonpriser, rabat for tidlig booking, sidste øjeblik-priser og pris pr. plads eller pr. person alt efter ejeren. En generel bookingløsning gør det enten for enkelt eller for kompliceret. Jeg byggede en fleksibel prismatrix, der dækker de 80% af tilfældene, uden at man skal have en ph.d. for at sætte den op.
+**Priserne er uregelmæssige.** Campingpladser har weekendpriser, højsæsonpriser, rabat for tidlig booking, sidste øjebliks-priser og pris pr. plads eller pr. person alt efter ejeren. En generel bookingløsning gør det enten for enkelt eller for kompliceret. Jeg byggede en fleksibel prismatrix, der dækker 80% af tilfældene, uden at man skal have en ph.d. for at sætte den op.
 
 ## Tekniske valg
 
 <Tabs labels={['Backend', 'Betaling', 'Beskeder', 'Administration']}>
-  <Fragment slot="0">Postgres med en ligetil model for ledighed: pladser, datoblokke, reservationer. Tjekket af ledighed er en simpel forespørgsel på overlappende intervaller. Den er enkel med vilje, for den skal være hurtig og korrekt, ikke smart.</Fragment>
+  <Fragment slot="0">Postgres med en ligetil model for ledighed: pladser, datoblokke, reservationer. Ledighedstjekket er en simpel forespørgsel på overlappende intervaller. Den er enkel med vilje, for den skal være hurtig og korrekt, ikke smart.</Fragment>
   <Fragment slot="1">[Stripe](https://stripe.com/), ikke Przelewy24 eller PayU. Den er bedre at udvikle med, og dækning af internationale kort betyder noget, når gæsterne er turister. Polske kort virker fuldt ud gennem Stripe.</Fragment>
   <Fragment slot="2">SMS via [Twilio](https://www.twilio.com/). I test blev 34% af mailbekræftelserne åbnet inden for 10 minutter. For SMS var det 94% inden for 2 minutter. Når bekræftelsen indeholder koden til porten og nummeret på pladsen, betyder den forskel noget i praksis.</Fragment>
-  <Fragment slot="3">Enkel CRUD-flade med en visuel kalender over ledighed. De mest brugte visninger: dagens ankomster, ugens kalender og redigering af priser. Alt andet er sekundært.</Fragment>
+  <Fragment slot="3">Enkel CRUD-brugerflade med en visuel kalender over ledighed. De mest brugte visninger: dagens ankomster, ugens kalender og redigering af priser. Alt andet er sekundært.</Fragment>
 </Tabs>
 
 ## Det ville jeg ændre
 
-Færre end ventet betalte online hos den første gruppe af campingpladser. Polske campinggæster er vant til at betale ved ankomst. Konverteringen med fuld forudbetaling var acceptabel. Med "reservér nu, betal ved ankomst" var den markant højere, men gav bøvl med afbestillinger.
+Færre end ventet betalte online hos den første gruppe af campingpladser. Polske campinggæster er vant til at betale ved ankomst. Konverteringen med fuld forudbetaling var acceptabel. Med "reservér nu, betal ved ankomst" var den markant højere, men det gav bøvl med afbestillinger.
 
 En bedre model, et lille depositum online og resten ved ankomst, havde været det rigtige valg fra dag ét. Jeg tilføjede den i den tredje måned.
 
 ## Læren om nichemarkeder
 
 <KeyTakeaway title="Niche er ikke det samme som lille">
-Nichemarkeder er ikke små markeder. Camping i Polen er en kategori i vækst, hvor der mangler en ordentlig løsning til booking. Det samlede marked er ikke lillebitte, det er bare ikke betjent. Den rigtige vej er at gøre mindre, men gøre det korrekt. En nicheplatform kan gøre tre ting virkelig godt og vinde, fordi alternativerne gør tredive ting nogenlunde.
+Nichemarkeder er ikke små markeder. Camping i Polen er en kategori i vækst, hvor der mangler en ordentlig bookingløsning. Det samlede marked er ikke lillebitte, det bliver bare ikke betjent. Den rigtige vej er at gøre mindre, men gøre det ordentligt. En nicheplatform kan gøre tre ting virkelig godt og vinde, fordi alternativerne gør tredive ting nogenlunde.
 </KeyTakeaway>
 
 <BeforeAfter
