@@ -59,8 +59,7 @@ export function Cases({ full = false }: { full?: boolean }) {
     <section className={`hs wrap${full ? ' hs--full' : ''}`} id="cases" aria-labelledby="cases-h">
       <div className="hs__top hs__top--row">
         <div>
-          {!full && <p className="eyebrow">Cases</p>}
-          <h2 className="hs__h2" id="cases-h">Problems I fixed and what changed</h2>
+          <h2 className="hs__h2" id="cases-h">Problems I fixed and <mark>what changed</mark></h2>
         </div>
         <div className="hs-filter" role="group" aria-label="Show cases for">
           {FILTERS.map(([id, label]) => (
