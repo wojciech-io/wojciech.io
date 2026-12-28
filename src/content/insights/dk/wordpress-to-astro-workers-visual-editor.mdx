@@ -18,7 +18,7 @@ featured: false
 draft: false
 tldr:
   - "Teamet redigerer tekst, billeder og film på en privat kopi af sitet. Én administrator udgiver en godkendt version til produktion, og ét trin ruller den tilbage"
-  - "Hver gammel URL fik et års analyse- og søgedata og en beslutning. Test kører hver redirect-regel og fejler ved en kæde eller en løkke"
+  - "Hver gammel URL fik et års analyse- og søgedata og en beslutning. Tests kører hver redirect-regel og fejler ved en kæde eller en løkke"
   - "Hastigheden måles på samme måde før og efter flytningen. Tallene i artiklen er illustrative, ikke virksomhedens resultater"
 faq:
   - q: "Hvorfor flytte et marketingsite væk fra WordPress?"
@@ -42,9 +42,9 @@ sources:
     checkedAt: "2026-12-27"
 ---
 
-En softwarevirksomhed på et vertikalt B2B-marked havde et WordPress-site. Hver tekstændring ventede på en udvikler. Siderne var langsomme på telefoner. Års plugins havde efterladt redirects, som ingen kunne forklare. Og flytningen måtte ikke koste virksomheden dens søgetrafik.
+En softwarevirksomhed på et vertikalt B2B-marked havde et WordPress-site. Hver tekstændring ventede på en udvikler. Siderne var langsomme på mobilen. År med plugins havde efterladt redirects, som ingen kunne forklare. Og flytningen måtte ikke koste virksomheden dens søgetrafik.
 
-Jeg ledede ombygningen fra første commit til domæneskiftet. Det er statisk Astro på Cloudflare Workers, teamet redigerer direkte på siden, og produktion får kun en version, som nogen har godkendt.
+Jeg ledede ombygningen fra første commit til domæneskiftet. Løsningen er statisk Astro på Cloudflare Workers, teamet redigerer direkte på siden, og produktion får kun en version, som nogen har godkendt.
 
 Tallene herunder og senere i artiklen er illustrative. De viser arbejdets form, ikke virksomhedens resultater.
 
@@ -57,9 +57,9 @@ Tallene herunder og senere i artiklen er illustrative. De viser arbejdets form, 
 
 ## Hvorfor teamet fik en visuel editor
 
-Første idé var et headless CMS med formularer. Den anden var et enkelt tekstpanel. Begge tabte af samme grund: folk tænker i sider, ikke i felter. Ingen har lyst til at finde "hero-undertitel, variant B" i en formular. De vil klikke på den sætning, de mener, og ændre den.
+Første idé var et headless CMS med formularer. Den anden var et enkelt tekstpanel. Begge blev valgt fra af samme grund: folk tænker i sider, ikke i felter. Ingen har lyst til at finde "hero-undertitel, variant B" i en formular. De vil klikke på den sætning, det gælder, og ændre den.
 
-Derfor ligger editoren på en privat kopi af sitet. Du åbner en side og skriver oven i den sætning, du mener. Et nyt billede slippes på det gamle, og en kommentar sættes fast på det sted, den handler om. Hver gang der gemmes, bliver det til et commit, så hver ændring har en forfatter, et tidspunkt og en vej tilbage.
+Derfor ligger editoren på en privat kopi af sitet. Du åbner en side og skriver direkte i den sætning, du vil ændre. Et nyt billede trækkes hen over det gamle, og en kommentar fastgøres til det sted, den handler om. Hver gang du gemmer, bliver det til et commit, så hver ændring har en forfatter, et tidspunkt og en vej tilbage.
 
 <ThemePair
   light="/images/insights/wordpress-astro-release-editor-light.webp"
@@ -88,26 +88,26 @@ Editoren har faste grænser, og det er serveren, der håndhæver dem, så intet 
   ]}
 />
 
-## Én godkendt version går til produktion
+## Én godkendt version går i produktion
 
 <ProcessFlow
   steps={[
-    { label: "Rediger", body: "Et menneske ændrer tekst eller et billede på den private kopi. Det, der gemmes, er et commit til en privat branch." },
-    { label: "Godkend", body: "Kommentarer sidder fast på stedet og godkendes før udgivelsen." },
+    { label: "Rediger", body: "En person ændrer tekst eller et billede på den private kopi. Det, der gemmes, er et commit til en privat branch." },
+    { label: "Godkend", body: "Kommentarer fastgøres på stedet og godkendes før udgivelsen." },
     { label: "Udgiv", body: "Administratoren udgiver én version. Den private kopi bygger den og kører sine kontroller først." },
     { label: "Rul tilbage", body: "Ét trin henter den forrige udgivelse tilbage, skrevet som et nyt commit." },
   ]}
 />
 
-Et job kontrollerer med få minutters mellemrum og flytter kun produktion frem, når den private kopi allerede viser det commit, der udgives. Kun én person kan udgive. Det er mig.
+Et job tjekker med få minutters mellemrum og flytter kun produktion frem, når den private kopi allerede viser det commit, der udgives. Kun én person kan udgive. Det er mig.
 
 En tilbagerulning omskriver aldrig historikken. Den skriver et nyt commit med det tidligere indhold, og en test fejler, hvis noget i udgivelsesvejen forsøger et forced push. Der er ingen editor i produktionsbuildet, og det kontrollerer en anden test.
 
 ## Hver gammel URL fik en beslutning
 
-Jeg listede hver gammel URL fra sitemappet, en crawl, et års landingssider fra analytics og et års søgeklik. Hver række fik den dokumentation og en beslutning: behold, flyt, slå sammen eller udfas. I de illustrative tal ovenfor bliver 212 gamle URL'er til 96 regler. En udfaset side uden efterfølger svarer, at den er væk, i stedet for at sende folk til noget, der ikke har med sagen at gøre.
+Jeg samlede alle gamle URL'er fra sitemappet, et crawl, et års landingssider fra analytics og et års søgeklik. Hver række fik den dokumentation og en beslutning: behold, flyt, slå sammen eller udfas. I de illustrative tal ovenfor bliver 212 gamle URL'er til 96 regler. En udfaset side uden efterfølger melder, at den er væk, i stedet for at sende folk til noget, der ikke har med sagen at gøre.
 
-De redirects, det gamle sites plugins havde samlet, kom ind på samme kort, så en gammel redirect ikke kunne overleve som et ekstra hop. Test kører hver regel i en lokal Worker og igen på den private kopi. De fejler ved en kæde, en løkke eller et mål, der ikke svarer.
+De redirects, det gamle sites plugins havde samlet, kom ind på samme kort, så en gammel redirect ikke kunne overleve som et ekstra hop. Tests kører hver regel i en lokal Worker og igen på den private kopi. De fejler ved en kæde, en løkke eller et mål, der ikke svarer.
 
 <ThemePair
   light="/images/insights/wordpress-astro-redirect-tests-light.webp"
@@ -116,14 +116,14 @@ De redirects, det gamle sites plugins havde samlet, kom ind på samme kort, så 
   height={1000}
   alt="En testkørsel af redirects: felter med gamle URL'er med en beslutning, testede regler, nul kæder, nul løkker og én fejl, og en tabel over gamle URL'er med status, mål, hop og resultat, hvor én sammenlagt side peger på et mål, der svarer 404"
   url="fernwood.example"
-  caption="En testkørsel, genskabt med fiktive data. Den ene fejl er det nyttige: en sammenlagt side pegede på et mål, der ikke fandtes endnu."
+  caption="En testkørsel, genskabt med fiktive data. Den ene fejl er netop det nyttige: en sammenlagt side pegede på et mål, der ikke fandtes endnu."
 />
 
-Indholdet blev flyttet med et script, ikke i hånden. Artiklerne blev importeret ord for ord, og importen stopper ved hvert ændret ord. Billederne blev konverteret én gang i to bredder, så biblioteket blev langt lettere. Gamle mediefiler svarer stadig på deres gamle stier, fordi andre sites og gamle nyhedsbreve linker til dem. Det gamle WordPress bliver kun som backup.
+Indholdet blev flyttet med et script, ikke i hånden. Artiklerne blev importeret ord for ord, og importen stopper ved hvert ændret ord. Billederne blev konverteret én gang i to bredder, så biblioteket blev langt lettere. Gamle mediefiler svarer stadig på deres gamle stier, fordi andre sites og gamle nyhedsbreve linker til dem. Det gamle WordPress beholdes kun som backup.
 
 ## Samtykke uden det betalte værktøj
 
-Vores eget banner erstattede et betalt samtykkeværktøj. Reglerne er korte. Intet valgfrit indlæses før samtykke. Intet svar tæller som et nej. Accepter og afvis ser ens ud. Svaret gemmes sammen med politikkens version, og der spørges igen, når politikken ændrer sig.
+Vores eget banner erstattede et betalt samtykkeværktøj. Reglerne er korte. Intet valgfrit indlæses før samtykke. Manglende svar tæller som et nej. Accepter og afvis ser ens ud. Svaret gemmes sammen med politikkens version, og der spørges igen, når politikken ændrer sig.
 
 En test på produktion indlæser siden, registrerer hvert kald før et svar og fejler, hvis ét går til et analyse- eller annoncedomæne.
 
@@ -142,11 +142,11 @@ En test på produktion indlæser siden, registrerer hvert kald før et svar og f
   ]}
 />
 
-Tallene i tabellen er illustrative. Det, der kan overføres, er metoden: én Lighthouse-version og de samme sider på begge enheder, målt før og efter flytningen og noteret med dato og build. Laboratorietal fra et lokalt produktionsbuild er ikke feltdata fra rigtige besøgende, så jeg blander dem ikke. En axe-scanning i flere bredder kører sammen med dem.
+Tallene i tabellen er illustrative. Det, der kan overføres, er metoden: én Lighthouse-version og de samme sider på begge enheder, målt før og efter flytningen og noteret med dato og build. Laboratorietal fra et lokalt produktionsbuild er ikke feltdata fra rigtige besøgende, så jeg blander dem ikke. En axe-scanning i flere bredder kører sideløbende.
 
 ## Hvem gjorde hvad
 
-Jeg valgte stacken og editorens retning, tog beslutningen om hver redirect, satte hosting og DNS op og har udgivelsesknappen. Parallelle Claude Code-sessioner skrev det meste af koden under min ledelse, og jeg gennemgik det, de byggede. Den indholdsansvarlige ejede teksterne og redigeringen.
+Jeg valgte stacken og editorens retning, tog beslutningen om hver redirect, satte hosting og DNS op og sidder med udgivelsesknappen. Parallelle Claude Code-sessioner skrev det meste af koden under min ledelse, og jeg gennemgik det, de byggede. Den indholdsansvarlige stod for teksterne og redigeringen.
 
 <Callout type="tip" title="Tag tjeklisten">
   Kontrollerne fra flytningen står i en [tjekliste til WordPress-migrering](/dk/resources/wordpress-migration-checklist/): 20 punkter med hver sit krav for at bestå, fem stoppunkter og en skabelon til et redirect-kort med eksempelrækker. Casen ligger på [Ombygning af et website med visuel editor](/dk/work/saas-website-rebuild/).
@@ -154,7 +154,7 @@ Jeg valgte stacken og editorens retning, tog beslutningen om hver redirect, satt
 
 ## Hvad der ikke er med i artiklen
 
-Ingen tal for trafik, tilmeldinger eller omsætning og ingen målte resultater: hvert tal her er illustrativt. Siden lanceringen er de fleste ændringer i produktion gået gennem pull requests og ikke gennem editorens udgivelsesknap. Det er den deling, jeg ønskede: editoren er til tekst, billeder og artikler, og alt strukturelt går gennem kodegennemgang.
+Ingen tal for trafik, tilmeldinger eller omsætning og ingen målte resultater: hvert tal her er illustrativt. Siden lanceringen er de fleste ændringer i produktion gået gennem pull requests og ikke gennem editorens udgivelsesknap. Det er den opdeling, jeg ønskede: editoren er til tekst, billeder og artikler, og alt strukturelt går gennem kodegennemgang.
 
 ## Spørgsmål, folk stiller
 

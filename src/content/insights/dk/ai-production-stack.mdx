@@ -45,7 +45,7 @@ En enkelt præcisering: jeg skelner mellem værktøjer, der **giver et bedre res
 
 <KeyTakeaway
   title="Testen i praksis"
-  body="Et værktøj bliver kun, hvis det gør resultatet bedre, forkorter tiden til en beslutning eller gør konteksten mere pålidelig. Pakker det bare en manuel proces ind i en pænere flade, ryger det ud."
+  body="Et værktøj bliver kun, hvis det gør resultatet bedre, forkorter tiden til en beslutning eller gør konteksten mere pålidelig. Pakker det bare en manuel proces ind i en pænere brugerflade, ryger det ud."
 />
 
 ---
@@ -64,7 +64,7 @@ En enkelt præcisering: jeg skelner mellem værktøjer, der **giver et bedre res
 
 ### Lag 1: Ræsonnement
 
-[Claude Sonnet / Opus](https://www.anthropic.com/claude) til kompleks diagnose: ICP-analyse, gennemgang af GTM-arkitektur og positionering. Alle steder, hvor opgaven kræver, at flere modstridende hensyn holdes på plads samtidig, og at konklusionen kan forsvares, ikke bare at det næste sandsynlige token bliver gættet.
+[Claude Sonnet / Opus](https://www.anthropic.com/claude) til kompleks diagnose: ICP-analyse, gennemgang af GTM-arkitektur og positionering. Overalt hvor opgaven kræver, at flere modstridende hensyn holdes op mod hinanden samtidig, og at konklusionen kan forsvares, frem for at det næste sandsynlige token bare bliver gættet.
 
 Jeg bruger ikke Claude til alt. Rutineprægede udkast, enkle omskrivninger og ligetil research kræver ikke hele ræsonnementslaget. At bruge Opus til at omskrive en emnelinje er som at bruge en momentnøgle til at hænge en billedramme op.
 
@@ -74,23 +74,23 @@ Testen i praksis: *Kan jeg nå det samme svar uden?* Hvis ja, bruger jeg det ikk
 
 [Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview) kører agentopsætningen. Research, berigelse, udkast til indhold ud fra auditdata og klassificering i CRM: alt sammen kører her. Det er det værktøj, der flytter mest, og det har intet med klogskab at gøre. Det er det, der forbinder intelligenslaget med det færdige arbejde.
 
-Den vigtigste opsætning: `CLAUDE.md` pr. kunde, MCP-værktøjer til dataadgang og Skills til navngivne delopgaver. Jeg har skrevet om [outbound-opsætningen i detaljer](/dk/insights/claude-code-vs-clay/) og om [hvordan den kører i kundeforløb](/dk/insights/claude-code-client-gtm/). Den korte version: Claude Code med god kontekst fra operatøren laver arbejde, der før krævede et team.
+Den vigtigste opsætning: `CLAUDE.md` pr. kunde, MCP-værktøjer til dataadgang og Skills til navngivne delopgaver. Jeg har skrevet om [outbound-opsætningen i detaljer](/dk/insights/claude-code-vs-clay/) og om [hvordan den kører i kundeforløb](/dk/insights/claude-code-client-gtm/). Den korte version: Claude Code med god kontekst fra operatøren udfører arbejde, der før krævede et team.
 
-**Cursor** til kode, der skal ligge i et repo. Når jeg bygger en MCP-server, udvider en Cloudflare Worker eller udgiver en funktion til et af mine produkter, tager Cursor sig af redigeringen. Claude Code tager sig af tænkningen og agentarbejdet, Cursor af IDE'et og gennemgangen af ændringer.
+**Cursor** til kode, der skal ligge i et repo. Når jeg bygger en MCP-server, udvider en Cloudflare Worker eller lancerer en funktion til et af mine produkter, tager Cursor sig af redigeringen. Claude Code tager sig af tænkningen og agentarbejdet, Cursor af IDE'et og gennemgangen af ændringer.
 
 De overlapper ikke. Claude Code er en operatør, Cursor er en editor. Forskellige opgaver, forskellige sammenhænge.
 
 ### Lag 3: Research
 
-[Exa](https://exa.ai/) til research på nettet i realtid, mens agenten kører. Exa er bygget til LLM'er: semantisk søgning, rene svar og intet bøvl med blokerede crawlere. Det afløste Brave Search hos mig efter nogle måneder, fordi resultaterne på research om virksomheder er bedre gang på gang.
+[Exa](https://exa.ai/) til research på nettet i realtid, mens agenten kører. Exa er bygget til LLM'er: semantisk søgning, rene svar og intet bøvl med blokerede crawlere. Det afløste Brave Search hos mig efter nogle måneder, fordi resultaterne ved research om virksomheder er gennemgående bedre.
 
 **Browserautomatisering via MCP** (bygget på Playwright) til sider, der blokerer almindelig scraping: virksomhedssider på LinkedIn, nogle SaaS-prissider, signaler fra Glassdoor. Det er ikke til crawling i stor skala, men til den håndfuld værdifulde sider pr. forløb, hvor statisk søgning ikke er nok.
 
-[Perplexity](https://www.perplexity.ai/) til hurtig baggrundsresearch om brancher, markeder eller tekniske emner, når jeg har brug for et sammenfattet udgangspunkt i stedet for rå søgeresultater. Jeg behandler det som noget, der skriver et researchbrief, ikke som en kilde. Alt vigtigt, det finder, tjekker jeg selv.
+[Perplexity](https://www.perplexity.ai/) til hurtig baggrundsresearch om brancher, markeder eller tekniske emner, når jeg har brug for et sammenfattet udgangspunkt i stedet for rå søgeresultater. Jeg bruger det til at skrive et researchbrief, ikke som en kilde. Alt vigtigt, det finder, tjekker jeg selv.
 
 ### Lag 4: CRM og data
 
-[HubSpot](https://www.hubspot.com/) MCP til arbejdet i CRM: læse kontakter og virksomheder, klassificere efter ICP-kriterier, markere problemer med datakvaliteten og gøre opdateringer klar. Det meste CRM-arbejde var før manuelt og uensartet. Med MCP'en i loopet er logikken i klassificeringen ensartet og kan efterprøves.
+[HubSpot](https://www.hubspot.com/) MCP til arbejdet i CRM: læse kontakter og virksomheder, klassificere efter ICP-kriterier, markere problemer med datakvaliteten og gøre opdateringer klar. Det meste CRM-arbejde var før manuelt og uensartet. Med MCP'en koblet på er logikken i klassificeringen ensartet og kan efterprøves.
 
 **GA4 / Amplitude** til analytics uden et AI-lag ovenpå. De er den datakilde, Claude ræsonnerer ud fra. Jeg trækker rapporter ud eller bruger GA4 Data API direkte og giver de strukturerede data til ræsonnementslaget. "Her er de sidste 90 dages tilgang pr. kanal og konvertering pr. kohorte: hvad er diagnosen?" Den opgave løser ræsonnementslaget godt, når data er rene.
 
@@ -121,7 +121,7 @@ Det er den del, der som regel mangler i oversigter over AI-værktøjer.
 
 **Notion AI**: gjorde sig aldrig fortjent til pladsen. Resultaterne var generiske. Kontekstvinduet var begrænset til den aktuelle side, så det kunne ikke ræsonnere på tværs af min egentlige vidensstruktur. Jeg skriver i Notion, men jeg tænker med Claude.
 
-**Berigelse i Apollo/Clearbit**: afløst af agentens research til mit konkrete formål. I stor skala med et salgsteam giver kreditter til berigelse stadig mening. Til den kvalitet i research og personalisering, jeg har brug for i kundearbejdet, giver agentopsætningen bedre resultater til en lavere pris.
+**Berigelse i Apollo/Clearbit**: afløst af agentens research til mit konkrete formål. I stor skala med et salgsteam giver kreditter til berigelse stadig mening. Når det gælder den kvalitet i research og personalisering, jeg har brug for i kundearbejdet, giver agentopsætningen bedre resultater til en lavere pris.
 
 **GPT-4 / Gemini**: ikke i aktiv brug. Det er fine modeller. Opsætningen hænger allerede sammen, og én model mere uden en konkret opgave giver flere beslutninger og ikke bedre resultater. Spørgsmålet er ikke "er modellen god?" Det er "gør den noget, som min nuværende opsætning ikke gør?"
 
@@ -131,8 +131,8 @@ Det er den del, der som regel mangler i oversigter over AI-værktøjer.
 
 Opsætningen er ikke en liste over værktøjer. Den er et sæt beslutninger om, **hvor intelligensen sidder i arbejdsgangen**, og **hvad hvert lag har ansvaret for**.
 
-Ræsonnementslaget: holder dømmekraften, stiller diagnosen, lægger logikken fast.
-Udførelseslaget: kører arbejdet, leverer resultatet, holder styr på konteksten.
+Ræsonnementslaget: står for dømmekraften, stiller diagnosen, lægger logikken fast.
+Udførelseslaget: udfører arbejdet, leverer resultatet, holder styr på konteksten.
 Researchlaget: giver de andre lag data fra den virkelige verden.
 Datalaget: gemmer, hvad der skete, og hvad det betyder.
 
@@ -148,7 +148,7 @@ Hvert værktøj får sin plads ved at løse en af de opgaver bedre end alternati
     "Har en bestemt opgave, som intet andet værktøj i opsætningen løser"
   ]}
   dont={[
-    "Pakker en manuel proces ind i en pænere flade uden at gøre resultatet bedre",
+    "Pakker en manuel proces ind i en pænere brugerflade uden at gøre resultatet bedre",
     "Giver flere beslutninger uden at give bedre kvalitet",
     "Knækker, når login eller API ændres hos leverandøren",
     "Gentager noget, et andet lag allerede dækker"

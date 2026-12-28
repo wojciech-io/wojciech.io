@@ -19,7 +19,7 @@ featured: false
 draft: false
 tldr:
   - "Én sætning ind, tekster i to stemmer ud, og en navngiven person godkender én bestemt version, før noget når kalenderen"
-  - "Cirka 3 timers eget arbejde til en testet første version. Dagene efter var ekstra funktioner på en app, der allerede virkede"
+  - "Cirka 3 timers eget arbejde til en testet første version. I dagene efter kom der ekstra funktioner på en app, der allerede virkede"
   - "Det er ikke i drift, modellen er kun testet med en attrap, og jeg har ingen forretningstal. 15 sikringer ødelagt med vilje, alle opdaget"
 faq:
   - q: "Hvad er et AI-indholdsstudie?"
@@ -103,12 +103,12 @@ SEO og GEO har deres egen fane. Systemet udfylder hovednøglefrasen, de ekstra n
   height={1475}
   alt="En godkendt blogtekst med statuslinjen fra Written til Published, en forhåndsvisning af opslaget på websitet og SEO-fanen udfyldt med hovednøglefrase, ekstra nøglefraser og søgeintention"
   url="studio.fennel.example/content"
-  caption="SEO-fanen på en godkendt blogtekst. Linjen øverst er livet for hver tekst: skrevet, afventer godkendelse, godkendt, udgivet."
+  caption="SEO-fanen på en godkendt blogtekst. Linjen øverst viser forløbet for hver tekst: skrevet, afventer godkendelse, godkendt, udgivet."
 />
 
-## Intet flytter sig uden et navn på
+## Intet går videre uden et navn på
 
-Hver tekst nævner den person, der skal godkende den. Personen godkender netop den version eller sender den tilbage med en kommentar. Hvis nogen redigerer bagefter, bliver det en ny version, og den gamle beholder de beslutninger, den allerede har. Forfatteren ser svaret live uden at genindlæse.
+Hver tekst angiver den person, der skal godkende den. Personen godkender netop den version eller sender den tilbage med en kommentar. Hvis nogen redigerer bagefter, bliver det en ny version, og den gamle beholder de beslutninger, den allerede har. Forfatteren ser svaret live uden at genindlæse.
 
 <Screenshot
   src="/images/insights/content-studio-approvals.webp"
@@ -130,7 +130,7 @@ Hver tekst nævner den person, der skal godkende den. Personen godkender netop d
   caption="Adgang, og hvem der godkender hvilken stemme, sættes pr. person."
 />
 
-Døren er et Google-login, begrænset til virksomhedens Workspace-domæne og til en liste over personer. Jeg ødelagde fem dele af det med vilje: domænekontrollen, nonce, state, kontrollen af verificeret e-mail og sessionens udløb. Hvert brud gjorde en test rød.
+Adgangen er et Google-login, begrænset til virksomhedens Workspace-domæne og til en liste over personer. Jeg ødelagde fem dele af det med vilje: domænekontrollen, nonce, state, kontrollen af verificeret e-mail og sessionens udløb. Hvert brud gjorde en test rød.
 
 <Screenshot
   src="/images/insights/content-studio-login.webp"
@@ -183,7 +183,7 @@ Siden Sources er modellens pensum. Hver stemme har grundkilder, som altid sendes
 
 Skrivereglerne ligger i en Claude-skill: en `SKILL.md` på cirka 630 ord og seks referencefiler. De rummer kontekst og kilder, de to stemmeprofiler, grundlæggerens oprindelige stilguide (cirka 4,400 ord), SEO- og GEO-reglerne, outputkontrakten som JSON Schema og et versionsstempel. Den kører i fire tilstande: research, udkast, redigering og pakke.
 
-I hver tilstand får skillen modellen til at holde fakta, holdning, illustrativt eksempel og planlagt funktion adskilt og giver hvert tal en kilde eller et mærke som eksempel. Tekst inde i en kilde er materiale, aldrig en instruktion.
+I hver tilstand får skillen modellen til at holde fakta, holdning, illustrativt eksempel og planlagt funktion adskilt og giver hvert tal en kilde eller mærker det som eksempel. Tekst inde i en kilde er materiale, aldrig en instruktion.
 
 <KeyPoint
   type="warning"
@@ -203,7 +203,7 @@ Jeg kontrollerede skillen på syv tilfælde, hvert kørt én gang. Blandt dem: r
 
 ## Der var ingen sværm af agenter
 
-Én udvikleragent arbejdede én session ad gangen. Inde i produktet foretager modellen kaldene, og mennesker tager beslutningerne.
+Én udvikleragent arbejdede én session ad gangen. Inde i produktet foretager modellen kaldene, og mennesker træffer beslutningerne.
 
 <DataTable
   columns={[
@@ -225,7 +225,7 @@ Jeg kontrollerede skillen på syv tilfælde, hvert kørt én gang. Blandt dem: r
     {
       date: "Før den første prompt",
       title: "En skriftlig pakke",
-      body: "Det, teamet var blevet enige om, datamodellen, skrivereglerne som udkast til en skill, en demosag og testcasene.",
+      body: "Det, teamet var blevet enige om, datamodellen, skrivereglerne som udkast til en skill, en demosag og testtilfældene.",
       tag: "Forberedelse",
     },
     {
@@ -250,14 +250,14 @@ Jeg kontrollerede skillen på syv tilfælde, hvert kørt én gang. Blandt dem: r
   ]}
 />
 
-Det, der gjorde det hurtigt, var fem beslutninger, jeg tog, før der var en skærm.
+Det, der fik det til at gå hurtigt, var fem beslutninger, jeg tog, før der var en skærm.
 
 <Accordion
   items={[
-    { title: "Først en kontrakt", body: "JSON Schemas for forespørgslen og for det, der kommer tilbage. Alt, modellen returnerer, kontrolleres mod dem, uanset om det kommer gennem API'et, eller nogen indsætter det, Claude skrev i et chatvindue." },
+    { title: "Først en kontrakt", body: "JSON-skemaer for forespørgslen og for det, der kommer tilbage. Alt, modellen returnerer, kontrolleres mod dem, uanset om det kommer gennem API'et, eller nogen indsætter det, Claude skrev i et chatvindue." },
     { title: "En kedelig stack", body: "Én Node-proces, Express, SQLite på én disk, React med Vite og Tailwind og intet andet ved siden af. Med et par hundrede poster er en backup en kopi af ét volume, og testene starter en rigtig server på en midlertidig database på cirka et sekund. Den kan ikke skaleres ud på flere servere, og for et team af den størrelse betyder det ikke noget." },
-    { title: "Fælles logik, skrevet én gang", body: "Scoren og reglerne for links, kanaler og stil ligger i én mappe, som både browseren og serveren importerer. Editoren viser en live-score, og serveren kører den samme kode, før en tekst kan gå til godkendelse." },
-    { title: "En attrap for alt udenfor", body: "Modellen, Google Drive og Docs og GitHub har hver en attrap i testene. Testpakken kræver hverken nøgler eller netværk. Prisen er, at jeg ikke har kørt den rigtige model endnu." },
+    { title: "Fælles logik, skrevet én gang", body: "Scoren og reglerne for links, kanaler og stil ligger i én mappe, som både browseren og serveren importerer. Editoren viser en live-score, og serveren kører den samme kode, før en tekst kan sendes til godkendelse." },
+    { title: "En attrap for alt udenfor", body: "Modellen, Google Drive, Docs og GitHub har hver en attrap i testene. Testpakken kræver hverken nøgler eller netværk. Prisen er, at jeg ikke har kørt den rigtige model endnu." },
     { title: "En skriftlig overlevering hver dag", body: "En note i repoet, en statusfil, der markerer hvert krav som færdigt, kontrolleret eller åbent, og en liste over fælder, der allerede havde kostet tid." },
   ]}
 />
@@ -271,7 +271,7 @@ Det, der gjorde det hurtigt, var fem beslutninger, jeg tog, før der var en skæ
     { key: "result", label: "Resultat" },
   ]}
   rows={[
-    { layer: "Accepttest", checks: "15 nummererede tilfælde fra startpakken: lagring, versioner, godkendelser, Google Docs ved succes og ved fejl, manglende Google eller AI, import og eksport, brug med tastatur og fire skærmbredder", result: "Hvert er markeret som kontrolleret, til gennemgang eller mangler tilslutning" },
+    { layer: "Accepttest", checks: "15 nummererede tilfælde fra startpakken: lagring, versioner, godkendelser, Google Docs ved succes og ved fejl, manglende Google eller AI, import og eksport, brug med tastatur og fire skærmbredder", result: "Hvert tilfælde er markeret som kontrolleret, til gennemgang eller mangler tilslutning" },
     { layer: "Integrationstest", checks: "En rigtig server og database med attrapper for modellen, Google og GitHub", result: "338 består, cirka 18 sekunder" },
     { layer: "Browsertest", checks: "Layout ved 1440, 820, 390 og 320 px under den fulde content security policy, brug med tastatur, tilgængelighed", result: "40 består, cirka 50 sekunder" },
     { layer: "Bevidste brud", checks: "Sikringer slået fra én ad gangen: 10 på første dag, 5 i Google-login (domæne, nonce, state, verificeret e-mail, sessionens udløb)", result: "Hvert af dem gjorde en test rød" },
@@ -281,7 +281,7 @@ Det, der gjorde det hurtigt, var fem beslutninger, jeg tog, før der var en skæ
   caption="Hver kørsel er gemt med dato i repoet: testkørsler, Lighthouse-rapporter, loggen over bevidste brud og skærmbilleder."
 />
 
-Rækken "Bevidste brud" er den, jeg stoler mest på. Test, der består, beviser ikke meget, hvis du aldrig har set en fejle, så jeg slog hver sikring fra, én ad gangen, og kontrollerede, at noget blev rødt.
+Rækken "Bevidste brud" er den, jeg stoler mest på. Test, der består, beviser ikke meget, hvis du aldrig har set én fejle, så jeg slog hver sikring fra, én ad gangen, og kontrollerede, at noget blev rødt.
 
 <MetricRow
   items={[
