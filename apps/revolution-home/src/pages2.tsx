@@ -77,7 +77,7 @@ export function CasesPage() {
           {cards.map((x) => (
             <a key={x.key} className="y-case" href={hrefOfRole(x.key)} {...tag('Case', `cases_grid_${x.key}`)}>
               <Cover id={`work-${x.key}`} sizes="(max-width: 900px) 92vw, 452px" />
-              <span className="y-co"><Mark r={x} n={SMALL.includes(x.key) ? 1 : 2} />{SMALL.includes(x.key) && <b>{x.company}</b>}<span className="y-years">{x.period}</span></span>
+              <span className="y-co"><Mark r={x} n={SMALL.includes(x.key) ? 1 : 2} /><b className={SMALL.includes(x.key) ? undefined : 'y-sr'}>{x.company}</b><span className="y-years">{x.period}</span></span>
               <h3>{x.big}</h3>
               <p className="y-co__p">{x.line}</p>
               <p className="y-who"><span>{x.title}</span></p>
