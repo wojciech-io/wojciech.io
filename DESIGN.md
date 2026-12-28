@@ -77,6 +77,11 @@ Newest first. Add to this list when you reject something, so the next session do
   phone's home screen it is cut deep into lime porcelain, from the same numbers as the flat icon in a tab. Up to 64px it
   stays flat, because a render turns to mud there. Not chosen: the letter as a lime dish on a black saucer, and three
   rising steps dipped in lime.
+- **2026-12-28, a card that leads on shows the page it opens.** "Next up", "Go deeper" and "Other problems" were grey boxes
+  with a title. They now look like the article cards: a cover in both themes and the words under it, no box. Articles, cases and
+  problems use their cover, a company the drawing of its Cases card without the logo, an app its window on the ground of the
+  covers (`next-card.tsx`, `data/next-pictures.ts`). No card may be without a picture. With two cards the heading takes the
+  first column. On a phone the picture stands beside the words.
 - **2026-12-28, a problem page opens with a film.** The six still objects gave way to six rendered scenes: a hall where coins
   fall into shredders, carts that turn back, dials that disagree, a phone nobody answers, a card file and a wrench made for one bolt. The words stand on the
   plain page and the scene lies under them from edge to edge, because the scenes are full of detail and no text on them can
