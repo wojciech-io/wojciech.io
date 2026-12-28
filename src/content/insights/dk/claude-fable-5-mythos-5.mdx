@@ -21,17 +21,17 @@ draft: false
 locale: "dk"
 translationOf: "claude-fable-5-mythos-5"
 tldr:
-  - "Fable 5 og Mythos 5 er den samme model. Kun sikkerhedsforanstaltningerne er forskellige: Fable skifter stille til Opus 4.8 ved markerede emner, Mythos kører med nogle af dem løftet for godkendte partnere."
-  - "Jeg lod Fable 5, Opus 4.8 og Sonnet 4.6 gennemgå sidens repo hver for sig og målte dem mod seks fejl, jeg først havde bekræftet i hånden. Fable fandt flest, også en rigtig produktionsfejl i min DNS-failover. Opus 4.8 fandt næsten lige så meget til en tredjedel af prisen pr. fejl. Sonnet overså den. Rettelsen er et offentligt commit, som jeg linker til nedenfor."
+  - "Fable 5 og Mythos 5 er den samme model. Kun sikkerhedsforanstaltningerne er forskellige: Fable skifter i stilhed til Opus 4.8 ved markerede emner, mens Mythos kører med nogle af dem ophævet for godkendte partnere."
+  - "Jeg lod Fable 5, Opus 4.8 og Sonnet 4.6 gennemgå sidens repo hver for sig og målte dem mod seks fejl, jeg først havde bekræftet manuelt. Fable fandt flest, også en rigtig produktionsfejl i min DNS-failover. Opus 4.8 fandt næsten lige så meget til en tredjedel af prisen pr. fejl. Sonnet overså den. Rettelsen er et offentligt commit, som jeg linker til nedenfor."
   - "Den koster 2x Opus 4.8: $10 ind og $50 ud pr. million tokens. Det er kun pengene værd, hvis den bliver færdig i færre skridt. Pris pr. resultat, ikke pris pr. token."
-  - "Hagen, som ingen sætter på sliden: et stille skift betyder, at to modeller kan svare i den samme session. Kører du agenter i løkke, så log, hvem der svarede, ellers lyver dine tal."
+  - "Hagen, som ingen sætter på sliden: et stille skift betyder, at to modeller kan svare i den samme session. Kører du agenter i en løkke, så log, hvem der svarede; ellers lyver dine tal."
 faq:
   - q: "Er Claude Fable 5 den samme model som Claude Mythos 5?"
-    a: "Ja. Anthropic bekræfter, at de deler den samme underliggende model. Fable 5 er den generelle udgave, der stille skifter til Opus 4.8 ved markerede emner. Mythos 5 kører med nogle sikkerhedsforanstaltninger løftet og er forbeholdt godkendte partnere i cyberforsvar gennem Project Glasswing."
+    a: "Ja. Anthropic bekræfter, at de deler den samme underliggende model. Fable 5 er den generelle udgave, der i stilhed skifter til Opus 4.8 ved markerede emner. Mythos 5 kører med nogle sikkerhedsforanstaltninger ophævet og er forbeholdt godkendte partnere i cyberforsvar gennem Project Glasswing."
   - q: "Hvad koster Claude Fable 5?"
     a: "$10 pr. million input-tokens og $50 pr. million output-tokens, præcis det dobbelte af Opus 4.8 ($5 og $25). Den er gratis på Pro, Max, Team og Enterprise med pladser til og med den 22. juni 2026. Betaling efter forbrug begynder den 23. juni."
   - q: "Er Claude Fable 5 bedre end Opus eller Sonnet?"
-    a: "I min egen test, en gennemgang af sidens repo målt mod en facitliste bekræftet i hånden, fik Fable 5 8.5 af 11 point mod 8.0 til Opus 4.8 og 1 til Sonnet 4.6. På prisen pr. fundet fejl vandt Opus 4.8 stort, $0.11 mod $0.30. Brug det som input til din egen test og ikke som en dom."
+    a: "I min egen test, en gennemgang af sidens repo målt mod en manuelt bekræftet facitliste, fik Fable 5 8.5 af 11 point mod 8.0 til Opus 4.8 og 1 til Sonnet 4.6. På prisen pr. fundet fejl vandt Opus 4.8 stort, $0.11 mod $0.30. Brug det som input til din egen test og ikke som en dom."
   - q: "Hvorfor svarede Opus 4.8 på min forespørgsel til Fable 5?"
     a: "Fable 5 afviser ikke markerede emner, den svarer stille med Opus 4.8 i stedet. Anthropic siger, at det sker i under 5% af sessionerne. Kører du agenter i løkke eller egne tests, så log, hvilken model der svarede, ellers blander dine tal to modeller."
 ---
@@ -43,12 +43,12 @@ faq:
 <Callout type="note" title="Alle modeller i denne test er blevet afløst">
   Siden juni har Anthropic udgivet Claude Sonnet 5, Fable 5.1 og Opus 5.5, og Artificial Analysis sætter nu Opus 5.5 som nummer ét af 211 modeller med 58 på Intelligence Index v4.3.2. Det følgende beskriver stadig, hvordan Fable 5, Opus 4.8 og Sonnet 4.6 klarede mit eget repo, og den del udløber ikke. For de aktuelle modeller, læs [Claude Opus 5.5 mod Opus 5](/dk/insights/claude-opus-5-5-vs-claude-opus-5/).
 </Callout>
-Anthropic udgav to modeller i topklassen i dag, den 9. juni 2026: [Claude Fable 5 og Claude Mythos 5](https://www.anthropic.com/news/claude-fable-5-mythos-5). Den ene er for alle. Den anden er låst inde bag et program for betroet adgang. Nedenunder er de den samme model.
+Anthropic udgav to modeller i topklassen i dag, den 9. juni 2026: [Claude Fable 5 og Claude Mythos 5](https://www.anthropic.com/news/claude-fable-5-mythos-5). Den ene er for alle. Den anden er låst inde bag et program for betroet adgang. I bund og grund er de den samme model.
 
-Opslaget om lanceringen er fyldt med benchmarks fra kant til kant. Dem gentager jeg ikke. Jeg driver en forretning på Claude og ikke en rangliste, og det eneste spørgsmål, jeg går op i, er, hvad en stærkere model gør ved de systemer, jeg allerede kører. Denne side på otte sprog. Arbejdsgangen for indhold. Agenterne, der rører et CRM. Her er svaret på mit eget arbejde, med dokumentation, du selv kan klone og køre.
+Opslaget om lanceringen er spækket med benchmarks fra ende til anden. Dem gentager jeg ikke. Jeg driver en forretning på Claude og ikke en rangliste, og det eneste spørgsmål, jeg går op i, er, hvad en stærkere model gør ved de systemer, jeg allerede kører. Denne side på otte sprog. Arbejdsgangen for indhold. Agenterne, der rører et CRM. Her er svaret på mit eget arbejde, med dokumentation, du selv kan klone og køre.
 
 <Callout type="note" title="Hvad testen beviser, og hvad den ikke beviser">
-  **Den beviser:** på ét rigtigt repo, med en facitliste bekræftet i hånden, fandt de tre modeller meget forskellige ting til meget forskellige priser, og forskellen var stor nok til at ændre, hvad jeg betaler for. **Den beviser ikke:** hvilken model der er bedst for dig. Det er n=1, ét repo, én type opgave og min egen pointgivning. Stærk dokumentation fra praksis, ikke en universel rangliste. Kør din egen.
+  **Den beviser:** på ét rigtigt repo, med en manuelt bekræftet facitliste, fandt de tre modeller meget forskellige ting til meget forskellige priser, og forskellen var stor nok til at ændre, hvad jeg betaler for. **Den beviser ikke:** hvilken model der er bedst for dig. Det er n=1, ét repo, én type opgave og min egen pointgivning. Stærk dokumentation fra praksis, ikke en universel rangliste. Kør din egen.
 </Callout>
 
 <DataTable
@@ -69,7 +69,7 @@ Opslaget om lanceringen er fyldt med benchmarks fra kant til kant. Dem gentager 
 
 ## Fable 5 og Mythos 5: to modeller, én hjerne
 
-Navnene afslører det. Anthropic siger, at fable kommer af det latinske *fabula*, "det, der fortælles", tæt på det græske *mythos*. Samme rod, to masker. Forskellen er ikke evnerne. Den er, hvad modellen har lov til.
+Navnene afslører det. Anthropic siger, at fable kommer af det latinske *fabula*, "det, der fortælles", tæt på det græske *mythos*. Samme rod, to masker. Forskellen ligger ikke i evnerne, men i, hvad modellen har lov til.
 
 <figure>
   <ContentImage
@@ -85,9 +85,9 @@ Navnene afslører det. Anthropic siger, at fable kommer af det latinske *fabula*
 
 ### Hvad hver model må
 
-**Claude Fable 5** er i API'et og på alle abonnementer i dag. Med sikkerhedsforanstaltninger. Rammer en forespørgsel et markeret emne, afviser den ikke, men svarer stille med Opus 4.8. Anthropic siger, at det sker i under 5% af sessionerne.
+**Claude Fable 5** er i API'et og på alle abonnementer i dag. Med sikkerhedsforanstaltninger. Rammer en forespørgsel et markeret emne, afviser den ikke, men svarer i stilhed med Opus 4.8. Anthropic siger, at det sker i under 5% af sessionerne.
 
-**Claude Mythos 5** er den samme underliggende model med nogle sikkerhedsforanstaltninger løftet. Den er forbeholdt godkendte folk i cyberforsvar gennem Project Glasswing, og et program for biologi følger. Anthropic kalder den den stærkeste cybermodel, de har bygget.
+**Claude Mythos 5** er den samme underliggende model med nogle sikkerhedsforanstaltninger ophævet. Den er forbeholdt godkendte folk i cyberforsvar gennem Project Glasswing, og et program for biologi følger efter. Anthropic kalder den den stærkeste cybermodel, de har bygget.
 
 <Diagram caption="Sådan håndterer Fable 5 en markeret forespørgsel: ingen afvisning, bare en stillere model">
   <Box label="Din forespørgsel" />
@@ -101,7 +101,7 @@ Navnene afslører det. Anthropic siger, at fable kommer af det latinske *fabula*
 
 ### Hvad det betyder, hvis du bygger på API'et
 
-Det er den ene detalje i lanceringen, der rører alle, som bygger på API'et. Et stille skift er en bedre oplevelse end en hård afvisning. Det betyder også, at to forskellige modeller kan svare i den samme session. Kører du egne tests eller agenter i løkke, så log, hvem der svarede, ellers blander dine tal to modeller uden at sige det.
+Det er den ene detalje i lanceringen, der rører alle, som bygger på API'et. Et stille skift er en bedre oplevelse end en hård afvisning. Det betyder også, at to forskellige modeller kan svare i den samme session. Kører du egne tests eller agenter i en løkke, så log, hvem der svarede; ellers blander dine tal to modeller, uden at det fremgår.
 
 <figure>
   <ContentImage
@@ -119,7 +119,7 @@ Det er den ene detalje i lanceringen, der rører alle, som bygger på API'et. Et
 
 Før jeg fortæller, hvad Fable ændrer, er her det, den ændrer. Denne side er ikke en brochure. Den er et system, og Claude er en bærende del af det.
 
-Den kører på Astro og Cloudflare, uden servere og uden noget at passe. Siden udkommer på otte sprog gennem en arbejdsgang med DeepL, som jeg har bygget, med et lag, der beskytter navne, så oversætteren aldrig gør "Opus" til et almindeligt ord. Den arbejdsgang har lavet 89 oversatte artikelversioner på syv sprog, og de ligger alle i repoets content collections, hvor du kan tælle dem. Laget til at blive fundet, `llms.txt`, holdes ajour, så modeller kan finde arbejdet. Intet af det er en demo. Det ligger i repoet bag denne side.
+Den kører på Astro og Cloudflare, uden servere og uden noget at passe. Siden udkommer på otte sprog gennem en arbejdsgang med DeepL, som jeg har bygget, med et lag, der beskytter navne, så oversætteren aldrig gør "Opus" til et almindeligt ord. Den arbejdsgang har lavet 89 oversatte artikelversioner på syv sprog, og de ligger alle i repoets content collections, hvor du kan tælle dem. `llms.txt`, laget der gør indholdet nemt at finde, holdes ajour, så modeller kan finde arbejdet. Intet af det er en demo. Det ligger i repoet bag denne side.
 
 ### Sitet i tal
 
@@ -140,14 +140,14 @@ Den kører på Astro og Cloudflare, uden servere og uden noget at passe. Siden u
 
 ## Ét rigtigt job, otte sprog, én session
 
-Sammenligningen af priser længere nede på siden: her er, hvordan den blev lavet, i dag, i ét stræk. Det er den slags arbejde, jeg mener.
+Prissammenligningen længere nede på siden blev lavet sådan her, i dag, i ét stræk. Det er den slags arbejde, jeg mener.
 
 1. **Én rettelse, på engelsk.** Jeg skrev sammenligningen af priser én gang, på hovedsproget, som den eneste kilde til sandheden.
-2. **Et præcist indgreb, ikke en ny oversættelse.** Et script oversatte kun den nye blok til syv sprog og satte den ind under den rigtige overskrift uden at røre de oversættelser, der allerede var rettet i hånden.
+2. **Et præcist indgreb, ikke en ny oversættelse.** Et script oversatte kun den nye blok til syv sprog og satte den ind under den rigtige overskrift uden at røre de oversættelser, der allerede var rettet manuelt.
 3. **Den del, intet lanceringsopslag viser.** Det tog fire omgange. DeepL læste "credits" som rulletekster i en film, "model card" som et figurark i et rollespil og "$5 input, $25 output" som købs- og salgspriser. Jeg læste hver linje og rettede betydningen. Modellen tog mængden, jeg tog dømmekraften.
 4. **Udgivet.** Et build, der består, 560 tests, pushet til main. Otte sprog, der stemmer overens. Én session.
 
-> Oversætteren klarede otte sprog på sekunder. Den fik også betydningen galt fire gange. Ingen af delene overrasker, og begge er en del af jobbet. En stærkere model flytter den grænse: færre omgange, mindre af min dømmekraft brugt på oprydning.
+> Oversætteren klarede otte sprog på sekunder. Den tog også fejl af betydningen fire gange. Ingen af delene overrasker, og begge er en del af jobbet. En stærkere model flytter den grænse: færre omgange, mindre af min dømmekraft brugt på oprydning.
 
 ## De tre flader, Claude Fable 5 skal klare: chat, agenter, kode
 
@@ -179,10 +179,10 @@ for (const test of TESTS) {
 ```
 
 <Callout type="note" title="Hvad der er ægte her">
-  Testprogrammet, opgaverne og pointgivningen kan køres: klon repoet, og kør prompten. Tallene herunder kommer fra tre sterile kørsler uden brugerflade den 10. og 11. juni, målt mod en facitliste, jeg først havde bekræftet i hånden. Ingen lånte benchmarks, kun mine egne.
+  Testprogrammet, opgaverne og pointgivningen kan køres: klon repoet, og kør prompten. Tallene herunder kommer fra tre sterile kørsler uden brugerflade den 10. og 11. juni, målt mod en facitliste, jeg først havde bekræftet manuelt. Ingen lånte benchmarks, kun mine egne.
 </Callout>
 
-## Den første kvittering: Fable 5 fandt en rigtig fejl i min failover
+## Det første bevis: Fable 5 fandt en rigtig fejl i min failover
 
 De fulde tal for de tre modeller står to afsnit længere nede. Forberedelsen har allerede tjent sig ind, for en fair test kræver en facitliste.
 
@@ -204,7 +204,7 @@ Den overvågning, der passer på siden, tjekker tilstanden for `wojciech.io`, de
 
 ### Rettelsen, i det offentlige repo
 
-Rettelsen kom samme dag: overvågningen tjekker nu den primære oprindelse direkte, før den gendanner DNS, og bliver ellers på reserven. Her er kernen i den, fra [commit e734c2f i det offentlige repo](https://github.com/wojciech-io/wojciech.io/commit/e734c2f0585771000ab080649db2558f95788c4c), så du kan læse hver linje i stedet for at tage mit ord for det:
+Rettelsen kom samme dag: overvågningen tjekker nu den primære oprindelsesserver direkte, før den gendanner DNS, og bliver ellers på reserven. Her er kernen i den, fra [commit e734c2f i det offentlige repo](https://github.com/wojciech-io/wojciech.io/commit/e734c2f0585771000ab080649db2558f95788c4c), så du kan læse hver linje i stedet for at tage mit ord for det:
 
 ```diff
 -  } else if (healthy && !onPrimary) {
@@ -230,7 +230,7 @@ Rettelsen kom samme dag: overvågningen tjekker nu den primære oprindelse direk
 
 ## Fable 5 mod Opus 4.8 mod Sonnet 4.6: én facitliste, tallene
 
-Kørslerne foregik i det sterile miljø: ens kloner af ét commit, samme prompt, de samme værktøjer med kun læseadgang, én kørsel hver til Fable 5, Opus 4.8 og Sonnet 4.6. Facitlisten var seks fejl, jeg havde bekræftet i koden i hånden, før nogen model gik i gang, vægtet efter alvor, elleve point i alt. Et point kræver, at mekanismen nævnes og ikke bare filen.
+Kørslerne foregik i det sterile miljø: ens kloner af ét commit, samme prompt, de samme værktøjer med ren læseadgang, én kørsel hver til Fable 5, Opus 4.8 og Sonnet 4.6. Facitlisten var seks fejl, jeg havde bekræftet manuelt i koden, før nogen model gik i gang, vægtet efter alvor, elleve point i alt. Et point kræver, at mekanismen nævnes og ikke bare filen.
 
 <Screenshot
   src="/images/insights/claude-fable-5-arena-prompt.webp"
@@ -379,11 +379,11 @@ Hvilken model hvornår, i én tabel:
 
 Ikke "klogere". Én ting: den holder tråden.
 
-Hver agent i løkke, jeg kører, dør på samme måde. Modellen mister konteksten ved skridt N og begynder at finde på. Min arbejdsgang for oversættelse sender hver blok i en artikel gennem oversættelse, gendannelse og genopbygning, gange syv sprog. Løkken til berigelse rører et CRM over mange skridt. Den skriden er den skat, jeg betaler, og i dag betaler jeg den ved at køre igen eller læse hver linje i hånden, som jeg gjorde fire gange i morges.
+Hver agent, jeg kører i en løkke, dør på samme måde. Modellen mister konteksten ved skridt N og begynder at finde på. Min arbejdsgang for oversættelse sender hver blok i en artikel gennem oversættelse, gendannelse og genopbygning, gange syv sprog. Løkken til berigelse rører et CRM over mange skridt. Den skriden er den skat, jeg betaler, og i dag betaler jeg den ved at køre det igen eller læse hver linje manuelt, som jeg gjorde fire gange i morges.
 
 ### Påstanden, der skal efterprøves: lange forløb
 
-Fables vigtigste påstand rammer præcis den fejl: hold konteksten over millioner af tokens, og gør lange forløb færdige uden at tabe tråden. Det mest højlydte bevis er Stripe, der flyttede en hel kodebase på 50 millioner linjer Ruby på én dag, et arbejde, Anthropic siger ville tage et team to måneder i hånden. Den version, der kan tjekkes, er testen i kodning:
+Fables vigtigste påstand rammer præcis den fejl: hold konteksten over millioner af tokens, og gør lange forløb færdige uden at tabe tråden. Det mest højlydte bevis er Stripe, der flyttede en hel kodebase på 50 millioner linjer Ruby på én dag, et arbejde, Anthropic siger ville tage et team to måneder manuelt. Den version, der kan tjekkes, er testen i kodning:
 
 <DataTable
   columns={[
@@ -465,7 +465,7 @@ Tester du også, så fortæl mig, hvad der gik i stykker. Det er den del, intet 
 
 ### Er Claude Fable 5 den samme model som Claude Mythos 5?
 
-Ja. Anthropic bekræfter, at de deler den samme underliggende model. Forskellen er sikkerhedsforanstaltningerne: Fable 5 er den generelle udgave, der stille skifter til Opus 4.8 ved markerede emner, mens Mythos 5 kører med nogle sikkerhedsforanstaltninger løftet og er forbeholdt godkendte partnere i cyberforsvar gennem Project Glasswing.
+Ja. Anthropic bekræfter, at de deler den samme underliggende model. Forskellen er sikkerhedsforanstaltningerne: Fable 5 er den generelle udgave, der i stilhed skifter til Opus 4.8 ved markerede emner, mens Mythos 5 kører med nogle sikkerhedsforanstaltninger ophævet og er forbeholdt godkendte partnere i cyberforsvar gennem Project Glasswing.
 
 ### Hvad koster Claude Fable 5?
 
@@ -473,7 +473,7 @@ $10 pr. million input-tokens og $50 pr. million output-tokens, præcis det dobbe
 
 ### Er Claude Fable 5 bedre end Opus eller Sonnet?
 
-I min egen test, en gennemgang af sidens repo målt mod en facitliste bekræftet i hånden, fik Fable 5 8.5 af 11 point mod 8.0 til Opus 4.8 og 1 til Sonnet 4.6, og den var den eneste model, der fandt hele laget omkring failover. På prisen pr. fundet fejl vandt Opus 4.8 klart, $0.11 mod $0.30, med næsten lige så mange point til en tredjedel af prisen. Anthropics eget hovedtal er SWE-Bench Pro: 80.3% til Fable 5 mod 69.2% til Opus 4.8. Brug det hele som input til din egen test og ikke som en dom.
+I min egen test, en gennemgang af sidens repo målt mod en manuelt bekræftet facitliste, fik Fable 5 8.5 af 11 point mod 8.0 til Opus 4.8 og 1 til Sonnet 4.6, og den var den eneste model, der fandt hele laget omkring failover. På prisen pr. fundet fejl vandt Opus 4.8 klart, $0.11 mod $0.30, med næsten lige så mange point til en tredjedel af prisen. Anthropics eget hovedtal er SWE-Bench Pro: 80.3% til Fable 5 mod 69.2% til Opus 4.8. Brug det hele som input til din egen test og ikke som en dom.
 
 ### Hvorfor svarede Opus 4.8 på min forespørgsel til Fable 5?
 
