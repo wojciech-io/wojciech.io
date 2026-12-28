@@ -40,7 +40,7 @@ export const PAIRS: Pair[] = [
   },
   {
     slug: 'gpt-6-3-astra-vs-gemini-4-carbon', art: 'score',
-    description: _('GPT-6.3 Astra or Gemini 4 Carbon? Ten jobs scored side by side, and why the model with the cheaper tokens has the dearer finished task.'),
+    description: _('GPT-6.3 Astra or Gemini 4 Carbon? Ten jobs scored side by side, and why tokens at half the price do not make the finished task cheaper.'),
     a: { model: 'GPT-6.3 Astra', short: 'Astra', when: _('when you build something'), jobs: [
       { id: 'frontend', why: _('Pages and app screens. The widest gap of all.') },
       { id: 'slides', why: _('Decks. The second widest.') },
@@ -54,14 +54,14 @@ export const PAIRS: Pair[] = [
   },
   {
     slug: 'gemini-4-neon-vs-claude-fable-5-2', art: 'dial',
-    description: _('Gemini 4 Neon or Claude Fable 5.2? Six jobs to five, and a finished task that costs four times as much on one of them. Scores, prices and speed.'),
+    description: _('Gemini 4 Neon or Claude Fable 5.2? Six jobs to five, and a finished task that costs three times as much on one of them. Scores, prices and speed.'),
     a: { model: 'Gemini 4 Neon', short: 'Neon', when: _('when there is a lot of it'), jobs: [
-      { id: 'copy', why: _('Ads and emails in many versions.') },
+      { id: 'copy', why: _('Ads and emails in many versions. The widest gap of all.') },
       { id: 'quick', why: _('Small things you need now.') },
       { id: 'automation', why: _('Steps across mail, sheets and the CRM.') },
     ] },
     b: { model: 'Claude Fable 5.2', short: 'Fable', when: _('when there is one and it matters'), jobs: [
-      { id: 'research', why: _('Answers you will quote to somebody else. The widest gap of all.') },
+      { id: 'research', why: _('Answers you will quote to somebody else.') },
       { id: 'reports', why: _('The document for the board.') },
       { id: 'backend', why: _('Code that has to keep working.') },
     ] },
@@ -96,7 +96,7 @@ export const PAIRS: Pair[] = [
   },
   {
     slug: 'deepseek-v4-1-flash-vs-grok-4-7', art: 'coins',
-    description: _('DeepSeek V4.1 Flash or Grok 4.7? One finishes a task for under a dollar, the other knows more facts. Six jobs scored side by side, with price and speed.'),
+    description: _('DeepSeek V4.1 Flash or Grok 4.7? One finishes a task for about a dollar, the other knows more facts. Six jobs scored side by side, with price and speed.'),
     a: { model: 'DeepSeek V4.1 Flash', short: 'DeepSeek', when: _('when you count every dollar'), jobs: [
       { id: 'slides', why: _('Decks for the team.') },
       { id: 'automation', why: _('Steps that run a thousand times a month.') },
