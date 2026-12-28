@@ -12,13 +12,13 @@ describe('the apps section of the Home on another page', () => {
 
   it.each(LANGS)('has every app and its links in %s', (lang) => {
     const html = homeApps(lang);
-    expect(html.match(/role="tab"/g)).toHaveLength(4);
-    expect(html).not.toContain('app.html');
-    for (const app of ['relora', 'spendra', 'dacapo', 'woody']) expect(html).toContain(`href="${lang === 'en' ? '' : `/${lang}`}/app/?app=${app}"`);
+    expect(html.match(/class="apc-t"/g)).toHaveLength(4);
+    expect(html).not.toContain('role="tab"');
+    for (const app of ['relora', 'spendra', 'dacapo', 'woody']) expect(html).toContain(`href="/revolution/demos/${app}/"`);
   });
 
   it('speaks the language of the page', () => {
-    expect(homeApps('en')).toContain('Approve and send');
-    for (const lang of LANGS.slice(1)) expect(homeApps(lang), lang).not.toContain('Approve and send');
+    expect(homeApps('en')).toContain('Open the live demo');
+    for (const lang of LANGS.slice(1)) expect(homeApps(lang), lang).not.toContain('Open the live demo');
   });
 });

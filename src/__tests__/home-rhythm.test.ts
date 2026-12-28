@@ -129,6 +129,46 @@ describe('What is broken, Read more and the stops of the Home (28.12.2026)', () 
   });
 });
 
+/** A hex colour whose three channels are within a few steps of each other. */
+const isGrey = (c: string) => { const h = c.slice(1), n = h.length === 3 ? [...h].map((x) => parseInt(x + x, 16)) : [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16)); return Math.max(...n) - Math.min(...n) <= 6; };
+
+describe('Apps I built as four cards (28.12.2026)', () => {
+  const tsx = read(src, 'app-cards.tsx'), css = read(src, 'app-cards.css'), main = read(src, 'main.tsx');
+
+  it('shows the cards on the Home, not the window with tabs', () => {
+    expect(main).toMatch(/<AppCards \/>/);
+    expect(main).not.toMatch(/<Apps \/>/);
+    expect(tsx).not.toMatch(/role="tab/);
+  });
+
+  it('draws the covers from the sample data of the demos, and says it is sample data', () => {
+    expect(tsx).toMatch(/from '\.\/data\/app-windows'/);
+    expect(tsx).toMatch(/from '\.\/data\/hero-story'/);
+    expect(tsx).toMatch(/<p className="apc__note">Sample data<\/p>/);
+  });
+
+  it('keeps the cover out of the reading order and makes the whole card one link', () => {
+    expect(tsx).toMatch(/className="apc-t__cover" aria-hidden="true"/);
+    expect(css).toMatch(/^\.apc-t__go::after \{ content: ""; position: absolute; inset: 0; \}/m);
+    expect(css).toMatch(/\.apc-t:has\(\.apc-t__go:focus-visible\) \{ outline: 2px solid var\(--ink\)/);
+  });
+
+  it('dims the other cards and never blurs them', () => {
+    expect(css).toMatch(/\.apc__ts:has\(\.apc-t:hover\) \.apc-t:not\(:hover\)[^{]*\{ opacity: \.5; \}/);
+    expect(css.replace(/\.apc-mail[^}]*\}/g, '')).not.toMatch(/blur\(/);
+  });
+
+  it('is a row to swipe on a phone and stands still with less motion', () => {
+    expect(css).toMatch(/@media \(max-width: 899px\) \{\n  \.apc__ts \{[^}]*scroll-snap-type: x mandatory/);
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{[^\n]*transform: none !important/);
+  });
+
+  it('uses lime and greys only', () => {
+    const colours = [...css.matchAll(/#[0-9A-Fa-f]{3,8}\b/g)].map((m) => m[0].toUpperCase());
+    for (const c of colours) expect(c === '#FFF' || c === '#FFFFFF' || /^#([0-9A-F])\1{0,5}$/.test(c) || /^#([0-9A-F]{2})\1\1$/.test(c) || isGrey(c), c).toBe(true);
+  });
+});
+
 describe('the four parts of the Home', () => {
   const main = read(src, 'main.tsx');
   const sections = read(src, 'home-sections.css');

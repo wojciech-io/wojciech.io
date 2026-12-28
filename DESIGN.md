@@ -138,6 +138,18 @@ Newest first. Add to this list when you reject something, so the next session do
   or ornament parts two sections. Every gap is one `--section`. Every section heading on Home has the lime marker on its
   last words and no small label above it. The only small label left is the product name inside the AI Wrapped panel. The
   dark theme keeps the same parts with `--paper` and `--paper-2`.
+- **2026-12-28, Apps I built is four cards with one piece of each app.** The owner called the window with tabs old and
+  out of step with the tiles of What is broken. ChatGPT, Gemini and Claude each drew the section from one brief,
+  against Cursor, Raycast, Supabase, Vercel, Stripe, Ramp, Clay and Attio, and the owner chose the ChatGPT one. A card
+  is a cover with one piece of the interface standing in the light, then the mark, the name, the state, what the app
+  does and one link. The whole card opens the demo (`app-cards.tsx`). The cover shows the sample data of the demo
+  itself, in ink, greys and lime, and the section says it is sample data. The card under the pointer or the keyboard
+  comes forward and the other three dim. On a phone the cards are one row to swipe. AI Systems shows the same cards,
+  taken from the prerendered Home (`src/lib/homeApps.ts`). Rejected: real screenshots at an angle, which were too
+  small to read and brought the colours of each app onto the page, and a grid of two wide and two narrow cards with
+  drawn panels that ran into each other. The Library keeps the window as the cover of an app (`apps.tsx`).
+  In the tiles of What is broken the row of the big figure is now as high in every tile, so the name of the measure
+  and the figure of today stand on one line across the row.
 - **2026-12-28, What is broken is six tiles, and the one under the pointer comes forward.** The owner saw the list
   with a stage built and turned it down the same day: a stage half the page wide read as a second page beside the
   list, and he asked for tiles where the one he points at grows and the rest blur. A tile is set like a plan of Pick a

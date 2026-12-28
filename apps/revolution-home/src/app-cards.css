@@ -1,0 +1,100 @@
+/* Apps I built on the Home (app-cards.tsx): four cards set like the tiles of What is broken. The cover is drawn in em of
+   its own width (33em wide), so one drawing serves every size. --on goes from 0 to 1 when the card is under the pointer
+   or holds the keyboard, and every part of the cover moves by its own share of it. */
+.apc { --pane: #fff; --pane-2: #F8F8F7; --pane-ink: #0A0A0A; --pane-mut: #525252; --pane-line: #E3E3E0; --chip: #0A0A0A; --chip-ink: #fff; --ease: cubic-bezier(.2, .75, .2, 1); }
+:root[data-theme="dark"] .apc { --pane: #2B2C2D; --pane-2: #202122; --pane-ink: #fff; --pane-mut: #BDBDB9; --pane-line: rgb(255 255 255 / .12); --chip: #fff; --chip-ink: #0A0A0A; }
+.apc__sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.apc__ts { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--s-4); margin: 0; padding: 0; }
+.apc-t { --on: 0; position: relative; display: flex; flex-direction: column; min-width: 0; border-radius: var(--r-xs); background: var(--paper); box-shadow: var(--edge); overflow: hidden; transition: transform .45s var(--ease), opacity .35s, box-shadow .35s; }
+.apc-t__cover { position: relative; container-type: inline-size; flex: none; width: 100%; aspect-ratio: 330 / 238; overflow: hidden; border-bottom: 1px solid var(--line); background: linear-gradient(150deg, #FFFFFF 0, #F1F1F0 56%, #DFE0DE 100%); color: var(--pane-ink); isolation: isolate; user-select: none; pointer-events: none; }
+:root[data-theme="dark"] .apc-t__cover { background: linear-gradient(150deg, #2A2B2C 0, #19191A 55%, #0E0E0E 100%); }
+.apc-sc { position: absolute; inset: 0; direction: ltr; font: 400 3.030303cqw/1.2 var(--font); letter-spacing: normal; }
+.apc-sc::before { content: ""; position: absolute; border-radius: 50%; background: radial-gradient(closest-side, var(--lime), rgb(210 255 0 / .48) 49%, transparent 100%); opacity: calc(.78 + var(--on) * .22); transform: scale(calc(1 + .26 * var(--on))); transition: opacity .55s, transform .65s var(--ease); }
+:root[data-theme="dark"] .apc-sc::before { opacity: calc(.34 + var(--on) * .2); }
+.apc-f { position: absolute; transition: transform .6s var(--ease); }
+.apc-pane { border: 1px solid rgb(0 0 0 / .07); border-radius: 4px; background: linear-gradient(165deg, var(--pane) 42%, var(--pane-2)); box-shadow: inset 0 1px rgb(255 255 255 / .9), 0 1px 2px rgb(10 10 10 / .04), 0 .5em 1em -.4em rgb(10 10 10 / .1), 0 1.65em 2.4em -1em rgb(10 10 10 / .22); }
+:root[data-theme="dark"] .apc-pane { border-color: rgb(255 255 255 / .1); box-shadow: inset 0 1px rgb(255 255 255 / .08), 0 1.65em 2.4em -1em rgb(0 0 0 / .7); }
+.apc-chip { display: flex; align-items: center; gap: .8em; border-radius: 5px; background: var(--chip); color: var(--chip-ink); box-shadow: inset 0 1px rgb(255 255 255 / .14), 0 .22em .4em rgb(0 0 0 / .13), 0 1.1em 1.9em -.55em rgb(0 0 0 / .33); font-weight: 500; white-space: nowrap; }
+
+/* Relora: the mail that waits, the draft that is ready for it */
+.apc-sc--relora::before { width: 29em; height: 23em; right: -7em; bottom: -7em; }
+.apc-mails { width: 28.5em; height: 8.6em; left: 2.25em; top: 6.7em; transform: perspective(65em) rotateX(10deg) rotateY(9deg) rotateZ(-6deg) translateY(calc(-.55em * var(--on))); }
+.apc-mail { display: grid; grid-template-columns: 3.8em minmax(0, 1fr) auto; align-content: center; align-items: center; gap: .38em 1.15em; width: 100%; height: 100%; padding-inline: 1.8em; }
+.apc-mail.is-back { position: absolute; z-index: -1; height: 8em; opacity: .63; filter: blur(.16em); box-shadow: 0 .4em 1em rgb(0 0 0 / .07); }
+.apc-mail:first-child { bottom: 108%; left: .9em; } .apc-mail:last-child { top: 114%; right: 1em; filter: blur(.21em); opacity: .5; }
+.apc-mail i { display: grid; place-items: center; grid-row: span 2; width: 3.8em; height: 3.8em; border-radius: 50%; background: color-mix(in srgb, var(--pane-ink) 10%, var(--pane)); font: 500 1em/1 var(--font); letter-spacing: -.04em; }
+.apc-mail i { font-size: 1em; } .apc-mail b { font-size: 1.61em; font-weight: 500; letter-spacing: -.025em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.apc-mail small { font-size: 1.18em; color: var(--pane-mut); } .apc-mail span { grid-column: 2 / -1; font-size: 1.37em; letter-spacing: -.015em; color: var(--pane-mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; unicode-bidi: plaintext; }
+.apc-mail u { grid-column: 2 / -1; width: 62%; height: .9em; border-radius: .2em; background: color-mix(in srgb, var(--pane-ink) 22%, transparent); } /* a mail behind is out of focus: its subject is a bar */
+.apc-draft { left: 12.15em; top: 13.35em; padding: 1.12em 1.55em 1.12em 1.3em; transform: translate(calc(.6em * var(--on)), calc(.6em * var(--on))); }
+.apc-draft svg { width: 1.72em; height: 1.72em; flex: none; } .apc-draft span { font-size: 1.48em; letter-spacing: -.02em; }
+.apc-ptr { width: 3.35em; height: 3.9em; top: 16.3em; left: 24.7em; filter: drop-shadow(.11em .26em .15em rgb(0 0 0 / .2)); transform: translate(calc(-1.5em * var(--on)), calc(-.5em * var(--on))) rotate(calc(-7deg * var(--on))); }
+
+/* Spendra: today's euros by segment, the row outside of them in lime */
+.apc-sc--adsai::before { width: 30em; height: 25em; bottom: -10em; left: -9.5em; }
+.apc-ledger { top: -1.7em; left: 3.7em; width: 25.7em; padding: 2.8em 1.15em 1em; transform: perspective(66em) rotateY(-7deg) rotateX(12deg) rotateZ(-6.5deg) translateY(calc(-.55em * var(--on))); }
+.apc-row { display: flex; align-items: center; gap: .85em; height: 3.9em; margin-inline: .62em; border-bottom: 1px solid var(--pane-line); font-weight: 500; }
+.apc-row svg { width: 1.65em; height: 1.65em; flex: none; } .apc-row span { min-width: 0; font-size: 1.41em; letter-spacing: -.022em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; unicode-bidi: plaintext; }
+.apc-row b { margin-left: auto; font: 500 1.86em/1 var(--font); letter-spacing: -.05em; font-variant-numeric: tabular-nums; }
+.apc-row.is-out { height: 5.5em; gap: .6em; margin: .9em 0 0; padding-inline: 1.05em; border: 0; border-radius: 4px; background: linear-gradient(135deg, rgb(255 255 255 / .25), transparent 64%), var(--lime); color: #0A0A0A; box-shadow: inset 0 1px rgb(255 255 255 / .56), 0 1px 2px rgb(10 10 10 / .08); transform: translateX(calc(.9em * var(--on))) scale(calc(1 + .055 * var(--on))); transition: transform .55s var(--ease); }
+.apc-row.is-out span { font-size: 1.31em; white-space: normal; line-height: 1.1; } .apc-row.is-out b { font-size: 3.4em; letter-spacing: -.063em; }
+
+/* Dacapo: the share that comes back, and how far it fell */
+.apc-sc--growth::before { width: 24em; height: 20em; left: 16em; bottom: -9em; }
+.apc-meas { top: 2.75em; left: 2.45em; } .apc-meas span { display: block; font-size: 1.36em; font-weight: 500; letter-spacing: -.015em; color: var(--pane-mut); unicode-bidi: plaintext; }
+.apc-meas b { display: block; margin-left: -.05em; font: 500 6.3em/1.1 var(--font); letter-spacing: -.072em; } .apc-meas small { margin-left: .03em; font-size: .66em; letter-spacing: -.06em; }
+.apc-trend { inset: 0; width: 100%; height: 100%; transform-origin: 50% 100%; transform: scaleY(calc(1 + var(--on) * .052)); }
+.apc-delta { top: 9.7em; left: 24.8em; padding: .98em 1.36em; transform: translate(-50%, calc(-1.1em * var(--on))); }
+.apc-delta span { font-size: 1.47em; line-height: 1; letter-spacing: -.025em; }
+.apc-delta::after { content: ""; position: absolute; left: 50%; bottom: -.37em; width: .8em; height: .8em; background: var(--chip); transform: translateX(-50%) rotate(45deg); }
+
+/* Woody: the text and how well it fits the voice */
+.apc-sc--woody::before { width: 26em; height: 25em; bottom: -10.5em; right: -5.3em; }
+.apc-sheet { width: 24.5em; height: 27em; top: 3.3em; left: 4.45em; transform: perspective(70em) rotateX(9deg) rotateY(-10deg) rotate(7deg) translateY(calc(-1em * var(--on))); }
+.apc-sheet.is-back { top: 4.1em; left: 4em; transform: rotate(calc(-8deg - 4deg * var(--on))); opacity: .8; }
+.apc-tools { display: flex; align-items: center; gap: 1.45em; height: 4.65em; padding: 0 1.6em; border-bottom: 1px solid var(--pane-line); }
+.apc-tools svg { width: 1.75em; height: 1.75em; } .apc-tools i { width: 1px; height: 1.8em; background: var(--pane-line); }
+.apc-type { display: flex; align-items: center; gap: .65em; margin: 1em 0 1.1em 1.95em; } .apc-type b { font: 500 8.6em/1 var(--font); letter-spacing: -.085em; }
+.apc-type::after { content: ""; width: .44em; height: 7.2em; background: var(--lime); transform: translateX(calc(var(--on) * .4em)); transition: transform .4s var(--ease); }
+.apc-lines { width: 16.5em; height: .62em; margin-left: 2.1em; border-radius: .16em; background: var(--pane-line); box-shadow: 0 1.58em var(--pane-line), 0 3.16em var(--pane-line); }
+.apc-voice { top: 15.4em; right: 1.5em; max-width: 19em; /* grows to the left with a longer name of the measure */ display: flex; align-items: center; gap: 1em; padding: 1.1em 1.4em 1.1em 1.15em; transform: translate(calc(.4em * var(--on)), calc(-.62em * var(--on))); }
+.apc-voice svg { width: 3.45em; height: 3.45em; flex: none; } .apc-voice > div { min-width: 0; } .apc-voice span { display: block; font-size: 1.21em; line-height: 1.4; color: var(--pane-mut); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; unicode-bidi: plaintext; }
+.apc-voice b { font: 500 2.5em/1.1 var(--font); letter-spacing: -.06em; } .apc-voice small { font-size: .62em; letter-spacing: -.035em; color: var(--pane-mut); }
+
+/* under the cover: the mark, the name and the state, then what the app does and the link */
+.apc-t__body { display: flex; flex-direction: column; flex: 1; padding: 20px var(--s-5) 22px; }
+.apc-t__id { display: flex; align-items: center; gap: 9px; } .apc-t__id b { font: 500 17px/1.2 var(--font); letter-spacing: -.028em; color: var(--ink); }
+.apc-t__mk { display: grid; place-items: center; flex: none; width: 27px; height: 27px; border-radius: var(--r-xs); background: var(--dark); color: var(--lime); } .apc-t__mk svg { width: 17px; height: 17px; }
+:root[data-theme="dark"] .apc-t__mk { box-shadow: inset 0 0 0 1px rgb(255 255 255 / .12); }
+.apc-t__st { display: inline-flex; align-items: center; gap: 7px; margin-inline-start: auto; font: var(--w-text) 13px/1.3 var(--font); color: var(--ink-2); white-space: nowrap; }
+.apc-t__st::before { content: ""; box-sizing: border-box; width: 8px; height: 8px; border: 1px solid var(--ink-3); border-radius: 50%; } .apc-t__st.is-live::before { border-color: rgb(0 0 0 / .12); background: var(--lime); }
+.apc-t__h { margin: 20px 0 8px; font: 500 clamp(22px, 1.76vw, 26px)/1.15 var(--font); letter-spacing: var(--track-tight); color: var(--ink); text-wrap: balance; }
+.apc-t__p { margin: 0 0 20px; font: var(--w-text) var(--fs-body)/1.5 var(--font); color: var(--ink-2); text-wrap: pretty; }
+.apc-t__go { align-self: flex-start; margin-top: auto; font: 500 var(--fs-body)/1.3 var(--font); color: var(--ink); text-decoration: underline; text-decoration-color: var(--lime); text-decoration-thickness: 2px; text-underline-offset: 5px; }
+.apc-t__go::after { content: ""; position: absolute; inset: 0; } /* the whole card opens the app */
+.apc-t__go:focus-visible { outline: none; } .apc-t:has(.apc-t__go:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
+.apc-t:focus-within { --on: 1; }
+.apc__note { margin: 16px 0 0; font: var(--w-text) 13px/1.3 var(--font); color: var(--ink-3); }
+.apc__dots { display: none; }
+
+/* a pointer or the keyboard on one card brings it forward; the other three dim and stay readable */
+@media (hover: hover) and (min-width: 900px) {
+  .apc__ts:has(.apc-t:hover) .apc-t:not(:hover), .apc__ts:has(.apc-t:focus-within) .apc-t:not(:focus-within):not(:hover) { opacity: .5; }
+  .apc-t:hover { --on: 1; }
+  .apc-t:hover, .apc-t:focus-within { z-index: 2; transform: scale(1.03); box-shadow: var(--edge), 0 36px 60px -36px rgb(10 10 10 / .5); }
+}
+/* two by two: the drawing keeps its size and stands in the middle of a wider cover */
+@media (max-width: 1179px) and (min-width: 900px) {
+  .apc__ts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .apc-t__cover { aspect-ratio: auto; height: 286px; } .apc-sc { inset: 0 auto 0 50%; width: 33em; margin-left: -16.5em; font-size: 12px; } .apc-trend { overflow: visible; }
+}
+/* narrower than a computer: one row to swipe, like the tiles of What is broken */
+@media (max-width: 899px) {
+  .apc__ts { --pad: 32px; display: flex; gap: 10px; margin-inline: calc(var(--pad) * -1); padding: 2px var(--pad) 8px; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--pad); scrollbar-width: none; }
+  .apc__ts::-webkit-scrollbar { display: none; }
+  .apc-t { flex: 0 0 min(400px, 84%); scroll-snap-align: start; }
+  .apc__dots { display: flex; gap: 6px; margin-top: 12px; } .apc__dots i { flex: 1; height: 2px; background: var(--line-strong); } .apc__dots i[data-on] { background: var(--ink); }
+}
+@media (max-width: 767px) { .apc__ts { --pad: 20px; } .apc-t__body { padding: 18px var(--s-4) 20px; } .apc-t__h { margin-top: 16px; font-size: 22px; } }
+@media (max-width: 359px) { .apc-t__id { gap: 7px; } .apc-t__st { gap: 5px; font-size: 12px; } }
+@media (prefers-reduced-motion: reduce) { .apc-t, .apc-f, .apc-sc::before, .apc-row.is-out, .apc-type::after { transition: none; } .apc-t, .apc-t:hover, .apc-t:focus-within { --on: 0; transform: none !important; } }
