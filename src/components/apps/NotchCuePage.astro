@@ -1,6 +1,7 @@
 ---
 import CTABand from '../ui/CTABand.astro';
 import Icon from '../ui/Icon.astro';
+import AppScreen from './AppScreen.astro';
 import Layout from '../../layouts/Layout.astro';
 import { APP_COPY, appPage, type AppLocale } from '../../data/apps';
 import { personName } from '../../data/site';
@@ -23,34 +24,24 @@ const schema = [
 
 <Layout {...layout} ogImage={OG} schema={schema}>
   <section class="pg">
-    <div class="wrap">
-      <div class="animate-fade-up mb-4"><span class="kick">{t.kick}</span></div>
-      <h1 class="animate-fade-up t-h1 [animation-delay:60ms] text-[var(--color-text)] max-w-[800px] mb-7">
-        {t.h1[0]}<br>
-        <span class="text-[var(--color-text-muted)]">{t.h1[1]}</span>
-      </h1>
-      <p class="t-lead animate-fade-up [animation-delay:120ms] max-w-[34rem] text-[var(--color-text-muted)] mb-10">{t.lead}</p>
-      <div class="animate-fade-up [animation-delay:180ms] flex flex-wrap items-center gap-3">
-        <a href={DMG} class="btnx btnx--lime">
-          <span>{t.download}</span>
-          <small class="font-normal">{t.file}</small>
-        </a>
-        <a href="#how" class="btnx btnx--ghost">{t.seeHow}</a>
+    <div class="wrap grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
+      <div>
+        <div class="mb-4"><span class="kick">{t.kick}</span></div>
+        <h1 class="t-h1 text-[var(--color-text)] mb-6">
+          {t.h1[0]}<br>
+          <span class="text-[var(--color-text-muted)]">{t.h1[1]}</span>
+        </h1>
+        <p class="t-lead max-w-[34rem] text-[var(--color-text-muted)]">{t.lead}</p>
+        <div class="mt-8 flex flex-wrap items-center gap-3">
+          <a href={DMG} class="btnx btnx--lime">
+            <span>{t.download}</span>
+            <small class="font-normal">{t.file}</small>
+          </a>
+          <a href="#how" class="btnx btnx--ghost">{t.seeHow}</a>
+        </div>
+        <p class="t-caption mt-4 text-[var(--color-text-dim)]">{t.note}</p>
       </div>
-      <p class="t-caption animate-fade-up [animation-delay:240ms] mt-4 text-[var(--color-text-dim)]">{t.note}</p>
-    </div>
-
-    <div class="wrap animate-fade-up [animation-delay:300ms] mt-14">
-      <div class="reveal-up rounded-[var(--radius-card)] overflow-hidden">
-        <img
-          src={`${shots[1]}.webp`}
-          srcset={`${shots[1]}-800.webp 800w, ${shots[1]}.webp 1600w`}
-          sizes="(min-width: 896px) 848px, calc(100vw - 48px)"
-          alt={t.alt}
-          class="w-full h-auto block"
-          loading="eager"
-        />
-      </div>
+      <AppScreen app="notchcue" alt={t.alt} />
     </div>
   </section>
 
@@ -86,16 +77,7 @@ const schema = [
       <div class="grid md:grid-cols-3 gap-3">
         {t.steps.map(([title, body], i) => (
           <article class="panel reveal-up flex flex-col overflow-hidden">
-            <div class="overflow-hidden">
-              <img
-                src={`${shots[i]}-800.webp`}
-                srcset={`${shots[i]}-800.webp 800w, ${shots[i]}.webp 1600w`}
-                sizes="(min-width: 1152px) 368px, (min-width: 768px) 33vw, calc(100vw - 48px)"
-                alt={title}
-                class="w-full h-48 object-cover object-top"
-                loading="lazy"
-              />
-            </div>
+            {['', '-dark'].map((d) => <img src={`/apps/notchcue/assets/step-${i + 1}${d}.webp`} alt="" width="1120" height="700" loading="lazy" decoding="async" class:list={['h-auto w-full', d ? 'hidden dark:block' : 'dark:hidden']} />)}
             <div class="p-6 flex-1 flex flex-col gap-2">
               <span class="kick text-[var(--color-text-dim)]">{c.step.replace('{n}', String(i + 1))}</span>
               <h3 class="t-lead font-medium text-[var(--color-text)]">{title}</h3>

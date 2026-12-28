@@ -49,6 +49,7 @@ describe('POST /api/pack', () => {
     const code = codeIn(m.text); const withoutCode = (s: string) => s.replaceAll(code, '');
     for (const part of [m.html!, m.text]) { expect(codeIn(part)).toBe(code); expect(code).not.toBe(''); expect(part).toContain('7 days'); expect(withoutCode(part)).not.toMatch(/undefined|NaN|—/); }
     const links = [...`${m.html} ${m.text}`.matchAll(/https?:\/\/[^\s"'<>)]+/g)].map((x) => x[0]);
+    expect(Buffer.from(code, 'base64url').toString('latin1')).not.toMatch(/ada@|acme|example/i);
     expect(withoutCode(links.join(' '))).not.toMatch(/ada|acme|example\.test|%40/i);
     const [row] = rows();
     expect(row.email).toBe(good.email); expect(row.pack).toBe('gtm-agent'); expect(row.mail_sent_at).toBeTruthy(); expect(row.downloaded_at).toBeNull();

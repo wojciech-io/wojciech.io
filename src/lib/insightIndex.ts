@@ -17,10 +17,21 @@ export interface Comparison {
   names: string[];
   angle: string;
 }
-/** "A vs B: the angle", the shape of every comparison's seoTitle. Null for every other article. */
+// A translated title may say "A und B: …", so what an article compares is read from its English original.
+const ENGLISH = new Map(
+  Object.entries(import.meta.glob<string>('../content/insights/*.mdx', { query: '?raw', import: 'default', eager: true })).map(([file, raw]) => [
+    file.split('/').at(-1)!.replace(/\.mdx$/, ''),
+    /^seoTitle: "(.*)"$/m.exec(raw)?.[1] ?? '',
+  ]),
+);
+/** The models and the angle, from a seoTitle of the shape "A vs B: the angle". Null for an article that compares nothing. */
 export function comparisonOf(post: InsightPost): Comparison | null {
-  const m = post.data.seoTitle?.match(COMPARISON);
-  return m ? { names: m[1].split(/\s+vs\.?\s+/), angle: m[2] } : null;
+  const title = post.data.seoTitle ?? '';
+  const m = title.match(COMPARISON);
+  if (m) return { names: m[1].split(/\s+vs\.?\s+/), angle: m[2] };
+  const original = post.data.translationOf && ENGLISH.get(post.data.translationOf)?.match(COMPARISON);
+  if (!original) return null;
+  return { names: original[1].split(/\s+vs\.?\s+/), angle: title.split(/[:：]\s*/).slice(1).join(': ') || post.data.title };
 }
 
 /** The slug of the English original, which names the cover. */

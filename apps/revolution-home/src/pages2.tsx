@@ -30,14 +30,20 @@ const cards = roles.map((r) => ({
   ...r,
   line: r.line.charAt(0).toUpperCase() + r.line.slice(1),
 }));
+/** Logos whose name cannot be read this small: the name stands next to them. */
+const SMALL = ['marquard', 'lilla', 'lcdnikp'];
+/** The logo of a role, one colour. */
+const Mark = ({ r, n = 2 }: { r: Role; n?: number }) => (
+  <span className="y-mark" aria-hidden="true" translate="no">
+    {r.logos.slice(0, n).map((l) => <img key={l.src} className={TALL.includes(r.key) || l.tall ? 'is-tall' : undefined} src={l.src} alt="" />)}
+    {r.logos.length < 2 && r.wordmark && <span>{r.wordmark}</span>}
+  </span>
+);
 /** The picture of a role with its logo on it. Decorative: the tags under it name the company. */
 const Picture = ({ r, big }: { r: Role; big?: boolean }) => (
   <>
     <img key={r.key} src={casePicture(r.key, 1200)} srcSet={`${casePicture(r.key, 720)} 720w, ${casePicture(r.key, 1200)} 1200w`} sizes={big ? '(max-width: 900px) 100vw, 760px' : '(max-width: 900px) 100vw, 680px'} alt="" loading={big ? undefined : 'lazy'} decoding="async" />
-    <span className="y-mark" aria-hidden="true" translate="no">
-      {r.logos.slice(0, 2).map((l) => <img key={l.src} className={TALL.includes(r.key) || l.tall ? 'is-tall' : undefined} src={l.src} alt="" />)}
-      {r.logos.length < 2 && r.wordmark && <span>{r.wordmark}</span>}
-    </span>
+    <Mark r={r} />
   </>
 );
 export function CasesPage() {
@@ -70,9 +76,10 @@ export function CasesPage() {
         <div className="y-cases">
           {cards.map((x) => (
             <a key={x.key} className="y-case" href={hrefOfRole(x.key)} {...tag('Case', `cases_grid_${x.key}`)}>
-              <span className="y-case__pic is-co"><Picture r={x} /><span className="y-metric"><b>{x.big}</b></span></span>
-              <p className="y-tags"><span>{x.company}</span><span className="y-years">{x.period}</span></p>
-              <h3>{x.line}</h3>
+              <Cover id={`work-${x.key}`} sizes="(max-width: 900px) 92vw, 452px" />
+              <span className="y-co"><Mark r={x} n={SMALL.includes(x.key) ? 1 : 2} /><b className={SMALL.includes(x.key) ? undefined : 'y-sr'}>{x.company}</b><span className="y-years">{x.period}</span></span>
+              <h3>{x.big}</h3>
+              <p className="y-co__p">{x.line}</p>
               <p className="y-who"><span>{x.title}</span></p>
               <span className="y-pill y-pill--wide">Read more</span>
             </a>

@@ -1,5 +1,6 @@
 ---
 import CTABand from '../ui/CTABand.astro';
+import AppScreen from './AppScreen.astro';
 import Layout from '../../layouts/Layout.astro';
 import { APP_COPY, appPage, type AppLocale } from '../../data/apps';
 import { personName } from '../../data/site';
@@ -19,25 +20,30 @@ const schema = [
 
 <Layout {...layout} schema={schema}>
   <section class="pg">
-    <div class="wrap">
-      <div class="animate-fade-up mb-4"><span class="kick">{t.kick}</span></div>
-      <h1 class="animate-fade-up t-h1 [animation-delay:60ms] text-[var(--color-text)] max-w-[800px] mb-7">
-        {t.h1[0]}<br>
-        <span class="text-[var(--color-text-muted)]">{t.h1[1]}</span>
-      </h1>
-      <p class="t-lead animate-fade-up [animation-delay:120ms] max-w-[38rem] text-[var(--color-text-muted)] mb-10">{t.lead}</p>
-      <div class="animate-fade-up [animation-delay:180ms] flex flex-wrap gap-3">
-        <a href="#program" class="btnx btnx--lime">{t.see}</a>
-        <a href="mailto:hello@wojciech.io?subject=Lekto" class="btnx btnx--ghost">{t.talk}</a>
+    <div class="wrap grid items-center gap-10 lg:grid-cols-2 lg:gap-14">
+      <div>
+        <div class="mb-4"><span class="kick">{t.kick}</span></div>
+        <h1 class="t-h1 text-[var(--color-text)] mb-6">
+          {t.h1[0]}<br>
+          <span class="text-[var(--color-text-muted)]">{t.h1[1]}</span>
+        </h1>
+        <p class="t-lead text-[var(--color-text-muted)] max-w-[38rem]">{t.lead}</p>
+        <div class="mt-8 flex flex-wrap gap-3">
+          <a href="#program" class="btnx btnx--lime">{t.see}</a>
+          <a href="mailto:hello@wojciech.io?subject=Lekto" class="btnx btnx--ghost">{t.talk}</a>
+        </div>
       </div>
-      <div class="animate-fade-up [animation-delay:240ms] mt-12 grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <AppScreen app="lekto" />
+    </div>
+    <div class="wrap">
+      <dl class="mt-14 grid grid-cols-2 gap-y-6 border-t border-[var(--line)] pt-7 sm:grid-cols-4">
         {t.proof.map((label, i) => (
-          <div class="panel px-6 py-5">
-            <p class="t-h2 tabular-nums text-[var(--color-text)]"><span dir="ltr">{numbers[i]}</span> {i < 3 && t.years}</p>
-            <p class="t-caption text-[var(--color-text-dim)] mt-0.5">{label}</p>
+          <div class="flex flex-col-reverse justify-end pe-4">
+            <dt class="t-small text-[var(--color-text-muted)] mt-1">{label}</dt>
+            <dd class="t-h2 m-0 tabular-nums text-[var(--color-text)]"><span dir="ltr">{numbers[i]}</span> {i < 3 && t.years}</dd>
           </div>
         ))}
-      </div>
+      </dl>
     </div>
   </section>
 
@@ -65,17 +71,15 @@ const schema = [
       <p class="t-small reveal-up text-[var(--color-text-muted)] mb-10 max-w-2xl">{t.program[2]}</p>
       <div class="grid md:grid-cols-2 gap-5">
         {t.series.map(([title, body], i) => (
-          <article class="panel reveal-up p-6 md:p-8">
-            <div class="flex items-start gap-4 mb-4">
-              <span class="t-small shrink-0 flex items-center justify-center w-10 h-10 rounded-[var(--r-xs)] bg-[var(--color-accent-cta)] text-[var(--color-accent-text)] font-semibold">{i + 1}</span>
-              <div>
-                <h3 class="t-lead font-medium text-[var(--color-text)]">{title}</h3>
-                <p class="t-caption text-[var(--color-text-dim)] mt-0.5">{t.seriesNo.replace('{n}', String(i + 1))}</p>
-              </div>
-            </div>
+          <article class="panel reveal-up overflow-hidden">
+            {['', '-d'].map((d) => <img src={`/images/lekto/series-${i + 1}${d}.webp`} alt="" width="1200" height="750" loading="lazy" decoding="async" class:list={['h-auto w-full', d ? 'hidden dark:block' : 'dark:hidden']} />)}
+            <div class="p-6 md:p-8">
+            <p class="t-caption text-[var(--color-text-muted)] mb-1">{t.seriesNo.replace('{n}', String(i + 1))}</p>
+            <h3 class="t-h3 text-[var(--color-text)] mb-3">{title}</h3>
             <p class="t-small text-[var(--color-text-muted)] mb-4">{body}</p>
             <div class="flex flex-wrap gap-1.5">
               {t.chips[i].map((chip) => <span class="tag">{chip}</span>)}
+            </div>
             </div>
           </article>
         ))}
