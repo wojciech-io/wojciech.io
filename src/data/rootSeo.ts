@@ -203,5 +203,5 @@ export const NOTE_PUBLISHED: Readonly<Record<string, string>> = {
   'insights/overlap-safe-email-audiences.html': '2026-11-20',
 };
 
-/** The day the content of the short notes last changed: the sources were added to all seven (#1078). Move it when their text changes. */
-export const NOTES_CHANGED = '2026-12-22';
+/** The day the content of the short notes last changed: questions and answers were added to all seven. Move it when their text changes. */
+export const NOTES_CHANGED = '2026-12-28';
