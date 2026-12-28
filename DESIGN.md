@@ -73,6 +73,11 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
+- **2026-12-28, a model page opens on the key of its maker.** The flat mark on a lime tile read as a template. Now the mark is
+  on a lime key that stands above the dark or white keys of the other makers (`scripts/model-covers.mjs`, `Cover.astro`), the
+  way it is on the approved article covers. There are three angles, and models of one maker take them in turn. Not chosen:
+  the mark as a stone monument in mist or a studio, with or without a person beside it, chips, speakers, lenses and film
+  reels with the mark on them, layers of paper, blocks, reeded glass, lime fur, and liquid chrome.
 - **2026-12-28, the site icon runs out through the top edge.** The letter stays and its tall stroke now leaves the tile. On a
   phone's home screen it is cut deep into lime porcelain, from the same numbers as the flat icon in a tab. Up to 64px it
   stays flat, because a render turns to mud there. Not chosen: the letter as a lime dish on a black saucer, and three
