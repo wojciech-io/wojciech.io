@@ -73,6 +73,9 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
+- **2026-12-28, films outside the problem pages.** The Tekhuset page opens like a problem page: words on the plain page, the
+  scene from edge to edge under them, role, period and sector below it. Its two lines stand at the top left, beside the sign. In an
+  article a scene is a figure of the column width with a caption (`FilmFigure.astro`), never a full-width banner.
 - **2026-12-28, two lines on every film.** Without words nobody could tell what a scene stands for. Now one line names the
   problem from the start and a second one names the fix at the second the film shows it (`LINES` in `data/films.ts`). Both are
   page text in the site font, on the page colour that fades into the scene: bottom left on a wide window, at the top on a

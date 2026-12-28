@@ -143,11 +143,11 @@ describe('problem pages of the /revolution/ preview', () => {
 
 describe('the scene on every problem page', () => {
   const films = join(PAGES, 'h/films');
-  it.each(SOLUTIONS.map((s) => s.slug))('%s has a still for every version and a file for every film it names', (slug) => {
+  it.each(Object.keys(FILMS))('%s has a still for every version and a file for every film it names', (slug) => {
     for (const v of ['l', 'd', 'lm', 'dm']) expect(existsSync(join(films, `${slug}-${v}.webp`)), `${slug}-${v}.webp`).toBe(true);
     for (const v of FILMS[slug] ?? []) expect(statSync(join(films, `${slug}-${v}.mp4`)).size, `${slug}-${v}.mp4`).toBeLessThan(3_000_000);
     for (const v of FILMS[slug] ?? []) expect(existsSync(join(films, `${slug}-${v}-0.webp`)), `${slug}-${v}-0.webp, the first frame`).toBe(true);
-    const html = readFileSync(join(PAGES, `solutions/${slug}.html`), 'utf8');
+    const html = readFileSync(join(PAGES, `${SOLUTIONS.some((s) => s.slug === slug) ? 'solutions' : 'work'}/${slug}.html`), 'utf8');
     for (const line of [LINES[slug].problem, LINES[slug].fix]) expect(html, 'both lines are in the prerendered page').toContain(line);
   });
 });

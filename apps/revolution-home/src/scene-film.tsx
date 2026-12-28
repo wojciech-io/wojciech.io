@@ -1,4 +1,4 @@
-/* The rendered scene under the title of a problem page: a still, and over it a film that plays once and ends on that same still.
+/* The rendered scene under the title of a problem page or of a company page (company.tsx): a still, and over it a film that plays once and ends on that same still.
    Two lines say what the film shows: the problem from the start, the fix when it happens. Without a film both stand there at once.
    Where a film will play, its first frame (<name>-<version>-0.webp) covers the still, so the ending is not shown before it.
    Files: public/revolution/h/films/<name>-<version>.webp and .mp4; versions: l and d (16:9), lm and dm (phone, 4:5), light and dark.
@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { FILMS, LINES, type FilmVersion as Version } from './data/films';
 
 /* a window that is wider than 16:9 cuts the scene at the top or the bottom: the part that matters stays (default: the bottom) */
-const KEEP: Record<string, string> = { 'nobody-trusts-the-number': '46%', 'internal-tool': '20%' };
+const KEEP: Record<string, string> = { 'nobody-trusts-the-number': '46%', 'internal-tool': '20%', tekhuset: '58%' };
 const file = (name: string, v: Version, ext: string) => `/revolution/h/films/${name}-${v}.${ext}`;
 const PHONE = '(max-width: 759px)';
 

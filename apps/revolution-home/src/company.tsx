@@ -12,6 +12,8 @@ import { Closing } from './closing';
 import { tag } from './track';
 import { Numbers } from './career';
 import { LogoLink } from './logo-link';
+import { SceneFilm } from './scene-film';
+import { FILMS } from './data/films';
 
 const CAL = 'https://cal.com/wojciech-luszczynski/30-minutes';
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -37,18 +39,29 @@ export function CompanyPage() {
   const next = COMPANIES[(at + 1) % COMPANIES.length];
   const said = (c.refs ?? []).map((n) => references.find((r) => r.name === n)).filter((r): r is (typeof references)[number] => !!r);
   const book = tag('Book a call', `company_${c.slug}`);
+  const meta = (
+    <dl className="q-meta">
+      <div><dt>Role</dt><dd>{role.title}</dd></div>
+      <div><dt>Period</dt><dd className="co-years">{role.period}</dd></div>
+      <div><dt>Sector</dt><dd>{c.sector}</dd></div>
+    </dl>
+  );
   return (
     <main id="main" className="q-pg co-pg">
-      <header className="wrap co-hd">
+      {FILMS[c.slug] ? <header className="co-top">
+        <div className="wrap co-top__tx">
+          <div className="co-top__row"><nav className="x-crumbs" aria-label="Breadcrumb"><a href="cases.html">Cases</a><i aria-hidden="true">/</i><b aria-current="page">{c.name}</b></nav><p className="co-top__logos">{role.logos.slice(0, 2).map((l) => <LogoLink key={l.src} l={l}><img src={l.src} alt={l.alt} /></LogoLink>)}</p></div>
+          <h1 className="q-h1">{c.h1}</h1>
+          <p className="q-lede">{c.lede}</p>
+        </div>
+        <SceneFilm name={c.slug} />
+        <div className="wrap">{meta}</div>
+      </header> : <header className="wrap co-hd">
         <div className="q-lh__tx">
           <nav className="x-crumbs" aria-label="Breadcrumb"><a href="cases.html">Cases</a><i aria-hidden="true">/</i><b aria-current="page">{c.name}</b></nav>
           <h1 className="q-h1">{c.h1}</h1>
           <p className="q-lede">{c.lede}</p>
-          <dl className="q-meta">
-            <div><dt>Role</dt><dd>{role.title}</dd></div>
-            <div><dt>Period</dt><dd className="co-years">{role.period}</dd></div>
-            <div><dt>Sector</dt><dd>{c.sector}</dd></div>
-          </dl>
+          {meta}
         </div>
         <figure className="co-pic">
           <img src={casePicture(c.key, 720)} srcSet={`${casePicture(c.key, 720)} 720w, ${casePicture(c.key, 1200)} 1200w`} sizes="(min-width: 900px) 46vw, 100vw" alt="" width="1200" height="900" fetchPriority="high" />
@@ -56,7 +69,7 @@ export function CompanyPage() {
             ? role.logos.slice(0, 2).map((l) => <LogoLink key={l.src} l={l}><img className={TALL.includes(c.key) || l.tall ? 'is-tall' : undefined} src={l.src} alt={l.alt} /></LogoLink>)
             : <b>{c.name}</b>}</figcaption>
         </figure>
-      </header>
+      </header>}
 
       <In className="wrap q-sec q-fqs">
         <div className="q-sec__l"><h2 className="h2">What I <mark>did</mark></h2></div>

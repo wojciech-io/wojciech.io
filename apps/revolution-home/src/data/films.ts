@@ -1,4 +1,4 @@
-/* The finished films of the problem pages (scene-film.tsx), by slug. l and d are light and dark for a wide window, lm and dm for a phone.
+/* The finished films of the problem pages and of one company page (scene-film.tsx), by slug. l and d are light and dark for a wide window, lm and dm for a phone.
    A version that is not here shows its still. Kept out of the component, because the unit test reads it. */
 export type FilmVersion = 'l' | 'd' | 'lm' | 'dm';
 export const FILMS: Record<string, FilmVersion[]> = {
@@ -8,6 +8,7 @@ export const FILMS: Record<string, FilmVersion[]> = {
   'nobody-trusts-the-number': ['d'],
   'crm-is-a-mess': ['d'],
   'internal-tool': ['d'],
+  tekhuset: ['l', 'd'],
 };
 
 /* The two lines over each film: what goes wrong, then what changes and the second at which the film shows it. */
@@ -18,4 +19,5 @@ export const LINES: Record<string, { problem: string; fix: string; at: number }>
   'nobody-trusts-the-number': { problem: 'Three tools, three numbers.', fix: 'One report, one number.', at: 2 },
   'crm-is-a-mess': { problem: 'Duplicates nobody owns.', fix: 'One record, one owner.', at: 3 },
   'internal-tool': { problem: 'The ready-made tool does not fit.', fix: 'I build one that does.', at: 2 },
+  tekhuset: { problem: 'Checkout came first.', fix: 'Then conversion went up.', at: 3.1 },
 };
