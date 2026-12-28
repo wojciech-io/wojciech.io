@@ -1,14 +1,18 @@
-/* The finished films of the problem pages (scene-film.tsx), by slug. l and d are light and dark for a wide window, lm and dm for a phone.
+/* The finished films of the problem pages and of one company page (scene-film.tsx), by slug. l and d are light and dark for a wide window, lm and dm for a phone.
    A version that is not here shows its still. Kept out of the component, because the unit test reads it. */
 export type FilmVersion = 'l' | 'd' | 'lm' | 'dm';
 export const FILMS: Record<string, FilmVersion[]> = {
   'ad-budget-leaks': ['l', 'd'],
   'leads-go-cold': ['d'],
-  'funnel-drops': ['d'],
+  'funnel-drops': ['l', 'd'],
   'nobody-trusts-the-number': ['d'],
   'crm-is-a-mess': ['d'],
   'internal-tool': ['d'],
+  tekhuset: ['l', 'd', 'lm', 'dm'],
 };
+
+/* Scenes that fill the first screen (a company page): the still is there once more at 2880 px (<name>-l-2x.webp), and the phone version is 3:5. */
+export const FULL = new Set(['tekhuset']);
 
 /* The two lines over each film: what goes wrong, then what changes and the second at which the film shows it. */
 export const LINES: Record<string, { problem: string; fix: string; at: number }> = {
@@ -18,4 +22,6 @@ export const LINES: Record<string, { problem: string; fix: string; at: number }>
   'nobody-trusts-the-number': { problem: 'Three tools, three numbers.', fix: 'One report, one number.', at: 2 },
   'crm-is-a-mess': { problem: 'Duplicates nobody owns.', fix: 'One record, one owner.', at: 3 },
   'internal-tool': { problem: 'The ready-made tool does not fit.', fix: 'I build one that does.', at: 2 },
+  // not on the page: its title stands on the scene (company.tsx)
+  tekhuset: { problem: 'Checkout came first.', fix: 'Then conversion went up.', at: 3.1 },
 };
