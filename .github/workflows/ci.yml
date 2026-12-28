@@ -209,7 +209,29 @@ jobs:
       # This job already waits on build, so rebuilding the site here was pure
       # duplicated work. Take that job's output instead; PW_SKIP_BUILD tells the
       # Playwright webServer to serve dist/ rather than run a build first.
+      #
+      # It is 364 MB and takes 4 to 90 seconds. On 28.12.2026 one runner needed
+      # nine and a half minutes, the tests ran into the job timeout, and a deploy
+      # waited for a re-run. So the first try is bounded and a new connection gets
+      # a second one; if that fails too, the job fails.
       - name: Download the built site
+        id: dist
+        continue-on-error: true
+        timeout-minutes: 2
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: dist
+          path: dist
+
+      - name: Clear the unfinished download
+        if: steps.dist.outcome != 'success'
+        run: |
+          echo "::warning::The built site did not arrive within 2 minutes. Downloading it again."
+          rm -rf dist
+
+      - name: Download the built site again
+        if: steps.dist.outcome != 'success'
+        timeout-minutes: 5
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: dist
