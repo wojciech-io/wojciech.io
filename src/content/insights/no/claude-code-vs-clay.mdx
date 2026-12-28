@@ -1,6 +1,6 @@
 ---
 title: "En startpakke for en GTM-agent i Claude Code"
-description: "Slik bygde jeg et AI-system med fire lag som tar research til outbound, utkast til sekvenser og berikelse av CRM uten eksterne verktøy for berikelse."
+description: "Slik bygde jeg et AI-system med fire lag som gjør research til outbound, skriver utkast til sekvenser og beriker CRM uten eksterne verktøy for berikelse."
 publishedAt: "2025-04-18"
 updatedAt: "2026-05-10"
 tags:
@@ -16,14 +16,14 @@ category: "AI Systems"
 locale: "no"
 translationOf: "claude-code-vs-clay"
 tldr:
-  - "En agent i Claude Code med fire lag tar research til outbound, utkast til sekvenser, berikelse av CRM og scoring av ICP. Uten Clay. Uten kreditter til berikelse. Uten flyter i n8n."
-  - "Berikelse av 50 selskaper: 75 minutter til sammen (45 uten tilsyn + 30 til gjennomlesning) mot 3-4 timer med Clay og tekstskriving."
+  - "En agent i Claude Code med fire lag gjør research til outbound, skriver utkast til sekvenser, beriker CRM og scorer ICP. Uten Clay. Uten kreditter til berikelse. Uten flyter i n8n."
+  - "Berikelse av 50 selskaper: 75 minutter til sammen (45 uten tilsyn + 30 til gjennomlesing) mot 3-4 timer med Clay og tekstskriving."
   - "Systemet koster 5-10% av det tilsvarende i Clay, og det resonnerer og skriver bedre."
 faq:
   - q: "Kan Claude Code erstatte Clay?"
     a: "For mitt arbeid, ja. For et team som beriker store mengder data og ikke har noen til å bygge og vedlikeholde en agent, er Clay det beste valget."
   - q: "Hvor lang tid tar det å bygge en GTM-agent i Claude Code?"
-    a: "Min tok rundt 20 timer, medregnet CLAUDE.md, MCP-verktøyene, skills og verktøyet for poenggiving. Den gratis startpakken er enklere og kan kjøre på en ettermiddag."
+    a: "Min tok rundt 20 timer, medregnet CLAUDE.md, MCP-verktøyene, skills og verktøyet for poenggiving. Den gratis startpakken er enklere og kan være i gang på en ettermiddag."
   - q: "Hvor lang tid tar research på 50 selskaper?"
     a: "Rundt 45 minutter med arbeid for agenten uten tilsyn pluss 30 minutter gjennomgang fra meg. Den samme listen i Clay med separat tekstskriving tok minst 3 til 4 timer."
 sources:
@@ -41,9 +41,9 @@ sources:
     checkedAt: "2026-12-27"
 ---
 
-Det meste av innhold om AI i GTM er enten tips til prompter i ChatGPT eller sammenligninger av verktøy til $500 i måneden som ingen får brukt til noe. Dette er ingen av delene.
+Det meste av innholdet om AI i GTM er enten tips til prompter i ChatGPT eller sammenligninger av verktøy til $500 i måneden som ingen får brukt til noe. Dette er ingen av delene.
 
-Her går jeg gjennom et system jeg har bygd og bruker: en agent i Claude Code med fire lag som tar research til outbound, utkast til sekvenser, berikelse av CRM og scoring av ICP. Uten Clay. Uten kreditter til berikelse hos Apollo. Uten flyter i n8n som ryker hver tredje uke.
+Her går jeg gjennom et system jeg har bygd og bruker: en agent i Claude Code med fire lag som gjør research til outbound, skriver utkast til sekvenser, beriker CRM og scorer ICP. Uten Clay. Uten kreditter til berikelse hos Apollo. Uten flyter i n8n som ryker hver tredje uke.
 
 Bare [Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview), en håndfull MCP-verktøy, en gjennomarbeidet CLAUDE.md og fem operatørskills som er koblet sammen. En enklere utgave du kan kjøre selv, ligger i [den gratis startpakken](/no/packs/gtm-agent/).
 
@@ -56,10 +56,10 @@ Bare [Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview), en 
 Men det har begrensninger som betyr noe for måten jeg jobber på:
 
 - Du kjøper kreditter til berikelse, ikke intelligens. Clay henter data gjennom andre leverandører som [Clearbit](https://clearbit.com/), [Apollo](https://www.apollo.io/) og LinkedIn-skrapere og tar betalt per rad. Laget der en LLM resonnerer, er tynt.
-- Det visuelle løpet er kraftig, men skjørt. Komplisert logikk blir vanskelig å se gjennom, versjonere og gi videre.
+- Det visuelle løpet er kraftig, men skjørt. Komplisert logikk blir vanskelig å gå gjennom, versjonere og gi videre.
 - Det skriver ikke. Du kan hente data inn i en variabel og sette den i en mal, men selve resonnementet om *hvorfor denne personen er viktig for denne kunden akkurat nå* mangler.
 
-Med Claude Code, nærmere bestemt agentløkken via SDK-et med MCP-verktøy koblet på, kan jeg bygge noe annet: et system som **leser konteksten, vurderer matchen, skriver teksten og oppdaterer postene**, alt i ett gjennomløp. Intelligensen er produktet, ikke infrastrukturen.
+Med Claude Code, nærmere bestemt agentløkken via SDK-et med MCP-verktøy koblet på, kan jeg bygge noe annet: et system som **leser konteksten, vurderer treffet, skriver teksten og oppdaterer postene**, alt i ett gjennomløp. Verdien ligger i intelligensen heller enn i infrastrukturen.
 
 <Comparison
   items={[
@@ -102,13 +102,13 @@ CLAUDE.md er den viktigste filen i systemet. Her blir operatørens dømmekraft s
 
 Jeg kjører fire MCP-servere:
 
-**Nettsøk** (via Brave MCP eller Exa MCP): fersk research om selskapet, nyheter om kapital, stillingsannonser og nytt innhold. Det erstatter trinnet "waterfall enrichment" i Clay.
+**Nettsøk** (via Brave MCP eller Exa MCP): fersk research om selskapet, nyheter om finansiering, stillingsannonser og nytt innhold. Det erstatter trinnet "waterfall enrichment" i Clay.
 
-**Automatisering av nettleseren** (via Puppeteer MCP): for sider som blokkerer roboter. Selskapssider på LinkedIn, noen prissider og signaler fra Glassdoor om teamets størrelse og pengebruken.
+**Automatisering av nettleseren** (via Puppeteer MCP): for sider som blokkerer roboter. Selskapssider på LinkedIn, noen prissider og signaler fra Glassdoor om teamets størrelse og pengebruk.
 
 **Hukommelse og filsystem** (via Claude filesystem MCP): for å lese og skrive kundens filer, altså CSV-eksporten fra CRM, malene for sekvenser og den løpende loggen over kontaktede selskaper.
 
-**Egen MCP for scoring** (bygd på en helg med MCP SDK): tar et strukturert JSON-objekt (selskapsdata og ICP-kriterier) og gir en score for matchen med begrunnelse. Den var vanskeligst å bygge og er mest verdt: agenten scorer etter samme skala ved hver kjøring.
+**Egen MCP for scoring** (bygd på en helg med MCP SDK): tar et strukturert JSON-objekt (selskapsdata og ICP-kriterier) og gir en score for treffet med begrunnelse. Den var vanskeligst å bygge og er mest verdt: agenten scorer etter samme skala ved hver kjøring.
 
 ### Lag 3: filer med hukommelse om kunden
 
@@ -124,7 +124,7 @@ research/        # researchnotater per selskap`}
   caption="Agenten leser filene i begynnelsen av hver økt. Hver sekvens bygger på ordentlig research, ikke på oppdiktet kontekst."
 />
 
-Når agenten undersøker et nytt selskap, skriver den en fil `research/[account-name].md` før den lager utkast. Da kan man alltid se hvor ting kommer fra.
+Når agenten undersøker et nytt selskap, skriver den en fil `research/[account-name].md` før den lager utkast. Da kan du alltid se hvor ting kommer fra.
 
 ### Lag 4: de fem skillsene
 
@@ -135,15 +135,15 @@ Skills er navngitte deloppgaver agenten kan starte. Jeg har fem:
     { title: '/research [selskap]', content: 'Lager en full profil av selskapet: grunndata, siste nytt, teknologi, teamets størrelse, finansiering og nøkkelpersoner. Skriver til research/[selskap].md.' },
     { title: '/score [selskap]', content: 'Leser researchfilen og definisjonen av ICP og gir en score på 1-10 med tre setningers begrunnelse. Under 6 = hopp over. 8+ = prioritet.' },
     { title: '/draft [selskap] [sekvensvariant]', content: 'Leser researchfilen, scoren og malen og skriver en personlig første e-post + to oppfølginger. Bruker aldri flettefelt. Skriver alltid fra bunnen av ut fra ordentlig research.' },
-    { title: '/enrich [csv-sti]', content: 'Behandler en CSV med selskapsnavn, kjører /research og /score for hvert og leverer en beriket CSV med scorer og prioriteter. Det er denne som erstatter Clay.' },
-    { title: '/log [selskap] [status]', content: 'Oppdaterer contacted.csv med selskapets status og tidspunkt. Loggen holdes ryddig uten inntasting for hånd.' },
+    { title: '/enrich [csv-sti]', content: 'Behandler en CSV med selskapsnavn, kjører /research og /score for hvert av dem og leverer en beriket CSV med scorer og prioriteter. Det er denne som erstatter Clay.' },
+    { title: '/log [selskap] [status]', content: 'Oppdaterer contacted.csv med selskapets status og tidspunkt. Loggen holdes ryddig uten manuell inntasting.' },
   ]}
   openFirst
 />
 
 ---
 
-## En ordentlig kjøring, trinn for trinn
+## En kjøring i praksis, trinn for trinn
 
 Slik ser en økt ut når jeg jobber med en ny liste over selskaper:
 
@@ -191,7 +191,7 @@ Prismodellen betyr noe. Her er en grov oversikt per kjøring med 50 selskaper:
 
 Med mitt volum og mitt behov koster agenten omtrent 5-10% av det, og den resonnerer og skriver bedre.
 
-Baksiden: det tok tid å bygge. Sikkert 20 timer til sammen for CLAUDE.md, oppsett av MCP, skills og scoringsverktøyet. Har et team ikke den tiden, er Clay riktig svar. Kan du som operatør legge ned timene, er de fort tjent inn.
+Baksiden: det tok tid å bygge. Sikkert 20 timer til sammen for CLAUDE.md, oppsett av MCP, skills og scoringsverktøyet. Hvis et team ikke har den tiden, er Clay det rette valget. Kan du som operatør legge ned timene, er de fort tjent inn.
 
 ---
 
@@ -239,15 +239,15 @@ Finner du ikke LinkedIn-siden eller nettsiden til selskapet, logg det som "Resea
 
 **Claude Code GTM Agent Starter Pack** er en enklere utgave av dette oppsettet som du kan kjøre selv. Det er en gratis mappe under MIT-lisensen: skriv inn jobbmailen din på [pakkens side](/no/packs/gtm-agent/), så får du en lenke til nedlasting.
 
-Den har sine egne fem kommandoer, så navnene er andre enn over:
+Den har sine egne fem kommandoer, så navnene er annerledes enn de over:
 
 - `/find-accounts` finner selskaper som passer profilen din, og scorer dem med en kilde til hvert signal
 - `/check-accounts` åpner kildene igjen og merker hvert selskap PASS, HOLD eller DROP
-- `/write-emails` skriver utkast til den første e-posten til hvert selskap som besto
+- `/write-emails` skriver utkast til den første e-posten til hvert selskap som gikk videre
 - `/write-follow-ups` skriver utkast til den andre og tredje e-posten
 - `/research-person` forbereder én side om én person før en samtale
 
-Du får også CLAUDE.md, maler for kundeprofilen din, et ferdig eksempel med oppdiktede selskaper og et skript som sjekker resultatene. Pakken søker med nettsøket som er innebygd i Claude Code, så du trenger ikke koble til noen MCP-servere. Min MCP for scoring og koblingen til CRM er ikke med.
+Du får også CLAUDE.md, maler for kundeprofilen din, et ferdig eksempel med oppdiktede selskaper og et skript som sjekker resultatene. Pakken bruker nettsøket som er innebygd i Claude Code, så du trenger ikke koble til noen MCP-servere. Min MCP for scoring og koblingen til CRM er ikke med.
 
 Den er for GTM-operatører som heller vil bygge selv enn å vente på at en SaaS-innpakning skal ta $400 i måneden for det.
 
@@ -268,7 +268,7 @@ Jeg holder på å legge til to ting:
 
 **Overvåking av signaler**: en lett cronjobb som kjører `/score` hver uke på en liste over selskaper og finner anledninger til å ta kontakt igjen (ny kapital, endringer i ledelsen, stillingsannonser for relevante roller).
 
-Begge er i arbeid. Jeg beskriver dem her når de er stabile.
+Begge er under arbeid. Jeg beskriver dem her når de er stabile.
 
 ---
 

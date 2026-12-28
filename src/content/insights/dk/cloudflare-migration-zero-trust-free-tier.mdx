@@ -1,6 +1,6 @@
 ---
 title: "Flytning til Cloudflare: hvad du får ud over hosting"
-description: "Det er nemt at flytte til Cloudflare Pages. De fleste overser den gratis pakke til sikkerhed og identitet, der følger med: Zero Trust, Access, Tunnel og WAF."
+description: "Det er nemt at flytte til Cloudflare Pages. De fleste overser den gratis sikkerheds- og identitetspakke, der følger med: Zero Trust, Access, Tunnel og WAF."
 publishedAt: "2026-05-18"
 updatedAt: "2026-12-27"
 tags:
@@ -14,7 +14,7 @@ tldr:
   - "Cloudflares gratis plan har en sikkerhedspakke, der ville koste hundredvis af dollars om måneden, hvis du købte delene hver for sig."
   - "Zero Trust Access erstatter VPN til interne værktøjer: én opsætning og ingen server at vedligeholde."
   - "Tunnels gør lokale tjenester tilgængelige uden at åbne porte i firewallen. Nyttigt til demoer, staging og udvikling."
-  - "Hagen: det hele er bundet til Cloudflare. Nyttigt, hvis du allerede er der, en binding, hvis du ikke er."
+  - "Hagen: Det hele er bundet til Cloudflare. Nyttigt, hvis du allerede er der, men en fastlåsning, hvis du ikke er."
 featured: false
 draft: false
 locale: "dk"
@@ -27,7 +27,7 @@ faq:
   - q: "Hvordan beskytter jeg et internt værktøj uden VPN?"
     a: "Sæt Cloudflare Access foran adressen. Folk logger ind med en kode på mail, GitHub eller Google, før forespørgslen når din server, og du kan lade porten være lukket."
   - q: "Hvad er ulempen ved at bruge Cloudflare til det hele?"
-    a: "Du er afhængig af én virksomhed. WAF-regler, Access-politikker og tunneler kan ikke flyttes til en anden udbyder, så hvis du går, bygger du dem igen."
+    a: "Du er afhængig af én virksomhed. WAF-regler, Access-politikker og tunneler kan ikke flyttes til en anden udbyder, så hvis du skifter, bygger du dem forfra."
 sources:
   - url: "https://developers.cloudflare.com/ddos-protection/"
     quote: "Standard, unmetered DDoS protection (layers 3-7)"
@@ -59,17 +59,17 @@ sources:
     checkedAt: "2026-12-27"
 ---
 
-[Den forrige artikel](/dk/insights/astro-cloudflare-pages-portfolio-ai-workflow/) handlede om ombygningen af denne portefølje på Astro og Cloudflare Pages: teknikken, arbejdet med flere agenter, Terraform-opsætningen og måden at udgive på. Den artikel handlede om at bygge siden. Denne handler om det, der fulgte med platformen: et lag til sikkerhed og identitet, som de fleste overser, fordi det ikke var derfor, de oprettede sig.
+[Den forrige artikel](/dk/insights/astro-cloudflare-pages-portfolio-ai-workflow/) handlede om ombygningen af denne portefølje på Astro og Cloudflare Pages: teknikken, arbejdet med flere agenter, Terraform-opsætningen og måden at udgive på. Den artikel handlede om at bygge siden. Denne handler om det, der fulgte med platformen: et sikkerheds- og identitetslag, som de fleste overser, fordi det ikke var derfor, de oprettede sig.
 
 ---
 
-## Cloudflares gratis plan er en sikkerhedspakke, ingen tænder for
+## Cloudflares gratis plan er en sikkerhedspakke, ingen slår til
 
 De fleste tænker på Cloudflare som et CDN med domæneregistrering ved siden af. Det gav mening for ti år siden. I dag har platformen en komplet sikkerhedspakke på den gratis plan: administreret WAF, beskyttelse mod DDoS på L3 og L7, Zero Trust Access, Tunnels, WARP, Bot Fight Mode og rate limiting.
 
 Skulle du samle det samme af enkelte løsninger: [Akamai](https://www.akamai.com/) eller [Imperva](https://www.imperva.com/) til WAF, [Okta](https://www.okta.com/) eller Duo til identitet, [Tailscale](https://tailscale.com/) eller WireGuard til tunneler, Cloudflare selv eller [Fastly](https://www.fastly.com/) til CDN, så ville du ende på hundredvis af dollars om måneden, før du nåede niveauet for store virksomheder. På Cloudflares gratis plan eller Pro er det meste med.
 
-Hagen er, at det ikke sker af sig selv. Du får adgang til mulighederne, når du flytter, men du skal selv tænde for dem.
+Hagen er, at det ikke sker af sig selv. Du får adgang til mulighederne, når du flytter, men du skal selv slå dem til.
 
 ---
 
@@ -100,40 +100,40 @@ Der var et reelt valg her. Vercel og Netlify er de oplagte alternativer, og begg
 <Fragment slot="b">
 
 - Den bedste oplevelse med frameworks og den mest gennemarbejdede forhåndsvisning
-- Førsteklasses støtte til Next.js og serverless- og edge-funktioner
+- Førsteklasses understøttelse af Next.js og serverless- og edge-funktioner
 - En separat platform: DNS og sikkerhed ville ligge et andet sted
 
 </Fragment>
 </Compare>
 
-Når hostingen bliver hos Cloudflare, er DNS, CDN, WAF, Zero Trust Access og deploymålet den samme platform, sat op gennem det samme API. For en side, der læner sig op ad sikkerhedspakken nedenfor, ville hosting hos en anden udbyder betyde, at kanten skulle styres to steder. Vercel er det stærkeste produkt til tunge applikationer bygget på et framework. Til en statisk side, der allerede går gennem Cloudflares netværk, er Pages det valg, der giver mindst besvær.
+Når hostingen bliver hos Cloudflare, er DNS, CDN, WAF, Zero Trust Access og deploymålet den samme platform, sat op gennem det samme API. For en side, der bruger sikkerhedspakken nedenfor, ville hosting hos en anden udbyder betyde, at edge-laget skulle styres to steder. Vercel er det stærkeste produkt til tunge applikationer bygget på et framework. Til en statisk side, der allerede går gennem Cloudflares netværk, er Pages det valg, der giver mindst besvær.
 
 ---
 
 ## Cloudflare WAF og DDoS
 
-Når et domæne går gennem Cloudflare (den orange sky i DNS-dashboardet), bliver beskyttelsen mod DDoS på L3 og L4 slået til med det samme. Den kan hverken sættes op eller vælges fra: den er til som standard for al den trafik. Cloudflares netværk opsuger de store angreb, før de når serveren.
+Når et domæne går gennem Cloudflare (den orange sky i DNS-dashboardet), bliver beskyttelsen mod DDoS på L3 og L4 slået til med det samme. Den kan hverken sættes op eller vælges fra: den er slået til som standard for al den trafik. Cloudflares netværk opsuger de store angreb, før de når serveren.
 
-Beskyttelse mod DDoS på lag 7, som stopper oversvømmelser af HTTP-forespørgsler, er også med i den gratis plan. WAF er en separat ting: den gratis plan får Cloudflares Free Managed Ruleset, som dækker alvorlige og bredt udnyttede sårbarheder. De fulde administrerede regler og OWASP-reglerne begynder på Pro.
+Beskyttelse mod DDoS på lag 7, som stopper oversvømmelser af HTTP-forespørgsler, er også med i den gratis plan. WAF er en særskilt del: den gratis plan får Cloudflares Free Managed Ruleset, som dækker alvorlige og bredt udnyttede sårbarheder. De fulde administrerede regler og OWASP-reglerne begynder på Pro.
 
 Bot Fight Mode er en indstilling med ét klik, der udfordrer kendt botinfrastruktur. For en statisk portefølje er virkningen lille: der er ingen loginformular at gætte sig ind i og intet API at høste. Den er stadig værd at slå til: bottrafik puster statistikken op, bruger båndbredde og leder nogle gange efter stier, der ikke findes.
 
 Rate limiting på den gratis plan er grundlæggende: én regel, og den tæller forespørgsler over 10 sekunder. For en personlig side er det nok. En applikation med meget trafik ville kræve Pro eller højere.
 
-Én ting er værd at vide: slår du "Block AI bots" til i Cloudflares dashboard, indsætter den `Disallow`-regler for ClaudeBot, GPTBot, Google-Extended og andre i en syntetisk robots.txt, som overskriver den robots.txt, der ligger i dit repo. Det var årsagen til det problem med AI-indeksering, jeg beskrev i den forrige artikel. Løsningen er at slå knappen fra og lade robots.txt i repoet styre adgangen.
+Én ting er værd at vide: slår du "Block AI bots" til i Cloudflares dashboard, indsætter Cloudflare `Disallow`-regler for ClaudeBot, GPTBot, Google-Extended og andre i en syntetisk robots.txt, som overskriver den robots.txt, der ligger i dit repo. Det var årsagen til det problem med AI-indeksering, jeg beskrev i den forrige artikel. Løsningen er at slå knappen fra og lade robots.txt i repoet styre adgangen.
 
 ---
 
 ## Zero Trust Access
 
-Cloudflare Access er en proxy til identitet. Den sidder foran en hvilken som helst URL, du vælger, og kræver login, før forespørgslen sendes videre til serveren. Brugeren rører aldrig din server direkte: først logger de ind hos Cloudflare.
+Cloudflare Access er en identitetsproxy. Den sidder foran en hvilken som helst URL, du vælger, og kræver login, før forespørgslen sendes videre til serveren. Brugerne rammer aldrig din server direkte: først logger de ind hos Cloudflare.
 
 I praksis bruges det til interne værktøjer. Kører du n8n, Grafana, Supabase Studio eller et stagingmiljø på en privat server eller VPS, har du typisk to muligheder: åbne en port mod internettet (dårligt) eller sætte en VPN op (vedligehold). Access er en tredje: hold porten lukket, sæt en Access-politik foran værtsnavnet, og lad Cloudflare klare login.
 
 Opsætningen er enkel:
 
 1. Tilføj værtsnavnet i Cloudflare DNS (med proxy).
-2. Opret en Access-applikation i Zero Trust-dashboardet, og peg den på værtsnavnet.
+2. Opret en Access-applikation i Zero Trust-dashboardet, og knyt den til værtsnavnet.
 3. Lav en politik: giv adgang til brugere, der passer til et mailmønster, en GitHub-organisation eller et Google Workspace-domæne.
 4. De besøgende får en loginskærm hos Cloudflare. De logger ind med engangskode på mail, GitHub OAuth eller Google, uden at du opretter konti.
 
@@ -164,19 +164,19 @@ En navngivet Cloudflare Tunnel beholder det samme værtsnavn på dit eget domæn
 
 Typiske anvendelser:
 
-- **Lokal udvikling med en rigtig URL.** Test af webhooks, OAuth-callbacks eller deling af et udkast med en kunde uden et deploy.
+- **Lokal udvikling med en rigtig URL.** Test af webhooks, OAuth-callbacks eller deling af et udkast med en kunde uden en udrulning.
 - **Demo uden infrastruktur.** Kør appen lokalt, giv nogen den offentlige URL, og luk tunnelen, når I er færdige.
 - **Egne tjenester på et privat netværk.** En Raspberry Pi eller hjemmeserver med Home Assistant, Jellyfin eller et personligt API kan nås på et pænt domæne uden offentlig IP eller videresendelse af porte.
 
-Den gratis plan hos ngrok stopper også ved 1 GB udgående data om måneden. Cloudflare Tunnel er gratis og hænger direkte sammen med Access-politikker, så du kan sætte login foran en tunnel med to ændringer i opsætningen.
+Den gratis plan hos ngrok har også et loft på 1 GB udgående data om måneden. Cloudflare Tunnel er gratis og hænger direkte sammen med Access-politikker, så du kan sætte login foran en tunnel med to ændringer i opsætningen.
 
 ---
 
 ## WARP og private netværk
 
-WARP er Cloudflares klient til enheder: en agent bygget på WireGuard, der forbinder enheden til Cloudflares Zero Trust-netværk. I praksis fungerer den som en let erstatning for VPN.
+WARP er Cloudflares enhedsklient: en agent bygget på WireGuard, der forbinder enheden til Cloudflares Zero Trust-netværk. I praksis fungerer den som en let erstatning for VPN.
 
-I Zero Trust bruges den sådan: har du flere maskiner, for eksempel en arbejdsstation, en stagingserver og en byggemaskine, kan du tilmelde dem alle til WARP, angive et privat netværksområde i Zero Trust-dashboardet og sende trafikken mellem dem gennem Cloudflares netværk, uden at nogen af dem behøver offentlig IP eller åbne porte.
+I Zero Trust bruges den sådan: har du flere maskiner, for eksempel en arbejdsstation, en stagingserver og en build-maskine, kan du koble dem alle til WARP, angive et privat netværksområde i Zero Trust-dashboardet og sende trafikken mellem dem gennem Cloudflares netværk, uden at nogen af dem behøver offentlig IP eller åbne porte.
 
 Det er ikke en fuld løsning til mesh-netværk. Til komplekse forbindelser mellem tjenester er [Tailscale](https://tailscale.com) eller WireGuard med en koordinerende node mere fleksibelt. Men i en lille opsætning, hvor en udviklers bærbare skal nå en stagingdatabase eller et privat API, er WARP med en enkel netværkspolitik ti minutters arbejde, der erstatter en VPN-server, du ellers skulle vedligeholde.
 
@@ -204,7 +204,7 @@ Den ærlige sammenligning:
 
 Er privatliv og uafhængighed af leverandører kravet, eller driver du infrastruktur, der ikke må gå gennem en tredjepart, er open source den rigtige vej. Især WireGuard er værd at køre, uanset hvad du ellers bruger. Det er nyttigt at forstå protokollen.
 
-Er kravet tid og mindre driftsarbejde, vinder Cloudflares pakke af praktiske grunde. For en person alene eller et lille team uden en driftsfunktion er afvejningen enkel.
+Er tid og mindre driftsarbejde afgørende, vinder Cloudflares pakke af praktiske grunde. For en person alene eller et lille team uden en driftsfunktion er afvejningen enkel.
 
 ---
 
@@ -216,7 +216,7 @@ WAF-regler, Access-politikker, opsætning af tunneler, regler til rate limiting:
 
 For en personlig side eller et lille sæt interne værktøjer er det en acceptabel afvejning. Opsætningen er enkel nok til at genskabe, og det sparede driftsarbejde over tre eller fire år er betydeligt.
 
-For en organisation med krav til compliance, eller en, der skal kunne flytte mellem flere skyer, er bindingen en reel omkostning. Infrastruktur som kode (Terraform med Cloudflares provider) holder i det mindste opsætningen under versionsstyring og klar til gennemgang, men den kører stadig kun mod Cloudflares API.
+For en organisation med krav til compliance, eller en, der skal kunne flytte mellem flere cloud-platforme, er bindingen en reel omkostning. Infrastruktur som kode (Terraform med Cloudflares provider) holder i det mindste opsætningen under versionsstyring og klar til gennemgang, men den kører stadig kun mod Cloudflares API.
 
 Den praktiske regel: brug Terraform til al Cloudflare-opsætning fra første dag. Opsætning, der kun ligger i dashboardet, skrider i det skjulte og bliver en byrde ved en flytning.
 
@@ -224,17 +224,17 @@ Den praktiske regel: brug Terraform til al Cloudflare-opsætning fra første dag
 
 ## Overvågning
 
-WAF og beskyttelse mod DDoS fortæller dig, at siden kan nås og er skærmet. De fortæller dig ikke, om koden i den besøgendes browser giver fejl. Det er en separat opgave, og den dækker Cloudflare ikke.
+WAF og beskyttelse mod DDoS fortæller dig, at siden kan nås og er beskyttet. De fortæller dig ikke, om koden i den besøgendes browser giver fejl. Det er en separat opgave, og den dækker Cloudflare ikke.
 
-På wojciech.io er det lag Sentry. Det er ikke et Cloudflare-produkt, men overvågning passer naturligt sammen med hosting og sikkerhed, og den gratis plan er nok til en side i denne størrelse. SDK'et starter kun i produktionsbuilds, fanger fejl, der ikke er håndteret, og en stikprøve af målinger af ydeevnen, og sender dem til et dashboard med hele stack tracen.
+På wojciech.io er det lag Sentry. Det er ikke et Cloudflare-produkt, men overvågning passer naturligt sammen med hosting og sikkerhed, og den gratis plan er nok til en side af denne størrelse. SDK'et starter kun i produktionsbuilds, fanger fejl, der ikke er håndteret, og en stikprøve af ydeevnemålinger, og sender dem til et dashboard med hele stack tracet.
 
 <Callout type="tip" title="DSN'en er ikke en hemmelighed">
 
-En Sentry DSN fortæller, hvilket projekt hændelserne hører til. Den er lavet til at ligge i koden hos klienten. Det, der skal beskyttes, er det token, der bruges til at uploade source maps under buildet: det hører hjemme i en miljøvariabel, aldrig i repoet.
+En Sentry DSN fortæller, hvilket projekt hændelserne hører til. Den er lavet til at ligge i klientkoden. Det, der skal beskyttes, er det token, der bruges til at uploade source maps under buildet: det hører hjemme i en miljøvariabel, aldrig i repoet.
 
 </Callout>
 
-Den praktiske værdi er et rent signal. På en statisk side er der ikke meget, der kan gå i stykker, så en fejl i Sentry er en reel hændelse og ikke baggrundsstøj. Når noget går i stykker, for eksempel et script fra en tredjepart, et API i en bestemt browser eller et dårligt deploy, dukker det op med en stack trace i stedet for at vente på, at en besøgende melder det.
+Den praktiske værdi er et rent signal. På en statisk side er der ikke meget, der kan gå i stykker, så en fejl i Sentry er en reel hændelse og ikke baggrundsstøj. Når noget går i stykker, for eksempel et script fra en tredjepart, et API i en bestemt browser eller en dårlig udrulning, dukker det op med et stack trace, i stedet for at du venter på, at en besøgende melder det.
 
 ---
 
@@ -257,7 +257,7 @@ Opsætningen af Access tog omkring et kvarter. WAF og Bot Fight Mode var ét kli
 
 At flytte til Cloudflare Pages er først og fremmest et valg om hosting. Men sikkerhedspakken, der følger med, med WAF, beskyttelse mod DDoS, Zero Trust Access og Tunnels, er den mindre oplagte grund til at blive.
 
-Er du allerede hos Cloudflare, er det meste klar nu. Slå Bot Fight Mode til, tænd de administrerede WAF-regler, og har du interne værktøjer, så lav en enkel Access-politik. Det meste tager et kvarter og koster ingenting.
+Er du allerede hos Cloudflare, er det meste klar nu. Slå Bot Fight Mode og de administrerede WAF-regler til, og har du interne værktøjer, så lav en enkel Access-politik. Det meste tager et kvarter og koster ingenting.
 
 ---
 
