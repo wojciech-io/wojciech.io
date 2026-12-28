@@ -68,7 +68,7 @@ function shell(lang: Lang, title: string, body: string, wide = false): string {
 <style>${CSS}</style>
 </head>
 <body>
-<div class="top"><a href="/${lang === 'en' ? '' : `${lang}/`}"><img src="/images/email/brand-mark.png" alt="wojciech.io"></a></div>
+<div class="top"><a href="/${lang === 'en' ? '' : `${lang}/`}"><img src="/images/email/brand-mark.png?v=2" alt="wojciech.io"></a></div>
 <main><div class="box${wide ? ' wide' : ''}">${body}</div></main>
 </body>
 </html>`;

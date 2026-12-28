@@ -2,10 +2,12 @@
    pages3.css); what is new is in company.css (co-*). Title and period come from the role in about.ts,
    the recommendations from its `references`, so neither is written twice. */
 import './company.css';
+import { NextPic } from './next-card';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { COMPANIES, companyHref } from './data/companies';
 import { references, roles } from './data/about';
-import { TALL, casePicture } from './data/case-pictures';
+import { TALL } from './data/case-pictures';
+import { Cover } from './covers';
 import { Ph } from './ph';
 import { Closing } from './closing';
 import { tag } from './track';
@@ -50,7 +52,7 @@ export function CompanyPage() {
           </dl>
         </div>
         <figure className="co-pic">
-          <img src={casePicture(c.key, 720)} srcSet={`${casePicture(c.key, 720)} 720w, ${casePicture(c.key, 1200)} 1200w`} sizes="(min-width: 900px) 46vw, 100vw" alt="" width="1200" height="900" fetchPriority="high" />
+          <Cover id={`work-${c.key}`} sizes="(min-width: 900px) 46vw, 100vw" />
           <figcaption>{role.logos.length
             ? role.logos.slice(0, 2).map((l) => <LogoLink key={l.src} l={l}><img className={TALL.includes(c.key) || l.tall ? 'is-tall' : undefined} src={l.src} alt={l.alt} /></LogoLink>)
             : <b>{c.name}</b>}</figcaption>
@@ -81,9 +83,9 @@ export function CompanyPage() {
       <In className="wrap q-sec q-rel">
         <h2 className="q-h3">Next up</h2>
         <div className="q-rel__grid">
-          {(c.read ?? []).map(([k, h, href]) => <a key={href} className="q-relc" href={href} {...ext(href)}><small>{k}</small><b>{h}</b></a>)}
-          {!c.read && <a className="q-relc" href="cases.html"><small>Cases</small><b>Problems I fixed and what changed</b></a>}
-          <a className="q-relc" href={companyHref(next.slug)} {...tag('Case', `company_${c.slug}`)}><small>{next.name}</small><b>{next.h1}</b></a>
+          {(c.read ?? []).map(([k, h, href]) => <a key={href} className="q-relc" href={href} {...ext(href)}><NextPic href={href} /><small>{k}</small><b>{h}</b></a>)}
+          {!c.read && <a className="q-relc" href="cases.html"><NextPic href="cases.html" /><small>Cases</small><b>Problems I fixed and what changed</b></a>}
+          <a className="q-relc" href={companyHref(next.slug)} {...tag('Case', `company_${c.slug}`)}><NextPic href={companyHref(next.slug)} /><small>{next.name}</small><b>{next.h1}</b></a>
         </div>
       </In>
 

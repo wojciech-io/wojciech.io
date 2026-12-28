@@ -9,9 +9,31 @@
 .s-film { position: relative; overflow: hidden; aspect-ratio: 4 / 5; background: var(--paper-2); }
 .s-film :is(img, video) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% var(--keep, 100%); }
 :root:not([data-theme="dark"]) .s-film__d, :root[data-theme="dark"] .s-film__l { display: none; }
-.s-film video { opacity: 0; transition: opacity .35s linear; } .s-film video.is-on { opacity: 1; }
+.s-film video { opacity: 0; } .s-film video.is-on { opacity: 1; }
+/* the first frame covers the still, and the second line waits, only where a film is about to play */
+.s-film .s-film__0 { display: none; }
+@media (prefers-reduced-motion: no-preference) and (min-width: 760px) {
+  :root:not([data-theme="dark"]) .s-film[data-films~="l"]:not(.is-end) .s-film__0--l, :root[data-theme="dark"] .s-film[data-films~="d"]:not(.is-end) .s-film__0--d { display: block; }
+  :root:not([data-theme="dark"]) .s-film[data-films~="l"]:not(.is-fix, .is-end) .s-film__fix, :root[data-theme="dark"] .s-film[data-films~="d"]:not(.is-fix, .is-end) .s-film__fix { opacity: 0; transform: translateY(8px); }
+}
+@media (prefers-reduced-motion: no-preference) and (max-width: 759px) {
+  :root:not([data-theme="dark"]) .s-film[data-films~="lm"]:not(.is-end) .s-film__0--lm, :root[data-theme="dark"] .s-film[data-films~="dm"]:not(.is-end) .s-film__0--dm { display: block; }
+  :root:not([data-theme="dark"]) .s-film[data-films~="lm"]:not(.is-fix, .is-end) .s-film__fix, :root[data-theme="dark"] .s-film[data-films~="dm"]:not(.is-fix, .is-end) .s-film__fix { opacity: 0; transform: translateY(8px); }
+}
+/* the two lines, on the page colour that fades into the scene: at the top on a phone, at the bottom left on a wide window */
+.s-film__tx { position: absolute; inset: 0 0 auto; padding-block: 20px 72px; background: linear-gradient(to bottom, color-mix(in srgb, var(--paper) 92%, transparent) 45%, transparent); }
+.s-film__tx p { margin: 0; font: var(--w-head) clamp(22px, 2.3vw, 36px)/1.2 var(--font); letter-spacing: -.02em; color: var(--mut); text-wrap: balance; }
+.s-film__tx .s-film__fix { margin-top: 4px; color: var(--ink); transition: opacity .4s ease, transform .4s ease; }
+@media (min-width: 760px) { .s-film__tx { inset: auto 0 0; padding-block: 190px 32px; background: radial-gradient(ellipse 60% 100% at var(--from, 0) 100%, color-mix(in srgb, var(--paper) 94%, transparent) 48%, transparent); } [dir="rtl"] .s-film__tx { --from: 100%; } }
 .q-sec__l .s-screen { margin-top: 28px; }
 #build > .q-sec__l { position: static; } /* the Proof block sits below it in the same grid, so a sticky column would slide over it */
+/* on a phone all six pages open the same way: one line of path, two of title, two of text, then the scene at the same height.
+   --cut narrows a short title so that it still takes two lines */
+@media (max-width: 759px) {
+  .s-top .x-crumbs { white-space: nowrap; } .s-top .x-crumbs > :is(a:first-child, a:first-child + i) { display: none; } .s-top .x-crumbs b { overflow: hidden; text-overflow: ellipsis; }
+  .s-top .s-h1 { max-width: var(--cut, 9em); min-height: 2.12em; font-size: clamp(32px, 9.5vw, 40px); line-height: 1.06; }
+  .s-top .q-lede { max-width: 15em; min-height: 3em; text-wrap: balance; }
+}
 @media (min-width: 900px) { .q-pg:has(> .s-top) { padding-top: 64px; } }
 @media (min-width: 760px) {
   .s-top__tx { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0 48px; padding-block: 32px 40px; }

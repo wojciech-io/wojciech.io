@@ -44,7 +44,7 @@ function shell(lang: Lang, campaign: string, subject: string, title: string, pre
 <div style="display:none;max-height:0;overflow:hidden;opacity:0;">${esc(preheader)}</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" class="bg" style="background:#F3F3F3;"><tr><td align="center" style="padding:28px 12px;">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" border="0" style="max-width:560px;"><tr><td class="card pad" dir="${dir}" style="padding:40px 40px 36px;border-radius:16px;background:#FFFFFF;">
-<a href="${esc(utm(`${SITE}/`, campaign, 'logo'))}" style="text-decoration:none;"><img src="${SITE}/images/email/brand-mark.png?v=1" width="36" height="36" alt="wojciech.io" style="display:block;border:0;border-radius:7px;"></a>
+<a href="${esc(utm(`${SITE}/`, campaign, 'logo'))}" style="text-decoration:none;"><img src="${SITE}/images/email/brand-mark.png?v=2" width="36" height="36" alt="wojciech.io" style="display:block;border:0;border-radius:7px;"></a>
 <h1 class="ink big" style="margin:28px 0 0;color:#0A0A0A;font:500 36px/40px ${FONT};letter-spacing:-.03em;">${esc(title)}</h1>
 ${body}
 </td></tr><tr><td class="soft" dir="${dir}" style="padding:22px 12px 0;color:#626262;font:400 12.5px/19px ${FONT};">${small ? `${esc(small)}<br><br>` : ''}Wojciech Luszczynski, <a href="${esc(utm(`${SITE}/`, campaign, 'footer'))}" style="color:inherit;">wojciech.io</a></td></tr></table>

@@ -1,8 +1,9 @@
 import sharp from 'sharp';
 import satori from 'satori';
-import { Resvg } from '@resvg/resvg-js';
+import { renderAsync } from '@resvg/resvg-js';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { MARK } from './brandMark';
 
 /**
  * The share card, 1200 x 630. One studio for all of them: near-black, a title of three lines at most in wojciech-io,
@@ -54,9 +55,8 @@ const MAX_LINES = 3;
 /** Ends a unit that the next one follows without a space. */
 const GLUE = '\u2060';
 
-const MARK = 'M11.4 26h7.6V39.5a4.6 4.6 0 0 0 9.2 0V26h7.6V39.5a4.6 4.6 0 0 0 9.2 0V11.5h7.6V39.5A12.2 12.2 0 0 1 32 48.348A12.2 12.2 0 0 1 11.4 39.5z';
 const uri = (svg: string) => `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
-const TILE = uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="${LIME}"/><path d="${MARK}" fill="${INK}"/></svg>`);
+const TILE = uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="13" fill="${LIME}"/><path d="${MARK}" fill="${INK}"/></svg>`);
 
 type Node = { type: string; props: Record<string, unknown> };
 const box = (style: Record<string, unknown>, children?: unknown): Node => ({ type: 'div', props: { style: { display: 'flex', ...style }, children } });
@@ -167,8 +167,15 @@ function setTitle(heading: string, lang: OgLang, room: { width: number; sizes: n
   return { size: 24, lines: [units] };
 }
 
-/** A picture as Satori and resvg can read it: neither decodes WebP. */
-export async function ogArt(path: string, mode: OgArt['mode'] | 'logo'): Promise<OgArt> {
+const drawn = new Map<string, Promise<OgArt>>();
+/** A picture as Satori and resvg can read it: neither decodes WebP. One picture serves many cards, so it is read once. */
+export function ogArt(path: string, mode: OgArt['mode'] | 'logo'): Promise<OgArt> {
+  const key = `${mode}:${path}`;
+  const art = drawn.get(key) ?? readArt(path, mode);
+  drawn.set(key, art);
+  return art;
+}
+async function readArt(path: string, mode: OgArt['mode'] | 'logo'): Promise<OgArt> {
   const source = sharp(path);
   if (mode !== 'scene') source.resize({ width: 1240, height: 1240, fit: 'inside', withoutEnlargement: true });
   const { data, info } = await source.png().toBuffer({ resolveWithObject: true });
@@ -224,7 +231,9 @@ export async function renderOgImage({ title: raw, lang = 'en', art, client, note
     { width: OG_IMAGE_WIDTH, height: OG_IMAGE_HEIGHT, fonts: FONTS },
   );
 
-  return new Resvg(svg).render().asPng();
+  // Satori has already turned every letter into a path, so resvg needs no fonts; by default it reads all the fonts of the
+  // machine again for each card. Off the main thread, so several cards are drawn at once (mountRoot.ts).
+  return (await renderAsync(svg, { font: { loadSystemFonts: false } })).asPng();
 }
 
 export function ogPngResponse(png: Uint8Array) {

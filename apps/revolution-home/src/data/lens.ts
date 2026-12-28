@@ -77,7 +77,7 @@ export const LENSES: Record<Lens['key'], Lens> = {
       items: [
         { t: 'Positioning', pic: 'keys', d: 'One sentence on who you are for and why you win. The site, the deck and outbound all use it.', pts: ['One positioning sentence', 'A message house for site and sales', 'Homepage rewritten around it'], tools: ['Claude', 'Notion'], link: ['See Woody', 'app.html?app=woody'] },
         { t: 'Traceable demand', pic: 'funnel', d: 'Channels and content tagged so every lead shows its source in the CRM.', pts: ['Source rules shared by the CRM and analytics', 'Content mapped to pipeline stages', 'A monthly channel review'], tools: ['Google Ads', 'GA4'], link: ['See Unisono', 'apps/unisono.html'] },
-        { t: 'Point of view', pic: 'chat', d: 'I publish one piece a week on LinkedIn and the blog. Sales picks the topics with me.', pts: ['Content pillars set with sales', 'A weekly publishing rhythm', 'A voice check before anything is published'], tools: ['Canva', 'Figma'], link: ['Read the notes', 'insights.html'] },
+        { t: 'Point of view', pic: 'chat', d: 'I publish one piece a week on LinkedIn and the blog. Sales picks the topics with me.', pts: ['Content pillars set with sales', 'A weekly publishing rhythm', 'A voice check before anything is published'], tools: ['LinkedIn', 'Figma'], link: ['Read the notes', 'insights.html'] },
       ],
     },
     proof: 'pov',

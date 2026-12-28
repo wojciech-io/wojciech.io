@@ -36,7 +36,7 @@ export function welcomeEmail({ email, unsubscribeUrl, preferencesUrl }: WelcomeE
     preheader,
     campaign: CAMPAIGN,
     cards: card(
-      bleed(headPicture('head-welcome.jpg', TITLE))
+      bleed(headPicture('head-welcome.jpg?v=2', TITLE))
       + row(text(esc(lead), { size: 18, lh: 27, tone: 'ink2', cls: 'ld' }), 28)
       + rule(28)
       + NEXT.map(item).join('')

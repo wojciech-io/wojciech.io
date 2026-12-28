@@ -48,9 +48,9 @@ sources:
 
 Das ist die Fallstudie zum Artikel [Ein GTM-Agent für Outbound und CRM](/de/insights/how-to-build-gtm-ai-agent-outbound-crm/). Der erste Artikel zerlegt einen GTM-Agenten. Dieser zeigt, wie das Portfolio-System selbst neu gebaut wurde.
 
-Die öffentliche Website ist [wojciech.io](https://wojciech.io/). Das Portfolio in App-Form ist app.wojciech.io. Beide sollten sich nach dem Neubau wie Teile eines Systems anfühlen: öffentliche Positionierung, ausgelieferte Belege, Apps, CV, Texte, Kontakt und künftige Fallstudien.
+Die öffentliche Website ist [wojciech.io](https://wojciech.io/). Das Portfolio in App-Form ist app.wojciech.io. Beide sollten sich nach dem Neubau wie Teile eines Systems anfühlen: öffentliche Positionierung, fertige Belege, Apps, CV, Texte, Kontakt und künftige Fallstudien.
 
-Das Ergebnis war keine Website aus einem einzigen Prompt. Es war ein geordneter Bauprozess mit AI-Agenten, Code, Review, Prüfungen beim Deployment und einer sehr menschlichen Schicht Geschmack.
+Das Ergebnis war keine Website aus einem einzigen Prompt. Es war ein geordneter Bauprozess mit AI-Agenten, Code, Review, Prüfungen beim Deployment und ganz menschlichem Geschmack.
 
 ---
 
@@ -58,9 +58,9 @@ Das Ergebnis war keine Website aus einem einzigen Prompt. Es war ein geordneter 
 
 Das Portfolio hat mehrere technische Epochen hinter sich. Vor Jahren war es näher an der WordPress-Welt: flexibel genug zum Veröffentlichen, aber schwerer als nötig für eine persönliche Arbeitsfläche. Später zog ich zu Framer. Das war richtig, solange visuelles Tempo, Feinschliff und schnelle Änderungen am wichtigsten waren.
 
-Dieser Neubau war der nächste Schritt: vom visuellen Website-Baukasten zu einem System auf Cloudflare Pages, das im Code beginnt und mit Agenten gebaut wird.
+Dieser Neubau war der nächste Schritt: vom visuellen Website-Baukasten zu einem System auf Cloudflare Pages, das auf Code basiert und mit Agenten gebaut wird.
 
-Die Version aus der Framer-Zeit war nützlich, aber das System war aus ihr herausgewachsen.
+Die Version aus der Framer-Zeit war nützlich, aber das System war ihr entwachsen.
 
 Die neue Version musste mehr können, als eine Biografie zu zeigen:
 
@@ -69,7 +69,7 @@ Die neue Version musste mehr können, als eine Biografie zu zeigen:
   right={{ title: 'Nachher (Astro + CF)', items: ['Code zuerst, von Agenten bearbeitbar', 'Volle Git-Historie, Vorschau für Branches', 'MDX-Artikel, 44 eigene Komponenten', 'Sieben Oberflächen, ein System'] }}
 />
 
-Die eigentliche Verschiebung ging von „Website als Seite“ zu „Portfolio als Arbeitsfläche“.
+Im Kern ging es um den Wechsel von „Website als Seite“ zu „Portfolio als Arbeitsfläche“.
 
 ---
 
@@ -90,13 +90,13 @@ Meine Aufgabe war:
 
 Die Agenten haben die Arbeit beschleunigt, aber der Geschmack gehörte nicht ihnen.
 
-Dieser Unterschied zählt. Mit Agenten baut man schnell, aber Tempo hilft nur, wenn jemand die Richtung hält.
+Dieser Unterschied zählt. Mit Agenten baut man schnell, aber Tempo hilft nur, wenn jemand Kurs hält.
 
 ---
 
 ## Warum Code statt Framer
 
-Framer ist stark, wenn visuelle Gestaltung und schnelles Veröffentlichen Vorrang haben. In diesem Projekt hat sich der Vorrang verschoben.
+Framer ist stark, wenn visuelle Gestaltung und schnelles Veröffentlichen Vorrang haben. In diesem Projekt haben sich die Prioritäten verschoben.
 
 Ich brauchte:
 
@@ -130,7 +130,7 @@ Für dieses Projekt passte Cloudflare Pages besser:
 Die Entscheidung war pragmatisch: die Plattform nehmen, die zur Form der Website passt.
 
 <Callout type="tip" title="Das Argument für einen einzigen Ort">
-Liegen DNS, CDN, WAF, Hosting und die Prüfung des Deployments auf derselben Plattform, bleiben ein Dashboard und eine API zu betreuen. Über den ganzen [Stack für Sicherheit und Identität, der mit Cloudflare kommt](/de/insights/cloudflare-migration-zero-trust-free-tier/), habe ich einen eigenen Artikel geschrieben.
+Liegen DNS, CDN, WAF, Hosting und die Prüfung des Deployments auf derselben Plattform, betreuen Sie nur ein Dashboard und eine API. Über den ganzen [Stack für Sicherheit und Identität, der mit Cloudflare kommt](/de/insights/cloudflare-migration-zero-trust-free-tier/), habe ich einen eigenen Artikel geschrieben.
 </Callout>
 
 ---
@@ -199,7 +199,7 @@ Die wichtigste Regel: nie zwei Agenten gleichzeitig auf demselben Branch.
 In der Praxis:
 - Claude Code öffnet einen Worktree auf einem neuen Branch, schließt einen Abschnitt ab und stellt einen PR.
 - Codex arbeitet auf einem eigenen Branch an QA, Korrekturen oder gezielten Änderungen.
-- Haben beide Sitzungen dieselbe Datei berührt, löst der zweite Merge den Konflikt im PR: nicht lokal und nicht interaktiv.
+- Haben beide Sitzungen dieselbe Datei geändert, löst der zweite Merge den Konflikt im PR, nicht lokal und nicht interaktiv.
 
 ```mermaid
 flowchart TD
@@ -270,27 +270,27 @@ terraform apply   # wendet es an
 git commit        # die Änderung steht jetzt in der Versionshistorie
 ```
 
-Weicht das CF-Dashboard ab, durch einen Klick von Hand, ein Update der CF-Plattform oder eine unachtsame Änderung, zeigt `terraform plan` den Unterschied, bevor er unsichtbar wird. Der State liegt im Repo. Die Konfiguration lässt sich in einem PR prüfen.
+Weicht das CF-Dashboard durch einen Klick von Hand, ein Update der CF-Plattform oder eine unachtsame Änderung ab, zeigt `terraform plan` den Unterschied, bevor er unsichtbar wird. Der State liegt im Repo. Die Konfiguration lässt sich in einem PR prüfen.
 
-Ein konkreter Fund: Nach dem ersten Apply hat die API von Cloudflare still `usage_model` von `standard` auf `bundled` herabgestuft, `compatibility_date` auf `2024-01-01` zurückgesetzt und `fail_open` auf `false` gedreht. Ohne Terraform wären diese Änderungen unsichtbar geblieben. Mit Terraform zeigte `terraform plan` die Abweichung, und `terraform apply` stellte den richtigen Zustand in zwei Sekunden wieder her.
+Ein konkreter Fund: Nach dem ersten Apply hat die API von Cloudflare `usage_model` stillschweigend von `standard` auf `bundled` herabgestuft, `compatibility_date` auf `2024-01-01` zurückgesetzt und `fail_open` auf `false` gesetzt. Ohne Terraform wären diese Änderungen unsichtbar geblieben. Mit Terraform zeigte `terraform plan` die Abweichung, und `terraform apply` stellte den richtigen Zustand in zwei Sekunden wieder her.
 
 ---
 
 ## Mehrsprachigkeit als Systementscheidung
 
-Die Website erscheint in drei Sprachen: Englisch, Polnisch und Italienisch. Die Umsetzung war eine bewusste Entscheidung und verdient eine Beschreibung als Systementscheidung, nicht nur als Funktion der Oberfläche.
+Die Website erscheint in drei Sprachen: Englisch, Polnisch und Italienisch. Die Umsetzung war eine bewusste Entscheidung. Sie lässt sich besser als Systementscheidung beschreiben und nicht nur als Funktion der Oberfläche.
 
-**URL oder localStorage.** Die aktive Sprache in `localStorage` zu speichern ist schnell gebaut, macht aber das Teilen kaputt. Stellt jemand Polnisch ein und teilt einen Link, sieht die andere Person das, was in ihrem `localStorage` steht: wahrscheinlich Englisch. Routing über die URL löst das: `/pl/` und `/it/` sind echte Routen, die man teilen und indexieren kann. Das zählt für SEO und für Links in Kanälen, in denen Sie den Zustand des anderen Browsers nicht in der Hand haben.
+**URL oder localStorage.** Die aktive Sprache in `localStorage` zu speichern ist schnell gebaut, funktioniert beim Teilen aber nicht. Stellt jemand Polnisch ein und teilt einen Link, sieht die andere Person das, was in ihrem `localStorage` steht: wahrscheinlich Englisch. Routing über die URL löst das: `/pl/` und `/it/` sind echte Routen, die man teilen und indexieren kann. Das zählt für SEO und für Links in Kanälen, in denen Sie den Zustand des anderen Browsers nicht in der Hand haben.
 
-**Wie es umgesetzt ist.** Statt der vollen i18n von Astro mit `defineConfig` ist jede Sprachversion eine dünne statische Hüllseite: `/pl/index.astro`, `/it/index.astro`, und jede importiert dasselbe Layout und dieselben Komponenten. In den Komponenten stehen übersetzbare Texte als Attribute `data-en`, `data-pl` und `data-it` an den HTML-Elementen. Eine kleine Funktion `setLang()` liest die aktive Sprache aus dem Pfad der URL und tauscht dann `textContent` bei jedem Element mit diesen Attributen. Kein Routing durch ein Framework, kein neues Rendern im virtuellen DOM: nur ein gezielter Durchlauf der Attribute beim Laden der Seite.
+**Wie es umgesetzt ist.** Statt Astros voller i18n-Funktion mit `defineConfig` ist jede Sprachversion eine schlanke statische Wrapper-Seite: `/pl/index.astro` und `/it/index.astro` importieren jeweils dasselbe Layout und dieselben Komponenten. In den Komponenten stehen übersetzbare Texte als Attribute `data-en`, `data-pl` und `data-it` an den HTML-Elementen. Eine kleine Funktion `setLang()` liest die aktive Sprache aus dem Pfad der URL und tauscht dann `textContent` bei jedem Element mit diesen Attributen. Kein Routing durch ein Framework, kein neues Rendern im virtuellen DOM: nur ein gezielter Durchlauf der Attribute beim Laden der Seite.
 
-**Warum keine i18n über `defineConfig`.** Bei einer persönlichen Website mit fünf bis zehn Seiten würde es mehr Aufwand schaffen als lösen, den Inhaltsordner in Unterordner je Sprache (`/en/`, `/pl/`, `/it/`) umzubauen. Dünne Hüllseiten sind leichter zu pflegen und binden nicht an eine Astro-Version. Der Preis: Dieser Ansatz wächst nicht sauber über fünfzehn oder zwanzig Seiten hinaus.
+**Warum keine i18n über `defineConfig`.** Bei einer persönlichen Website mit fünf bis zehn Seiten würde der Umbau des Inhaltsordners in Unterordner je Sprache (`/en/`, `/pl/`, `/it/`) mehr Aufwand verursachen als Nutzen bringen. Schlanke Wrapper-Seiten sind leichter zu pflegen und binden nicht an eine Astro-Version. Der Preis: Dieser Ansatz skaliert nicht sauber über fünfzehn oder zwanzig Seiten hinaus.
 
 **`initialLang` und `define:vars`.** Die Layout-Komponente nimmt die Prop `initialLang` an. Sie wird über die Astro-Direktive `define:vars` eingesetzt, damit die in der URL erkannte Sprache Vorrang vor jedem Wert in `localStorage` hat. So blitzt beim ersten Laden einer lokalisierten URL nicht die falsche Sprache auf.
 
 **SEO.** Jede Sprachversion enthält `<link rel="alternate" hreflang="...">`-Tags, die auf die kanonischen URLs aller drei Sprachen zeigen. Das ist das Minimum, damit Google die Sprachversionen richtig verbindet.
 
-**Der Preis bei der Größe.** Die Texte aller drei Sprachen stecken im HTML jeder Seite. Für Landingpages ist das vertretbar: Der Aufschlag ist klein und das Deployment einfacher. Für eine Inhaltsplattform mit Hunderten von Artikeln wäre es nicht die richtige Architektur.
+**Der Preis bei der Seitengröße.** Die Texte aller drei Sprachen stecken im HTML jeder Seite. Für Landingpages ist das vertretbar: Der Aufschlag ist klein und das Deployment einfacher. Für eine Inhaltsplattform mit Hunderten von Artikeln wäre es nicht die richtige Architektur.
 
 ---
 
@@ -322,18 +322,18 @@ Jeder Push eines Agenten startet einen Build. Produziert Claude Code oder Codex 
 
 **Schutz der Branches**
 
-Branch-Schutz in privaten GitHub-Repos verlangt GitHub Pro. Die Alternative war eine Namensregel aus Gewohnheit: Agenten nutzen ihr Präfix, Menschen `feat/` oder `fix/`. Für ein Projekt mit einer entscheidenden Person reicht das. Wird das Repo einmal öffentlich oder wächst das Team, ist der Branch-Schutz sein Geld wert.
+Branch-Schutz in privaten GitHub-Repos verlangt GitHub Pro. Die Alternative war eine feste Namenskonvention: Agenten nutzen ihr Präfix, Menschen `feat/` oder `fix/`. Für ein Projekt mit einer entscheidenden Person reicht das. Wird das Repo einmal öffentlich oder wächst das Team, ist der Branch-Schutz sein Geld wert.
 
 **Zugang für AI-Crawler**
 
-Die Einstellung „Block AI bots“ von Cloudflare fügt, wenn sie im Dashboard aktiv ist, `Disallow`-Regeln für ClaudeBot, GPTBot, Google-Extended und andere in eine künstliche robots.txt ein. Diese Einstellung war aktiv und hat die Indexierung durch AI still blockiert.
+Die Einstellung „Block AI bots“ von Cloudflare fügt, wenn sie im Dashboard aktiv ist, `Disallow`-Regeln für ClaudeBot, GPTBot, Google-Extended und andere in eine automatisch erzeugte robots.txt ein. Diese Einstellung war aktiv und hat die Indexierung durch AI stillschweigend blockiert.
 
-Die Lösung: abschalten und auf „Content Signals Policy“ wechseln. Diese Einstellung achtet die `robots.txt` im Repo, statt sie zu überschreiben. Die `robots.txt` im Repo erlaubt ausdrücklich alle Crawler.
+Die Lösung: abschalten und auf „Content Signals Policy“ wechseln. Diese Einstellung beachtet die `robots.txt` im Repo, statt sie zu überschreiben. Die `robots.txt` im Repo erlaubt ausdrücklich alle Crawler.
 
-Diese eine Einstellung war der Grund, warum die Website in den Suchergebnissen von AI-Assistenten fehlte, obwohl sie bei Google gut stand.
+Diese eine Einstellung war der Grund, warum die Website in den Suchergebnissen von AI-Assistenten fehlte, obwohl sie bei Google gut platziert war.
 
 <Callout type="warning" title="Die Falle im CF-Dashboard">
-„Block AI bots“ von Cloudflare ist bei vielen Konten von Anfang an aktiv. Es fügt still Disallow-Regeln ein, die die Indexierung durch AI abwürgen. Wechseln Sie zu „Content Signals Policy“ und steuern Sie den Zugang über Ihre eigene robots.txt.
+„Block AI bots“ von Cloudflare ist bei vielen Konten von Anfang an aktiv. Diese Option fügt stillschweigend Disallow-Regeln ein, die die Indexierung durch AI abwürgen. Wechseln Sie zu „Content Signals Policy“ und steuern Sie den Zugang über Ihre eigene robots.txt.
 </Callout>
 
 ---
@@ -432,7 +432,7 @@ Der Neubau hat ein wartbares Portfolio-System hervorgebracht:
 - mehrere Agenten können gleichzeitig auf eigenen Branches arbeiten, ohne sich in die Quere zu kommen;
 - das Deployment ist wiederholbar und auf der eigenen Domain überprüfbar.
 
-Der eigentliche Wert ist nicht, dass AI eine Website gemacht hat.
+Der eigentliche Wert ist nicht, dass AI eine Website gebaut hat.
 
 Der eigentliche Wert ist, dass hinter der Website jetzt ein Arbeitsablauf steht. Und auch der ist versioniert.
 
@@ -447,11 +447,11 @@ Das Muster ist einfach:
 3. Geben Sie Claude Code große Bauabschnitte.
 4. Geben Sie Codex Review, QA, Korrekturen und die Kontrolle des Deployments.
 5. Klären Sie Fragen zur UI mit Screenshots, nicht mit Meinungen.
-6. Behalten Sie die Kontrolle der Produktion als Teil des Ablaufs.
+6. Behalten Sie die Prüfung der Produktion als Teil des Ablaufs bei.
 7. Nehmen Sie Terraform vom ersten Tag an dazu. Konfiguration im Dashboard ist eine unsichtbare Abweichung, die nur auf ihren Moment wartet.
 8. Nutzen Sie Namensregeln für Branches, damit man auf einen Blick sieht, welcher Agent am Werk war.
 9. Schalten Sie CI ein, bevor der zweite Agent dazukommt. Ein kaputter Build aus einer automatischen Sitzung ist schwerer zu bemerken als einer von einem Menschen.
-10. Prüfen Sie den Zugang der Crawler ausdrücklich. Der Schalter „Block AI bots“ im CF-Dashboard ist bei vielen Konten von Anfang an aktiv und schaltet die Indexierung durch AI still ab.
+10. Prüfen Sie den Zugang der Crawler ausdrücklich. Der Schalter „Block AI bots“ im CF-Dashboard ist bei vielen Konten von Anfang an aktiv und schaltet die Indexierung durch AI stillschweigend ab.
 11. Entfernen Sie unnötige bewegliche Teile, statt Infrastruktur um ihrer selbst willen hinzuzufügen.
 
 Mit Agenten zu bauen macht Urteilsvermögen nicht überflüssig.

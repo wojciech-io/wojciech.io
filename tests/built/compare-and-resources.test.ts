@@ -28,13 +28,13 @@ describe('the model comparison index', () => {
     }
   });
 
-  it.each(['dk', 'no', 'jp', 'ar'])('/%s/compare/ marks the English articles as English', (l) => {
-    const html = read(`${l}/compare`);
-    expect(html).toContain('lang="en"');
-    // The menu above may link a translated article; the list on the page stays English.
-    const main = /<main[\s\S]*<\/main>/.exec(html)?.[0] ?? '';
-    expect(main).toContain('href="/insights/claude-');
-    expect(main).not.toContain(`href="/${l}/insights/claude-`);
+  it.each(Object.keys(MAGNETS_BY_LANG))('/%s/compare/ links the articles in its own language', (l) => {
+    const main = /<main[\s\S]*<\/main>/.exec(read(`${l}/compare`))?.[0] ?? '';
+    expect(main).toContain(`href="/${l}/insights/claude-`);
+    expect(main).not.toContain('href="/insights/');
+    // As many as in English: a translated title does not drop an article from the list.
+    const count = (html: string) => data(html).find((n) => n['@type'] === 'CollectionPage' && n.mainEntity)!.mainEntity.itemListElement.length;
+    expect(count(read(`${l}/compare`))).toBe(count(read('compare')));
   });
 });
 

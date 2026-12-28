@@ -25,9 +25,10 @@ body { background: var(--bg); color: var(--ink); font: var(--w-text) var(--fs-bo
 :where(h1, h2, h3, h4, h5, h6, [role="heading"], figcaption, dt, dd, legend, summary, button, label, small, b, strong, [class*="__h"], [class*="__t"], [class*="title"]) { text-wrap: balance; }
 :where(p, li, td, th, blockquote) { text-wrap: pretty; }
 a { color: inherit; } button, input { font: inherit; color: inherit; } img { display: block; max-width: 100%; }
-/* Skip link (17.12): the first stop of the keyboard on every React page, out of sight until it has the focus. */
-.skip { position: fixed; left: 16px; top: 16px; z-index: 10000; padding: 10px 16px; border-radius: 10px; background: var(--lime); color: #0A0A0A; font-weight: 600; font-size: 14px; text-decoration: none; transform: translateY(-200%); }
-.skip:focus-visible { transform: none; outline: 2px solid #0A0A0A; outline-offset: 2px; }
+/* Skip link (17.12): the first stop of the keyboard on every React page, out of sight until it has the focus.
+   Transparent too: Safari on iPhone shows what lies above the page behind the clock, and the lime came through. */
+.skip { position: fixed; left: 16px; top: 16px; z-index: 10000; padding: 10px 16px; border-radius: 10px; background: var(--lime); color: #0A0A0A; font-weight: 600; font-size: 14px; text-decoration: none; transform: translateY(-200%); opacity: 0; }
+.skip:focus-visible { transform: none; opacity: 1; outline: 2px solid #0A0A0A; outline-offset: 2px; }
 button { -webkit-tap-highlight-color: transparent; touch-action: manipulation; }
 .wrap { width: min(1376px, 100% - 64px); margin-inline: auto; }
 mark { display: inline-block; background: var(--lime); color: var(--black); padding: .02em .1em 0; line-height: .92; }
@@ -532,7 +533,9 @@ body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-top); poi
 .logo:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
 
 /* r21: dark end. Same quiet photo as the hero (or the office when no ?bg), headline on a lime slab, white prompt, full footer. */
-.end.end--dark { background: var(--dark); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / .06); overflow: hidden; isolation: isolate; }
+/* clip, not hidden: a hidden box still scrolls when a link or the keyboard brings something in it into view, and on a phone the
+   whole panel slid sideways, as wide as its 900 px glow */
+.end.end--dark { background: var(--dark); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / .06); overflow: clip; isolation: isolate; }
 .end--dark::before { content: ""; position: absolute; left: 50%; top: 18%; width: 900px; height: 600px; translate: -50% 0; z-index: -1; border-radius: 50%; background: none; pointer-events: none; }
 .end--dark .end__h { color: #fff; }
 .end--dark .end__h b { display: inline-block; margin-top: .08em; padding: .02em .16em .06em; background: var(--lime); color: var(--black); font: inherit; box-shadow: 0 .06em 0 #AAAAAA; transform:; }
@@ -678,15 +681,13 @@ body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-top); poi
 .read { display: flex; flex-direction: column; gap: 20px; color: var(--ink); text-decoration: none; opacity: 0; translate: 0 40px; transition: opacity .8s var(--out) calc(var(--i) * 90ms), translate .9s var(--out) calc(var(--i) * 90ms); }
 .reads.in .read { opacity: 1; translate: 0 0; }
 .read__txt { display: flex; flex-direction: column; gap: 8px; }
-.read__txt b { font: var(--w-head) var(--fs-h3)/1.05 var(--font-display); letter-spacing: var(--track-display); text-wrap: pretty; }
-.read__txt > span { max-width: 34ch; font-size: var(--fs-body); line-height: 1.45; color: var(--mut); }
-.read__txt i { margin-top: 6px; font: var(--w-ui) var(--fs-ui)/1 var(--font); font-style: normal; }
+.read__txt b { font: var(--w-ui) var(--fs-lead)/1.3 var(--font); letter-spacing: -.01em; text-wrap: pretty; } .read__txt small { font-size: var(--fs-ui); color: var(--mut); }
 @media (max-width: 899px) { .reads__grid { grid-template-columns: 1fr; gap: 36px; } }
-/* phones: short rows, picture beside the words. AI Espresso has its own panel right below, so its card is left out here. */
+/* phones: three short rows, picture beside the words */
 @media (max-width: 767px) {
-  .reads__grid { gap: 20px; } .read:first-child { display: none; }
+  .reads__grid { gap: 20px; }
   .read { display: grid; grid-template-columns: 132px minmax(0, 1fr); align-items: center; gap: 16px; }
-  .read__txt { gap: 4px; } .read__txt b { font-size: 22px; } .read__txt > span { font-size: var(--fs-ui); } .read__txt i { display: none; }
+  .read__txt { gap: 4px; } .read__txt b { font-size: var(--fs-body); } .read__txt small { font-size: 13px; }
 }
 @media (prefers-reduced-motion: reduce) { .read { opacity: 1; translate: none; } }
 
@@ -1608,14 +1609,22 @@ body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-top); poi
 .c-alt { font-size: var(--fs-ui); color: var(--ink); text-underline-offset: 3px; }
 .c-h2 { margin: 0 0 28px; font-size: var(--fs-h2); font-weight: var(--w-ui); letter-spacing: -.038em; }
 .c-next { padding-bottom: 96px; }
-.c-next ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; position: relative; }
-.c-next li { position: relative; padding: 24px; border-radius: var(--r-md); background: color-mix(in srgb, var(--ink) 4%, transparent); box-shadow: inset 0 0 0 1px var(--line); opacity: 0; translate: 0 24px; transition: opacity .6s, translate .8s cubic-bezier(.2,.8,.2,1); }
+/* the steps are one more ticket, torn along the same dashed line as the brief above; every step has its object */
+.c-next ol { --n: 11px; --hole: #0000 calc(var(--n) - .5px), #000 var(--n); list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); border-radius: var(--r-md); background: color-mix(in srgb, var(--ink) 5%, var(--bg));
+  -webkit-mask: radial-gradient(circle at 33.333% 0, var(--hole)), radial-gradient(circle at 66.667% 0, var(--hole)), radial-gradient(circle at 33.333% 100%, var(--hole)), radial-gradient(circle at 66.667% 100%, var(--hole)); -webkit-mask-composite: source-in;
+  mask: radial-gradient(circle at 33.333% 0, var(--hole)), radial-gradient(circle at 66.667% 0, var(--hole)), radial-gradient(circle at 33.333% 100%, var(--hole)), radial-gradient(circle at 66.667% 100%, var(--hole)); mask-composite: intersect; }
+.c-next li { position: relative; display: grid; grid-template-rows: auto 1fr; gap: 8px; padding: 20px 36px 36px; opacity: 0; translate: 0 24px; transition: opacity .6s, translate .8s cubic-bezier(.2,.8,.2,1); }
+.c-next li + li::before { content: ""; position: absolute; inset-block: 20px; inset-inline-start: -1px; border-inline-start: 2px dashed color-mix(in srgb, var(--ink) 28%, transparent); }
 .c-next ol.in li { opacity: 1; translate: 0 0; }
-.c-next li:last-child { background: var(--inverse); color: var(--on-inverse); box-shadow: none; }
-.c-next li:last-child p { color: var(--on-inverse-2); }
-.c-next em { --kz: 44px; margin-bottom: 22px; font: var(--w-ui) var(--fs-ui) var(--font); }
-.c-next b { display: block; font-size: var(--fs-h5); font-weight: var(--w-ui); letter-spacing: -.025em; }
-.c-next p { margin: 8px 0 0; font-size: var(--fs-ui); color: var(--mut); }
+.c-next .c-ob { width: min(260px, 84%); margin-inline-start: -14px; }
+.c-next b { display: block; font: var(--w-head) var(--fs-h4)/1.15 var(--font); letter-spacing: -.03em; }
+.c-next p { margin: 10px 0 0; max-width: 24em; font-size: var(--fs-body); line-height: 1.45; color: var(--mut); }
+@media (max-width: 1000px) {
+  .c-next ol { -webkit-mask: none; mask: none; }
+  .c-next li { grid-template: 1fr / 112px minmax(0, 1fr); align-items: center; gap: 18px; padding: 18px 22px 18px 14px; }
+  .c-next li + li::before { inset-block: -1px auto; inset-inline: 18px; border-inline-start: 0; border-block-start: 2px dashed color-mix(in srgb, var(--ink) 28%, transparent); }
+  .c-next .c-ob { width: 100%; margin: 0; } .c-next b { font-size: var(--fs-h5); } .c-next p { margin-top: 6px; font-size: var(--fs-ui); }
+}
 .c-faq { display: grid; grid-template-columns: 1fr 1.4fr; gap: 40px; padding-bottom: 120px; }
 .c-faq details { border-top: 1px solid var(--line); }
 .c-faq details:last-child { border-bottom: 1px solid var(--line); }
@@ -1626,7 +1635,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-top); poi
 .c-faq summary i::after { rotate: 90deg; }
 .c-faq details[open] summary i::after { rotate: 0deg; }
 .c-faq details p { margin: 0 0 22px; font-size: var(--fs-body); color: var(--mut); max-width: 38em; animation: c-flash .4s; }
-@media (max-width: 1000px) { .c-hero, .c-faq { grid-template-columns: 1fr; } .c-hero__tx { position: static; } .c-next ol { grid-template-columns: 1fr; } }
+@media (max-width: 1000px) { .c-hero, .c-faq { grid-template-columns: 1fr; } .c-hero__tx { position: static; } .c-next ol { grid-template-columns: minmax(0, 1fr); } }
 
 /* ---------- r33 references carousel ---------- */
 @keyframes rf-in { from { opacity: 0; translate: 0 14px; } }
@@ -2040,6 +2049,14 @@ body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-top); poi
 
 /* ---------- the end: a plain dark wall, then the lime footer with the navigation's small line icons ---------- */
 .end--dark { background: #0E0E0F !important; }
+/* iPhone: Safari paints the strip behind its address bar in the colour of the body, so the dark footer ended on a white band.
+   On a phone the end of every page is the dark panel alone, and the body takes its colour there, out of sight. */
+@media (max-width: 767px) {
+  @supports (animation-timeline: scroll()) {
+    body:has(.end--dark) { animation: end-ground linear both; animation-timeline: scroll(root); animation-range: calc(100% - 240px) calc(100% - 120px); }
+  }
+}
+@keyframes end-ground { to { background-color: #0E0E0F; } }
 
 /* 17.12: the strip of logos closes the first screen under each of the three heroes, on a computer and on a phone.
    The height of every hero is the screen less the strip, capped by the width as hero a's 1440x900 stage is
@@ -2067,8 +2084,8 @@ body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-top); poi
 /* 44 px to tap on phones and small tablets. The links and small buttons keep their size: the area around them grows. Chips
    in a row that scrolls sideways grow themselves, because an area taller than the row would let it scroll up and down. */
 @media (max-width: 899px) {
-  :is(.x-crumbs a, .z-crumbs a, .q-link, .hs-link, .brk__go, .ax .aw-go, .bdgs__top a, .hs-filter button, .q-tabs button, .y-tool .y-pill, .ask__tips button, .y-dots button, .cr-more, .lb-act) { position: relative; }
-  :is(.x-crumbs a, .z-crumbs a, .q-link, .hs-link, .brk__go, .ax .aw-go, .bdgs__top a, .hs-filter button, .q-tabs button, .y-tool .y-pill, .ask__tips button, .y-dots button, .cr-more, .lb-act)::after { content: ""; position: absolute; inset-inline: 0; top: 50%; height: 44px; translate: 0 -50%; }
+  :is(.x-crumbs a, .z-crumbs a, .q-link, .hs-link, .ax .aw-go, .bdgs__top a, .hs-filter button, .q-tabs button, .y-tool .y-pill, .ask__tips button, .y-dots button, .cr-more, .lb-act) { position: relative; }
+  :is(.x-crumbs a, .z-crumbs a, .q-link, .hs-link, .ax .aw-go, .bdgs__top a, .hs-filter button, .q-tabs button, .y-tool .y-pill, .ask__tips button, .y-dots button, .cr-more, .lb-act)::after { content: ""; position: absolute; inset-inline: 0; top: 50%; height: 44px; translate: 0 -50%; }
   .y-dots { gap: 16px; } .y-dots button::after { inset-inline: -8px; }
   .ask__send { width: 44px; height: 44px; } .y-chips button { height: 44px; } .y-pill:not(.y-tool .y-pill) { height: 44px; }
 }

@@ -77,7 +77,7 @@ describe('the confirmation', () => {
   it('and the welcome note carry the title in the head picture, as the only heading of level one', () => {
     for (const [mail, src, title] of [[confirmation, 'head-confirm.jpg', 'Confirm your subscription'], [welcome, 'head-welcome.jpg', 'You’re in']] as const) {
       expect(mail.html.match(/<h1\b/g)).toHaveLength(1);
-      expect(mail.html).toMatch(new RegExp(`<h1[^>]*><img src="[^"]*${src}"[^>]*alt="${title}"`));
+      expect(mail.html).toMatch(new RegExp(`<h1[^>]*><img src="[^"]*${src}(?:\\?v=\\d+)?"[^>]*alt="${title}"`));
     }
   });
 
