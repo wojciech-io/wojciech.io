@@ -14,7 +14,7 @@ import { COMPARE_SOURCES, countOf, finding, groupEntries, hubChangedOn, hubPosts
 interface Props {
   /** The articles this page links to, all in one language. */
   all: InsightPost[];
-  /** `/pl` when the articles have that language's address, empty when they are the English ones. */
+  /** `/pl`, or empty for English. */
   base: string;
   /** Locale of dates and counts. */
   intl: string;
@@ -22,21 +22,18 @@ interface Props {
 }
 const { all, base, intl, t } = Astro.props;
 const locale = getLocaleFromPath(Astro.url.pathname);
-// English articles behind a page in another language: titles are marked as English, and the English findings are left out.
-const lang = t.borrowed ? 'en' : undefined;
-const own = insightLocaleLabels[(t.borrowed ? 'en' : locale) as InsightLocale];
-const w = { pair: t.pair ?? own.colPair, verdict: own.colVerdict, date: t.date ?? own.colDate, more: t.more ?? own.showMore };
+const w = insightLocaleLabels[locale as InsightLocale];
 
 const posts = hubPosts(all);
 const groups = modelGroups(posts);
 const latest = posts.slice(0, 3);
 const changed = hubChangedOn(posts);
 const href = (post: InsightPost) => `${base}/insights/${insightSlug(post)}/`;
-const minutes = (post: InsightPost) => (t.borrowed ? new Intl.NumberFormat(intl, { style: 'unit', unit: 'minute', unitDisplay: 'short' }).format(parseInt(readTime(post.body), 10)) : readTime(post.body, locale as InsightLocale));
+const minutes = (post: InsightPost) => readTime(post.body, locale as InsightLocale);
 
 const rows = posts.map((post) => {
   const names = comparisonOf(post)!.names;
-  return { post, left: names[0], right: names.slice(1).join(', '), found: t.borrowed ? '' : finding(post.data.description) };
+  return { post, left: names[0], right: names.slice(1).join(', '), found: finding(post.data.description) };
 });
 const ROWS_VISIBLE = 10;
 
@@ -57,12 +54,12 @@ const day = (d: Date) => d.toLocaleDateString(intl, { day: '2-digit', month: 'sh
       <p class="kick">{t.eyebrow}</p>
       <h1 class="t-h1">{t.h1a}<br class="hidden md:block" /> {t.h1b}</h1>
       <p class="pg-lede">{t.lead}</p>
-      <p class="kick cmp-count">{t.count(posts.length, groups.length)}{changed && <> {t.changed}: <time datetime={changed}>{day(new Date(changed))}</time>.</>}{t.borrowed && <> {t.borrowed}</>}</p>
+      <p class="kick cmp-count">{t.count(posts.length, groups.length)}{changed && <> {t.changed}: <time datetime={changed}>{day(new Date(changed))}</time>.</>}</p>
     </div>
 
     {latest.length > 0 && (
       <div class="cmp-new">
-        {latest.map((post) => <InsightCard post={post} href={href(post)} locale={locale} read={minutes(post)} date={day(post.data.publishedAt)} lang={lang} heading="h2" />)}
+        {latest.map((post) => <InsightCard post={post} href={href(post)} locale={locale} read={minutes(post)} date={day(post.data.publishedAt)} heading="h2" />)}
       </div>
     )}
 
@@ -116,13 +113,13 @@ const day = (d: Date) => d.toLocaleDateString(intl, { day: '2-digit', month: 'sh
           </div>
           <span class="kick">{countOf(t, rows.length, intl)}</span>
         </div>
-        <div class:list={['cmp-tab', t.borrowed && 'cmp-tab--pair']}>
-          <div class="cmp-row cmp-row--h"><span>{w.pair}</span>{!t.borrowed && <span>{w.verdict}</span>}<span>{w.date}</span></div>
+        <div class="cmp-tab">
+          <div class="cmp-row cmp-row--h"><span>{w.colPair}</span><span>{w.colVerdict}</span><span>{w.colDate}</span></div>
           {rows.map(({ post, left, right, found }, i) => (
             <ComparisonRow extra={i >= ROWS_VISIBLE} href={href(post)} left={left} right={right} angle={found} categoryKey={post.data.category ?? ''} date={day(post.data.publishedAt)} read={minutes(post)} />
           ))}
         </div>
-        {rows.length > ROWS_VISIBLE && <button type="button" id="compare-more" class="btnx cmp-more">{w.more}</button>}
+        {rows.length > ROWS_VISIBLE && <button type="button" id="compare-more" class="btnx cmp-more">{w.showMore}</button>}
       </section>
     )}
 

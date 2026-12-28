@@ -10,6 +10,12 @@ import { localizedInsightLocales } from '../../lib/insights';
 import { menuNotes } from '../../lib/menuNotes';
 import { renderHeader, renderSheet, type MenuOptions } from '../../lib/menu/render';
 
+interface Props {
+  /** The page's own hreflang addresses. Where a page has them, the language list links to them. */
+  alternates?: Array<{ lang: string; href: string }>;
+}
+const { alternates = [] } = Astro.props;
+
 const pathname = Astro.url.pathname;
 const locale = getLocaleFromPath(pathname);
 // An article is linked in the page's language only where it has been translated.
@@ -27,7 +33,7 @@ const insightLocales = new Set<string>(localizedInsightLocales);
 const models = page === 'models' || page === 'packs' || page === 'wrapped' || page === 'now' ? `/${(locale === 'en' ? segments : segments.slice(1)).join('/')}/` : '';
 // The order of the React pages' list.
 const ORDER = ['pl', 'de', 'es', 'it', 'dk', 'no', 'jp'];
-const languages = [
+const guessed = [
   { code: 'EN', label: 'English', lang: 'en', href: models || (translated ? `/${translated}/` : '/') },
   ...ORDER.flatMap((key) => {
     const l = localizedHomeList.find((x) => x.path === key);
@@ -37,6 +43,10 @@ const languages = [
   }),
   { code: 'AR', label: 'العربية', lang: 'ar', href: models ? `/ar${models}` : AR_PAGES.has(page) ? `/ar/${page}/` : '/ar/' },
 ];
+// "pl", "de-DE": the first part names the language. An article, an app or a download has its translation here, and the
+// guess above knows only the top-level pages.
+const own = new Map(alternates.filter((a) => a.lang !== 'x-default').map((a) => [a.lang.split('-')[0], new URL(a.href, Astro.site ?? Astro.url).pathname]));
+const languages = guessed.map((l) => ({ ...l, href: own.get(l.lang.split('-')[0]) ?? l.href }));
 
 const options: MenuOptions = {
   t: chromeText(locale),

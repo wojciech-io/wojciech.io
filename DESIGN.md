@@ -73,10 +73,21 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
+- **2026-12-28, the weak spots got pictures that say something.** The company cards on Cases and the top of a company page
+  use the drawn cover of the work, with the logo beside the words and not on the picture. The checklist on the lens pages
+  lies on the ground of the covers instead of a lime field, and the three steps on Contact are one more ticket with the objects
+  of the brief. Lekto, Kade and NotchCue open with the app's own window beside the headline (`AppScreen.astro`), never with
+  a stock-looking photo. "What I turn down" on Now is a gate: the three refused things stop at it and one lime piece of
+  work goes through. Every picture has a light and a dark version. Certificates stand five in a row, and a school without
+  a logo we may use gets a topic icon, not a letter.
 - **2026-12-28, the site icon runs out through the top edge.** The letter stays and its tall stroke now leaves the tile. On a
   phone's home screen it is cut deep into lime porcelain, from the same numbers as the flat icon in a tab. Up to 64px it
   stays flat, because a render turns to mud there. Not chosen: the letter as a lime dish on a black saucer, and three
   rising steps dipped in lime.
+- **2026-12-28, two lines on every film.** Without words nobody could tell what a scene stands for. Now one line names the
+  problem from the start and a second one names the fix at the second the film shows it (`LINES` in `data/films.ts`). Both are
+  page text in the site font, on the page colour that fades into the scene: bottom left on a wide window, at the top on a
+  phone. A still shows both. A film now opens on its own first frame, so the ending is not shown before it.
 - **2026-12-28, a card that leads on shows the page it opens.** "Next up", "Go deeper" and "Other problems" were grey boxes
   with a title. They now look like the article cards: a cover in both themes and the words under it, no box. Articles, cases and
   problems use their cover, a company the drawing of its Cases card without the logo, an app its window on the ground of the
