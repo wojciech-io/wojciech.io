@@ -187,8 +187,9 @@ export function hubChangedOn(posts: Post[]): string | undefined {
 /** What an article found, from its own description: whole sentences, until there is enough to say something. */
 export function finding(description: string): string {
   let out = '';
-  for (const sentence of description.split(/(?<=[.!?])\s+(?=\p{Lu}|\p{Lo})/u)) {
-    out = out ? `${out} ${sentence}` : sentence;
+  // A Japanese sentence ends in 。 with no space after it.
+  for (const sentence of description.split(/(?<=[.!?؟])\s+(?=\p{Lu}|\p{Lo})|(?<=。)(?=.)/u)) {
+    out = out && !out.endsWith('。') ? `${out} ${sentence}` : out + sentence;
     if (out.length >= 60) break;
   }
   return out;
@@ -267,11 +268,6 @@ export interface CompareLabels {
   sourcePrices: string;
   menuInsights: string;
   menuCompare: string;
-  /** Only for a language without articles; the others take these from insightLocaleLabels. */
-  pair?: string;
-  date?: string;
-  more?: string;
-  borrowed?: string;
 }
 
 /** "3 comparisons" in the language of the page. */
@@ -472,10 +468,6 @@ export const compareLabels = {
     allLead: 'Nyeste først.',
     unit: 'sammenligninger',
     unitOne: 'sammenligning',
-    pair: 'Par',
-    date: 'Dato',
-    more: 'Vis flere',
-    borrowed: 'Siden er på dansk. Selve artiklerne er på engelsk.',
     menuInsights: 'Noter fra de salgs- og AI-systemer, jeg bygger.',
     menuCompare: 'Pris, uafhængig score og pris pr. løst opgave.',
     askLead: 'I tvivl om, hvilken model der passer?',
@@ -507,10 +499,6 @@ export const compareLabels = {
     allLead: 'Nyeste først.',
     unit: 'sammenligninger',
     unitOne: 'sammenligning',
-    pair: 'Par',
-    date: 'Dato',
-    more: 'Vis flere',
-    borrowed: 'Siden er på norsk. Selve artiklene er på engelsk.',
     menuInsights: 'Notater fra salgs- og AI-systemene jeg bygger.',
     menuCompare: 'Pris, uavhengig score og pris per løst oppgave.',
     askLead: 'Usikker på hvilken modell som passer?',
@@ -542,10 +530,6 @@ export const compareLabels = {
     allLead: '新しい順です。',
     unit: '件の比較',
     unitOne: '件の比較',
-    pair: '組み合わせ',
-    date: '日付',
-    more: 'もっと見る',
-    borrowed: 'このページは日本語ですが、記事は英語です。',
     menuInsights: '営業とAIの仕組みづくりの記録です。',
     menuCompare: '価格、独立スコア、1タスクの費用。',
     askLead: 'どのモデルが合うか迷っていますか？',
@@ -577,10 +561,6 @@ export const compareLabels = {
     allLead: 'الأحدث أولًا.',
     unit: 'مقارنة',
     unitOne: 'مقارنة واحدة',
-    pair: 'النموذجان',
-    date: 'التاريخ',
-    more: 'عرض المزيد',
-    borrowed: 'هذه الصفحة بالعربية، أما المقالات نفسها فبالإنجليزية.',
     menuInsights: 'ملاحظات من أنظمة المبيعات والذكاء الاصطناعي التي أبنيها.',
     menuCompare: 'السعر والنتيجة المستقلة وتكلفة المهمة المنجزة.',
     unitFew: 'مقارنات',
@@ -597,9 +577,6 @@ export const compareLabels = {
     sourcePrices: 'أسعار الرموز (tokens)',
   },
 } as const satisfies Record<string, CompareLabels>;
-
-/** Languages that have the hub but no articles of their own: the page is theirs, the articles behind the links are English. */
-export const borrowedHubLocales = ['dk', 'no', 'jp', 'ar'] as const;
 
 /** Where the prices and scores in the articles come from. Read on 22 December 2026. */
 export const COMPARE_SOURCES = [
