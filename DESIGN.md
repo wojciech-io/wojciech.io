@@ -125,13 +125,13 @@ Newest first. Add to this list when you reject something, so the next session do
 - **2026-12-28, What is broken is six tiles, and the one under the pointer comes forward.** The owner saw the list
   with a stage built and turned it down the same day: a stage half the page wide read as a second page beside the
   list, and he asked for tiles where the one he points at grows and the rest blur. A tile is set like a plan of Pick a
-  way in and a case card: a cover with the object of the problem, the figure today struck through, the figure after the
-  fix large and the name of the measure, then the name of the problem, the fix in one sentence and the link "How I fix
+  way in and a case card: a cover with the object of the problem, a short name of what the figures measure ("Cost per lead"), under it the
+  figure today struck through and the figure after the fix large, then the name of the problem, the fix in one sentence and the link "How I fix
   it". The whole tile opens the page of its problem. On a computer the six stand three in a row. The tile under the
-  pointer or the keyboard grows a little, its light gets stronger and its object lifts, and the other five blur and
-  fade, so one problem is read at a time. On a phone the tiles are one row to swipe with the same marks under it as the
+  pointer or the keyboard grows a little, its light gets stronger and its object lifts, and the other five dim to half
+  strength. They are never blurred: the first build blurred them and the owner asked to keep them readable. On a phone the tiles are one row to swipe with the same marks under it as the
   plans. Both figures of a problem use one measure, and the section says "Sample data" in every language. With less
-  motion asked for, nothing grows or blurs. Rejected on the way: the list of names with a lit stage (below), which is
+  motion asked for, nothing grows or moves. Rejected on the way: the list of names with a lit stage (below), which is
   where the six objects come from.
 - **2026-12-28, Read more is three articles, and AI Espresso shows once.** Its cards were AI Espresso, Insights
   and the Library, and the AI Espresso bar stands right under the ending, so the newsletter showed twice in a row and
@@ -139,7 +139,9 @@ Newest first. Add to this list when you reject something, so the next session do
   its own cover in one style, a small line with topic and reading time, the title, and one button to all articles. The
   Library stays in the menu and the footer.
 - **2026-12-28, the Home stops on its sections.** The owner said the scroll ran past every block. The page now uses
-  scroll snapping by proximity: a wheel or a swipe that ends near the top of a section settles on it under the menu.
+  scroll snapping by proximity: a wheel or a swipe that ends near a section settles on it. The stop is measured from the heading, so every
+  heading lands 48 px under the menu (28 px on a phone) whatever space its section keeps above it. The first build
+  stopped on the edge of the section, and a section with no space of its own put its heading against the menu.
   It is never mandatory, so a long section, the pinned tools above all, scrolls freely inside. It is off for a visitor
   who asked for less motion and it applies to the Home only.
 - **2026-12-28, What is broken is a list of six names and one lit stage (superseded the same day by the six tiles above).** The owner called the count with two arrows

@@ -4,8 +4,8 @@ import { PROBLEMS, SOLUTION } from './data/broken';
 import { BK_DEFS, BK_MODELS } from './data/broken-models';
 
 /* Six problems as six tiles, set like the plans of Pick a way in. A tile shows the object of the problem, its figure
-   today struck through and the figure after the fix, then the name, the fix in one sentence and the link to its page.
-   On a computer the tile under the pointer comes forward and the other five blur; on a phone the tiles are one row to
+   today struck through and the figure after the fix under the name of what they measure, then the name, the fix in one sentence and the link to its page.
+   On a computer the tile under the pointer comes forward and the other five dim; on a phone the tiles are one row to
    swipe. All six are in the page from the start. The figures are an example and the section says so. */
 
 export function Broken({ ask }: { ask?: ReactNode }) {
@@ -32,10 +32,10 @@ export function Broken({ ask }: { ask?: ReactNode }) {
           <li key={p.slug} className="brk-t">
             <div className="brk-t__cover">
               <div className="brk-t__ob" aria-hidden="true" dangerouslySetInnerHTML={{ __html: BK_MODELS[p.model] }} />
-              <div className="brk-t__fig"><dl>
+              <div className="brk-t__fig"><p className="brk-t__q">{p.ask}</p><dl>
                 <div className="brk-t__was"><dt>Today</dt><dd><b>{p.today[0]}</b><span>{p.today[1]}</span></dd></div>
                 <div className={p.fixed[0].length + p.fixed[1].length > 5 ? 'brk-t__now is-long' : 'brk-t__now'}><dt>After the fix</dt><dd><b>{p.fixed[0]}</b><span>{p.fixed[1]}</span></dd></div>
-              </dl><p className="brk-t__q">{p.ask}</p></div>
+              </dl></div>
             </div>
             <div className="brk-t__body">
               <h3 className="brk-t__h" id={`brk-t-${p.slug}`}>{p.t}</h3>

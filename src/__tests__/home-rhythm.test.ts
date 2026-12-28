@@ -101,13 +101,17 @@ describe('What is broken, Read more and the stops of the Home (28.12.2026)', () 
     expect(broken).toMatch(/className="brk-t__go"[^>]*href=\{SOLUTION\(p\.slug\)\}/);
     expect(broken).not.toMatch(/aria-expanded|brk__st|<button/);
     expect(broken).toContain('Sample data');
+    // the pair of figures says what it measures, above the figures
+    expect(broken).toMatch(/<p className="brk-t__q">\{p\.ask\}<\/p><dl>/);
   });
 
-  it('brings the tile under the pointer forward and blurs the rest, only with a pointer and with motion allowed', () => {
+  it('brings the tile under the pointer or the keyboard forward and dims the rest', () => {
     const hover = css.slice(css.indexOf('@media (hover: hover) and (min-width: 900px)'));
-    expect(hover).toMatch(/\.brk__ts:has\(\.brk-t:hover\) \.brk-t:not\(:hover\)[^{]*\{[^}]*filter: blur\(/);
+    expect(hover).toMatch(/\.brk__ts:has\(\.brk-t:hover\) \.brk-t:not\(:hover\), \.brk__ts:has\(\.brk-t:focus-within\)[^{]*\{ opacity: \.5; \}/);
+    // the other five stay readable: dimmed, never blurred
+    expect(css).not.toMatch(/blur\(/);
     expect(hover).toMatch(/\.brk-t:hover, \.brk-t:focus-within \{[^}]*transform: scale\(1\.0\d+\)/);
-    expect(css).toMatch(/prefers-reduced-motion: reduce[^\n]*filter: none !important/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce[^\n]*transform: none !important/);
   });
 
   it('shows AI Espresso once: Read more is three articles and a way to the rest', () => {
@@ -120,6 +124,8 @@ describe('What is broken, Read more and the stops of the Home (28.12.2026)', () 
   it('stops on sections by proximity and never by force', () => {
     expect(sections).toMatch(/prefers-reduced-motion: no-preference\) \{\s*html:has\(#root \.brk\) \{ scroll-snap-type: y proximity;/);
     expect(sections).not.toMatch(/scroll-snap-type: y mandatory/);
+    // the stop is measured from the heading, so it never lands under the menu
+    expect(sections).toMatch(/:is\(\.brk, \.hs-proof, \.hs, \.reads\) h2 \{ scroll-snap-align: start; scroll-margin-top: 48px; \}/);
   });
 });
 

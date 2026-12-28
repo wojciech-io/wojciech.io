@@ -185,11 +185,14 @@
 }
 
 /* The page stops on its sections (Wojciech, 28.12.2026: the scroll ran past every block). Proximity, not mandatory: a wheel
-   or a swipe that ends near the top of a section settles on it, and a long section, the pinned tools above all, still
-   scrolls freely inside. Only on the Home, and not for a visitor who asked for less motion. */
+   or a swipe that ends near a section settles on it, and a long section, the pinned tools above all, still scrolls
+   freely inside. The stop is measured from the heading, not from the edge of the section, so every heading lands the
+   same distance under the menu whatever space its section keeps above it. Only on the Home, and not for a visitor who
+   asked for less motion. */
 @media (prefers-reduced-motion: no-preference) {
   html:has(#root .brk) { scroll-snap-type: y proximity; scroll-padding-top: 64px; }
-  .brk, .pq, .hs-proof > section, .hs-proof + .hs, .hs-proof + .hs + .hs, .wrp, .reads, .end { scroll-snap-align: start; }
-  /* a section with no space of its own above keeps some air under the menu when the page stops on it */
-  .hs-proof + .hs + .hs, .wrp, .reads { scroll-margin-top: 56px; }
+  :is(.brk, .hs-proof, .hs, .reads) h2 { scroll-snap-align: start; scroll-margin-top: 48px; }
+  /* these three stop by their own edge: the tools pin from it, and a panel or the black ending must not be cut */
+  .pq, .wrp, .end { scroll-snap-align: start; } .pq, .wrp { scroll-margin-top: 40px; }
+  @media (max-width: 767px) { :is(.brk, .hs-proof, .hs, .reads) h2 { scroll-margin-top: 28px; } .pq, .wrp { scroll-margin-top: 24px; } }
 }
