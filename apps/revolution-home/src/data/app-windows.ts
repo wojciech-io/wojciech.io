@@ -18,7 +18,7 @@ export const WINDOWS: Record<string, Win> = {
   relora: {
     title: 'Inbox', crumb: ['Draft ready', 'Sent'],
     label: 'Warmth', n: ['82', '82'], unit: ['/100', '/100'], note: ['Cools to 48 by 9 Dec without an answer', 'Holds at 87'], late: true,
-    who: 'Daniel Park', sub: 'Eastgate Utilities', ask: 'Can you re-price it for 12 technicians?', go: 'Approve and send', done: 'Sent',
+    who: 'Daniel Park', sub: 'Eastgate Utilities', ask: 'Can you reprice it for 12 technicians?', go: 'Approve and send', done: 'Sent',
     rule: ['Nothing is sent until you approve.', 'Sent from your own inbox.'],
   },
   adsai: {

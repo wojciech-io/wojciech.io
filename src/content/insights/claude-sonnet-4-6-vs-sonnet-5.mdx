@@ -41,13 +41,13 @@ tldr:
   - "What breaks is thinking. Extended thinking with budget_tokens is deprecated on Sonnet 4.6 and not accepted on later models. Code that sets it needs changing before the model ID does."
 faq:
   - q: "Is Sonnet 5 cheaper than Sonnet 4.6?"
-    a: "Yes, but by less than the price list suggests. Sonnet 5 costs $2 per million input tokens and $10 output against Sonnet 4.6's $3 and $15, which is 33% less. Sonnet 5 uses the newer tokenizer introduced with Claude Opus 4.7, which produces about 30% more tokens for the same text. Per page of text, $2 times 1.3 is $2.60 against $3 on input, and $10 times 1.3 is $13 against $15 on output: a saving of about 13%. The exact figure depends on your content."
+    a: "Yes, but by less than the price list suggests. Sonnet 5 costs $2 per million input tokens and $10 for output against Sonnet 4.6's $3 and $15, which is 33% less. Sonnet 5 uses the newer tokenizer introduced with Claude Opus 4.7, which produces about 30% more tokens for the same text. Per page of text, $2 times 1.3 is $2.60 against $3 on input, and $10 times 1.3 is $13 against $15 on output: a saving of about 13%. The exact figure depends on your content."
   - q: "Should I upgrade from Claude Sonnet 4.6 to Sonnet 5?"
-    a: "Yes, for almost every workload. It is cheaper per page of text, about twice as fast on Artificial Analysis's measurement, and scores higher on its index. Before you change the model ID, remove any extended thinking configuration that sets budget_tokens, because it is not accepted on models after the 4.6 generation, and re-check any cost forecast that assumed a 33% saving."
+    a: "Yes, for almost every workload. It is cheaper per page of text and about twice as fast by Artificial Analysis's measurement, and it scores higher on its index. Before you change the model ID, remove any extended thinking configuration that sets budget_tokens, because it is not accepted on models after the 4.6 generation, and recheck any cost forecast that assumed a 33% saving."
   - q: "Why does Sonnet 5 use more tokens than Sonnet 4.6?"
     a: "Because the tokenizer changed. Anthropic's pricing page says Claude 4.7 and later models use a newer tokenizer that produces approximately 30% more tokens for the same text, while Sonnet 4.6 and earlier use the previous one. The same prompt and the same answer are counted as more tokens, so a per-token price comparison between the two overstates the saving."
   - q: "What breaks when moving from Sonnet 4.6 to Sonnet 5?"
-    a: "Thinking configuration is the one to check. Extended thinking, set with thinking type enabled and a budget_tokens value, is deprecated on Sonnet 4.6 and not accepted on later models, which use adaptive thinking steered by an effort parameter instead. Any request that still sends budget_tokens needs updating before you switch."
+    a: "Thinking configuration is what to check. Extended thinking, set with thinking type enabled and a budget_tokens value, is deprecated on Sonnet 4.6 and not accepted on later models, which use adaptive thinking steered by an effort parameter instead. Any request that still sends budget_tokens needs updating before you switch."
 coverImage: "/images/insights/claude-sonnet-4-6-vs-sonnet-5.webp"
 ---
 
@@ -94,7 +94,7 @@ So the same prompt, sent to both, is counted as more tokens on Sonnet 5. Apply A
 That is a saving of about 13%, not 33%. Still a saving. Less than half of the one in the ticket.
 
 <KeyPoint>
-  A per-token price is only comparable between models that count tokens the same way. Across a tokenizer change, compare cost per page of your own text, never the two numbers on the price list.
+  A per-token price is only comparable between models that count tokens the same way. Across a tokenizer change, compare the cost per page of your own text, never the two numbers on the price list.
 </KeyPoint>
 
 The 30% is Anthropic's approximation, and the same page says the exact increase depends on the content and workload shape. If the saving matters to a budget, count your own prompts on both models before anyone signs the forecast.
@@ -109,15 +109,15 @@ None of that makes Sonnet 5 the worse deal. On every axis I can measure it comes
 
 **Higher on the index**, with a caveat on the comparison. Sonnet 5 at maximum effort scores 38.36 on Intelligence Index v4.3. The Sonnet 4.6 figure shown is its non-reasoning variant at 24.69. That is not a like-for-like pair, so I read it as direction rather than distance, and a 14-point gap is wide enough that I would trust the direction.
 
-I would not keep new work on Sonnet 4.6. The reason to move carefully is not the model. It is the request format.
+I would not keep new work on Sonnet 4.6. The reason to move carefully is the request format, not the model.
 
 ## What breaks: thinking
 
-Anthropic's models page describes extended thinking, the mode where you set a thinking type of enabled and a `budget_tokens` value, and then says it is deprecated on Claude Opus 4.6 and Claude Sonnet 4.6 and not accepted on later models.
+Anthropic's models page describes extended thinking, the mode where you set the thinking type to enabled with a `budget_tokens` value, and then says it is deprecated on Claude Opus 4.6 and Claude Sonnet 4.6 and not accepted on later models.
 
 Sonnet 5 uses adaptive thinking instead. The model decides how much to think, and you steer it with an effort parameter, which defaults to high.
 
-If your integration sends `budget_tokens`, changing the model ID is not a one-line migration. The request is shaped for a mode the new model does not take.
+If your integration sends `budget_tokens`, changing the model ID is not a one-line migration. The request is formatted for a mode the new model does not accept.
 
 <DataTable
   columns={[
@@ -126,14 +126,14 @@ If your integration sends `budget_tokens`, changing the model ID is not a one-li
   ]}
   rows={[
     { check: "Search your code for budget_tokens", why: "Extended thinking is not accepted after the 4.6 generation. Move to adaptive thinking with an effort level." },
-    { check: "Re-count tokens on real prompts", why: "The newer tokenizer produces about 30% more tokens for the same text, so context budgets and max_tokens limits shrink in practice." },
-    { check: "Re-do the cost forecast", why: "A plan built on a 33% saving will overshoot. Per page, the list prices imply closer to 13%." },
-    { check: "Check any hard token limits", why: "A prompt that fitted comfortably on Sonnet 4.6 counts as more tokens on Sonnet 5, though both have the full 1M context window." }
+    { check: "Recount tokens on real prompts", why: "The newer tokenizer produces about 30% more tokens for the same text, so context budgets and max_tokens limits shrink in practice." },
+    { check: "Redo the cost forecast", why: "A plan built on a 33% saving will overshoot. Per page, the list prices imply closer to 13%." },
+    { check: "Check any hard token limits", why: "A prompt that fit comfortably on Sonnet 4.6 counts as more tokens on Sonnet 5, though both have the full 1M context window." }
   ]}
   caption="Four checks, in the order I would do them. The first one breaks requests; the other three break forecasts."
 />
 
-The tokenizer change catches limits as well as invoices. A `max_tokens` setting tuned on Sonnet 4.6 output now covers roughly a quarter less text. If an answer starts getting cut off after the switch, look there first.
+The tokenizer change affects limits as well as invoices. A `max_tokens` setting tuned on Sonnet 4.6 output now covers roughly a quarter less text. If an answer starts getting cut off after the switch, look there first.
 
 ## Who should stay on Sonnet 4.6
 
@@ -141,7 +141,7 @@ Almost nobody, for new work.
 
 The case for waiting is narrow: a large integration built around `budget_tokens` that you cannot change this quarter, or a cost model contractually pinned to Sonnet 4.6's token counts. In either case the right move is to schedule the change, not to avoid it.
 
-For choosing between Sonnet 5 and the tiers around it, I compared it against [Opus 5](/insights/claude-sonnet-5-vs-opus-5/), against [GPT-5.6 Luna](/insights/gpt-5-6-vs-claude-5/) and against [GPT-5.6 Terra](/insights/claude-sonnet-5-vs-gpt-5-6-terra/).
+If you are choosing between Sonnet 5 and the tiers around it, I compared it to [Opus 5](/insights/claude-sonnet-5-vs-opus-5/), [GPT-5.6 Luna](/insights/gpt-5-6-vs-claude-5/), and [GPT-5.6 Terra](/insights/claude-sonnet-5-vs-gpt-5-6-terra/).
 
 ## What would change my mind
 
@@ -169,4 +169,4 @@ Because the tokenizer changed. Claude 4.7 and later models use a newer tokenizer
 
 Thinking configuration. Extended thinking with `budget_tokens` is deprecated on Sonnet 4.6 and not accepted on later models, which use adaptive thinking with an effort parameter.
 
-If you are planning a migration across a larger codebase, [the contact page](/contact/) is the fastest route to me.
+If you are planning a migration across a larger codebase, [the contact page](/contact/) is the fastest way to reach me.

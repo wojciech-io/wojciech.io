@@ -20,7 +20,7 @@ featured: false
 draft: false
 locale: "en"
 tldr:
-  - "Fable 5 and Mythos 5 are the same model. The safeguards are the only difference: Fable quietly falls back to Opus 4.8 on flagged topics, Mythos runs with some lifted for vetted partners."
+  - "Fable 5 and Mythos 5 are the same model. The safeguards are the only difference: Fable quietly falls back to Opus 4.8 on flagged topics, while Mythos runs with some lifted for vetted partners."
   - "I let Fable 5, Opus 4.8 and Sonnet 4.6 each audit this site's repo, scored against six bugs I had verified by hand first. Fable found the most, including a live production bug in my DNS failover. Opus 4.8 caught nearly as much for a third of the cost per bug. Sonnet missed it. The fix is a public commit, linked below."
   - "It costs 2x Opus 4.8: $10 in, $50 out per million tokens. Worth it only if it finishes a job in fewer steps. Cost per result, not cost per token."
   - "The catch nobody puts on the slide: a silent fallback means two models can answer in one session. If you run agent loops, log which one replied or your numbers lie."
@@ -44,7 +44,7 @@ faq:
 </Callout>
 Anthropic shipped two frontier models today, June 9, 2026: [Claude Fable 5 and Claude Mythos 5](https://www.anthropic.com/news/claude-fable-5-mythos-5). One is for everyone. One is locked behind a trusted access program. Underneath, they are the same model.
 
-The launch post is wall to wall benchmarks. I am not going to recap them. I run a business on Claude, not a leaderboard, and the only question I care about is what a stronger model does to the systems I already operate. This site in eight languages. The content pipeline. The agent loops that touch a CRM. Here is that answer, on my own work, with the receipts you can clone and run.
+The launch post is wall-to-wall benchmarks. I am not going to recap them. I run a business on Claude, not a leaderboard, and the only question I care about is what a stronger model does to the systems I already operate. This site in eight languages. The content pipeline. The agent loops that touch a CRM. Here is that answer, on my own work, with the receipts you can clone and run.
 
 <Callout type="note" title="What this test proves, and what it does not">
   **It proves:** on one real repo, with a hand-verified answer key, the three models found very different things at very different costs, and the gaps were big enough to change what I pay for. **It does not prove:** which model is better for you. This is n=1, one repo, one task type, my own scoring. Strong operator evidence, not a universal leaderboard. Run your own.
@@ -84,7 +84,7 @@ The naming is the tell. Anthropic says fable comes from the Latin *fabula*, "tha
 
 ### What each model is allowed to do
 
-**Claude Fable 5** is on the API and every plan today. Safeguards on. When a request hits a flagged topic it does not refuse, it quietly answers with Opus 4.8 instead. Anthropic says this happens in under 5% of sessions.
+**Claude Fable 5** is on the API and every plan today. Safeguards on. When a request hits a flagged topic, it does not refuse; it quietly answers with Opus 4.8 instead. Anthropic says this happens in under 5% of sessions.
 
 **Claude Mythos 5** is the same underlying model, some safeguards lifted. Restricted to vetted cyberdefenders through Project Glasswing, with a biology program to follow. Anthropic calls it the strongest cyber model it has built.
 
@@ -139,11 +139,11 @@ It runs on Astro and Cloudflare, serverless, nothing to babysit. The site ships 
 
 ## One real job, eight languages, one session
 
-The pricing comparison further down this page: here is how it got made, today, in one sitting. This is the kind of work I mean.
+Here is how the pricing comparison further down this page got made, today, in one sitting. This is the kind of work I mean.
 
 1. **One edit, in English.** Wrote the pricing comparison once, in the canonical language, as the only source of truth.
 2. **A surgical splice, not a re-translation.** A script translated only the new block into seven languages and slotted it under the right heading, leaving every existing hand-fixed translation untouched.
-3. **The part no launch post shows.** It took four passes. DeepL read "credits" as film credits, "model card" as an RPG character sheet, "$5 input, $25 output" as buy and sell prices. I read every line and fixed the meaning. The model did the volume, I owned the judgment.
+3. **The part no launch post shows.** It took four passes. DeepL read "credits" as film credits, "model card" as an RPG character sheet, "$5 input, $25 output" as buy and sell prices. I read every line and fixed the meaning. The model did the volume; I owned the judgment.
 4. **Shipped.** The build passing, 560 tests, pushed to main. Eight languages consistent. One session.
 
 > The translator handled eight languages in seconds. It also got the meaning wrong four times. Neither of those is a surprise, and both are the job. A stronger model shifts that line: fewer passes, less of my judgment spent on cleanup.
@@ -158,7 +158,7 @@ Same model, three very different jobs. Fast judgment in a chat window. A long mu
   caption="The same model has to be good at three different jobs, and each one breaks differently."
   items={[
     { icon: "chat", name: "Chat", description: "Score an inbound lead against my ICP and draft a two-line opener. Stresses judgment and concision in a single turn.", meta: "Pass: an opener I would actually send" },
-    { icon: "cowork", name: "Cowork", description: "Take five LinkedIn URLs, enrich each, draft a personalised sequence, log it to the CRM. Stresses long-horizon tool use with no drift over many steps.", meta: "Pass: zero invented fields, CRM rows correct" },
+    { icon: "cowork", name: "Cowork", description: "Take five LinkedIn URLs, enrich each, draft a personalized sequence, log it to the CRM. Stresses long-horizon tool use with no drift over many steps.", meta: "Pass: zero invented fields, CRM rows correct" },
     { icon: "code", name: "Claude Code", description: "Refactor a content collection across this repo and keep the build passing. Stresses multi-file context held to the end, not just the first edit.", meta: "Pass: tests green, build clean" }
   ]}
 />
@@ -189,7 +189,7 @@ To score models on an audit of this repo I first had to know what is actually wr
 
 ### How the loop would have run
 
-The monitor that guards this site checks the health of `wojciech.io`, the live domain. After a failover that domain points at the backup. So during any real outage the monitor would see a healthy backup, decide the outage was over, and flip DNS back to the broken primary. Five minutes later: failover again. For the whole length of the outage, my site would have see-sawed between working and broken on a five-minute clock.
+The monitor that guards this site checks the health of `wojciech.io`, the live domain. After a failover that domain points at the backup. So during any real outage the monitor would see a healthy backup, decide the outage was over, and flip DNS back to the broken primary. Five minutes later: failover again. For the whole length of the outage, my site would have seesawed between working and broken on a five-minute clock.
 
 <Diagram caption="The loop my failover monitor would have run during a real outage">
   <Box label="Primary down" />
@@ -203,7 +203,7 @@ The monitor that guards this site checks the health of `wojciech.io`, the live d
 
 ### The fix, in the public repo
 
-The fix shipped the same day: the monitor now checks the primary origin directly before restoring DNS, and holds on the backup otherwise. This is the heart of it, from [commit e734c2f in the public repo](https://github.com/wojciech-io/wojciech.io/commit/e734c2f0585771000ab080649db2558f95788c4c), so you can read every line instead of taking my word:
+The fix shipped the same day: the monitor now checks the primary origin directly before restoring DNS, and holds on the backup otherwise. This is the heart of it, from [commit e734c2f in the public repo](https://github.com/wojciech-io/wojciech.io/commit/e734c2f0585771000ab080649db2558f95788c4c), so you can read every line instead of taking my word for it:
 
 ```diff
 -  } else if (healthy && !onPrimary) {
@@ -229,7 +229,7 @@ The fix shipped the same day: the monitor now checks the primary origin directly
 
 ## Fable 5 vs Opus 4.8 vs Sonnet 4.6: one answer key, the numbers
 
-The runs ran in that sterile harness: identical clones of one commit, identical prompt, identical read-only tool limits, one run each for Fable 5, Opus 4.8 and Sonnet 4.6. The answer key was six bugs I had verified in the code by hand before any model started, weighted by severity, eleven points total. A point requires naming the mechanism, not just the file.
+All three models ran in that sterile harness: identical clones of one commit, identical prompt, identical read-only tool limits, one run each for Fable 5, Opus 4.8 and Sonnet 4.6. The answer key was six bugs I had verified in the code by hand before any model started, weighted by severity, eleven points total. A point requires naming the mechanism, not just the file.
 
 <Screenshot
   src="/images/insights/claude-fable-5-arena-prompt.webp"
@@ -277,7 +277,7 @@ The runs ran in that sterile harness: identical clones of one commit, identical 
   caption="Cost per point is the row that matters: tokens are an input, found bugs are the output. Opus 4.8 found nearly as much as Fable for a third of the price per bug."
 />
 
-The verdict is less tidy than a leaderboard. Fable 5 found the most: 8.5 of 11, the only model to sweep the whole failover layer, the flip-flop and the two contradictory definitions of healthy and the hostname drift. But Opus 4.8 is the result that should stop you. It scored 8.0, half a point behind Fable, for $0.86 against $2.57. That is $0.11 per found bug against Fable's $0.30: the model Fable costs double caught almost everything Fable did, at a third of the price per result. Sonnet 4.6 never saw the flip-flop at all, and still earned its run: it surfaced the single most actionable finding outside my answer key, a subscribe endpoint that silently falls back to a legacy Vercel app nothing maintains anymore.
+The verdict is less tidy than a leaderboard. Fable 5 found the most: 8.5 of 11, the only model to sweep the whole failover layer, the flip-flop, the two contradictory definitions of healthy, and the hostname drift. But Opus 4.8 is the result that should stop you. It scored 8.0, half a point behind Fable, for $0.86 against $2.57. That is $0.11 per found bug against Fable's $0.30: the model priced at half Fable's rate caught almost everything Fable did, at a third of the price per result. Sonnet 4.6 never saw the flip-flop at all, and still earned its run: it surfaced the single most actionable finding outside my answer key, a subscribe endpoint that silently falls back to a legacy Vercel app no one maintains anymore.
 
 One caveat on honesty about my own setup. On launch morning I only had API access to the older Opus 4.6, so the first version of this test scored that. It managed 4.5 of 11: it caught the flip-flop but went blind on the operational layer around it. I reran the whole thing on Opus 4.8, the current price reference Fable is measured against, and the jump from 4.5 to 8.0 on the exact same prompt is its own data point. The numbers above are all 4.8.
 
@@ -297,9 +297,9 @@ The score table only counts what was in my answer key. But every model also surf
     { model: "Fable 5", finding: "Azure backup is dist-only, no API routes, no redirects, no security headers after failover", impact: "Partial outage: site renders, forms and headers vanish" },
     { model: "Fable 5", finding: "Two competing deploy pipelines with different env vars", impact: "Silent config drift between CI and Wrangler" },
     { model: "Fable 5", finding: "CSP in middleware and in Pages config already diverged (PostHog missing from one)", impact: "Analytics breakage on a subset of pages" },
-    { model: "Opus 4.8", finding: "Azure failover backup rebuilds weekly from a bare build with no env vars", impact: "Failover can serve a week-stale, differently-built site" },
+    { model: "Opus 4.8", finding: "Azure failover backup rebuilds weekly from a bare build with no env vars", impact: "Failover can serve a week-stale, differently built site" },
     { model: "Opus 4.8", finding: "Cloudflare account ID hard-coded across five deploy jobs", impact: "One ID copy-pasted five times, no single source to rotate" },
-    { model: "Sonnet 4.6", finding: "Subscribe endpoint proxies to a legacy Vercel app nothing maintains", impact: "Subscribers silently drop into a dead pipeline" },
+    { model: "Sonnet 4.6", finding: "Subscribe endpoint proxies to a legacy Vercel app no one maintains", impact: "Subscribers silently drop into a dead pipeline" },
     { model: "Sonnet 4.6", finding: "crypto.ts duplicated across three apps, two copies byte-identical", impact: "Fix one, forget the other, ship a mismatch" }
   ]}
   caption="Every finding in this table is verified in the code. The subscribe endpoint was the single most actionable discovery of the whole benchmark, and it came from the model that scored lowest."
@@ -307,7 +307,7 @@ The score table only counts what was in my answer key. But every model also surf
 
 ### How the reports read, not just what they found
 
-Numbers do not tell you what it is like to read a 2,000 word audit at 11 pm and decide whether to ship a fix. Here are the opening lines of each report, exactly as the models wrote them, with the bill attached.
+Numbers do not tell you what it is like to read a 2,000-word audit at 11 pm and decide whether to ship a fix. Here are the opening lines of each report, exactly as the models wrote them, with the bill attached.
 
 <Screenshot
   src="/images/insights/claude-fable-5-report-fable.webp"
@@ -441,7 +441,7 @@ The launch was yesterday and the useful material is already piling up. This is t
 
 ## What to do with the free window
 
-Fable 5 is free on Pro, Max, Team and seat-based Enterprise until June 22, then it moves to usage credits. That free window is two weeks to run it on real work before the meter starts.
+Fable 5 is free on Pro, Max, Team and seat-based Enterprise until June 22; then it moves to usage credits. That free window is two weeks to run it on real work before the meter starts.
 
 <DoDont
   do={[
@@ -464,7 +464,7 @@ If you are testing too, tell me what broke. That is the part no launch post will
 
 ### Is Claude Fable 5 the same model as Claude Mythos 5?
 
-Yes. Anthropic confirms they share the same underlying model. The difference is the safeguards: Fable 5 is the general-release build that silently falls back to Opus 4.8 on flagged topics, Mythos 5 runs with some safeguards lifted and is restricted to vetted cyberdefense partners through Project Glasswing.
+Yes. Anthropic confirms they share the same underlying model. The difference is the safeguards: Fable 5 is the general-release build that silently falls back to Opus 4.8 on flagged topics, while Mythos 5 runs with some safeguards lifted and is restricted to vetted cyberdefense partners through Project Glasswing.
 
 ### How much does Claude Fable 5 cost?
 

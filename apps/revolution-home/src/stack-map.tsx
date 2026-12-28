@@ -22,7 +22,7 @@ import type { ObjName } from './data/objects';
 type Part = { cat: string; pic: ObjName; h: string; p: string };
 const PARTS: Part[] = [
   { cat: 'Build and host', pic: 'layers', h: 'Where buyers land', p: 'The site, the landing pages and the small apps around them, with sign-in and payments on hosted services.' },
-  { cat: 'Data and analytics', pic: 'bars', h: 'What buyers do', p: 'Which pages they read, where they drop off and what breaks. Counted only after they say yes to cookies.' },
+  { cat: 'Data and analytics', pic: 'bars', h: 'What buyers do', p: 'Which pages they read, where they drop off and what breaks. Counted only after they accept cookies.' },
   { cat: 'AI models and agents', pic: 'keys', h: 'Who writes the first draft', p: 'Agents research each account and write the first draft. Each model gets the job it does best.' },
   { cat: 'GTM and CRM', pic: 'funnel', h: 'Where deals move', p: 'Outreach goes out in small batches to accounts that fit. Every deal has one owner and one next step.' },
 ];
@@ -40,7 +40,7 @@ export function StackMap({ tools, Mark }: { tools: { n: string; cat: string }[];
           <div className="st-hub">
             <span className="st-hub__ring" aria-hidden="true"><Obj n="ball" /><i className="st-port st-port--tl" /><i className="st-port st-port--tr" /><i className="st-port st-port--bl" /><i className="st-port st-port--br" /></span>
             <p className="st-hub__n">{tools.length} tools</p>
-            <p className="st-hub__p">Agents draft. I approve. Nothing reaches a buyer before that.</p>
+            <p className="st-hub__p">Agents draft, and I approve everything before a buyer sees it.</p>
           </div>
           {WIRES.map(([at, what]) => (
             <span key={at} className={`st-wire st-wire--${at}`} aria-hidden="true"><b>{what}</b><i className="st-dot" />{at === 'br' && <i className="st-arrow" />}</span>

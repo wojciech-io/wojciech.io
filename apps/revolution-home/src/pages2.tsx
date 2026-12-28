@@ -66,7 +66,7 @@ export function CasesPage() {
       </section>
       <Cases full />
       <section className="wrap y-sec">
-        <div className="y-sec__top"><h2 className="h2">One result <mark>per company</mark></h2><p>Every number comes from the CV.</p></div>
+        <div className="y-sec__top"><h2 className="h2">One result <mark>per company</mark></h2><p>Every number comes from my CV.</p></div>
         <div className="y-cases">
           {cards.map((x) => (
             <a key={x.key} className="y-case" href={hrefOfRole(x.key)} {...tag('Case', `cases_grid_${x.key}`)}>

@@ -1,6 +1,6 @@
 ---
 title: "Building a booking engine for a market nobody else wanted"
-description: "Niche campsite operators needed calendar, pricing, and SMS. Generic platforms over-engineered everything else. So I built what they actually needed."
+description: "Niche campsite operators needed a calendar, pricing, and SMS. Generic platforms over-engineered everything else. So I built what they actually needed."
 publishedAt: "2025-12-08"
 tags:
   - Product
@@ -14,19 +14,19 @@ featured: false
 draft: false
 tldr:
   - "Niche booking markets are underserved because generic platforms over-engineer the wrong things"
-  - "Core insight: campsite operators need calendar, pricing, and SMS confirmation: nothing else matters at launch"
-  - "Built mobile-first because 80%+ of campsite searches happen on phone, often at the gate"
-  - "Revenue model is transaction fee, not SaaS subscription: aligns incentives with operators"
+  - "Core insight: campsite operators need a calendar, pricing, and SMS confirmation; nothing else matters at launch"
+  - "Built mobile-first because 80%+ of campsite searches happen on a phone, often at the gate"
+  - "The revenue model is a transaction fee rather than a SaaS subscription, which aligns incentives with operators"
 faq:
   - q: "Why build a booking engine for campsites?"
     a: "Most bookings came by phone or through a portal that takes 15 to 18% per reservation. Large booking systems were too complex for a small campsite with 40 pitches."
   - q: "Should campsite guests pay in full when they book?"
     a: "A small deposit online and the rest on arrival worked best. Full prepayment lowered conversion, and booking with no payment led to problems with cancellations."
   - q: "Why confirm a booking by SMS?"
-    a: "In my tests 94% of text messages were opened within 2 minutes, against 34% of emails within 10 minutes. That matters when the message carries the gate code and the pitch number."
+    a: "In my tests, 94% of text messages were opened within 2 minutes, compared to 34% of emails within 10 minutes. That matters when the message carries the gate code and the pitch number."
 ---
 
-The Polish campsite and RV pitch market had a problem: most booking happens by phone or through a booking.com listing that costs the operator 15–18% per reservation. Neither option is good.
+The Polish campsite and RV pitch market had a problem: most bookings happen by phone or through a Booking.com listing that costs the operator 15 to 18% per reservation. Neither option is good.
 
 Phone bookings are lost revenue (no late-night inquiries, no searchability, no upsell). [Booking.com](https://www.booking.com/) works for hotels; it's expensive overkill for a 40-pitch campsite with a picnic table and a composting toilet.
 
@@ -34,37 +34,37 @@ So I built a vertical booking engine specifically for this gap.
 
 ## Product constraints that shaped the build
 
-**Operators are not tech-native.** The admin interface needed to work on a Samsung Galaxy running Chrome in a campsite's wifi signal. No onboarding call, no help docs, no training budget. The UI had to be self-evident.
+**Operators are not tech-native.** The admin interface needed to work on a Samsung Galaxy running Chrome over a campsite's Wi-Fi signal. No onboarding call, no help docs, no training budget. The UI had to be self-evident.
 
-**Guests book on mobile.** Analytics from the first operator's old site showed 82% mobile. The booking flow had to be one-thumb operable: select dates, select pitch, pay, done. No account creation required.
+**Guests book on mobile.** Analytics from the first operator's old site showed 82% mobile. The booking flow had to be usable with one thumb: select dates, select a pitch, pay, done. No account creation required.
 
 **Pricing is irregular.** Campsites have weekend pricing, peak-season pricing, early-bird discounts, last-minute pricing, and per-pitch or per-person pricing depending on the operator. Any generic booking engine either over-simplifies or over-engineers this. I built a flexible pricing matrix that covers the 80% case without requiring a PhD to configure.
 
 ## Technical decisions
 
 <Tabs labels={['Backend', 'Payments', 'Notifications', 'Admin']}>
-  <Fragment slot="0">Postgres with a straightforward availability model: pitch inventory, date blocks, reservations. The core availability check is a simple overlapping intervals query: intentionally simple because it needs to be fast and correct, not clever.</Fragment>
-  <Fragment slot="1">[Stripe](https://stripe.com/), not Przelewy24 or PayU. The developer experience is better and international card coverage matters for tourist traffic. Polish card acceptance is complete through Stripe.</Fragment>
-  <Fragment slot="2">SMS via [Twilio](https://www.twilio.com/). In testing, email confirmation had a 34% open rate within 10 minutes. SMS had a 94% open rate within 2 minutes. For a booking confirmation with gate code and pitch number, that difference matters operationally.</Fragment>
+  <Fragment slot="0">Postgres with a straightforward availability model: pitch inventory, date blocks, and reservations. The core availability check is an overlapping-intervals query, kept intentionally simple because it needs to be fast and correct, not clever.</Fragment>
+  <Fragment slot="1">[Stripe](https://stripe.com/), not Przelewy24 or PayU. The developer experience is better and international card coverage matters for tourist traffic. Polish cards are fully supported through Stripe.</Fragment>
+  <Fragment slot="2">SMS via [Twilio](https://www.twilio.com/). In testing, email confirmation had a 34% open rate within 10 minutes. SMS had a 94% open rate within 2 minutes. For a booking confirmation with the gate code and pitch number, that difference matters in practice.</Fragment>
   <Fragment slot="3">Simple CRUD interface with a visual availability calendar. Most-used views: today's arrivals, this week's calendar, and the pricing editor. Everything else is secondary.</Fragment>
 </Tabs>
 
 ## What I'd change
 
-The online payment adoption was lower than expected in the first cohort of operators. Polish campsite guests are used to paying at arrival. The conversion rate on full prepayment was acceptable; the conversion rate on "reserve now, pay on arrival" was significantly higher but created cancellation headaches.
+Online payment adoption was lower than expected in the first cohort of operators. Polish campsite guests are used to paying on arrival. The conversion rate on full prepayment was acceptable; the conversion rate on "reserve now, pay on arrival" was significantly higher but created cancellation headaches.
 
-A better holdback model: small deposit online, balance at arrival: would have been the right product decision from day one. I added it in the third month.
+A better holdback model, with a small deposit online and the balance on arrival, would have been the right product decision from day one. I added it in the third month.
 
 ## The niche market lesson
 
 <KeyTakeaway title="Niche is not small">
-Niche markets are not small markets. Camping in Poland is a growing category with a structural gap in booking infrastructure. The total market isn't tiny: it's just unserved. The right approach is to do less, correctly. A niche platform can do three things extremely well and win because the alternatives do thirty things adequately.
+Niche markets are not small markets. Camping in Poland is a growing category with a structural gap in booking infrastructure. The total market isn't tiny; it's just unserved. The right approach is to do less, correctly. A niche platform can do three things extremely well and win because the alternatives do thirty things adequately.
 </KeyTakeaway>
 
 <BeforeAfter
   label="Payment model evolution"
-  before={{ title: "Full prepayment", body: "Higher trust signal, lower conversion. Polish campsite guests are used to paying at arrival. Cancellation handling was clean but volume was weak." }}
-  after={{ title: "Deposit + balance at arrival", body: "Small deposit online, rest on site. Higher conversion, slight cancellation risk, but operationally better for both sides. Should have shipped this on day one." }}
+  before={{ title: "Full prepayment", body: "Higher trust signal, lower conversion. Polish campsite guests are used to paying on arrival. Cancellation handling was clean but volume was weak." }}
+  after={{ title: "Deposit + balance at arrival", body: "Small deposit online, the rest on site. Higher conversion with a slight cancellation risk, but operationally better for both sides. Should have shipped this on day one." }}
 />
 
 ---

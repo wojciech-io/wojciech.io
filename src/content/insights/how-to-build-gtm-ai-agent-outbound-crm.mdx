@@ -42,11 +42,11 @@ Just Claude Code, a handful of [MCP](https://modelcontextprotocol.io) tools, a w
 
 But it has limits that matter for the way I work:
 
-- You're buying enrichment credits, not intelligence. Clay routes data through third-party providers: [Clearbit](https://clearbit.com/), [Apollo](https://www.apollo.io/), LinkedIn scrapers: and bills per row. The LLM reasoning layer is thin.
+- You're buying enrichment credits, not intelligence. Clay routes data through third-party providers ([Clearbit](https://clearbit.com/), [Apollo](https://www.apollo.io/), LinkedIn scrapers) and bills per row. The LLM reasoning layer is thin.
 - The visual pipeline is powerful but brittle. Complex logic becomes hard to inspect, version, or hand off.
 - It doesn't write. You can pull data into a variable and inject it into a template, but the actual reasoning about *why this prospect matters for this account at this moment* isn't there.
 
-Claude Code: specifically the agent loop via the SDK, with MCP tools wired in: lets me build something different: a system that **reads context, reasons about fit, writes copy, and updates records**, all in one pass. The intelligence is the product, not the infrastructure.
+Claude Code (specifically the agent loop via the SDK, with MCP tools wired in) lets me build something different: a system that **reads context, reasons about fit, writes copy, and updates records**, all in one pass. The intelligence is the product, not the infrastructure.
 
 ---
 
@@ -54,7 +54,7 @@ Claude Code: specifically the agent loop via the SDK, with MCP tools wired in: l
 
 The system has four components that work together:
 
-### Layer 1: CLAUDE.md: the operator brief
+### Layer 1: CLAUDE.md, the operator brief
 
 Every Claude Code agent session starts by reading `CLAUDE.md`. This is not documentation. It's the briefing file: the equivalent of what you'd give a junior SDR on their first day, except it's read by the model on every run.
 
@@ -68,15 +68,15 @@ Mine includes:
 
 The CLAUDE.md is the most important file in the system. It's where operator judgment gets encoded so the model doesn't have to guess.
 
-### Layer 2: MCP tools: the data access layer
+### Layer 2: MCP tools, the data access layer
 
 I run four MCP servers in the stack:
 
-**Web search** (via Brave MCP or Exa MCP): for real-time company research, funding news, job postings, recent content. This replaces the "waterfall enrichment" step in Clay.
+**Web search** (via Brave MCP or Exa MCP): for real-time company research, funding news, job postings, and recent content. This replaces the "waterfall enrichment" step in Clay.
 
-**Browser automation** (via Puppeteer MCP): for pages that block crawlers. LinkedIn company pages, some pricing pages, Glassdoor signals about team size and burn rate.
+**Browser automation** (via Puppeteer MCP): for pages that block crawlers (LinkedIn company pages, some pricing pages, and Glassdoor signals about team size and burn rate).
 
-**Memory / file system** (via the Claude filesystem MCP): for reading and writing client files: the CRM export CSV, the sequence templates, the running log of contacted accounts.
+**Memory / file system** (via the Claude filesystem MCP): for reading and writing client files (the CRM export CSV, the sequence templates, and the running log of contacted accounts).
 
 **Custom scoring MCP** (built in a weekend with the MCP SDK): takes a structured JSON object (company data + ICP criteria) and returns a fit score with reasoning. This was the hardest to build and the most valuable: it gives the agent a consistent scoring rubric across runs.
 
@@ -94,7 +94,7 @@ research/        # per-account research notes`}
   caption="The agent reads these at session start. Every sequence is grounded in actual research."
 />
 
-### Layer 4: The five Skills
+### Layer 4: The five skills
 
 Skills are named sub-tasks the agent can invoke. I have five:
 
@@ -119,7 +119,7 @@ Here's what an actual session looks like when I'm working a new account list:
 2. Run: `claude /enrich clients/acme-corp/new-accounts.csv`
 3. The agent loops through each account: web search → browser scrape if needed → score → write research file → append to enriched CSV
 4. 20 minutes later: enriched CSV with fit scores, priority flags, and a research file for every account above 6
-5. For the top 10: `claude /draft [company] v2`: one at a time, reviewing each draft before committing
+5. For the top 10: `claude /draft [company] v2`, one at a time, reviewing each draft before committing
 6. Log sent sequences with `/log`
 
 Total time for a 50-account list: about 45 minutes of unattended agent work, plus 30 minutes of my review. Equivalent Clay + copywriting workflow: 3–4 hours minimum, and the copy quality isn't comparable.
@@ -132,11 +132,11 @@ The cost model matters. Here's a rough breakdown per 50-account enrichment run:
 
 - Claude API (claude-sonnet-4 at current pricing): ~$2–4 per full run depending on research depth
 - MCP tool calls: Brave Search API is ~$0.003/query; Puppeteer is self-hosted so compute only
-- Custom scoring MCP: minimal, it's just structured JSON in/out
+- Custom scoring MCP: minimal; it's just structured JSON in and out
 
-Compare to Clay: $800–2,400/month for a plan that gives you meaningful enrichment credits plus LLM rows. For my volume and use case, the agent stack runs at roughly 5–10% of that cost, with better output quality on the reasoning and copy layers.
+Compare that to Clay: $800–2,400/month for a plan that gives you meaningful enrichment credits plus LLM rows. For my volume and use case, the agent stack runs at roughly 5–10% of that cost, with better output quality on the reasoning and copy layers.
 
-The tradeoff: it took time to build. Probably 20 hours across the CLAUDE.md, the MCP setup, the Skills, and the scoring tool. For a team without that capacity, Clay is the right answer. For an operator who can invest the build time, this pays back quickly.
+The tradeoff: it took time to build. Probably 20 hours across CLAUDE.md, the MCP setup, the skills, and the scoring tool. For a team without that capacity, Clay is the right answer. For an operator who can invest the build time, this pays back quickly.
 
 ---
 
@@ -173,17 +173,17 @@ If you cannot find LinkedIn or website, log as "Research blocked" and skip.`}
 
 ## The starter pack
 
-The **Claude Code GTM Agent Starter Pack** is a simpler version of this setup that you can run yourself. It's a free folder under the MIT licence: leave your work email on [the pack page](/packs/gtm-agent/) and you get a download link.
+The **Claude Code GTM Agent Starter Pack** is a simpler version of this setup that you can run yourself. It's a free folder under the MIT license: leave your work email on [the pack page](/packs/gtm-agent/) and you get a download link.
 
 It has its own five commands, so the names differ from the ones above:
 
 - `/find-accounts` finds companies that fit your profile and scores them, with a source for every signal
 - `/check-accounts` opens the sources again and marks each company PASS, HOLD or DROP
 - `/write-emails` drafts the first email for every company that passed
-- `/write-follow-ups` drafts the second and third email
+- `/write-follow-ups` drafts the second and third emails
 - `/research-person` prepares one page about one person before a call
 
-You also get the CLAUDE.md, templates for your customer profile, a finished example with invented companies, and a script that checks the results. The pack searches with the web search built into Claude Code, so you don't connect any MCP servers. My scoring MCP and the CRM connection are not in it.
+You also get the CLAUDE.md, templates for your customer profile, a finished example with fictional companies, and a script that checks the results. The pack uses the web search built into Claude Code, so you don't connect any MCP servers. My scoring MCP and the CRM connection are not in it.
 
 It's designed for GTM operators who want to build this themselves rather than wait for a SaaS wrapper to charge $400/month for it.
 
@@ -192,7 +192,7 @@ You need:
 - Python 3.9 or newer, for the script that checks the results
 - To know your own ICP well enough to describe it in four short files
 
-If those three things are true, you can have a working research and outreach agent running in an afternoon.
+If all three are in place, you can have a working research and outreach agent running in an afternoon.
 
 ---
 

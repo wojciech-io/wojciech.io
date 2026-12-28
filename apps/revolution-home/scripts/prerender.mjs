@@ -127,6 +127,8 @@ const cleanRoot = (extra) => {
   root.querySelectorAll('[data-rev-demo][data-ready]').forEach((e) => e.removeAttribute('data-ready'));
   root.querySelectorAll('.me.is-on').forEach((e) => e.classList.remove('is-on'));
   root.querySelectorAll('.in').forEach((e) => e.classList.remove('in'));
+  // contact.tsx loads the next question's pictures for the theme in use; the page itself is for both themes
+  root.querySelectorAll('.c-ob img').forEach((e) => { e.setAttribute('loading', 'lazy'); e.removeAttribute('fetchpriority'); });
   root.querySelectorAll('[style]').forEach((e) => {
     for (const p of ['--px', '--py', '--sc', '--tx', '--ty']) e.style.removeProperty(p);
     if (!e.getAttribute('style')) e.removeAttribute('style');

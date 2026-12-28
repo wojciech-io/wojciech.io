@@ -60,9 +60,9 @@ export const SITE = 'https://wojciech.io';
 export const BASE = '/revolution';
 export const INDEX = {
   title: 'Revenue problems I fix for B2B teams · Wojciech Luszczynski',
-  description: 'Six problems B2B revenue teams bring to me, from leads that go cold to a CRM nobody trusts. Each page says what I build and what proves it.',
+  description: 'Six problems B2B revenue teams bring to me, from leads that go cold to a CRM nobody trusts. Each page shows what I build and the proof behind it.',
   h1: 'What is broken?',
-  lede: 'Pick the problem that costs you the most. Each page shows what I build for it, a screen on sample data and the questions buyers ask before a call.',
+  lede: 'Pick the problem costing you the most. Each page shows what I build, an interactive view with sample data, and the questions buyers ask before a call.',
   crumb: 'Solutions',
 };
 
@@ -74,15 +74,15 @@ export const CAL = 'https://cal.com/wojciech-luszczynski/30-minutes';
 export const bookHref = (slug: string): string => `${CAL}?metadata%5Bproblem%5D=${slug}`;
 
 const CASE = {
-  handoff: { kind: 'Case', title: 'Form-to-CRM handoff', status: 'In use', line: 'One submission ends as one CRM record with one owner.', href: 'work/form-to-crm-handoff.html' },
-  funnel: { kind: 'Case', title: 'Ecommerce funnel diagnosis', status: 'Delivered', line: 'The first test goes on the step from product page to basket.', href: 'work/ecommerce-funnel-diagnosis.html' },
+  handoff: { kind: 'Case', title: 'Form-to-CRM handoff', status: 'In use', line: 'Each submission becomes one CRM record with one owner.', href: 'work/form-to-crm-handoff.html' },
+  funnel: { kind: 'Case', title: 'Ecommerce funnel diagnosis', status: 'Delivered', line: 'The first test targets the step from product page to cart.', href: 'work/ecommerce-funnel-diagnosis.html' },
   engine: { kind: 'Case', title: 'Multichannel data engine', status: 'In use', line: 'Every report reads one mapping. A late feed stays in its own lane.', href: 'work/multichannel-data-engine.html' },
   landing: { kind: 'Case', title: 'Industry landing pages', status: 'Documented rollout', line: 'Each segment has its own page, measured the same way.', href: 'work/industry-landing-pages.html' },
   migration: { kind: 'Case', title: 'Website migration', status: 'Documented rollout', line: 'Every old URL has a live successor, released in batches.', href: 'work/website-migration.html' },
 } satisfies Record<string, ProofItem>;
 const APP = {
   relora: { kind: 'App', title: 'Relora', status: 'Live demo · sample data', line: 'Shows who is waiting for your reply and drafts the answer from your notes.', href: 'app.html?app=relora' },
-  leadReview: { kind: 'App', title: 'Vetta', status: 'Prototype · made-up enquiries', line: 'An agent drafts the reply. Nothing reaches the CRM until a person approves it.', href: 'apps/vetta.html' },
+  leadReview: { kind: 'App', title: 'Vetta', status: 'Prototype · made-up inquiries', line: 'An agent drafts the reply. Nothing reaches the CRM until a person approves it.', href: 'apps/vetta.html' },
   adsai: { kind: 'App', title: 'Spendra', status: 'Live demo · fictional data', line: 'See where the budget leaks and what to pause.', href: 'app.html?app=spendra' },
   growth: { kind: 'App', title: 'Dacapo', status: 'Prototype · sample data', line: 'Why a return rate fell, by channel and mix.', href: 'app.html?app=dacapo' },
   woody: { kind: 'App', title: 'Woody', status: 'Prototype · sample data', line: 'Drafts in the brand voice, held until a person approves.', href: 'app.html?app=woody' },
@@ -95,7 +95,7 @@ export const SOLUTIONS: Solution[] = [
     n: '01',
     slug: 'leads-go-cold',
     label: 'Leads go cold',
-    menu: 'Replies drafted before the lead cools',
+    menu: 'Replies drafted before leads go cold',
     title: 'Leads go cold after the first call · Wojciech Luszczynski',
     description: 'Why B2B leads stop replying after the first call, and the system that gives every lead an owner and a drafted reply the same hour.',
     h1: 'Leads go cold after the first call',
@@ -109,7 +109,7 @@ export const SOLUTIONS: Solution[] = [
       revops: 'Owner rules, reply deadlines and the approval step live in the CRM.',
     },
     where: {
-      h: 'Where the lead stops replying',
+      h: 'Why leads stop replying',
       items: [
         ['A form with no owner', 'The request arrives in a shared inbox. Everyone sees it, so nobody answers it.'],
         ['Call notes outside the CRM', 'The next step lives in your notebook or your head. The record says nothing happened.'],
@@ -143,7 +143,7 @@ export const SOLUTIONS: Solution[] = [
     h1: 'Your ad budget leaks',
     lede: 'See every day which campaign to pause.',
     question: 'We spend more on ads every quarter. Which part of it brings pipeline?',
-    build: 'Spend tied to CRM pipeline, campaign by campaign. A daily view names the campaign to pause and the money it frees.',
+    build: 'Spend tied to CRM pipeline, campaign by campaign. A daily view flags which campaign to pause and how much budget it frees.',
     roles: {
       founder: 'You see pipeline per euro spent, campaign by campaign.',
       sales: 'You see which campaigns send leads that book calls, and which send noise.',
@@ -171,7 +171,7 @@ export const SOLUTIONS: Solution[] = [
     faq: [
       ['How do I know which ad campaigns bring pipeline, not just clicks?', 'Give every lead the campaign ID at the form and keep it on the CRM record through every stage. Then pipeline per campaign is a standard CRM report. Without that ID, platform conversions and CRM deals will never match.'],
       ['Why does Google Ads report more conversions than my CRM?', 'The platform counts its own conversions in its own window, often including people who never became leads. The CRM counts records. Both can be correct and still disagree, so decide which one answers which question.'],
-      ['Do I need a data warehouse for this?', 'Not at the start. A small reporting model over the ad platform and the CRM is enough for one team. A warehouse makes sense when several teams need the same data.'],
+      ['Do I need a data warehouse for this?', 'You do not need one to start. A small reporting model across the ad platform and the CRM is enough for one team. A warehouse makes sense when several teams need the same data.'],
     ],
   },
   {
@@ -209,30 +209,30 @@ export const SOLUTIONS: Solution[] = [
     extra: {
       t: 'prose',
       kick: 'During a migration',
-      h: 'Keep the funnel through a new site',
+      h: 'Keep funnel tracking on a new site',
       x: [
         'A redesign changes URLs, templates and forms at once. When tracking breaks with them, the funnel goes dark in the weeks you most need it.',
-        'In the website migration case, every old URL got a live successor and pages went live in batches, each one checked before the next.',
+        'In the website migration case, every old URL mapped to a live replacement and pages launched in batches, each checked before the next.',
       ],
       link: ['Read the migration case', 'work/website-migration.html'],
     },
     faq: [
       ['How do I find where B2B website visitors drop off?', 'Define one event per step, from landing to demo request, and count each step for the same period. The step with the largest relative drop is the first test. Fixing three steps at once hides which change worked.'],
-      ['Should I test the landing page or the form first?', 'Test the step with the biggest drop in your own data. If most people leave before the form, the page is the problem. If they start the form and leave, the form is.'],
+      ['Should I test the landing page or the form first?', 'Start with whichever step drops the most people in your data. If visitors leave before the form, fix the page; if they quit mid-form, fix the form.'],
       ['How do I keep the funnel intact during a website migration?', 'Map every old URL to a successor and release pages in batches. Check forms and tracking on each batch before the next one goes live.'],
     ],
   },
   {
     n: '04',
     slug: 'nobody-trusts-the-number',
-    label: 'Nobody trusts the number',
+    label: 'Nobody trusts the numbers',
     menu: 'Every team reads the same pipeline',
     title: 'One pipeline number everyone trusts · Wojciech Luszczynski',
     description: 'One reporting model over ads, analytics and CRM, with dated snapshots, so every team brings the same number.',
-    h1: 'Nobody trusts the number',
+    h1: 'Nobody trusts the numbers',
     lede: 'Ads, analytics and CRM in one report.',
     question: "Marketing, sales and finance each bring a different number to Monday's meeting.",
-    build: 'One reporting model over ads, analytics and CRM. A late feed is marked, never mixed in.',
+    build: 'One reporting model across ads, analytics, and CRM. A late feed is flagged, never mixed in.',
     roles: {
       founder: 'One number per question, with its date. Monday starts at the decision.',
       sales: 'Pipeline in the review matches pipeline in the CRM.',
@@ -282,7 +282,7 @@ export const SOLUTIONS: Solution[] = [
     },
     where: {
       h: 'How a CRM gets messy',
-      x: 'Every form, import and integration writes to the CRM in its own way. One sends the company name, another the domain, a third only an email. A year later the same company sits in the CRM three times, with three owners.',
+      x: 'Every form, import, and integration writes to the CRM differently. One sends only an email. Another sends a domain or company name, so a year later the same company sits in three records with three owners.',
     },
     builds: {
       h: 'What I build',
@@ -297,7 +297,7 @@ export const SOLUTIONS: Solution[] = [
     proof: [CASE.handoff, { kind: 'Checklist', title: 'Form-to-CRM handoff audit', status: 'Free checklist', line: 'Check one form in an afternoon: source, owner and response clock.', href: 'https://wojciech.io/resources/form-to-crm-handoff-audit/' }],
     faq: [
       ['Should we migrate to a new CRM or clean the one we have?', 'Clean the one you have unless it cannot model how you sell. Migration moves the mess to a new tool. Fix ownership, stages and the field map first, then decide.'],
-      ['How do duplicates get into a CRM?', 'Each form, import and integration creates records its own way. Without one matching rule, the same company arrives three times. Fix the entry points, then merge what is already there.'],
+      ['How do duplicates get into a CRM?', 'Every form, import, and integration creates records differently. Without one matching rule, the same company gets added three times. Fix the entry points first. Then merge the duplicates.'],
       ['What is a form-to-CRM handoff check?', 'Send one test submission through each form and check that every field reaches the right CRM field. The record must get an owner and the tracking event must fire.'],
     ],
   },
@@ -311,7 +311,7 @@ export const SOLUTIONS: Solution[] = [
     h1: 'A tool your team can run',
     lede: 'A small app built on your own data.',
     question: 'We need a tool that fits how we work, and IT has no time for it this year.',
-    build: 'A small app on your own data, with an approval step where it matters. Your team runs it after handover.',
+    build: 'A small app on your own data, with an approval step where it matters. Your team runs it after handoff.',
     roles: {
       founder: 'One screen for the decision you make every week, run by your team.',
       sales: 'A queue of who to call and why, inside the tools you already use.',
@@ -328,14 +328,14 @@ export const SOLUTIONS: Solution[] = [
         'A scope of one decision and one screen',
         'Data from the tools you already pay for',
         'An approval step before anything leaves the company',
-        'A handover with code, docs and tests',
+        'A handoff with code, docs and tests',
       ],
     },
     screen: { app: 'woody', view: 'review', cap: 'Woody, a content tool I built, holds every draft until a person approves it.' },
     proof: [APP.relora, APP.adsai, APP.growth, APP.woody, APP.growthhub],
     extra: {
       t: 'keep',
-      kick: 'After handover',
+      kick: 'After handoff',
       h: 'What you keep',
       items: ['The code, in your repository', 'Documentation and tests', 'One owner on your side', 'Fractional support, only if you want it'],
     },

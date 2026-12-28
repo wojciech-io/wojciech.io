@@ -7,7 +7,7 @@ import type { PreviewLocaleKey } from './revolution-i18n/locales';
  */
 export const ROOT_DESCRIPTIONS: Record<string, Record<PreviewLocaleKey, string>> = {
   'about.html': {
-    en: 'Twenty years in marketing, growth and GTM, from city communications to B2B SaaS. Roles, companies and what I do now.',
+    en: 'Twenty years in marketing and GTM, from city communications to B2B SaaS. Browse my roles by company and see what I work on today.',
     pl: 'Dwadzieścia lat w marketingu i GTM: od urzędu miasta po B2B SaaS. Zobacz, w jakich firmach pracowałem i czym zajmuję się teraz.',
     de: 'Zwanzig Jahre Marketing, Growth und GTM, von der Stadtverwaltung bis zu B2B-SaaS. Stationen, Unternehmen und meine Arbeit heute.',
     es: 'Veinte años en marketing, growth y GTM, de la comunicación municipal al SaaS B2B. Puestos, empresas y lo que hago ahora.',
@@ -18,7 +18,7 @@ export const ROOT_DESCRIPTIONS: Record<string, Record<PreviewLocaleKey, string>>
     ar: 'عشرون عامًا في التسويق والنمو وGTM، من المكتب الصحفي للبلدية إلى شركات B2B SaaS في خمسة أسواق. المناصب والشركات والأدوات وما أعمل عليه اليوم.',
   },
   'cases.html': {
-    en: 'Companies I worked for and systems I built: what was broken, what I changed and what can be checked.',
+    en: 'Case studies of companies I worked for and systems I built: what was broken, what I changed, and what results can be checked.',
     pl: 'Firmy, w których pracowałem, i systemy sprzedaży oraz marketingu, które zbudowałem: co nie działało, co zmieniłem i co da się sprawdzić.',
     de: 'Unternehmen, für die ich gearbeitet habe, und Systeme, die ich gebaut habe: was nicht lief, was ich geändert habe und was sich prüfen lässt.',
     es: 'Empresas en las que trabajé y sistemas que construí: qué problema había, qué cambié en cada proyecto y qué se puede comprobar.',
