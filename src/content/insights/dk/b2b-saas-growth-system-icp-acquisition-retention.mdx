@@ -1,6 +1,6 @@
 ---
 title: "Når stifterens salg ikke længere skalerer"
-description: "Stifteren lukker handlerne, indtil det ikke går længere. Så skal der et system til. Her er det, jeg byggede, fra klar ICP over anskaffelse til fastholdelse."
+description: "Stifteren lukker handlerne, indtil det ikke går længere. Så skal der et system til. Her er det, jeg byggede, fra klar ICP over kundeanskaffelse til fastholdelse."
 publishedAt: "2025-08-18"
 tags:
   - GTM
@@ -16,13 +16,13 @@ coverImage: "/images/insights/b2b-saas-growth-system-icp-acquisition-retention.w
 featured: false
 draft: false
 tldr:
-  - "Infrastruktur til vækst før PMF er spild, efter PMF er den gearing"
+  - "Infrastruktur til vækst før PMF er spild. Efter PMF virker den som en løftestang"
   - "Det første system er altid det, der ligger tættest på omsætningen. Finpuds ikke toppen af tragten, før konverteringen virker"
-  - "En klar ICP er en forudsætning, ikke en luksus. Alle senere valg afhænger af den"
+  - "En klar ICP er en forudsætning. Alle senere valg afhænger af den"
   - "Et forbundet system betyder, at det ene trin leverer til det næste, uden manuelle overleveringer"
 faq:
   - q: "Hvad gør man, når salg drevet af stifteren holder op med at skalere?"
-    a: "Lav det, stifteren ved, om til regler, som teamet kan gentage: hvem den rigtige kunde er, hvilke kanaler der bringer dem ind, og hvad en ny kunde skal gøre i de første to uger."
+    a: "Lav det, stifteren ved, om til regler, som teamet kan gentage: hvem de rigtige kunder er, hvilke kanaler der skaffer dem, og hvad en ny kunde skal gøre i de første to uger."
   - q: "Hvordan definerer man en ICP ud fra rigtige data?"
     a: "Tal med kunder, gå vundne og tabte handler igennem, og se på kunderne med den højeste livstidsværdi. Her tog det tre uger og gav to niveauer: virksomheder at gå efter og virksomheder at betjene, når de selv kommer."
   - q: "Hvordan aktiverer man kunder uden et opkald fra stifteren?"
@@ -38,12 +38,12 @@ Hver virksomhed i vækst rammer det samme punkt: den vækst, stifteren selv drev
 
 Overgangen er svær, fordi den kræver, at tavs viden (hvem den rigtige kunde er, hvilket budskab der rammer, hvornår man følger op) bliver til tydelige regler, som et team kan køre ens hver gang. Jeg har skrevet om CRM-siden i [hvorfor CRM først slår prompts først](/dk/insights/crm-first-ai-adoption/) og om principperne bag i [artiklen om omsætningssystemer](/dk/insights/b2b-revenue-system-design-operator-framework/).
 
-Dette er det arbejde med arkitekturen, jeg lavede for en virksomhed på netop det punkt.
+Her er det arkitekturarbejde, jeg lavede for en virksomhed på netop det punkt.
 
 <Steps
   items={[
     { title: 'Klar ICP', meta: '3 uger', body: 'Kundeinterviews, analyse af vundne og tabte handler, kohorteanalyse af kunderne med højest LTV. Resultat: en ICP i to niveauer med tydelige kriterier for scoring.' },
-    { title: 'Arkitektur for anskaffelse', meta: 'Uge 4-5', body: 'Hold kanalerne op mod de kundetyper, de reelt giver. Flyt ressourcerne derefter.' },
+    { title: 'Arkitektur for kundeanskaffelse', meta: 'Uge 4-5', body: 'Hold kanalerne op mod de kundetyper, de reelt giver. Flyt ressourcerne derefter.' },
     { title: 'System til aktivering', meta: 'Uge 5-7', body: 'Erstat aktivering, der hænger på stifteren, med en fast sekvens. Fastsæt grænsen for aktivering ud fra brugsdata.' },
     { title: 'Forbind systemet', meta: 'Uge 7-8', body: 'Lad hvert trin levere til det næste. Nul manuelle valg om, hvor noget skal hen.' },
   ]}
@@ -56,36 +56,36 @@ Virksomheden kom med:
 - En udefineret ICP: kunderne var forskellige på måder, teamet ikke havde analyseret systematisk
 - Blandede kanaler (noget indgående, noget outbound fra stifteren, noget fra partnere) med uklar attribution
 - Ingen struktureret onboarding: aktiveringen afhang af stifteren
-- Et team, der var dygtigt til driften, men ikke havde et vækstsystem at køre
+- Et team, der var dygtigt til driften, men ikke havde et vækstsystem at arbejde efter
 
 Begrænsningen: vi skulle bygge systemer, det nuværende team kunne køre, ikke systemer, der krævede, at man ansatte en VP Growth.
 
 <BeforeAfter
   label="Vendepunktet"
-  before={{ title: "Drevet af stifteren", body: "Relationer driver omsætningen. Aktivering afhænger af opkald fra stifteren. Uklar attribution. Et dygtigt team uden et system at køre.", caption: "Virker frem til PMF, skalerer ikke derefter" }}
-  after={{ title: "Drevet af et system", body: "Leads med ICP-score fordeles automatisk. Grænsen for aktivering kommer fra data. Hvert trin leverer til det næste. Teamet kører systemet.", caption: "Vokser oven på sig selv over 2-3 kvartaler" }}
+  before={{ title: "Drevet af stifteren", body: "Relationer driver omsætningen. Aktivering afhænger af opkald fra stifteren. Uklar attribution. Et dygtigt team uden et system at arbejde efter.", caption: "Virker frem til PMF, skalerer ikke derefter" }}
+  after={{ title: "Drevet af et system", body: "Leads med ICP-score fordeles automatisk. Grænsen for aktivering kommer fra data. Hvert trin leverer til det næste. Teamet kører systemet.", caption: "Giver selvforstærkende effekt over 2-3 kvartaler" }}
 />
 
 ## Trin 1: afklaring af ICP
 
-Før vi byggede noget system, skulle vi vide, hvem vi byggede det til. ICP-analysen tog tre uger: kundeinterviews, analyse af vundne og tabte handler og kohorteanalyse af kunderne med højest LTV.
+Før vi byggede et system, skulle vi vide, hvem vi byggede det til. ICP-analysen tog tre uger: kundeinterviews, analyse af vundne og tabte handler og kohorteanalyse af kunderne med højest LTV.
 
 Resultatet: en ICP i to niveauer.
 
 **Tier 1 (høj ICP):** Virksomhedsprofil, rolle, udløsere (bestemte signaler om, at de var i markedet) og de ord, de selv brugte om problemet. Dette niveau var det klare mål for outbound og målestokken for scoring af indgående leads.
 
-**Tier 2 (kan betjenes):** Virksomhedsprofil, rolle, kriterier for kvalificering. Dette niveau var værd at tage imod, når de selv kom, men ikke værd at bygge outbound-kampagner til.
+**Tier 2 (kan betjenes):** Virksomhedsprofil, rolle, kriterier for kvalificering. Disse kunder var værd at tage imod, når de selv henvendte sig, men ikke værd at bygge outbound-kampagner til.
 
 Alt, der ikke passede til nogen af de to, holdt vi op med at gå efter.
 
-## Trin 2: arkitektur for anskaffelse
+## Trin 2: arkitektur for kundeanskaffelse
 
 Med en klar ICP holdt vi kanalerne op mod de kundetyper, de reelt gav, ikke dem, vi håbede på.
 
 Det viste:
 - Anbefalinger fra partnere gav ofte Tier 1
-- Outbound fra stifteren gav Tier 1 med en middel indsats
-- Indgående (SEO + indhold) gav blandet ICP-kvalitet
+- Outbound fra stifteren gav Tier 1 med en moderat indsats
+- Indgående kanaler (SEO + indhold) gav blandet ICP-kvalitet
 - Betalt annoncering gav mest Tier 2
 
 Ressourcerne fulgte kortlægningen: satse mere på partnerprogrammet, gøre stifterens outbound til noget, hele teamet kan (med sekvenser i [HubSpot](https://www.hubspot.com/)), bygge indholdet om efter søgeord med ICP-intention og sætte annonceringen på pause eller lægge den om.
@@ -99,7 +99,7 @@ Vi erstattede det med en struktureret sekvens:
 1. Oprettelse: automatisk velkomst og en konkret opgave med opsætningen (ikke et generelt "kom i gang")
 2. Dag 3: mail, der afhænger af, om de har løst opgaven (to spor)
 3. Dag 7: gennemgang af brugen; ligger den under grænsen for aktivering, tager en CSM kontakt
-4. Dag 14: mail om nået aktivering eller eskalering
+4. Dag 14: mail om opnået aktivering eller eskalering
 
 Grænsen for aktivering satte produktteamet ud fra brugsdata fra de kunder, der blev længst. Aktivering afhang ikke længere af et opkald, men af at kunden nåede en bestemt tilstand i produktet.
 
@@ -107,24 +107,24 @@ Grænsen for aktivering satte produktteamet ud fra brugsdata fra de kunder, der 
 
 Hvert trin leverer til det næste:
 
-- ICP-score (fra anskaffelsen): valg af spor for aktivering (standard eller ekstra hjælp)
-- Nået aktivering: udløser, at en CSM bliver tildelt
+- ICP-score (fra kundeanskaffelsen): valg af spor for aktivering (standard eller ekstra hjælp)
+- Opnået aktivering: udløser, at en CSM bliver tildelt
 - Brugsdata: sundhedsscore og derefter markering af risiko for at miste kunden
-- Kunde gået: winback-sekvens efter 90 dage
+- Frafalden kunde: winback-sekvens efter 90 dage
 
-Intet trin kræver, at et menneske kigger på et dashboard og beslutter, hvad der så skal ske. Fordelingen er skrevet ned. Mennesker griber ind, når systemet siger, at der er brug for det.
+Intet trin kræver, at et menneske kigger på et dashboard og beslutter, hvad der så skal ske. Reglerne for fordeling er fastlagt. Mennesker griber ind, når systemet siger, at der er brug for det.
 
 ## Sådan ser resultaterne ud
 
-Vækstsystemer er to til tre kvartaler om at vise, at de vokser oven på sig selv. I første kvartal er den synlige forandring som regel mindre kaos: færre ting falder mellem to stole. Det er sjældent hovedtallene, der flytter sig.
+Vækstsystemer er to til tre kvartaler om at vise en selvforstærkende effekt. I første kvartal er den synlige forandring som regel mindre kaos: færre ting falder mellem to stole. Det er sjældent hovedtallene, der flytter sig.
 
 Bedre væksttal følger, når systemet har kørt længe nok til at blive justeret: bedre aktivering (fordi sekvensen er ens hver gang), bedre fastholdelse (fordi risiko bliver opdaget tidligere) og bedre konvertering i outbound (fordi en klar ICP giver bedre målretning).
 
-Arkitekturen er ikke målet. Den er infrastrukturen, der lader teamet køre rigtige eksperimenter på rene data, og det er dér, den egentlige vækst kommer fra.
+Arkitekturen er infrastrukturen, der lader teamet køre rigtige eksperimenter på rene data, og det er dér, den egentlige vækst kommer fra.
 
 <StatRow cols={3}>
-  <Stat value="2-3" label="kvartaler" sub="til effekten bygger oven på sig selv" />
-  <Stat value="90" label="dage" sub="fra kunden går til winback starter" />
+  <Stat value="2-3" label="kvartaler" sub="til effekten bliver selvforstærkende" />
+  <Stat value="90" label="dage" sub="fra kunden falder fra, til winback starter" />
   <Stat value="0" label="manuelle valg om fordeling" sub="systemet klarer alle overleveringer" />
 </StatRow>
 
