@@ -65,3 +65,14 @@ html[lang='ar'] :is(h1, h2, h3, .t-display, .t-h1, .t-h2) { line-height: 1.3; }
   .fnl .q-nlf input[type='email'], .fnl .q-btn { height: 48px; min-height: 48px; }
   .fnl .q-nlf__s { min-height: 0; margin: 0; } .fnl .q-nlf__s:not(:empty) { margin: 8px 0; }
 }
+
+/* iPhone: Safari paints the strip behind its address bar in the colour of the body, so the dark footer ended on a white band.
+   On a phone the end of every page is the dark panel alone (the React pages have the same rule in app.css), and the body takes its colour there, out of sight. */
+@media (max-width: 767px) {
+  @supports (animation-timeline: scroll()) {
+    /* two selectors on purpose: in one rule the minifier folds the timeline into the shorthand, which browsers throw away */
+    body:has(.end--dark) { animation: end-ground linear both; }
+    html > body:has(.end--dark) { animation-timeline: scroll(root); animation-range: calc(100% - 240px) calc(100% - 120px); }
+  }
+}
+@keyframes end-ground { to { background-color: #0E0E0F; } }
