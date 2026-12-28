@@ -14,10 +14,7 @@ const { lang } = Astro.props;
 const t: CompareLabels = compareLabels[lang];
 const meta = LANG_META[lang];
 const at = lang === 'en' ? '' : `/${lang}`;
-/** Where the articles live: under this language, or on the English addresses. */
-const base = t.borrowed ? '' : at;
-
-const all = await getCollection('insights', isLocalePost(t.borrowed ? 'en' : (lang as InsightLocale)));
+const all = await getCollection('insights', isLocalePost(lang as InsightLocale));
 const posts = hubPosts(all);
 const url = `${SITE.url}${at}/compare/`;
 
@@ -48,7 +45,7 @@ const schema = [
       itemListElement: posts.map((post, i) => ({
         '@type': 'ListItem',
         position: i + 1,
-        url: `${SITE.url}${base}/insights/${insightSlug(post)}/`,
+        url: `${SITE.url}${at}/insights/${insightSlug(post)}/`,
         name: post.data.seoTitle ?? post.data.title,
       })),
     },
@@ -67,5 +64,5 @@ const schema = [
   ogImage="/og/pages/insights.png"
   schema={schema}
 >
-  <CompareHub all={all} base={base} intl={meta.intl} t={t} />
+  <CompareHub all={all} base={at} intl={meta.intl} t={t} />
 </Layout>

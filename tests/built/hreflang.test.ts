@@ -66,6 +66,16 @@ describe('hreflang alternates', () => {
     }
   });
 
+  // Without JavaScript too: a crawler reads the list as it is in the file.
+  it.each(['/insights/claude-code-vs-codex/', '/de/insights/claude-code-vs-codex/', '/apps/kade/', '/ar/apps/kade/', '/jp/compare/'])(
+    'the language list on %s links the same page in every language',
+    (path) => {
+      const page = html(path);
+      const listed = new Set([...page.matchAll(/<a\b[^>]*data-lang-switch="[^>]*>/g)].map(([a]) => /href="([^"]+)"/.exec(a)?.[1]));
+      expect(listed).toEqual(new Set(alternates(page).map(([, href]) => pathOf(href))));
+    },
+  );
+
   it('localized content pages preserve the current page in their alternates', () => {
     for (const [, href] of EXPECTED_ABOUT_ALTERNATES) {
       const path = pathOf(href);

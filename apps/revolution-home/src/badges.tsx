@@ -6,12 +6,12 @@ import './badges.css';
 import { type ComponentType, type CSSProperties } from 'react';
 import { certs } from './data/credentials';
 import { markPath } from './brand-marks';
-import { Ph } from './ph';
+import { Ph, type PhName } from './ph';
 import { tag } from './track';
 
 type Shape = 'shield' | 'hex' | 'round' | 'ribbon';
 /** `art`: the words on the badge when the full name is too long for it. `c`, `c2`: top and bottom of the lit fill. */
-interface Look { name: string; art?: string; short: string; shape: Shape; c: string; c2: string; mark?: string }
+interface Look { name: string; art?: string; short: string; shape: Shape; c: string; c2: string; mark?: string; sign?: PhName }
 const LOOKS: Look[] = [
   { name: 'AI Automation Explorer', short: 'Make', shape: 'hex', c: '#A62BE8', c2: '#5B0BA8', mark: 'Make' },
   { name: 'AI in business development', short: 'Google', shape: 'shield', c: '#4285F4', c2: '#1A56C4', mark: 'Google' },
@@ -22,11 +22,11 @@ const LOOKS: Look[] = [
   { name: 'Introduction to Responsible AI', art: 'Responsible AI', short: 'Google Cloud', shape: 'hex', c: '#E88A00', c2: '#A85200', mark: 'Google Cloud' },
   { name: 'Inbound Marketing Certification', art: 'Inbound Marketing', short: 'HubSpot', shape: 'hex', c: '#FF6A45', c2: '#C8391A', mark: 'HubSpot' },
   { name: 'Growth-Driven Design Academy', short: 'HubSpot', shape: 'hex', c: '#FF6A45', c2: '#C8391A', mark: 'HubSpot' },
-  { name: 'Elements of AI Certificate', art: 'Elements of AI', short: 'Helsinki', shape: 'ribbon', c: '#6A65CC', c2: '#3D3A8C' },
-  { name: 'Advanced Growth Series', short: 'Reforge', shape: 'shield', c: '#6C7BE0', c2: '#3B4AA8' },
+  { name: 'Elements of AI Certificate', art: 'Elements of AI', short: 'Helsinki', shape: 'ribbon', c: '#6A65CC', c2: '#3D3A8C', sign: 'graduation-cap' },
+  { name: 'Advanced Growth Series', short: 'Reforge', shape: 'shield', c: '#6C7BE0', c2: '#3B4AA8', sign: 'chart-line-up' },
   { name: 'GA4 Advanced Academy', short: 'Google', shape: 'shield', c: '#EF8A0C', c2: '#B85200', mark: 'GA4' },
-  { name: 'Artificial Intelligence Micro-Certification (AIC)', art: 'Artificial Intelligence', short: 'Product School', shape: 'shield', c: '#4B7BF0', c2: '#1C46B8' },
-  { name: 'Product-Led Growth Micro-Certification (PLGC)', art: 'Product‑Led Growth', short: 'Product School', shape: 'shield', c: '#1E9E6A', c2: '#0C6B46' },
+  { name: 'Artificial Intelligence Micro-Certification (AIC)', art: 'Artificial Intelligence', short: 'Product School', shape: 'shield', c: '#4B7BF0', c2: '#1C46B8', sign: 'brackets-curly' },
+  { name: 'Product-Led Growth Micro-Certification (PLGC)', art: 'Product‑Led Growth', short: 'Product School', shape: 'shield', c: '#1E9E6A', c2: '#0C6B46', sign: 'package' },
   { name: 'Bing Ads Accredited Professional', art: 'Bing Ads Accredited', short: 'Microsoft', shape: 'round', c: '#1B8DE0', c2: '#005094', mark: 'Microsoft' },
 ];
 const SHAPE: Record<Shape, string> = {
@@ -64,7 +64,7 @@ function Art({ l, Mark }: { l: Look; Mark?: ComponentType<{ n: string }> }) {
         <text className="bdg__word" x="60" y="118" textAnchor="middle" fontSize="7.5" fontWeight="700" letterSpacing=".14em">CERTIFIED</text>
       </svg>
       <span className="bdg__name" aria-hidden="true">{name}</span>
-      <span className="bdg__logo">{l.mark === 'Microsoft' ? <MS /> : p ? <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={p} /></svg> : l.mark && Mark ? <Mark n={l.mark} /> : <b>{l.short[0]}</b>}</span>
+      <span className="bdg__logo">{l.mark === 'Microsoft' ? <MS /> : p ? <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d={p} /></svg> : l.mark && Mark ? <Mark n={l.mark} /> : l.sign && <Ph n={l.sign} />}</span>
     </span>
   );
 }

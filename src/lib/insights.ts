@@ -433,7 +433,7 @@ export function localizedInsightIndexAlternates() {
   ];
 }
 
-/** The model comparison hub, in all nine languages. In Danish, Norwegian, Japanese and Arabic it lists the English articles and says so. */
+/** The model comparison hub, in all nine languages, each with its own articles. */
 export function compareAlternates() {
   return [
     { lang: 'x-default', href: 'https://wojciech.io/compare/' },

@@ -101,7 +101,7 @@ const pageCopy: Record<LocaleKey, Record<Exclude<CorePageSlug, 'ai-systems'>, Om
       ],
     },
     "insights": {
-      title: 'AI- und GTM-Insights: Operator Notes',
+      title: 'Artikel über AI, CRM und Vertrieb',
       description: 'Welches KI-Modell sich lohnt, was es kostet und wie du es im Vertrieb einsetzt.',
       eyebrow: 'Insights',
       h1: 'Notizen zu AI und Vertrieb',
@@ -187,7 +187,7 @@ const pageCopy: Record<LocaleKey, Record<Exclude<CorePageSlug, 'ai-systems'>, Om
       ],
     },
     "insights": {
-      title: 'Indsigt i AI og GTM - operatørens noter',
+      title: 'Artikler om AI, CRM og salg',
       description: 'Hvilken AI-model du skal vælge, hvad den koster, og hvordan du bruger den i salg.',
       eyebrow: 'Insights',
       h1: 'Noter om AI og salg',
@@ -273,7 +273,7 @@ const pageCopy: Record<LocaleKey, Record<Exclude<CorePageSlug, 'ai-systems'>, Om
       ],
     },
     "insights": {
-      title: 'Innsikt i AI og GTM - Operator Notes',
+      title: 'Artikler om AI, CRM og salg',
       description: 'Hvilken AI-modell du bør velge, hva den koster, og hvordan du bruker den i salg.',
       eyebrow: 'Innsikt',
       h1: 'Notater om AI og salg',
@@ -359,7 +359,7 @@ const pageCopy: Record<LocaleKey, Record<Exclude<CorePageSlug, 'ai-systems'>, Om
       ],
     },
     "insights": {
-      title: 'AI & GTM Insights · Operator Notes',
+      title: 'AI・CRM・営業の記事一覧',
       description: 'どのAIモデルを選ぶか、いくらかかるか、営業でどう使うか。',
       eyebrow: 'Insights',
       h1: 'AIと営業のノート',
