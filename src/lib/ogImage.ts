@@ -3,6 +3,7 @@ import satori from 'satori';
 import { renderAsync } from '@resvg/resvg-js';
 import { existsSync, readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { MARK } from './brandMark';
 
 /**
  * The share card, 1200 x 630. One studio for all of them: near-black, a title of three lines at most in wojciech-io,
@@ -54,9 +55,8 @@ const MAX_LINES = 3;
 /** Ends a unit that the next one follows without a space. */
 const GLUE = '\u2060';
 
-const MARK = 'M11.4 26h7.6V39.5a4.6 4.6 0 0 0 9.2 0V26h7.6V39.5a4.6 4.6 0 0 0 9.2 0V11.5h7.6V39.5A12.2 12.2 0 0 1 32 48.348A12.2 12.2 0 0 1 11.4 39.5z';
 const uri = (svg: string) => `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
-const TILE = uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="${LIME}"/><path d="${MARK}" fill="${INK}"/></svg>`);
+const TILE = uri(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><rect width="64" height="64" rx="13" fill="${LIME}"/><path d="${MARK}" fill="${INK}"/></svg>`);
 
 type Node = { type: string; props: Record<string, unknown> };
 const box = (style: Record<string, unknown>, children?: unknown): Node => ({ type: 'div', props: { style: { display: 'flex', ...style }, children } });

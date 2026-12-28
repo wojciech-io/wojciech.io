@@ -32,8 +32,7 @@ export function Receipts({ items = RECEIPTS }: { items?: Receipt[] }) {
   return (
     <section className="hs wrap" id="receipts" aria-labelledby="receipts-h">
       <div className="hs__top">
-        <p className="eyebrow">Receipts</p>
-        <h2 className="hs__h2" id="receipts-h">Results from roles I led</h2>
+        <h2 className="hs__h2" id="receipts-h">Results from roles I <mark>led</mark></h2>
         <p className="hs__lede">Each number names the company, the period and the source.</p>
       </div>
       <div className={`hs-rcpts${shown.length === 1 ? ' is-one' : ''}`}>

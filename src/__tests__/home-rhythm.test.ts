@@ -90,6 +90,86 @@ describe('one rhythm between the Home sections', () => {
   });
 });
 
+describe('What is broken, Read more and the stops of the Home (28.12.2026)', () => {
+  const main = read(src, 'main.tsx');
+  const broken = read(src, 'broken.tsx');
+  const css = read(src, 'broken.css');
+  const sections = read(src, 'home-sections.css');
+
+  it('draws the six problems as tiles that link to their pages, with no stage and nothing to open', () => {
+    expect(broken).toMatch(/PROBLEMS\.map\(\(p\) => \(\s*<li key=\{p\.slug\} className="brk-t">/);
+    expect(broken).toMatch(/className="brk-t__go"[^>]*href=\{SOLUTION\(p\.slug\)\}/);
+    expect(broken).not.toMatch(/aria-expanded|brk__st|<button/);
+    expect(broken).toContain('Sample data');
+    // the pair of figures says what it measures, above the figures
+    expect(broken).toMatch(/<p className="brk-t__q">\{p\.ask\}<\/p><dl>/);
+  });
+
+  it('brings the tile under the pointer or the keyboard forward and dims the rest', () => {
+    const hover = css.slice(css.indexOf('@media (hover: hover) and (min-width: 900px)'));
+    expect(hover).toMatch(/\.brk__ts:has\(\.brk-t:hover\) \.brk-t:not\(:hover\), \.brk__ts:has\(\.brk-t:focus-within\)[^{]*\{ opacity: \.5; \}/);
+    // the other five stay readable: dimmed, never blurred
+    expect(css).not.toMatch(/blur\(/);
+    expect(hover).toMatch(/\.brk-t:hover, \.brk-t:focus-within \{[^}]*transform: scale\(1\.0\d+\)/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce[^\n]*transform: none !important/);
+  });
+
+  it('shows AI Espresso once: Read more is three articles and a way to the rest', () => {
+    const reads = main.slice(main.indexOf('const READS'), main.indexOf('function End'));
+    expect(reads).toMatch(/const READS: Post\[\] = \[latest\[0\], latest\[1\], latest\[2\]\]/);
+    expect(reads).not.toMatch(/newsletter|AI Espresso<|library\.html/);
+    expect(reads).toContain("mp('insights.html', 'reads')");
+  });
+
+  it('stops on sections by proximity and never by force', () => {
+    expect(sections).toMatch(/prefers-reduced-motion: no-preference\) \{\s*html:has\(#root \.brk\) \{ scroll-snap-type: y proximity;/);
+    expect(sections).not.toMatch(/scroll-snap-type: y mandatory/);
+    // the stop is measured from the heading, so it never lands under the menu
+    expect(sections).toMatch(/:is\(\.brk, \.hs-proof, \.hs, \.reads\) h2 \{ scroll-snap-align: start; scroll-margin-top: 48px; \}/);
+  });
+});
+
+describe('the four parts of the Home', () => {
+  const main = read(src, 'main.tsx');
+  const sections = read(src, 'home-sections.css');
+  const blocks = main.slice(main.indexOf('function HomeBlocks'));
+
+  it('runs problem, proof, offer, reading in that order', () => {
+    const order = ['<Pipeline', 'className="hs-proof"', 'id="work"', '<Cases />', '<Receipts />', '</div>', '<Paths />', '<People />', '<WrappedPromo', '<Reads />', '<End '];
+    // each one is looked for after the one before it
+    let from = 0;
+    const missing = order.filter((t) => { const i = blocks.indexOf(t, from); if (i >= 0) from = i + t.length; return i < 0; });
+    expect(missing).toEqual([]);
+    // What is broken opens the page after the logos; AI Wrapped is drawn once, in the reading
+    expect(main.match(/<WrappedPromo/g)).toHaveLength(1);
+    expect(main).toMatch(/<Broken ask=.*\/>\s*<HomeBlocks/);
+  });
+
+  it('paints the proof on one grey ground from edge to edge, with paper frames on it', () => {
+    expect(rule(sections, '.hs-proof')).toMatch(/margin-top: var\(--section\); background: var\(--paper-2\)/);
+    expect(rule(sections, '.hs-proof .app')).toMatch(/background: var\(--paper\)/);
+    expect(rule(sections, '.hs-case')).toMatch(/background: var\(--paper\)/);
+    expect(rule(sections, '.hs-proof + .hs')).toMatch(/padding-top: var\(--section\)/);
+    // the band of 27.12 is gone: one section alone no longer changes the ground
+    expect(sections + read(src, 'paths.tsx')).not.toMatch(/hs--band/);
+  });
+
+  it('gives every section heading the marker and no small label above it', () => {
+    for (const f of ['broken.tsx', 'paths.tsx', 'cases.tsx', 'people.tsx', 'receipts.tsx']) {
+      const tsx = read(src, f);
+      expect(tsx, f).toMatch(/<h2 [^>]*>[^<]*<mark>[^<]+<\/mark>[^<]*<\/h2>/);
+      expect(tsx, f).not.toMatch(/className="eyebrow"/);
+    }
+    for (const id of ['paths-h', 'cases-h', 'people-h']) {
+      const key = [...['paths.tsx', 'cases.tsx', 'people.tsx'].map((f) => read(src, f))].join('').match(new RegExp(`id="${id}">(.+?)</h2>`))![1];
+      for (const l of ['pl', 'de', 'es', 'it', 'dk', 'no', 'jp', 'ar']) {
+        const t = JSON.parse(read(root, 'src', 'data', 'revolution-i18n', `${l}.json`)) as Record<string, string>;
+        expect(t[key], `${l}: ${key}`).toMatch(/<mark>[^<]+<\/mark>/);
+      }
+    }
+  });
+});
+
 describe('People on the Home', () => {
   const people = read(src, 'people.tsx');
   const sections = read(src, 'home-sections.css');
