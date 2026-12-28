@@ -9,3 +9,13 @@ export const FILMS: Record<string, FilmVersion[]> = {
   'crm-is-a-mess': ['d'],
   'internal-tool': ['d'],
 };
+
+/* The two lines over each film: what goes wrong, then what changes and the second at which the film shows it. */
+export const LINES: Record<string, { problem: string; fix: string; at: number }> = {
+  'ad-budget-leaks': { problem: 'Two campaigns burn money.', fix: 'One sells. Keep that one.', at: 2.4 },
+  'leads-go-cold': { problem: 'A lead waits for a reply.', fix: 'Now a draft is ready in an hour.', at: 3.3 },
+  'funnel-drops': { problem: 'Everyone gets stuck at one step.', fix: 'Fix it and they move on.', at: 1.4 },
+  'nobody-trusts-the-number': { problem: 'Three tools, three numbers.', fix: 'One report, one number.', at: 2 },
+  'crm-is-a-mess': { problem: 'Duplicates nobody owns.', fix: 'One record, one owner.', at: 3 },
+  'internal-tool': { problem: 'The ready-made tool does not fit.', fix: 'I build one that does.', at: 2 },
+};

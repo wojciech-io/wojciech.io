@@ -73,6 +73,10 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
+- **2026-12-28, two lines on every film.** Without words nobody could tell what a scene stands for. Now one line names the
+  problem from the start and a second one names the fix at the second the film shows it (`LINES` in `data/films.ts`). Both are
+  page text in the site font, on the page colour that fades into the scene: bottom left on a wide window, at the top on a
+  phone. A still shows both. A film now opens on its own first frame, so the ending is not shown before it.
 - **2026-12-28, a problem page opens with a film.** The six still objects gave way to six rendered scenes: a hall where coins
   fall into shredders, carts that turn back, dials that disagree, a phone nobody answers, a card file and a wrench made for one bolt. The words stand on the
   plain page and the scene lies under them from edge to edge, because the scenes are full of detail and no text on them can
