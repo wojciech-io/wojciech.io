@@ -42,11 +42,11 @@ sources:
     checkedAt: "2026-12-27"
 ---
 
-I en SaaS-virksomhed, jeg arbejder med, havde to spørgsmål ikke ét svar. Hvad koster vores software om måneden? Og hvilke væksttal bruger vi, når to værktøjer er uenige? Begge svar lå flere steder på én gang: fakturaer, kortudtog, gamle regneark, annoncekonti, analytics, fakturering.
+I en SaaS-virksomhed, jeg arbejder med, havde to spørgsmål ikke ét svar. Hvad koster vores software om måneden? Og hvilke væksttal bruger vi, når to værktøjer er uenige? Begge svar lå flere steder på én gang: fakturaer, kortopgørelser, gamle regneark, annoncekonti, analyseværktøjer, fakturering.
 
-Jeg byggede ét internt værktøj til hvert. Et register over softwareudgifter, kontrolleret mod månedens bogføring. Og et vækstdashboard, hvor hvert tal har sin kilde og sin definition med. Artiklen handler om reglerne i dem, for reglerne kan flyttes, og koden behøver ikke.
+Jeg byggede ét internt værktøj til hvert. Et register over softwareudgifter, kontrolleret mod månedens bogføring. Og et vækstdashboard, hvor hvert tal har sin kilde og sin definition. Artiklen handler om reglerne i dem, for reglerne kan flyttes, og det behøver koden ikke.
 
-Tallene herunder er illustrative. De viser værktøjernes form, ikke virksomhedens tal.
+Tallene herunder er illustrative. De viser værktøjernes opbygning, ikke virksomhedens tal.
 
 <StatRow cols={4}>
   <Stat value="3 dage" label="fra første commit til et dashboard i drift" sub="illustrativt tal" />
@@ -59,7 +59,7 @@ Tallene herunder er illustrative. De viser værktøjernes form, ikke virksomhede
 
 Hvert værktøj får én række, også de gratis, for en gratis plan med en grænse er en udgift, der venter på at ske. Prisen skrives ind, som den betales: beløb, valuta, periode, fast eller pr. bruger. Registret regner den om til ét månedligt tal. Årsplaner deles med tolv, licenser pr. bruger ganges med antal brugere, en engangsudgift tæller som nul pr. måned, og andre valutaer bruger centralbankens kurs, som opdateres med få timers mellemrum og markeres, når den er forældet.
 
-Hver række siger også, hvor sikker den er. Fast betyder, at der er en faktura. Skøn betyder forbrugsbaseret eller efter hukommelsen. Ukendt betyder, at ingen har fundet fakturaen endnu, og så bliver den stående som ukendt: aldrig et nul, der får totalen til at se færdig ud. Hvert værktøj har en ejer efter rolle og en status: behold, gennemgå, drop, byg selv eller opsagt.
+Hver række angiver også, hvor sikkert beløbet er. Fast betyder, at der er en faktura. Skøn betyder, at beløbet er forbrugsbaseret eller efter hukommelsen. Ukendt betyder, at ingen har fundet fakturaen endnu, og så bliver den stående som ukendt: aldrig et nul, der får totalen til at se færdig ud. Hvert værktøj har en rolle som ejer og en status: behold, gennemgå, drop, byg selv eller opsagt.
 
 <ThemePair
   light="/images/insights/tool-costs-ledger-light.webp"
@@ -84,13 +84,13 @@ Hver række siger også, hvor sikker den er. Fast betyder, at der er en faktura.
 
 Det er den regel, jeg ville beholde, hvis jeg kun måtte beholde én. En forskel mellem registret og bogføringen er information: flere brugere end sidste måned, en prisændring, en faktura, der kom sent, et værktøj, ingen har opsagt. Hvis bogføringen overskriver registret i stilhed, spørger ingen hvorfor. Derfor deler registret sine linjer i tre: skal forklares, stemmer og afsluttet.
 
-De samme data svarer på andre spørgsmål i andre visninger. Et kort viser hvert værktøj efter område, stiplet dér, hvor beløbet er ukendt. Visningen med dubletter lister værktøjer, der laver det samme, og visningen af, hvem der bruger hvad, viser, hvad hvert team er afhængigt af. Kun firmakonti på en godkendt liste kan logge ind. Serveren kontrollerer hver skrivning, og når en kontrol ikke kan køre, afviser appen forespørgslen.
+De samme data svarer på andre spørgsmål i andre visninger. Et kort viser hvert værktøj efter område, stiplet dér, hvor beløbet er ukendt. Visningen med dubletter lister værktøjer, der gør det samme, og visningen af, hvem der bruger hvad, viser, hvad hvert team er afhængigt af. Kun firmakonti på en godkendt liste kan logge ind. Serveren kontrollerer hver skrivning, og når en kontrol ikke kan køre, afviser appen forespørgslen.
 
 ## Dashboardet: hvert tal har en definition
 
-Vækstdashboardet læser annoncer, webanalyse, fakturering og produktdatabasen ind i daglige tabeller efter dato, kanal og kampagne. Det gemmer ikke personer. E-mailadresser hashes i hukommelsen for at matche poster og bliver aldrig skrevet ned.
+Vækstdashboardet læser annoncer, webanalyse, fakturering og produktdatabasen ind i daglige tabeller efter dato, kanal og kampagne. Det gemmer ikke personer. E-mailadresser hashes i hukommelsen for at matche poster og bliver aldrig gemt.
 
-Det er ikke graferne, der får folk til at stole på det. Det er siden med definitioner bag dem. Hver måling har en kilde, en definition, en formel og en note om, hvad den burde stemme med. Åbn et hvilket som helst tal, og du ser, hvor det kom fra.
+Det er ikke graferne, der får folk til at stole på det. Det er siden med definitioner bag dem. Hver måling har en kilde, en definition, en formel og en note om, hvad den burde stemme med. Åbner du et hvilket som helst tal, ser du, hvor det kommer fra.
 
 <ThemePair
   light="/images/insights/tool-costs-growth-dashboard-light.webp"
@@ -111,19 +111,19 @@ Reglerne i det er små, og hver af dem forhindrer ét bestemt forkert tal.
   ]}
   rows={[
     { rule: "Hver kørsel læser de seneste uger igen", why: "En kilde, der sender rettelser en uge senere, og et dashboard, der aldrig opdager det" },
-    { rule: "En ændring i procent vises kun, når begge perioder er fulde", why: "En halv uge, der sammenlignes med en hel og kaldes et fald" },
+    { rule: "En ændring i procent vises kun, når begge perioder er fuldstændige", why: "En halv uge, der sammenlignes med en hel og kaldes et fald" },
     { rule: "Dage, før en kilde startede, er skraverede og ikke tegnet som nul", why: "En kanal, der ser ud til at være vokset ud af ingenting" },
-    { rule: "To kilder, der burde være enige, sammenlignes inden for en fast margen", why: "To tal for det samme, hvor hvert team citerer sit eget" },
+    { rule: "To kilder, der burde være enige, sammenlignes inden for en fast margen", why: "To tal for det samme, hvor hvert team henviser til sit eget" },
     { rule: "En kilde bliver gul efter nogle få manglende opdateringer", why: "En graf, der ser aktuel ud, selv om en datakilde gik i stå i går" },
-    { rule: "En mislykket kørsel prøves først igen og bliver kun en fejl, hvis den bliver ved", why: "Alarmer, som alle lærer at ignorere" },
+    { rule: "En mislykket kørsel prøves først igen og bliver kun en fejl, hvis fejlen fortsætter", why: "Alarmer, som alle lærer at ignorere" },
   ]}
 />
 
-Det kører på en gratis plan, så det er bygget omkring grænserne. Hver kørsel læser én kilde. Kun ændrede rækker skrives. Historikken fyldes op i små portioner over flere kørsler. Første version gik tidligt i drift, og arbejdet derefter var definitioner og kontroller, ikke grafer.
+Det kører på en gratis plan, så det er bygget efter begrænsningerne. Hver kørsel læser én kilde. Kun ændrede rækker skrives. Historikken fyldes op i små portioner over flere kørsler. Første version gik tidligt i drift, og derefter handlede arbejdet om definitioner og kontroller, ikke grafer.
 
 ## Hvem gjorde hvad
 
-Jeg designede begge værktøjer, satte reglerne ovenfor og gennemgik det, der blev bygget. Parallelle Claude Code-sessioner skrev det meste af koden under min ledelse.
+Jeg designede begge værktøjer, fastsatte reglerne ovenfor og gennemgik det, der blev bygget. Parallelle Claude Code-sessioner skrev det meste af koden under min ledelse.
 
 <Callout type="tip" title="Tag skabelonen">
   Registret virker også som regneark. [Registret over SaaS-udgifter](/dk/resources/saas-tool-cost-ledger/) har den månedlige linje pr. værktøj, en kolonne til bogføringen, en kolonne, der viser, om tallene stemmer, og en opsummering, der tæller gættene, med tolv fiktive værktøjer som eksempler. Casen ligger på [Udgiftsregister og vækstdashboard](/dk/work/tool-cost-ledger/).
@@ -146,6 +146,6 @@ Ingen udgifter, omsætning, tilmeldinger eller konverteringsrater fra virksomhed
   ]}
 />
 
-*Værktøjerne, personerne og dataene på skærmbillederne er fiktive, og hvert tal er illustrativt. Jeg genskabte skærmene til artiklen. Reglerne og måden, værktøjerne fungerer på, er ægte.*
+*Værktøjerne, personerne og dataene på skærmbillederne er fiktive, og hvert tal er illustrativt. Jeg genskabte skærmbillederne til artiklen. Reglerne og måden, værktøjerne fungerer på, er ægte.*
 
 **Læs også:** [Design dashboards til den dag, hvor et input kommer for sent](/insights/dashboard-with-late-data/) (på engelsk) · [Fra WordPress til Astro med en editor, teamet kan bruge](/dk/insights/wordpress-to-astro-workers-visual-editor/) · [Hvornår du skal bygge dit GTM-værktøj, og hvornår du bare skal købe et](/dk/insights/gtm-tools-build-vs-buy-decision-framework/)
