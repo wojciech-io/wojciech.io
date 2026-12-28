@@ -60,7 +60,7 @@ export function Career() {
               <p className="cr-lede">{co.lede}</p>
               {brands.length > 0 && <p className="cr-brands">{brands.map((l) => <LogoLink key={l.src} l={l}><Mark l={l} /></LogoLink>)}{role.wordmark && <b translate="no">{role.wordmark}</b>}</p>}
               {ref && <figure><blockquote dir="auto">{ref.text}</blockquote><figcaption>{ref.img && <img src={ref.img} alt="" width="44" height="44" loading="lazy" decoding="async" />}<span><b>{ref.name}</b><small>{ref.role}</small></span></figcaption></figure>}
-              <a className="cr-more" href={hrefOfRole(co.key)} {...tag('Case', `about_role_${co.key}`)}>See the whole job</a>
+              <a className="cr-more" href={hrefOfRole(co.key)} {...tag('Case', `about_role_${co.key}`)}>See the full role</a>
             </div>
             <div className="cr-r">
               {co.stats && <Numbers of={co.stats} />}

@@ -88,7 +88,7 @@ export function CompanyPage() {
       </In>
 
       <In className="wrap q-sec">
-        <Closing h="Is there a system worth fixing?"><a className="q-btn q-btn--ink" href={CAL} target="_blank" rel="noopener" {...book}>Book a call</a><a className="q-btn q-btn--ghost" href="contact.html">Write a brief</a></Closing>
+        <Closing h="Have a system worth fixing?"><a className="q-btn q-btn--ink" href={CAL} target="_blank" rel="noopener" {...book}>Book a call</a><a className="q-btn q-btn--ghost" href="contact.html">Write a brief</a></Closing>
       </In>
     </main>
   );

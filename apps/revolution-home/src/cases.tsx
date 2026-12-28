@@ -12,17 +12,17 @@ type Case = { slug: string; pic: string; t: string; status: string; result: stri
 
 const CASES: Record<string, Case> = {
   handoff: { slug: 'form-to-crm-handoff', pic: 'b2b-crm-revenue-operations-system-guide', t: 'Form-to-CRM handoff', status: 'In use',
-    result: 'One submission ends as one CRM record with one owner.',
+    result: 'Each submission becomes one CRM record with one owner.',
     problem: 'Forms arrive in a shared inbox and nobody knows who owns them.',
-    built: 'One pattern from form field to CRM record, owner and tracking event.' },
+    built: 'One flow from form field to CRM record, owner, and tracking event.' },
   funnel: { slug: 'ecommerce-funnel-diagnosis', pic: 'page-funnel-drops', t: 'Ecommerce funnel diagnosis', status: 'Delivered',
-    result: 'The first test goes on the step from product page to basket.',
+    result: 'The first test targets the step from product page to cart.',
     problem: 'Traffic is fine. Orders are not. Where do people stop?',
     built: 'A step-by-step funnel from product page to order.' },
   engine: { slug: 'multichannel-data-engine', pic: 'page-nobody-trusts-the-number', t: 'Multichannel data engine', status: 'In use',
     result: 'Every report reads one mapping. A late feed stays in its own lane.',
     problem: 'Every channel reports its own number and none of them add up.',
-    built: 'One reporting model over independent feeds, with a run state per source.' },
+    built: 'One reporting model across independent feeds, with a run state per source.' },
   landing: { slug: 'industry-landing-pages', pic: 'resource-page-optimizer', t: 'Industry landing pages', status: 'Documented rollout',
     result: 'Each segment has its own page, measured the same way.',
     problem: 'One product page tries to answer every segment and answers none.',
@@ -34,11 +34,11 @@ const CASES: Record<string, Case> = {
   rebuild: { slug: 'saas-website-rebuild', pic: 'wordpress-to-astro-workers-visual-editor', t: 'Website rebuild with a visual editor', status: 'Live',
     result: 'The team edits on the page, and one approved release goes live.',
     problem: 'Every edit waits for a developer, and the site is slow on phones.',
-    built: 'A static site with an on-page editor, a tested redirect map and releases you can take back.' },
+    built: 'A static site with an on-page editor, a tested redirect map, and releases you can roll back.' },
   ledger: { slug: 'tool-cost-ledger', pic: 'saas-tool-costs-ledger-growth-dashboard', t: 'Tool cost ledger and growth dashboard', status: 'In use',
     result: 'Every tool is one monthly line, checked against the books.',
     problem: 'Nobody knows what our software costs a month, or which growth number is right.',
-    built: 'A cost ledger the books update only after a person applies them, and a dashboard with a definition for every number.' },
+    built: 'A cost ledger that updates only after a person applies the entries, and a dashboard with a definition for every number.' },
 };
 
 /* the three cards per filter, in page order (TRESC-HOME 4.1) */

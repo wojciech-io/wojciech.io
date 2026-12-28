@@ -25,15 +25,15 @@ const Rec = ({ n, children }: { n: string; children: ReactNode }) => <div><b>{n}
 
 const SCENES: Record<string, Scene> = {
   'leads-go-cold': {
-    today: [<div className="brk-g brk-tl"><div><Pill>Demo request</Pill><Pill as="ghost">No reply</Pill></div><p><i /><i /><i /></p></div>, '3 days', 'The customer waits and writes to a competitor.'],
+    today: [<div className="brk-g brk-tl"><div><Pill>Demo request</Pill><Pill as="ghost">No reply</Pill></div><p><i /><i /><i /></p></div>, '3 days', 'The buyer waits, then contacts a competitor.'],
     fixed: [<div className="brk-g brk-tl is-near"><div><Pill>Demo request</Pill><Pill as="lime">Reply</Pill></div><p className="is-one"><i /></p></div>, '1 h', 'From request to reply.'],
   },
   'ad-budget-leaks': {
-    today: [<div className="brk-g brk-cl"><Col v="190" h={15} l="A" /><Col v="280" h={22} l="B" /><Col v="190" h={15} l="C" /></div>, '660', 'Euros a day on three campaigns. Nobody knows which one sells.'],
+    today: [<div className="brk-g brk-cl"><Col v="190" h={15} l="A" /><Col v="280" h={22} l="B" /><Col v="190" h={15} l="C" /></div>, '660', 'Euros a day on three campaigns. Nobody knows which one brings deals.'],
     fixed: [<div className="brk-g brk-cl"><Col v="190" h={15} l="3 deals" dots={3} /><Col v="280" h={22} l="0 deals" lime /><Col v="190" h={15} l="2 deals" dots={2} /></div>, '280', 'Euros a day went to the campaign with no deals. It is paused.'],
   },
   'funnel-drops': {
-    today: [<div className="brk-g brk-fn"><Step l="Page" v="1000" w={100} /><Step l="Form" v="?" w={64} as="open" /><Step l="Sent" v="?" w={48} as="open" /></div>, '?', 'Traffic comes in, enquiries do not. Nobody knows where people leave.'],
+    today: [<div className="brk-g brk-fn"><Step l="Page" v="1000" w={100} /><Step l="Form" v="?" w={64} as="open" /><Step l="Sent" v="?" w={48} as="open" /></div>, '?', 'Traffic comes in, inquiries do not. Nobody knows where people drop off.'],
     fixed: [<div className="brk-g brk-fn"><Step l="Page" v="1000" w={100} /><Step l="Form" v="120" w={64} as="lime" /><Step l="Sent" v="90" w={48} /></div>, '880', 'Out of 1000 people, this many never start the form. Testing starts here.'],
   },
   'nobody-trusts-the-number': {
