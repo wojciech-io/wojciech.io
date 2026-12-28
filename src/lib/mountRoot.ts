@@ -148,10 +148,10 @@ export function pageSchema(source: string, page: string, url: string, text: { he
 
 /** The site's own icons; the preview kept a copy of the same mark under its folder. Arabic has its own manifest, which starts in /ar/. */
 const icons = (ar: string) => [
-  `<link rel="icon" type="image/svg+xml" href="/favicon${ar}.svg?v=12">`,
-  `<link rel="icon" type="image/png" sizes="32x32" href="/favicon${ar}-32x32.png?v=12">`,
-  `<link rel="icon" type="image/x-icon" href="/favicon${ar}.ico?v=12">`,
-  `<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon${ar}.png?v=12">`,
+  `<link rel="icon" type="image/svg+xml" href="/favicon${ar}.svg?v=13">`,
+  `<link rel="icon" type="image/png" sizes="32x32" href="/favicon${ar}-32x32.png?v=13">`,
+  `<link rel="icon" type="image/x-icon" href="/favicon${ar}.ico?v=13">`,
+  `<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon${ar}.png?v=13">`,
   `<link rel="manifest" href="/site${ar}.webmanifest">`,
 ].join('\n');
 

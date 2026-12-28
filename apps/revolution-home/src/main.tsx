@@ -542,7 +542,7 @@ function System() {
 }
 
 /* Mark: the Revolution favicon (lime tile, signature W), as is. */
-function Mk() { return (<i className="logo__mk logo__mk--rev" aria-hidden="true"><img src="/revolution/h/brand/favicon.svg" alt="" width="40" height="40" /></i>); }
+function Mk() { return (<i className="logo__mk logo__mk--rev" aria-hidden="true"><img src="/revolution/h/brand/favicon.svg?v=13" alt="" width="40" height="40" /></i>); }
 
 /* ---------- apps ---------- */
 const APPS: [string, string, string, string, string][] = [

@@ -73,6 +73,10 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
+- **2026-12-28, the site icon runs out through the top edge.** The letter stays and its tall stroke now leaves the tile. On a
+  phone's home screen it is cut deep into lime porcelain, from the same numbers as the flat icon in a tab. Up to 64px it
+  stays flat, because a render turns to mud there. Not chosen: the letter as a lime dish on a black saucer, and three
+  rising steps dipped in lime.
 - **2026-12-28, a card that leads on shows the page it opens.** "Next up", "Go deeper" and "Other problems" were grey boxes
   with a title. They now look like the article cards: a cover in both themes and the words under it, no box. Articles, cases and
   problems use their cover, a company the drawing of its Cases card without the logo, an app its window on the ground of the
