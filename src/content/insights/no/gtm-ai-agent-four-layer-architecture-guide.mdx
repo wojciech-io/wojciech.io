@@ -1,6 +1,6 @@
 ---
 title: "De fire lagene i en GTM-agent som virker"
-description: "Operatørens identitet, MCP-verktøy, kundeminne og skills til gjenbruk. Slik ser arkitekturen ut når agenten kjører ekte GTM-arbeid, ikke en demo."
+description: "Operatørens identitet, MCP-verktøy, kundeminne og gjenbrukbare skills. Slik ser arkitekturen ut når agenten kjører ekte GTM-arbeid, ikke en demo."
 publishedAt: "2026-03-08"
 tags:
   - AI
@@ -16,10 +16,10 @@ coverImage: "/images/insights/gtm-ai-agent-four-layer-architecture-guide.webp"
 featured: false
 draft: false
 tldr:
-  - "Lag 1: CLAUDE.md fastsetter hvem agenten er. Operatørens identitet, kundens kontekst, spillereglene"
+  - "Lag 1: CLAUDE.md definerer hvem agenten er. Operatørens identitet, kundens kontekst, spillereglene"
   - "Lag 2: MCP-verktøy gir agenten ekte evner: søke på nettet, skrive i CRM, sende e-post"
-  - "Lag 3: Filer med kundeminne rommer ICP, kontohistorikk og kontekst til personalisering"
-  - "Lag 4: Operatørens skills er promptprogrammer til gjenbruk: research, berikelse, utkast, oppdatering"
+  - "Lag 3: Filer med kundeminne inneholder ICP, kontohistorikk og kontekst til personalisering"
+  - "Lag 4: Operatørens skills er gjenbrukbare promptprogrammer: research, berikelse, utkast, oppdatering"
 faq:
   - q: "Hva er de fire lagene i en GTM-agent?"
     a: "En CLAUDE.md-fil med reglene, MCP-verktøy som kobler den til ekte systemer, minnefiler om kunden og skills for oppgaver som gjentar seg."
@@ -33,7 +33,7 @@ GTM-agenten min i [Claude Code](https://docs.anthropic.com/en/docs/claude-code/o
 
 Her ser du den innenfra: hvordan hvert lag virker, hvorfor jeg holder dem adskilt, og hva som ryker når ett mangler. Jeg har hoppet over hvert av dem minst én gang, og feilen er forskjellig hver gang.
 
-<Diagram direction="column" caption="Hvert lag bygger på det som står over. Identiteten lastes først og setter rammen for alt annet. Skills kjører sist fordi de går ut fra at de tre andre allerede er på plass.">
+<Diagram direction="column" caption="Hvert lag bygger på det som står over. Identiteten lastes først og setter rammen for alt annet. Skills kjører sist fordi de forutsetter at de tre andre allerede er på plass.">
   <Box variant="accent" label="Lag 1: CLAUDE.md" sub="Operatørens identitet, spilleregler" />
   <Arrow label="lastes først, setter rammen for resten" />
   <Box label="Lag 2: MCP-verktøy" sub="Nettsøk, skriving i CRM, e-postutkast" />
@@ -45,7 +45,7 @@ Her ser du den innenfra: hvordan hvert lag virker, hvorfor jeg holder dem adskil
 
 ## Lag 1: CLAUDE.md: operatørens identitet
 
-CLAUDE.md er den første filen Claude Code leser når en økt starter. Den fastsetter hvem agenten er, ikke hva den kan.
+CLAUDE.md er den første filen Claude Code leser når en økt starter. Den definerer hvem agenten er, ikke hva den kan.
 
 For en GTM-agent inneholder CLAUDE.md:
 
@@ -67,20 +67,20 @@ Det viktigste prinsippet: identiteten er varig. Claude Code leser CLAUDE.md når
 
 ## Lag 2: MCP-verktøy: ekte evner
 
-[MCP (Model Context Protocol)](https://modelcontextprotocol.io/) lar agenten handle i eksterne systemer og ikke bare skrive tekst.
+[MCP (Model Context Protocol)](https://modelcontextprotocol.io/) lar agenten handle i eksterne systemer, ikke bare skrive tekst.
 
 GTM-oppsettet bruker:
 
 - **Brave Search MCP**: research på nettet uten risiko for hallusinasjoner (leser ekte sider)
 - **HubSpot MCP** (eller en Clay-webhook): leser og skriver i CRM
-- **Gmail MCP**: lager utkast (sender aldri, bare utkast, etter reglene i CLAUDE.md)
-- **Notion MCP**: lagrer ferdige researchbriefer i det felles arbeidsområdet
+- **Gmail MCP**: lager utkast (sender aldri, lager bare utkast, etter reglene i CLAUDE.md)
+- **Notion MCP**: lagrer ferdige researchbriefer i det delte arbeidsområdet
 
 Uten MCP-verktøy har du en språkmodell. Med dem har du en agent som kan slå opp et selskap, sjekke om det ligger i CRM-et, skrive et personlig e-postutkast og logge arbeidet: alt i én økt.
 
 ## Lag 3: Filer med kundeminne: kontekst som varer
 
-Mappen `/memory/` rommer alt agenten må vite om kunden, og som ikke endrer seg fra økt til økt:
+Mappen `/memory/` inneholder alt agenten må vite om kunden som ikke endrer seg fra økt til økt:
 
 ```
 /memory/
@@ -91,13 +91,13 @@ Mappen `/memory/` rommer alt agenten må vite om kunden, og som ikke endrer seg 
   objections.md  : vanlige innvendinger og godkjente svar
 ```
 
-Dette er laget som får arbeidet til å hope seg opp. Tirsdagens research er der fortsatt på torsdag. Et svar på en innvending som ble godkjent forrige måned, er med i hver økt etterpå, uten at noen limer det inn igjen.
+Dette er laget som gjør at arbeidet bygger seg opp. Tirsdagens research er der fortsatt på torsdag. Et svar på en innvending som ble godkjent forrige måned, følger med i hver økt etterpå, uten at noen limer det inn på nytt.
 
 Ingen briefer agenten på nytt. Den leser filene.
 
-## Lag 4: Operatørens skills: promptprogrammer til gjenbruk
+## Lag 4: Operatørens skills: gjenbrukbare promptprogrammer
 
-En skill er et promptprogram med en jobb. Agenten min har fem ([startpakken](/no/packs/gtm-agent/) har sine egne fem med andre navn):
+En skill er et promptprogram med én oppgave. Agenten min har fem ([startpakken](/no/packs/gtm-agent/) har sine egne fem med andre navn):
 
 **research**: Får et selskapsnavn og lager en strukturert researchbrief: oversikt over selskapet, nye signaler, sannsynlige problemer, score for ICP-fit.
 
@@ -107,27 +107,27 @@ En skill er et promptprogram med en jobb. Agenten min har fem ([startpakken](/no
 
 **update**: Får en fullført handling, fører den i aktivitetsloggen og oppdaterer kontoen i CRM.
 
-**score**: Får en bunke leads, scorer hvert av dem mot ICP-definisjonen og gir tilbake en prioritert liste.
+**score**: Får en bunke leads, scorer hvert av dem mot ICP-definisjonen og leverer en prioritert liste.
 
-Hver skill oppgir hva den trenger inn, formen på det som kommer ut, og reglene sine, og så kaller du den ved navn: `/research Acme Corp`. Agenten leser definisjonen, kjører den og leverer noe i en form du kan regne med. Det er hele poenget. Et svar du må formatere for hånd etterpå, er et svar du har skrevet selv.
+Hver skill definerer hva den trenger inn, formatet på det som kommer ut, og reglene som gjelder, og så kaller du den ved navn: `/research Acme Corp`. Agenten leser definisjonen, kjører den og leverer noe i et format du kan stole på. Det er hele poenget. Et svar du må formatere for hånd etterpå, er et svar du har skrevet selv.
 
 ## Derfor betyr lagene noe
 
 De fleste GTM-oppsett bygget på prompter faller sammen av én grunn. De har ikke noe minne, så hver samtale starter fra null, og operatøren bruker de første ti minuttene på å gjenskape kontekst som allerede ble forklart forrige uke. Det måtte fire lag til før jeg slapp det:
 
 <Accordion items={[
-  { title: "Lag 1: Identiteten er varig", body: "CLAUDE.md lastes når økten starter. Agenten vet hvem den er, hvilke regler som gjelder, og hvilke rammer som ikke kan forhandles. Ingen ny briefing." },
-  { title: "Lag 2: Evnene er ekte", body: "MCP-verktøy kobler til ekte systemer: CRM, søk, e-post, notater. Agenten handler på data og skriver ikke bare tekst om dem." },
+  { title: "Lag 1: Identiteten er varig", body: "CLAUDE.md lastes når økten starter. Agenten vet hvem den er, hvilke regler som gjelder, og hvilke rammer som ikke er til forhandling. Ingen ny briefing." },
+  { title: "Lag 2: Evnene er ekte", body: "MCP-verktøy kobler til ekte systemer: CRM, søk, e-post, notater. Agenten handler ut fra dataene og skriver ikke bare tekst om dem." },
   { title: "Lag 3: Konteksten vokser", body: "Minnefilene bevares mellom økter. Tirsdagens research er der på torsdag. Svar på innvendinger som ble godkjent forrige måned, følger med." },
   { title: "Lag 4: Utførelsen er jevn", body: "Skills er definerte promptprogrammer med strukturerte inndata og utdata. Samme kvalitet i hver kjøring, uansett hvordan du formulerer deg." },
 ]} />
 
 <StatRow>
   <Stat value="$2-8" label="Pris for en full outbound-kjøring" />
-  <Stat value="$200-500/mo" label="Tilsvarende kommersielle verktøy" />
+  <Stat value="$200-500/mnd" label="Tilsvarende kommersielle verktøy" />
 </StatRow>
 
-Forskjellen er ikke hva verktøyene kan. Det er måten å jobbe på.
+Forskjellen ligger ikke i hva verktøyene kan, men i måten å jobbe på.
 
 <KeyTakeaway title="Hopp over et lag, og dette ryker">
 Uten identitet spør agenten om konteksten i hver økt. Uten verktøy har du en skribent, ikke en operatør. Uten minne er tirsdagens research borte på torsdag. Uten skills avhenger kvaliteten av hvordan du formulerte deg den morgenen. De fire lagene er ikke funksjoner. De er de fire måtene en GTM-agent slutter å være en chatbot på.

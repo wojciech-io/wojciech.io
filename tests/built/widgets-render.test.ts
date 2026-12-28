@@ -58,6 +58,16 @@ describe('built widgets', () => {
     expect(offenders).toEqual([]);
   });
 
+  // An accordion row whose text came under another name opened to nothing, on 43 pages in nine languages.
+  it('never renders an empty widget body', () => {
+    const empty = /<(p|span|div|dd)\b[^>]*class="[^"]*\bw-[a-z0-9_-]*(?:body|text)\b[^"]*"[^>]*>(?:\s|<p\b[^>]*>|<\/p>)*<\/\1>/g;
+    const offenders: string[] = [];
+    for (const file of pages) {
+      for (const m of markup(file).matchAll(empty)) offenders.push(`${file.replace(DIST, '')}: ${m[0].slice(0, 80)}`);
+    }
+    expect(offenders).toEqual([]);
+  });
+
   it('draws article widgets from the shared stylesheet, not the old scoped classes', () => {
     const old = /class="[^"]*\b(?:agent-flow|code-block|embed-deck|two-up|stack-layer-block|tech-stack|thread-block|img-slider|annotated-img|number-ticker|content-grid|protip|diagram-box|diagram-arrow|video-embed|article-quote)\b/;
     const offenders = pages.filter((file) => old.test(markup(file))).map((file) => file.replace(DIST, ''));
