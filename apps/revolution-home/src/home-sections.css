@@ -183,3 +183,13 @@
 @media (prefers-reduced-motion: reduce) {
   .hs-btn, .hs-link, .hs-case, .hs-person--more, .hs-person .hs-faces img, .hs-filter button, .hs-path { transition: none; }
 }
+
+/* The page stops on its sections (Wojciech, 28.12.2026: the scroll ran past every block). Proximity, not mandatory: a wheel
+   or a swipe that ends near the top of a section settles on it, and a long section, the pinned tools above all, still
+   scrolls freely inside. Only on the Home, and not for a visitor who asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(#root .brk) { scroll-snap-type: y proximity; scroll-padding-top: 64px; }
+  .brk, .pq, .hs-proof > section, .hs-proof + .hs, .hs-proof + .hs + .hs, .wrp, .reads, .end { scroll-snap-align: start; }
+  /* a section with no space of its own above keeps some air under the menu when the page stops on it */
+  .hs-proof + .hs + .hs, .wrp, .reads { scroll-margin-top: 56px; }
+}

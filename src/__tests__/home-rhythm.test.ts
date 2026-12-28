@@ -90,6 +90,39 @@ describe('one rhythm between the Home sections', () => {
   });
 });
 
+describe('What is broken, Read more and the stops of the Home (28.12.2026)', () => {
+  const main = read(src, 'main.tsx');
+  const broken = read(src, 'broken.tsx');
+  const css = read(src, 'broken.css');
+  const sections = read(src, 'home-sections.css');
+
+  it('draws the six problems as tiles that link to their pages, with no stage and nothing to open', () => {
+    expect(broken).toMatch(/PROBLEMS\.map\(\(p\) => \(\s*<li key=\{p\.slug\} className="brk-t">/);
+    expect(broken).toMatch(/className="brk-t__go"[^>]*href=\{SOLUTION\(p\.slug\)\}/);
+    expect(broken).not.toMatch(/aria-expanded|brk__st|<button/);
+    expect(broken).toContain('Sample data');
+  });
+
+  it('brings the tile under the pointer forward and blurs the rest, only with a pointer and with motion allowed', () => {
+    const hover = css.slice(css.indexOf('@media (hover: hover) and (min-width: 900px)'));
+    expect(hover).toMatch(/\.brk__ts:has\(\.brk-t:hover\) \.brk-t:not\(:hover\)[^{]*\{[^}]*filter: blur\(/);
+    expect(hover).toMatch(/\.brk-t:hover, \.brk-t:focus-within \{[^}]*transform: scale\(1\.0\d+\)/);
+    expect(css).toMatch(/prefers-reduced-motion: reduce[^\n]*filter: none !important/);
+  });
+
+  it('shows AI Espresso once: Read more is three articles and a way to the rest', () => {
+    const reads = main.slice(main.indexOf('const READS'), main.indexOf('function End'));
+    expect(reads).toMatch(/const READS: Post\[\] = \[latest\[0\], latest\[1\], latest\[2\]\]/);
+    expect(reads).not.toMatch(/newsletter|AI Espresso<|library\.html/);
+    expect(reads).toContain("mp('insights.html', 'reads')");
+  });
+
+  it('stops on sections by proximity and never by force', () => {
+    expect(sections).toMatch(/prefers-reduced-motion: no-preference\) \{\s*html:has\(#root \.brk\) \{ scroll-snap-type: y proximity;/);
+    expect(sections).not.toMatch(/scroll-snap-type: y mandatory/);
+  });
+});
+
 describe('the four parts of the Home', () => {
   const main = read(src, 'main.tsx');
   const sections = read(src, 'home-sections.css');

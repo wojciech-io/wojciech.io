@@ -122,7 +122,27 @@ Newest first. Add to this list when you reject something, so the next session do
   or ornament parts two sections. Every gap is one `--section`. Every section heading on Home has the lime marker on its
   last words and no small label above it. The only small label left is the product name inside the AI Wrapped panel. The
   dark theme keeps the same parts with `--paper` and `--paper-2`.
-- **2026-12-28, What is broken is a list of six names and one lit stage.** The owner called the count with two arrows
+- **2026-12-28, What is broken is six tiles, and the one under the pointer comes forward.** The owner saw the list
+  with a stage built and turned it down the same day: a stage half the page wide read as a second page beside the
+  list, and he asked for tiles where the one he points at grows and the rest blur. A tile is set like a plan of Pick a
+  way in and a case card: a cover with the object of the problem, the figure today struck through, the figure after the
+  fix large and the name of the measure, then the name of the problem, the fix in one sentence and the link "How I fix
+  it". The whole tile opens the page of its problem. On a computer the six stand three in a row. The tile under the
+  pointer or the keyboard grows a little, its light gets stronger and its object lifts, and the other five blur and
+  fade, so one problem is read at a time. On a phone the tiles are one row to swipe with the same marks under it as the
+  plans. Both figures of a problem use one measure, and the section says "Sample data" in every language. With less
+  motion asked for, nothing grows or blurs. Rejected on the way: the list of names with a lit stage (below), which is
+  where the six objects come from.
+- **2026-12-28, Read more is three articles, and AI Espresso shows once.** Its cards were AI Espresso, Insights
+  and the Library, and the AI Espresso bar stands right under the ending, so the newsletter showed twice in a row and
+  its new cover made the two cards beside it look like another site. The section now holds three articles, each with
+  its own cover in one style, a small line with topic and reading time, the title, and one button to all articles. The
+  Library stays in the menu and the footer.
+- **2026-12-28, the Home stops on its sections.** The owner said the scroll ran past every block. The page now uses
+  scroll snapping by proximity: a wheel or a swipe that ends near the top of a section settles on it under the menu.
+  It is never mandatory, so a long section, the pinned tools above all, scrolls freely inside. It is off for a visitor
+  who asked for less motion and it applies to the Home only.
+- **2026-12-28, What is broken is a list of six names and one lit stage (superseded the same day by the six tiles above).** The owner called the count with two arrows
   amateur and the two flat panels weak, and picked Ramp, Clay and Unify as the bar: a stage with its own light, one object
   with weight, small exact pieces of interface, a lot of air. The visitor now picks a problem by name. On a computer the
   six names stand in one column with a thin marker on the open one, and each closed name carries its two figures, the old

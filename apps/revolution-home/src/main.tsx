@@ -23,6 +23,7 @@ import { People } from './people';
 class Safe extends Component<{ children: RN }, { bad: boolean }> { state = { bad: false }; static getDerivedStateFromError() { return { bad: true }; } render() { return this.state.bad ? null : this.props.children; } }
 import { ICONS } from './icons.js';
 import { Cover } from './covers';
+import { latest, type Post } from './data/insights';
 import { Ph } from './ph';
 import { LogoLink } from './logo-link';
 import { mp, trackCta, tag } from './track';
@@ -606,21 +607,22 @@ const FOOT: [string, [string, string, string, boolean?][]][] = [
 ];
 
 /* r21: the end is the hero again, at night: dark room, quiet photo, the question on the lime slab, then a real footer */
-const READS: [string, string, string, string, string, boolean][] = [
-  ['resource-newsletter', 'AI Espresso', 'Three AI stories with your first coffee. Under three minutes.', 'Read the newsletter', 'newsletter.html', false],
-  ['page-insights', 'Insights', 'Longer pieces on GTM, CRM data and AI adoption.', 'Read the articles', 'insights.html', false],
-  ['page-library', 'Library', 'Tools, files and demos I use with clients.', 'Open the Library', 'library.html', false],
-];
+/* Read more is three articles, each with its own cover, and one way to the rest. AI Espresso is not a card here: its bar
+   stands right under the ending, and until 28.12.2026 it showed twice in a row. */
+const READS: Post[] = [latest[0], latest[1], latest[2]];
 function Reads() {
   const [ref, seen] = useSeen<HTMLElement>('-10%');
   return (
     <section ref={ref} className={`reads wrap${seen ? ' in' : ''}`} aria-labelledby="reads-h">
-      <div className="sec__top"><h2 className="h2" id="reads-h">Read <mark>more</mark></h2></div>
+      <div className="sec__top">
+        <h2 className="h2" id="reads-h">Read <mark>more</mark></h2>
+        <a className="btn" href={R('insights.html')} {...mp('insights.html', 'reads')}>All articles</a>
+      </div>
       <div className="reads__grid">
-        {READS.map(([k, h, p, cta, url, ext], i) => (
-          <a key={k} className="read" href={R(url)} {...mp(url, 'reads')} style={vars({ '--i': i })} {...(ext ? { target: '_blank', rel: 'noopener' } : {})}>
-            <Cover id={k} sizes="(max-width: 899px) 92vw, 440px" />
-            <span className="read__txt"><b>{h}</b><span>{p}</span><i>{cta}</i></span>
+        {READS.map((p, i) => (
+          <a key={p.slug} className="read" href={`https://wojciech.io/insights/${p.slug}/`} style={vars({ '--i': i })}>
+            <Cover id={p.slug} sizes="(max-width: 899px) 92vw, 440px" />
+            <span className="read__txt"><small>{p.cat} · {p.min} min read</small><b>{p.title}</b></span>
           </a>
         ))}
       </div>
