@@ -1,25 +1,22 @@
 /* The problem pages and their index (solutions.tsx). Everything else comes from pages3.css (q-*). */
 
 .s-h1 { font-size: var(--fs-h1); }
-/* the opening of a problem page: one object from edge to edge, on light grey or on black with the theme. No words in the picture; it is mirrored for Arabic */
+/* the opening of a problem page: the words on the plain page, under them one rendered scene from edge to edge (scene-film.tsx).
+   Nothing stands on the scene: it is full of detail up to its edges */
 .q-pg:has(> .s-top) { padding-top: 60px; }
-.s-top { position: relative; display: grid; overflow: hidden; background: var(--paper-2); min-height: clamp(700px, 190vw, 1000px); } :root[data-theme="dark"] .s-top { background: #000; }
-:root:not([data-theme="dark"]) .s-top__pic--dark, :root[data-theme="dark"] .s-top__pic--light { display: none; }
-/* one picture fills the whole opening: the title stands on the wall, the object on the floor under it (phone) or beside it (wide) */
-.s-top__pic { position: absolute; inset: 0; } .s-top__pic img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% 100%; }
-[dir="rtl"] .s-top__pic { scale: -1 1; }
-.s-top__tx { position: relative; z-index: 1; align-self: start; width: 100%; padding-block: 28px 0; }
-.s-top .q-lede { max-width: 24em; color: var(--ink); }
-/* on the wall the thin parts need more ink: the path above the title, and a white second button */
-:root:not([data-theme="dark"]) .s-top .x-crumbs :is(a, i) { color: #3a3a3a; } :root:not([data-theme="dark"]) .s-top .q-btn--ghost { background: #fff; border-color: transparent; }
+.s-top__tx { padding-block: 28px 32px; }
+.s-top .q-lede { max-width: 30em; margin-top: 16px; color: var(--ink); } .s-top .q-acts { margin-top: 24px; }
+.s-film { position: relative; overflow: hidden; aspect-ratio: 4 / 5; background: var(--paper-2); }
+.s-film :is(img, video) { position: absolute; inset: 0; display: block; width: 100%; height: 100%; object-fit: cover; object-position: 50% var(--keep, 100%); }
+:root:not([data-theme="dark"]) .s-film__d, :root[data-theme="dark"] .s-film__l { display: none; }
+.s-film video { opacity: 0; transition: opacity .35s linear; } .s-film video.is-on { opacity: 1; }
 .q-sec__l .s-screen { margin-top: 28px; }
 #build > .q-sec__l { position: static; } /* the Proof block sits below it in the same grid, so a sticky column would slide over it */
 @media (min-width: 900px) { .q-pg:has(> .s-top) { padding-top: 64px; } }
 @media (min-width: 760px) {
-  .s-top { min-height: clamp(440px, 56.25vw, max(440px, min(900px, calc(100svh - 64px)))); }
-  .s-top__pic img { object-position: 100% 70%; }
-  .s-top__tx { align-self: center; padding-block: 40px; } .s-top__tx > * { max-width: min(680px, 45vw); } .s-top .q-lede { max-width: 36vw; }
-  .s-top .s-h1 { font-size: min(var(--fs-h1), 5.4vw); }
+  .s-top__tx { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 0 48px; padding-block: 32px 40px; }
+  .s-top__tx > :is(.x-crumbs, .s-h1) { grid-column: 1 / -1; } .s-top .q-acts { margin-top: 16px; }
+  .s-film { aspect-ratio: 16 / 9; width: 100%; max-height: max(440px, calc(100svh - 332px)); }
 }
 
 /* the product screen: what it is, then the screen */

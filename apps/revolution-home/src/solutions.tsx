@@ -2,6 +2,7 @@
    Built from the parts of the other inner pages (q-* in pages3.css); what is new is in solutions.css (s-*). */
 import './solutions.css';
 import { Cover } from './covers';
+import { NextPic } from './next-card';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { SOLUTIONS, ROLES, INDEX, bookHref, type RoleId, type Solution, type ProofItem } from './data/solutions';
 import { PROOFS } from './data/proofs';
@@ -9,6 +10,7 @@ import { ProofPanel } from './proof-panel';
 import { AppUI } from './ui';
 import { Ph } from './ph';
 import { Closing } from './closing';
+import { SceneFilm } from './scene-film';
 import { SixBlocks } from './six-blocks';
 
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -124,18 +126,13 @@ export function SolutionPage() {
   return (
     <main id="main" className="q-pg s-pg">
       <header className="s-top">
-        {(['light', 'dark'] as const).map((t) => (
-          <picture key={t} className={`s-top__pic s-top__pic--${t}`} aria-hidden="true">
-            <source media="(max-width: 759px)" srcSet={`/revolution/h/solutions/top-${s.slug}${t === 'light' ? '-lm' : '-m'}.webp`} />
-            <img src={`/revolution/h/solutions/top-${s.slug}${t === 'light' ? '-l' : ''}.webp`} alt="" width="1600" height="900" loading={t === 'light' ? 'eager' : 'lazy'} />
-          </picture>
-        ))}
         <div className="wrap s-top__tx">
           <nav className="x-crumbs" aria-label="Breadcrumb"><a href="./index.html">Home</a><i aria-hidden="true">/</i><a href={`solutions.html${q}`}>{INDEX.crumb}</a><i aria-hidden="true">/</i><b aria-current="page">{s.label}</b></nav>
           <h1 className="q-h1 s-h1">{s.h1}</h1>
           <p className="q-lede">{s.lede}</p>
           <div className="q-acts"><a className="q-btn q-btn--lime" href={bookHref(s.slug)} target="_blank" rel="noopener" {...track(s.slug)}>Book a call</a><Jump className="q-btn q-btn--ghost" to="build">See what I build</Jump></div>
         </div>
+        <SceneFilm name={s.slug} />
       </header>
 
       <In className="wrap q-sec">
@@ -165,8 +162,8 @@ export function SolutionPage() {
       <In className="wrap q-sec q-rel">
         <h2 className="q-h3">Other problems</h2>
         <div className="q-rel__grid s-others">{others.map((x, i) => (
-          <a key={x.slug} className="q-relc" href={`solutions/${x.slug}.html${q}`} style={{ ['--i' as string]: i }}><small>{x.n} · {x.label}</small><b>{x.menu}</b></a>))}
-          <a className="q-relc" href={`solutions.html${q}`} style={{ ['--i' as string]: others.length }}><small>{INDEX.crumb}</small><b>See all six problems</b></a></div>
+          <a key={x.slug} className="q-relc" href={`solutions/${x.slug}.html${q}`} style={{ ['--i' as string]: i }}><NextPic href={`solutions/${x.slug}.html`} /><small>{x.n} · {x.label}</small><b>{x.menu}</b></a>))}
+          <a className="q-relc" href={`solutions.html${q}`} style={{ ['--i' as string]: others.length }}><NextPic href="solutions.html" /><small>{INDEX.crumb}</small><b>See all six problems</b></a></div>
       </In>
 
       <Book slug={s.slug} />
