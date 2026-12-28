@@ -48,16 +48,16 @@ export function CompanyPage() {
   );
   return (
     <main id="main" className="q-pg co-pg">
-      {FILMS[c.slug] ? <header className="wrap co-film">
-        <div className="co-film__tx">
+      {FILMS[c.slug] ? <header className="co-hero">
+        <SceneFilm name={c.slug} lines={false} />
+        <div className="wrap co-hero__tx">
           <nav className="x-crumbs" aria-label="Breadcrumb"><a href="cases.html">Cases</a><i aria-hidden="true">/</i><b aria-current="page">{c.name}</b></nav>
           <h1 className="q-h1">{c.h1}</h1>
           <p className="q-lede">{c.lede}</p>
         </div>
-        <SceneFilm name={c.slug} />
-        <div className="co-film__facts">
-          <p className="co-film__logos">{role.logos.slice(0, 2).map((l) => <LogoLink key={l.src} l={l}><img src={l.src} alt={l.alt} /></LogoLink>)}</p>
-          {meta}
+        <div className="wrap co-hero__who">
+          <p>{role.logos[0] && <LogoLink l={role.logos[0]}><img src={role.logos[0].src} alt={role.logos[0].alt} /></LogoLink>}<span>{role.title}</span><span className="co-years">{role.period}</span><span>{c.sector}</span></p>
+          {c.brands && <p><small>Brands</small>{c.brands.map((l) => <LogoLink key={l.src} l={l}><img src={l.src} alt={l.alt} style={{ height: l.h }} /></LogoLink>)}</p>}
         </div>
       </header> : <header className="wrap co-hd">
         <div className="q-lh__tx">

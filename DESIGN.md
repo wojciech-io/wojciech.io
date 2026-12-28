@@ -73,11 +73,11 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
-- **2026-12-28, films outside the problem pages.** A company page with a film (Tekhuset) is one frame on the first screen: the whole
-  scene on the right, never cut, the title and one short paragraph at its top edge, logos, role, period and sector at its bottom edge.
-  On a phone the scene runs from edge to edge between them. Turned down by the owner: a large title over an empty right half with the
-  scene from edge to edge under it, cut by the end of the screen. In an article a scene is a figure of the column width with a caption
-  (`FilmFigure.astro`).
+- **2026-12-28, films outside the problem pages.** On a company page with a film (Tekhuset) the scene is the first screen and is
+  framed for the title: its upper half is a plain wall, and the title stands there, large and centred, with one sentence under it.
+  Below the scene one line names the company with the role and period, and the brands that belonged to it. Models: Mercury,
+  Superhuman, Ramp. Turned down by the owner: a large title over an empty right half with the scene under it, and the title in a
+  narrow column beside the scene with a table of facts. In an article a scene is a figure of the column width (`FilmFigure.astro`).
 - **2026-12-28, two lines on every film.** Without words nobody could tell what a scene stands for. Now one line names the
   problem from the start and a second one names the fix at the second the film shows it (`LINES` in `data/films.ts`). Both are
   page text in the site font, on the page colour that fades into the scene: bottom left on a wide window, at the top on a

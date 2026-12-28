@@ -15,28 +15,26 @@
 .co-pic figcaption img.is-tall { height: 32px; }
 .co-pic figcaption b { font: var(--w-head) var(--fs-h5)/1.2 var(--font); letter-spacing: -.01em; }
 
-/* a company with a film: one frame for the first screen. The whole scene, never cut, and beside it the words at its top edge and the
-   facts at its bottom edge. On a phone the words, the scene from edge to edge, then the facts */
-.q-pg:has(> .co-film) { padding-top: 60px; }
-.co-film { display: grid; gap: 28px; padding-top: 28px; }
-.co-film > * { min-width: 0; }
-.co-film .x-crumbs { margin-bottom: 16px; }
-.co-film .q-lede { margin-top: 16px; color: var(--ink); }
-.co-film .q-meta { max-width: none; margin: 0; border-bottom: 1px solid var(--line); }
-.co-film__logos { display: flex; align-items: center; gap: 24px; margin: 0 0 20px; } .co-film__logos img { display: block; width: auto; max-width: 130px; height: 22px; object-fit: contain; filter: brightness(0); }
-:root[data-theme="dark"] .co-film__logos img { filter: brightness(0) invert(1); }
-@media (max-width: 759px) { .co-film .q-h1 { font-size: clamp(32px, 9.5vw, 40px); line-height: 1.06; } .co-film .s-film { margin-inline: calc(50% - 50vw); } }
+/* a company with a film: the scene is the first screen. Its upper half is a plain wall, and the title stands there; under the scene
+   one line says which company it was and which brands belonged to it */
+.q-pg:has(> .co-hero) { padding-top: 60px; }
+.co-hero { position: relative; }
+.co-hero .s-film { aspect-ratio: auto; height: clamp(560px, 100svh - 60px - 132px, 1100px); max-height: none; }
+/* the wall starts in the colour of the page, so the menu, the title and the scene are one surface */
+.co-hero .s-film::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to bottom, var(--paper) 0, color-mix(in srgb, var(--paper) 70%, transparent) 30%, transparent 56%); }
+.co-hero__tx { position: absolute; inset: 0 0 auto; padding-top: clamp(24px, 4.5svh, 56px); display: grid; justify-items: center; text-align: center; }
+.co-hero .x-crumbs { margin-bottom: clamp(16px, 3svh, 32px); }
+.co-hero .q-h1 { max-width: 16ch; margin: 0; font-size: var(--fs-h2); line-height: 1; text-wrap: balance; }
+.co-hero .q-lede { max-width: 30ch; margin: 18px 0 0; font-size: var(--fs-lead); line-height: 1.4; font-weight: var(--w-head); color: var(--ink); text-wrap: balance; }
+.co-hero__who { display: grid; gap: 14px; padding-block: 20px; border-bottom: 1px solid var(--line); }
+.co-hero__who p { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 0; font-size: var(--fs-body-sm, 15px); }
+.co-hero__who small { color: var(--mut); font-size: inherit; }
+.co-hero__who img { display: block; width: auto; height: 20px; filter: brightness(0); } :root[data-theme="dark"] .co-hero__who img { filter: brightness(0) invert(1); }
 @media (min-width: 760px) {
-  .co-film { padding-top: 32px; }
-  .co-film .s-film { max-height: none; border-radius: var(--r-md); }
-  .co-film .s-film__tx { inset: 0 0 auto; padding-block: 18px 110px; background: radial-gradient(ellipse 60% 100% at var(--from, 0) 0, color-mix(in srgb, var(--paper) 90%, transparent) 25%, transparent); }
-  .co-film .s-film__tx .wrap { width: auto; margin-inline: 22px; } .co-film .s-film__tx p { max-width: 27%; font-size: clamp(16px, 1.35vw, 20px); }
-}
-@media (min-width: 1100px) {
-  .co-film { grid-template: auto 1fr / minmax(0, 4fr) minmax(0, 8.2fr); gap: 32px 48px; }
-  .co-film .s-film { grid-area: 1 / 2 / 3; align-self: start; } .co-film__facts { align-self: end; }
-  .co-film .q-h1 { font-size: clamp(36px, 3.3vw, 48px); line-height: 1.06; text-wrap: balance; } .co-film .q-lede { font-size: var(--fs-body); }
-  .co-film .q-meta > div { grid-template-columns: 80px minmax(0, 1fr); }
+  .co-hero .s-film { height: clamp(520px, 100svh - 60px - 72px, 1200px); }
+  .co-hero .q-h1 { max-width: 18ch; font-size: var(--fs-h1); } .co-hero .q-lede { max-width: 42ch; margin-top: 22px; font-size: var(--fs-h4); }
+  @media (max-height: 800px) { .co-hero__tx { padding-top: 20px; } .co-hero .x-crumbs { margin-bottom: 12px; } .co-hero .q-h1 { font-size: var(--fs-h2); } .co-hero .q-lede { margin-top: 14px; font-size: var(--fs-h5); } }
+  .co-hero__who { grid-template-columns: auto auto; justify-content: space-between; min-height: 72px; align-items: center; }
 }
 
 /* what I did: a ruled list, the subject on the left and one line on the right */

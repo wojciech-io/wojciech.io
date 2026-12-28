@@ -19,5 +19,6 @@ export const LINES: Record<string, { problem: string; fix: string; at: number }>
   'nobody-trusts-the-number': { problem: 'Three tools, three numbers.', fix: 'One report, one number.', at: 2 },
   'crm-is-a-mess': { problem: 'Duplicates nobody owns.', fix: 'One record, one owner.', at: 3 },
   'internal-tool': { problem: 'The ready-made tool does not fit.', fix: 'I build one that does.', at: 2 },
+  // not on the page: its title stands on the scene (company.tsx)
   tekhuset: { problem: 'Checkout came first.', fix: 'Then conversion went up.', at: 3.1 },
 };

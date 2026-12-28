@@ -43,7 +43,8 @@ function Film({ src, at, onFix, onEnd }: { src: string; at: number; onFix: () =>
     onPlaying={() => set(true)} onTimeUpdate={(e) => { if (e.currentTarget.currentTime >= at) onFix(); }} onEnded={onEnd} onError={onEnd} />;
 }
 
-export function SceneFilm({ name }: { name: string }) {
+/* lines={false}: the page title stands on the scene and says it instead */
+export function SceneFilm({ name, lines = true }: { name: string; lines?: boolean }) {
   const v = useVersion(), films = FILMS[name] ?? [], line = LINES[name];
   const film = v && v !== 'none' && films.includes(v) ? v : null;
   const [step, set] = useState<{ v: Version; at: 'fix' | 'end' } | null>(null); // belongs to one version: another theme starts its own film
@@ -58,7 +59,7 @@ export function SceneFilm({ name }: { name: string }) {
       ))}
       {films.map((f) => <img key={f} className={`s-film__0 s-film__0--${f}`} src={`/revolution/h/films/${name}-${f}-0.webp`} alt="" width="1600" height="900" loading="lazy" />)}
       {film && <Film key={film} src={file(name, film, 'mp4')} at={line.at} onFix={() => set((s) => (s?.v === film ? s : { v: film, at: 'fix' }))} onEnd={() => set({ v: film, at: 'end' })} />}
-      <div className="s-film__tx"><div className="wrap"><p>{line.problem}</p><p className="s-film__fix">{line.fix}</p></div></div>
+      {lines && <div className="s-film__tx"><div className="wrap"><p>{line.problem}</p><p className="s-film__fix">{line.fix}</p></div></div>}
     </div>
   );
 }
