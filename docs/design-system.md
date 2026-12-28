@@ -630,9 +630,9 @@ Client-side interactive components for rich article experiences. Each uses a sin
 
 #### Accordion
 **Path:** `packages/mdx-components/components/Accordion.astro`
-**Props:** items (Array<{title: string, content: string}>), openFirst? (boolean), allowMultiple? (boolean)
+**Props:** items (Array<{title: string, body: string, open?: boolean}>; `content` is accepted in place of `body`), title? (string), multiple? (boolean)
 **Use:** Expandable FAQ-style sections with smooth height animation. Accessible: uses `<details>`/`<summary>` with enhanced transitions.
-**Example:** `<Accordion items={[{title: 'What is MCP?', content: 'Model Context Protocol...'}]} openFirst />`
+**Example:** `<Accordion items={[{title: 'What is MCP?', body: 'Model Context Protocol...', open: true}]} />`
 
 #### ImageSlider
 **Path:** `packages/mdx-components/components/ImageSlider.astro`

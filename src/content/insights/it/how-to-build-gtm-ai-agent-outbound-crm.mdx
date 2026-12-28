@@ -30,9 +30,9 @@ faq:
     a: "Per lo starter pack gratuito servono Claude Code, Python 3.9 o successivo e un'idea chiara di chi è il tuo cliente. La mia versione completa ha anche server MCP e uno strumento di scoring che ho costruito io."
 ---
 
-Quello che si scrive di AI nel GTM è quasi sempre una di due cose: trucchi di prompt per ChatGPT o confronti tra strumenti da $500 al mese con cui nessuno riesce a fare qualcosa. Questo articolo non è nessuna delle due.
+Quello che si scrive sull'AI nel GTM è quasi sempre una di queste due cose: trucchi di prompt per ChatGPT o confronti tra strumenti da $500 al mese con cui nessuno riesce a combinare nulla. Questo articolo non è nessuna delle due.
 
-Qui smonto un sistema che ho costruito e usato davvero: un agente su [Claude Code](https://docs.anthropic.com/en/docs/claude-code) a quattro strati che si occupa di ricerca outbound, bozze delle sequenze, arricchimento del CRM e scoring dell'ICP. Senza [Clay](https://clay.com). Senza crediti di arricchimento di [Apollo](https://apollo.io). Senza flussi [n8n](https://n8n.io) che si rompono ogni tre settimane.
+Qui spiego pezzo per pezzo un sistema che ho costruito e usato davvero: un agente su [Claude Code](https://docs.anthropic.com/en/docs/claude-code) a quattro strati che si occupa di ricerca outbound, bozze delle sequenze, arricchimento del CRM e scoring dell'ICP. Senza [Clay](https://clay.com). Senza crediti di arricchimento di [Apollo](https://apollo.io). Senza flussi [n8n](https://n8n.io) che si rompono ogni tre settimane.
 
 Bastano Claude Code, una manciata di strumenti [MCP](https://modelcontextprotocol.io), un CLAUDE.md ben strutturato (ne trovi uno nel [pacchetto di partenza](/it/packs/gtm-agent/)) e cinque skill collegate tra loro.
 
@@ -44,11 +44,11 @@ Bastano Claude Code, una manciata di strumenti [MCP](https://modelcontextprotoco
 
 Ma ha limiti che pesano sul mio modo di lavorare:
 
-- Compri crediti di arricchimento, non intelligenza. Clay fa passare i dati da terzi, come [Clearbit](https://clearbit.com/), [Apollo](https://www.apollo.io/) o scraper di LinkedIn, e fattura per riga. La parte in cui l'LLM ragiona è sottile.
+- Compri crediti di arricchimento, non intelligenza. Clay fa passare i dati da terzi, come [Clearbit](https://clearbit.com/), [Apollo](https://www.apollo.io/) o scraper di LinkedIn, e fattura per riga. La parte di ragionamento dell'LLM è minima.
 - Il flusso visuale è potente ma fragile. La logica complessa diventa difficile da controllare, versionare o passare ad altri.
-- Non scrive. Puoi portare un dato in una variabile e inserirlo in un modello, ma manca il ragionamento vero: *perché questa persona conta per questo account in questo momento*.
+- Non scrive. Puoi passare un dato a una variabile e inserirlo in un modello, ma manca il ragionamento vero: *perché questa persona conta per questo account in questo momento*.
 
-Con Claude Code, cioè con il ciclo dell'agente via SDK e gli strumenti MCP collegati, posso costruire una cosa diversa: un sistema che **legge il contesto, ragiona sull'idoneità, scrive i testi e aggiorna i record**, tutto in un passaggio. Il prodotto è l'intelligenza, non l'infrastruttura.
+Con Claude Code, cioè con il ciclo dell'agente via SDK e gli strumenti MCP collegati, posso costruire una cosa diversa: un sistema che **legge il contesto, ragiona sull'idoneità, scrive i testi e aggiorna i record**, tutto in un passaggio. Qui il punto centrale è l'intelligenza, più che l'infrastruttura.
 
 ---
 
@@ -58,7 +58,7 @@ Il sistema ha quattro componenti che lavorano insieme:
 
 ### Strato 1: CLAUDE.md, il briefing
 
-Ogni sessione di un agente Claude Code comincia leggendo `CLAUDE.md`. Non è documentazione. È il briefing: quello che daresti a un SDR junior il primo giorno, solo che il modello lo legge a ogni esecuzione.
+All'inizio di ogni sessione, l'agente Claude Code legge `CLAUDE.md`. Non è documentazione. È il briefing: quello che daresti a un SDR junior il primo giorno, solo che il modello lo legge a ogni esecuzione.
 
 Nel mio c'è:
 
@@ -68,7 +68,7 @@ Nel mio c'è:
 - Come gestire i casi particolari (niente LinkedIn, mercati esteri, inbound o outbound)
 - Regole fisse (mai nominare i concorrenti, mai scrivere «spero che questa email ti trovi bene»)
 
-Il CLAUDE.md è il file più importante del sistema. Lì è scritto il giudizio dell'operatore, così il modello non deve indovinare.
+Il CLAUDE.md è il file più importante del sistema. Lì ci sono i criteri dell'operatore, così il modello non deve tirare a indovinare.
 
 ### Strato 2: strumenti MCP, l'accesso ai dati
 
@@ -76,7 +76,7 @@ Nello stack ho quattro server MCP:
 
 **Ricerca web** (con Brave MCP o Exa MCP): ricerca sulle aziende in tempo reale, notizie sui finanziamenti, annunci di lavoro, contenuti recenti. Sostituisce l'arricchimento «a cascata» di Clay.
 
-**Automazione del browser** (con Puppeteer MCP): per le pagine che bloccano i crawler. Pagine aziendali su LinkedIn, alcune pagine prezzi, segnali su Glassdoor su dimensione del team e ritmo di spesa.
+**Automazione del browser** (con Puppeteer MCP): per le pagine che bloccano i crawler. Pagine aziendali su LinkedIn, alcune pagine prezzi, segnali da Glassdoor su dimensione del team e ritmo di spesa.
 
 **Memoria e file system** (con l'MCP filesystem di Claude): per leggere e scrivere i file del cliente, cioè l'export CSV del CRM, i modelli delle sequenze e il registro degli account contattati.
 
@@ -98,7 +98,7 @@ research/        # note di ricerca per account`}
 
 ### Strato 4: le cinque skill
 
-Le skill sono attività con un nome che l'agente può richiamare. Ne ho cinque:
+Le skill sono procedure con un nome che l'agente può richiamare. Ne ho cinque:
 
 <Accordion
   items={[
@@ -119,12 +119,12 @@ Ecco com'è una sessione quando lavoro su una nuova lista di account:
 
 1. Metto un CSV con 50 nomi di aziende in `/clients/acme-corp/`
 2. Lancio: `claude /enrich clients/acme-corp/new-accounts.csv`
-3. L'agente passa ogni account: ricerca web, browser se serve, punteggio, file di ricerca e una riga nel CSV arricchito
-4. 20 minuti dopo: un CSV arricchito con punteggi e priorità, più un file di ricerca per ogni account sopra 6
+3. L'agente elabora ogni account: ricerca web, browser se serve, punteggio, file di ricerca e una riga nel CSV arricchito
+4. 20 minuti dopo: un CSV arricchito con punteggi e priorità, più un file di ricerca per ogni account sopra il 6
 5. Per le prime 10: `claude /draft [company] v2`, una alla volta, e rivedo ogni bozza prima di confermarla
 6. Registro le sequenze inviate con `/log`
 
-Tempo totale per 50 account: circa 45 minuti di lavoro dell'agente da solo, più 30 minuti di revisione mia. Lo stesso con Clay e copywriting richiede almeno 3 o 4 ore, e la qualità dei testi non è paragonabile.
+Tempo totale per 50 account: circa 45 minuti di lavoro dell'agente da solo, più 30 minuti di revisione mia. Lo stesso lavoro con Clay e il copywriting richiede almeno 3 o 4 ore, e la qualità dei testi non è paragonabile.
 
 ---
 
@@ -133,12 +133,12 @@ Tempo totale per 50 account: circa 45 minuti di lavoro dell'agente da solo, più
 I costi contano. Ecco una stima per un'esecuzione da 50 account:
 
 - API di Claude (claude-sonnet-4 al prezzo attuale): da $2 a $4 circa per esecuzione completa, in base alla profondità della ricerca
-- Chiamate MCP: la Brave Search API costa circa $0.003 a query. Puppeteer è sul mio server, quindi pago solo il calcolo
+- Chiamate MCP: la Brave Search API costa circa $0.003 a query. Puppeteer gira sul mio server, quindi pago solo le risorse di calcolo
 - MCP di scoring su misura: minimo, entra ed esce solo JSON strutturato
 
-A confronto, Clay: da $800 a $2,400 al mese per un piano con crediti sufficienti più righe LLM. Con il mio volume e il mio caso d'uso, l'agente costa più o meno dal 5 al 10% di quella cifra, con ragionamento e testi migliori.
+A confronto, Clay costa da $800 a $2,400 al mese per un piano con crediti sufficienti e righe LLM. Con il mio volume e il mio caso d'uso, l'agente costa più o meno dal 5 al 10% di quella cifra, con ragionamento e testi migliori.
 
-In cambio c'è voluto tempo per costruirlo: probabilmente 20 ore tra CLAUDE.md, configurazione MCP, skill e strumento di scoring. Per un team senza quel margine la risposta giusta è Clay. Per chi può investirle, quelle ore rientrano in fretta.
+D'altra parte, costruirlo ha richiesto tempo: probabilmente 20 ore tra CLAUDE.md, configurazione MCP, skill e strumento di scoring. Per un team senza quel margine la risposta giusta è Clay. Per chi può investirle, quelle ore rientrano in fretta.
 
 ---
 
@@ -183,18 +183,18 @@ Ha cinque comandi suoi, quindi i nomi sono diversi da quelli qui sopra:
 - `/check-accounts` riapre le fonti e segna ogni azienda come PASS, HOLD o DROP
 - `/write-emails` scrive la bozza della prima email per ogni azienda che ha passato il controllo
 - `/write-follow-ups` scrive la bozza della seconda e della terza
-- `/research-person` prepara una pagina su una persona prima di una call
+- `/research-person` prepara una scheda su una persona prima di una call
 
 Ci sono anche il CLAUDE.md, i modelli per descrivere il tuo cliente, un esempio completo con aziende inventate e uno script che controlla i risultati. Il pacchetto usa la ricerca web integrata in Claude Code, quindi non colleghi server MCP. Il mio MCP di scoring e il collegamento al CRM non sono inclusi.
 
-È pensato per chi fa GTM e vuole costruirselo invece di aspettare che un SaaS chieda $400 al mese per la confezione.
+È pensato per chi fa GTM e vuole costruirselo invece di aspettare che un SaaS chieda $400 al mese per il pacchetto pronto.
 
 Ti servono:
-- Claude Code, con l'accesso già fatto
+- Claude Code, con l'accesso già attivo
 - Python 3.9 o successivo per lo script che controlla i risultati
 - Conoscere il tuo ICP abbastanza bene da descriverlo in quattro file brevi
 
-Se valgono tutte e tre, in un pomeriggio puoi avere un agente di ricerca e contatto che funziona.
+Se hai tutto questo, in un pomeriggio puoi avere un agente di ricerca e contatto che funziona.
 
 ---
 
@@ -204,9 +204,9 @@ Sto aggiungendo due cose allo stack:
 
 **Sincronizzazione con il CRM**: un connettore MCP bidirezionale verso HubSpot che scrive i dati arricchiti direttamente su contatti e aziende, senza importare CSV a mano.
 
-**Monitoraggio dei segnali**: un cron leggero che esegue `/score` ogni settimana su una lista di account e segnala i motivi per riscrivere (nuovi finanziamenti, cambio al vertice, annunci di lavoro pertinenti).
+**Monitoraggio dei segnali**: un cron leggero che esegue `/score` ogni settimana su una lista di account e segnala i motivi per scrivere di nuovo (nuovi finanziamenti, cambio al vertice, annunci di lavoro pertinenti).
 
-Sono entrambe in corso. Le documenterò qui quando saranno stabili.
+Sono entrambe in lavorazione. Le documenterò qui quando saranno stabili.
 
 ---
 

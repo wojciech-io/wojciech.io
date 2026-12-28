@@ -8,12 +8,15 @@
  *   ]} />
  *
  *   <Accordion items={[...]} multiple />  to allow several open at once
+ *
+ * The text of a row may also be named `content`, as in Tabs: older articles use that name.
  */
 import '../styles/widgets.css';
 
 interface AccordionItem {
   title: string;
-  body: string;
+  body?: string;
+  content?: string;
   open?: boolean;
 }
 interface Props {
@@ -31,7 +34,7 @@ const { items, title, multiple = false } = Astro.props;
     {items.map((item) => (
       <details class="w-acc__item" open={item.open || undefined}>
         <summary class="w-acc__sum">{item.title}</summary>
-        <div class="w-acc__body"><p>{item.body}</p></div>
+        <div class="w-acc__body"><p>{item.body ?? item.content}</p></div>
       </details>
     ))}
   </div>

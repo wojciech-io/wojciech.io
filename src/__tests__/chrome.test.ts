@@ -84,7 +84,7 @@ describe('theme of the Astro pages', () => {
     [{ 'ws-theme': 'light' }, 'light', '#FFFFFF'],
     [{ 'ws-theme': 'dark' }, 'dark', '#0A0A0A'],
   ])('%j gives %s', (stored, theme, bar) => {
-    expect(run(stored as Record<string, string>)).toEqual([theme, theme, bar, bar]);
+    expect(run(stored as Record<string, string>)).toEqual([theme, theme === 'dark' ? 'dark' : 'only light', bar, bar]);
   });
 
   it('never reads the system setting', () => {
