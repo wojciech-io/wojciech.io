@@ -2,6 +2,7 @@
    Built from the parts of the other inner pages (q-* in pages3.css); what is new is in solutions.css (s-*). */
 import './solutions.css';
 import { Cover } from './covers';
+import { NextPic } from './next-card';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { SOLUTIONS, ROLES, INDEX, bookHref, type RoleId, type Solution, type ProofItem } from './data/solutions';
 import { PROOFS } from './data/proofs';
@@ -165,8 +166,8 @@ export function SolutionPage() {
       <In className="wrap q-sec q-rel">
         <h2 className="q-h3">Other problems</h2>
         <div className="q-rel__grid s-others">{others.map((x, i) => (
-          <a key={x.slug} className="q-relc" href={`solutions/${x.slug}.html${q}`} style={{ ['--i' as string]: i }}><small>{x.n} · {x.label}</small><b>{x.menu}</b></a>))}
-          <a className="q-relc" href={`solutions.html${q}`} style={{ ['--i' as string]: others.length }}><small>{INDEX.crumb}</small><b>See all six problems</b></a></div>
+          <a key={x.slug} className="q-relc" href={`solutions/${x.slug}.html${q}`} style={{ ['--i' as string]: i }}><NextPic href={`solutions/${x.slug}.html`} /><small>{x.n} · {x.label}</small><b>{x.menu}</b></a>))}
+          <a className="q-relc" href={`solutions.html${q}`} style={{ ['--i' as string]: others.length }}><NextPic href="solutions.html" /><small>{INDEX.crumb}</small><b>See all six problems</b></a></div>
       </In>
 
       <Book slug={s.slug} />
