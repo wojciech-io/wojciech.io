@@ -8,7 +8,7 @@ export const FILMS: Record<string, FilmVersion[]> = {
   'nobody-trusts-the-number': ['d'],
   'crm-is-a-mess': ['d'],
   'internal-tool': ['d'],
-  tekhuset: ['l', 'd'],
+  tekhuset: ['l', 'd', 'lm', 'dm'],
 };
 
 /* Scenes that fill the first screen (a company page): the still is there once more at 2880 px (<name>-l-2x.webp), and the phone version is 3:5. */
