@@ -142,7 +142,7 @@ export const SOLUTIONS: Solution[] = [
     description: 'Tie ad spend to CRM pipeline per campaign, see which campaign to pause and how much it frees.',
     h1: 'Your ad budget leaks',
     lede: 'See every day which campaign to pause.',
-    question: 'We spend more on ads every quarter. Which part of it brings pipeline?',
+    question: 'We spend more on ads every quarter. Which campaigns actually build pipeline?',
     build: 'Spend tied to CRM pipeline, campaign by campaign. A daily view flags which campaign to pause and how much budget it frees.',
     roles: {
       founder: 'You see pipeline per euro spent, campaign by campaign.',
@@ -183,7 +183,7 @@ export const SOLUTIONS: Solution[] = [
     description: 'A step-by-step funnel from first visit to booked call or order, and the one step worth testing first.',
     h1: 'Find the step where people stop',
     lede: 'I map your funnel and show what to test first.',
-    question: 'Traffic is fine. Demo requests are not. Where do people stop?',
+    question: 'Traffic is fine. Demo requests are not. Where do people drop off?',
     build: 'A step-by-step funnel from first visit to booked call, and the one step to test first.',
     roles: {
       founder: 'You get one step to fix first, with the size of the drop next to it.',

@@ -161,7 +161,8 @@ describe.each(BATCH_LOCALES)('insight articles translated so far: %s', (locale) 
     const wrong: string[] = [];
     for (const slug of slugs) {
       for (const [, prefix, target] of own(slug).matchAll(/\]\((\/[a-z]{2})?\/insights\/([a-z0-9-]+)\//g)) {
-        const expected = slugs.includes(target) ? `/${locale}` : undefined;
+        // Seven articles are React pages, in every language.
+        const expected = slugs.includes(target) || existsSync(new URL(`../../public/revolution/insights/${target}.html`, import.meta.url)) ? `/${locale}` : undefined;
         if (prefix !== expected) wrong.push(`${slug}: ${prefix ?? ''}/insights/${target}/`);
       }
     }

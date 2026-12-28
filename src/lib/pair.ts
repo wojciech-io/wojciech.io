@@ -42,6 +42,7 @@ export function headings(p: Pair, t: T = EN): { race: string; bill: string } {
   return {
     race: fast === first ? t('{fast} writes {n}× as fast and finishes first.', { fast, n }) : t('{fast} writes {n}× as fast. {first} finishes first.', { fast, n, first }),
     bill: tokens === 1 ? t('The tokens cost the same. A finished task on {dear} costs {gap}.', { dear, gap })
+      : Math.round((Math.max(task, 1 / task) - 1) * 100) === 0 ? t('{tokenDear}’s tokens cost {tokenGap}. A finished task costs about the same.', { tokenDear, tokenGap })
       : tokenDear === dear ? t('{dear}’s tokens cost {tokenGap}. A finished task costs {gap}.', { dear, tokenGap, gap })
       : t('{tokenDear}’s tokens cost {tokenGap}. A finished task still costs {gap} on {dear}.', { tokenDear, tokenGap, gap, dear }),
   };

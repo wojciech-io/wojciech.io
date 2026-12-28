@@ -47,7 +47,7 @@ describe('company pages of the /revolution/ preview', () => {
   it.each(each)('%s names only people who are in the references, and only files that exist', (_slug, c) => {
     for (const n of c.refs ?? []) expect(references.map((r) => r.name)).toContain(n);
     // a company with a film shows its scene where the others show their case picture
-    expect(read(companyHref(c.slug))).toContain(FILMS[c.slug] ? `/revolution/h/films/${c.slug}-l.webp` : casePicture(c.key, 1200));
+    expect(read(companyHref(c.slug))).toContain(FILMS[c.slug] ? `/revolution/h/films/${c.slug}-l.webp` : `/revolution/h/covers/work-${c.key}.webp`);
     for (const [, , href] of c.read ?? []) if (!/^https?:/.test(href)) expect(existsSync(join(PAGES, href)), href).toBe(true);
   });
 
@@ -72,7 +72,10 @@ describe('company pages of the /revolution/ preview', () => {
   it('has a picture for every card on the Cases page', () => {
     const html = read('cases.html');
     for (const key of CASE_PICTURES) {
-      expect(html).toContain(casePicture(key, 1200));
+      for (const d of ['', '-d']) {
+        expect(html).toContain(`/covers/work-${key}${d}.webp`);
+        expect(existsSync(join(PAGES, 'h', 'covers', `work-${key}${d}.webp`)), `${key}${d}`).toBe(true);
+      }
       for (const w of [720, 1200] as const) expect(existsSync(join(PAGES, '..', casePicture(key, w))), `${key} ${w}`).toBe(true);
     }
   });
