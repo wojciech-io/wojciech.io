@@ -78,6 +78,12 @@ Newest first. Add to this list when you reject something, so the next session do
   problems use their cover, a company the drawing of its Cases card without the logo, an app its window on the ground of the
   covers (`next-card.tsx`, `data/next-pictures.ts`). No card may be without a picture. With two cards the heading takes the
   first column. On a phone the picture stands beside the words.
+- **2026-12-28, a problem page opens with a film.** The six still objects gave way to six rendered scenes: a hall where coins
+  fall into shredders, carts that turn back, dials that disagree, a phone nobody answers, a card file and a wrench made for one bolt. The words stand on the
+  plain page and the scene lies under them from edge to edge, because the scenes are full of detail and no text on them can
+  be read. A film plays once when it comes into view and ends on the still that lies under it (`scene-film.tsx`), so with
+  less motion, with data saving or before a film is ready the page shows that same still. Each scene has a light and a dark
+  version, wide and for a phone. One lime thing per scene, and it is always the win. Under 3 MB a film.
 - **2026-12-27, Now is three projects, what shipped, and what is turned down.** Two versions were turned down: rendered
   sections that looked glued together, and one rail with blocks down the page that nobody could read. Now every part is the
   same row, words beside one picture, in the pictures the site already has: the hall of the encyclopedia, the one cup of AI

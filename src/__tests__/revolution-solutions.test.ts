@@ -1,7 +1,8 @@
 import { describe, it, expect } from 'vitest';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { SOLUTIONS, INDEX, ROLES, urlOf } from '../../apps/revolution-home/src/data/solutions';
+import { FILMS } from '../../apps/revolution-home/src/data/films';
 
 /*
  * The problem pages of the /revolution/ preview: public/revolution/solutions.html and solutions/<slug>.html.
@@ -106,14 +107,12 @@ describe('problem pages of the /revolution/ preview', () => {
     expect(read(file)).toContain(`<h1 class="q-h1 s-h1">${p.h1}</h1>`);
   });
 
-  it.each(SOLUTIONS.map((s) => [s.slug, s] as const))('solutions/%s.html opens with its picture, then what I build with its proof, and a tagged Book a call', (slug, s) => {
+  it.each(SOLUTIONS.map((s) => [s.slug, s] as const))('solutions/%s.html opens with its scene, then what I build with its proof, and a tagged Book a call', (slug, s) => {
     const html = read(`solutions/${slug}.html`);
     const text = rootText(html);
     expect(text).toContain(s.lede);
-    for (const pic of ['', '-m', '-l', '-lm'].map((v) => `top-${s.slug}${v}.webp`)) {
-      expect(read(`solutions/${s.slug}.html`)).toContain(pic);
-      expect(existsSync(join(PAGES, 'h', 'solutions', pic))).toBe(true);
-    }
+    for (const v of ['l', 'd', 'lm', 'dm']) expect(html).toContain(`/revolution/h/films/${slug}-${v}.webp`);
+    expect(html, 'the film is started by React and never part of the prerendered page').not.toContain('<video');
     for (const b of s.builds.items) expect(text).toContain(b);
     for (const p of s.proof) expect(text).toContain(p.title);
     // Cut by the owner on 27.12.2026: the role lines stay on the index, the ways to work together stay on the Home.
@@ -139,5 +138,13 @@ describe('problem pages of the /revolution/ preview', () => {
     expect(text).not.toMatch(/TBD|undefined|\[object Object\]/);
     expect(text).not.toContain('—');
     expect(text.toLowerCase()).not.toContain('definic');
+  });
+});
+
+describe('the scene on every problem page', () => {
+  const films = join(PAGES, 'h/films');
+  it.each(SOLUTIONS.map((s) => s.slug))('%s has a still for every version and a file for every film it names', (slug) => {
+    for (const v of ['l', 'd', 'lm', 'dm']) expect(existsSync(join(films, `${slug}-${v}.webp`)), `${slug}-${v}.webp`).toBe(true);
+    for (const v of FILMS[slug] ?? []) expect(statSync(join(films, `${slug}-${v}.mp4`)).size, `${slug}-${v}.mp4`).toBeLessThan(3_000_000);
   });
 });
