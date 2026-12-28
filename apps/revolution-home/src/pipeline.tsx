@@ -89,13 +89,13 @@ export function Pipeline({ Mark }: { Mark: MarkT }) {
   const ref = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLDivElement>(null);
   const calmNow = typeof matchMedia !== 'undefined' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const [p, setP] = useState(calmNow ? 1 : 0);
+  const [p, setP] = useState(0);
   const [beat, setBeat] = useState(-1);
   const [seen, setSeen] = useState(false);
   const [pos, setPos] = useState<{ t: [number, number][]; d: number[] }>({ t: [], d: [] });
 
+  /* With reduced motion the section still follows the scroll: the reader moves it, so before and after both show. */
   useEffect(() => {
-    if (calmNow) return;
     let raf = 0;
     const on = () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
       const r = ref.current!.getBoundingClientRect();
@@ -103,9 +103,10 @@ export function Pipeline({ Mark }: { Mark: MarkT }) {
     }); };
     on(); addEventListener('scroll', on, { passive: true }); addEventListener('resize', on);
     return () => { removeEventListener('scroll', on); removeEventListener('resize', on); cancelAnimationFrame(raf); };
-  }, [calmNow]);
+  }, []);
 
-  const k = ease((p - 0.1) / 0.26);                                    /* 0 = scattered tools, 1 = one window */
+  const fold = ease((p - 0.1) / 0.26);
+  const k = calmNow ? (fold < 0.5 ? 0 : 1) : fold;                     /* 0 = scattered tools, 1 = one window; reduced motion swaps them in one go */
   const n = Math.min(N + 1, Math.floor(clamp01((p - 0.36) / 0.44) * (N + 1.0001)));   /* steps reached by the scroll */
   const done = n > N;
 
@@ -195,7 +196,7 @@ export function Pipeline({ Mark }: { Mark: MarkT }) {
                   <div className="pq__row"><Each at={at(1)} as="span" of={(l) => l.co} /><em className="ok">Existing account</em></div>
                   <div className="pq__row"><Each at={at(1)} as="span" of={(l) => l.other} /><em>Different company</em></div></div>
                 <div className={card(2)} data-step><p className="pq-h"><Tile k={2} Mark={Mark} /><small>Enriching</small><Ok /></p>
-                  <div className="pq__nums"><span><b><Count v={n > 2 || calmNow ? L(2).people : 0} on={moving} /></b>people</span><span><b><Count v={n > 2 || calmNow ? L(2).jobs : 0} on={moving} /></b>open sales ops roles</span><Each at={at(2)} as="span" of={(l) => <><b>{l.region}</b>region</>} /></div></div>
+                  <div className="pq__nums"><span><b><Count v={n > 2 ? L(2).people : 0} on={moving} /></b>people</span><span><b><Count v={n > 2 ? L(2).jobs : 0} on={moving} /></b>open sales ops roles</span><Each at={at(2)} as="span" of={(l) => <><b>{l.region}</b>region</>} /></div></div>
               </div>
               <div className="pq__col pq__col--main">
                 <i className="pq-track" aria-hidden="true" style={{ scale: `1 ${clamp01((Math.min(n, 3)) / 3)}` }} />
@@ -216,7 +217,7 @@ export function Pipeline({ Mark }: { Mark: MarkT }) {
               </div>
               <div className="pq__col">
                 <i className="pq-track" aria-hidden="true" style={{ scale: `1 ${clamp01((n - 3) / 3)}` }} />
-                <div className={card(3)} data-step><p className="pq-h"><Tile k={3} Mark={Mark} /><small>Scoring</small><Ok /></p>{BARS.map((l, j) => { const v = n > 3 || calmNow ? L(3).score[j] : 0; return <p key={l} className="pq__bar2" style={{ '--j': j } as CSSProperties}><span>{l}<em>{v ? <Count v={v} on={moving} /> : ''}</em></span><i><i style={{ transform: `scaleX(${v / 100})` }} /></i></p>; })}</div>
+                <div className={card(3)} data-step><p className="pq-h"><Tile k={3} Mark={Mark} /><small>Scoring</small><Ok /></p>{BARS.map((l, j) => { const v = n > 3 ? L(3).score[j] : 0; return <p key={l} className="pq__bar2" style={{ '--j': j } as CSSProperties}><span>{l}<em>{v ? <Count v={v} on={moving} /> : ''}</em></span><i><i style={{ transform: `scaleX(${v / 100})` }} /></i></p>; })}</div>
                 <div className={card(4)} data-step><p className="pq-h"><Tile k={4} Mark={Mark} /><small>Routing</small><Ok /></p>
                   <p className="pq__ppl">{PPL.map((x, j) => <i key={x} className={j === L(4).owner && n > 4 ? 'on' : ''}>{x}</i>)}</p>
                   <div className="pq__row"><Each at={at(4)} as="span" of={(l) => `${OWNERS[l.owner]}, ${l.region}`} /><em className={n > 4 ? 'ok' : ''}>{n > 4 ? 'Notified' : 'Owner'}</em></div></div>

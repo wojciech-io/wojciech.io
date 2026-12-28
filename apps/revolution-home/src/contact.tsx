@@ -66,10 +66,14 @@ export function ContactPage() {
   };
   const copy = () => { navigator.clipboard?.writeText(MAIL); setCopied(true); setTimeout(() => setCopied(false), 1600); };
   const done = step === 4;
-  /* the pictures of the next question load while this one is on screen, only those of the theme in use */
+  /* the pictures of the next question load while this one is on screen, only those of the theme in use, again when the theme is switched */
   const track = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    track.current?.children[step + 1]?.querySelectorAll<HTMLImageElement>('.c-ob img').forEach((im) => { if (getComputedStyle(im).display !== 'none') { im.fetchPriority = 'low'; im.loading = 'eager'; } });
+    const load = () => track.current?.children[step + 1]?.querySelectorAll<HTMLImageElement>('.c-ob img').forEach((im) => { if (getComputedStyle(im).display !== 'none') { im.fetchPriority = 'low'; im.loading = 'eager'; } });
+    load();
+    const mo = new MutationObserver(load);
+    mo.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
+    return () => mo.disconnect();
   }, [step]);
   const can = step === 0 ? areas.length > 0 : step === 1 ? size >= 0 : step === 2 ? when >= 0 : true;
 

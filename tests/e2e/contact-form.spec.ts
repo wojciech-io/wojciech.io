@@ -40,6 +40,10 @@ test.describe('Contact page', () => {
       await expect.poll(() => waiting(2)).toBe(0);
       const other = scheme === 'light' ? /\/c-\w+-d\.webp$/ : /\/c-[a-z0-9]+\.webp$/;
       expect(asked.filter((u) => other.test(u))).toEqual([]);
+      // switching the theme brings the pictures of the next question in the new theme
+      await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, scheme === 'light' ? 'dark' : 'light');
+      await expect.poll(() => waiting(2)).toBe(0);
+      expect(asked.filter((u) => /\/c-when\d/.test(u) && other.test(u))).toHaveLength(3);
     });
   }
 
