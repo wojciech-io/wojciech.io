@@ -2,7 +2,8 @@
 // src/lib/models.ts), so an answer in an assistant and the page it links to cannot disagree. No number is typed here.
 //
 // Not every list lets us pass its numbers on. SHARING says which ones do. A value we may not pass on comes back as null
-// with the reason in `missing`, next to the page where it can be read. It is never replaced with a guess.
+// with the reason in `missing`, next to the page where it can be read. It is never replaced with a guess. The answer is the
+// same whether the value exists or not, so it does not give away what the list holds.
 import { BOARDS, CHECKED, JOBS, MAKERS, MODELS, ROWS, type Job, type Model } from '../data/models';
 import { MODEL_LINKS } from '../data/model-links';
 import { SITE } from '../data/site';
@@ -25,7 +26,7 @@ export const SHARING: Record<string, Terms> = {
   'Epoch AI': { share: true, licence: 'CC BY 4.0', url: 'https://epoch.ai/benchmarks/use-this-data' },
   CursorBench: { share: true, licence: 'CC BY 4.0, published by Epoch AI', url: 'https://epoch.ai/benchmarks/use-this-data' },
   FrontierSWE: { share: true, licence: 'CC BY 4.0, published by Epoch AI', url: 'https://epoch.ai/benchmarks/use-this-data' },
-  /* no terms for the results were found, so its own scores stay out; it is credited where it counts in a ranking */
+  /* no terms for the results were found, so its scores stay out, and so does every ranking it counts in */
   'Terminal-Bench': { share: false, licence: 'none stated', url: 'https://www.tbench.ai/' },
   /* redistribution needs its commercial licence */
   'Artificial Analysis': { share: false, licence: 'redistribution needs a commercial licence', url: 'https://artificialanalysis.ai/data-api' },
@@ -35,6 +36,7 @@ export type Allowed = (by: string) => boolean;
 export const allowed: Allowed = (by) => SHARING[by]?.share === true;
 export const SPECS_BY = 'Artificial Analysis';
 
+/** no_data: nobody measured it. not_shareable: we have no permission to pass it on, or to say whether there is a value. */
 export type Reason = 'no_data' | 'not_shareable';
 export interface Missing { field: string; reason: Reason; source?: string; read_it_at?: string }
 export interface Credit { name: string; url: string; licence: string }
@@ -52,8 +54,12 @@ const pageOf = (x: Any, t: T) => at(t, `/models/${x.m.slug}/`);
 const jobUrl = (job: Job, t: T) => `${at(t, '/models/')}#${job.id}`;
 const jobBy = (id: string) => JOBS.find((j) => j.id === id)!;
 
-/** A ranking may be passed on when its main list may: that list has the most weight, and the prices are its own. */
-export const rankShared = (job: Job, ok: Allowed = allowed) => ok(job.source);
+/** The publishers behind a ranking that do not let their numbers out. */
+const closed = (job: Job, ok: Allowed) => [...new Set(sourcesOf(job).map((s) => s.by).filter((by) => !ok(by)))];
+/** A ranking is one sum over all its lists, so it may be passed on only when every one of them may. We never count a second
+ *  ranking without the closed ones: it would disagree with the page. */
+export const rankShared = (job: Job, ok: Allowed = allowed) => !closed(job, ok).length;
+const withheld = (field: string, job: Job, t: T, ok: Allowed): Missing => ({ field, reason: 'not_shareable', source: closed(job, ok).join(', '), read_it_at: jobUrl(job, t) });
 
 /* one spelling for "GPT-6.3 Astra", "gpt 6.3 astra" and "gpt-6-3-astra" */
 const same = (s: string) => plain(s).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
@@ -75,9 +81,11 @@ const jobsOfKind = (kind: Kind) => (kind === 'language' ? JOBS.filter((j) => !KI
 function placesOf(x: Any, t: T, ok: Allowed): { places: Place[]; missing: Missing[] } {
   const places: Place[] = []; const missing: Missing[] = [];
   for (const job of jobsOfKind(x.kind)) {
-    const board = ranking(job.id); const e = board.find((r) => r.name === x.m.name); const field = `places.${job.id}`;
+    const field = `places.${job.id}`;
+    /* before the ranking is opened: the answer must not say whether the model is in it */
+    if (!rankShared(job, ok)) { missing.push(withheld(field, job, t, ok)); continue; }
+    const board = ranking(job.id); const e = board.find((r) => r.name === x.m.name);
     if (!e) { missing.push({ field, reason: 'no_data' }); continue; }
-    if (!rankShared(job, ok)) { missing.push({ field, reason: 'not_shareable', source: job.source, read_it_at: jobUrl(job, t) }); continue; }
     places.push({ job: job.id, job_name: t(job.name), rank: e.rank, of: board.length, points: pts(job, e), price: e.cost, price_unit: t(job.unit), url: jobUrl(job, t) });
   }
   return { places: places.sort((a, b) => a.rank - b.rank), missing };
@@ -91,9 +99,8 @@ function specsOf(x: Any, t: T, ok: Allowed): { specs: Specs | null; missing: Mis
   if (x.kind !== 'language') return { specs: null, missing: [] };
   const share = ok(SPECS_BY); const missing: Missing[] = [];
   const specs = Object.fromEntries(FIELDS.map(([field, of]) => {
-    const v = of(x.m) ?? null;
-    if (v === null) missing.push({ field: `specs.${field}`, reason: 'no_data' });
-    else if (!share) { missing.push({ field: `specs.${field}`, reason: 'not_shareable', source: SPECS_BY, read_it_at: pageOf(x, t) }); return [field, null]; }
+    if (!share) { missing.push({ field: `specs.${field}`, reason: 'not_shareable', source: SPECS_BY, read_it_at: pageOf(x, t) }); return [field, null]; }
+    const v = of(x.m) ?? null; if (v === null) missing.push({ field: `specs.${field}`, reason: 'no_data' });
     return [field, v];
   })) as unknown as Specs;
   return { specs, missing };
@@ -121,18 +128,17 @@ function need(name: string): Any {
 }
 
 export interface Search { query?: string; kind?: Kind; maker?: string; job?: string; limit?: number; language?: Lang }
-/** Models by name, maker, kind or job. With a job they come in the order of its ranking. */
+/** Models by name, maker, kind or job. With a job they come in the order of its ranking. When that ranking may not be passed on, neither may the list of who is in it. */
 export function searchModels(a: Search, ok: Allowed = allowed) {
   const t = tFor(a.language ?? 'en'); const job = a.job ? jobBy(a.job) : undefined; const missing: Missing[] = [];
   const words = same(a.query ?? '').split(' ').filter(Boolean); const maker = same(a.maker ?? '');
   let list = ALL.filter((x) => (!a.kind || x.kind === a.kind)
     && (!maker || [x.m.maker, makerName(x.m.maker), MAKERS[x.m.maker]?.app ?? ''].some((n) => same(n) === maker))
     && words.every((w) => same(`${x.m.name} ${makerName(x.m.maker)} ${MAKERS[x.m.maker]?.app ?? ''}`).split(' ').some((own) => own.startsWith(w))));
-  if (job) {
+  if (job && !rankShared(job, ok)) { list = []; missing.push(withheld('models', job, t, ok)); }
+  else if (job) {
     const board = ranking(job.id); const place = (x: Any) => board.findIndex((e) => e.name === x.m.name);
-    list = list.filter((x) => place(x) >= 0);
-    if (rankShared(job, ok)) list.sort((x, y) => place(x) - place(y));
-    else missing.push({ field: 'order', reason: 'not_shareable', source: job.source, read_it_at: jobUrl(job, t) });
+    list = list.filter((x) => place(x) >= 0).sort((x, y) => place(x) - place(y));
   }
   const limit = Math.min(a.limit ?? 10, MAX.results);
   return { ...frame(t, job ? jobUrl(job, t) : at(t, '/models/all/'), job && rankShared(job, ok) ? credits([job], false) : []), total: list.length, models: list.slice(0, limit).map((x) => card(x, t)), missing };
@@ -143,7 +149,7 @@ export function getModel(a: { model: string; language?: Lang }, ok: Allowed = al
   return { ...frame(t, model.url, credits(jobsIn([model]), !!model.specs && ok(SPECS_BY))), model };
 }
 
-/** Two or three models of one kind. `leads`: in how many of the shared rankings each of them stands highest. */
+/** Two or three models of one kind. `leads`: in how many of the shared rankings each of them stands highest. A ranking that misses one of them has no leader. */
 export function compareModels(a: { models: string[]; language?: Lang }, ok: Allowed = allowed) {
   const t = tFor(a.language ?? 'en'); const found = [...new Set(a.models.map(need))];
   if (found.length < 2) throw new NotFound('Name two or three different models.');
@@ -153,7 +159,7 @@ export function compareModels(a: { models: string[]; language?: Lang }, ok: Allo
     const sides = models.map((m) => ({ name: m.name, place: m.places.find((p) => p.job === j.id) })); const known = sides.filter((s) => s.place);
     if (known.length < 2) return [];
     const top = Math.max(...known.map((s) => s.place!.points)); const first = known.filter((s) => s.place!.points === top);
-    return [{ job: j.id, job_name: t(j.name), leader: first.length === 1 ? first[0].name : null, points: Object.fromEntries(sides.map((s) => [s.name, s.place?.points ?? null])) }];
+    return [{ job: j.id, job_name: t(j.name), leader: known.length === sides.length && first.length === 1 ? first[0].name : null, points: Object.fromEntries(sides.map((s) => [s.name, s.place?.points ?? null])) }];
   });
   const cite = at(t, `/models/compare/?m=${found.map((x) => x.m.slug).join(',')}`);
   return { ...frame(t, cite, credits(jobsIn(models), found[0].kind === 'language' && ok(SPECS_BY))), models, by_job, leads: Object.fromEntries(models.map((m) => [m.name, by_job.filter((j) => j.leader === m.name).length])) };
@@ -182,32 +188,48 @@ const NOT_COUNTED: Record<Need, string> = {
 };
 const round = (n: number) => (n >= 10 ? Math.round(n) : Math.round(n * 10) / 10);
 
+/* "no" to the third question, also when the assistant hands it over in the language of the person */
+const NO_MAKER = ['no', 'none', 'any', 'nie', 'nein', 'nej', 'nei', 'いいえ', 'لا'].map(same);
+/** The makers somebody named, as ids. `undefined`: they named none, or said they have none. */
+function makersOf(said: string[], t: T): { ids?: string[]; unknown: string[] } {
+  const ids = new Set<string>(); const unknown: string[] = [];
+  for (const m of said) {
+    if (NO_MAKER.includes(same(m))) continue;
+    /* the second try reads "ChatGPT Plus" the way the box on the page does */
+    const id = Object.keys(MAKERS).find((k) => [k, MAKERS[k].name, MAKERS[k].app ?? ''].some((n) => same(n) === same(m))) ?? understand(m, t).makers[0];
+    if (id) ids.add(id); else unknown.push(m);
+  }
+  return { ids: ids.size ? [...ids] : undefined, unknown };
+}
+
 const names = (rows: { 0: string; 1: number }[], low?: boolean) => {
   const seen = new Set<string>(); return [...rows].sort((a, b) => (low ? a[1] - b[1] : b[1] - a[1])).filter((r) => !seen.has(r[0]) && !!seen.add(r[0])).map((r) => ({ name: r[0], score: r[1] }));
 };
 export interface Wish { task?: string; job?: string; priority?: Priority; makers?: string[]; needs?: Need[]; language?: Lang }
-/** The picks of the /models/ page for a task in somebody's own words, or for a job by its id. A task that says too little comes back as questions. */
+/** The picks of the /models/ page for a task in somebody's own words, or for a job by its id. The task is always read, for the price and the makers in it; a field that is filled in wins over it. A task that says too little comes back as questions. */
 export function recommendModel(a: Wish, ok: Allowed = allowed) {
-  const t = tFor(a.language ?? 'en'); const read = a.job ? undefined : understand(a.task ?? '', t); const not_counted = (a.needs ?? []).map((n) => NOT_COUNTED[n]);
+  const t = tFor(a.language ?? 'en'); const read = understand(a.task ?? '', t); const said = a.makers?.length ? makersOf(a.makers, t) : undefined;
+  if (said?.unknown.length && !said.ids) throw new NotFound(`No maker or app called ${said.unknown.map((m) => `"${m}"`).join(', ')} is in the encyclopedia, so there is nothing to pick from. The ones that are: ${Object.entries(MAKERS).filter(([id]) => ALL.some((x) => x.m.maker === id)).map(([, m]) => m.name).join(', ')}. Leave makers out to choose from all of them.`);
+  const not_counted = [...(a.needs ?? []).map((n) => NOT_COUNTED[n]), ...(said?.unknown ?? []).map((m) => `"${m}" was not counted: no maker or app of that name is in the encyclopedia.`)];
   /* "write the copy for my landing page" names a page, but the words are the task, so they come first */
   const written = (j: Job) => ['copy', 'articles', 'stories'].includes(j.id);
-  const found = a.job ? [jobBy(a.job)] : read!.jobs;
+  const found = a.job ? [jobBy(a.job)] : read.jobs;
   const jobs = found.some(written) && found.some((j) => j.id === 'frontend') ? [...found.filter(written), ...found.filter((j) => !written(j))] : found;
   if (!jobs.length) {
-    const known = (q: Question) => (q.fills === 'priority' && (a.priority || read!.lead)) || (q.fills === 'makers' && (a.makers?.length || read!.makers.length));
+    const known = (q: Question) => (q.fills === 'priority' && (a.priority || read.lead)) || (q.fills === 'makers' && (said || read.makers.length));
     return { ...frame(t, at(t, '/models/'), []), status: 'ask_first' as const, questions: QUESTIONS.filter((q) => !known(q)), jobs: [] as JobAdvice[], ranked_jobs: JOBS.map((j) => ({ job: j.id, job_name: t(j.name) })), not_counted };
   }
-  const said = a.makers?.length ? a.makers : undefined;
-  const makers = said ? said.map((m) => Object.keys(MAKERS).find((id) => [id, MAKERS[id].name, MAKERS[id].app ?? ''].some((n) => same(n) === same(m))) ?? m) : read?.makers.length ? read.makers : undefined;
+  const makers = said ? said.ids : read.makers.length ? read.makers : undefined;
   const out: JobAdvice[] = jobs.map((job) => {
     /* the description belongs to the main list, so it stays out when that list does */
     const base = { job: job.id, job_name: t(job.name), how_measured: rankShared(job, ok) ? t(job.test) : null, url: jobUrl(job, t) };
     if (!rankShared(job, ok)) {
-      const open_lists = BOARDS.filter((b) => b.job === job.id && ok(b.by)).map((b) => ({ source: b.by, url: b.url, test: t(b.test), top: names(b.rows, b.low).filter((r) => { const m = MODELS.find((x) => x.name === r.name); return !m?.retired && (!makers || (!!m && makers.includes(m.maker))); }).slice(0, MAX.places) })).filter((l) => l.top.length);
-      return { ...base, answer: null, cheaper: null, why: null, next_step: { do: 'Open the page to see the full ranking, the pick and what a task costs.', url: base.url }, options: [], open_lists, missing: [{ field: 'answer', reason: 'not_shareable' as const, source: job.source, read_it_at: base.url }] };
+      const lists = [{ by: job.source, url: job.url, test: job.test, rows: ROWS[job.id] ?? [], low: false }, ...BOARDS.filter((b) => b.job === job.id)];
+      const open_lists = lists.filter((b) => ok(b.by)).map((b) => ({ source: b.by, url: b.url, test: t(b.test), top: names(b.rows, b.low).filter((r) => { const m = MODELS.find((x) => x.name === r.name); return !m?.retired && (!makers || (!!m && makers.includes(m.maker))); }).slice(0, MAX.places) })).filter((l) => l.top.length);
+      return { ...base, answer: null, cheaper: null, why: null, next_step: { do: 'Open the page to see the full ranking, the pick and what a task costs.', url: base.url }, options: [], open_lists, missing: [withheld('answer', job, t, ok)] };
     }
     const options = picks(job, makers, t).map((p): Advice => ({ name: p.name, maker: makerName(p.maker), role: p.role, points: p.pts, price: p.cost, price_unit: t(job.unit), url: at(t, `/models/${ALL.find((x) => x.m.name === p.name)!.m.slug}/`) }));
-    const want = a.priority ?? read?.lead ?? job.lead ?? 'best';
+    const want = a.priority ?? read.lead ?? job.lead ?? 'best';
     const answer = options.find((o) => o.role === want) ?? (want === 'cheap' ? options.find((o) => o.role === 'value') : undefined) ?? options[0] ?? null;
     /* one alternative that costs less: the value pick before the cheapest one, which gives up more of the result */
     const less = answer && options.filter((o) => o.name !== answer.name && o.price < answer.price).sort((x, y) => y.points - x.points)[0];

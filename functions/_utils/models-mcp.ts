@@ -11,7 +11,7 @@ export const MAX_ANSWER = 40_000;
 /* ChatGPT asks for the first 512 characters to stand on their own, so the way of working comes first */
 export const INSTRUCTIONS = [
   'Helps people pick an AI model, with data from wojciech.io/models. If the person is not sure what they need, call recommend_model with what they said. It returns up to three short questions: ask them, then call it again. Then give one model, one cheaper option, the price, the reason and the link. Reply in the language of the person, in plain words. Always give the checked_on date and the link in cite.',
-  'null means there is no value to give. The reason is in missing: no_data (nobody measured it) or not_shareable (the publisher does not allow passing it on; link read_it_at instead). Never fill in a null from memory or from another model.',
+  'null means there is no value to give. The reason is in missing: no_data (nobody measured it) or not_shareable (we have no permission from the publisher to pass it on, so we do not say whether there is a value either; link read_it_at instead). Never fill in a null from memory or from another model.',
   'points are out of 100, where 100 is as good as the best model in that ranking. Prices are in US dollars. Name the sources when you give numbers.',
 ].join('\n');
 
@@ -38,7 +38,7 @@ export function modelsServer(): McpServer {
   const server = new McpServer(SERVER, { instructions: INSTRUCTIONS });
   server.registerTool('search_models', {
     title: 'Search AI models', annotations: readOnly, outputSchema: frame.extend({ total: z.number(), models: rows, missing: rows }),
-    description: 'Use this when you need to know whether a model is in the encyclopedia or what it is called. Lists the AI models in the encyclopedia by name, maker, kind or job, with a link to each. With a job, the models come in the order of its ranking.',
+    description: 'Use this when you need to know whether a model is in the encyclopedia or what it is called. Lists the AI models in the encyclopedia by name, maker, kind or job, with a link to each. With a job, the models come in the order of its ranking. If that ranking cannot be passed on, it returns no models, only a link to it.',
     inputSchema: z.strictObject({
       query: z.string().trim().max(80).optional().describe('Words from the name or the maker, for example "gemini flash".'),
       kind: z.enum(KIND_IDS).optional(), maker: z.string().trim().max(40).optional().describe('For example OpenAI, Anthropic or Mistral.'), job: job.optional(),
@@ -60,8 +60,8 @@ export function modelsServer(): McpServer {
     description: 'Use this when somebody asks which AI model to use, what is best, or wants help choosing, even when they are vague. Give their own words as task. If they said too little, it returns up to three questions to ask first. Otherwise it returns one model to take, one cheaper option, the price, the reason and a link. Where the full ranking cannot be passed on, it returns the open lists and a link instead of a pick.',
     inputSchema: z.strictObject({
       task: z.string().trim().max(300).optional().describe('What the person wants to do, in their own words. Leave out what is private.'), job: job.optional(),
-      priority: z.enum(['best', 'value', 'cheap']).optional().describe('best: top result. value: top result at half the price or less. cheap: lowest price that holds up.'),
-      makers: z.array(z.string().trim().min(1).max(40)).max(5).optional().describe('Only models of these makers or apps, for example ChatGPT or Claude.'),
+      priority: z.enum(['best', 'value', 'cheap']).optional().describe('best: top result. value: top result at half the price or less, or the best cheaper one when nothing costs that little. cheap: lowest price that holds up.'),
+      makers: z.array(z.string().trim().min(1).max(40)).max(5).optional().describe('Only models of these makers or apps, for example ChatGPT or Claude. Leave it out, or give "no", when the person has none.'),
       needs: z.array(z.enum(NEEDS)).max(3).optional().describe('Other wishes the person has. They are not ranked here, and the answer says so.'), language,
     }),
   }, async (a) => answer(() => recommendModel(a), adviceText));

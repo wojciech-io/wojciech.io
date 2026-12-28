@@ -12,7 +12,8 @@ const SPEC: Record<string, [string, (v: number) => string]> = {
 /** What cannot be said about a model, in one or two lines. */
 function gaps(m: Full): string[] {
   const kept = m.missing.filter((x) => x.reason === 'not_shareable'); const none = m.missing.filter((x) => x.reason === 'no_data'); const say = (l: typeof kept) => l.map((x) => x.field.replace(/^(specs|places)\./, '').replace(/_/g, ' ')).join(', ');
-  return [kept.length ? `On the page only, because ${kept[0].source} does not allow passing it on: ${say(kept)}. ${m.url}` : '', none.length ? `No data: ${say(none)}.` : ''].filter(Boolean);
+  const by = [...new Set(kept.flatMap((x) => (x.source ?? '').split(', ')))].join(' and ');
+  return [kept.length ? `Not passed on, because we have no permission from ${by}: ${say(kept)}. What we have is on the page: ${m.url}` : '', none.length ? `No data: ${say(none)}.` : ''].filter(Boolean);
 }
 function one(m: Full): string {
   const specs = Object.entries(m.specs ?? {}).flatMap(([k, v]) => (typeof v === 'number' && SPEC[k] ? [`- ${SPEC[k][0]}: ${SPEC[k][1](v)}`] : []));
@@ -22,8 +23,8 @@ function one(m: Full): string {
 export const modelText = (a: ReturnType<typeof getModel>) => `${one(a.model)}\n\n${foot(a)}`;
 
 export function comparisonText(a: ReturnType<typeof compareModels>): string {
-  const lines = a.by_job.map((j) => `- ${j.job_name}: ${Object.entries(j.points).map(([n, p]) => `${n} ${p ?? 'not ranked'}`).join(', ')}. ${j.leader ? `Better: ${j.leader}` : 'Level'}.`);
-  const head = lines.length ? `Rankings that have both and may be passed on: ${lines.length}. Points of 100.` : 'No ranking that may be passed on has both of them, so there is no winner to name here.';
+  const lines = a.by_job.map((j) => `- ${j.job_name}: ${Object.entries(j.points).map(([n, p]) => `${n} ${p ?? 'not ranked'}`).join(', ')}. ${j.leader ? `Better: ${j.leader}` : Object.values(j.points).includes(null) ? 'No winner, because not all of them are ranked here' : 'Level'}.`);
+  const head = lines.length ? `Rankings that may be passed on and have at least two of them: ${lines.length}. Points of 100.` : 'No ranking that may be passed on has two of them, so there is no winner to name here.';
   return [head, ...lines, '', a.models.map(one).join('\n\n'), '', foot(a)].join('\n');
 }
 
@@ -33,10 +34,10 @@ export function adviceText(a: ReturnType<typeof recommendModel>): string {
   const jobs = a.jobs.map((j) => {
     if (j.answer) return [`${j.job_name}`, `Take: ${pick(j.answer)}.`, `Why: ${j.why}`, j.cheaper ? `Cheaper: ${pick(j.cheaper)}. ${j.cheaper.times_cheaper} times cheaper.` : 'Cheaper: none that still holds up.', `Next step: ${j.next_step.do} ${j.next_step.url}`].join('\n');
     if (j.missing[0]?.reason === 'no_data') return `${j.job_name}\nNo model of these makers is ranked for this. ${j.url}`;
-    return [`${j.job_name}`, `No pick can be passed on here: the full ranking uses ${j.missing[0]?.source}, which does not allow it.`, ...j.open_lists.map((l) => `${l.source}, one test only (${l.test}) ${l.top.slice(0, 3).map((r) => `${r.name} ${r.score}`).join(', ')}.`), `Next step: ${j.next_step.do} ${j.next_step.url}`].join('\n');
+    return [`${j.job_name}`, `No pick can be passed on here: the full ranking uses ${j.missing[0]?.source}, and we have no permission to share that.`, ...j.open_lists.map((l) => `${l.source}, one test only (${l.test}) ${l.top.slice(0, 3).map((r) => `${r.name} ${r.score}`).join(', ')}.`), `Next step: ${j.next_step.do} ${j.next_step.url}`].join('\n');
   });
   return [jobs.join('\n\n'), a.not_counted.join('\n'), foot(a)].filter(Boolean).join('\n\n');
 }
 
-export const searchText = (a: ReturnType<typeof searchModels>) => [a.total ? `${a.total} found${a.total > a.models.length ? `, the first ${a.models.length}` : ''}:` : 'Nothing found. The model may not be in the encyclopedia: do not guess its numbers.',
-  ...a.models.map((m) => `- ${m.name} (${m.maker}, ${m.kind}${m.retired_on ? `, retired ${m.retired_on}` : ''}) ${m.url}`), a.missing.length ? `Not in the order of the ranking, because ${a.missing[0].source} does not allow passing it on. The order is at ${a.missing[0].read_it_at}` : '', '', foot(a)].filter((x, i) => x || i > 1).join('\n');
+export const searchText = (a: ReturnType<typeof searchModels>) => [a.missing.length ? `Which models are ranked for this cannot be passed on, because the ranking uses ${a.missing[0].source} and we have no permission to share that. The ranking is at ${a.missing[0].read_it_at}` : a.total ? `${a.total} found${a.total > a.models.length ? `, the first ${a.models.length}` : ''}:` : 'Nothing found. The model may not be in the encyclopedia: do not guess its numbers.',
+  ...a.models.map((m) => `- ${m.name} (${m.maker}, ${m.kind}${m.retired_on ? `, retired ${m.retired_on}` : ''}) ${m.url}`), '', foot(a)].join('\n');

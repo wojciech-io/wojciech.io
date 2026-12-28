@@ -27,12 +27,18 @@ language. The first 512 characters of the instructions stand on their own, becau
 ## Numbers we may not pass on
 
 `SHARING` in `src/lib/models-mcp.ts` holds the terms of every publisher, read on 2026-12-28. Arena, LiveBench and Epoch AI
-publish under CC BY 4.0. Artificial Analysis allows redistribution only with its commercial licence, so its values come
-back as `null` with the reason `not_shareable` and a link to the page. Without an agreement in writing, leave
-`share: false`. With one, set it to `true`: the tests that expect nulls then need the new rule.
+publish under CC BY 4.0. Artificial Analysis allows redistribution only with its commercial licence, and Terminal-Bench
+states no terms. Their values come back as `null` with the reason `not_shareable` and a link to the page. Without an
+agreement in writing, leave `share: false`. With one, set it to `true`: the tests that expect nulls then need the new rule.
 
-A new publisher on the lists needs a line there. The tests fail for a main list without one, and a list with no line is
-never passed on.
+A ranking is a sum over all its lists, so it is passed on only when every one of them may be. Today that keeps in back
+end (Terminal-Bench), research, slides, finance, reports, automation and voice (Artificial Analysis). For these the answer
+is the open lists, each on its own, and a link. We do not count a second ranking without the closed list, because it would
+disagree with the page.
+
+The answer for a closed ranking is the same for every model. It does not say which models are in it, or how many.
+
+A new publisher on the lists needs a line there. The tests fail without one, and a list with no line is never passed on.
 
 ## Try it on your computer
 
@@ -58,5 +64,6 @@ Read in the documentation of each maker on 2026-12-28, not yet tried in the real
 ## Limits
 
 A request may have 16 KB and an answer 40,000 characters. One address gets 300 calls a minute, counted in the memory of
-each worker. Assistants call from the servers of their makers, so one address can be many people. A hard limit belongs
-in a rate limiting rule of the zone.
+each worker, so it slows one address down but is no wall. Assistants call from the servers of their makers, so one address
+can be many people. A hard limit belongs in a rate limiting rule of the zone: path equal to `/mcp`, counted by address,
+above 300 requests a minute, blocked for a minute with status 429. The rule is not set up.

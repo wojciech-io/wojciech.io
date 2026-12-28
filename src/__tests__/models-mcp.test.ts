@@ -1,11 +1,12 @@
-import { beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import raw from '../data/models.json';
 import { JOBS, MODELS } from '../data/models';
 import { MEDIA } from '../lib/media';
-import { picks, pts, ranking } from '../lib/models';
+import { picks, pts, ranking, sourcesOf } from '../lib/models';
 import { LANGS, NEEDS, NotFound, SHARING, compareModels, find, getModel, rankShared, recommendModel, searchModels } from '../lib/models-mcp';
+import { adviceText, comparisonText, modelText, searchText } from '../lib/models-mcp-text';
 import { INSTRUCTIONS, MAX_ANSWER } from '../../functions/_utils/models-mcp';
-import { MCP_LIMITS, onRequest, resetMcpLimits } from '../../functions/mcp';
+import { MCP_LIMITS, addressesInMemory, onRequest, resetMcpLimits } from '../../functions/mcp';
 
 /** The answers of the MCP server: the same data as the model pages, and nothing a publisher keeps to itself. */
 const everything = () => true;
@@ -41,21 +42,36 @@ describe('the tools and the pages say the same', () => {
 
 describe('numbers a publisher does not let out', () => {
   it('knows the terms of every publisher on the pages', () => {
-    for (const j of JOBS) expect(SHARING, j.source).toHaveProperty(j.source);
+    for (const j of JOBS) for (const s of sourcesOf(j)) expect(Object.keys(SHARING), j.id).toContain(s.by);
   });
   it('are null with the reason and the page, for every model', () => {
     for (const m of MODELS) {
       const a = getModel({ model: m.name }).model;
       expect(Object.values(a.specs!).every((v) => v === null), m.name).toBe(true);
       expect(a.places.every((p) => rankShared(JOBS.find((j) => j.id === p.job)!))).toBe(true);
-      for (const x of a.missing.filter((y) => y.reason === 'not_shareable')) { expect(x.source).toBe('Artificial Analysis'); expect(x.read_it_at).toMatch(/^https:\/\/wojciech\.io\/models\//); }
+      for (const x of a.missing.filter((y) => y.reason === 'not_shareable')) { expect(['Artificial Analysis', 'Terminal-Bench']).toContain(x.source); expect(x.read_it_at).toMatch(/^https:\/\/wojciech\.io\/models\//); }
     }
   });
   it('leave no pick behind, only open lists and a link', () => {
     for (const job of JOBS.filter((j) => !rankShared(j))) {
       const a = recommendModel({ job: job.id }).jobs[0]; expect(a.answer).toBeNull(); expect(a.options).toEqual([]);
-      expect(a.missing[0]).toMatchObject({ reason: 'not_shareable', read_it_at: a.url }); expect(a.open_lists.map((l) => l.source)).not.toContain('Artificial Analysis');
+      expect(a.missing[0]).toMatchObject({ reason: 'not_shareable', read_it_at: a.url }); expect(a.open_lists.map((l) => l.source)).not.toContain('Artificial Analysis'); expect(a.open_lists.map((l) => l.source)).not.toContain('Terminal-Bench');
     }
+  });
+  it('keep a whole ranking in when one of its lists is closed, even a small one', () => {
+    const backend = JOBS.find((j) => j.id === 'backend')!; expect(sourcesOf(backend).map((s) => s.by)).toContain('Terminal-Bench'); expect(rankShared(backend)).toBe(false);
+    for (const j of JOBS) expect(rankShared(j), j.id).toBe(sourcesOf(j).every((s) => SHARING[s.by].share));
+    const a = recommendModel({ job: 'backend' }); const [b] = a.jobs; expect(b.answer).toBeNull(); expect(b.missing[0].source).toBe('Terminal-Bench'); expect(b.open_lists.map((l) => l.source)).toContain('Arena'); expect(a.sources.map((s) => s.name)).not.toContain('Terminal-Bench');
+    expect(adviceText(a)).toContain('Terminal-Bench, and we have no permission'); expect(adviceText(a)).not.toMatch(/of 100 points/);
+    for (const m of MODELS) expect(getModel({ model: m.name }).model.places.map((p) => p.job)).not.toContain('backend');
+  });
+  it('do not give away which models a closed ranking holds, or how many', () => {
+    for (const job of JOBS.filter((j) => !rankShared(j))) {
+      const all = NAMES.flatMap((n) => getModel({ model: n }).model.missing.filter((x) => x.field === `places.${job.id}`)); expect(all.length, job.id).toBeGreaterThan(1); expect(all[0].reason).toBe('not_shareable'); for (const x of all) expect(x).toEqual(all[0]);
+      const s = searchModels({ job: job.id }); expect([s.total, s.models, s.missing[0].reason]).toEqual([0, [], 'not_shareable']); expect(searchText(s)).toContain('no permission'); expect(searchText(s)).not.toContain('Nothing found');
+    }
+    for (const m of MODELS) expect(getModel({ model: m.name }).model.missing.filter((x) => x.field.startsWith('specs.')).every((x) => x.reason === 'not_shareable'), m.name).toBe(true);
+    expect(modelText(getModel({ model: MODELS[0].name }))).toContain('no permission from');
   });
 });
 
@@ -76,6 +92,22 @@ describe('leading somebody to one answer', () => {
     const [a] = recommendModel({ job: 'copy', makers: ['Claude'] }).jobs; expect(a.options.every((o) => o.maker === 'Anthropic')).toBe(true);
     for (const l of recommendModel({ job: 'reports', makers: ['Claude'] }).jobs[0].open_lists) for (const r of l.top) expect(r.name).toMatch(/^Claude/);
   });
+  it('takes "no" to its own question as no filter, in the language of the person too', () => {
+    const free = recommendModel({ job: 'copy' }).jobs; expect(free[0].answer).not.toBeNull();
+    for (const no of ['no', 'No', 'none', 'nie', 'nein', 'いいえ', 'لا']) expect(recommendModel({ job: 'copy', makers: [no] }).jobs, no).toEqual(free);
+    expect(recommendModel({ task: 'help me choose', makers: ['no'] }).questions.map((q) => q.fills)).not.toContain('makers');
+  });
+  it('says so when it does not know a maker', () => {
+    expect(() => recommendModel({ job: 'copy', makers: ['Acme Brain'] })).toThrow(/"Acme Brain" is in the encyclopedia.*Anthropic/);
+    const a = recommendModel({ job: 'copy', makers: ['Acme Brain', 'ChatGPT Plus'] }); expect(a.not_counted[0]).toContain('Acme Brain'); expect(a.jobs[0].options.every((o) => o.maker === 'OpenAI')).toBe(true);
+  });
+  it('reads the task next to a job, and lets a filled in field win', () => {
+    const [a] = recommendModel({ job: 'copy', task: 'something cheap, only Claude' }).jobs; expect(a.options.every((o) => o.maker === 'Anthropic')).toBe(true); expect(a.answer).toEqual(recommendModel({ job: 'copy', priority: 'cheap', makers: ['Claude'] }).jobs[0].answer);
+    expect(recommendModel({ job: 'images', task: 'something cheap' }).jobs[0].answer!.role).not.toBe('best');
+    expect(recommendModel({ job: 'images', task: 'something cheap', priority: 'best' }).jobs[0].answer!.role).toBe('best');
+    expect(recommendModel({ job: 'copy', task: 'only Claude', makers: ['Gemini'] }).jobs[0].options.every((o) => o.maker === 'Google')).toBe(true);
+    expect(recommendModel({ job: 'copy', task: 'only Claude', makers: ['no'] }).jobs[0].options).toEqual(recommendModel({ job: 'copy' }).jobs[0].options);
+  });
   it('says which wishes did not count', () => { expect(recommendModel({ job: 'copy', needs: [...NEEDS] }).not_counted).toHaveLength(NEEDS.length); });
 });
 
@@ -93,6 +125,16 @@ describe('questions people ask', () => {
   it('does not compare a voice with a language model, or a model with itself', () => {
     const voice = MEDIA.find((m) => m.kind === 'voice')!.name;
     expect(() => compareModels({ models: [MODELS[0].name, voice] })).toThrow(/different kinds/); expect(() => compareModels({ models: [MODELS[0].name, MODELS[0].slug] })).toThrow(NotFound);
+  });
+  it('names no winner in a ranking that misses one of three models', () => {
+    let seen = 0;
+    for (const job of JOBS.filter((j) => rankShared(j))) {
+      const board = ranking(job.id).map((e) => e.name); const kind = MODELS.some((m) => m.name === board[0]) ? MODELS.map((m) => m.name) : []; const out = kind.find((n) => !board.includes(n)); if (!out || board.length < 2) continue;
+      const a = compareModels({ models: [board[0], board[board.length - 1], out] }); const row = a.by_job.find((r) => r.job === job.id)!; seen++;
+      expect(row.points[out]).toBeNull(); expect(row.leader, job.id).toBeNull(); expect(comparisonText(a)).toContain('No winner, because not all of them are ranked here');
+      for (const [n, c] of Object.entries(a.leads)) expect(c).toBe(a.by_job.filter((r) => r.leader === n && !Object.values(r.points).includes(null)).length);
+    }
+    expect(seen).toBeGreaterThan(0);
   });
   it('never recommends a retired model and says when one is', () => {
     const gone = MODELS.find((m) => m.retired)!; expect(getModel({ model: gone.name }).model.retired_on).toBe(gone.retired);
@@ -118,7 +160,31 @@ const send = (method: string, params: Record<string, unknown> = {}, headers: Rec
 const call = async (name: string, args: object) => ((await (await send('tools/call', { name, arguments: args })).json()) as { result?: { isError?: boolean; content: { text: string }[]; structuredContent?: Record<string, unknown> }; error?: { code: number } });
 
 describe('POST /mcp', () => {
-  beforeEach(resetMcpLimits);
+  beforeEach(resetMcpLimits); afterEach(() => { vi.useRealTimers(); });
+  const from = (ip: string, init: RequestInit & { duplex?: 'half' } = {}) => onRequest({ request: new Request(URL_, { method: 'POST', ...init, headers: { 'CF-Connecting-IP': ip, ...init.headers } } as RequestInit) });
+  it('stops reading a body without a length at the limit', async () => {
+    let sent = 0; let stopped = false; const piece = new Uint8Array(1_000).fill(32);
+    const body = new ReadableStream<Uint8Array>({ pull(c) { sent += piece.length; if (sent > 1_000_000) c.close(); else c.enqueue(piece); }, cancel() { stopped = true; } });
+    expect((await from('203.0.113.7', { body, duplex: 'half' })).status).toBe(413); expect(stopped).toBe(true); expect(sent).toBeLessThan(MCP_LIMITS.bodyBytes + 5_000);
+  });
+  it('reads a body that comes in pieces, also when a letter is cut in two', async () => {
+    const bytes = new TextEncoder().encode(JSON.stringify({ jsonrpc: '2.0', id: 1, method: 'tools/call', params: { name: 'get_model', arguments: { model: 'Żółw 9' }, _meta: META } })); let i = 0;
+    const body = new ReadableStream<Uint8Array>({ pull(c) { if (i < bytes.length) c.enqueue(bytes.slice(i, ++i)); else c.close(); } });
+    const res = await from('203.0.113.7', { body, duplex: 'half', headers: { 'content-type': 'application/json', accept: 'application/json, text/event-stream', 'mcp-protocol-version': '2026-07-28', 'mcp-method': 'tools/call', 'mcp-name': 'get_model' } });
+    expect(await res.text()).toContain('Żółw 9');
+  });
+  it('leaves the id out of the errors it gives before it reads the request', async () => {
+    const early = [await onRequest({ request: new Request(URL_) }), await send('tools/list', {}, { origin: 'https://evil.example' }), await send('tools/list', { pad: 'x'.repeat(MCP_LIMITS.bodyBytes) })];
+    for (let i = 0; i < MCP_LIMITS.calls; i++) await from('203.0.113.9', { headers: { 'content-length': '99999' } }); early.push(await send('tools/list'));
+    expect(early.map((r) => r.status)).toEqual([405, 403, 413, 429]); for (const r of early) { const b = await r.json() as object; expect(b).not.toHaveProperty('id'); expect(b).toHaveProperty('error.message'); }
+  });
+  it('keeps the count of a busy address when many others call, and forgets the ones whose minute is over', async () => {
+    vi.useFakeTimers({ toFake: ['Date'] }); const long = { headers: { 'content-length': '99999' } };
+    for (let i = 0; i < MCP_LIMITS.calls; i++) await from('203.0.113.9', long);
+    for (let i = 0; i < 10_050; i++) await from(`10.0.${i >> 8}.${i & 255}`, long);
+    expect((await from('203.0.113.9', long)).status).toBe(429); expect(addressesInMemory()).toBe(10_051);
+    vi.setSystemTime(Date.now() + MCP_LIMITS.windowSec * 1000); expect((await from('203.0.113.9', long)).status).toBe(413); expect(addressesInMemory()).toBe(1);
+  });
   it('lists four read-only tools', async () => {
     const { result } = await (await send('tools/list')).json() as { result: { tools: { name: string; annotations: { readOnlyHint: boolean } }[] } };
     expect(result.tools.map((t) => t.name).sort()).toEqual(['compare_models', 'get_model', 'recommend_model', 'search_models']); expect(result.tools.every((t) => t.annotations.readOnlyHint)).toBe(true);
