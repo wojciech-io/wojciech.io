@@ -36,7 +36,7 @@ export function BriefTicket({ areas, team, start, note }: { areas: string[]; tea
   const last = rows.reduce((l, [, x], i) => (x ? i : l), -1);
   return (
     <div className="bt" aria-hidden="true">
-      <p className="bt__h"><img src="/revolution/h/brand/favicon.svg" alt="" width="36" height="36" /><b>Your call</b></p>
+      <p className="bt__h"><img src="/revolution/h/brand/favicon.svg?v=13" alt="" width="36" height="36" /><b>Your call</b></p>
       <dl>{rows.map(([t, x], i) => <div key={t} className={x ? (i === last ? 'on' : undefined) : 'is-empty'}><dt>{t}</dt><dd>{i === 3 ? <span>Added</span> : x}</dd></div>)}</dl>
       <p className="bt__f"><b>30 min</b><span>I reply within one business day</span></p>
     </div>
