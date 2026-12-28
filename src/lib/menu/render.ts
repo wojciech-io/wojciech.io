@@ -85,7 +85,7 @@ export function renderHeader(o: MenuOptions): string {
     + `<div class="mpn__side${long(g) ? ' mpn__side--long' : ''}"><p class="mpn__h">${esc(o.t(g.side.h))}</p><ul>${g.side.items.map((i) => link(i, o, 'header')).join('')}</ul></div>`
     + `<div class="mpn__art" aria-hidden="true">${coversOf(g).map((c, n) => cover(c, n === 0)).join('')}</div></div>`).join('');
   return `<header class="nav" id="site-nav" data-pagefind-ignore="all"><div class="nav__bar">`
-    + `<a class="nav__logo" href="${esc(o.href('/'))}" translate="no" aria-label="${esc(o.t('Wojciech Luszczynski, home'))}"><img alt="" width="32" height="32" src="/revolution/h/brand/favicon.svg"></a>`
+    + `<a class="nav__logo" href="${esc(o.href('/'))}" translate="no" aria-label="${esc(o.t('Wojciech Luszczynski, home'))}"><img alt="" width="32" height="32" src="/revolution/h/brand/favicon.svg?v=13"></a>`
     + `<nav class="nav__groups" aria-label="${esc(o.t('Main'))}">${buttons}<a href="${esc(o.href(ABOUT.href))}">${esc(o.t(ABOUT.t))}</a></nav>`
     + newsPill(o)
     + `<button class="nav__search nav__ic" type="button" aria-label="${esc(o.t('Search'))}" aria-keyshortcuts="Meta+K Control+K">${icon('magnifying-glass', 18)}</button>`

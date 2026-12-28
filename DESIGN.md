@@ -73,6 +73,10 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
+- **2026-12-28, the site icon runs out through the top edge.** The letter stays and its tall stroke now leaves the tile. On a
+  phone's home screen it is cut deep into lime porcelain, from the same numbers as the flat icon in a tab. Up to 64px it
+  stays flat, because a render turns to mud there. Not chosen: the letter as a lime dish on a black saucer, and three
+  rising steps dipped in lime.
 - **2026-12-28, a problem page opens with a film.** The six still objects gave way to six rendered scenes: a hall where coins
   fall into shredders, carts that turn back, dials that disagree, a phone nobody answers, a card file and a wrench made for one bolt. The words stand on the
   plain page and the scene lies under them from edge to edge, because the scenes are full of detail and no text on them can
