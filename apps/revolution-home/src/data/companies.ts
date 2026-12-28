@@ -21,6 +21,8 @@ export interface Company {
   sector: string;
   h1: string;
   lede: string;
+  /** the shorter line under the title when a film fills the first screen (the page has no lede then) */
+  line?: string;
   did: [string, string][];
   /** whose the numbers are, the numbers (a result also says what brought it, from the same cv.ts bullet), their source;
       `covers`: points of `did` the results already tell, left out beside them */
@@ -42,6 +44,7 @@ export const COMPANIES: Company[] = [
     sector: 'B2B technology services',
     h1: 'Which account to call first',
     lede: 'CodiLime sells cloud and network security work to technical buyers. I built the lead score, and the funnel dashboard that went out with it.',
+    line: 'I built their lead score and the funnel dashboard.',
     stats: { of: 'company', items: [['250', 'engineers'], ['>90%', 'of clients are based in Silicon Valley']], src: ['codilime.com', 'https://codilime.com/about/'] },
     did: [
       ['Lead scoring', 'The score sets account priority. The dashboard shows whether that account got worked, and how fast.'],
