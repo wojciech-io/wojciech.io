@@ -260,8 +260,8 @@ function Check({ b }: { b: Blk }) {
           <h2>{b.h}</h2>
           <p>{b.x}</p>
           <span className="q-acts">
-            {b.copy && <button type="button" className="q-btn q-btn--ink" onClick={() => { navigator.clipboard?.writeText(items.map((x) => `[ ] ${x}`).join('\n')); setCopied(true); setTimeout(() => setCopied(false), 1800); }}>{copied ? 'Copied' : `Copy the ${items.length === 5 ? 'five' : items.length} checks`}</button>}
-            {b.cta && <a className={`q-btn ${b.copy ? 'q-btn--ghost' : 'q-btn--ink'}`} href={b.cta[1]} {...ext(b.cta[1])}>{b.cta[0]}</a>}
+            {b.copy && <button type="button" className="q-btn q-btn--lime" onClick={() => { navigator.clipboard?.writeText(items.map((x) => `[ ] ${x}`).join('\n')); setCopied(true); setTimeout(() => setCopied(false), 1800); }}>{copied ? 'Copied' : `Copy the ${items.length === 5 ? 'five' : items.length} checks`}</button>}
+            {b.cta && <a className={`q-btn ${b.copy ? 'q-btn--ghost' : 'q-btn--lime'}`} href={b.cta[1]} {...ext(b.cta[1])}>{b.cta[0]}</a>}
           </span>
         </div>
       </div>

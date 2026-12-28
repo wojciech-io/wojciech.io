@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { MAKERS, MEDIA_MAKER, MODELS, ROWS } from '../data/models';
 import { CLIP_NOTE, KINDS, MEDIA, chosenMedia, countOf, faqOf, insteadOf, kindBy, kindOfSlug, leadOf, mediaBySlug, mediaSheet, ofKind, pageOf, spotsOf, startOf, usesOf } from '../lib/media';
@@ -25,6 +26,11 @@ describe('the models that make images, clips and voices', () => {
       expect(kindOfSlug(m.slug)).toBe(m.kind);
     }
     expect(kindOfSlug(MODELS[0].slug)).toBe('language');
+  });
+  it('hides no model that is on a list behind an old redirect', () => {
+    const gone = [...readFileSync('public/_redirects', 'utf8').matchAll(/^(?:\/[a-z]{2})?\/models\/([a-z0-9-]+)\/?\s/gm)].map((m) => m[1]);
+    expect(gone).toContain('sonic-3-6');
+    expect([...MODELS, ...MEDIA].map((m) => m.slug).filter((s) => gone.includes(s))).toEqual([]);
   });
 
   it('are counted by type', () => {

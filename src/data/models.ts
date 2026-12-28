@@ -20,7 +20,7 @@ export const MAKERS: Record<string, { name: string; app?: string }> = {
   deepseek: { name: 'DeepSeek' }, mistral: { name: 'Mistral' }, meta: { name: 'Meta' }, xai: { name: 'xAI', app: 'Grok' },
   alibaba: { name: 'Alibaba' }, moonshot: { name: 'Moonshot AI' }, zai: { name: 'Z.ai' }, minimax: { name: 'MiniMax' }, microsoft: { name: 'Microsoft' }, amazon: { name: 'Amazon' },
   elevenlabs: { name: 'ElevenLabs' }, bytedance: { name: 'ByteDance' }, kuaishou: { name: 'Kuaishou' }, bfl: { name: 'Black Forest Labs' }, fishaudio: { name: 'Fish Audio' },
-  reve: { name: 'Reve' }, skywork: { name: 'Skywork' }, moss: { name: 'MOSS' }, stepfun: { name: 'StepFun' }, speechify: { name: 'Speechify' }, cartesia: { name: 'Cartesia' }, ideogram: { name: 'Ideogram' },
+  reve: { name: 'Reve' }, skywork: { name: 'Skywork' }, moss: { name: 'MOSS' }, stepfun: { name: 'StepFun' }, speechify: { name: 'Speechify' }, cartesia: { name: 'Cartesia' }, gradium: { name: 'Gradium' }, smallestai: { name: 'Smallest.ai' }, ideogram: { name: 'Ideogram' },
 };
 /** Makers of the models that are not language models. */
 export const MEDIA_MAKER: Record<string, string> = {
@@ -28,7 +28,7 @@ export const MEDIA_MAKER: Record<string, string> = {
   'MAI-Image-2.7': 'microsoft', 'Muse Image 2': 'meta', 'Muse Video 2': 'meta', 'Nano Banana 3': 'google', 'Gemini Omni 1.2 Flash': 'google', 'Gemini 3.8 Flash TTS': 'google',
   'Grok Imagine 2.0': 'xai', 'Grok Imagine Video 1.5': 'xai', 'Reve 2.1': 'reve', 'Seedream 5.5': 'bytedance', 'Seedance 2.5': 'bytedance', 'Kling 4.0': 'kuaishou', 'Wan 3.0': 'alibaba',
   'SkyReels V4': 'skywork', 'FLUX 3 Video': 'bfl', 'MiniMax H3': 'minimax', 'Qwen Audio 3.1 TTS': 'alibaba', 'Eleven v4 Turbo': 'elevenlabs', 'Eleven v4': 'elevenlabs', 'Fish Audio S3 Pro': 'fishaudio',
-  'MOSS TTS 2.0 Pro': 'moss', 'StepAudio 3': 'stepfun', 'Simba 3.5': 'speechify', 'Sonic 3.6': 'cartesia', 'Voxtral 3.1 TTS': 'mistral',
+  'MOSS TTS 2.0 Pro': 'moss', 'StepAudio 3': 'stepfun', 'Simba 3.5': 'speechify', 'Sonic 3.6': 'cartesia', 'Gradium TTS': 'gradium', 'Lightning V3.1 Pro': 'smallestai', 'Voxtral 3.1 TTS': 'mistral',
 };
 
 export interface Output { src: string; alt: string; by: string; maker: string; model?: string; video?: string; note: string }
