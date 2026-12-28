@@ -218,6 +218,10 @@ export default defineConfig({
   ],
   vite: {
     plugins: [tailwindcss()],
+    // With no target the minifier folds animation-timeline into the animation shorthand. Browsers throw such a rule away,
+    // so scroll animations never ran on the built site. A Safari target keeps the timeline a property of its own;
+    // these two versions also keep the prefixes older browsers need (-webkit-backdrop-filter, -webkit-user-select, -webkit-mask).
+    build: { cssTarget: ['chrome111', 'safari17.5'] },
     // Read by sentry.lazy.js. Empty string when the environment has no commit; the SDK then sends no release.
     define: { 'import.meta.env.PUBLIC_SENTRY_RELEASE': JSON.stringify(sentryRelease) },
   },
