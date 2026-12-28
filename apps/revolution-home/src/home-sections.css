@@ -5,13 +5,17 @@
 
 .hs { padding-block: var(--section); }
 .hs + .hs { padding-top: 0; }
-/* A band: one section on the off-white, edge to edge, so a run of white sections with cards has a break in it. The fill
-   is painted past the wrap with a spread shadow, cut to the height of the section. The band keeps its own padding and
-   gives the next section its distance, because that one has no padding on top. */
-.hs.hs--band { padding-block: var(--section); margin-bottom: var(--section); background: var(--paper-2); box-shadow: 0 0 0 100vmax var(--paper-2); clip-path: inset(0 -100vmax); }
+/* The proof (the apps, the cases, the results) stands on one off-white ground from edge to edge, with no gap between its
+   sections. The ground keeps one --section above its first heading and one below its last card; white is on both sides. */
+.hs-proof { margin-top: var(--section); background: var(--paper-2); }
+/* on the grey the frame of an app and a card are paper, so they stand off it */
+.hs-proof .app { background: var(--paper); }
+/* after the grey ground a section needs its own distance again */
+.hs-proof + .hs { padding-top: var(--section); }
 /* One rhythm on the Home (Wojciech, 21.12.2026: the gaps between sections were 46 to 264 px): every gap between two sections
-   is one --section (tokens.css). Each section owns the space above it (.wrp, .brk, .pq, .apps); the run of .hs sections
-   shares one --section between two of them and closes with one, so .reads after People and .end after .reads add none. */
+   is one --section (tokens.css). Each section owns the space above it (.brk, .pq, .apps); the run of .hs sections
+   shares one --section between two of them and closes with one, so .wrp after People adds none and gives one below
+   itself, and .reads and .end add none on top. */
 /* No max-width here: a heading takes the whole row and wraps only where it does not fit. The lede keeps its own measure. */
 .hs__top { display: grid; gap: var(--s-3); margin-bottom: var(--s-7); }
 .hs__top--row { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: var(--s-5); max-width: none; }
@@ -178,4 +182,17 @@
 
 @media (prefers-reduced-motion: reduce) {
   .hs-btn, .hs-link, .hs-case, .hs-person--more, .hs-person .hs-faces img, .hs-filter button, .hs-path { transition: none; }
+}
+
+/* The page stops on its sections (Wojciech, 28.12.2026: the scroll ran past every block). Proximity, not mandatory: a wheel
+   or a swipe that ends near a section settles on it, and a long section, the pinned tools above all, still scrolls
+   freely inside. The stop is measured from the heading, not from the edge of the section, so every heading lands the
+   same distance under the menu whatever space its section keeps above it. Only on the Home, and not for a visitor who
+   asked for less motion. */
+@media (prefers-reduced-motion: no-preference) {
+  html:has(#root .brk) { scroll-snap-type: y proximity; scroll-padding-top: 64px; }
+  :is(.brk, .hs-proof, .hs, .reads) h2 { scroll-snap-align: start; scroll-margin-top: 48px; }
+  /* these three stop by their own edge: the tools pin from it, and a panel or the black ending must not be cut */
+  .pq, .wrp, .end { scroll-snap-align: start; } .pq, .wrp { scroll-margin-top: 40px; }
+  @media (max-width: 767px) { :is(.brk, .hs-proof, .hs, .reads) h2 { scroll-margin-top: 28px; } .pq, .wrp { scroll-margin-top: 24px; } }
 }

@@ -128,6 +128,51 @@ Newest first. Add to this list when you reject something, so the next session do
   dials that disagree, a card file that spills, a pocket tool. Each has one lime part. The picture is decoration, so it
   has an empty alt, and it is mirrored for Arabic. Over it stand the title, one sentence and two buttons; the app screen
   moved down to What I build, and the quoted question left the page (it stays on the overview).
+- **2026-12-28, Home runs in four parts: problem, proof, offer, reading.** The owner said the page read as sections
+  put together by force, with nothing leading from one to the next. The order is now hero and logos, then the problem on
+  white (What is broken, Tools that never talk), the proof on one grey ground (Apps I built, the cases), the offer on
+  white (Pick a way in, People I worked with), then AI Wrapped and Read more before the black ending. AI Wrapped moved
+  down from under the logos, so the first thing after the hero is the visitor's problem. The grey ground runs from edge
+  to edge with no gap between its sections. On it the app frame and the case cards are paper, so they stand off it. Pick
+  a way in lost its own grey band and stands on white. The background changes only where the part changes, and no line
+  or ornament parts two sections. Every gap is one `--section`. Every section heading on Home has the lime marker on its
+  last words and no small label above it. The only small label left is the product name inside the AI Wrapped panel. The
+  dark theme keeps the same parts with `--paper` and `--paper-2`.
+- **2026-12-28, What is broken is six tiles, and the one under the pointer comes forward.** The owner saw the list
+  with a stage built and turned it down the same day: a stage half the page wide read as a second page beside the
+  list, and he asked for tiles where the one he points at grows and the rest blur. A tile is set like a plan of Pick a
+  way in and a case card: a cover with the object of the problem, a short name of what the figures measure ("Cost per lead"), under it the
+  figure today struck through and the figure after the fix large, then the name of the problem, the fix in one sentence and the link "How I fix
+  it". The whole tile opens the page of its problem. On a computer the six stand three in a row. The tile under the
+  pointer or the keyboard grows a little, its light gets stronger and its object lifts, and the other five dim to half
+  strength. They are never blurred: the first build blurred them and the owner asked to keep them readable. On a phone the tiles are one row to swipe with the same marks under it as the
+  plans. Both figures of a problem use one measure, and the section says "Sample data" in every language. With less
+  motion asked for, nothing grows or moves. Rejected on the way: the list of names with a lit stage (below), which is
+  where the six objects come from.
+- **2026-12-28, Read more is three articles, and AI Espresso shows once.** Its cards were AI Espresso, Insights
+  and the Library, and the AI Espresso bar stands right under the ending, so the newsletter showed twice in a row and
+  its new cover made the two cards beside it look like another site. The section now holds three articles, each with
+  its own cover in one style, a small line with topic and reading time, the title, and one button to all articles. The
+  Library stays in the menu and the footer.
+- **2026-12-28, the Home stops on its sections.** The owner said the scroll ran past every block. The page now uses
+  scroll snapping by proximity: a wheel or a swipe that ends near a section settles on it. The stop is measured from the heading, so every
+  heading lands 48 px under the menu (28 px on a phone) whatever space its section keeps above it. The first build
+  stopped on the edge of the section, and a section with no space of its own put its heading against the menu.
+  It is never mandatory, so a long section, the pinned tools above all, scrolls freely inside. It is off for a visitor
+  who asked for less motion and it applies to the Home only.
+- **2026-12-28, What is broken is a list of six names and one lit stage (superseded the same day by the six tiles above).** The owner called the count with two arrows
+  amateur and the two flat panels weak, and picked Ramp, Clay and Unify as the bar: a stage with its own light, one object
+  with weight, small exact pieces of interface, a lot of air. The visitor now picks a problem by name. On a computer the
+  six names stand in one column with a thin marker on the open one, and each closed name carries its two figures, the old
+  one struck through. Beside them is the stage: a grey studio lit from one corner, the object of the problem with its
+  shadow on the floor, the figure today and after the fix set straight on the stage, and two small cards that overlap, a
+  chart and one decision with the lime button. On a phone the stage opens under its name. Both figures of a problem use
+  one measure (26 h and 1 h, 190 EUR and 95 EUR), so they compare at a glance, and the stage says "Sample data" in every
+  language. The button on the card is drawn and does nothing when pressed. This is the one place on Home where cards
+  have a shadow and a surface is a gradient: the stage is a scene, like the renders, and the rule against shadowed cards
+  still holds for every block of the page itself. The dark theme keeps the stage as a dark studio with dark cards.
+  Rejected on the way: tilted screens and an app window with tabs, then a board of seven older variants and a toggle
+  that hid the state after the fix.
 - **2026-12-27, What is broken is one scene at a time: Today and After the fix.** The owner turned down the six tiles
   once they were live ("amateur, above all on a phone") and chose this out of three mockups, then asked for more drawing
   and less text in it. A scene is two panels side by side. Each holds one small drawing in the language of the tools
@@ -183,7 +228,7 @@ Newest first. Add to this list when you reject something, so the next session do
   date as a strip on top. The owner turned down a first version without an object, cubes standing at an angle (they stand
   straight, equal and level now), a version with the number of the day as large type, and raised keys for days and hours:
   only the cubes have depth. Only the cubes of the picked day are loaded, after the window opens.
-- **2026-12-27, Pick a way in stands on a band.** Cases, the plans, People and Read more were four white sections with cards in a row, and the owner said nothing parted them. The plans now stand on the off-white (`--paper-2`), edge to edge, as `.hs--band`. The covers start from white so they hold against the band, and the buttons that turn the carousel are filled with the paper. Thin lines between the sections were shown as well and turned down.
+- **2026-12-27, Pick a way in stands on a band.** Cases, the plans, People and Read more were four white sections with cards in a row, and the owner said nothing parted them. The plans now stand on the off-white (`--paper-2`), edge to edge, as `.hs--band`. The covers start from white so they hold against the band, and the buttons that turn the carousel are filled with the paper. Thin lines between the sections were shown as well and turned down. Superseded on 2026-12-28: the grey ground now belongs to the proof, see the entry above.
 - **2026-12-27, the plans of Pick a way in are set like the cards of Cases.** The first carousel went live with its own corner (20px), a heavy shadow, larger type and a sentence under the heading. The owner said it did not fit the type and the layouts of the rest of the Home. The turn in depth stays. A plan is now one column of the grid of Cases wide, with the corner, the edge, the title size and the body size of a card of Cases, and the plans to the sides end on the gutters of the page. The sentence under the heading is gone, as in Cases and People. The buttons that turn it are square like the other small controls. A version with three flat cards and no turn was turned down: the depth was the point.
 - **2026-12-27, Pick a way in turns like a carousel.** The owner scored the three plans with coloured tabs 4 of 10: the objects were small and had nothing behind them. Each plan now opens with a cover built like the covers of the articles: the object of the plan, large, on a grey studio field with a lime glow, and the time it takes where a price would stand. The plan in front is sharp; its neighbours stand turned and blurred behind it and come forward on a click, on the two round buttons, or when the keyboard reaches them. Under 1200px the plans are a row to swipe, which cut the section on a phone from about 2100px to about 900px. The box by "You keep" and the mark in a circle by every point stay. The line with the price ("On request") is gone, since it said the same on every plan. The owner turned down rendered 3D objects in place of the drawn ones, and a cover with the figure as giant type (too much text, digits where the symbols were). A version with the small icons and the frame of "You keep" taken out went the same way.
 - **2026-12-24, What is broken and Pick a way in, polish.** The scene window stands on the dark plate with no dark veil over

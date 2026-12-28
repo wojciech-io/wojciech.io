@@ -103,8 +103,11 @@ export function BookCall(props: BookProps) {
   const counted = useRef(false);
   /** The time whose booking got no readable answer: if it is taken on the next try, it was probably this visitor. */
   const unsureOf = useRef<number | null>(null);
-  /** What takes the focus after the next render. */
-  const focusNext = useRef<string | null>('.bk-h');
+  /**
+   * What takes the focus once this render is on the page. State and not a ref: it has to arrive together with the step it belongs
+   * to. An effect left over from the render before took it from a ref, focused the old heading, and the new one was never read out.
+   */
+  const [focusOn, setFocusOn] = useState({ sel: '.bk-h' });
 
   const days = useMemo(() => offer(byDay(times, zone), zone), [times, zone]);
   const free = Object.keys(days).sort();
@@ -156,13 +159,14 @@ export function BookCall(props: BookProps) {
   }, []);
 
   useEffect(() => {
-    const sel = focusNext.current;
-    if (!sel) return;
-    focusNext.current = null;
-    // after the dialog has opened (book-dialog.tsx) and put the focus on its first control
-    const id = requestAnimationFrame(() => root.current?.querySelector<HTMLElement>(sel)?.focus({ preventScroll: sel === '.bk-h' }));
+    const { sel } = focusOn;
+    const focus = () => root.current?.querySelector<HTMLElement>(sel)?.focus({ preventScroll: sel === '.bk-h' });
+    const dialog = root.current?.closest('dialog');
+    if (!dialog || dialog.open) return focus();
+    // the first time: after the dialog has opened (book-dialog.tsx) and put the focus on its first control
+    const id = requestAnimationFrame(focus);
     return () => cancelAnimationFrame(id);
-  });
+  }, [focusOn]);
 
   /* ---- step 1 ---- */
   function pickDay(k: string) {
@@ -183,7 +187,7 @@ export function BookCall(props: BookProps) {
     setStep(2);
     const empty = (['name', 'email'] as const).find((k) => !form[k]) ?? 'topic';
     // a phone would cover half the form with its keyboard before anyone has read it
-    focusNext.current = isPhone() ? '.bk-h' : `[name="${empty}"]`;
+    setFocusOn({ sel: isPhone() ? '.bk-h' : `[name="${empty}"]` });
   }
   function changeZone(z: string) {
     setZone(z);
@@ -200,7 +204,7 @@ export function BookCall(props: BookProps) {
       e.preventDefault();
       const k = free[free.indexOf(el.dataset.day) + dir];
       if (!k) return;
-      focusNext.current = `[data-day="${k}"]`;
+      setFocusOn({ sel: `[data-day="${k}"]` });
       pickDay(k);
     } else if (el.dataset.at) {
       e.preventDefault();
@@ -222,7 +226,7 @@ export function BookCall(props: BookProps) {
   }
   const showErrors = (e: Errors) => {
     setErrors(e);
-    focusNext.current = '[aria-invalid="true"]';
+    setFocusOn({ sel: '[aria-invalid="true"]' });
   };
 
   async function submit(ev: FormEvent) {
@@ -271,14 +275,14 @@ export function BookCall(props: BookProps) {
     if (out.kind === 'booked') {
       setBookingUid(out.uid);
       setStep(3);
-      focusNext.current = '.bk-h';
+      setFocusOn({ sel: '.bk-h' });
       emit('book_booked', detail);
     } else if (out.kind === 'taken' && unsureOf.current !== slot) {
       setSlot(null);
       setTaken(true);
       setStep(1);
       take(out.times ?? times.filter((t) => t !== slot), day);
-      focusNext.current = '[data-at]';
+      setFocusOn({ sel: '[data-at]' });
     } else if (out.kind === 'refused') setFail('refused');
     else if (out.kind === 'unsure' && !reached) setFail('offline');
     else {
@@ -448,7 +452,7 @@ export function BookCall(props: BookProps) {
           )}
           <div className="bk-foot">
             <button type="submit" className="q-btn q-btn--lime" aria-disabled={busy || undefined}>{busy ? 'Booking…' : 'Book the call'}</button>
-            <button type="button" className="bk-back" disabled={busy} onClick={() => { setStep(1); setFail(null); focusNext.current = `[data-at="${slot}"]`; }}>Change the time</button>
+            <button type="button" className="bk-back" disabled={busy} onClick={() => { setStep(1); setFail(null); setFocusOn({ sel: `[data-at="${slot}"]` }); }}>Change the time</button>
           </div>
           <p className="bk-legal">I keep this to prepare for our call and to write you a short brief. <a href="/privacy/" target="_blank" rel="noopener">Privacy</a></p>
         </form>
