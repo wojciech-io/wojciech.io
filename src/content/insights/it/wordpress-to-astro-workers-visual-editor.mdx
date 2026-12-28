@@ -16,7 +16,7 @@ featured: false
 draft: false
 tldr:
   - "Il team modifica testi, immagini e filmati su una copia privata del sito. Un amministratore rilascia in produzione uno stato approvato, e un solo passaggio lo annulla"
-  - "Ogni vecchio URL ha avuto un anno di dati di analytics e ricerca e una decisione. I test eseguono ogni regola di redirect e falliscono su una catena o un ciclo"
+  - "Per ogni vecchio URL c'erano un anno di dati di analytics e ricerca e una decisione. I test eseguono ogni regola di redirect e falliscono su una catena o un ciclo"
   - "La velocità si misura allo stesso modo prima e dopo il passaggio. Le cifre in questo articolo sono illustrative, non i risultati dell'azienda"
 faq:
   - q: "Perché spostare un sito di marketing da WordPress?"
@@ -42,9 +42,9 @@ sources:
     checkedAt: "2026-12-27"
 ---
 
-Un'azienda di software in un mercato B2B verticale aveva un sito WordPress. Ogni modifica ai testi aspettava uno sviluppatore. Le pagine erano lente sul telefono. Anni di plugin avevano lasciato redirect che nessuno sapeva spiegare. E il passaggio non poteva costare all'azienda il traffico di ricerca.
+Un'azienda di software in un mercato B2B verticale aveva un sito WordPress. Per ogni modifica ai testi bisognava aspettare uno sviluppatore. Le pagine erano lente sul telefono. Anni di plugin avevano lasciato redirect che nessuno sapeva spiegare. E il passaggio non poteva costare all'azienda il traffico di ricerca.
 
-Ho guidato la ricostruzione, dal primo commit al cambio di dominio. È Astro statico su Cloudflare Workers, il team lo modifica direttamente in pagina e in produzione arriva solo uno stato che qualcuno ha approvato.
+Ho guidato la ricostruzione, dal primo commit al cambio di dominio. È un sito Astro statico su Cloudflare Workers, il team lo modifica direttamente in pagina e in produzione arriva solo uno stato che qualcuno ha approvato.
 
 Le cifre qui sotto e nel resto dell'articolo sono illustrative. Mostrano la forma del lavoro, non i risultati dell'azienda.
 
@@ -57,9 +57,9 @@ Le cifre qui sotto e nel resto dell'articolo sono illustrative. Mostrano la form
 
 ## Perché il team ha avuto un editor visuale
 
-La prima idea era un CMS headless con moduli. La seconda un semplice pannello di testo. Hanno perso entrambe per lo stesso motivo: le persone pensano a pagine, non a campi. Nessuno vuole cercare «sottotitolo hero, variante B» in un modulo. Vuole cliccare la frase che ha in mente e cambiarla.
+La prima idea era un CMS headless con moduli. La seconda un semplice pannello di testo. Sono state scartate entrambe per lo stesso motivo: le persone ragionano per pagine, non per campi. Nessuno vuole cercare «sottotitolo hero, variante B» in un modulo. Chi modifica vuole cliccare sulla frase che ha in mente e cambiarla.
 
-Per questo l'editor vive su una copia privata del sito. Apri una pagina e scrivi sopra la frase che vuoi cambiare. Un'immagine nuova si trascina su quella vecchia, e un commento si fissa nel punto di cui parla. Ogni salvataggio è un commit, quindi ogni modifica ha un autore, un'ora e un modo per tornare indietro.
+Per questo l'editor gira su una copia privata del sito. Apri una pagina e scrivi direttamente sulla frase che vuoi cambiare. Trascini un'immagine nuova su quella vecchia e fissi un commento nel punto a cui si riferisce. Ogni salvataggio è un commit, quindi ogni modifica ha un autore, un'ora e un modo per tornare indietro.
 
 <ThemePair
   light="/images/insights/wordpress-astro-release-editor-light.webp"
@@ -71,7 +71,7 @@ Per questo l'editor vive su una copia privata del sito. Apri una pagina e scrivi
   caption="L'editor, ricostruito con dati fittizi. Tre modifiche sono approvate, una aspetta, ed escono solo quelle approvate."
 />
 
-L'editor ha limiti rigidi e li fa rispettare il server, quindi nessun trucco nel browser li aggira.
+L'editor ha limiti rigidi che il server fa rispettare, quindi nessun trucco nel browser li aggira.
 
 <DataTable
   columns={[
@@ -93,21 +93,21 @@ L'editor ha limiti rigidi e li fa rispettare il server, quindi nessun trucco nel
 <ProcessFlow
   steps={[
     { label: "Modifica", body: "Una persona cambia un testo o un'immagine sulla copia privata. Il salvataggio è un commit su un branch privato." },
-    { label: "Approva", body: "I commenti si fissano nel punto e si accettano prima del rilascio." },
+    { label: "Approva", body: "I commenti si fissano sul punto interessato e si accettano prima del rilascio." },
     { label: "Rilascia", body: "L'amministratore rilascia uno stato. Prima la copia privata lo compila ed esegue i suoi controlli." },
     { label: "Annulla", body: "Un passaggio riporta il rilascio precedente, scritto come nuovo commit." },
   ]}
 />
 
-Un job controlla ogni pochi minuti e porta avanti la produzione solo quando la copia privata serve già il commit da rilasciare. Può rilasciare una sola persona. Sono io.
+Un processo controlla ogni pochi minuti e aggiorna la produzione solo quando la copia privata serve già il commit da rilasciare. Può rilasciare una sola persona. Sono io.
 
-L'annullamento non riscrive mai la cronologia. Scrive un nuovo commit con il contenuto precedente, e un test fallisce se qualcosa nel percorso di rilascio tenta un push forzato. La build di produzione non contiene l'editor, e un altro test lo verifica.
+L'annullamento non riscrive mai la cronologia. Scrive un nuovo commit con il contenuto precedente, e un test fallisce se qualcosa nel flusso di rilascio tenta un push forzato. La build di produzione non contiene l'editor, e un altro test lo verifica.
 
 ## Ogni vecchio URL ha avuto una decisione
 
-Ho elencato ogni vecchio URL da sitemap, una scansione, un anno di pagine di ingresso in analytics e un anno di clic dalla ricerca. Ogni riga ha avuto quei dati e una decisione: tenere, spostare, unire o ritirare. Nelle cifre illustrative qui sopra 212 vecchi URL diventano 96 regole. Una pagina ritirata senza erede risponde che non esiste più, invece di mandare le persone su qualcosa che non c'entra.
+Ho elencato ogni vecchio URL dalla sitemap, da una scansione, da un anno di pagine di ingresso in analytics e da un anno di clic dalla ricerca. Ogni riga riuniva quei dati e una decisione: tenere, spostare, unire o ritirare. Nelle cifre illustrative qui sopra 212 vecchi URL diventano 96 regole. Una pagina ritirata senza erede risponde che non esiste più, invece di mandare le persone su qualcosa che non c'entra.
 
-I redirect raccolti dai plugin del vecchio sito sono finiti nella stessa mappa, così nessuno poteva sopravvivere come secondo salto. I test eseguono ogni regola in un Worker locale e di nuovo sulla copia privata. Falliscono su una catena, un ciclo o una destinazione che non risponde.
+I redirect raccolti dai plugin del vecchio sito sono finiti nella stessa mappa, così nessuno poteva sopravvivere come secondo salto. I test eseguono ogni regola in un Worker locale e di nuovo sulla copia privata. Falliscono se trovano una catena, un ciclo o una destinazione che non risponde.
 
 <ThemePair
   light="/images/insights/wordpress-astro-redirect-tests-light.webp"
@@ -119,13 +119,13 @@ I redirect raccolti dai plugin del vecchio sito sono finiti nella stessa mappa, 
   caption="Un'esecuzione dei test, ricostruita con dati fittizi. L'unico errore è la parte utile: una pagina unita puntava a una destinazione che non esisteva ancora."
 />
 
-I contenuti si sono spostati con uno script, non a mano. Gli articoli sono stati importati parola per parola, e l'importazione si ferma a ogni parola cambiata. Le immagini sono state convertite una volta, in due larghezze, e la libreria è diventata molto più leggera. I vecchi file multimediali rispondono ancora ai vecchi percorsi, perché altri siti e vecchie newsletter li linkano. Il vecchio WordPress resta solo come backup.
+I contenuti sono stati spostati con uno script, non a mano. Gli articoli sono stati importati parola per parola, e l'importazione si ferma a ogni parola cambiata. Le immagini sono state convertite una volta, in due larghezze, e la libreria è diventata molto più leggera. I vecchi file multimediali rispondono ancora ai vecchi percorsi, perché altri siti e vecchie newsletter li linkano. Il vecchio WordPress resta solo come backup.
 
 ## Consenso, senza lo strumento a pagamento
 
-Un banner nostro ha sostituito lo strumento di consenso a pagamento. Le regole sono brevi. Niente di opzionale si carica prima del consenso. Nessuna risposta vale come un no. Accetta e rifiuta hanno lo stesso aspetto. La risposta viene salvata con la versione della policy e la domanda torna quando la policy cambia.
+Un banner nostro ha sostituito lo strumento di consenso a pagamento. Le regole sono brevi. Niente di opzionale si carica prima del consenso. L'assenza di risposta vale come un no. Accetta e rifiuta hanno lo stesso aspetto. La risposta viene salvata con la versione della policy e la domanda torna quando la policy cambia.
 
-Un test in produzione carica la pagina, registra ogni richiesta prima di qualsiasi risposta e fallisce se una va a un dominio di analytics o pubblicità.
+Un test in produzione carica la pagina, registra ogni richiesta prima di qualsiasi risposta e fallisce se una di queste punta a un dominio di analytics o pubblicità.
 
 ## Velocità e accessibilità, misurate due volte allo stesso modo
 
@@ -142,7 +142,7 @@ Un test in produzione carica la pagina, registra ogni richiesta prima di qualsia
   ]}
 />
 
-Le cifre in questa tabella sono illustrative. Quello che si può riusare è il metodo: una sola versione di Lighthouse e le stesse pagine su entrambi i dispositivi, misurate prima e dopo il passaggio e annotate con data e build. I numeri di laboratorio di una build di produzione locale non sono dati reali dei visitatori, quindi non li mescolo. Insieme gira una scansione axe a varie larghezze.
+Le cifre in questa tabella sono illustrative. Quello che si può riusare è il metodo: una sola versione di Lighthouse e le stesse pagine su entrambi i dispositivi, misurate prima e dopo il passaggio e annotate con data e build. I numeri di laboratorio di una build di produzione locale non sono dati reali dei visitatori, quindi non li mescolo. Oltre a questo, gira una scansione axe a varie larghezze.
 
 ## Chi ha fatto cosa
 
