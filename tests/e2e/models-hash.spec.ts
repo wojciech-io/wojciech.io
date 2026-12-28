@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page, type Request } from '@playwright/test';
 
 // A link that names a job, /models/#slides, used to throw "Cannot access 'x' before initialization" while the page
 // wired itself, and everything after that line stayed dead: the prompt and the sorting (Sentry
@@ -9,6 +9,15 @@ function uncaught(page: Page) {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   return errors;
+}
+
+/** Counts the requests in flight. Call it before the page opens. */
+function requestsInFlight(page: Page) {
+  const open = new Set<Request>();
+  page.on('request', (r) => open.add(r));
+  page.on('requestfinished', (r) => open.delete(r));
+  page.on('requestfailed', (r) => open.delete(r));
+  return () => open.size;
 }
 
 const AS_LINKED = [
@@ -44,10 +53,13 @@ test.describe('/models/ opened on an address that names a job', () => {
 
   test('a reload after choosing a tab keeps working, because choosing writes the hash', async ({ page }) => {
     const errors = uncaught(page);
+    const inFlight = requestsInFlight(page);
     await page.goto('/models/');
     await expect(page.locator('[data-ask][data-ready]')).toBeAttached();
     await page.getByRole('tab', { name: 'Marketing copy' }).click();
     await expect(page).toHaveURL(/\/models\/#[a-z-]+$/);
+    // The page prefetches the links on screen. WebKit reports a prefetch that the reload cuts off as an error of the page.
+    await expect.poll(inFlight).toBe(0);
     await page.reload();
     await expect(page.locator('[role=tab][aria-selected=true]')).toHaveText(/Marketing copy/);
     await expect(page.locator('[data-re]').getByRole('slider')).toBeVisible();

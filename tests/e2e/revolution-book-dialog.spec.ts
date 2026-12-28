@@ -78,6 +78,8 @@ async function stubWire(page: Page): Promise<Wire> {
 
 const dialog = (page: Page) => page.locator('dialog.bk-dialog');
 const bookLink = (page: Page) => page.locator(`a[href*="${BOOKING}"] >> visible=true`).first();
+/** React has drawn the page over the ready HTML. Before that, a link found on the page can be replaced while it is used. */
+const mounted = (page: Page) => page.waitForFunction(() => !(window as unknown as { __wioEarly?: unknown }).__wioEarly);
 /** The footer Book a call, which carries no path or problem of its own. */
 const footerBook = (page: Page) => page.locator(`a.pf__btn[href*="${BOOKING}"]`);
 const calls = (page: Page): Promise<Call[]> => page.evaluate(() => (window as any).__calls ?? []);
@@ -111,6 +113,7 @@ test.describe('Book a call dialog: every React page', () => {
     test(`a plain click on Book a call opens the dialog on ${path}`, async ({ page, context }) => {
       const wire = await stubWire(page);
       await page.goto(path);
+      await mounted(page);
       const link = bookLink(page);
       await link.scrollIntoViewIfNeeded();
       const popups: string[] = [];
@@ -361,6 +364,33 @@ test.describe('Book a call dialog: languages and sizes', () => {
     await send(page);
     await expect(dialog(page).locator('.bk-done')).toContainText('Ada Tester');
     await expect(top.locator('.bk-clock.is-lit > span')).toHaveText(digits);
+    await expect(dialog(page).getByRole('heading', { name: 'Your call is booked' })).toBeFocused();
+  });
+
+  test('the confirmation takes the focus on a slow device too', async ({ page }) => {
+    // React draws in one task and runs the effects of that drawing in a later one. On a slow device the answer of Cal.com comes in
+    // between, and the focus used to go to the heading of the step before and never to this one. From the click on, the tasks of
+    // React are 300 ms apart and each uses up its time, and the answer comes between the second and the third.
+    await page.addInitScript(() => {
+      const w = window as unknown as { __slow?: boolean }, now = performance.now.bind(performance);
+      const send = MessagePort.prototype.postMessage as (...a: unknown[]) => void;
+      let ahead = 0;
+      performance.now = () => now() + (w.__slow ? (ahead += 3) : ahead);
+      MessagePort.prototype.postMessage = function (this: MessagePort, ...args: unknown[]) {
+        if (w.__slow) setTimeout(() => send.apply(this, args), 300);
+        else send.apply(this, args);
+      };
+    });
+    await stubWire(page);
+    await page.route('https://api.cal.com/v2/bookings', async (route) => {
+      if (route.request().method() === 'POST') await new Promise((done) => { setTimeout(done, 740); });
+      return route.fallback();
+    });
+    await page.goto('/#book');
+    await pickTime(page);
+    await fillForm(page);
+    await page.evaluate(() => { (window as unknown as { __slow?: boolean }).__slow = true; });
+    await send(page);
     await expect(dialog(page).getByRole('heading', { name: 'Your call is booked' })).toBeFocused();
   });
 
