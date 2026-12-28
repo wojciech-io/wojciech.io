@@ -4,6 +4,7 @@ import { join } from 'node:path';
 import { COMPANIES, companyHref, companyUrl } from '../../apps/revolution-home/src/data/companies';
 import { references, roles } from '../../apps/revolution-home/src/data/about';
 import { CASE_PICTURES, casePicture } from '../../apps/revolution-home/src/data/case-pictures';
+import { FILMS } from '../../apps/revolution-home/src/data/films';
 import { TRANSLATED_PAGES } from '../data/revolution-i18n/locales';
 
 /*
@@ -45,7 +46,8 @@ describe('company pages of the /revolution/ preview', () => {
 
   it.each(each)('%s names only people who are in the references, and only files that exist', (_slug, c) => {
     for (const n of c.refs ?? []) expect(references.map((r) => r.name)).toContain(n);
-    expect(read(companyHref(c.slug))).toContain(`/revolution/h/covers/work-${c.key}.webp`);
+    // a company with a film shows its scene where the others show their case picture
+    expect(read(companyHref(c.slug))).toContain(FILMS[c.slug] ? `/revolution/h/films/${c.slug}-l.webp` : `/revolution/h/covers/work-${c.key}.webp`);
     for (const [, , href] of c.read ?? []) if (!/^https?:/.test(href)) expect(existsSync(join(PAGES, href)), href).toBe(true);
   });
 
