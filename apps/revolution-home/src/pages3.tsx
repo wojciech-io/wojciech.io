@@ -238,7 +238,7 @@ export function LensPage({ Mark }: { Mark: MarkT }) {
 
 /* ---------- case, note and app pages under work/, insights/, apps/ ---------- */
 type Blk = { t: string; x?: string; h?: string; cap?: string; notes?: string[]; img?: string; items?: string[] | [string, string][]; last?: string; doc?: string; from?: string; copy?: boolean; cta?: [string, string]; n?: string; id?: string; label?: string };
-type Note = { kind: string; area: string; title: string; lede: [string, string]; description?: string; meta?: [string, string][]; acts?: [string, string][]; read?: string; img?: string; imgAlt?: string; blocks: Blk[]; next: { c: string; h: string; m: string; href: string }[] };
+type Note = { kind: string; area: string; title: string; lede: [string, string]; description?: string; meta?: [string, string][]; acts?: [string, string][]; read?: string; img?: string; imgAlt?: string; faq?: [string, string][]; blocks: Blk[]; next: { c: string; h: string; m: string; href: string }[] };
 const KIND: Record<string, [string, string]> = { work: ['Cases', 'cases.html'], insights: ['Insights', 'insights.html'], apps: ['Library', 'library.html'] };
 function Check({ b }: { b: Blk }) {
   const items = b.items as string[];
@@ -329,6 +329,12 @@ export function NotePage() {
         if (b.t === 'big') return <In key={i} className="wrap q-sec q-stm"><p className="q-big num">{b.n}</p><p className="q-stm__x">{b.x}</p></In>;
         return null;
       })}
+
+      {N.faq && (
+        <In className="wrap q-sec q-prose" id="faq"><div>
+          <h2>Questions</h2>
+          <Faq items={N.faq} />
+        </div></In>)}
 
       {NOTE_SOURCES[key] && (
         <In className="wrap q-sec q-prose"><div>
