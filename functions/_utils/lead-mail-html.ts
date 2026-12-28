@@ -63,7 +63,7 @@ function tear(): string {
 function logo(campaign: string, size: number, name: string): string {
   const home = esc(utm(`${SITE}/`, campaign, 'logo'));
   return `<table role="presentation" cellpadding="0" cellspacing="0" border="0"><tr>
-<td width="${size}" valign="middle" style="width:${size}px;"><a href="${home}" style="text-decoration:none;">${pic({ src: `${SITE}/images/email/brand-mark.png?v=1`, w: size, h: size, alt: '', radius: '6px' })}</a></td>
+<td width="${size}" valign="middle" style="width:${size}px;"><a href="${home}" style="text-decoration:none;">${pic({ src: `${SITE}/images/email/brand-mark.png?v=2`, w: size, h: size, alt: '', radius: '6px' })}</a></td>
 <td valign="middle" style="padding-left:10px;"><a href="${home}" ${name}>wojciech.io</a></td>
 </tr></table>`;
 }

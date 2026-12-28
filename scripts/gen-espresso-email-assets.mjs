@@ -114,13 +114,13 @@ const head = (title, ic) => `<div class="t">${title}</div><div class="m" style="
 await draw('head black', head('Confirm your<br><b>subscription</b>', 'envelope-simple'), { path: `${OUT}head-confirm.jpg`, type: 'jpeg', quality: 86 });
 // --- AI Espresso itself: the rendered cup. No lime tile round "in": beside a black title it read as LinkedIn (27.12.2026)
 const render = `data:image/webp;base64,${(await readFile(at('../public/revolution/h/espresso/cup-top-dark.webp'))).toString('base64')}`;
-const LOGO = 'M11.4 26h7.6V39.5a4.6 4.6 0 0 0 9.2 0V26h7.6V39.5a4.6 4.6 0 0 0 9.2 0V11.5h7.6V39.5A12.2 12.2 0 0 1 32 48.348A12.2 12.2 0 0 1 11.4 39.5z';
+const LOGO = `data:image/svg+xml;base64,${(await readFile(at('../public/favicon.svg'))).toString('base64')}`;
 /** The cup with its middle at x, y; the porcelain is about half as wide as the picture. */
 const cupAt = (size, x, y) => `<img src="${render}" alt="" style="position:absolute;max-width:none;width:${size}px;left:${x - size / 2}px;top:${y - size / 2}px">`;
 const graphite = (w, h, inner, radius = 0) => `<div style="position:relative;overflow:hidden;width:${w}px;height:${h}px;border-radius:${radius}px;background:linear-gradient(135deg,#2a2e30,#0c0d0e)">${inner}</div>`;
 const jpg = (file) => ({ path: `${OUT}${file}`, type: 'jpeg', quality: 86 });
 await sharpPage.addStyleTag({ content: '.cup{display:inline-block}html,body{background:transparent}' });
-await draw('cup', graphite(600, 300, `${cupAt(600, 486, 170)}<p style="position:absolute;left:32px;top:28px;font-size:58px;line-height:1.05;font-weight:500;letter-spacing:-.045em;color:#fff">You’re in</p><div style="position:absolute;left:32px;bottom:30px;display:flex;align-items:center;gap:10px;font-size:20px;font-weight:500;letter-spacing:-.02em;color:#fff"><svg width="34" height="34" viewBox="0 0 64 64"><rect width="64" height="64" rx="12" fill="#D2FF00"/><path d="${LOGO}" fill="#0A0A0A"/></svg>AI Espresso</div>`), jpg('head-welcome.jpg'));
+await draw('cup', graphite(600, 300, `${cupAt(600, 486, 170)}<p style="position:absolute;left:32px;top:28px;font-size:58px;line-height:1.05;font-weight:500;letter-spacing:-.045em;color:#fff">You’re in</p><div style="position:absolute;left:32px;bottom:30px;display:flex;align-items:center;gap:10px;font-size:20px;font-weight:500;letter-spacing:-.02em;color:#fff"><img src="${LOGO}" alt="" width="34" height="34">AI Espresso</div>`), jpg('head-welcome.jpg'));
 await draw('cup', graphite(300, 300, cupAt(560, 190, 200)), jpg('hero-espresso.jpg'));
 await draw('cup', graphite(162, 162, cupAt(300, 100, 104)), jpg('cut-espresso.jpg'));
 await draw('cup', graphite(138, 138, cupAt(248, 68, 70)), jpg('icon-espresso.jpg'));
