@@ -89,7 +89,12 @@ jobs:
       fail-fast: false
       matrix:
         include:
+          - { id: 1, project: chromium-desktop, shard: 1/2, weights: "1:1" }
+          - { id: 2, project: chromium-desktop, shard: 2/2, weights: "1:1" }
+          - { id: 3, project: mobile-safari, shard: 1/4, weights: "195:187:200:125" }
           - { id: 4, project: mobile-safari, shard: 2/4, weights: "195:187:200:125" }
+          - { id: 5, project: mobile-safari, shard: 3/4, weights: "195:187:200:125" }
+          - { id: 6, project: mobile-safari, shard: 4/4, weights: "195:187:200:125" }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
 
@@ -241,8 +246,9 @@ jobs:
       # The static markup assertions that used to run here (seo, hreflang,
       # locale-html-lang, meta-assets) live in `npm run test:built`.
       - name: Run browser-dependent E2E
-        run: npx playwright test tests/e2e/revolution-book-dialog.spec.ts --project=mobile-safari -g "one ticket|slow device" --repeat-each=80 --retries=0 --reporter=line
+        run: npx playwright test tests/e2e --project=${{ matrix.project }} --shard=${{ matrix.shard }}
         env:
+          PWTEST_SHARD_WEIGHTS: ${{ matrix.weights }}
           CI: "true"
           PW_SKIP_BUILD: "1"
 
