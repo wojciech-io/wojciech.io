@@ -204,7 +204,7 @@ export const AI_SYSTEMS_PAGE: Record<AiSystemsLang, AiSystemsCopy> = {
     ask: 'Hvor kan AI betale sig i din pipeline?',
     askLede: 'Tredive minutter om din pipeline. Du får det næste skridt på skrift samme dag.',
     call: 'Book et møde',
-    read: 'Læs artikler', readHref: '/insights/',
+    read: 'Læs artikler', readHref: '/dk/insights/',
   },
   no: {
     title: 'AI-systemer',
@@ -232,7 +232,7 @@ export const AI_SYSTEMS_PAGE: Record<AiSystemsLang, AiSystemsCopy> = {
     ask: 'Hvor lønner AI seg i pipelinen din?',
     askLede: 'Tretti minutter om pipelinen din. Du får neste steg skriftlig samme dag.',
     call: 'Book en samtale',
-    read: 'Les artikler', readHref: '/insights/',
+    read: 'Les artikler', readHref: '/no/insights/',
   },
   jp: {
     title: 'AIシステム',
@@ -260,7 +260,7 @@ export const AI_SYSTEMS_PAGE: Record<AiSystemsLang, AiSystemsCopy> = {
     ask: 'あなたのパイプラインで、AIが役立つのはどこでしょうか。',
     askLede: 'パイプラインについて30分お話しします。次にやることは、その日のうちに書面でお渡しします。',
     call: '相談を予約',
-    read: '記事を読む', readHref: '/insights/',
+    read: '記事を読む', readHref: '/jp/insights/',
   },
   ar: {
     title: 'أنظمة الذكاء الاصطناعي',

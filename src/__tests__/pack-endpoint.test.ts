@@ -47,7 +47,10 @@ describe('POST /api/pack', () => {
     expect(m.to).toEqual([good.email]); expect(m.subject).toContain('Find companies worth writing to');
     for (const part of [m.html!, m.text]) { expect(codeIn(part)).not.toBe(''); expect(part).toContain('7 days'); expect(part).not.toMatch(/undefined|NaN|—/); }
     const links = [...`${m.html} ${m.text}`.matchAll(/https?:\/\/[^\s"'<>)]+/g)].map((x) => x[0]);
-    expect(links.join(' ')).not.toMatch(/ada|acme|example\.test|%40/i);
+    // the random code comes out first: about once in several hundred runs it holds the letters "ada" by chance
+    const secret = codeIn(m.text); expect(codeIn(m.html!)).toBe(secret);
+    expect(Buffer.from(secret, 'base64url').toString('latin1')).not.toMatch(/ada@|acme|example/i);
+    expect(links.join(' ').replaceAll(secret, 'CODE')).not.toMatch(/ada|acme|example\.test|%40/i);
     const [row] = rows(); const code = codeIn(m.text);
     expect(row.email).toBe(good.email); expect(row.pack).toBe('gtm-agent'); expect(row.mail_sent_at).toBeTruthy(); expect(row.downloaded_at).toBeNull();
     expect(JSON.stringify(row)).not.toContain(code); expect(JSON.stringify(row)).not.toContain(out.ref);
