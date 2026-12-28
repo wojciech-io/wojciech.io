@@ -16,7 +16,8 @@ test.describe('AI Systems', () => {
     });
   }
 
-  test('the keyboard brings a card forward and the others dim', async ({ page }) => {
+  test('the keyboard brings a card forward and the others dim', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'the cards dim only where there is a pointer that hovers');
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.goto('/ai-systems/');
     const cards = page.locator('.apc-t');
