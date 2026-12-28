@@ -1,10 +1,10 @@
 // The comparison on one sheet of A4. Loaded only when somebody asks for the PDF.
+import { MARK } from './brandMark';
 import { JOB_ICON, MAKER_MARK } from '../data/model-marks';
 import { Page, face, type Face, type Rgb } from './pdf';
 import { SCALE, SOURCE, day, takeOf, type Line, type Sheet } from './versus';
 
 const INK: Rgb = [10, 10, 10]; const SOFT: Rgb = [98, 98, 98]; const BEHIND: Rgb = [118, 118, 118]; const LIME: Rgb = [210, 255, 0]; const RULE: Rgb = [226, 226, 226]; const KEY: Rgb = [240, 241, 241]; const EDGE: Rgb = [180, 187, 189]; const LIME_EDGE: Rgb = [141, 173, 0];
-const LOGO = 'M11.4 26h7.6V39.5a4.6 4.6 0 0 0 9.2 0V26h7.6V39.5a4.6 4.6 0 0 0 9.2 0V11.5h7.6V39.5A12.2 12.2 0 0 1 32 48.348A12.2 12.2 0 0 1 11.4 39.5z';
 const [TEXT, HEAD, BOLD] = [0, 1, 2]; const M = 42; const W = 595.28; const H = 841.89; const LABEL = 146;
 
 export const FONT_FILES = [400, 500, 600].map((w) => `/fonts/wojciech-io-${w}.ttf?v=1`);
@@ -14,7 +14,7 @@ export function pdf(s: Sheet, fonts: Face[], site: string): Promise<Uint8Array<A
   const p = new Page(W, H, fonts); const wide = W - 2 * M; const col = (wide - LABEL) / s.sides.length; const at = (i: number) => M + LABEL + i * col; const url = `${site}${s.path}`;
   const rule = (y: number, c: Rgb = RULE) => p.box(M, y, wide, 0.75, c);
 
-  p.box(M, M, 24, 24, LIME, 4.5); p.path(LOGO, M, M, 24 / 64, INK);
+  p.box(M, M, 24, 24, LIME, 4.5); p.path(MARK, M, M, 24 / 64, INK);
   p.text('wojciech.io', M + 34, M + 16, { font: BOLD, size: 11, color: INK }); p.link(M, M, 110, 24, site);
   p.text(day, W - M, M + 16, { font: TEXT, size: 9.5, color: SOFT, right: true });
 
