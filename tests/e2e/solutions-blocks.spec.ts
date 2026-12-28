@@ -45,3 +45,26 @@ for (const lang of ['', 'de/', 'es/', 'jp/', 'ar/']) for (const size of [{ width
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 }
+
+// A sticky left column once slid over the Proof block, which sits below it in the same grid.
+for (const slug of ['leads-go-cold', 'ad-budget-leaks', 'funnel-drops', 'nobody-trusts-the-number', 'crm-is-a-mess', 'internal-tool']) {
+  test(`the product screen never covers Proof (${slug})`, async ({ page }) => {
+    await page.setViewportSize({ width: 1440, height: 900 });
+    await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (r) => r.abort());
+    await page.goto(`/solutions/${slug}/`);
+    await expect(page.locator('#build .s-proof')).toBeVisible();
+    const covered = await page.evaluate(async () => {
+      document.documentElement.style.scrollBehavior = 'auto';
+      const left = document.querySelector('#build > .q-sec__l')!, proof = document.querySelector('#build .s-proof')!;
+      const start = document.querySelector('#build')!.getBoundingClientRect().top + scrollY - innerHeight;
+      let most = -Infinity;
+      for (let y = start; y < start + 2600; y += 60) {
+        scrollTo(0, y);
+        await new Promise(requestAnimationFrame);
+        most = Math.max(most, left.getBoundingClientRect().bottom - proof.getBoundingClientRect().top);
+      }
+      return most;
+    });
+    expect(covered).toBeLessThanOrEqual(0);
+  });
+}
