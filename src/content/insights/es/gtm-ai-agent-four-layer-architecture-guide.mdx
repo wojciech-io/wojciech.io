@@ -33,15 +33,15 @@ Mi agente de GTM en [Claude Code](https://docs.anthropic.com/en/docs/claude-code
 
 Así se ve por dentro: cómo funciona cada capa, por qué las mantengo separadas y qué se rompe cuando falta una. Me he saltado cada una al menos una vez, y cada vez falló de una forma distinta.
 
-<Diagram direction="column" caption="Cada capa se apoya en la anterior. La identidad se carga primero y pone límites a todo. Las skills van al final porque dan por hecho que las otras tres ya están.">
-  <Box variant="accent" label="Capa 1: CLAUDE.md" sub="Papel del agente, reglas del juego" />
-  <Arrow label="se carga primero, limita el resto" />
-  <Box label="Capa 2: herramientas MCP" sub="Búsqueda web, escritura en CRM, borradores" />
-  <Arrow label="actúa en sistemas reales" />
-  <Box label="Capa 3: /memory" sub="ICP, historial de cuentas, objeciones" />
-  <Arrow label="se conserva entre sesiones" />
-  <Box variant="outline" label="Capa 4: skills" sub="research · enrich · draft · score · update" />
-</Diagram>
+<Layers
+  caption="Cada capa trabaja dentro de la anterior."
+  layers={[
+    { name: 'CLAUDE.md', note: 'Se carga primero, limita el resto' },
+    { name: 'Herramientas MCP', note: 'Búsqueda web, escritura en CRM, borradores' },
+    { name: '/memory', note: 'ICP, historial de cuentas, objeciones' },
+    { name: 'Skills', note: 'Van al final, sobre las otras tres', items: ['Research', 'Enrich', 'Draft', 'Score', 'Update'] },
+  ]}
+/>
 
 ## Capa 1: CLAUDE.md, la identidad del agente
 
