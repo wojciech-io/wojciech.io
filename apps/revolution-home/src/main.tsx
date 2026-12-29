@@ -72,7 +72,7 @@ const PHONE = '(max-width: 899px)';
 /* r17: animated cutout. ?v=1|2|3 picks the clip, ?v=0 is the still photo. WebM with alpha;
    Safari and reduced motion keep the still. */
 /* Clip picker for the preview: every Magnific take stays one click away, the choice rides in ?v= */
-const takeOf = () => new URLSearchParams(location.search).get('v') ?? '9';
+const takeOf = () => { const v = new URLSearchParams(location.search).get('v') ?? ''; return /^\d$/.test(v) ? v : '9'; }; // any other ?v= in a link is not a take
 function useTake() {
   const [v, set] = useState(takeOf);
   useEffect(() => { const f = () => set(takeOf()); addEventListener('take', f); return () => removeEventListener('take', f); }, []);
@@ -319,9 +319,9 @@ const WEB_FROM: Joint = ['o', 195, 132];
 const WEB_JOINTS: Joint[] = [['a', 100, 64], ['b', 80, 142], ['c', 288, 88]];
 const WEB_TOOLS: [n: string, x: number, y: number, size: number, from: string][] = [
   ['Claude', 42, 42, 27, 'a'], ['HubSpot', 116, 20, 17, 'a'], ['Google Ads', 24, 106, 17, 'b'], ['n8n', 38, 182, 21, 'b'],
-  ['OpenAI', 266, 28, 20, 'c'], ['Salesforce', 350, 48, 18, 'c'], ['Meta', 346, 122, 27, 'c'], ['GA4', 326, 186, 17, 'o'],
+  ['OpenAI', 280, 24, 20, 'c'], ['Salesforce', 350, 48, 18, 'c'], ['Meta', 346, 122, 27, 'c'], ['GA4', 366, 180, 17, 'Meta'],
 ];
-const WEB_TIES: [string, string][] = [['Claude', 'HubSpot'], ['Claude', 'Google Ads'], ['a', 'b'], ['Google Ads', 'n8n'], ['OpenAI', 'Salesforce'], ['Salesforce', 'Meta'], ['Meta', 'GA4'], ['c', 'GA4']];
+const WEB_TIES: [string, string][] = [['Claude', 'HubSpot'], ['Claude', 'Google Ads'], ['a', 'b'], ['Google Ads', 'n8n'], ['OpenAI', 'Salesforce'], ['Salesforce', 'Meta']];
 const WEB_THREADS = [
   ...WEB_TIES.map(([a, b]) => ({ a, b, kind: 'mtie' })),
   ...WEB_TOOLS.map(([n, , , , from]) => ({ a: n, b: from, kind: 'mwire' })),
