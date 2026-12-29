@@ -33,15 +33,15 @@ faq:
 
 ここでは内部の仕組みを見ていきます。各層がどう働き、なぜ分けているのか、一つ欠けると何が壊れるのかを順に追います。私はどの層も一度は省いたことがあり、壊れ方は毎回違いました。
 
-<Diagram direction="column" caption="各層は、その上にある層を土台にしています。最初に役割が読み込まれ、すべての枠組みを決めます。スキルが最後に動くのは、ほかの3つがそろっていることを前提にしているからです。">
-  <Box variant="accent" label="第1層: CLAUDE.md" sub="オペレーターの役割、行動のルール" />
-  <Arrow label="最初に読み込まれ、残りの枠組みを決める" />
-  <Box label="第2層: MCPツール" sub="ウェブ検索、CRMへの書き込み、メールの下書き" />
-  <Arrow label="実際のシステムを操作する" />
-  <Box label="第3層: /memory" sub="ICP、企業ごとの履歴、反論" />
-  <Arrow label="セッションをまたいで残る" />
-  <Box variant="outline" label="第4層: スキル" sub="research · enrich · draft · score · update" />
-</Diagram>
+<Layers
+  caption="各層は、その前の層の中で働きます。"
+  layers={[
+    { name: 'CLAUDE.md', note: '最初に読み込まれ、残りの枠組みを決める' },
+    { name: 'MCPツール', note: 'ウェブ検索、CRMへの書き込み、メールの下書き' },
+    { name: '/memory', note: 'ICP、企業ごとの履歴、反論' },
+    { name: 'スキル', note: 'ほかの3層の上で最後に動く', items: ['Research', 'Enrich', 'Draft', 'Score', 'Update'] },
+  ]}
+/>
 
 ## 第1層: CLAUDE.md: オペレーターの役割
 

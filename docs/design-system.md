@@ -667,6 +667,12 @@ Client-side interactive components for rich article experiences. Each uses a sin
 **Use:** Diagram node used inside custom MDX system diagrams.
 **Example:** `<Box {...props} />`
 
+#### Layers
+**Path:** `packages/mdx-components/components/diagrams/Layers.astro`
+**Props:** `layers: { name: string; note: string; items?: string[] }[]`, `caption?: string`
+**Use:** Layers that work one inside the next, drawn as thin nested corners. The last one gets the lime mark.
+**Example:** `<Layers layers={[...]} caption="..." />`
+
 #### Diagram
 **Path:** `packages/mdx-components/components/diagrams/Diagram.astro`
 **Props:** caption? (string), direction? ('row' | 'column'), align? ('start' | 'center' | 'stretch')
