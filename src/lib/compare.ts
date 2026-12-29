@@ -285,6 +285,8 @@ export interface CompareLabels {
   sourcePrices: string;
   /** Under the chart: where the scores come from. */
   scores: string;
+  /** Stands in place of the scale for a model or a tool the index does not score. */
+  noScore: string;
   menuInsights: string;
   menuCompare: string;
 }
@@ -337,6 +339,7 @@ export const compareLabels = {
     sourceIndex: 'Intelligence Index, speed and the cost of one index task',
     sourcePrices: 'token prices',
     scores: 'Scores from the Intelligence Index.',
+    noScore: 'Not scored in the index',
   },
   pl: {
     title: 'Porównania modeli AI: cena, wynik, koszt zadania',
@@ -372,6 +375,7 @@ export const compareLabels = {
     sourceIndex: 'Intelligence Index, szybkość i koszt jednego zadania z indeksu',
     sourcePrices: 'ceny tokenów',
     scores: 'Wyniki z Intelligence Index.',
+    noScore: 'Brak wyniku w indeksie',
   },
   de: {
     title: 'KI-Modellvergleiche: Preis, Score, Kosten pro Aufgabe',
@@ -406,6 +410,7 @@ export const compareLabels = {
     sourceIndex: 'Intelligence Index, Geschwindigkeit und Kosten pro Aufgabe im Index',
     sourcePrices: 'Token-Preise',
     scores: 'Scores aus dem Intelligence Index.',
+    noScore: 'Kein Score im Index',
   },
   es: {
     title: 'Comparativas de modelos de IA: precio, puntuación, coste',
@@ -440,6 +445,7 @@ export const compareLabels = {
     sourceIndex: 'Intelligence Index, velocidad y coste de una tarea del índice',
     sourcePrices: 'precios por token',
     scores: 'Puntuaciones del Intelligence Index.',
+    noScore: 'Sin puntuación en el índice',
   },
   it: {
     title: 'Confronti tra modelli AI: prezzo, punteggio, costo',
@@ -474,6 +480,7 @@ export const compareLabels = {
     sourceIndex: 'Intelligence Index, velocità e costo di un’attività dell’indice',
     sourcePrices: 'prezzi dei token',
     scores: 'Punteggi dell’Intelligence Index.',
+    noScore: 'Nessun punteggio nell’indice',
   },
   dk: {
     title: 'Sammenligning af AI-modeller: pris, score, opgavepris',
@@ -506,6 +513,7 @@ export const compareLabels = {
     sourceIndex: 'Intelligence Index, hastighed og pris for én opgave i indekset',
     sourcePrices: 'tokenpriser',
     scores: 'Scorer fra Intelligence Index.',
+    noScore: 'Ingen score i indekset',
   },
   no: {
     title: 'Sammenligning av AI-modeller: pris, score, oppgavepris',
@@ -538,6 +546,7 @@ export const compareLabels = {
     sourceIndex: 'Intelligence Index, hastighet og pris for én oppgave i indeksen',
     sourcePrices: 'tokenpriser',
     scores: 'Poengene er fra Intelligence Index.',
+    noScore: 'Ingen poeng i indeksen',
   },
   jp: {
     title: 'AIモデル比較：価格、スコア、1タスクの費用',
@@ -570,6 +579,7 @@ export const compareLabels = {
     sourceIndex: 'Intelligence Index、速度、インデックス1タスクあたりの費用',
     sourcePrices: 'トークン価格',
     scores: 'スコアは Intelligence Index のものです。',
+    noScore: '指数にスコアなし',
   },
   ar: {
     title: 'مقارنات نماذج الذكاء الاصطناعي: السعر والنتيجة والتكلفة',
@@ -603,6 +613,7 @@ export const compareLabels = {
     sourceIndex: 'مؤشر Intelligence Index والسرعة وتكلفة مهمة واحدة من المؤشر',
     sourcePrices: 'أسعار الرموز (tokens)',
     scores: 'النتائج من مؤشر Intelligence Index.',
+    noScore: 'لا نتيجة له في المؤشر',
   },
 } as const satisfies Record<string, CompareLabels>;
 

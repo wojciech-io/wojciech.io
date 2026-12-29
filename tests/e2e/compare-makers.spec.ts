@@ -1,6 +1,6 @@
 import { test, expect } from '@playwright/test';
 
-for (const width of [390, 1440]) {
+for (const width of [320, 390, 1440]) {
   test(`every maker key on /compare/ opens its own models (${width})`, async ({ page }) => {
     await page.setViewportSize({ width, height: 900 });
     await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (r) => r.abort());
@@ -34,4 +34,19 @@ test('the maker keys work from the keyboard', async ({ page }) => {
   await page.keyboard.press('ArrowRight');
   await expect(keys.nth(1)).toBeChecked();
   await expect(page.locator('.cmp-of').nth(1)).toBeVisible();
+});
+
+test('a tap opens a maker, and without JavaScript every comparison link is in the page', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ baseURL, javaScriptEnabled: false, hasTouch: true, viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  await page.goto('/compare/');
+  await page.locator('.cmp-key').nth(1).tap();
+  await expect(page.locator('.cmp-of').nth(1)).toBeVisible();
+  await expect(page.locator('.cmp-of').first()).toBeHidden();
+  // The table below lists every comparison; the panels hold each of them too, or the block of replaced models does.
+  const inBlocks = await page.locator('.cmp-of a, .cmp-past a').evaluateAll((all) => all.map((a) => a.getAttribute('href')));
+  const rows = await page.locator('.cmp-tab a').evaluateAll((all) => all.map((a) => a.getAttribute('href')));
+  expect(rows.length).toBeGreaterThan(5);
+  expect(rows.filter((href) => !inBlocks.includes(href))).toEqual([]);
+  await context.close();
 });
