@@ -9,9 +9,12 @@ import { getLocaleFromPath } from '../../data/uiStrings';
 import { chromeHref } from '../../data/chrome';
 import { insightLocaleLabels, insightSlug, readTime, type InsightLocale, type InsightPost } from '../../lib/insights';
 import { comparisonOf } from '../../lib/insightIndex';
-import { COMPARE_SOURCES, countOf, finding, groupEntries, hubChangedOn, hubPosts, makerGroups, makerId, modelGroups, type CompareLabels } from '../../lib/compare';
+import { COMPARE_SOURCES, countOf, finding, groupEntries, hubChangedOn, hubPosts, makerGroups, makerId, modelGroups, pastGroups, successorOf, vendorOf, type CompareLabels } from '../../lib/compare';
 import { MAKER_MARK } from '../../data/model-marks';
-import { modelOf } from '../../lib/models';
+import { modelOf, money } from '../../lib/models';
+import { MODELS } from '../../data/models';
+import type { Lang } from '../../lib/models-i18n';
+import Key from './MakerKey.astro';
 
 interface Props {
   /** The articles this page links to, all in one language. */
@@ -43,7 +46,11 @@ const ROWS_VISIBLE = 10;
 const makers = makerGroups(groups, (model) => modelOf(model)?.index);
 const chart = makers.flatMap((m) => m.scored).sort((a, b) => b.score - a.score);
 const at = (score: number) => `--at:${((score / chart[0].score) * 100).toFixed(1)}%`;
-const past = groups.filter((g) => !g.current);
+const past = pastGroups(groups);
+/* 'Claude' stands on every model of its maker, whose mark is beside the name already. */
+const short = (model: string) => model.replaceAll('Claude ', '');
+const scoresAll = MODELS.flatMap((m) => (m.index ? [m.index] : []));
+const placeOf = (score: number) => scoresAll.filter((x) => x > score).length + 1;
 const day = (d: Date) => d.toLocaleDateString(intl, { day: '2-digit', month: 'short', year: 'numeric' });
 ---
 
@@ -101,20 +108,37 @@ const day = (d: Date) => d.toLocaleDateString(intl, { day: '2-digit', month: 'sh
 
     {past.length > 0 && (
       <section class="pg-sec" aria-labelledby="past-models-heading">
-        <div class="cmp-h">
-          <h2 id="past-models-heading" class="t-h3">{t.past}</h2>
-          <p>{t.pastLead}</p>
-        </div>
-        <div class="cmp-past">
-          {past.map((group) => (
-            <div>
-              <h3>{group.model}</h3>
-              <ul>
-                {groupEntries(group, day).map(({ post, label, note }) => (
-                  <li><a href={href(post)}><i>vs</i> <span><Title text={label} />{note && <small> {note}</small>}</span></a></li>
-                ))}
-              </ul>
-            </div>
+        <div class="cmp-h"><h2 id="past-models-heading" class="t-h2">{t.past}</h2></div>
+        <div class="cmp-past" role="radiogroup" aria-labelledby="past-models-heading">
+          {past.map(({ vendor, models }, i) => (
+            <>
+              <label class="old-k"><input type="radio" name="old-maker" value={makerId(vendor)} checked={i === 0} /><svg viewBox="0 0 24 24" aria-hidden="true"><path d={MAKER_MARK[makerId(vendor)]} /></svg><span class="sr-only">{vendor}</span></label>
+              <div class="old-of" role="radiogroup" aria-label={vendor}>
+                {models.map((group, k) => { const next = successorOf(group.model); const m = next ? modelOf(next) : undefined; return (
+                  <>
+                    <label class="old-v"><input type="radio" name={`old-${makerId(vendor)}`} value={group.model} checked={k === 0} /><span dir="ltr">{short(group.model)}</span></label>
+                    <div class="old-s">
+                      <div class="old-st">
+                        <div class="old-a"><Key vendor={vendor} /><h3 dir="ltr">{group.model}</h3><small>{t.pastHave}</small><p>{t.pastGone}</p></div>
+                        {next && (
+                          <div class="old-b">
+                            <div class="old-b__t"><Key vendor={vendor} on />{m && <a class="btnx btnx--lime" href={chromeHref(`/models/${m.slug}/`, locale)}>{t.pastSee}</a>}</div>
+                            <h3 dir="ltr">{next}</h3><small>{t.pastTake}</small>
+                            {m?.index && <dl><div><dt>{t.pastScore}</dt><dd>{m.index}</dd></div>{m.task && <div><dt>{t.pastTask}</dt><dd dir="ltr">{money(m.task, locale as Lang)}</dd></div>}<div><dt>{t.pastPlace}</dt><dd dir="ltr">#{placeOf(m.index)}</dd></div></dl>}
+                          </div>
+                        )}
+                      </div>
+                      <h3 class="old-h"><span dir="ltr">{short(group.model)}</span>: {countOf(t, group.posts.length, intl)}</h3>
+                      <ul class="old-f">
+                        {groupEntries(group, day).map(({ post, label, note }) => (
+                          <li><a href={href(post)}><span class="old-p">{[...new Set([vendor, ...(post.data.models ?? []).filter((x) => x !== group.model).map(vendorOf)])].slice(0, 3).map((v, n, all) => <>{all.length === 1 && n === 0 && <Key vendor={v} />}<Key vendor={v} /></>)}</span><small dir="ltr">{short(group.model)} vs</small><b dir="ltr">{short(label)}</b>{note && <small>{note}</small>}</a></li>
+                        ))}
+                      </ul>
+                    </div>
+                  </>
+                ); })}
+              </div>
+            </>
           ))}
         </div>
       </section>
