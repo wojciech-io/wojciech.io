@@ -311,63 +311,72 @@ function Net() {
 
 /* one figure, a small line by the portrait (TRESC-HOME 5.1, question 6) */
 
-const MTOOLS = ['Claude', 'HubSpot', 'Google Ads', 'GA4', 'n8n', 'Salesforce', 'OpenAI', 'Meta', 'PostHog', 'Zapier', 'Figma', 'Supabase'];
-type MNode = { n: string; x: number; y: number };
-const T2 = 13;
-type MGrp = { hub: [number, number]; to: [number, number]; nodes: MNode[] };
+/* The phone's spider map: threads run out from behind him to joints, from the joints to the tools, and thinner threads tie
+   the neighbours together. Uneven on purpose, and it drifts a few pixels; it stands still with reduced motion.
+   Places are drawn for a 390 px screen: x from its left edge, y from the end of the text (his neck is at 132). */
+type Joint = [string, number, number];
+const WEB_FROM: Joint = ['o', 195, 132];
+const WEB_JOINTS: Joint[] = [['a', 100, 64], ['b', 80, 142], ['c', 288, 88]];
+const WEB_TOOLS: [n: string, x: number, y: number, size: number, from: string][] = [
+  ['Claude', 42, 42, 27, 'a'], ['HubSpot', 116, 20, 17, 'a'], ['Google Ads', 24, 106, 17, 'b'], ['n8n', 38, 182, 21, 'b'],
+  ['OpenAI', 266, 28, 20, 'c'], ['Salesforce', 350, 48, 18, 'c'], ['Meta', 346, 122, 27, 'c'], ['GA4', 326, 186, 17, 'o'],
+];
+const WEB_TIES: [string, string][] = [['Claude', 'HubSpot'], ['Claude', 'Google Ads'], ['a', 'b'], ['Google Ads', 'n8n'], ['OpenAI', 'Salesforce'], ['Salesforce', 'Meta'], ['Meta', 'GA4'], ['c', 'GA4']];
+const WEB_THREADS = [
+  ...WEB_TIES.map(([a, b]) => ({ a, b, kind: 'mtie' })),
+  ...WEB_TOOLS.map(([n, , , , from]) => ({ a: n, b: from, kind: 'mwire' })),
+  ...WEB_JOINTS.map(([k]) => ({ a: k, b: 'o', kind: 'mtrunk' })),
+  ...WEB_JOINTS.map(([k]) => ({ a: k, b: 'o', kind: 'mpulse' })),
+];
+const WEB_AT = new Map([WEB_FROM, ...WEB_JOINTS, ...WEB_TOOLS].map(([k, x, y, size], i) => [k as string, { x: x as number, y: y as number, r: size ? (size as number) / 2 + 6 : 0, drift: i === 0 ? 0 : size ? 3.6 : 2, i }]));
 function PhoneNet() {
   const me = useRef<HTMLDivElement>(null);
-  const [g, setG] = useState<{ w: number; h: number; groups: MGrp[] } | null>(null);
   useLayoutEffect(() => {
-    const el = me.current?.parentElement; if (!el) return;
-    const lay = () => {
-      const R = el.getBoundingClientRect(), T = 30, GAP = 14;
-      const head = el.querySelector('.hero__sub')?.getBoundingClientRect(), arch = el.querySelector('.mphoto__arch')?.getBoundingClientRect();
-      if (!head || !arch) return;
-      /* the text reads as one block; the tools sit in the band under it, a group either side of the head */
-      type Z = [number, number, number, number];
-      const mid = arch.left - R.left + arch.width / 2, y0 = head.bottom - R.top + 20, y1 = y0 + 2 * T + GAP;
-      const A: Z = [16, mid - 64, y0, y1], B: Z = [mid + 64, R.width - 16, y0, y1];
-      const fit = (n: number) => Math.max(0, Math.floor((n + GAP) / (T + GAP)));
-      const cols = Math.min(3, fit(A[1] - A[0]), fit(B[1] - B[0])), rows = Math.min(2, fit(A[3] - A[2]), fit(B[3] - B[2]));
-      const fill = ([x0, x1, y0, y1]: Z) => {
-        const out: [number, number][] = [];
-        const ox = x0 + (x1 - x0 - (cols * T + (cols - 1) * GAP)) / 2, oy = y0 + (y1 - y0 - (rows * T + (rows - 1) * GAP)) / 2;
-        for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) out.push([ox + c * (T + GAP) + T / 2, oy + r * (T + GAP) + T / 2]);
-        return out;
+    const net = me.current, el = net?.parentElement; if (!net || !el) return;
+    const paths = [...net.querySelectorAll('path[data-t]')], dots = [...net.querySelectorAll('circle')], tools = [...net.querySelectorAll<HTMLElement>('.mnode')];
+    let w = 0, top = 0, kx = 1, ky = 1;
+    const draw = (s: number) => {
+      const at = (k: string): P => {
+        const q = WEB_AT.get(k)!, a = s * (0.55 + (q.i % 4) * 0.06) + q.i * 2.4;
+        return [w / 2 + (q.x - 195) * kx + q.drift * Math.sin(a), top + q.y * ky + q.drift * 0.85 * Math.cos(a * (q.i % 2 ? 1 : -1) + q.i)];
       };
-      const a = fill(A), b = fill(B);
-      /* as on desktop: each group of tools wires into a hub just below it, and one trunk runs from the hub into its
-         shoulder of the arch, just inside the curve, so it ends behind the arch */
-      const cx = arch.left - R.left + arch.width / 2, ay = arch.top - R.top + arch.width * 0.1 + 8;
-      let k = 0;
-      const grp = (pts: [number, number][], z: Z): MGrp | null => {
-        if (!pts.length) return null;
-        const side = (z[0] + z[1]) / 2 > cx ? 1 : -1;
-        const hx = pts.reduce((s, p) => s + p[0], 0) / pts.length, hy = Math.max(...pts.map((p) => p[1])) + T / 2 + 16;
-        return { hub: [hx, hy], to: [cx + (side > 0 ? 0.2 : -0.28) * arch.width, ay + 18], nodes: pts.map(([x, y]) => ({ n: MTOOLS[k++], x, y })) };
-      };
-      const groups = [grp(a, A), grp(b, B)].filter((x): x is MGrp => !!x);
-      setG({ w: R.width, h: ay + 22, groups });
+      const near = ([x, y]: P, r: number, [tx, ty]: P): P => { const l = Math.hypot(tx - x, ty - y) || 1; return [x + (tx - x) / l * r, y + (ty - y) / l * r]; };
+      const o = at('o');
+      WEB_THREADS.forEach(({ a, b, kind }, k) => {
+        const A = at(a), B = at(b), dx = B[0] - A[0], dy = B[1] - A[1];
+        let m: P = [(A[0] + B[0]) / 2, (A[1] + B[1]) / 2];
+        if (kind === 'mtie') { const l = Math.hypot(o[0] - m[0], o[1] - m[1]) || 1, d = Math.hypot(dx, dy) * 0.16; m = [m[0] + (o[0] - m[0]) / l * d, m[1] + (o[1] - m[1]) / l * d]; }
+        else { const i = WEB_AT.get(a)!.i, g = (i % 2 ? 0.09 : -0.09) + 0.03 * Math.sin(s * 0.6 + i); m = [m[0] - dy * g, m[1] + dx * g]; }
+        const f = near(A, WEB_AT.get(a)!.r, m), e = near(B, WEB_AT.get(b)!.r, m), r = (n: number) => n.toFixed(1);
+        paths[k].setAttribute('d', `M${r(f[0])} ${r(f[1])}Q${r(m[0])} ${r(m[1])} ${r(e[0])} ${r(e[1])}`);
+      });
+      WEB_JOINTS.forEach(([k], i) => { const [x, y] = at(k); dots[i].setAttribute('cx', x.toFixed(1)); dots[i].setAttribute('cy', y.toFixed(1)); });
+      WEB_TOOLS.forEach(([k], i) => { const [x, y] = at(k); tools[i].style.left = `${x.toFixed(1)}px`; tools[i].style.top = `${y.toFixed(1)}px`; });
     };
+    let raf = 0, now = 0, last = 0;
+    const pic = el.querySelector('.mphoto img');
+    const lay = () => {
+      const R = el.getBoundingClientRect(), text = el.querySelector('.hero__sub')?.getBoundingClientRect(), photo = pic?.getBoundingClientRect();
+      if (!text || !photo?.height || !R.width) return;
+      w = R.width; top = text.bottom - R.top; kx = Math.min(1.6, w / 390); ky = Math.min(2.2, Math.max(0.8, (photo.top + photo.height * 0.32 - text.bottom) / 132)); /* the threads meet at his neck */
+      draw(now);
+    };
+    const step = (ms: number) => { raf = requestAnimationFrame(step); if (ms - last < 30) return; now += last ? Math.min(0.1, (ms - last) / 1000) : 0; last = ms; draw(now); };
     lay();
-    const ro = new ResizeObserver(lay); ro.observe(el);
+    const ro = new ResizeObserver(lay); ro.observe(el); if (pic) ro.observe(pic);
     document.fonts?.ready.then(lay);
-    return () => ro.disconnect();
+    /* it moves only while it is on screen */
+    const io = calm() ? null : new IntersectionObserver(([e]) => { cancelAnimationFrame(raf); last = 0; if (e.isIntersecting) raf = requestAnimationFrame(step); });
+    io?.observe(el);
+    return () => { ro.disconnect(); io?.disconnect(); cancelAnimationFrame(raf); };
   }, []);
-  if (!g) return <div className="mnet" ref={me} aria-hidden="true" />;
   return (
-    <div className="mnet" ref={me} aria-hidden="true" style={{ height: `${g.h}px` }}>
-      <svg width={g.w} height={g.h} viewBox={`0 0 ${g.w} ${g.h}`}>
-        {g.groups.map(({ hub: [hx, hy], to: [tx, ty], nodes }, j) => (
-          <g key={j} style={vars({ '--k': j })}>
-            {nodes.map(({ n, x, y }, i) => { const sy = y + T2; const my = (sy + hy) / 2; return <path key={n} className="mwire" pathLength={1} style={vars({ '--i': i })} d={`M${x.toFixed(1)} ${sy.toFixed(1)} C${x.toFixed(1)} ${my.toFixed(1)} ${hx.toFixed(1)} ${my.toFixed(1)} ${hx.toFixed(1)} ${hy.toFixed(1)}`} />; })}
-            <path className="mtrunk" pathLength={1} d={`M${hx.toFixed(1)} ${hy.toFixed(1)} C${hx.toFixed(1)} ${((hy + ty) / 2).toFixed(1)} ${tx.toFixed(1)} ${((hy + ty) / 2).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`} />
-            <path className="mpulse" pathLength={1} d={`M${hx.toFixed(1)} ${hy.toFixed(1)} C${hx.toFixed(1)} ${((hy + ty) / 2).toFixed(1)} ${tx.toFixed(1)} ${((hy + ty) / 2).toFixed(1)} ${tx.toFixed(1)} ${ty.toFixed(1)}`} />
-            <circle className="hub" cx={hx} cy={hy} r="4.5" />
-          </g>))}
+    <div className="mnet" ref={me} aria-hidden="true">
+      <svg width="100%" height="100%">
+        {WEB_THREADS.map(({ a, b, kind }, k) => <path key={k} data-t={`${a}-${b}`} className={kind} pathLength={1} style={vars({ '--i': k % 8 })} />)}
+        {WEB_JOINTS.map(([k]) => <circle key={k} className="mjoint" r="2.6" />)}
       </svg>
-      {g.groups.flatMap((q) => q.nodes).map(({ n, x, y }, i) => <span key={n} className="mnode" style={vars({ left: `${x}px`, top: `${y}px`, '--i': i })}><Mark n={n} /></span>)}
+      {WEB_TOOLS.map(([n, , , size], i) => <span key={n} className="mnode" style={vars({ '--i': i, '--s': `${size}px`, '--o': (0.5 + (size - 17) / 20).toFixed(2) })}><Mark n={n} /></span>)}
     </div>
   );
 }
@@ -377,9 +386,10 @@ function useGo(ref: RefObject<HTMLElement | null>) {
   useEffect(() => { if (calm()) return; return onBeat((b) => ref.current?.classList.toggle('is-go', b === 'point')); }, [ref]);
 }
 
-/* The same two sentences on a wide screen (one either side of him, line by line) and on a phone (one block, the breaks
-   are off): a translation is written once. */
+/* Wide screen: two sentences, one either side of him, line by line. Phone: the same claim in two short lines, centred over
+   him, the line under it says the rest. */
 const CLAIM = <><span className="head__l"><b>Your CRM <br />knows who <br />wants to buy.</b></span>{' '}<span className="head__r"><b>Your reps <br /><mark>don’t yet.</mark></b></span></>;
+const CLAIM_PHONE = <>Your CRM knows. <br />Your reps <mark>don’t.</mark></>;
 const CLAIM_SUB = <p className="hero__sub">I give them a call list every morning.</p>;
 
 /* phone: headline, then him in the grey room with the tools either side of his head, the prompt */
@@ -389,7 +399,7 @@ function PhoneHero() {
   return (
     <section className="mhero" ref={ref}>
       <PhoneNet />
-      <h1 className="mhead">{CLAIM}</h1>
+      <h1 className="mhead">{CLAIM_PHONE}</h1>
       {CLAIM_SUB}
       <div className="mphoto"><i className="hero__room" aria-hidden="true" /><i className="mphoto__arch" aria-hidden="true" /><Me /></div>
       <Prompt flow beat />
