@@ -1,5 +1,3 @@
-import { createElement, Fragment } from 'react';
-import { renderToStaticMarkup } from 'react-dom/server';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -13,6 +11,7 @@ import { lookup } from '../lib/revolutionI18n';
 import { mountPage } from '../lib/mountRoot';
 import { buildLocalePage, loadRevolutionI18n } from '../lib/revolutionLocalePages';
 import { rootHref } from '../lib/rootPages';
+import { escapeXml } from '../utils/xml';
 
 describe('Newest reads', () => {
   it('orders published MDX by date then slug, skips incomplete covers and falls back per article', () => {
@@ -66,8 +65,8 @@ describe('Prerendered voices and reading list', () => {
   const i18n = loadRevolutionI18n();
   const { tables, reads } = i18n;
   const shell = readFileSync('public/revolution/index.html', 'utf8');
-  // The shell is prerendered by React, so React itself says how a piece of text is written in it.
-  const escaped = (value: string) => renderToStaticMarkup(createElement(Fragment, null, value));
+  // The shell is prerendered by React, which writes an apostrophe as &#x27; where the XML helper has &apos;.
+  const escaped = (value: string) => escapeXml(value).split('&apos;').join('&#x27;');
   const sections = shell.match(/<section [^>]*(?:id="people"|aria-labelledby="reads-h")[^>]*>[\s\S]*?<\/section>/g)!.join('');
 
   // Keep the language menu required by the preview builder and only the sections under test.
