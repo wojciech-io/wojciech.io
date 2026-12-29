@@ -73,6 +73,12 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
+- **2026-12-29, connecting an assistant is one pad with four keys.** `/models/connect/` opens on one rendered object the width
+  of the page (`scripts/render-connect-pad.py`): a key for ChatGPT, Claude, Grok and Gemini and a lime cable. The pressed key
+  chooses everything below it, and the steps are keys too, with the real names of the buttons and the paste step in lime.
+  The answers are three covers the encyclopedia already has, with one large figure each, read from the data. Nothing flat lies
+  on the object. Models: Teenage Engineering and Apple (one large object), Raycast (a row of keys), Zapier (the connection).
+  Turned down by the owner: a page of text with a table of steps, called wordy, generic and not visual.
 - **2026-12-28, films outside the problem pages.** On a company page with a film (Tekhuset) the scene is the first screen. It
   shows one lime object that rolls out from a row of grey ones; the wall is plain, so the title stands on its upper half with
   one sentence under it. The title takes the size of the scale (`--fs-h1`) and is centred, a deliberate exception from the
