@@ -1,5 +1,6 @@
 // The rule behind every pick on the model pages. No pick is typed by hand: new scores in models.json move them.
 import { BOARDS, JOBS, MAKERS, MEDIA_MAKER, MODELS, ROWS, type Board, type Job, type Row } from '../data/models';
+import { localNumber } from './revolutionI18n';
 import { EN, _, type T } from './models-i18n';
 
 export interface Entry { name: string; maker: string; score: number; cost: number; setting?: string }
@@ -69,7 +70,8 @@ export function ranking(job: string): (Entry & { rank: number })[] {
 }
 export const rankOf = (job: string, name: string) => ranking(job).find((e) => e.name === name)?.rank;
 
-export const money = (n: number) => (n >= 100 ? `$${Math.round(n).toLocaleString('en-US')}` : Number.isInteger(n) && n >= 1 ? `$${n}` : `$${n.toFixed(n < 0.01 ? 3 : 2)}`);
+/** A price in dollars. With `lang`, the number is written the way that language writes numbers: $11,54 and $12 400 in Polish. */
+export const money = (n: number, lang?: string) => `$${localNumber(n >= 100 ? Math.round(n).toLocaleString('en-US') : Number.isInteger(n) && n >= 1 ? String(n) : n.toFixed(n < 0.01 ? 3 : 2), lang)}`;
 const times = (a: number, b: number) => { const t = a / b; return t >= 10 ? String(Math.round(t)) : t >= 1.95 ? t.toFixed(1).replace('.0', '') : ''; };
 
 /** Every job on one scale: 100 is as good as the best one, counted over all the lists of that job. */
@@ -120,7 +122,7 @@ export function picks(job: Job, makers?: string[], t: T = EN): Pick[] {
   const make = (e: Entry, role: Pick['role'], label: string): Pick => {
     /* "2.5" stays as it is in English and becomes "2,5" where the language writes it so */
     const own = (v: string) => (v && t.lang !== 'en' ? t.num(Number(v), v.includes('.') ? 1 : 0) : v);
-    const x = e === best ? '' : own(times(best.cost, e.cost)); const n = pts(job, e); const amount = money(e.cost); const saves = x && t('{x}× cheaper', { x }); const top = e.name === first.name && n === 100;
+    const x = e === best ? '' : own(times(best.cost, e.cost)); const n = pts(job, e); const amount = money(e.cost, t.lang); const saves = x && t('{x}× cheaper', { x }); const top = e.name === first.name && n === 100;
     const speed = speedOf(e.name); const lead = speedOf(best.name); const f = e !== best && speed && lead ? own(times(speed, lead)) : '';
     const priced = t('{amount} {unit}', { amount, unit: t(job.unit) });
     return { ...e, role, label: t(label), title: titleOf(board, e), pts: n, amount, saves, speed, faster: f && t('{x}× faster', { x: f }), about: top ? real(job, e, t) || t('First of {n} models', { n: of }) : t('{n} of 100', { n }), short: top ? priced : t('{n} of 100, {more}', { n, more: saves || priced }) };
@@ -153,7 +155,7 @@ export function inChart<T extends { name: string; setting?: string }>(all: T[], 
 export function columns(job: Job, t: T = EN): Column[] {
   const chosen = picks(job, undefined, t); const same = (a: Entry, b: Entry) => a.name === b.name && a.setting === b.setting; const board: Entry[] = ranking(job.id);
   const all = [...board, ...chosen.filter((c) => !board.some((e) => same(e, c)))].sort((a, b) => pts(job, b) - pts(job, a) || b.score - a.score); const near = inChart(all, chosen); const few = inChart(all, chosen, FEW);
-  return all.map((e) => { const p = chosen.find((c) => same(c, e)); return { name: e.name, maker: e.maker, score: e.score, cost: e.cost, setting: e.setting, title: titleOf(board, e), role: p?.role, label: p?.label, pts: pts(job, e), price: money(e.cost), speed: speedOf(e.name), far: !near.has(e), more: !few.has(e) }; });
+  return all.map((e) => { const p = chosen.find((c) => same(c, e)); return { name: e.name, maker: e.maker, score: e.score, cost: e.cost, setting: e.setting, title: titleOf(board, e), role: p?.role, label: p?.label, pts: pts(job, e), price: money(e.cost, t.lang), speed: speedOf(e.name), far: !near.has(e), more: !few.has(e) }; });
 }
 
 /** What these two need to know of an article. */

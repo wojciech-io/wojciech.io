@@ -40,18 +40,18 @@ type ByLang<V> = { en: V; pl: V } & Partial<Record<Lang, V>>;
 const TEXTS = DATA as unknown as { models: Record<string, ByLang<ModelText>>; jobs: Record<string, ByLang<JobText>> };
 
 /** A text of the data file with today's values in it. No text, and the reason, when a number typed by hand is no longer true, a value is missing or a claim does not hold. */
-export function say(template: string, m: Model, also: Model[] = []): Filled {
+export function say(template: string, m: Model, also: Model[] = [], lang?: string): Filled {
   const models = [m, ...also, ...MODELS.filter((o) => o !== m && !also.includes(o) && template.includes(o.name))];
   if (!holds(typed(template), models)) return { why: 'a number typed by hand is not true today' };
-  return fill(template, m);
+  return fill(template, m, lang);
 }
 
 /** What a page says about a model in this language: only the pieces that are still true. Undefined where there is no text. */
 export function modelText(m: Model, lang: Lang): (Partial<Pick<ModelText, 'lead' | 'meta' | 'instead'>> & Pick<ModelText, 'use' | 'skip' | 'faq'>) | undefined {
   const x = TEXTS.models[m.slug]?.[lang]; if (!x) return undefined;
-  const one = (s: string) => say(s, m).text; const other = MODELS.find((o) => o.name === x.instead?.model && !o.retired);
+  const one = (s: string) => say(s, m, [], lang).text; const other = MODELS.find((o) => o.name === x.instead?.model && !o.retired);
   const piece = ({ tip, ...p }: Piece) => { const text = one(p.text); const said = tip === undefined ? undefined : one(tip); return text === undefined ? [] : [{ ...p, text, ...(said !== undefined && { tip: said }) }]; };
-  const lead = one(x.lead); const meta = one(x.meta); const instead = x.instead && other ? say(x.instead.text, m, [other]).text : undefined;
+  const lead = one(x.lead); const meta = one(x.meta); const instead = x.instead && other ? say(x.instead.text, m, [other], lang).text : undefined;
   return {
     ...(lead !== undefined && { lead }), ...(meta !== undefined && { meta }), ...(instead !== undefined && { instead: { model: x.instead!.model, text: instead } }),
     use: x.use.flatMap(piece), skip: x.skip.flatMap(piece),
@@ -68,7 +68,7 @@ export function leftOut(): { model: string; lang: Lang; part: string; why: strin
     const d = TEXTS.models[m.slug]; if (!d || m.retired) continue;
     for (const [lang, x] of Object.entries(d) as [Lang, ModelText][]) {
       const other = MODELS.find((o) => o.name === x.instead?.model && !o.retired);
-      const check = (part: string, text: string, also: Model[] = []) => { const r = say(text, m, also); if (r.why) out.push({ model: m.slug, lang, part, why: r.why }); };
+      const check = (part: string, text: string, also: Model[] = []) => { const r = say(text, m, also, lang); if (r.why) out.push({ model: m.slug, lang, part, why: r.why }); };
       check('lead', x.lead); check('meta', x.meta); if (x.instead) other ? check('instead', x.instead.text, [other]) : out.push({ model: m.slug, lang, part: 'instead', why: `${x.instead.model} is not offered` });
       x.use.forEach((p, i) => { check(`use ${i + 1}`, p.text); if (p.tip) check(`use ${i + 1} tip`, p.tip); }); x.skip.forEach((p, i) => check(`skip ${i + 1}`, p.text));
       x.faq.forEach((f, i) => { check(`faq ${i + 1} question`, f.q); check(`faq ${i + 1} answer`, f.a); });

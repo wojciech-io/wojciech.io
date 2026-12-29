@@ -113,7 +113,7 @@ export function mapOf(job: Job, t: T = EN): PickMap {
   const lo = Math.log10(Math.min(...costs)) - 0.18; const hi = Math.log10(Math.max(...costs)) + 0.18; const at = (c: number) => (Math.log10(Math.max(c, Math.min(...costs))) - lo) / (hi - lo);
   const base = Math.max(0, Math.floor((Math.min(floor, ...list.map((e) => e.pts)) - 6) / 10) * 10); const up = (p: number) => Math.min(1, Math.max(0, (p - base) / (100 - base)));
   const best = list.find((e) => e.role === 'best') ?? list[0];
-  const ticks: PickMap['ticks'] = []; for (let p = Math.ceil(lo); p <= Math.floor(hi); p++) ticks.push({ at: (p - lo) / (hi - lo), label: money(10 ** p) });
+  const ticks: PickMap['ticks'] = []; for (let p = Math.ceil(lo); p <= Math.floor(hi); p++) ticks.push({ at: (p - lo) / (hi - lo), label: money(10 ** p, t.lang) });
   const steps = [base, ...[25, 50, 75].filter((p) => p > base + 8), 100].map((p) => ({ at: up(p), label: String(p) }));
   return { spots: list.map((e) => ({ ...e, x: at(e.cost), y: up(e.pts), holds: e.pts >= floor })), half: at(best.cost / HALF), floor: up(floor), points: Math.round(floor), ticks, steps };
 }
