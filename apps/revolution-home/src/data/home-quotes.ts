@@ -26,7 +26,7 @@ export const quotes: Record<typeof ON_HOME[number], Translations> = {
     de: '„Wojtek war an der Konzeption und Umsetzung mehrerer Initiativen im digitalen Marketing beteiligt, die zur Kundenbindung und zum Aufbau einer Vertriebspipeline beitrugen.“',
     es: '«Wojtek contribuyó a definir y poner en marcha varias iniciativas de marketing digital que ayudaron a retener a los clientes y a crear una cartera de oportunidades de venta.»',
     it: '«Wojtek ha contribuito a definire e realizzare diverse iniziative di marketing digitale che hanno aiutato a fidelizzare i clienti e a costruire una pipeline di vendita.»',
-    dk: '»Wojtek var med til at udforme og gennemføre en række digitale marketinginitiativer, der hjalp os med at fastholde kunder og opbygge en salgspipeline.«',
+    dk: '»Wojtek var med til at udforme og gennemføre en række digitale marketinginitiativer, der bidrog til at fastholde kunder og opbygge en salgspipeline.«',
     no: '«Wojtek var med på å utforme og gjennomføre flere digitale markedsføringstiltak som bidro til å beholde kunder og bygge opp en salgspipeline.»',
     jp: '「Wojtekは、顧客の継続利用と営業パイプラインの構築に役立った複数のデジタルマーケティング施策の立案と実行に携わりました。」',
     ar: '«ساهم فويتك في تحديد عدد من مبادرات التسويق الرقمي وتنفيذها، وساعدت هذه المبادرات في الاحتفاظ بالعملاء وبناء مسار للمبيعات.»',
