@@ -1,6 +1,6 @@
 ---
 title: "De fire lag i en GTM-agent, der virker"
-description: "Operatørens identitet, MCP-værktøjer, kundehukommelse og skills, der kan genbruges. Sådan ser arkitekturen ud, når agenten udfører rigtigt GTM-arbejde."
+description: "For at udføre rigtigt GTM-arbejde har en GTM-agent brug for operatørens identitet, MCP-værktøjer, kundehukommelse og skills, der kan genbruges."
 publishedAt: "2026-03-08"
 tags:
   - AI
@@ -16,7 +16,7 @@ coverImage: "/images/insights/gtm-ai-agent-four-layer-architecture-guide.webp"
 featured: false
 draft: false
 tldr:
-  - "Lag 1: CLAUDE.md fastlægger, hvem agenten er. Operatørens identitet, kundens kontekst, spillereglerne"
+  - "Lag 1: CLAUDE.md fastlægger operatørens identitet, kundens kontekst og spillereglerne"
   - "Lag 2: MCP-værktøjer giver agenten rigtige evner: søge på nettet, skrive i CRM, sende mails"
   - "Lag 3: Filer med kundehukommelse rummer ICP, kontohistorik og kontekst til personalisering"
   - "Lag 4: Operatørens skills er promptprogrammer, der kan genbruges: research, berigelse, udkast, opdatering"
@@ -31,7 +31,7 @@ faq:
 
 Min GTM-agent i [Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview) er bygget i fire lag. En enklere version, du selv kan køre, ligger i [den gratis startpakke](/dk/packs/gtm-agent/). Hvert lag har en bestemt opgave. Forstår du lagene, kører du et system. Gør du ikke, kører du en chatbot, der glemmer alt mellem sessionerne.
 
-Her ser du den indefra: hvordan hvert lag virker, hvorfor jeg holder dem adskilt, og hvad der går i stykker, når et mangler. Jeg har sprunget hvert af dem over mindst én gang, og fejlen er forskellig hver gang.
+Jeg holder de fire lag adskilt. Jeg har sprunget hvert af dem over mindst én gang, og det er forskellige ting, der går galt, alt efter hvilket lag der mangler.
 
 <Layers
   caption="Hvert lag virker inden for det forrige."
@@ -45,7 +45,7 @@ Her ser du den indefra: hvordan hvert lag virker, hvorfor jeg holder dem adskilt
 
 ## Lag 1: CLAUDE.md: operatørens identitet
 
-CLAUDE.md er den første fil, Claude Code læser, når en session starter. Den fastlægger, hvem agenten er, ikke hvad den kan.
+CLAUDE.md er den første fil, Claude Code læser, når en session starter. Den fastlægger, hvem agenten er. Hvad agenten kan, afhænger af lag 2.
 
 For en GTM-agent indeholder CLAUDE.md:
 
@@ -63,11 +63,11 @@ Din opgave er at sætte fart på outbound-pipeline med research, berigelse og se
 - Log alle afsluttede handlinger i /memory/activity-log.md`}
 />
 
-Det vigtigste princip: identiteten består. Claude Code læser CLAUDE.md, når sessionen starter, så agenten har de samme rammer hver gang. Du skal ikke forklare konteksten forfra i hver session.
+Identiteten består, fordi Claude Code læser CLAUDE.md ved starten af hver session. Agenten har de samme rammer hver gang, og du slipper for at forklare konteksten forfra.
 
 ## Lag 2: MCP-værktøjer: rigtige evner
 
-[MCP (Model Context Protocol)](https://modelcontextprotocol.io/) giver agenten mulighed for at handle i eksterne systemer og ikke kun skrive tekst.
+Med værktøjer til [MCP (Model Context Protocol)](https://modelcontextprotocol.io/) kan agenten handle i eksterne systemer.
 
 GTM-opsætningen bruger:
 
@@ -91,35 +91,33 @@ Mappen `/memory/` rummer alt, agenten skal vide om kunden, og som ikke ændrer s
   objections.md  : typiske indvendinger og godkendte svar
 ```
 
-Det er det lag, hvor arbejdet bygger videre på sig selv. Tirsdagens research er der stadig om torsdagen. Et svar på en indvending, der blev godkendt i sidste måned, er med i hver session derefter, uden at nogen indsætter det igen.
-
-Ingen briefer agenten på ny. Den læser filerne.
+Med dette lag kan agenten bygge videre på tidligere arbejde. Tirsdagens research er der stadig om torsdagen. Blev et svar på en indvending godkendt i sidste måned, er det med i alle efterfølgende sessioner, uden at nogen skal sætte det ind igen. Ingen behøver at briefe agenten på ny, fordi den selv læser filerne.
 
 ## Lag 4: Operatørens skills: promptprogrammer til genbrug
 
 En skill er et promptprogram med en opgave. Min agent har fem ([startpakken](/dk/packs/gtm-agent/) har sine egne fem med andre navne):
 
-**research**: Får et virksomhedsnavn og laver et struktureret researchbrief: overblik over virksomheden, nye signaler, sandsynlige problemer, score for ICP-fit.
+**research** tager udgangspunkt i et virksomhedsnavn og laver et struktureret researchbrief med et overblik over virksomheden, nye signaler, sandsynlige problemer og en score for ICP-fit.
 
-**enrich**: Får en kontakts navn og virksomhed, finder LinkedIn-profil, rolle og sandsynlige prioriteter og føjer det til kontoens hukommelsesfil.
+**enrich** bruger kontaktens navn og virksomhed til at finde kontaktens LinkedIn-profil, rolle og sandsynlige prioriteter og føjer derefter oplysningerne til kontoens hukommelsesfil.
 
-**draft**: Får en kontakt og kontoens brief og skriver en personlig første mail ud fra den rigtige sekvensskabelon.
+**draft** skriver en personlig første mail ud fra oplysningerne om kontakten og kontoens brief og bruger den relevante sekvensskabelon.
 
-**update**: Får en afsluttet handling, skriver den i aktivitetsloggen og opdaterer kontoen i CRM.
+**update** registrerer en afsluttet handling i aktivitetsloggen og opdaterer den relevante kontofil i CRM.
 
-**score**: Får en pulje leads, scorer hvert af dem mod ICP-definitionen og returnerer en prioriteret liste.
+**score** scorer hvert lead i en pulje ud fra ICP-definitionen og returnerer en prioriteret liste.
 
-Hver skill angiver sine input, formen på sit output og sine regler, og så kalder du den ved navn: `/research Acme Corp`. Agenten læser definitionen, kører den og afleverer noget i en form, du kan regne med. Det er hele pointen. Et svar, du selv skal sætte op bagefter, er et svar, du selv har skrevet.
+Hver skill definerer sine input, sit outputformat og sine regler. Du kalder den ved navn, f.eks. `/research Acme Corp`, og agenten følger definitionen, så du får output i et forudsigeligt format. Skal du omformatere svaret i hånden, kunne du lige så godt have skrevet det selv. Et svar, du selv skal sætte op bagefter, er et svar, du selv har skrevet.
 
 ## Derfor betyder lagene noget
 
-De fleste GTM-opsætninger, der bygger på prompts, falder sammen af én grund. De har ingen hukommelse, så hver samtale starter fra nul, og operatøren bruger de første ti minutter på at genskabe kontekst, der allerede blev forklaret i sidste uge. Der skulle fire lag til, før jeg slap for det:
+De fleste GTM-opsætninger, der bygger på prompts, falder sammen, fordi de ikke har nogen hukommelse. Hver samtale starter fra nul, og operatøren bruger de første ti minutter på at genskabe den kontekst, som blev forklaret allerede i sidste uge. Der skulle fire lag til, før jeg slap for det.
 
 <Accordion items={[
-  { title: "Lag 1: Identiteten består", body: "CLAUDE.md indlæses, når sessionen starter. Agenten ved, hvem den er, hvilke regler der gælder, og hvilke rammer der ikke er til forhandling. Ingen ny briefing." },
-  { title: "Lag 2: Evnerne er reelle", body: "MCP-værktøjer kobler sig på rigtige systemer: CRM, søgning, mail, noter. Agenten arbejder direkte med dataene og skriver ikke kun tekst om dem." },
-  { title: "Lag 3: Konteksten vokser", body: "Hukommelsesfilerne bevares mellem sessioner. Tirsdagens research er der om torsdagen. Svar på indvendinger, der blev godkendt i sidste måned, følger med." },
-  { title: "Lag 4: Udførelsen er ensartet", body: "Skills er definerede promptprogrammer med strukturerede input og output. Samme kvalitet i hver kørsel, uanset hvordan du formulerer dig." },
+  { title: "Lag 1: Identiteten består", body: "CLAUDE.md indlæses, når sessionen starter, så agenten ved, hvem den er, og hvilke regler der gælder, uden at du skal briefe den igen." },
+  { title: "Lag 2: Evnerne er reelle", body: "MCP-værktøjer kobler agenten til rigtige systemer som CRM, søgning, mail og noter, så den kan arbejde direkte med dataene." },
+  { title: "Lag 3: Konteksten vokser", body: "Hukommelsesfilerne bevares mellem sessioner. Tirsdagens research er der stadig om torsdagen, og agenten kan fortsat bruge de svar på indvendinger, som blev godkendt i sidste måned." },
+  { title: "Lag 4: Udførelsen er ensartet", body: "Skills er definerede promptprogrammer med strukturerede input og output. Du får samme kvalitet ved hver kørsel, uanset hvordan du formulerer din anmodning." },
 ]} />
 
 <StatRow>
@@ -127,10 +125,10 @@ De fleste GTM-opsætninger, der bygger på prompts, falder sammen af én grund. 
   <Stat value="$200-500/mo" label="Tilsvarende kommercielle værktøjer" />
 </StatRow>
 
-Forskellen er ikke, hvad værktøjerne kan. Det er måden, du arbejder på.
+Forskellen skyldes snarere måden, du arbejder på, end hvad værktøjerne kan.
 
 <KeyTakeaway title="Spring et lag over, og det her går i stykker">
-Uden identitet spørger agenten om konteksten i hver session. Uden værktøjer har du en skribent, ikke en operatør. Uden hukommelse er tirsdagens research væk om torsdagen. Uden skills afhænger kvaliteten af, hvordan du formulerede dig den morgen. De fire lag er ikke funktioner. De er de fire dele, der får en GTM-agent til at holde op med at være en chatbot.
+Uden identitet beder agenten om konteksten igen ved hver session. Uden værktøjer har du kun en skribent. Dropper du hukommelsen, er tirsdagens research væk om torsdagen. Springer du skills over, afhænger kvaliteten af, hvordan du formulerede dig den morgen. En GTM-agent skal have alle fire lag på plads, før den bliver til mere end en chatbot.
 </KeyTakeaway>
 
 ---

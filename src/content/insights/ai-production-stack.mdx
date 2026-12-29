@@ -1,6 +1,6 @@
 ---
 title: "The AI stack I actually run in production"
-description: "Every AI tool in active use across my client work and products: what earned its place, what got cut, and how the whole stack works together."
+description: "Every AI tool in active use across my client work and products, along with what got cut and how the whole stack works together."
 publishedAt: "2026-05-22"
 tags:
   - AI
@@ -15,11 +15,11 @@ coverImage: "/images/insights/ai-production-stack.webp"
 category: "AI Systems"
 tldr:
   - "The stack has four layers: reasoning, execution, research, and CRM/data. Each layer has a specific job and a clear reason for being there."
-  - "What got cut matters as much as what stayed: Zapier, Notion AI, and several enrichment tools didn't survive contact with real production work."
-  - "The operative test for any AI tool: does it produce better output, or does it just move the work around?"
+  - "What got cut matters as much as what stayed. Zapier, Notion AI, and several enrichment tools didn't hold up in real production work."
+  - "I judge any AI tool by whether it produces better output or just moves the work around."
 faq:
   - q: "Which AI tools do I use every day?"
-    a: "Claude for hard analysis, Claude Code to run the agents, and Cursor for code that stays in a repository. Exa, Perplexity and browser automation cover research. HubSpot over MCP, GA4 and Amplitude supply the data."
+    a: "I use Claude for hard analysis, Claude Code to run the agents, and Cursor for code that stays in a repository. Exa, Perplexity and browser automation cover research. HubSpot over MCP, GA4 and Amplitude supply the data."
   - q: "How do I decide whether an AI tool stays?"
     a: "It has to give a better result, shorten a decision or make the context more reliable. A tool that only puts a nicer screen on manual work gets cut."
   - q: "Why did I replace Zapier with MCP servers?"
@@ -35,11 +35,11 @@ sources:
     checkedAt: "2026-12-27"
 ---
 
-There's a version of this article I'm not going to write: the one with 47 tools, a comparison matrix, and a score out of ten. You've read that article. It didn't help.
+I'm not going to write a 47-tool roundup with a comparison matrix and a score out of ten. You've read that article, and it didn't help.
 
-This is a different version: every AI tool currently running in my production stack, the specific job it does, and why it earned the slot. I'll also tell you what got cut: that part is usually more useful than the keep list.
+Instead, this covers every AI tool currently running in my production stack, along with the specific job it does and why I keep it. I'll also tell you what got cut, because that part is usually more useful than the keep list.
 
-One framing note: I distinguish between tools that **produce better output** and tools that just **move the work around**. The first kind stays. The second kind burns your time and makes you feel productive while solving nothing.
+I distinguish between tools that **produce better output** and tools that just **move the work around**. The first kind stays. The second kind burns your time and makes you feel productive while solving nothing.
 
 <KeyTakeaway
   title="Operating test"
@@ -53,44 +53,44 @@ One framing note: I distinguish between tools that **produce better output** and
 <ProcessFlow
   direction="vertical"
   steps={[
-    { tag: "Layer 1", label: "Reasoning", body: "Claude Sonnet/Opus for complex diagnosis, ICP analysis, GTM architecture. Used when the task requires holding competing constraints and reaching a defensible conclusion." },
-    { tag: "Layer 2", label: "Execution", body: "Claude Code runs the agent stack: research pipelines, enrichment loops, content drafts, CRM classification. The layer that connects intelligence to work product." },
-    { tag: "Layer 3", label: "Research", body: "Exa MCP for real-time web research. Browser automation for pages that block crawlers. Perplexity for synthesized background research." },
-    { tag: "Layer 4", label: "CRM + Data", body: "HubSpot MCP for CRM operations. GA4 and Amplitude as data sources the reasoning layer reasons against." }
+    { tag: "Layer 1", label: "Reasoning", body: "I use Claude Sonnet/Opus for complex diagnosis such as ICP analysis and GTM architecture. It fits tasks that require holding competing constraints and reaching a defensible conclusion." },
+    { tag: "Layer 2", label: "Execution", body: "Claude Code runs the agent stack across research pipelines, enrichment loops, content drafts, and CRM classification. This layer connects intelligence to work product." },
+    { tag: "Layer 3", label: "Research", body: "Exa MCP handles real-time web research, and browser automation covers pages that block crawlers. Perplexity provides synthesized background research." },
+    { tag: "Layer 4", label: "CRM + Data", body: "HubSpot MCP handles CRM operations, while GA4 and Amplitude supply the data for the reasoning layer." }
   ]}
 />
 
 ### Layer 1: Reasoning
 
-[Claude Sonnet / Opus](https://www.anthropic.com/claude) for complex diagnostic work: ICP analysis, GTM architecture reviews, positioning synthesis. Anywhere the task requires holding multiple competing constraints at once and reaching a defensible conclusion, not just pattern-matching to a probable next token.
+I use [Claude Sonnet / Opus](https://www.anthropic.com/claude) for complex diagnostic work like ICP analysis, GTM architecture reviews, and positioning synthesis. I bring it in when a task requires holding multiple competing constraints at once and reaching a defensible conclusion.
 
-I don't reach for Claude for everything. Routine drafting, simple rewrites, straightforward research queries: those don't need the full reasoning layer. Using Opus on a subject line rewrite is like using a torque wrench to hang a picture frame.
+I don't reach for Claude for everything. Routine drafting and simple rewrites don't need the full reasoning layer, and neither do straightforward research queries. Using Opus on a subject line rewrite is like using a torque wrench to hang a picture frame.
 
-The operative test: *Can I get to the same answer without it?* If yes, I don't use it. If the task genuinely needs reasoning (weighing tradeoffs, synthesizing conflicting signals, building a coherent argument from scattered inputs), that's the layer I reach for.
+I ask myself whether I can get to the same answer without it. If I can, I don't use it. When a task requires weighing tradeoffs or pulling conflicting signals into a coherent argument, I use this layer.
 
 ### Layer 2: Execution
 
-[Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview) runs the agent stack. Research pipelines, enrichment loops, content drafts from audit data, CRM classification: all of it runs here. This is the highest-leverage tool in the stack, and smartness has nothing to do with why. It is the one that connects the intelligence layer to actual work product.
+[Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview) runs the agent stack, covering research pipelines, enrichment loops, content drafts from audit data, and CRM classification. It is the most useful tool in the stack because it connects the intelligence layer to actual work product.
 
-The key configuration: `CLAUDE.md` per client, MCP tools for data access, Skills for named sub-tasks. I've written about [the outbound stack in detail](/insights/claude-code-vs-clay/) and [how it runs in client engagements](/insights/claude-code-client-gtm/). The short version: Claude Code with good operator context produces work that used to require a team.
+Each client setup uses a `CLAUDE.md` file, MCP tools for data access, and Skills for repeatable tasks. I've written about [the outbound stack in detail](/insights/claude-code-vs-clay/) and [how it runs in client engagements](/insights/claude-code-client-gtm/). With good operator context, Claude Code produces work that used to require a team.
 
-**Cursor** for code that needs to live in a repo. When I'm building an MCP server, extending a Cloudflare Worker, or shipping a feature for one of my products, Cursor handles the editing layer. Claude Code handles the thinking and the agent work; Cursor handles the IDE integration and the diff review.
+I use **Cursor** for code that needs to live in a repo. When I build an MCP server or Cloudflare Worker, or release a feature for one of my products, Cursor handles the editing layer. Claude Code runs the thinking and agent work, while Cursor covers IDE integration and diff review.
 
-They're not redundant. Claude Code is an operator; Cursor is an editor. Different jobs, different contexts.
+The two tools cover separate jobs. Claude Code works as an operator, and Cursor works as an editor.
 
 ### Layer 3: Research
 
-[Exa](https://exa.ai/) for real-time web research inside agent runs. Exa is purpose-built for LLM use: semantic search, clean responses, no crawler blocking drama. It replaced Brave Search in my stack after a few months because the quality of results on company research queries is consistently better.
+I use [Exa](https://exa.ai/) for real-time web research inside agent runs. It is built for LLMs, so I get semantic search and clean responses without fighting sites that block crawlers. It replaced Brave Search in my stack after a few months because it gives consistently better results on company research queries.
 
-**Browser automation MCP** (Playwright-based) for pages that block conventional scraping: LinkedIn company pages, some SaaS pricing pages, Glassdoor signals. This is not for bulk crawling: it's for the handful of high-value pages per engagement where static search isn't enough.
+**Browser automation MCP** (Playwright-based) covers pages that block conventional scraping, including LinkedIn company pages, some SaaS pricing pages, and Glassdoor signals. I skip bulk crawling and save it for the handful of high-value pages per engagement where static search isn't enough.
 
-[Perplexity](https://www.perplexity.ai/) for fast background research on industries, markets, or technical topics where I need a synthesized starting point rather than raw search results. I treat it as a research brief generator, not a source. Anything it surfaces that matters, I verify.
+I use [Perplexity](https://www.perplexity.ai/) for fast background research on industries, markets, or technical topics when I need a synthesized starting point instead of raw search results. I treat it strictly as a research brief generator and verify anything important before relying on it as a source.
 
 ### Layer 4: CRM and data
 
-[HubSpot](https://www.hubspot.com/) MCP for CRM operations: reading contact and company records, classifying against ICP criteria, flagging data quality issues, generating update payloads. Most CRM work used to be manual and inconsistent. With the MCP in the loop, the classification logic is consistent and auditable.
+[HubSpot](https://www.hubspot.com/) MCP handles CRM operations. It reads contact and company records and classifies them against ICP criteria, then flags data quality issues and generates update payloads. Most CRM work used to be manual and inconsistent. With the MCP in the loop, the classification logic is consistent and auditable.
 
-**GA4 / Amplitude** for analytics, with no AI layer bolted on top. They are the data sources Claude reasons against. I pull report exports or use the GA4 Data API directly, then feed the structured data to the reasoning layer. "Here are the last 90 days of acquisition by channel and conversion by cohort: what's the diagnosis?" That's a task the reasoning layer handles well when the data is clean.
+I use **GA4 / Amplitude** for analytics without an AI layer bolted on top. They supply the data Claude works from. I pull report exports or use the GA4 Data API directly, then feed the structured data to the reasoning layer. "Here are the last 90 days of acquisition by channel and conversion by cohort: what's the diagnosis?" That's a task the reasoning layer handles well when the data is clean.
 
 ---
 
@@ -113,28 +113,28 @@ They're not redundant. Claude Code is an operator; Cursor is an editor. Differen
   ]}
 />
 
-This is the part that usually doesn't appear in AI stack roundups.
+Most AI stack roundups leave this part out.
 
-**Zapier**: replaced by MCP servers. Zapier is excellent for connecting apps without code, but every complex workflow I tried to build in it became a maintenance problem. MCP servers require more upfront work and some code, but they're inspectable, versionable, and don't break when an app updates its authentication flow.
+I replaced **Zapier** with MCP servers. Zapier works well for connecting apps without code, but every complex workflow I tried to build in it became a maintenance problem. MCP servers take more upfront work and some code, but I can inspect and version them, and they don't break when an app updates its authentication flow.
 
-**Notion AI**: never justified its slot. The output was generic. The context window was limited to the current page, so it couldn't reason across my actual knowledge structure. I write in Notion, but I think with Claude.
+**Notion AI** never paid off in my workflow because the output was generic. Its context window was limited to the current page, so it couldn't reason across my actual knowledge structure. I write in Notion, but I think with Claude.
 
-**Apollo/Clearbit enrichment**: replaced by the agent research stack for my specific use case. At scale with a sales team, enrichment credits still make sense. For the research quality and personalization depth I need in client work, the agent stack produces better output at lower cost.
+I replaced **Apollo/Clearbit enrichment** with the agent research stack for my specific use case. At scale with a sales team, enrichment credits still make sense. For the research quality and personalization depth I need in client work, the agent stack produces better output at lower cost.
 
-**GPT-4 / Gemini**: not in active use. They are fine models. The stack is already coherent, and one more without a specific job to do buys decision overhead and no extra output quality. The question isn't "is this model good?" It's "does it do something my current stack doesn't?"
+I don't actively use **GPT-4 / Gemini**. Both are fine models, but my stack is already coherent, and adding another one without a specific job creates decision overhead without improving output. Instead of asking whether a model is good, I ask whether it does something my current stack doesn't.
 
 ---
 
 ## The operating logic
 
-The stack isn't a list of tools. It's a set of decisions about **where intelligence sits in the workflow** and **what each layer is responsible for**.
+The stack is a set of decisions about **where intelligence sits in the workflow** and **what each layer is responsible for**.
 
-Reasoning layer: holds the judgment, diagnoses the problem, sets the logic.
-Execution layer: runs the work, produces the output, maintains the context.
-Research layer: feeds real-world data into the other layers.
-Data layer: stores the record of what happened and what it means.
+The reasoning layer handles judgment by diagnosing the problem and setting the logic.
+The execution layer runs the work to produce output while maintaining the context.
+The research layer feeds real-world data into the other layers.
+The data layer stores the record of what happened and what it means.
 
-Every tool earns its slot by doing one of those jobs better than the alternative. When a tool stops doing that (when the output is worse, the maintenance cost is higher, or a better option exists), it gets cut.
+Every tool stays by doing one of those jobs better than the alternatives. I cut it when its output gets worse, it costs more to maintain, or a better option exists.
 
 <DoDont
   doLabel="Keeps its slot"
@@ -153,13 +153,13 @@ Every tool earns its slot by doing one of those jobs better than the alternative
   ]}
 />
 
-The stack will change. Some of what's listed here will be gone in six months. That's fine. The operating logic stays the same.
+The stack will change, and some of what's listed here will be gone in six months. That's fine because the operating logic stays the same.
 
 <Tabs labels={['Reasoning', 'Execution', 'Research', 'CRM + Data']}>
-  <Fragment slot="0">Claude Sonnet/Opus for complex diagnostic work. ICP analysis, GTM architecture reviews, positioning synthesis. The operative test: can I get to the same answer without it? If yes, skip. If the task needs reasoning across competing constraints, this is the layer.</Fragment>
-  <Fragment slot="1">Claude Code runs the agent stack. Research pipelines, enrichment loops, content drafts, CRM classification. Cursor handles the IDE layer. They are not redundant: Claude Code is an operator; Cursor is an editor.</Fragment>
-  <Fragment slot="2">Exa MCP for real-time web research. Playwright-based browser automation for blocked pages. Perplexity for synthesized background research as a brief generator, not a source.</Fragment>
-  <Fragment slot="3">HubSpot MCP for CRM operations. GA4 and Amplitude as the data sources the reasoning layer reasons against. Clean data in, structured diagnosis out.</Fragment>
+  <Fragment slot="0">I use Claude Sonnet/Opus for complex diagnostic work like ICP analysis, GTM architecture reviews, and positioning synthesis. If I can get to the same answer without it, I skip it. I save this layer for tasks that need reasoning across competing constraints.</Fragment>
+  <Fragment slot="1">Claude Code runs the agent stack across research pipelines, enrichment loops, content drafts, and CRM classification. Cursor handles the IDE layer. The two tools cover separate jobs, with Claude Code acting as an operator and Cursor working as an editor.</Fragment>
+  <Fragment slot="2">Exa MCP handles real-time web research, and Playwright-based browser automation covers blocked pages. Perplexity provides synthesized background research as an initial brief that I verify before relying on any claim as a source.</Fragment>
+  <Fragment slot="3">HubSpot MCP handles CRM operations. GA4 and Amplitude supply the data for the reasoning layer, turning clean data into a structured diagnosis.</Fragment>
 </Tabs>
 
 ---

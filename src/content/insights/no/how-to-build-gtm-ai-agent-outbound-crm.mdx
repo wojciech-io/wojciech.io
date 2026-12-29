@@ -1,7 +1,7 @@
 ---
 title: "En GTM-agent for outbound og CRM til $2 per kjøring"
 seoTitle: "En GTM-agent for outbound og CRM til $2 per kjøring"
-description: "Uten Clay, Apollo-kreditter og n8n. En agent i Claude Code med fire lag tar seg av research til outbound, utkast til sekvenser og berikelse av CRM."
+description: "En agent i Claude Code med fire lag tar seg av research til outbound, utkast til sekvenser og berikelse av CRM uten Clay, Apollo-kreditter eller n8n."
 publishedAt: "2025-04-18"
 updatedAt: "2026-05-10"
 tags:
@@ -11,9 +11,9 @@ tags:
   - MCP
 tldr:
   - "4 lag: instruksen i CLAUDE.md, MCP-verktøy, filer med hukommelse om kunden og 5 operatørskills"
-  - "Uten Clay og Apollo-kreditter: Claude Code tar seg selv av research, berikelse og utkast til sekvenser"
+  - "Claude Code tar seg av research, berikelse og utkast til sekvenser uten Clay eller Apollo-kreditter"
   - "Pris for en hel outbound-kjøring: rundt $2 til 8 mot $200 til 500 i måneden for et tilsvarende sett verktøy"
-  - "Systemet jobber som en operatør, ikke en chatbot: strukturerte resultater, varig hukommelse, ordentlige integrasjoner"
+  - "Systemet jobber som en operatør med strukturerte resultater, varig hukommelse og integrasjoner"
   - "Kan gjenbrukes hos flere kunder: bytt hukommelsesfilen, og behold resten"
 featured: false
 draft: false
@@ -30,25 +30,25 @@ faq:
     a: "Til den gratis startpakken trenger du Claude Code, Python 3.9 eller nyere og en klar idé om hvem kunden din er. Min fulle versjon har også MCP-servere og et verktøy for poenggiving som jeg har bygget selv."
 ---
 
-Det meste av innhold om AI i GTM er enten tips til prompter i ChatGPT eller sammenligninger av verktøy til $500 i måneden som ingen får brukt til noe. Dette er ingen av delene.
+Det meste som skrives om AI i GTM, er enten tips til prompter i ChatGPT eller sammenligninger av verktøy til $500 i måneden som ingen får brukt til noe.
 
-Her går jeg gjennom et system jeg har bygd og bruker: en agent i [Claude Code](https://docs.anthropic.com/en/docs/claude-code) med fire lag som tar seg av research til outbound, utkast til sekvenser, berikelse av CRM og scoring av ICP. Uten [Clay](https://clay.com). Uten kreditter til berikelse hos [Apollo](https://apollo.io). Uten arbeidsflyter i [n8n](https://n8n.io) som ryker hver tredje uke.
+Jeg bruker en agent med fire lag som jeg har bygd i [Claude Code](https://docs.anthropic.com/en/docs/claude-code). Den tar seg av research til outbound, utkast til sekvenser og berikelse av CRM-data og gir hvert selskap en poengsum ut fra hvor godt det passer til den ideelle kundeprofilen (ICP). Alt dette skjer uten [Clay](https://clay.com), kreditter til berikelse hos [Apollo](https://apollo.io) eller arbeidsflyter i [n8n](https://n8n.io) som ryker hver tredje uke.
 
-Bare Claude Code, en håndfull [MCP](https://modelcontextprotocol.io)-verktøy, en gjennomarbeidet CLAUDE.md (det ligger en i [startpakken](/no/packs/gtm-agent/)) og fem operatørskills som er koblet sammen.
+Oppsettet består av Claude Code, en håndfull [MCP](https://modelcontextprotocol.io)-verktøy, en strukturert CLAUDE.md (det ligger en i [startpakken](/no/packs/gtm-agent/)) og fem operatørskills som er koblet sammen.
 
 ---
 
 ## Hvorfor Claude Code i stedet for Clay
 
-[Clay](https://www.clay.com/) er svært godt til det det er laget for: strukturerte løp for berikelse med et visuelt grensesnitt og betaling i kreditter per rad. Jeg har brukt det. Det er virkelig nyttig for team som skal berike i stor skala uten utviklere.
+[Clay](https://www.clay.com/) egner seg godt til strukturerte løp for berikelse med et visuelt grensesnitt og betaling i kreditter per rad. Jeg har brukt det selv, og det er nyttig for team som skal berike store mengder data uten tilgang til utviklere.
 
-Men det har begrensninger som betyr noe for måten jeg jobber på:
+Men slik jeg jobber, har Clay noen begrensninger:
 
-- Du kjøper kreditter til berikelse, ikke intelligens. Clay henter data gjennom andre leverandører ([Clearbit](https://clearbit.com/), [Apollo](https://www.apollo.io/), LinkedIn-skrapere) og tar betalt per rad. Laget der en LLM resonnerer, er tynt.
-- Det visuelle løpet er kraftig, men skjørt. Komplisert logikk blir vanskelig å få oversikt over, versjonere og gi videre.
-- Det skriver ikke. Du kan hente data inn i en variabel og sette den i en mal, men selve resonnementet om *hvorfor denne personen er viktig for denne kunden akkurat nå* mangler.
+- Du betaler for kreditter til berikelse. Clay henter data fra andre leverandører ([Clearbit](https://clearbit.com/), [Apollo](https://www.apollo.io/), LinkedIn-skrapere) og tar betalt per rad, men bruker i liten grad språkmodellen til å resonnere.
+- Jo mer komplisert logikken blir, desto mer sårbart blir det visuelle løpet. Da blir det vanskelig å få oversikt over oppsettet, holde styr på versjonene og overlate det til andre.
+- Du kan hente data inn i en variabel og sette den inn i en mal, men Clay skriver ikke teksten eller vurderer hvorfor denne personen er viktig for denne kunden akkurat nå.
 
-Med Claude Code, nærmere bestemt agentløkken via SDK-et med MCP-verktøy koblet på, kan jeg bygge noe annet: et system som **leser konteksten, vurderer matchen, skriver teksten og oppdaterer postene**, alt i ett gjennomløp. Her er det intelligensen som er selve produktet, fremfor infrastrukturen.
+Med Claude Code, nærmere bestemt agentløkken via SDK-et med MCP-verktøy koblet på, har jeg bygd et system som leser konteksten, vurderer matchen, skriver teksten og oppdaterer postene i ett gjennomløp. Verdien ligger i vurderingene agenten gjør, ikke i selve infrastrukturen.
 
 ---
 
@@ -58,7 +58,7 @@ Systemet har fire deler som jobber sammen:
 
 ### Lag 1: CLAUDE.md, instruksen til operatøren
 
-Hver økt med en agent i Claude Code begynner med at den leser `CLAUDE.md`. Dette er ikke dokumentasjon. Det er briefen: det samme du ville gitt en fersk SDR første dag, bortsett fra at modellen leser den ved hver kjøring.
+Hver økt med en agent i Claude Code begynner med at den leser `CLAUDE.md`. Jeg skriver filen som en brief i stedet for dokumentasjon, omtrent som den du ville gitt en fersk SDR på første arbeidsdag. Modellen leser den ved hver kjøring.
 
 Min inneholder:
 
@@ -66,7 +66,7 @@ Min inneholder:
 - Tone og språkstil i henvendelser (direkte, ingen moteord, fra operatør til operatør)
 - Hvordan et kvalifisert lead ser ut, og hvordan bortkastet tid ser ut
 - Hva som skjer i spesialtilfeller (ingen LinkedIn, utenlandske markeder, innkommende eller outbound)
-- Faste regler (nevn aldri konkurrenter ved navn, bruk aldri "I hope this finds you well")
+- Faste regler (du skal aldri nevne konkurrenter ved navn eller bruke "I hope this finds you well")
 
 CLAUDE.md er den viktigste filen i systemet. Her blir operatørens dømmekraft skrevet ned, så modellen slipper å gjette.
 
@@ -93,7 +93,7 @@ Hver kunde får en mappe:
 contacted.csv    # løpende logg over kontaktede selskaper
 sequences/       # godkjente utgaver av sekvenser
 research/        # researchnotater per selskap`}
-  caption="Agenten leser filene når økten starter. Hver sekvens bygger på ordentlig research."
+  caption="Agenten leser filene når økten starter. Hver sekvens bygger på researchen i filene."
 />
 
 ### Lag 4: de fem skillsene
@@ -104,8 +104,8 @@ Skills er navngitte deloppgaver agenten kan starte. Jeg har fem:
   items={[
     { title: '/research [selskap]', content: 'Lager en full profil av selskapet: grunndata, siste nytt, teknologi, teamets størrelse, finansiering og nøkkelpersoner. Skriver til research/[selskap].md.' },
     { title: '/score [selskap]', content: 'Leser researchfilen og definisjonen av ICP og gir en score på 1-10 med tre setningers begrunnelse. Under 6 = hopp over. 8+ = prioritet.' },
-    { title: '/draft [selskap] [sekvensvariant]', content: 'Leser researchfilen, scoren og malen og skriver en personlig første e-post + to oppfølginger. Bruker aldri flettefelt. Skriver alltid fra bunnen av ut fra ordentlig research.' },
-    { title: '/enrich [csv-sti]', content: 'Behandler en CSV med selskapsnavn, kjører /research og /score for hvert og leverer en beriket CSV med scorer og prioriteter. Det er denne som erstatter Clay.' },
+    { title: '/draft [selskap] [sekvensvariant]', content: 'Leser researchfilen, scoren og malen for sekvensen og skriver deretter en personlig første e-post + to oppfølginger fra bunnen av uten flettefelt.' },
+    { title: '/enrich [csv-sti]', content: 'Behandler en CSV med selskapsnavn, kjører /research og /score for hvert selskap og leverer en beriket CSV med poengsummer og markeringer som viser hvilke selskaper som skal prioriteres. Dette erstatter Clay.' },
     { title: '/log [selskap] [status]', content: 'Oppdaterer contacted.csv med selskapets status og tidspunkt. Loggen holdes ryddig uten inntasting for hånd.' },
   ]}
   openFirst
@@ -115,7 +115,7 @@ Skills er navngitte deloppgaver agenten kan starte. Jeg har fem:
 
 ## En ordentlig kjøring, trinn for trinn
 
-Slik ser en økt ut når jeg jobber med en ny liste over selskaper:
+Når jeg jobber med en ny liste over selskaper, går jeg gjennom seks trinn:
 
 1. Legg en CSV med 50 selskapsnavn i `/clients/acme-corp/`
 2. Kjør: `claude /enrich clients/acme-corp/new-accounts.csv`
@@ -124,27 +124,27 @@ Slik ser en økt ut når jeg jobber med en ny liste over selskaper:
 5. For de 10 beste: `claude /draft [company] v2`, ett om gangen, og jeg leser hvert utkast før det blir godkjent
 6. Før opp sendte sekvenser med `/log`
 
-Samlet tid for en liste på 50 selskaper: rundt 45 minutter der agenten jobber alene, pluss 30 minutter der jeg leser gjennom. Det samme med Clay og tekstskriving: minst 3 til 4 timer, og teksten kan ikke måle seg.
+For en liste på 50 selskaper jobber agenten på egen hånd i rundt 45 minutter, og jeg bruker 30 minutter på å lese gjennom resultatet. Med Clay og separat tekstskriving tar samme jobb minst 3 til 4 timer, og teksten kan ikke måle seg.
 
 ---
 
 ## Hva det koster
 
-Prismodellen betyr noe. Her er en grov oversikt per kjøring med 50 selskaper:
+Når jeg beriker data om 50 selskaper i én kjøring, fordeler kostnadene seg grovt sett på tre poster:
 
-- Claude API (claude-sonnet-4 til gjeldende pris): rundt $2 til 4 for hele kjøringen, avhengig av hvor dyp researchen er
-- Kall til MCP-verktøy: Brave Search API koster rundt $0,003 per søk; Puppeteer kjører jeg selv, så det koster bare regnekraft
-- Egen MCP for scoring: nesten ingenting, det er bare strukturert JSON inn og ut
+- Claude API (claude-sonnet-4 til gjeldende pris) koster rundt $2 til 4 for hele kjøringen, avhengig av hvor grundig researchen er.
+- Ved kall til MCP-verktøy koster Brave Search API rundt $0,003 per søk. Puppeteer kjører jeg selv, så jeg betaler bare for regnekraften.
+- Min egen MCP for scoring koster nesten ingenting siden den bare tar imot og returnerer strukturert JSON.
 
-Til sammenligning koster Clay $800 til 2 400 i måneden for en plan med et brukbart antall kreditter og LLM-rader. Med mitt volum og mitt behov koster agenten omtrent 5 til 10% av det, og den resonnerer og skriver bedre.
+Clay koster $800 til 2 400 i måneden for en plan med nok kreditter til berikelse og LLM-rader. Med mitt volum og mine behov koster agenten omtrent 5 til 10 % av det, og den resonnerer og skriver bedre.
 
-Baksiden: det tok tid å bygge. Sikkert 20 timer til sammen for CLAUDE.md, oppsett av MCP, skills og scoringsverktøyet. Har ikke et team den tiden, er Clay riktig svar. Kan du som operatør legge ned timene, er de fort tjent inn.
+Ulempen er tiden det tar å bygge systemet. Jeg brukte nok 20 timer til sammen på CLAUDE.md, oppsett av MCP, skills og scoringsverktøyet. Clay er det riktige valget for team som ikke har den tiden, men hvis du som operatør kan sette av timene, tjener du dem fort inn.
 
 ---
 
 ## Slik er min CLAUDE.md bygd opp
 
-Dette er delen som er lettest å gjenbruke, så her er malen jeg har landet på:
+Siden dette er den delen som er lettest å gjenbruke, bruker jeg malen nedenfor.
 
 <CodeBlock
   filename="Mal for CLAUDE.md"
