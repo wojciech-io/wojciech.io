@@ -73,14 +73,15 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
-- **2026-12-29, ten more weak spots, one picture that says the point.** Proof on the problem pages shows a piece of the real
-  screen, cropped until its text can be read (`proof-pictures.ts`), or the cover of the case or note. The three reasons on
-  "leads go cold" are an inbox, notes and a calendar. NotchCue shows its panel on the screen of a laptop, drawn, because
-  there is no real capture; the film with an artificial person is gone. Weft shows four pieces of its demo, Lekto four objects without words, and
-  a pack page the three things you do. An article ends with one dark strip with the cup, and the signup in the footer stays
-  away there. The AI CMO article has a plug that fits no socket and three lanes sorted by risk instead of generated images.
-  Comparisons are grouped by maker, one key per maker. The Stack keys stand straight and carry the mark of the tool they
-  name. Turned down: tilted tiles, one long row of identical model names, and a whole screen shrunk to a thumbnail.
+- **2026-12-29, proof is drawn, never a screenshot.** Proof on the problem pages shows an app as the drawing it has on the
+  Home (`AppCover` in `app-cards.tsx`), and a case or a note as its cover. Weft, Vetta and Unisono have their own drawings
+  there: one large thing, one black chip, one lime field. The three reasons on "leads go cold" are an inbox, notes and a
+  calendar. NotchCue shows its panel on the screen of a laptop, drawn, because there is no real capture; the film with an
+  artificial person is gone. Lekto has four objects without words, and a pack page the three things you do. The AI CMO
+  article has a plug that fits no socket and three lanes sorted by risk instead of generated images. The Stack keys stand
+  straight and carry the mark of the tool they name. Turned down: raw app screens as pictures, cropped or whole; layers as
+  a stack of plates in an article whose cover already shows one; comparisons as a wall of rows grouped by maker; the cup
+  on a dark strip under every article; tilted tiles.
 - **2026-12-28, films outside the problem pages.** On a company page with a film (Tekhuset) the scene is the first screen. It
   shows one lime object that rolls out from a row of grey ones; the wall is plain, so the title stands on its upper half with
   one sentence under it. The title takes the size of the scale (`--fs-h1`) and is centred, a deliberate exception from the

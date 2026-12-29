@@ -1,9 +1,10 @@
 /* The six problem pages (solutions/<slug>.html) and their index (solutions.html). Content: data/solutions.ts.
    Built from the parts of the other inner pages (q-* in pages3.css); what is new is in solutions.css (s-*). */
 import './solutions.css';
+import { AppCover } from './app-cards';
 import { Cover } from './covers';
 import { NextPic } from './next-card';
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { SOLUTIONS, ROLES, INDEX, bookHref, type RoleId, type Solution, type ProofItem } from './data/solutions';
 import { PROOFS } from './data/proofs';
 import { ProofPanel } from './proof-panel';
@@ -91,13 +92,8 @@ function Screen({ s }: { s: Solution }) {
 function ProofPic({ href }: { href: string }) {
   const p = proofPicture(href);
   if (!p) return null;
-  if (p.kind === 'cover') return <Cover id={p.id} className="s-pp" sizes="(max-width: 599px) 92vw, (max-width: 899px) 46vw, 440px" />;
-  const at = { '--x': p.x, '--y': p.y, '--w': p.w } as CSSProperties;
-  return (
-    <span className="cv s-pp s-pp--cut" style={at} aria-hidden="true">
-      {[p.light, p.dark].map((t, k) => <img key={t} className={k ? 'cv__d' : 'cv__l'} src={`/revolution/h/${p.src}${t}.webp`} width="1200" height={p.h} alt="" loading="lazy" decoding="async" />)}
-    </span>
-  );
+  if (p.kind === 'app') return <AppCover k={p.scene} className="s-pp s-pp--app" />;
+  return <Cover id={p.id} className="s-pp" sizes="(max-width: 599px) 92vw, (max-width: 899px) 46vw, 440px" />;
 }
 function ProofCard({ p, i }: { p: ProofItem; i: number }) {
   return (

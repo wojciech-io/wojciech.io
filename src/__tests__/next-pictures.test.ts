@@ -34,10 +34,12 @@ describe('pictures on the next cards', () => {
     expect([...new Set(hrefs.filter((x) => !nextPicture(x)))]).toEqual([]);
   });
   it('leaves no proof without a picture that exists in both themes', () => {
+    const scenes = readFileSync(join(process.cwd(), 'apps/revolution-home/src/app-cards.tsx'), 'utf8');
     const missing = [...new Set(SOLUTIONS.flatMap((s) => s.proof.map((p) => p.href)))].filter((href) => {
       const p = proofPicture(href);
       if (!p) return true;
-      const all = p.kind === 'cover' ? ['', '-s', '-d', '-d-s'].map((v) => `covers/${p.id}${v}.webp`) : [p.light, p.dark].map((v) => `${p.src}${v}.webp`);
+      if (p.kind === 'app') return !scenes.includes(`  ${p.scene}: <`);
+      const all = ['', '-s', '-d', '-d-s'].map((v) => `covers/${p.id}${v}.webp`);
       return !all.every((f) => existsSync(join(h, f)));
     });
     expect(missing).toEqual([]);
