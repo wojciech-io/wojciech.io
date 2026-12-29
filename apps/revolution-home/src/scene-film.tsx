@@ -7,7 +7,7 @@ import { useEffect, useRef, useState } from 'react';
 import { FILMS, FULL, LINES, type FilmVersion as Version } from './data/films';
 
 /* a window that is wider than 16:9 cuts the scene at the top or the bottom: the part that matters stays (default: the bottom) */
-const KEEP: Record<string, string> = { 'nobody-trusts-the-number': '46%', 'internal-tool': '20%' };
+const KEEP: Record<string, string> = { 'nobody-trusts-the-number': '46%', 'internal-tool': '20%', about: '0%' };
 const file = (name: string, v: string, ext: string) => `/revolution/h/films/${name}-${v}.${ext}`;
 const PHONE = '(max-width: 759px)';
 
@@ -58,8 +58,8 @@ export function SceneFilm({ name, lines = true }: { name: string; lines?: boolea
         </picture>
       ))}
       {films.map((f) => <img key={f} className={`s-film__0 s-film__0--${f}`} src={`/revolution/h/films/${name}-${f}-0.webp`} alt="" width="1600" height="900" loading="lazy" />)}
-      {film && <Film key={film} src={file(name, film, 'mp4')} at={line.at} onFix={() => set((s) => (s?.v === film ? s : { v: film, at: 'fix' }))} onEnd={() => set({ v: film, at: 'end' })} />}
-      {lines && <div className="s-film__tx"><div className="wrap"><p>{line.problem}</p><p className="s-film__fix">{line.fix}</p></div></div>}
+      {film && <Film key={film} src={file(name, film, 'mp4')} at={line?.at ?? 0} onFix={() => set((s) => (s?.v === film ? s : { v: film, at: 'fix' }))} onEnd={() => set({ v: film, at: 'end' })} />}
+      {lines && line && <div className="s-film__tx"><div className="wrap"><p>{line.problem}</p><p className="s-film__fix">{line.fix}</p></div></div>}
     </div>
   );
 }

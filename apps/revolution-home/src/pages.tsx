@@ -14,6 +14,7 @@ import { OnThisPage } from './on-this-page';
 import { Ph } from './ph';
 import { Cover } from './covers';
 import { Podcast } from './podcast';
+import { SceneFilm } from './scene-film';
 import { feedHref } from './i18n';
 
 const href = (p: Post) => (p.slug === ART.slug ? 'insight.html' : `https://wojciech.io/insights/${p.slug}/`);
@@ -231,6 +232,8 @@ export function AboutPage({ Mark }: { Mark: ComponentType<{ n: string }>; Quote?
       </header></div>
       <section className="x-facts wrap">{facts.map((f) => <div key={f.label}><b>{f.n}</b><span><em>{f.unit}</em>{f.label}</span></div>)}</section>
       <Podcast at="about" />
+
+      <div className="ab-film x-sec"><SceneFilm name="about" /></div>
 
       <section className="wrap x-sec" id="roles">
         <div className="sec__top"><h2 className="h2">Where I <mark>worked</mark></h2><span className="x-note">Newest first</span></div>
