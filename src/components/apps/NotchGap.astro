@@ -1,0 +1,16 @@
+---
+/* A call on a Mac, drawn. `notes`: the notes in a window below the people; `cue`: the same words under the camera. */
+import '../../styles/drawings.css';
+interface Props { kind: 'notes' | 'cue'; lines: string[]; now?: number }
+const { kind, lines, now = 1 } = Astro.props;
+/* a Japanese character is as wide as two Latin ones; a long line takes smaller type */
+const width = (s: string) => [...s].reduce((w, ch) => w + (/[\u3000-\u9fff\uff00-\uffef]/.test(ch) ? 2 : 1), 0);
+const fit = `--f:${Math.min(1, 18 / Math.max(...lines.map(width))).toFixed(3)}`;
+---
+
+<div class="dw dw-call" aria-hidden="true"><div class="dw__s"><div class="dw-call__m">
+  <div class:list={['dw-call__g', kind === 'notes' && 'is-up']}>{(kind === 'notes' ? ['A', 'K'] : ['A', 'K', 'M']).map((n) => <i data-n={n}></i>)}</div>
+  {kind === 'cue' && <div class="dw-call__p" style={fit}>{lines.map((l, i) => <b class:list={[i === now && 'is-now', now === 0 && i === 1 && 'is-next']}>{l}</b>)}</div>}
+  <span class="dw-call__c"></span>
+  {kind === 'notes' && <><span class="dw-call__y"></span><div class="dw__p dw-call__n" style={fit}>{lines.map((l) => <b>{l}</b>)}</div></>}
+</div></div></div>
