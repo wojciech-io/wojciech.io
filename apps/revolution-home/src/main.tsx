@@ -113,12 +113,13 @@ function Me() {
   /* Safari plays no transparent webm, so the pointing clip also ships as HEVC with alpha (.mov) */
   const safari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
   const can = /^[1-9]$/.test(v) && !calm && (!safari || v === '9');
-  const ext = safari ? 'mov' : 'webm';
+  /* me-9b: the first .mov had navy hidden under its transparent part, and it showed as a blue rim around him on an iPhone */
+  const clip = safari ? 'me-9b.mov' : `me-${v}.webm`;
   if (!can) return still;
   return (
     <span className={'me' + (ok ? ' is-on' : '')}>
       {still}
-      <video key={v} src={`/revolution/h/video/me-${v}.${ext}`} width={v === '9' ? 1050 : 822} height={v === '9' ? 1350 : 1416} autoPlay muted loop playsInline preload="auto" aria-hidden="true" onPlaying={() => set(true)} onTimeUpdate={v === '9' ? beat : undefined} />
+      <video key={v} src={`/revolution/h/video/${clip}`} width={v === '9' ? 1050 : 822} height={v === '9' ? 1350 : 1416} autoPlay muted loop playsInline preload="auto" aria-hidden="true" onPlaying={() => set(true)} onTimeUpdate={v === '9' ? beat : undefined} />
     </span>
   );
 }

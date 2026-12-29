@@ -148,7 +148,7 @@ describe('the scene on every problem page', () => {
     for (const v of FILMS[slug] ?? []) expect(statSync(join(films, `${slug}-${v}.mp4`)).size, `${slug}-${v}.mp4`).toBeLessThan(3_000_000);
     for (const v of FILMS[slug] ?? []) expect(existsSync(join(films, `${slug}-${v}-0.webp`)), `${slug}-${v}-0.webp, the first frame`).toBe(true);
     if (FULL.has(slug)) for (const v of ['l-2x', 'd-2x']) expect(existsSync(join(films, `${slug}-${v}.webp`)), `${slug}-${v}.webp, for sharp screens`).toBe(true);
-    const html = readFileSync(join(PAGES, `${SOLUTIONS.some((s) => s.slug === slug) ? 'solutions' : 'work'}/${slug}.html`), 'utf8');
+    const html = readFileSync(join(PAGES, slug === 'about' ? 'about.html' : `${SOLUTIONS.some((s) => s.slug === slug) ? 'solutions' : 'work'}/${slug}.html`), 'utf8');
     // on a company page the title itself stands on the scene (co-hero), so the two lines are not repeated there
     if (!html.includes('co-hero')) for (const line of [LINES[slug].problem, LINES[slug].fix]) expect(html, 'both lines are in the prerendered page').toContain(line);
   });
