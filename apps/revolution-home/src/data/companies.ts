@@ -126,6 +126,7 @@ export const COMPANIES: Company[] = [
     sector: 'Email and marketing automation',
     h1: 'What a customer hears after signing up',
     lede: 'GetResponse is a global email and marketing automation company. I ran its lifecycle marketing, from onboarding to expansion.',
+    line: 'I ran lifecycle marketing there, from onboarding to expansion.',
     stats: { of: 'company', items: [['350k+', 'customers worldwide'], ['183', 'countries'], ['27', 'languages in the platform', '', ['destinationcrm.com, 2018', 'https://www.destinationcrm.com/Articles/CRM-News/CRM-Across-the-Wire/GetResponse-Enhances-Its-Marketing-Platform-128020.aspx']]], src: ['getresponse.com', 'https://www.getresponse.com/about'] },
     did: [
       ['Segments and tests', 'CRM segmentation, A/B tests and one way to measure campaigns globally.'],
