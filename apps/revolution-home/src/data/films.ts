@@ -3,7 +3,7 @@
 export type FilmVersion = 'l' | 'd' | 'lm' | 'dm';
 export const FILMS: Record<string, FilmVersion[]> = {
   'ad-budget-leaks': ['l', 'd', 'lm', 'dm'],
-  'leads-go-cold': ['d', 'lm', 'dm'],
+  'leads-go-cold': ['l', 'd', 'lm', 'dm'],
   'funnel-drops': ['l', 'd'],
   'nobody-trusts-the-number': ['l', 'd'],
   'crm-is-a-mess': ['d'],
