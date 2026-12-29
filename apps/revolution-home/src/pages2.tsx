@@ -1,7 +1,7 @@
 /* r29: three Perk-shaped templates. Library after perk.com/calculators, Cases after perk.com/customers,
    Stack after perk.com/travel-solutions/marketplace. Every fact comes from library.json, about.ts, insights.ts or CLAUDE.md. */
 import './case-cards.css';
-import { useMemo, useState, type ComponentType, type CSSProperties } from 'react';
+import { useState, type ComponentType, type CSSProperties } from 'react';
 import { library } from './data/library';
 import { roles, type Role } from './data/about';
 import { TALL, casePicture } from './data/case-pictures';
@@ -10,10 +10,7 @@ import { featured, latest, playbooks, type Post } from './data/insights';
 import { APPS, appOf } from './showcase';
 import { AppUI } from './ui';
 import { Cases } from './cases';
-import { Plate } from './toolkit';
-import { StackMap } from './stack-map';
-import { USES } from './data/toolkit';
-import { Ph } from './ph';
+import { StackScenes } from './stack-scenes';
 import { tag } from './track';
 import { Cover } from './covers';
 
@@ -102,7 +99,7 @@ export function CasesPage() {
 
 /* ---------- Stack ---------- */
 type Tool = { n: string; mk: string; cat: string; url: string };
-/* what each one is for: data/toolkit.ts */
+/* what each one is for: data/toolkit.ts; the four parts they stand in: stack-scenes.tsx */
 const STACK: Tool[] = [
   { n: 'Claude', mk: 'Claude', cat: 'AI models and agents', url: 'https://claude.ai' },
   { n: 'Claude Code', mk: 'Claude Code CLI', cat: 'AI models and agents', url: 'https://claude.com/claude-code' },
@@ -126,15 +123,11 @@ const STACK: Tool[] = [
   { n: 'PostHog', mk: 'PostHog', cat: 'Data and analytics', url: 'https://posthog.com' },
   { n: 'Sentry', mk: 'Sentry', cat: 'Data and analytics', url: 'https://sentry.io' },
 ];
-const CATS = ['All', ...Array.from(new Set(STACK.map((t) => t.cat)))];
 /* The tiles sit in the margins either side of the title, never on it: [side, how far across that margin (0 to 1), top in %, whose mark].
    On one side the tops are more than a tile apart, so two never touch whatever the width, and the title may be as long as its
    language makes it (app.css, .y-band--float). */
 const FLOAT: ['l' | 'r', number, number, string][] = [['l', 0.25, 8, 'Claude'], ['r', 0.35, 14, 'Pipedrive'], ['l', 0.9, 31, 'HubSpot'], ['r', 0.85, 36, 'Supabase'], ['l', 0.1, 54, 'Claude Code CLI'], ['r', 0.15, 57, 'GA4'], ['l', 0.6, 76, 'Next.js'], ['r', 0.7, 78, 'PostHog']];
 export function StackPage({ Mark }: { Mark: ComponentType<{ n: string }> }) {
-  const [c, setC] = useState('All');
-  const [q, setQ] = useState('');
-  const list = useMemo(() => STACK.filter((t) => (c === 'All' || t.cat === c) && (t.n + ' ' + USES[t.n].d).toLowerCase().includes(q.toLowerCase())), [c, q]);
   return (
     <main id="main" className="y-pg">
       <header className="y-band y-band--float">
@@ -145,22 +138,7 @@ export function StackPage({ Mark }: { Mark: ComponentType<{ n: string }> }) {
           <p className="y-lede">{STACK.length} tools I actually run, from the model to the CRM. Each one earns its place in a pipeline, an app or this site.</p>
         </div>
       </header>
-      <StackMap tools={STACK} Mark={Mark} />
-      <section className="wrap y-stack">
-        <div className="y-filter">
-          <div className="y-chips">{CATS.map((k) => <button key={k} className={k === c ? 'on' : ''} onClick={() => setC(k)}>{k}</button>)}</div>
-          <label className="y-search"><Ph n="magnifying-glass" s={16} /><input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Search the stack" /></label>
-        </div>
-        <div className="y-tools">{list.map((t) => (
-          <a key={t.n} className="y-tool" href={t.url} target="_blank" rel="noopener">
-            <Plate n={t.n} Mark={Mark} />
-            <h3>{t.n}</h3>
-            <div className="tk-says"><p>{USES[t.n].d}</p><div><small>What you can do with it</small><p>{USES[t.n].x}</p></div></div>
-            <span className="y-pill">{t.cat}</span>
-          </a>))}
-          {!list.length && <p className="y-none">Nothing in the stack matches “{q}”.</p>}
-        </div>
-      </section>
+      <StackScenes tools={STACK} Mark={Mark} />
     </main>
   );
 }

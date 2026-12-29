@@ -225,6 +225,20 @@ export function modelGroups(posts: Post[]): ModelGroup[] {
     );
 }
 
+/** The newest model of the same line: 'Claude Sonnet 5' is followed by 'Claude Sonnet 5.6'. A line that ended has its next one named here. */
+const NEXT: Record<string, string> = { 'Muse Spark 1.3': 'Muse Wonder' };
+const lineOf = (model: string) => model.replace(/[\d.]+/g, '').replace(/\s+/g, ' ').trim();
+export function successorOf(model: string): string | undefined {
+  return NEXT[model] ?? [...CURRENT].find((m) => lineOf(m) === lineOf(model) && vendorOf(m) === vendorOf(model));
+}
+
+export interface PastGroup { vendor: Vendor | 'Other'; models: ModelGroup[] }
+/** The replaced models by maker, the ones with most comparisons first. */
+export function pastGroups(groups: ModelGroup[]): PastGroup[] {
+  const past = groups.filter((g) => !g.current);
+  return [...VENDOR_ORDER, 'Other' as const].flatMap((vendor) => { const models = past.filter((g) => g.vendor === vendor); return models.length ? [{ vendor, models }] : []; });
+}
+
 /** Id of a maker in the model encyclopedia: 'Z.ai' is `zai`. */
 export const makerId = (vendor: string) => vendor.toLowerCase().replace(/[^a-z0-9]/g, '');
 
@@ -266,8 +280,15 @@ export interface CompareLabels {
   count: (posts: number, models: number) => string;
   byModel: string;
   byModelLead: string;
+  /** The part for a replaced model: the question, the one the reader has, and the one to take now. */
   past: string;
-  pastLead: string;
+  pastHave: string;
+  pastGone: string;
+  pastTake: string;
+  pastSee: string;
+  pastScore: string;
+  pastTask: string;
+  pastPlace: string;
   all: string;
   allLead: string;
   /** Counted noun. `unitFew` is the form Polish and Arabic use for small counts. */
@@ -318,9 +339,14 @@ export const compareLabels = {
       `${n} comparisons, ${m} models. I rewrite a comparison when its numbers change.`,
     byModel: 'Pick the model you run',
     byModelLead: 'Models you can buy today, each with the models I compared it with.',
-    past: 'Models that have been replaced',
-    pastLead:
-      'Still here, because people run what they already bought. Each article says what took its place.',
+    past: 'Which model do you use now?',
+    pastHave: 'You have this one',
+    pastGone: 'Replaced by a newer version.',
+    pastTake: 'Take this one now',
+    pastSee: 'See the model',
+    pastScore: 'Score',
+    pastTask: 'One task',
+    pastPlace: 'Place',
     all: 'Every comparison and what it found',
     allLead: 'Newest first.',
     unit: 'comparisons',
@@ -353,9 +379,14 @@ export const compareLabels = {
       `Porównania: ${n}. Modele: ${m}. Kiedy liczby się zmieniają, poprawiam tekst.`,
     byModel: 'Wybierz model, na którym pracujesz',
     byModelLead: 'Modele, które można dziś kupić. Przy każdym te, z którymi go porównałem.',
-    past: 'Modele, które zostały zastąpione',
-    pastLead:
-      'Zostają, bo ludzie pracują na tym, co już kupili. Każdy tekst mówi, co weszło na to miejsce.',
+    past: 'Którego modelu używasz teraz?',
+    pastHave: 'Masz ten',
+    pastGone: 'Zastąpiła go nowsza wersja.',
+    pastTake: 'Teraz weź ten',
+    pastSee: 'Zobacz model',
+    pastScore: 'Wynik',
+    pastTask: 'Jedno zadanie',
+    pastPlace: 'Miejsce',
     all: 'Wszystkie porównania i co z nich wyszło',
     allLead: 'Od najnowszych.',
     unit: 'porównań',
@@ -389,9 +420,14 @@ export const compareLabels = {
       `${n} Vergleiche, ${m} Modelle. Ändern sich die Zahlen, überarbeite ich den Text.`,
     byModel: 'Wählen Sie Ihr Modell',
     byModelLead: 'Modelle, die heute erhältlich sind, jeweils mit denen, mit denen ich sie verglichen habe.',
-    past: 'Modelle, die ersetzt wurden',
-    pastLead:
-      'Sie bleiben, weil Teams das betreiben, was sie schon gekauft haben. Jeder Artikel nennt den Nachfolger.',
+    past: 'Welches Modell nutzen Sie jetzt?',
+    pastHave: 'Das haben Sie',
+    pastGone: 'Durch eine neuere Version ersetzt.',
+    pastTake: 'Nehmen Sie jetzt dieses',
+    pastSee: 'Modell ansehen',
+    pastScore: 'Score',
+    pastTask: 'Eine Aufgabe',
+    pastPlace: 'Platz',
     all: 'Alle Vergleiche und ihr Ergebnis',
     allLead: 'Neueste zuerst.',
     unit: 'Vergleiche',
@@ -424,9 +460,14 @@ export const compareLabels = {
       `${n} comparativas, ${m} modelos. Si cambian los números, reescribo el texto.`,
     byModel: 'Elige el modelo que usas',
     byModelLead: 'Modelos que se pueden comprar hoy, cada uno con los que lo he comparado.',
-    past: 'Modelos que han sido reemplazados',
-    pastLead:
-      'Siguen aquí porque la gente trabaja con lo que ya compró. Cada artículo dice qué ocupó su lugar.',
+    past: '¿Qué modelo usas ahora?',
+    pastHave: 'Tienes este',
+    pastGone: 'Lo reemplazó una versión más nueva.',
+    pastTake: 'Ahora elige este',
+    pastSee: 'Ver el modelo',
+    pastScore: 'Puntuación',
+    pastTask: 'Una tarea',
+    pastPlace: 'Puesto',
     all: 'Todas las comparativas y su resultado',
     allLead: 'Las más recientes primero.',
     unit: 'comparativas',
@@ -459,9 +500,14 @@ export const compareLabels = {
       `${n} confronti, ${m} modelli. Se i numeri cambiano, riscrivo il testo.`,
     byModel: 'Scegli il modello che usi',
     byModelLead: 'Modelli acquistabili oggi, ognuno con quelli con cui l’ho confrontato.',
-    past: 'Modelli che sono stati sostituiti',
-    pastLead:
-      'Restano qui perché si lavora con quello che si è già comprato. Ogni articolo dice cosa ha preso il suo posto.',
+    past: 'Quale modello usi adesso?',
+    pastHave: 'Hai questo',
+    pastGone: 'Sostituito da una versione più nuova.',
+    pastTake: 'Ora prendi questo',
+    pastSee: 'Vedi il modello',
+    pastScore: 'Punteggio',
+    pastTask: 'Un compito',
+    pastPlace: 'Posto',
     all: 'Tutti i confronti e il loro risultato',
     allLead: 'Dai più recenti.',
     unit: 'confronti',
@@ -493,8 +539,14 @@ export const compareLabels = {
       `${n} sammenligninger, ${m} modeller. Når tallene ændrer sig, retter jeg teksten.`,
     byModel: 'Vælg den model, du bruger',
     byModelLead: 'Modeller, du kan købe i dag, hver med dem, jeg har sammenlignet den med.',
-    past: 'Modeller, der er blevet afløst',
-    pastLead: 'De bliver stående, fordi mange arbejder med det, de allerede har købt.',
+    past: 'Hvilken model bruger du nu?',
+    pastHave: 'Du har denne',
+    pastGone: 'Afløst af en nyere version.',
+    pastTake: 'Tag denne nu',
+    pastSee: 'Se modellen',
+    pastScore: 'Score',
+    pastTask: 'Én opgave',
+    pastPlace: 'Plads',
     all: 'Alle sammenligninger',
     allLead: 'Nyeste først.',
     unit: 'sammenligninger',
@@ -526,8 +578,14 @@ export const compareLabels = {
       `${n} sammenligninger, ${m} modeller. Når tallene endrer seg, retter jeg teksten.`,
     byModel: 'Velg modellen du bruker',
     byModelLead: 'Modeller du kan kjøpe i dag, hver med dem jeg har sammenlignet den med.',
-    past: 'Modeller som er erstattet',
-    pastLead: 'De blir stående, fordi mange jobber med det de allerede har kjøpt.',
+    past: 'Hvilken modell bruker du nå?',
+    pastHave: 'Du har denne',
+    pastGone: 'Erstattet av en nyere versjon.',
+    pastTake: 'Ta denne nå',
+    pastSee: 'Se modellen',
+    pastScore: 'Poeng',
+    pastTask: 'Én oppgave',
+    pastPlace: 'Plass',
     all: 'Alle sammenligninger',
     allLead: 'Nyeste først.',
     unit: 'sammenligninger',
@@ -559,8 +617,14 @@ export const compareLabels = {
       `比較${n}件、モデル${m}種。数字が変われば記事を直します。`,
     byModel: '使っているモデルを選ぶ',
     byModelLead: 'いま購入できるモデルと、それぞれの比較相手です。',
-    past: '後継が出たモデル',
-    pastLead: '購入済みのモデルを使い続ける方も多いので、残しています。',
+    past: 'いま使っているモデルは？',
+    pastHave: 'お使いのモデル',
+    pastGone: '新しいバージョンに置き換わりました。',
+    pastTake: 'いま選ぶならこちら',
+    pastSee: 'モデルを見る',
+    pastScore: 'スコア',
+    pastTask: '1タスク',
+    pastPlace: '順位',
     all: 'すべての比較',
     allLead: '新しい順です。',
     unit: '件の比較',
@@ -592,8 +656,14 @@ export const compareLabels = {
       `المقارنات: ${n}. النماذج: ${m}. عندما تتغير الأرقام أعدّل النص.`,
     byModel: 'اختر النموذج الذي تستخدمه',
     byModelLead: 'نماذج يمكنك شراؤها اليوم، ومع كل منها النماذج التي قارنته بها.',
-    past: 'نماذج حلّ محلها غيرها',
-    pastLead: 'أبقيها هنا لأن كثيرين يعملون بما اشتروه من قبل.',
+    past: 'أي نموذج تستخدم الآن؟',
+    pastHave: 'لديك هذا',
+    pastGone: 'حلّت محله نسخة أحدث.',
+    pastTake: 'خذ هذا الآن',
+    pastSee: 'شاهد النموذج',
+    pastScore: 'النتيجة',
+    pastTask: 'مهمة واحدة',
+    pastPlace: 'المرتبة',
     all: 'كل المقارنات',
     allLead: 'الأحدث أولًا.',
     unit: 'مقارنة',

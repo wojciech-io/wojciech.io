@@ -24,7 +24,7 @@ import './footer.css';
 import './broken.css';
 import './wrapped-promo.css';
 import './case-cards.css';
-import './stack-map.css';
+import './stack-scenes.css';
 import './library.css';
 import './book.css';
 import './espresso.css';

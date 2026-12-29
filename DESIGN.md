@@ -73,6 +73,10 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
+- **2026-12-29, the stack is one lead in four drawings.** `/stack/` showed its 21 tools twice, on a map and as a list of cards.
+  Now one lead opens the page, is counted, gets a reply and lands in the CRM, each a drawing with its tools as keys under it.
+- **2026-12-29, a replaced model stands beside the one to take now.** On `/compare/` the replaced models were lists of links. The
+  reader picks a maker and a version, and sees the new model with its score, cost and place. Every comparison stays in the page.
 - **2026-12-29, the lower half of the Library is pictures and tiles.** It was one long list beside a reader, half empty. The four
   workflows show a part of their file (`data/file-pics.ts`, held to the files by a test). Prompts, repos and downloads are tiles
   with a key, one line and one action. Not chosen: the reader, which put a wall of text next to the list.
