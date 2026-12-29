@@ -33,6 +33,6 @@ test('the English Home has one headline and its Book a call link', async ({ page
   await page.goto('/?hero=a');
   const h1 = page.locator('h1');
   await expect(h1).toHaveCount(1);
-  await expect(h1).toContainText('Your CRM knows who');
+  await expect(h1).toContainText(/Your CRM\s+(knows\s+who|knows\.)/); // the phone has the shorter line
   await expect(page.getByRole('link', { name: /Book a call/ }).first()).toBeAttached();
 });

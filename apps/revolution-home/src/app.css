@@ -668,8 +668,7 @@ body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-top); poi
 @media (hover: hover) { .hero .net .node:hover .mark { opacity: 1; } }
 .hero .node small { font-weight: var(--w-ui); color: rgb(10 10 10 / .58); }
 :root[data-theme="dark"] .hero .node small { color: rgb(255 255 255 / .55); }
-.hero .hub { display: block; fill: var(--bg, #F9F9F9); stroke: currentColor; stroke-width: 1.4; r: 4; color: rgb(10 10 10 / .45); filter: none !important; }
-:root[data-theme="dark"] .hero .hub { color: rgb(255 255 255 / .45); }
+.hero .hub { display: block; fill: currentColor; stroke: none; r: 3px; color: #7d7d7d; filter: none !important; } /* a small knot where the wires meet, not a button */
 .hero .flow, .hero .pulse { stroke: var(--ink) !important; filter: none !important; opacity: 0; }
 :root[data-theme="light"] .hero .flow, :root[data-theme="light"] .hero .pulse { stroke: rgb(10 10 10 / .7) !important; }
 :root[data-bg]:not([data-bg=clean]) .hero, .hero { background: #F3F3F3 !important; }
@@ -1713,7 +1712,6 @@ body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-top); poi
 :root[data-theme="dark"] .hero .node b { background: #fff; box-shadow: 0 0 0 1px rgb(10 10 10 / .08); }
 :root[data-theme="dark"] .hero .wire { stroke: rgb(10 10 10 / .14); }
 :root[data-theme="dark"] .hero .trunk { stroke: rgb(10 10 10 / .2); }
-:root[data-theme="dark"] .hero .hub { color: rgb(10 10 10 / .45); stroke: #F9F9F9; }
 :root[data-theme="dark"] .hero .stage::after { background: radial-gradient(120% 90% at 50% 40%, transparent 60%, rgb(10 10 10 / .07) 100%); }
 :root[data-theme="dark"] .hero::before { background: radial-gradient(closest-side, rgb(10 10 10 / .07), transparent 70%) !important; }
 :root[data-bg]:not([data-bg=clean])[data-theme=dark] .hero::after { opacity: .16 !important; filter: grayscale(1) contrast(.85) brightness(1.2) blur(3px) !important; }
@@ -1877,18 +1875,18 @@ body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-top); poi
 
 /* phone map of tools: behind the headline and the photo */
 .mhero { position: relative; }
-.mnet { position: absolute; left: 0; right: 0; top: 0; z-index: 0; pointer-events: none; }
+.mnet { position: absolute; inset: 0; z-index: 0; pointer-events: none; }
 .mnet svg { position: absolute; inset: 0; overflow: visible; }
 .mhead, .mhero .ask { position: relative; z-index: 1; }
 /* the photo box clips the head at its top edge; it sits over the wires, which end inside the arch */
 .mphoto { z-index: 1; }
-.mwire, .mtrunk { fill: none; stroke: var(--wire); stroke-width: 1; }
-.mtrunk { stroke-width: 1.5; }
+.mtie, .mwire, .mtrunk { fill: none; stroke: var(--ink); stroke-width: 1; stroke-opacity: .26; } .mtie { stroke-width: .8; stroke-opacity: .13; } .mjoint { fill: var(--ink); fill-opacity: .55; }
+.mtrunk { stroke-width: 1.25; stroke-opacity: .42; }
 /* the icons as on the desktop map: monochrome, no tile */
-.mnode { position: absolute; display: grid; place-items: center; width: 22px; height: 22px; margin: -11px 0 0 -11px; }
-.mnode .mark, .mnode .mark svg, :root[data-theme="dark"] .mnode .mark { width: 20px; height: 20px; color: var(--icon); filter: grayscale(1); opacity: .9; }
+.mnode { position: absolute; display: grid; place-items: center; width: 30px; height: 30px; margin: -15px 0 0 -15px; opacity: var(--o); }
+.mnode .mark, .mnode .mark svg, :root[data-theme="dark"] .mnode .mark { width: var(--s); height: var(--s); color: var(--icon); filter: grayscale(1); opacity: .9; }
 @media (prefers-reduced-motion: no-preference) {
-  .mwire { animation: draw 1s var(--out) calc(.5s + var(--i) * .05s) backwards; }
+  .mtie, .mwire { animation: draw 1s var(--out) calc(.5s + var(--i) * .05s) backwards; }
   .mnode { animation: pop .7s var(--spring) calc(.45s + var(--i) * .05s) backwards; }
   .mtrunk { animation: draw 1s var(--out) .9s backwards; }
 }
@@ -1904,12 +1902,12 @@ body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-top); poi
 :root[data-theme="dark"] .hero .net .wire { stroke: rgb(255 255 255 / .16) !important; }
 :root[data-theme="dark"] .hero .net svg path:not(.wire) { stroke: rgb(255 255 255 / .38) !important; }
 :root[data-theme="dark"] .hero .net .node .mark { color: #E6E6E6 !important; }
-:root[data-theme="dark"] .hero .hub { fill: var(--dark) !important; color: rgb(255 255 255 / .5) !important; }
+:root[data-theme="dark"] .hero .hub { color: #9a9a9a; stroke: none; }
 /* phone: the arch is one flat, even shape, and the person stands on its centre line (the clip frames him left of
    the middle, so the video moves right by that much) */
 @media (max-width: 899px) {
   .mphoto__arch { background: radial-gradient(circle at 50% 100%, #ECECEC 0 30%, var(--lime) 30.5%) !important; box-shadow: none !important; }
-  .mphoto .me video, .mphoto img { translate: 7% 0; }
+  .mphoto .me video, .mphoto img { translate: 11.5% 0; } /* his face, not the edge of the photo, stands on the middle of the screen */
 }
 /* phone: no arch behind the person, as on desktop (Wojciech: "krypta za mną"); the box stays for the map's
    measurements, the person stands on the page with a soft floor under him */
@@ -2021,11 +2019,10 @@ body::after { content: ""; position: fixed; inset: 0; z-index: var(--z-top); poi
 :root[data-theme="dark"] .hero__room { opacity: .46; }
 @media (prefers-reduced-motion: no-preference) { :is(.hero, .mhero) :is(.head__l, .head__r) b { display: block; animation: hd .8s var(--ease-out) .1s backwards; } :is(.hero, .mhero) .head__r b { animation-delay: .22s; } .hero__sub { animation: hd .8s var(--ease-out) .34s backwards; } .hero__room { animation: hc-room 1.4s ease-out backwards; } @keyframes hd { from { opacity: 0; translate: 0 24px; } } }
 @media (max-width: 899px) {
-  .mhero .mhead { font-size: clamp(30px, 9.4vw, 46px); text-wrap: balance; } .mhead br { display: none; } .mhead :is(.head__l, .head__r) { position: static; display: inline; translate: none; } :is(.hero, .mhero) .mhead :is(.head__l, .head__r) b { display: inline; animation: none; } .mhead { animation: hd .8s var(--ease-out) .1s backwards; } .mhead mark { white-space: nowrap; }
-  .hero__sub { margin-top: 14px; max-width: none; font-size: 17px; }
+  .mhero .mhead { font-size: clamp(34px, 11.6vw, 58px); text-align: center; } .mhead { animation: hd .8s var(--ease-out) .1s backwards; } .mhead mark { white-space: nowrap; }
+  .hero__sub { margin-top: 16px; max-width: none; font-size: 17px; text-align: center; }
   .mphoto { overflow: visible; aspect-ratio: 300 / 352; margin-top: 18px; } .mphoto .me, .mphoto > .me { clip-path: inset(-20px -100px 0); }
   .mphoto .hero__room { inset: -16px -100vw 0; background-size: auto 130%; -webkit-mask: linear-gradient(transparent, #000 20%, #000 64%, transparent 94%); mask: linear-gradient(transparent, #000 20%, #000 64%, transparent 94%); }
-  .mtrunk { display: none; }
 }
 :root[data-theme="dark"] .hero .net .node .mark svg path:not(.wire) { stroke: currentColor !important; } /* the wires are dim in dark, the tool icons are not */
 /* the room behind him in a and c: the loft of the earlier hero without its windows, grey */
