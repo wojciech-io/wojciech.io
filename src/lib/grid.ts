@@ -65,7 +65,7 @@ export function grid(models: Model[], o: GridOpts, t: T = EN): string {
     }).join('');
     const { strong, listed } = strongIn(m.name);
     const end = o.won ? `<td class="gx__n"><b>${o.won[i]}</b><small>${esc(t('of {n}', { n: o.of ?? TEXT_JOBS.length }))}</small></td>`
-      : `<td class="gx__n gx__s" data-p="${strong.length}"><b>${strong.length}</b><small>${esc(t('of {n}', { n: listed.length }))}</small></td><td class="gx__n" data-p="${m.task ?? ''}">${m.task ? `<b>${money(m.task)}</b>` : `<span class="sr-only">${esc(t('No price'))}</span>`}</td>`;
+      : `<td class="gx__n gx__s" data-p="${strong.length}"><b>${strong.length}</b><small>${esc(t('of {n}', { n: listed.length }))}</small></td><td class="gx__n" data-p="${m.task ?? ''}">${m.task ? `<b>${money(m.task, t.lang)}</b>` : `<span class="sr-only">${esc(t('No price'))}</span>`}</td>`;
     return `<tr data-m="${m.slug}" data-maker="${m.maker}" data-i="${m.index ?? -1}"${m.open ? ' data-open' : ''}${i === o.take ? ' class="is-take"' : ''}><th scope="row"><div class="gx__m">${o.tick ? `<label class="gx__t"><input type="checkbox" value="${m.slug}" data-tick><span class="sr-only">${esc(t('Compare {name}', { name: m.name }))}</span></label>` : ''}${o.key(m, i)}<a href="${t.path(`/models/${m.slug}/`)}"><b>${esc(m.name)}</b><small>${esc(m.open ? t('{maker}, open weights', { maker: makerName(m.maker) }) : makerName(m.maker))}</small></a></div></th>${cells}${end}</tr>`;
   }).join('');
   return `<thead>${top}</thead><tbody>${rows}</tbody>`;
