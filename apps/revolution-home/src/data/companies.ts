@@ -173,6 +173,7 @@ export const COMPANIES: Company[] = [
     sector: 'Fashion e-commerce',
     h1: 'Campaigns for designer fashion',
     lede: 'Moliera2 is an online store with designer clothes for women and men. I ran a project for it in 2018.',
+    line: 'I ran a project for this store in 2018.',
     did: [
       ['E-commerce campaigns', 'I ran the campaigns for the online store.'],
       ['Marketing and PR strategy', 'I built the marketing and PR strategy behind those campaigns.'],
