@@ -5,7 +5,7 @@ export const FILMS: Record<string, FilmVersion[]> = {
   'ad-budget-leaks': ['l', 'd'],
   'leads-go-cold': ['d'],
   'funnel-drops': ['l', 'd'],
-  'nobody-trusts-the-number': ['d'],
+  'nobody-trusts-the-number': ['l', 'd'],
   'crm-is-a-mess': ['d'],
   'internal-tool': ['d'],
   tekhuset: ['l', 'd', 'lm', 'dm'],
