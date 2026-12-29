@@ -33,7 +33,7 @@ export const CONNECT: Record<Lang, Words> = {
     note: { openai: 'In the browser only. Install the plugin, then start a chat with @.', anthropic: 'The free plan takes one custom connector.', xai: 'On a business plan an admin adds it.', google: 'Nothing to connect. Paste the prompt as your first message.' },
     promptName: 'Prompt for Gemini',
     prompt: 'Open {url} and help me choose an AI model. First ask what I need it for, and whether the result or the price matters more. Take numbers only from that page, with the date and a link. If you cannot open it, tell me.',
-    ask: 'Now ask', photos: 'A cheap model for photos?', landing: 'Who writes my landing page?', cheaper: 'And cheaper?', of100: 'of 100, {price}', checked: 'Checked on {date}. We do not store your questions.',
+    ask: 'Now ask', photos: 'A cheap model for photos?', landing: 'Which AI model should write the copy for my landing page?', cheaper: 'And cheaper?', of100: 'of 100, {price}', checked: 'Checked on {date}. We do not store your questions.',
   },
   pl: {
     title: 'Podłącz asystenta AI do encyklopedii modeli',
@@ -42,7 +42,7 @@ export const CONNECT: Record<Lang, Words> = {
     note: { openai: 'Tylko w przeglądarce. Zainstaluj wtyczkę, a rozmowę zacznij od @.', anthropic: 'Darmowy plan przyjmuje jeden własny konektor.', xai: 'W planie firmowym dodaje go administrator.', google: 'Niczego nie podłączasz. Wklej polecenie jako pierwszą wiadomość.' },
     promptName: 'Polecenie dla Gemini',
     prompt: 'Otwórz {url} i pomóż mi wybrać model AI. Najpierw zapytaj, do czego go potrzebuję i czy ważniejszy jest wynik, czy cena. Podawaj liczby tylko z tej strony, z datą i linkiem. Jeśli nie możesz jej otworzyć, powiedz mi to.',
-    ask: 'Teraz pytaj', photos: 'Tani model do zdjęć?', landing: 'Kto napisze mi landing page?', cheaper: 'A taniej?', of100: 'na 100, {price}', checked: 'Sprawdzono: {date}. Nie zapisujemy Twoich pytań.',
+    ask: 'Teraz pytaj', photos: 'Tani model do zdjęć?', landing: 'Jaki model AI napisze tekst na mój landing page?', cheaper: 'A taniej?', of100: 'na 100, {price}', checked: 'Sprawdzono: {date}. Nie zapisujemy Twoich pytań.',
   },
   de: {
     title: 'KI-Assistenten mit der Modell-Enzyklopädie verbinden',
@@ -51,7 +51,7 @@ export const CONNECT: Record<Lang, Words> = {
     note: { openai: 'Nur im Browser. Installieren Sie das Plugin und beginnen Sie den Chat mit @.', anthropic: 'Der kostenlose Plan erlaubt einen eigenen Connector.', xai: 'Im Firmenplan fügt ihn ein Administrator hinzu.', google: 'Sie müssen nichts verbinden. Fügen Sie den Prompt als erste Nachricht ein.' },
     promptName: 'Prompt für Gemini',
     prompt: 'Öffne {url} und hilf mir, ein KI-Modell auszuwählen. Frag zuerst, wofür ich es brauche und ob das Ergebnis oder der Preis wichtiger ist. Nimm Zahlen nur von dieser Seite, mit Datum und Link. Wenn du sie nicht öffnen kannst, sag es mir.',
-    ask: 'Jetzt fragen', photos: 'Ein günstiges Modell für Fotos?', landing: 'Wer schreibt meine Landingpage?', cheaper: 'Und günstiger?', of100: 'von 100, {price}', checked: 'Geprüft am {date}. Wir speichern Ihre Fragen nicht.',
+    ask: 'Jetzt fragen', photos: 'Ein günstiges Modell für Fotos?', landing: 'Welches KI-Modell soll den Text für meine Landingpage schreiben?', cheaper: 'Und günstiger?', of100: 'von 100, {price}', checked: 'Geprüft am {date}. Wir speichern Ihre Fragen nicht.',
   },
   es: {
     title: 'Conecta tu asistente de IA a la enciclopedia de modelos',
@@ -60,7 +60,7 @@ export const CONNECT: Record<Lang, Words> = {
     note: { openai: 'Solo en el navegador. Instala el plugin y empieza el chat con @.', anthropic: 'El plan gratuito admite un conector propio.', xai: 'En un plan de empresa lo añade un administrador.', google: 'No hay nada que conectar. Pega el prompt como primer mensaje.' },
     promptName: 'Prompt para Gemini',
     prompt: 'Abre {url} y ayúdame a elegir un modelo de IA. Primero pregunta para qué lo necesito y si importa más el resultado o el precio. Usa solo cifras de esa página, con la fecha y un enlace. Si no puedes abrirla, dímelo.',
-    ask: 'Ahora pregunta', photos: '¿Un modelo barato para fotos?', landing: '¿Quién escribe mi landing page?', cheaper: '¿Y más barato?', of100: 'de 100, {price}', checked: 'Comprobado el {date}. No guardamos tus preguntas.',
+    ask: 'Ahora pregunta', photos: '¿Un modelo barato para fotos?', landing: '¿Qué modelo de IA debería escribir el texto de mi landing page?', cheaper: '¿Y más barato?', of100: 'de 100, {price}', checked: 'Comprobado el {date}. No guardamos tus preguntas.',
   },
   it: {
     title: 'Collega il tuo assistente IA all’enciclopedia dei modelli',
@@ -69,7 +69,7 @@ export const CONNECT: Record<Lang, Words> = {
     note: { openai: 'Solo nel browser. Installa il plugin e inizia la chat con @.', anthropic: 'Il piano gratuito accetta un connettore personale.', xai: 'Nei piani aziendali lo aggiunge un amministratore.', google: 'Non devi collegare nulla. Incolla il prompt come primo messaggio.' },
     promptName: 'Prompt per Gemini',
     prompt: 'Apri {url} e aiutami a scegliere un modello IA. Prima chiedi a cosa mi serve e se conta di più il risultato o il prezzo. Prendi i numeri solo da quella pagina, con la data e un link. Se non riesci ad aprirla, dimmelo.',
-    ask: 'Ora chiedi', photos: 'Un modello economico per le foto?', landing: 'Chi scrive la mia landing page?', cheaper: 'E spendendo meno?', of100: 'su 100, {price}', checked: 'Verificato il {date}. Non salviamo le tue domande.',
+    ask: 'Ora chiedi', photos: 'Un modello economico per le foto?', landing: 'Quale modello IA dovrebbe scrivere i testi della mia landing page?', cheaper: 'E spendendo meno?', of100: 'su 100, {price}', checked: 'Verificato il {date}. Non salviamo le tue domande.',
   },
   dk: {
     title: 'Forbind din AI-assistent med modelencyklopædien',
@@ -78,7 +78,7 @@ export const CONNECT: Record<Lang, Words> = {
     note: { openai: 'Kun i browseren. Installér pluginet, og start chatten med @.', anthropic: 'Den gratis plan giver plads til én egen connector.', xai: 'I en firmaplan tilføjer en administrator den.', google: 'Du skal ikke forbinde noget. Indsæt prompten som din første besked.' },
     promptName: 'Prompt til Gemini',
     prompt: 'Åbn {url}, og hjælp mig med at vælge en AI-model. Spørg først, hvad jeg skal bruge den til, og om resultatet eller prisen betyder mest. Brug kun tal fra den side, med dato og link. Sig til, hvis du ikke kan åbne den.',
-    ask: 'Spørg nu', photos: 'En billig model til fotos?', landing: 'Hvem skriver min landing page?', cheaper: 'Og billigere?', of100: 'af 100, {price}', checked: 'Tjekket den {date}. Vi gemmer ikke dine spørgsmål.',
+    ask: 'Spørg nu', photos: 'En billig model til fotos?', landing: 'Hvilken AI-model skal skrive teksten til min landing page?', cheaper: 'Og billigere?', of100: 'af 100, {price}', checked: 'Tjekket den {date}. Vi gemmer ikke dine spørgsmål.',
   },
   no: {
     title: 'Koble AI-assistenten din til modelleksikonet',
@@ -87,7 +87,7 @@ export const CONNECT: Record<Lang, Words> = {
     note: { openai: 'Bare i nettleseren. Installer pluginen, og start chatten med @.', anthropic: 'Gratisplanen har plass til én egen connector.', xai: 'I en bedriftsplan legger en administrator den til.', google: 'Du trenger ikke koble til noe. Lim inn prompten som første melding.' },
     promptName: 'Prompt til Gemini',
     prompt: 'Åpne {url} og hjelp meg å velge en AI-modell. Spør først hva jeg skal bruke den til, og om resultatet eller prisen betyr mest. Bruk bare tall fra den siden, med dato og lenke. Si fra hvis du ikke kan åpne den.',
-    ask: 'Spør nå', photos: 'En billig modell til bilder?', landing: 'Hvem skriver landingssiden min?', cheaper: 'Og billigere?', of100: 'av 100, {price}', checked: 'Sjekket {date}. Vi lagrer ikke spørsmålene dine.',
+    ask: 'Spør nå', photos: 'En billig modell til bilder?', landing: 'Hvilken AI-modell bør skrive teksten til landingssiden min?', cheaper: 'Og billigere?', of100: 'av 100, {price}', checked: 'Sjekket {date}. Vi lagrer ikke spørsmålene dine.',
   },
   jp: {
     title: 'AIアシスタントをモデル百科につなぐ',
@@ -96,7 +96,7 @@ export const CONNECT: Record<Lang, Words> = {
     note: { openai: 'ブラウザ版のみ対応。プラグインをインストールし、チャットを@で始めます。', anthropic: '無料プランで追加できるカスタムコネクタは1つです。', xai: '法人プランでは管理者が追加します。', google: '接続は不要です。最初のメッセージとしてプロンプトを貼り付けます。' },
     promptName: 'Gemini用プロンプト',
     prompt: '{url} を開いて、AIモデル選びを手伝ってください。まず用途と、結果と価格のどちらを重視するかを聞いてください。数字はこのページのものだけを使い、日付とリンクを付けてください。開けない場合は、そう伝えてください。',
-    ask: 'さあ、聞いてみよう', photos: '写真向けの安いモデルは？', landing: 'ランディングページを書くなら？', cheaper: 'もっと安いのは？', of100: '100点満点、{price}', checked: '確認日：{date}。質問は保存しません。',
+    ask: 'さあ、聞いてみよう', photos: '写真向けの安いモデルは？', landing: 'ランディングページの文章を書くなら、どのAIモデル？', cheaper: 'もっと安いのは？', of100: '100点満点、{price}', checked: '確認日：{date}。質問は保存しません。',
   },
   ar: {
     title: 'اربط مساعد الذكاء الاصطناعي بموسوعة النماذج',
@@ -105,6 +105,6 @@ export const CONNECT: Record<Lang, Words> = {
     note: { openai: 'في المتصفح فقط. ثبّت الإضافة ثم ابدأ المحادثة بالرمز @.', anthropic: 'تتيح الخطة المجانية موصلًا مخصصًا واحدًا.', xai: 'في خطط الشركات يضيفه المسؤول.', google: 'لا حاجة إلى الربط. الصق الطلب كأول رسالة.' },
     promptName: 'طلب جاهز لـ Gemini',
     prompt: 'افتح {url} وساعدني في اختيار نموذج ذكاء اصطناعي. اسألني أولًا عمّا أحتاجه، وهل الأهم النتيجة أم السعر. خذ الأرقام من هذه الصفحة فقط، مع التاريخ ورابط. إذا لم تتمكن من فتحها فأخبرني.',
-    ask: 'اسأل الآن', photos: 'نموذج رخيص للصور؟', landing: 'من يكتب صفحة الهبوط؟', cheaper: 'وبسعر أقل؟', of100: 'من 100، {price}', checked: 'تاريخ التحقق: {date}. لا نحفظ أسئلتك.',
+    ask: 'اسأل الآن', photos: 'نموذج رخيص للصور؟', landing: 'أي نموذج ذكاء اصطناعي يكتب نص صفحة الهبوط؟', cheaper: 'وبسعر أقل؟', of100: 'من 100، {price}', checked: 'تاريخ التحقق: {date}. لا نحفظ أسئلتك.',
   },
 };
