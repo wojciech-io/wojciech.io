@@ -28,6 +28,7 @@ export const TOPIC_BY_SLUG: Readonly<Record<string, Topic>> = {
   'openai-272k-long-context-pricing-vs-claude': 'comparisons',
   'grok-bot-vs-chatgpt-work': 'agents',
   'claude-duet-consent-boundary': 'agents',
+  '2027-predictions': 'agents',
   'ai-adoption-framework-b2b-saas-growth-teams': 'sales',
   'enterprise-website-replatform-without-losing-pipeline': 'sales',
   'gtm-tools-build-vs-buy-decision-framework': 'sales',

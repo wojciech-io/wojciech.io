@@ -10,6 +10,12 @@ const LABELS = {
   check: { en: 'Confirmed', pl: 'Potwierdzone', de: 'Bestätigt', es: 'Confirmado', it: 'Confermato', dk: 'Bekræftet', no: 'Bekreftet', jp: '確認済み', ar: 'مؤكد' },
   up: { en: 'Up', pl: 'W górę', de: 'Steigt', es: 'Sube', it: 'In aumento', dk: 'Op', no: 'Opp', jp: '上がる', ar: 'يرتفع' },
   down: { en: 'Down', pl: 'W dół', de: 'Sinkt', es: 'Baja', it: 'In calo', dk: 'Ned', no: 'Ned', jp: '下がる', ar: 'ينخفض' },
+  yes: { en: 'Yes', pl: 'Tak', de: 'Ja', es: 'Sí', it: 'Sì', dk: 'Ja', no: 'Ja', jp: 'はい', ar: 'نعم' },
+  no: { en: 'No', pl: 'Nie', de: 'Nein', es: 'No', it: 'No', dk: 'Nej', no: 'Nei', jp: 'いいえ', ar: 'لا' },
+  agree: { en: 'bets where you agree with me', pl: 'zakładów, w których się zgadzamy', de: 'Wetten, bei denen Sie mir zustimmen', es: 'apuestas en las que coincides conmigo', it: 'scommesse su cui sei d’accordo con me', dk: 'væddemål, hvor du er enig med mig', no: 'veddemål der du er enig med meg', jp: 'あなたと私の予想が一致した数', ar: 'رهانات تتفق فيها معي' },
+  copyBets: { en: 'Copy my answers', pl: 'Skopiuj odpowiedzi', de: 'Antworten kopieren', es: 'Copiar respuestas', it: 'Copia le risposte', dk: 'Kopiér mine svar', no: 'Kopier svarene mine', jp: '回答をコピー', ar: 'انسخ إجاباتي' },
+  copied: { en: 'Copied', pl: 'Skopiowane', de: 'Kopiert', es: 'Copiado', it: 'Copiato', dk: 'Kopieret', no: 'Kopiert', jp: 'コピーしました', ar: 'تم النسخ' },
+  myBets: { en: 'My bets for 2027', pl: 'Moje zakłady na 2027', de: 'Meine Wetten für 2027', es: 'Mis apuestas para 2027', it: 'Le mie scommesse per il 2027', dk: 'Mine væddemål for 2027', no: 'Mine veddemål for 2027', jp: '2027年の私の予想', ar: 'رهاناتي لعام 2027' },
 } as const;
 
 export type BoxLabel = keyof typeof LABELS;

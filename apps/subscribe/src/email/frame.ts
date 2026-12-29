@@ -128,7 +128,7 @@ export const segment = (): string => `<table role="presentation" width="100%" ce
 export function masthead(o: { campaign: string; right?: string }): string {
   const home = esc(tracked(`${SITE}/newsletter/`, o.campaign, 'masthead'));
   return `<tr><td class="mh" style="padding:4px 8px 4px;">${table(`<tr>
-<td width="34" valign="middle" style="width:34px;"><a href="${home}" style="text-decoration:none;">${pic({ src: 'key-espresso.png', w: 34, h: 37, alt: 'AI Espresso' })}</a></td>
+<td width="34" valign="middle" style="width:34px;"><a href="${home}" style="text-decoration:none;">${pic({ src: 'key-w.png', w: 34, h: 37, alt: 'AI Espresso' })}</a></td>
 <td valign="middle" style="padding-left:11px;"><a href="${home}" class="i1" style="font-family:${FONT};font-size:17px;line-height:22px;font-weight:600;letter-spacing:-0.01em;color:${C.ink};text-decoration:none;">AI Espresso</a></td>
 <td valign="middle" align="right" class="i2" style="font-family:${FONT};font-size:13px;line-height:18px;font-weight:400;color:${C.ink2};white-space:nowrap;">${o.right ? esc(o.right) : '&nbsp;'}</td>
 </tr>`)}</td></tr>`;
@@ -164,7 +164,7 @@ export function footer(o: FooterInput): string {
   const places = [a(f.site, tracked(`${SITE}/`, o.campaign, 'footer_site')), ...SOCIAL.map(([l, url]) => a(l, url))].join(dot);
   // the foot opens with the photo, or, under the meeting card that already shows it, with the lime key of the letter
   const head = o.photo === false
-    ? `<a href="${esc(tracked(`${SITE}/newsletter/`, o.campaign, 'footer_key'))}" style="display:inline-block;text-decoration:none;">${pic({ src: 'key-espresso.png', w: 30, h: 32, alt: 'AI Espresso' })}</a>`
+    ? `<a href="${esc(tracked(`${SITE}/newsletter/`, o.campaign, 'footer_key'))}" style="display:inline-block;text-decoration:none;">${pic({ src: 'key-w.png', w: 30, h: 32, alt: 'AI Espresso' })}</a>`
     : photo(48, true);
   return `<tr><td class="px" align="center" style="padding:36px 32px 0;">
 ${head}

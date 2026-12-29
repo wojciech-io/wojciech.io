@@ -1,0 +1,76 @@
+---
+/**
+ * Bets: a list of forecasts the reader can take a side on. Yes or No on each line, and the head counts how many times the
+ * reader agrees with the author. The answers stay in this browser. The button copies them as plain text to send on.
+ *
+ *   <Bets items={["Five banks warn you", "The ban is late"]} caption="Your answers stay in this browser." />
+ */
+import '../styles/widgets.css';
+import { boxLabel } from '../lib/labels';
+
+interface Props {
+  items: string[];
+  caption?: string;
+}
+const { items, caption } = Astro.props;
+const path = Astro.url.pathname;
+const t = (k: Parameters<typeof boxLabel>[0]) => boxLabel(k, path);
+---
+
+<figure class="w w-bets" data-bets={path.split('/').filter(Boolean).at(-1)} data-title={t('myBets')}>
+  <div class="w-bets__head">
+    <p class="w-bets__score" aria-live="polite"><b data-n>0</b><span>/ {items.length}</span></p>
+    <p class="w-bets__say">{t('agree')}</p>
+    <button type="button" class="w-bets__copy" data-copy data-done={t('copied')} disabled>{t('copyBets')}</button>
+  </div>
+  <ol class="w-bets__list" role="list">
+    {items.map((text, i) => (
+      <li class="w-bets__row" role="group" aria-labelledby={`bet-${i + 1}`}>
+        <span class="w-bets__no" aria-hidden="true">{i + 1}</span>
+        <span class="w-bets__text" id={`bet-${i + 1}`}>{text}</span>
+        <span class="w-bets__keys">
+          <button type="button" aria-pressed="false" data-say="y">{t('yes')}</button>
+          <button type="button" aria-pressed="false" data-say="n">{t('no')}</button>
+        </span>
+      </li>
+    ))}
+  </ol>
+  {caption && <figcaption class="w-cap">{caption}</figcaption>}
+</figure>
+
+<script>
+  function wireBets() {
+    document.querySelectorAll<HTMLElement>('[data-bets]:not([data-ready])').forEach((fig) => {
+      fig.setAttribute('data-ready', '');
+      const store = `bets:${fig.dataset.bets}`;
+      const rows = [...fig.querySelectorAll<HTMLElement>('.w-bets__row')];
+      const copy = fig.querySelector<HTMLButtonElement>('[data-copy]')!;
+      const label = copy.textContent;
+      let said: string[] = [];
+      try { said = JSON.parse(localStorage.getItem(store) ?? '[]'); } catch { /* private window: start empty */ }
+      if (!Array.isArray(said)) said = [];
+      const show = () => {
+        rows.forEach((row, i) => row.querySelectorAll<HTMLButtonElement>('[data-say]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.say === said[i]))));
+        fig.querySelector('[data-n]')!.textContent = String(rows.filter((_, i) => said[i] === 'y').length);
+        copy.disabled = !rows.some((_, i) => said[i]);
+      };
+      rows.forEach((row, i) => row.querySelectorAll<HTMLButtonElement>('[data-say]').forEach((b) => b.addEventListener('click', () => {
+        said[i] = said[i] === b.dataset.say ? '' : b.dataset.say!;
+        try { localStorage.setItem(store, JSON.stringify(said)); } catch { /* the answers still show */ }
+        show();
+      })));
+      copy.addEventListener('click', async () => {
+        const word = (row: HTMLElement, v: string) => row.querySelector(`[data-say="${v}"]`)!.textContent;
+        const lines = rows.flatMap((row, i) => (said[i] ? [`${i + 1}. ${row.querySelector('.w-bets__text')!.textContent} ${word(row, said[i])}`] : []));
+        try {
+          await navigator.clipboard.writeText([fig.dataset.title, ...lines, location.origin + location.pathname].join('\n'));
+          copy.textContent = copy.dataset.done!;
+          setTimeout(() => { copy.textContent = label; }, 2000);
+        } catch { /* no access to the clipboard: the label stays as it was */ }
+      });
+      show();
+    });
+  }
+  wireBets();
+  document.addEventListener('astro:page-load', wireBets);
+</script>

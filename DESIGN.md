@@ -73,6 +73,11 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
+- **2026-12-29, the predictions article and its mail use the lime key.** The cover is the keyboard with the year on four keys.
+  In the mail every bet has its own lime key on black beside its odds, and the encyclopedia with its MCP connector is one
+  block. Rejected by Wojtek: small white line icons on black tiles, and the cup with the logo in its foam as the small mark
+  in the head and the foot of a mail (now the plain lime key with the logo). In the article: a list the reader can take a
+  side on, lines labelled at both ends, and shares as a hundred squares.
 - **2026-12-29, one lime key sends people to the connector.** The section on `/models/`, the first card on `/resources/` and
   the banner in Wednesday's AI Espresso show the pad or the lime key of the covers, nothing new. The banners take turns: the
   pad, a price beside a white key, points beside a black key. Their figures are text and come from the ranking. Left out:

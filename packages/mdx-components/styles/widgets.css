@@ -1436,3 +1436,63 @@
   .w .w-thru__link span { grid-area: 1 / 3; align-self: center; justify-self: start; text-align: start; }
   .w .w-thru__link svg, [dir='rtl'] .w .w-thru__link svg { grid-area: 1 / 2; width: 2.5rem; transform: rotate(90deg); }
 }
+
+/* ── Bets: a forecast per line, and the reader takes a side ────────────── */
+.w .w-bets__head { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .25rem 1rem; padding: 1rem 0; border-top: 1px solid var(--w-rule); }
+.w .w-bets__score { display: flex; align-items: baseline; gap: .35rem; margin: 0; font-size: 1.125rem; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
+.w .w-bets__score b { font-size: 3rem; font-weight: 500; line-height: 1; letter-spacing: -.05em; color: var(--color-text); }
+.w .w-bets__say { margin: 0; font-size: 1rem; line-height: 1.35; color: var(--color-text-muted); text-wrap: balance; }
+.w :is(.w-bets__copy, .w-bets__keys button) {
+  min-height: 2.75rem; padding: 0 .875rem; border: 0; border-radius: var(--r-sm); background: var(--paper-2); color: var(--color-text);
+  font: inherit; font-size: .9375rem; font-weight: 500; line-height: 1.2; cursor: pointer; transition: background-color .15s var(--w-ease), color .15s var(--w-ease);
+}
+.w :is(.w-bets__copy, .w-bets__keys button):hover { background: var(--paper-3); }
+.w :is(.w-bets__copy, .w-bets__keys button):focus-visible { outline: 2px solid var(--color-text); outline-offset: 2px; }
+.w .w-bets__copy:disabled { background: transparent; color: var(--color-text-dim); cursor: default; }
+.w .w-bets__list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--w-line); }
+.w .w-bets__row { display: grid; grid-template-columns: 1.75rem minmax(0, 1fr) auto; align-items: center; gap: .5rem .75rem; margin: 0; padding: .625rem 0; border-bottom: 1px solid var(--w-line); }
+.w .w-bets__row::before { content: none; }
+.w .w-bets__no { font-size: .9375rem; color: var(--color-text-dim); font-variant-numeric: tabular-nums; }
+.w .w-bets__text { font-size: 1.0625rem; line-height: 1.4; color: var(--color-text); text-wrap: pretty; }
+.w .w-bets__keys { display: flex; gap: .375rem; }
+.w .w-bets__keys button { min-width: 3.5rem; }
+.w .w-bets__keys button[data-say='y'][aria-pressed='true'] { background: var(--lime); color: #0a0a0a; }
+.w .w-bets__keys button[data-say='n'][aria-pressed='true'] { background: var(--color-text); color: var(--color-bg); }
+@container w (max-width: 32rem) {
+  .w .w-bets__head { grid-template-columns: auto 1fr; }
+  .w .w-bets__copy { grid-column: 1 / -1; }
+  .w .w-bets__row { grid-template-columns: 1.5rem minmax(0, 1fr); padding: .875rem 0; }
+  .w .w-bets__keys { grid-column: 2; }
+  .w .w-bets__keys button { flex: 1; }
+}
+
+/* ── TrendLines: lines on one timeline, labelled at both ends ──────────── */
+.w .w-trend__panel { padding-top: 1rem; border-top: 1px solid var(--w-rule); }
+.w .w-trend__panel + .w-trend__panel { margin-top: 1.75rem; border-top-color: var(--w-line); }
+.w .w-trend__title { margin: 0 0 1.25rem; font-size: 1rem; font-weight: 500; line-height: 1.35; color: var(--color-text); }
+.w .w-trend__plot { position: relative; height: 9.5rem; margin-inline: 3.25rem 6.5rem; border-bottom: 1px solid var(--w-line-strong); }
+.w .w-trend__plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.w .w-trend__line { fill: none; stroke: var(--color-text-dim); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+.w .w-trend__line[data-accent] { stroke: var(--color-text); stroke-width: 2.5; }
+.w .w-trend__area { fill: var(--lime); }
+:root[data-theme='dark'] .w .w-trend__area { fill: color-mix(in oklab, var(--lime) 88%, #000); }
+.w :is(.w-trend__from, .w-trend__to) { position: absolute; top: var(--y); translate: 0 -50%; font-size: .9375rem; line-height: 1.15; color: var(--color-text-muted); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.w .w-trend__from { right: calc(100% + .625rem); }
+.w .w-trend__to { left: calc(100% + .75rem); }
+.w .w-trend__to b { display: block; font-size: 1.5rem; font-weight: 500; letter-spacing: -.03em; }
+.w .w-trend__to i { display: block; font-size: .875rem; font-style: normal; }
+.w :is(.w-trend__from, .w-trend__to)[data-accent] { color: var(--color-text); }
+.w .w-trend__ticks { display: flex; justify-content: space-between; margin: .5rem 6.5rem 0 3.25rem; font-size: .8125rem; color: var(--color-text-dim); }
+@container w (max-width: 32rem) {
+  .w .w-trend__plot { margin-inline: 3.25rem 5.25rem; }
+  .w .w-trend__ticks { margin-inline: 3.25rem 5.25rem; }
+}
+
+/* ── OutOfHundred: a share as squares ──────────────────────────────────── */
+.w .w-cent__groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(13rem, 100%), 1fr)); gap: 1.5rem 2.5rem; padding-top: 1rem; border-top: 1px solid var(--w-rule); }
+.w .w-cent__label { display: grid; margin: 0 0 1rem; font-size: 1rem; line-height: 1.35; color: var(--color-text-muted); }
+.w .w-cent__label b { font-size: 2.5rem; font-weight: 500; line-height: 1.1; letter-spacing: -.045em; color: var(--color-text); }
+.w .w-cent__grid { display: grid; grid-template-columns: repeat(20, 1fr); gap: 3px; }
+.w .w-cent__grid i { aspect-ratio: 1; border-radius: 2px; background: var(--paper-3); }
+.w .w-cent__grid i[data-on] { background: var(--lime); }
+.w .w-cent__group { min-width: 0; }
