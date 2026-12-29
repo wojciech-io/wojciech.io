@@ -115,19 +115,24 @@ function setState(state: 'shown' | 'hidden'): void {
   if (banner) banner.dataset.state = state;
 }
 
-/** True while the Home prompt is on screen and not yet well above the card. The card keeps its box while hidden. */
-function coversPrompt(): boolean {
+/**
+ * True while the card would sit on something the visitor came for. The card keeps its box while hidden.
+ * - `.ask__box`, the Home prompt: while it is on screen and not yet well above the card.
+ * - `[data-keep-clear]`: until it is well above the card, also when the visitor has yet to scroll down to it.
+ */
+function inTheWay(): boolean {
   const bar = getBanner()?.getBoundingClientRect();
   if (!bar) return false;
-  return [...document.querySelectorAll('.ask__box')].some((el) => {
+  return [...document.querySelectorAll('.ask__box, [data-keep-clear]')].some((el) => {
     const box = el.getBoundingClientRect();
-    return box.bottom + CLEAR > bar.top && box.top < bar.bottom;
+    if (box.height === 0) return false;
+    return box.bottom + CLEAR > bar.top && (el.hasAttribute('data-keep-clear') || box.top < bar.bottom);
   });
 }
 
 /**
  * Asks once the visitor has had a look: on the first scroll, or after a few seconds without one, and
- * never on top of the Home prompt. Until the answer the visit is counted cookieless.
+ * never on top of what the page is for (inTheWay). Until the answer the visit is counted cookieless.
  */
 const ASK_AFTER = 3500;
 const CLEAR = 24;
@@ -139,7 +144,7 @@ function askIfNeeded(): void {
   if (readConsent()) return;
   const ask = () => {
     if (!readConsent()) {
-      if (coversPrompt()) return;
+      if (inTheWay()) return;
       setState('shown');
     }
     stopAsking();
