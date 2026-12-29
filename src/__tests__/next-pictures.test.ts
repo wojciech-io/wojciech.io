@@ -5,6 +5,7 @@ import { roles } from '../../apps/revolution-home/src/data/about';
 import { COMPANIES, companyHref } from '../../apps/revolution-home/src/data/companies';
 import { LENSES } from '../../apps/revolution-home/src/data/lens';
 import { APP_SCREENS, CASE_COVERS, COMPANY_COVERS, nextPicture } from '../../apps/revolution-home/src/data/next-pictures';
+import { proofPicture } from '../../apps/revolution-home/src/data/proof-pictures';
 import notes from '../../apps/revolution-home/src/data/notes.json';
 import { SOLUTIONS } from '../../apps/revolution-home/src/data/solutions';
 
@@ -31,6 +32,15 @@ describe('pictures on the next cards', () => {
   });
   it('leaves no card without a picture', () => {
     expect([...new Set(hrefs.filter((x) => !nextPicture(x)))]).toEqual([]);
+  });
+  it('leaves no proof without a picture that exists in both themes', () => {
+    const missing = [...new Set(SOLUTIONS.flatMap((s) => s.proof.map((p) => p.href)))].filter((href) => {
+      const p = proofPicture(href);
+      if (!p) return true;
+      const all = p.kind === 'cover' ? ['', '-s', '-d', '-d-s'].map((v) => `covers/${p.id}${v}.webp`) : [p.light, p.dark].map((v) => `${p.src}${v}.webp`);
+      return !all.every((f) => existsSync(join(h, f)));
+    });
+    expect(missing).toEqual([]);
   });
   it('gives a case the cover it has on the Home', () => {
     const home = readFileSync(join(process.cwd(), 'apps/revolution-home/src/cases.tsx'), 'utf8');

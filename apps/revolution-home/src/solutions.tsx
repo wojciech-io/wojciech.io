@@ -3,7 +3,7 @@
 import './solutions.css';
 import { Cover } from './covers';
 import { NextPic } from './next-card';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { SOLUTIONS, ROLES, INDEX, bookHref, type RoleId, type Solution, type ProofItem } from './data/solutions';
 import { PROOFS } from './data/proofs';
 import { ProofPanel } from './proof-panel';
@@ -12,6 +12,8 @@ import { Ph } from './ph';
 import { Closing } from './closing';
 import { SceneFilm } from './scene-film';
 import { SixBlocks } from './six-blocks';
+import { proofPicture } from './data/proof-pictures';
+import { hasReasonArt, ReasonArt } from './reason-art';
 
 /* phone: a title this short would leave the second line empty (solutions.css) */
 const CUT: Record<string, string> = { 'crm-is-a-mess': '7em', 'nobody-trusts-the-number': '7em', 'ad-budget-leaks': '8.3em' };
@@ -85,12 +87,25 @@ function Screen({ s }: { s: Solution }) {
   );
 }
 
+/* the picture names nothing the words do not say, so it is decoration */
+function ProofPic({ href }: { href: string }) {
+  const p = proofPicture(href);
+  if (!p) return null;
+  if (p.kind === 'cover') return <Cover id={p.id} className="s-pp" sizes="(max-width: 599px) 92vw, (max-width: 899px) 46vw, 440px" />;
+  const at = { '--x': p.x, '--y': p.y, '--w': p.w } as CSSProperties;
+  return (
+    <span className="cv s-pp s-pp--cut" style={at} aria-hidden="true">
+      {[p.light, p.dark].map((t, k) => <img key={t} className={k ? 'cv__d' : 'cv__l'} src={`/revolution/h/${p.src}${t}.webp`} width="1200" height={p.h} alt="" loading="lazy" decoding="async" />)}
+    </span>
+  );
+}
 function ProofCard({ p, i }: { p: ProofItem; i: number }) {
   return (
-    <a className="q-relc s-proofc" href={p.href} {...ext(p.href)} style={{ ['--i' as string]: i }}>
-      <small>{p.kind === p.status ? p.kind : `${p.kind} · ${p.status}`}</small>
+    <a className="s-proofc" href={p.href} {...ext(p.href)} style={{ ['--i' as string]: i + 1 }}>
+      <ProofPic href={p.href} />
       <b>{p.title}</b>
       <span>{p.line}</span>
+      <small>{p.kind === p.status ? p.kind : `${p.kind} · ${p.status}`}</small>
     </a>
   );
 }
@@ -141,7 +156,7 @@ export function SolutionPage() {
       <In className="wrap q-sec">
         <div className="sec__top q-top"><h2 className="h2">{s.where.h}</h2></div>
         {s.where.items
-          ? <div className="q-steps"><ol>{s.where.items.map(([t, d], i) => <li key={t} style={{ ['--i' as string]: i }}><span className="num">{String(i + 1).padStart(2, '0')}</span><b>{t}</b><p>{d}</p></li>)}</ol></div>
+          ? <div className={`q-steps${hasReasonArt(s.slug) ? ' s-why' : ''}`}><ol>{s.where.items.map(([t, d], i) => <li key={t} style={{ ['--i' as string]: i }}><ReasonArt slug={s.slug} i={i} /><span className="num">{String(i + 1).padStart(2, '0')}</span><b>{t}</b><p>{d}</p></li>)}</ol></div>
           : <p className="s-stm">{s.where.x}</p>}
       </In>
 
@@ -149,9 +164,10 @@ export function SolutionPage() {
         <div className="q-sec__l"><p className="q-kick">The system</p><h2 className="h2">{s.builds.h}</h2><Screen s={s} /></div>
         <ol className="s-builds">{s.builds.items.map((x, i) => <li key={x} style={{ ['--i' as string]: i }}><span className="num">{String(i + 1).padStart(2, '0')}</span>{x}</li>)}</ol>
         <div className="s-proof">
-          <p className="q-kick">Proof</p>
-          <p className="q-p">Each case and app shows its status. Screens run on sample data.</p>
-          <div className={`q-rel__grid s-fill s-fill--${s.proof.length}`}>{s.proof.map((p, i) => <ProofCard key={p.href} p={p} i={i} />)}</div>
+          <div className={`s-pgrid s-pgrid--${s.proof.length}`}>
+            <div className="s-proof__h"><h2 className="h2"><mark>Proof</mark></h2><p>Each case and app shows its status. Screens run on sample data.</p></div>
+            {s.proof.map((p, i) => <ProofCard key={p.href} p={p} i={i} />)}
+          </div>
         </div>
       </In>
 
