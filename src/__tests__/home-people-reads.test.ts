@@ -74,7 +74,7 @@ describe('Prerendered voices and reading list', () => {
   const meta = shell.match(/<title>[^<]+<\/title>|<meta name="description"[^>]+>/g)!.join('');
   const fixture = `<html lang="en"><head><meta charset="utf-8"><meta name="robots" content="noindex, nofollow">${meta}</head><body>${menu}${sections}</body></html>`;
 
-  it('renders the English originals without translation controls and one active selector', () => {
+  it('renders the English originals without translation controls, every voice readable at once', () => {
     const html = homeSections(sections, 'en', reads);
     expect(html.match(/<blockquote [^>]*lang="en" dir="ltr"/g)).toHaveLength(ON_HOME.length);
     for (const name of ON_HOME) {
@@ -82,8 +82,8 @@ describe('Prerendered voices and reading list', () => {
       expect(html).toContain(escaped(`“${person.text}”`));
     }
     expect(html).not.toContain('Translated from English');
-    expect(html.match(/aria-pressed="true"/g)).toHaveLength(1);
-    expect(html.match(/aria-controls="voice-/g)).toHaveLength(ON_HOME.length);
+    expect(html.match(/<figure class="hs-person">/g)).toHaveLength(ON_HOME.length);
+    expect(html).not.toMatch(/<figure [^>]*aria-hidden/);
     expect(html).toContain(`${references.length - ON_HOME.length} more people I worked with`);
     expect(reads).toHaveLength(3);
     for (const post of reads) expect(html).toContain(`href="https://wojciech.io/insights/${post.slug}/"`);
