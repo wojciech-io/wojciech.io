@@ -5,6 +5,8 @@ import { PREVIEW_LOCALES, SCRIPT_PATCHES, TRANSLATED_LOCALES, TRANSLATED_PAGES, 
 import { cssContentOverrides, keysOf, translateScripts, translateSegments, type CssEntry, type Table } from './revolutionI18n';
 import { feedPath } from './feedPaths';
 import { versionAssets } from './revolutionHome';
+import { homeReads } from '../../apps/revolution-home/scripts/home-reads';
+import { homeSections } from '../../apps/revolution-home/scripts/home-sections.mjs';
 import { homeAlternates } from '../data/locales';
 
 /**
@@ -22,6 +24,7 @@ const BASE = '/revolution';
 export interface RevolutionI18n {
   /** Project root the tables were read from. */
   root: string;
+  reads: ReturnType<typeof homeReads>;
   invariant: Set<string>;
   script: string[];
   css: CssEntry[];
@@ -42,6 +45,7 @@ export function loadRevolutionI18n(root: string = process.cwd()): RevolutionI18n
   }
   return {
     root,
+    reads: homeReads(root),
     invariant: new Set(readJson<string[]>(join(dir, '_invariant.json'))),
     script: readJson<string[]>(join(dir, '_script.json')),
     css: readJson<CssEntry[]>(join(dir, '_css.json')),
@@ -261,6 +265,7 @@ export interface BuildResult {
  */
 export function buildEnglishPreviewPage(page: string, source: string, i18n: RevolutionI18n): string {
   const finished = finishedLocales(i18n);
+  if (page === 'index.html') source = homeSections(source, 'en', i18n.reads);
   let html = renderLanguageLists(source, 'en', languageHrefs(i18n, page));
   if (TRANSLATED_PAGES.includes(page)) html = embedConfig(addAlternates(html, page, finished, 'en'), page, 'en', i18n);
   return html;
@@ -286,6 +291,7 @@ export function buildLocalePage(page: string, source: string, locale: PreviewLoc
   if (!table) throw new Error(`revolutionLocalePages: no string table for ${locale.key}`);
   const finished = finishedLocales(i18n);
 
+  if (page === 'index.html') source = homeSections(source, locale.key, i18n.reads);
   const text = translateSegments(markBookingLinks(source), table, i18n.invariant, locale.key);
   const scripts = translateScripts(text.html, i18n.script, table, i18n.invariant);
   let html = renderLanguageLists(translateData(scripts.html, table), locale.key, languageHrefs(i18n, page));
