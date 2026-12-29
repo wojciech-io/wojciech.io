@@ -85,7 +85,7 @@ export const insightLocaleLabels: Record<InsightLocale, {
     bylineRole: 'AI-native revenue operator',
     featured: 'Polecane',
     newsletter: 'Newsletter',
-    newsletterHeading: 'Najpierw zdobądź następny.',
+    newsletterHeading: 'Następny artykuł prosto na maila.',
     newsletterBody: 'Kiedy opublikuję nowy artykuł na temat systemów AI, architektury GTM lub modeli operacyjnych wzrostu, dowiesz się o tym jako pierwszy.',
     readArticle: 'Przeczytaj artykuł',
     readTimeSuffix: 'min czytania',

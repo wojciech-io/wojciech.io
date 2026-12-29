@@ -7,6 +7,8 @@ import { useRef, useState, type ReactNode } from 'react';
 import { APPS } from './showcase';
 import { INTO, SPEND, SPRITE, WINDOWS } from './data/app-windows';
 import { LEADS } from './data/hero-story';
+import type { AppScene } from './data/proof-pictures';
+import { ICONS } from './icons.js';
 import './app-cards.css';
 
 const COPY: Record<string, { h: string; p: string }> = {
@@ -41,6 +43,9 @@ const ROW = [
   <path key="c" d="m10 2 8.4 4.3L10 10.5 1.6 6.3 10 2Zm-8.4 8 8.4 4.2 8.4-4.2M1.6 13.8 10 18l8.4-4.2" />,
 ];
 const CURVE = 'M-70 109H-10C14 109 23 146 51 146C67 146 78 125 96 125C123 125 130 172 153 172C174 172 180 153 197 153C219 153 225 190 248 190C277 190 282 162 310 162C329 162 335 179 363 179H410';
+
+const WEEKS = [52, 60, 48, 66, 62, 30, 26, 68, 74, 66, 72, 62, 58, 68];
+const Hand = () => <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="9" fill="#D2FF00" /><path d="M10 5.2V10l3.2 2" stroke="#0A0A0A" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" /></svg>;
 
 const SCENE: Record<string, ReactNode> = {
   relora: <>
@@ -88,7 +93,33 @@ const SCENE: Record<string, ReactNode> = {
       <div><span>{WINDOWS.woody.label}</span><b>{WINDOWS.woody.n[0]}<small>{WINDOWS.woody.unit[0]}</small></b></div>
     </div>
   </>,
+  /* sessions of the week beside the week before, the day so far in lime (gh.wojciech.io/demo) */
+  weft: <>
+    <div className="apc-meas apc-meas--weft apc-f"><span>Sessions, 14 to 20 May</span><b>9,970</b></div>
+    <div className="apc-days apc-f">{WEEKS.map((h, j) => <i key={j} className={j === 13 ? 'is-out' : j > 6 ? 'is-now' : ''} style={{ height: `${h}%` }} />)}</div>
+    <div className="apc-week apc-chip apc-f"><span>+8.2% in a week</span></div>
+  </>,
+  /* the words of the inquiry the agent acts on, and the person it waits for */
+  vetta: <>
+    <div className="apc-ask apc-pane is-back apc-f" />
+    <div className="apc-ask apc-pane apc-f">
+      <div className="apc-ask__who"><i>DK</i><b>Dana K.</b></div>
+      <p dir="auto">Can we <mark>start next month</mark>?</p>
+    </div>
+    <div className="apc-wait apc-chip apc-f"><Hand /><span>To review</span></div>
+  </>,
+  /* three feeds, one of them two days short, so the cost stays open */
+  unisono: <>
+    <div className="apc-meas apc-meas--open apc-f"><span>Cost per SQL, November</span><b>Pending</b></div>
+    <div className="apc-feeds apc-f">{['Google Ads', 'LinkedIn', 'Meta'].map((n) => <div key={n} className={n === 'LinkedIn' ? 'is-late' : ''}><i dangerouslySetInnerHTML={{ __html: ICONS[n] }} /></div>)}</div>
+    <div className="apc-late apc-chip apc-f"><span>29 and 30 Nov missing</span></div>
+  </>,
 };
+
+/** The cover of one app on its own, for a card outside the Home (the proof cards in solutions.tsx). */
+export const AppCover = ({ k, className = '' }: { k: AppScene; className?: string }) => (
+  <div className={`apc apc-t__cover ${className}`} aria-hidden="true"><div className={`apc-sc apc-sc--${k}`}>{SCENE[k]}</div></div>
+);
 
 export function AppCards() {
   const [k, setK] = useState(0);
