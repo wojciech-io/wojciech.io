@@ -1,0 +1,42 @@
+/* /models/connect/: one pad with four keys, and under it only what the pressed key needs. The pictures are rendered with
+   scripts/render-connect-pad.py; both themes and both widths are backgrounds, so a browser fetches only the ones it shows. */
+.mc { padding-top: 44px; overflow-x: clip; }
+.mc .mc-h { position: relative; z-index: 2; padding-inline: 20px; text-align: center; font: var(--w-head) clamp(44px, 7.2vw, 116px)/.98 var(--font); letter-spacing: -.05em; text-wrap: balance; pointer-events: none; }
+:is([lang="ar"], [lang^="ja"]) .mc .mc-h { letter-spacing: 0; line-height: 1.2; }
+.mc-pad { position: relative; width: 100%; max-width: 1760px; margin: -3.5vw auto 0; aspect-ratio: 1 / .42; }
+.mc-pic { position: absolute; inset: 0; background: var(--lw) center / 100% 100% no-repeat; opacity: 0; } .mc-pic.is-on { opacity: 1; }
+[data-theme="dark"] .mc-pic { background-image: var(--dw); } .mc.mc:not(.is-ready) .mc-pic:not(.is-on) { background-image: none; }
+.mc-pad button { position: absolute; left: var(--wl); top: var(--wt); width: var(--ww); height: var(--wh); padding: 0; border: 0; border-radius: 20px; background: none; cursor: pointer; }
+.mc-pad button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+.mc-go { padding-top: 8px; text-align: center; } .mc-go[hidden] { display: none; }
+.mc-bar { display: flex; align-items: center; gap: 8px; width: fit-content; max-width: 100%; box-sizing: border-box; margin-inline: auto; padding: 8px; padding-inline-start: 26px; border: 1px solid var(--line-strong); border-radius: var(--r-md); }
+.mc-bar .btnx--lime { margin-inline-start: 28px; } .mc-bar :is(code, strong) { font: 500 1.25rem/1.3 var(--font-code); } .mc-bar strong { font-family: var(--font); }
+.mc-then { margin-top: 32px !important; color: var(--ink-2); font: var(--w-text) var(--fs-body)/1.4 var(--font); }
+.mc-keys { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 14px 0 0; padding: 0; list-style: none; }
+.mc-keys li { display: grid; place-items: center; min-width: 58px; min-height: 58px; box-sizing: border-box; padding: 0 20px 4px; border-radius: 12px; background: var(--paper-2); box-shadow: inset 0 -5px 0 var(--paper-3), inset 0 0 0 1px var(--line); font: var(--w-ui) var(--fs-body)/1.1 var(--font); }
+.mc-keys .is-paste { background: var(--lime); box-shadow: inset 0 -5px 0 rgb(10 10 10 / .2); color: #0a0a0a; }
+.mc-prompt { max-width: 44em; margin: 28px auto 0 !important; color: var(--ink-2); font: var(--w-text) var(--fs-body)/1.55 var(--font); text-wrap: pretty; }
+.mc-note { margin-top: 20px !important; font: var(--w-text) var(--fs-body)/1.4 var(--font); }
+.mc-ask { margin-top: 128px; } .mc-ask ul { display: grid; grid-template-columns: 1.35fr 1fr; gap: 16px; margin-top: 40px; }
+.mc-ask li { position: relative; overflow: hidden; min-height: 350px; border-radius: var(--r-md); background: #eceeee; } [data-theme="dark"] .mc-ask li { background: #060607; }
+.mc-ask i { position: absolute; inset-block: 0; inset-inline: 46% 0; background: var(--l) center / cover no-repeat; -webkit-mask: linear-gradient(90deg, transparent, #000 40%); mask: linear-gradient(90deg, transparent, #000 40%); }
+[dir="rtl"] .mc-ask i { -webkit-mask: linear-gradient(-90deg, transparent, #000 40%); mask: linear-gradient(-90deg, transparent, #000 40%); }
+[data-theme="dark"] .mc-ask i { background-image: var(--d); }
+.mc-ask li:first-child { grid-row: span 2; } .mc-ask li:first-child i { inset: 34% 0 0; -webkit-mask: linear-gradient(transparent, #000 26%); mask: linear-gradient(transparent, #000 26%); }
+.mc-ask li > div { position: relative; padding: 28px 30px; } .mc-ask li:not(:first-child) > div { max-width: 62%; box-sizing: border-box; }
+.mc-ask h3 { color: var(--ink-2); font: var(--w-ui) var(--fs-h5)/1.25 var(--font); text-wrap: balance; }
+.mc-fig { margin-top: 14px !important; } .mc-fig b { display: block; font: var(--w-head) clamp(56px, 6vw, 88px)/1 var(--font); letter-spacing: -.055em; text-align: start; } .mc-fig span { display: block; margin-top: 8px; color: var(--ink-2); font: var(--w-text) var(--fs-body)/1.35 var(--font); }
+[dir="rtl"] .mc-fig b { text-align: end; } .mc-ask li:first-child b { font-size: clamp(64px, 9.4vw, 148px); }
+.mc-name { margin-top: 12px !important; font: var(--w-head) var(--fs-h5)/1.2 var(--font); } .mc-name a { color: inherit; text-decoration: none; } .mc-name a::after { content: ''; position: absolute; inset: 0; } .mc-ask li:has(a:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; } .mc-name a:focus-visible { outline: none; }
+.mc-ask li:not(:first-child) > div { position: static; } .mc-ask li:not(:first-child) :is(h3, .mc-fig, .mc-name) { position: relative; z-index: 1; } .mc-ask li:not(:first-child) .mc-name { position: static; } .mc-ask li:first-child > div { position: static; } .mc-ask li:first-child :is(h3, .mc-fig) { position: relative; }
+.mc-src { margin-top: 20px !important; color: var(--ink-2); font: var(--w-text) var(--fs-ui)/1.5 var(--font); } .mc-src a { color: inherit; text-decoration: underline; text-underline-offset: 3px; }
+.mc-dev { display: flex; align-items: center; gap: 24px; margin-top: 72px; padding-block: 20px; border-top: 1px solid var(--line-strong); } .mc-dev strong { font: var(--w-head) var(--fs-body)/1 var(--font); } .mc-dev code { flex: 1; min-width: 0; color: var(--ink-2); font: 400 .9375rem/1.5 var(--font-code); overflow-wrap: anywhere; }
+@media (max-width: 767px) {
+  .mc { padding-top: 32px; } .mc-pad { width: 116%; margin: -28px -8% 0; aspect-ratio: 1; } .mc-pic { background-image: var(--lp); } [data-theme="dark"] .mc-pic { background-image: var(--dp); }
+  .mc-pad button { left: var(--fl); top: var(--ft); width: var(--fw); height: var(--fh); }
+  .mc-bar { display: grid; grid-template-columns: 1fr 1fr; width: 100%; padding: 16px 8px 8px; } .mc-bar :is(code, strong) { grid-column: 1 / -1; margin: 0 0 8px; font-size: 1.0625rem; } .mc-bar .btnx { margin: 0; padding-inline: 10px; }
+  .mc-keys { gap: 8px; } .mc-keys li { min-width: 52px; min-height: 52px; padding-inline: 14px; }
+  .mc-ask { margin-top: 80px; } .mc-ask ul { grid-template-columns: minmax(0, 1fr); margin-top: 24px; } .mc-ask li { min-height: 260px; } .mc-ask li:not(:first-child) i { inset-inline-start: 54%; } .mc-ask li:first-child { grid-row: auto; min-height: 520px; }
+  .mc-dev { flex-wrap: wrap; gap: 12px 16px; } .mc-dev code { flex-basis: 100%; order: 3; }
+}
+@media (prefers-reduced-motion: no-preference) { .mc-pic { transition: opacity .16s linear; } }

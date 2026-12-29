@@ -134,6 +134,7 @@ export const GET: APIRoute = async ({ site }) => {
 ${PAIRS.map((p) => `- [${p.a.model} vs ${p.b.model}](${origin}/models/compare/${p.slug}/): ${p.description}`).join('\n')}
 - [All AI models by type and maker](${origin}/models/all/): every model in four types (language, image, video and voice), grouped by maker, each linking to its own page with its place and its price per task, image, clip or million characters.
 - [How the AI model picks are made](${origin}/models/method/): the rule behind every pick and every mark, shown on real numbers, with the sources.
+- [Connect an assistant](${origin}/models/connect/): how to ask this encyclopedia from ChatGPT, Claude, Grok, Gemini or Claude Code. Free, read-only and without sign-in.
 - [Model comparisons](${origin}/compare/): every AI model comparison on this site, indexed by model. Published price, the independent Artificial Analysis score, and measured cost per finished task rather than price per million tokens.
 - [Contact](${origin}/contact/): a short brief form (four questions, it writes the email for you), a 30-minute call on the live calendar, email or LinkedIn.
 - [AI Espresso newsletter](${origin}/newsletter/): three AI changes that touch GTM work, every weekday morning, under three minutes. Free.
