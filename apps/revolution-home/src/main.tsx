@@ -113,8 +113,8 @@ function Me() {
   /* Safari plays no transparent webm, so the pointing clip also ships as HEVC with alpha (.mov) */
   const safari = /^((?!chrome|android).)*safari/i.test(navigator.userAgent);
   const can = /^[1-9]$/.test(v) && !calm && (!safari || v === '9');
-  /* me-9b: the first .mov had navy hidden under its transparent part, and it showed as a blue rim around him on an iPhone */
-  const clip = safari ? 'me-9b.mov' : `me-${v}.webm`;
+  /* Safari adds the colour under the transparent part to the background, so the .mov must hold premultiplied colour (black where he ends). Without it: a blue, then a white rim on an iPhone */
+  const clip = safari ? 'me-9c.mov' : `me-${v}.webm`;
   if (!can) return still;
   return (
     <span className={'me' + (ok ? ' is-on' : '')}>
