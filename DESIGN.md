@@ -73,6 +73,9 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
+- **2026-12-29, the lower half of the Library is pictures and tiles.** It was one long list beside a reader, half empty. The four
+  workflows show a part of their file (`data/file-pics.ts`, held to the files by a test). Prompts, repos and downloads are tiles
+  with a key, one line and one action. Not chosen: the reader, which put a wall of text next to the list.
 - **2026-12-29, a place on a list is drawn between its neighbours.** The place of a model for each job was a table of grey bars.
   The three best places are now pictures (`RankPicture.astro`): the model on its lime key, with the one above and the one below.
   The rest are one list: a white key with the job, who is first, and the place at the end of the row. `Compare` in an article puts the picked side first, on a raised card with

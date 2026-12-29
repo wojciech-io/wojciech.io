@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
-import { FILE_PICS } from '../../apps/revolution-home/src/file-pics';
+import { FILE_PICS } from '../../apps/revolution-home/src/data/file-pics';
 import { LEAD_MAGNETS } from '../data/leadMagnets';
 import { filePicture } from '../lib/filePictures';
 
-/** The Library shows a part of each workflow file. The words and numbers are typed in file-pics.tsx, so they are held to the file. */
+/** The Library shows a part of each workflow file. The words and numbers are typed in data/file-pics.ts, so they are held to the file. */
 const FILES: Record<string, string> = {
   'form-to-crm-handoff-audit': 'test-submission-sheet.csv',
   'review-gate-for-ai-crm-writes': 'review-gate-rules.md',
