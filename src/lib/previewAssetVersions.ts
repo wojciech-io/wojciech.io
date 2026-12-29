@@ -36,6 +36,12 @@ export function withVersion(path: string, query: string | undefined, version: st
 /** `css('motion.css')` / `js('carousel.js')` calls of the shared UI loader: the files it pulls in. */
 const LOADED_BY_SCRIPT = /\b(?:css|js)\(\s*'([\w.-]+\.(?:css|js))'\s*\)/g;
 
+/** The files a script loads at run time from its own directory, as paths inside the preview root. */
+export function siblingsLoadedBy(rel: string, code: string): string[] {
+  const names = [...code.matchAll(LOADED_BY_SCRIPT)].map((m) => m[1]);
+  return [...new Set(names)].sort().map((name) => posix.join(posix.dirname(rel), name));
+}
+
 function digest(parts: Buffer[]): string {
   const h = createHash('sha256');
   for (const part of parts) h.update(part);
@@ -51,10 +57,9 @@ export function versionOfFile(root: string, rel: string): string {
   const own = readFileSync(file);
   const parts = [own];
   if (rel.endsWith('.js')) {
-    const dir = posix.dirname(rel);
-    const loaded = [...own.toString('utf8').matchAll(LOADED_BY_SCRIPT)].map((m) => m[1]);
-    for (const name of [...new Set(loaded)].sort()) {
-      const sibling = join(root, dir, name);
+    for (const path of siblingsLoadedBy(rel, own.toString('utf8'))) {
+      const name = posix.basename(path);
+      const sibling = join(root, path);
       if (!existsSync(sibling)) {
         throw new Error(`previewAssetVersions: ${rel} loads ${name} but ${sibling} does not exist`);
       }
