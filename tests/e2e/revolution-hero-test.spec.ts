@@ -9,7 +9,7 @@ import { expectCookieless } from './consent-state';
 type Call = [string, Record<string, unknown>?];
 const KEY = 'wio-hero';
 const SELECTOR: Record<string, string> = { a: '#root .hero, #root .mhero', b: '#root .hb', c: '#root .hc' };
-const CLAIM: Record<string, RegExp> = { a: /Your CRM knows who wants to buy\.\s*Your reps\s+don’t yet\./, b: /You open your CRM\.\s*You know who to call\./, c: /A customer asks\.\s*The reply is ready\./ };
+const CLAIM: Record<string, RegExp> = { a: /^\s*(Your CRM knows who wants to buy\.\s*Your reps\s+don’t yet\.|Your CRM knows\.\s*Your reps\s+don’t\.)\s*$/, b: /You open your CRM\.\s*You know who to call\./, c: /A customer asks\.\s*The reply is ready\./ };
 
 const NAMES = ['start', 'optOut', 'trackPageViewed', 'trackCtaClicked', 'trackHeroViewed', 'trackNewsletterCtaClicked', 'trackOutboundClicked', 'trackArticleViewed', 'trackArticleScrollDepth', 'trackBookStep1Submitted', 'trackBookBooked'];
 const RECORDER = `const c = (window.__calls = window.__calls || []);\n${NAMES.map((n) => `export const ${n} = (p) => c.push(['${n}', p]);`).join('\n')}`;

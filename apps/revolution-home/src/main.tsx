@@ -377,9 +377,10 @@ function useGo(ref: RefObject<HTMLElement | null>) {
   useEffect(() => { if (calm()) return; return onBeat((b) => ref.current?.classList.toggle('is-go', b === 'point')); }, [ref]);
 }
 
-/* The same two sentences on a wide screen (one either side of him, line by line) and on a phone (one block, the breaks
-   are off): a translation is written once. */
+/* Wide screen: two sentences, one either side of him, line by line. Phone: the same claim in two short lines, centred over
+   him, the line under it says the rest. */
 const CLAIM = <><span className="head__l"><b>Your CRM <br />knows who <br />wants to buy.</b></span>{' '}<span className="head__r"><b>Your reps <br /><mark>don’t yet.</mark></b></span></>;
+const CLAIM_PHONE = <>Your CRM knows. <br />Your reps <mark>don’t.</mark></>;
 const CLAIM_SUB = <p className="hero__sub">I give them a call list every morning.</p>;
 
 /* phone: headline, then him in the grey room with the tools either side of his head, the prompt */
@@ -389,7 +390,7 @@ function PhoneHero() {
   return (
     <section className="mhero" ref={ref}>
       <PhoneNet />
-      <h1 className="mhead">{CLAIM}</h1>
+      <h1 className="mhead">{CLAIM_PHONE}</h1>
       {CLAIM_SUB}
       <div className="mphoto"><i className="hero__room" aria-hidden="true" /><i className="mphoto__arch" aria-hidden="true" /><Me /></div>
       <Prompt flow beat />
