@@ -1,35 +1,34 @@
 ---
 import '../styles/widgets.css';
+import { LOGOS } from '../logos';
 
 interface Props {
   labelA: string;
   labelB: string;
   tagA?: string;
   tagB?: string;
-  /** Emphasise the right-hand column (after). Default true. */
+  /** The side the article picks. It comes first, on a raised card, in full ink, with lime ticks and a lime key. */
+  pick?: 'a' | 'b';
+  /** Mark a picked side at all. Default true. */
   colorCode?: boolean;
   caption?: string;
 }
 
-const { labelA, labelB, tagA, tagB, colorCode = true, caption } = Astro.props;
+const { labelA, labelB, tagA, tagB, pick = 'b', colorCode = true, caption } = Astro.props;
+const both = [{ id: 'a', label: labelA, tag: tagA }, { id: 'b', label: labelB, tag: tagB }];
+const sides = colorCode && pick === 'b' ? both.reverse() : both;
 ---
 
 <figure class="w">
-  <div class="w-versus">
-    <section class="w-versus__side">
-      <p class="w-versus__label">
-        <span>{labelA}</span>
-        {tagA && <span class="w-versus__tag">{tagA}</span>}
-      </p>
-      <div class="w-versus__body"><slot name="a" /></div>
-    </section>
-    <section class="w-versus__side" data-emph={colorCode ? '' : undefined}>
-      <p class="w-versus__label">
-        <span>{labelB}</span>
-        {tagB && <span class="w-versus__tag">{tagB}</span>}
-      </p>
-      <div class="w-versus__body"><slot name="b" /></div>
-    </section>
+  <div class="w-pair">
+    {sides.map((s) => (
+      <section class="w-pair__side" data-pick={colorCode && pick === s.id ? '' : undefined}>
+        {LOGOS[s.label] && <span class="w-pair__key" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={LOGOS[s.label]} /></svg></span>}
+        <p class="w-pair__label">{s.label}</p>
+        {s.tag && <p class="w-pair__tag">{s.tag}</p>}
+        <div class="w-pair__body">{s.id === 'a' ? <slot name="a" /> : <slot name="b" />}</div>
+      </section>
+    ))}
   </div>
   {caption && <figcaption class="w-cap">{caption}</figcaption>}
 </figure>

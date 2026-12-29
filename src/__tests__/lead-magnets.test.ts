@@ -6,6 +6,7 @@ import { MAGNETS_BY_LANG } from '../data/leadMagnetsByLang';
 import { RESOURCES, RESOURCES_AR, localizedResources } from '../data/resources';
 import { NON_EN_LOCALES } from '../data/locale-codes';
 import { drawnCover } from '../lib/coverFiles';
+import { filePicture } from '../lib/filePictures';
 
 const PUBLIC_DIR = join(process.cwd(), 'public');
 /** English first, then every translation: the same rules hold for each. */
@@ -23,13 +24,6 @@ describe('lead magnets', () => {
       for (const file of magnet.files) {
         expect(existsSync(join(PUBLIC_DIR, file.href)), file.href).toBe(true);
       }
-    }
-  });
-
-  it('lists four to six points on what the reader gets', () => {
-    for (const magnet of ALL) {
-      expect(magnet.gets.length, magnet.slug).toBeGreaterThanOrEqual(4);
-      expect(magnet.gets.length, magnet.slug).toBeLessThanOrEqual(6);
     }
   });
 
@@ -58,11 +52,21 @@ describe('lead magnets', () => {
     const plain = (x: string) => x.replace(/[*“”"]/g, '').replace(/\s+/g, ' ');
     for (const magnet of ALL) {
       const text = plain(magnet.files.filter((f) => f.href.endsWith('.md')).map((f) => readFileSync(join(PUBLIC_DIR, f.href), 'utf8')).join('\n'));
-      expect(magnet.sample.items, magnet.slug).toHaveLength(3);
-      for (const item of magnet.sample.items) expect(text, magnet.slug).toContain(plain(item.t));
+      expect(magnet.points, magnet.slug).toHaveLength(3);
+      for (const point of magnet.points) expect(text, magnet.slug).toContain(plain(point));
       expect(drawnCover(magnet.cover), magnet.slug).not.toBeNull();
       expect(magnet.updated >= magnet.published, magnet.slug).toBe(true);
       expect(magnet.updated <= new Date().toISOString().slice(0, 10), magnet.slug).toBe(true);
+    }
+  });
+
+  it('has a picture for every file, with rows of that file', () => {
+    for (const magnet of ALL) {
+      for (const file of magnet.files) {
+        const pic = filePicture(magnet, file);
+        expect(pic.kind === 'points' ? pic.points.length : pic.rows.length, file.href).toBeGreaterThan(1);
+        expect(JSON.stringify(pic), file.href).not.toMatch(/undefined|NaN|\[\]/);
+      }
     }
   });
 
@@ -82,7 +86,6 @@ describe('lead magnets', () => {
       const en = LEAD_MAGNETS[i];
       expect(magnet.gated).toBe(en.gated);
       expect(magnet.files.map((f) => f.href), magnet.slug).toEqual(en.files.map((f) => f.href.replace('/downloads/', `/downloads/${lang}/`)));
-      expect(magnet.gets, magnet.slug).toHaveLength(en.gets.length);
       expect(magnet.related.map((r) => r.href), magnet.slug).toEqual(en.related.map((r) => `/${lang}${r.href}`));
       expect(magnet.title.length, magnet.slug).toBeLessThanOrEqual(60);
       expect(magnet.meta.title.length, magnet.slug).toBeLessThanOrEqual(60);

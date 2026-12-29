@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { roles } from '../../apps/revolution-home/src/data/about';
 import { COMPANIES, companyHref } from '../../apps/revolution-home/src/data/companies';
 import { LENSES } from '../../apps/revolution-home/src/data/lens';
-import { APP_SCREENS, CASE_COVERS, COMPANY_COVERS, nextPicture } from '../../apps/revolution-home/src/data/next-pictures';
+import { APP_SCENES, CASE_COVERS, COMPANY_COVERS, LIBRARY_SCENES, STEP_SCENES, nextPicture } from '../../apps/revolution-home/src/data/next-pictures';
 import { proofPicture } from '../../apps/revolution-home/src/data/proof-pictures';
 import notes from '../../apps/revolution-home/src/data/notes.json';
 import { SOLUTIONS } from '../../apps/revolution-home/src/data/solutions';
@@ -13,9 +13,12 @@ const h = join(process.cwd(), 'public/revolution/h');
 const files = (href: string) => {
   const p = nextPicture(href);
   if (!p) return [];
-  if (p.kind === 'cover') return ['', '-s', '-d', '-d-s'].map((v) => `covers/${p.id}${v}.webp`);
-  return ['', '-dark'].map((v) => `library/tools/${p.id}${v}.webp`);
+  return p.kind === 'cover' ? ['', '-s', '-d', '-d-s'].map((v) => `covers/${p.id}${v}.webp`) : [];
 };
+
+/** The drawings of the apps, by the name they have in the two files that draw them. */
+const drawings = ['app-cards', 'app-drawings'].map((f) => readFileSync(join(process.cwd(), `apps/revolution-home/src/${f}.tsx`), 'utf8')).join('\n');
+const drawn = (scene: string) => drawings.includes(`  ${scene}: <`) || drawings.includes(`  '${scene}': <`);
 
 /** Every card that leads on from a page shows a picture of the page it opens, in both themes. */
 describe('pictures on the next cards', () => {
@@ -34,11 +37,10 @@ describe('pictures on the next cards', () => {
     expect([...new Set(hrefs.filter((x) => !nextPicture(x)))]).toEqual([]);
   });
   it('leaves no proof without a picture that exists in both themes', () => {
-    const scenes = readFileSync(join(process.cwd(), 'apps/revolution-home/src/app-cards.tsx'), 'utf8');
     const missing = [...new Set(SOLUTIONS.flatMap((s) => s.proof.map((p) => p.href)))].filter((href) => {
       const p = proofPicture(href);
       if (!p) return true;
-      if (p.kind === 'app') return !scenes.includes(`  ${p.scene}: <`);
+      if (p.kind === 'app') return !drawn(p.scene);
       const all = ['', '-s', '-d', '-d-s'].map((v) => `covers/${p.id}${v}.webp`);
       return !all.every((f) => existsSync(join(h, f)));
     });
@@ -49,9 +51,11 @@ describe('pictures on the next cards', () => {
     const pics = Object.fromEntries([...home.matchAll(/slug: '([^']+)', pic: '([^']+)'/g)].map((m) => [m[1], m[2]]));
     expect(CASE_COVERS).toEqual({ ...pics, 'lifecycle-intervention-design': 'lifecycle-intervention-design' });
   });
-  it('uses the company and app pictures of their own pages', () => {
+  it('uses the company pictures of their own pages', () => {
     expect(Object.values(COMPANY_COVERS).sort()).toEqual(roles.map((r) => `work-${r.key}`).sort());
-    const library = readFileSync(join(process.cwd(), 'apps/revolution-home/src/data/library.json'), 'utf8');
-    expect(Object.values(APP_SCREENS).filter((f) => f !== 'adsai' && !library.includes(`tools/${f}.webp`))).toEqual([]);
+  });
+  it('has a drawing for every app, step, case and Library item that names one', () => {
+    const named = [...Object.values(APP_SCENES), ...Object.values(STEP_SCENES).flat(), ...Object.values(LIBRARY_SCENES), ...Object.values(LENSES).flatMap((l) => l.case.cards.map(([scene]) => scene))];
+    expect(named.filter((s) => !drawn(s))).toEqual([]);
   });
 });
