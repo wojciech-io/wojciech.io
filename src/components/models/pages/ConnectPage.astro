@@ -1,0 +1,107 @@
+---
+// /models/connect/ in every language: how to ask the encyclopedia from ChatGPT, Claude, Grok or Gemini. One pad with a key for
+// each assistant: the key that is pressed chooses the address, the buttons to press there, and the note under them.
+import Layout from '../../../layouts/Layout.astro';
+import pad from '../../../data/models-connect-pad.json';
+import { ASSISTANTS, CLAUDE_CODE, CONNECT, MCP_URL, PASTE } from '../../../data/models-connect';
+import { CHECKED } from '../../../data/models';
+import { SITE } from '../../../data/site';
+import { answersOf } from '../../../lib/connect';
+import { pageOf } from '../../../lib/media';
+import { coverOf } from '../../../lib/model-cover';
+import { LANG_META, fill, modelAlternates, type Lang } from '../../../lib/models-i18n';
+import { tFor } from '../../../lib/models-i18n-tables';
+import Marks from '../Marks.astro';
+import Sub from '../Sub.astro';
+import '../../../../apps/revolution-home/src/keys.css';
+import '../../../styles/insights.css';
+import '../../../styles/models.css';
+import '../../../styles/models-connect.css';
+
+interface Props { lang: Lang }
+const { lang } = Astro.props;
+const t = tFor(lang); const meta = LANG_META[lang]; const w = CONNECT[lang];
+const url = `${SITE.url}${t.path('/models/connect/')}`;
+const prompt = fill(w.prompt, { url: `${SITE.url}${t.path('/models/')}` });
+
+/* where a key is in the picture, as shares of it: x1, y1, x2, y2 */
+const box = (b: number[], p: 'w' | 'f') => [['l', b[0]], ['t', b[1]], ['w', b[2] - b[0]], ['h', b[3] - b[1]]].map(([k, v]) => `--${p}${k}:${(Number(v) * 100).toFixed(2)}%`).join(';');
+const pictures = (id: string) => [['lw', 'light-wide'], ['dw', 'dark-wide'], ['lp', 'light-phone'], ['dp', 'dark-phone']].map(([k, f]) => `--${k}:url(/models/connect/${f}-${id}.webp)`).join(';');
+
+/* three real answers, the ones the server gives to the same questions */
+const { photo, copy, a, b, c } = answersOf(t);
+/* the amount keeps its own direction inside an Arabic sentence */
+const price = (amount: string) => `${lang === 'ar' ? `\u2068${amount}\u2069` : amount} ${t(copy.unit)}`;
+const answers = [
+  { q: w.photos, p: a, big: a.amount, small: t(photo.unit) },
+  { q: w.landing, p: b, big: String(b.pts), small: fill(w.of100, { price: price(b.amount) }) },
+  { q: w.cheaper, p: c, big: String(c.pts), small: fill(w.of100, { price: price(c.amount) }) },
+].map((x) => ({ ...x, slug: pageOf(x.p.name), cover: coverOf({ slug: pageOf(x.p.name) ?? '', maker: x.p.maker }) }));
+
+const schema = [
+  { '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${url}#page`, headline: w.title, name: w.title, description: w.description, url, inLanguage: meta.html, isPartOf: { '@id': `${SITE.url}/#website` }, author: { '@id': `${SITE.url}/#person` } },
+];
+---
+
+<Layout title={w.title} description={w.description} canonical={t.path('/models/connect/')} alternates={modelAlternates('/models/connect/')} htmlLang={meta.html} dir={meta.dir} ogLocale={meta.og} ogImage="/og/pages/insights.png" schema={schema}>
+  <Marks />
+  <Sub at="connect" t={t} />
+  <noscript><style is:inline>.mc-go[hidden] { display: block !important; } .mc button { display: none !important; }</style></noscript>
+  <div class="m-pg mc" data-connect data-copied={w.copied} data-select={w.select}>
+    <h1 class="t-display mc-h">{w.h1}</h1>
+    <div class="mc-pad" role="tablist" aria-label={w.choose} dir="ltr">
+      {ASSISTANTS.map((s, i) => <i class:list={['mc-pic', { 'is-on': i === 0 }]} data-pic={s.id} style={pictures(s.id)} aria-hidden="true"></i>)}
+      {ASSISTANTS.map((s, i) => <button type="button" role="tab" id={`mc-t-${s.id}`} aria-controls={`mc-p-${s.id}`} aria-selected={String(i === 0)} tabindex={i === 0 ? 0 : -1} aria-label={s.name} title={s.name} data-to={s.id} style={`${box(pad.wide[s.id], 'w')};${box(pad.phone[s.id], 'f')}`}></button>)}
+    </div>
+    {ASSISTANTS.map((s, i) => { const ready = s.press.length === 0; return (
+      <section class="mc-go wrap" role="tabpanel" id={`mc-p-${s.id}`} aria-labelledby={`mc-t-${s.id}`} hidden={i !== 0}>
+        <div class="mc-bar">
+          {ready ? <strong>{w.promptName}</strong> : <code dir="ltr">{MCP_URL}</code>}
+          <button type="button" class="btnx btnx--lime" data-copy={ready ? prompt : MCP_URL}>{w.copy}</button>
+          <a class="btnx btnx--ink" href={s.href} target="_blank" rel="noopener" data-mp-cta={`Connect ${s.name}`} data-mp-location="models_connect">{fill(w.open, { name: s.name })}</a>
+        </div>
+        {ready ? <p class="mc-prompt">{prompt}</p> : <><p class="mc-then">{w.press}</p>
+          <ol class="mc-keys" dir="ltr">{s.press.map((k) => <li class:list={{ 'is-paste': k === PASTE }} dir="auto">{k === PASTE ? w.paste : k}</li>)}</ol></>}
+        <p class="mc-note">{w.note[s.id]}</p>
+      </section>
+    ); })}
+    <section class="mc-ask wrap">
+      <h2 class="t-h2">{w.ask}</h2>
+      <ul>{answers.map((x) => <li>
+        {x.cover && <i style={`--l:url(${x.cover}-light.webp);--d:url(${x.cover}-dark.webp)`} aria-hidden="true"></i>}
+        <div><h3>{x.q}</h3><p class="mc-fig"><b dir="ltr">{x.big}</b> <span>{x.small}</span></p><p class="mc-name">{x.slug ? <a href={t.path(`/models/${x.slug}/`)}>{x.p.name}</a> : x.p.name}</p></div>
+      </li>)}</ul>
+      <p class="mc-src">{fill(w.checked, { date: t.date(CHECKED) })} <a href={t.path('/models/method/')}>{t('Where the numbers come from')}</a></p>
+    </section>
+    <section class="mc-dev wrap" aria-label="Claude Code"><strong>Claude Code</strong><code dir="ltr">{CLAUDE_CODE}</code><button type="button" class="btnx btnx--ghost" data-copy={CLAUDE_CODE}>{w.copy}</button></section>
+    <p class="sr-only" role="status" data-said></p>
+  </div>
+</Layout>
+
+<script>
+  /* The keys of the pad: a click or an arrow key presses one, and the address remembers it. The copy buttons say when they are done. */
+  document.addEventListener('astro:page-load', () => {
+    const root = document.querySelector<HTMLElement>('[data-connect]'); if (!root) return;
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-to]')]; const said = root.querySelector<HTMLElement>('[data-said]');
+    const press = (id: string, focus = false) => {
+      if (!tabs.some((b) => b.dataset.to === id)) return;
+      for (const b of tabs) { const on = b.dataset.to === id; b.setAttribute('aria-selected', String(on)); b.tabIndex = on ? 0 : -1; if (on && focus) b.focus(); const under = document.getElementById(`mc-p-${b.dataset.to}`); if (under) under.hidden = !on; }
+      root.querySelectorAll<HTMLElement>('[data-pic]').forEach((p) => p.classList.toggle('is-on', p.dataset.pic === id));
+    };
+    const go = (id: string, focus = false) => { press(id, focus); history.replaceState(history.state, '', `#${id}`); };
+    tabs.forEach((b, i) => {
+      b.addEventListener('click', () => go(b.dataset.to!));
+      b.addEventListener('keydown', (e) => { const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key]; if (to === undefined) return; e.preventDefault(); go(tabs[(to + tabs.length) % tabs.length].dataset.to!, true); });
+    });
+    press(location.hash.slice(1));
+    /* the other three pictures come after the page, so the first one does not wait for them */
+    const rest = () => root.classList.add('is-ready'); if (document.readyState === 'complete') rest(); else window.addEventListener('load', rest, { once: true });
+    root.querySelectorAll<HTMLButtonElement>('[data-copy]').forEach((b) => {
+      const was = b.textContent!; let back = 0;
+      b.addEventListener('click', async () => {
+        let word = root.dataset.copied!; try { await navigator.clipboard.writeText(b.dataset.copy!); } catch { word = root.dataset.select!; }
+        b.textContent = word; if (said) said.textContent = word; clearTimeout(back); back = window.setTimeout(() => { b.textContent = was; if (said) said.textContent = ''; }, 2000);
+      });
+    });
+  });
+</script>

@@ -7,10 +7,10 @@ export const MORE_LANGS = ['de', 'es', 'it', 'dk', 'no', 'jp', 'ar'] as const;
 export const MORE_WORDS: Record<string, string[]> = {
   images: [
     'bild foto grafik illustration zeichnung portrat titelbild', // de
-    'imagen ilustrac grafic dibujo retrato portada icono', // es
-    'immagin illustraz disegn ritratt copertin icona', // it
-    'billede illustrat tegning portraet ikon', // dk
-    'bilde illustrasjon grafikk tegning portrett ikon', // no
+    'imagen =foto =fotos fotograf ilustrac grafic dibujo retrato portada icono', // es
+    'immagin =foto fotograf illustraz disegn ritratt copertin icona', // it
+    'billede =foto =fotos =fotoet fotograf illustrat tegning portraet ikon', // dk
+    'bilde =foto =fotos =fotoet fotograf illustrasjon grafikk tegning portrett ikon', // no
     '画像 写真 イラスト 絵 ロゴ グラフィック アイコン 表紙', // jp
     'صورة صور رسم شعار ايقونة غلاف', // ar
   ],
@@ -140,5 +140,7 @@ export const MORE_WEAK: Record<string, string[]> = {
 export const MORE_CHEAP = 'billig gunstig kostenlos =gratis barat econom economic gratuit 安 無料 رخيص مجاني ارخص';
 export const MORE_VALUE = 'preiswert alltag =diario =quotidiano hverdag 普段 يومي';
 export const MORE_BEST = '=beste =bester =bestes =mejor miglior =bedst =bedste =best 最高 最良 一番 افضل';
+/** Writing: next to a landing page it asks for the words of the page, not for the page. */
+export const MORE_WRITE = 'schreib verfass escrib redact scriv skriv 書く 書い 書き 書け يكتب اكتب كتابة';
 /** A whole launch in one word. */
 export const MORE_BUNDLES: Record<string, string[]> = { produktstart: ['copy', 'ads', 'video', 'frontend'], lanzamiento: ['copy', 'ads', 'video', 'frontend'], lancio: ['copy', 'ads', 'video', 'frontend'], lancering: ['copy', 'ads', 'video', 'frontend'], lansering: ['copy', 'ads', 'video', 'frontend'], kampagne: ['copy', 'ads', 'video'], campana: ['copy', 'ads', 'video'], campagna: ['copy', 'ads', 'video'], kampanje: ['copy', 'ads', 'video'] };
