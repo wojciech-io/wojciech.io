@@ -1,14 +1,14 @@
-/* The rendered scene under the title of a problem page: a still, and over it a film that plays once and ends on that same still.
+/* The rendered scene under the title of a problem page or of a company page (company.tsx): a still, and over it a film that plays once and ends on that same still.
    Two lines say what the film shows: the problem from the start, the fix when it happens. Without a film both stand there at once.
    Where a film will play, its first frame (<name>-<version>-0.webp) covers the still, so the ending is not shown before it.
-   Files: public/revolution/h/films/<name>-<version>.webp and .mp4; versions: l and d (16:9), lm and dm (phone, 4:5), light and dark.
+   Files: public/revolution/h/films/<name>-<version>.webp and .mp4; versions: l and d (16:9), lm and dm (phone, 4:5 or 3:5), light and dark.
    A film that is finished is added to data/films.ts; until then the still stands alone. Styles: .s-film in solutions.css. */
 import { useEffect, useRef, useState } from 'react';
-import { FILMS, LINES, type FilmVersion as Version } from './data/films';
+import { FILMS, FULL, LINES, type FilmVersion as Version } from './data/films';
 
 /* a window that is wider than 16:9 cuts the scene at the top or the bottom: the part that matters stays (default: the bottom) */
 const KEEP: Record<string, string> = { 'nobody-trusts-the-number': '46%', 'internal-tool': '20%' };
-const file = (name: string, v: Version, ext: string) => `/revolution/h/films/${name}-${v}.${ext}`;
+const file = (name: string, v: string, ext: string) => `/revolution/h/films/${name}-${v}.${ext}`;
 const PHONE = '(max-width: 759px)';
 
 const WIDE = ['l', 'd'] as const;
@@ -43,22 +43,23 @@ function Film({ src, at, onFix, onEnd }: { src: string; at: number; onFix: () =>
     onPlaying={() => set(true)} onTimeUpdate={(e) => { if (e.currentTarget.currentTime >= at) onFix(); }} onEnded={onEnd} onError={onEnd} />;
 }
 
-export function SceneFilm({ name }: { name: string }) {
+/* lines={false}: the page title stands on the scene and says it instead */
+export function SceneFilm({ name, lines = true }: { name: string; lines?: boolean }) {
   const v = useVersion(), films = FILMS[name] ?? [], line = LINES[name];
-  const film = v && v !== 'none' && films.includes(v) ? v : null;
+  const full = FULL.has(name), film = v && v !== 'none' && films.includes(v) ? v : null;
   const [step, set] = useState<{ v: Version; at: 'fix' | 'end' } | null>(null); // belongs to one version: another theme starts its own film
   const state = v === 'none' ? ' is-end' : film && step?.v === film ? ` is-${step.at}` : '';
   return (
     <div className={`s-film${state}`} data-films={films.join(' ')} style={KEEP[name] ? { ['--keep' as string]: KEEP[name] } : undefined}>
       {WIDE.map((t) => (
         <picture key={t} className={`s-film__${t}`}>
-          <source media={PHONE} srcSet={file(name, `${t}m`, 'webp')} width="1080" height="1350" />
-          <img src={file(name, t, 'webp')} alt="" width="1920" height="1080" loading={t === 'l' ? 'eager' : 'lazy'} />
+          <source media={PHONE} srcSet={file(name, `${t}m`, 'webp')} width="1080" height={full ? 1800 : 1350} />
+          <img src={file(name, t, 'webp')} srcSet={full ? `${file(name, t, 'webp')} 1920w, ${file(name, `${t}-2x`, 'webp')} 2880w` : undefined} sizes={full ? '100vw' : undefined} alt="" width="1920" height="1080" loading={t === 'l' ? 'eager' : 'lazy'} />
         </picture>
       ))}
       {films.map((f) => <img key={f} className={`s-film__0 s-film__0--${f}`} src={`/revolution/h/films/${name}-${f}-0.webp`} alt="" width="1600" height="900" loading="lazy" />)}
       {film && <Film key={film} src={file(name, film, 'mp4')} at={line.at} onFix={() => set((s) => (s?.v === film ? s : { v: film, at: 'fix' }))} onEnd={() => set({ v: film, at: 'end' })} />}
-      <div className="s-film__tx"><div className="wrap"><p>{line.problem}</p><p className="s-film__fix">{line.fix}</p></div></div>
+      {lines && <div className="s-film__tx"><div className="wrap"><p>{line.problem}</p><p className="s-film__fix">{line.fix}</p></div></div>}
     </div>
   );
 }

@@ -25,6 +25,8 @@ export interface Company {
   /** whose the numbers are, the numbers (a result also says what brought it, from the same cv.ts bullet), their source;
       `covers`: points of `did` the results already tell, left out beside them */
   stats?: { of: 'results' | 'scope' | 'promoted' | 'company'; items: [string, string, string?, [string, string]?][]; src?: [string, string]; covers?: string[] };
+  /** the brands that belonged to the company; `h` evens out the logos: a wordmark in capitals and one with a round badge */
+  brands?: { src: string; site: string; alt: string; h: number }[];
   /** names in `references` (about.ts), people who worked with me there */
   refs?: string[];
   /** label, title, address: at most two */
@@ -69,7 +71,7 @@ export const COMPANIES: Company[] = [
     description: 'Reporting on margin, checkout, product pages and search for two brands new to Nordic buyers.',
     sector: 'Nordic ecommerce',
     h1: 'An unknown brand loses at checkout',
-    lede: 'I ran Nordic growth for IVISKIN and Neatsvor. Both stores had to earn trust before more traffic was worth buying.',
+    lede: 'At Tekhuset I was responsible for two brands new to Nordic buyers: IVISKIN and Neatsvor.',
     stats: { of: 'results', items: [['+25%', 'conversion in the Nordic stores', 'Checkout, product pages, and tracking came first, then store tests.'], ['Top 3', 'in Nordic search results', 'IVISKIN and Neatsvor climbed into the top 3 and top 5.', ['LinkedIn', 'https://www.linkedin.com/in/wojciech-luszczynski/']]], src: ['wojciech.io/cv', 'https://wojciech.io/cv/'], covers: ['Checkout first', 'Search results'] },
     did: [
       ['Reporting on margin', 'I rebuilt the analytics so trading decisions start from ad spend, conversion and margin together.'],
@@ -77,6 +79,7 @@ export const COMPANIES: Company[] = [
       ['Search results', 'Top search positions grew across the Nordic stores.'],
       ['Two brands, one owner', 'I owned SEO, PPC, conversion, and merchandising for both brands.'],
     ],
+    brands: [{ src: '/revolution/h/img/iviskin.svg', site: 'https://iviskin.no', alt: 'IVISKIN', h: 21 }, { src: '/revolution/h/img/neatsvor.svg', site: 'https://neatsvor.no', alt: 'Neatsvor', h: 28 }],
     refs: ['Johanna Elise Adolfsen', 'Ida Sofie Fritzø Visnes'],
     read: [['Article', 'Selling into the Nordics when nobody there has heard of you', `${LIVE}nordic-market-entry-unknown-brand/`], ['Article', 'Find the ecommerce step worth testing', 'insights/find-ecommerce-friction.html']],
   },

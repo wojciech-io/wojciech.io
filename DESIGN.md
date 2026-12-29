@@ -73,6 +73,15 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
+- **2026-12-28, films outside the problem pages.** On a company page with a film (Tekhuset) the scene is the first screen. It
+  shows one lime object that rolls out from a row of grey ones; the wall is plain, so the title stands on its upper half with
+  one sentence under it. The title takes the size of the scale (`--fs-h1`) and is centred, a deliberate exception from the
+  left edge, because the object stands in the middle. Real brand logos lie on the boxes as raised lettering. The wall starts
+  and the floor ends in the colour of the page, and the film melts into its own last frame at double density. Below the scene
+  one line names the company with the role and period, and the brands that belonged to it. Models: Mercury, Superhuman, Ramp.
+  Turned down by the owner: a busy shop behind the title, a title with a size of its own, a large title over an empty right
+  half with the scene under it, and a narrow column beside the scene with a table of facts. In an article a scene is a figure
+  of the column width (`FilmFigure.astro`).
 - **2026-12-28, a model page opens on the key of its maker.** The flat mark on a lime tile read as a template. Now the mark is
   on a lime key that stands above the dark or white keys of the other makers (`scripts/model-covers.mjs`, `Cover.astro`), the
   way it is on the approved article covers. There are three angles, and models of one maker take them in turn. Not chosen:
@@ -85,10 +94,10 @@ Newest first. Add to this list when you reject something, so the next session do
   a stock-looking photo. "What I turn down" on Now is a gate: the three refused things stop at it and one lime piece of
   work goes through. Every picture has a light and a dark version. Certificates stand five in a row, and a school without
   a logo we may use gets a topic icon, not a letter.
-- **2026-12-28, the site icon runs out through the top edge.** The letter stays and its tall stroke now leaves the tile. On a
-  phone's home screen it is cut deep into lime porcelain, from the same numbers as the flat icon in a tab. Up to 64px it
-  stays flat, because a render turns to mud there. Not chosen: the letter as a lime dish on a black saucer, and three
-  rising steps dipped in lime.
+- **2026-12-28, the site icon runs out through the top edge.** The letter stays and its tall stroke now leaves the tile. It is
+  flat at every size. Turned down: the same letter cut into lime porcelain on a phone's home screen (live for a few hours, the
+  owner had it removed), the same letter as foam in the AI Espresso cup, the letter as a lime dish on a black saucer, and
+  three rising steps dipped in lime.
 - **2026-12-28, two lines on every film.** Without words nobody could tell what a scene stands for. Now one line names the
   problem from the start and a second one names the fix at the second the film shows it (`LINES` in `data/films.ts`). Both are
   page text in the site font, on the page colour that fades into the scene: bottom left on a wide window, at the top on a
@@ -138,6 +147,18 @@ Newest first. Add to this list when you reject something, so the next session do
   or ornament parts two sections. Every gap is one `--section`. Every section heading on Home has the lime marker on its
   last words and no small label above it. The only small label left is the product name inside the AI Wrapped panel. The
   dark theme keeps the same parts with `--paper` and `--paper-2`.
+- **2026-12-28, Apps I built is four cards with one piece of each app.** The owner called the window with tabs old and
+  out of step with the tiles of What is broken. ChatGPT, Gemini and Claude each drew the section from one brief,
+  against Cursor, Raycast, Supabase, Vercel, Stripe, Ramp, Clay and Attio, and the owner chose the ChatGPT one. A card
+  is a cover with one piece of the interface standing in the light, then the mark, the name, the state, what the app
+  does and one link. The whole card opens the demo (`app-cards.tsx`). The cover shows the sample data of the demo
+  itself, in ink, greys and lime, and the section says it is sample data. The card under the pointer or the keyboard
+  comes forward and the other three dim. On a phone the cards are one row to swipe. AI Systems shows the same cards,
+  taken from the prerendered Home (`src/lib/homeApps.ts`). Rejected: real screenshots at an angle, which were too
+  small to read and brought the colours of each app onto the page, and a grid of two wide and two narrow cards with
+  drawn panels that ran into each other. The Library keeps the window as the cover of an app (`apps.tsx`).
+  In the tiles of What is broken the row of the big figure is now as high in every tile, so the name of the measure
+  and the figure of today stand on one line across the row.
 - **2026-12-28, What is broken is six tiles, and the one under the pointer comes forward.** The owner saw the list
   with a stage built and turned it down the same day: a stage half the page wide read as a second page beside the
   list, and he asked for tiles where the one he points at grows and the rest blur. A tile is set like a plan of Pick a
