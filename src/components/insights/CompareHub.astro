@@ -9,7 +9,9 @@ import { getLocaleFromPath } from '../../data/uiStrings';
 import { chromeHref } from '../../data/chrome';
 import { insightLocaleLabels, insightSlug, readTime, type InsightLocale, type InsightPost } from '../../lib/insights';
 import { comparisonOf } from '../../lib/insightIndex';
-import { COMPARE_SOURCES, countOf, finding, groupEntries, hubChangedOn, hubPosts, modelGroups, VENDOR_ORDER, type CompareLabels } from '../../lib/compare';
+import { MAKERS } from '../../data/models';
+import { MAKER_MARK } from '../../data/model-marks';
+import { byVendor, COMPARE_SOURCES, countOf, finding, groupEntries, hubChangedOn, hubPosts, modelGroups, VENDOR_ORDER, type CompareLabels } from '../../lib/compare';
 
 interface Props {
   /** The articles this page links to, all in one language. */
@@ -44,6 +46,11 @@ const vendorRank = (v: string) => {
 const current = groups
   .filter((g) => g.current)
   .sort((a, b) => vendorRank(a.vendor) - vendorRank(b.vendor) || b.posts.length - a.posts.length);
+/** One entry per maker, in the order above. A maker without a mark gets the first letter of its name. */
+const makers = byVendor(current).map(({ vendor, groups }) => {
+  const id = Object.keys(MAKERS).find((key) => MAKERS[key].name === vendor || MAKERS[key].name.startsWith(`${vendor} `));
+  return { vendor, groups, mark: id ? MAKER_MARK[id] : undefined };
+});
 const past = groups.filter((g) => !g.current);
 const day = (d: Date) => d.toLocaleDateString(intl, { day: '2-digit', month: 'short', year: 'numeric' });
 ---
@@ -68,14 +75,23 @@ const day = (d: Date) => d.toLocaleDateString(intl, { day: '2-digit', month: 'sh
         <h2 id="by-model-heading" class="t-h2">{t.byModel}</h2>
         <p>{t.byModelLead}</p>
       </div>
-      <div class="cmp-grid">
-        {current.map((group) => (
-          <div class="panel panel--pad">
-            <h3>{group.model}</h3>
-            <p class="kick">{group.vendor} · {countOf(t, group.posts.length, intl)}</p>
+      <div class="cmp-dir">
+        {makers.map(({ vendor, groups, mark }) => (
+          <div class="cmp-mk">
+            <span class="cmp-key" aria-hidden="true">
+              <svg viewBox="0 0 24 24">{mark ? <path d={mark} fill="currentColor" /> : <text x="12" y="18.2" text-anchor="middle" font-size="18" font-weight="600" fill="currentColor">{vendor[0]}</text>}</svg>
+            </span>
             <ul>
-              {groupEntries(group, day).map(({ post, label, note }) => (
-                <li><a href={href(post)}><i>vs</i> <span><Title text={label} />{note && <small> {note}</small>}</span></a></li>
+              {groups.map((group) => (
+                <li class="cmp-mk__row">
+                  <h3>{group.model}</h3>
+                  <p class="kick">{vendor} · {countOf(t, group.posts.length, intl)}</p>
+                  <ul>
+                    {groupEntries(group, day).map(({ post, label, note }) => (
+                      <li><a href={href(post)}><i>vs</i> <span><Title text={label} />{note && <small> {note}</small>}</span></a></li>
+                    ))}
+                  </ul>
+                </li>
               ))}
             </ul>
           </div>

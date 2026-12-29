@@ -586,6 +586,17 @@ export const COMPARE_SOURCES = [
   { name: 'Google', what: 'sourcePrices', href: 'https://aistudio.google.com/docs/pricing' },
 ] as const;
 
+/** The model groups gathered under their makers, in the order they come in. */
+export function byVendor(groups: ModelGroup[]): { vendor: string; groups: ModelGroup[] }[] {
+  const out = new Map<string, ModelGroup[]>();
+  for (const group of groups) {
+    const list = out.get(group.vendor);
+    if (list) list.push(group);
+    else out.set(group.vendor, [group]);
+  }
+  return [...out.entries()].map(([vendor, list]) => ({ vendor, groups: list }));
+}
+
 export interface GroupEntry {
   post: Post;
   label: string;
