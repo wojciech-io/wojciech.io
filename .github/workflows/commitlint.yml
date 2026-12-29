@@ -23,9 +23,24 @@ jobs:
   commitlint:
     name: Validate conventional commits
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      # A runner sometimes hangs on fetching the code, which normally takes 10 to 20
+      # seconds: twice on 29.12.2026, each time until somebody restarted it by hand.
+      # So the first try is bounded and a new connection gets a second one; if that
+      # fails too, the job fails. src/__tests__/checkout-retry.test.ts keeps the pair.
+      - name: Check out the code
+        id: checkout
+        continue-on-error: true
+        timeout-minutes: 2
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+
+      - name: Check out the code again
+        if: steps.checkout.outcome != 'success'
+        timeout-minutes: 5
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 0
 
