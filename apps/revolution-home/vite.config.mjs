@@ -1,6 +1,7 @@
 // Builds the new Home of the /revolution/ preview (React, the reviewed home-a prototype) into public/, before
 // `astro build` copies it. public/revolution/index.html and the other pages carry the prerendered markup
 // (scripts/prerender.mjs) and load assets/home/home.js, which takes the page over. The output is not committed.
+import { homeReads } from "./scripts/home-reads.ts"
 import { defineConfig } from "vite"
 import react from "@vitejs/plugin-react"
 import { fileURLToPath } from "node:url"
@@ -47,7 +48,7 @@ export default defineConfig({
   envPrefix: ['VITE_', 'PUBLIC_'],
   envDir: path('../..'),
   plugins: [react(), cssWhitespaceOnly()],
-  define: { __DEMO_VERSIONS__: JSON.stringify(demoVersions) },
+  define: { __HOME_READS__: JSON.stringify(homeReads(path("../.."))), __DEMO_VERSIONS__: JSON.stringify(demoVersions) },
   build: {
     outDir: path("../../public/revolution/assets/home"),
     emptyOutDir: true,

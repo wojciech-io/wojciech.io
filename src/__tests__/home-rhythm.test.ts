@@ -115,8 +115,10 @@ describe('What is broken, Read more and the stops of the Home (28.12.2026)', () 
   });
 
   it('shows AI Espresso once: Read more is three articles and a way to the rest', () => {
-    const reads = main.slice(main.indexOf('const READS'), main.indexOf('function End'));
-    expect(reads).toMatch(/const READS: Post\[\] = \[latest\[0\], latest\[1\], latest\[2\]\]/);
+    const reads = main.slice(main.indexOf('function Reads'), main.indexOf('function End'));
+    expect(reads).toContain('posts={__HOME_READS__}');
+    expect(reads).toContain("href={R('insights.html')}");
+    expect(read(src, 'reads.tsx')).toContain('className="reads__more"');
     expect(reads).not.toMatch(/newsletter|AI Espresso<|library\.html/);
     expect(reads).toContain("mp('insights.html', 'reads')");
   });
@@ -214,19 +216,18 @@ describe('People on the Home', () => {
   const people = read(src, 'people.tsx');
   const sections = read(src, 'home-sections.css');
 
-  it('fills the third column with everyone else and links to all of them', () => {
-    expect(people).toMatch(/className="hs-person hs-person--more" href="about\.html#references"/);
-    expect(people).toMatch(/\$\{more\} more people I worked with/);
-    expect(rule(sections, '.hs-people')).toMatch(/repeat\(3, minmax\(0, 1fr\)\)/);
-    expect(rule(sections, '.hs-people')).not.toMatch(/max-width/);
-    // grey faces, so eight colour photos do not outshout the two quotes
-    expect(rule(sections, '.hs-person .hs-faces img')).toMatch(/filter: grayscale\(1\)/);
+  it('stacks all voices in one cell and keeps the remaining references in the selector', () => {
+    expect(people).toContain('href="about.html#references"');
+    expect(people).toContain('${more} more people I worked with');
+    expect(rule(sections, '.hs-voices')).toContain('display: grid');
+    expect(rule(sections, '.hs-person')).toContain('grid-area: 1 / 1');
+    expect(rule(sections, '.hs-person[aria-hidden="true"]')).toContain('visibility: hidden');
+    expect(rule(sections, '.hs-selector img')).toContain('filter: grayscale(1)');
   });
 
-  it('sets the English quotes left to right, on the right edge of an Arabic card', () => {
-    // the quotes stay English in every language; in an RTL page the quotation marks and the full stop would land on the wrong sides
-    expect(people).toMatch(/<blockquote lang="en" dir="ltr">“\{p\.text\}”<\/blockquote>/);
-    expect(sections).toMatch(/^\[dir="rtl"\] \.hs-person blockquote\[dir="ltr"\] \{ text-align: right; \}$/m);
+  it('keeps the original left to right on the right edge of an Arabic page', () => {
+    expect(people).toContain('lang="en" dir="ltr">“{p.text}”');
+    expect(rule(sections, '[dir="rtl"] .hs-person blockquote[dir="ltr"]')).toContain('text-align: right');
   });
 
   it('lets a section heading take the whole row', () => {

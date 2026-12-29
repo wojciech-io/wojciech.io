@@ -173,7 +173,8 @@ function attrSegments(html: string, node: Node, out: Segment[]): void {
 }
 
 function walk(html: string, node: Node, out: Segment[]): void {
-  if (node.type !== 'el') return;
+  // Match the React translator: these nodes already contain the locale's own content.
+  if (node.type !== 'el' || node.attrs.some((a) => a.name === 'data-own')) return;
   if (node.name !== '#root') attrSegments(html, node, out);
   if (RAW_TEXT.has(node.name)) return;
   if (node.name !== '#root' && ownText(html, node) && inlineOnly(node)) {
@@ -222,7 +223,7 @@ export function segmentsOf(html: string): Segment[] {
 function bareTextsOf(html: string): Array<{ start: number; end: number }> {
   const out: Array<{ start: number; end: number }> = [];
   const visit = (node: Node) => {
-    if (node.type !== 'el' || RAW_TEXT.has(node.name)) return;
+    if (node.type !== 'el' || RAW_TEXT.has(node.name) || node.attrs.some((a) => a.name === 'data-own')) return;
     if (node.name !== '#root' && ownText(html, node) && inlineOnly(node)) return;
     for (const c of node.children) {
       if (c.type !== 'text') visit(c);
