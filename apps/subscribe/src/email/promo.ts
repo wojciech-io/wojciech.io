@@ -48,7 +48,7 @@ const T = {
 } as const;
 
 /** Words on the black card keep their own light colours: no class, so a dark theme has nothing to turn. */
-const light = (html: string, o: { size: number; lh: number; weight?: number; color: string; top?: number; track?: string; lang?: string; tag?: string }) =>
+export const light = (html: string, o: { size: number; lh: number; weight?: number; color: string; top?: number; track?: string; lang?: string; tag?: string }) =>
   `<${o.tag ?? 'p'}${o.lang ? ` lang="${o.lang}"` : ''} style="margin:${o.top ?? 0}px 0 0;font-family:${FONT};font-size:${o.size}px;line-height:${o.lh}px;font-weight:${o.weight ?? 400};${o.track ? `letter-spacing:${o.track};` : ''}color:${o.color};">${html}</${o.tag ?? 'p'}>`;
 
 const day = (date: string, lang: Lang) => new Intl.DateTimeFormat(T[lang].locale, { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`));

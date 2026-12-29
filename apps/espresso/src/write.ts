@@ -9,6 +9,7 @@ import Anthropic from '@anthropic-ai/sdk';
 import { parseIssue, type Issue } from '../../subscribe/src/email/issue.ts';
 import { TOPICS, type Lang } from '../../subscribe/src/email/topics.ts';
 import type { Item } from './feeds.ts';
+import { connectFor } from './connect.ts';
 import { resourcesFor } from './resources.ts';
 
 export const MODEL = 'claude-opus-5-5';
@@ -211,8 +212,9 @@ function edition(raw: Raw | undefined, lang: Lang, date: string, materials: Mate
   if (empty.length) say(`empty words: ${empty.join(', ')}`);
   if (/!/.test(all)) say('an exclamation mark');
   if (lead === null || signals.includes(null)) return null;
+  const connect = connectFor(lang, date);
   try {
-    return parseIssue({ lang, date, title: raw.title, preheader: raw.preheader, lead, signals, ...(watch ? { watch } : {}), resources: resourcesFor(lang, date) });
+    return parseIssue({ lang, date, title: raw.title, preheader: raw.preheader, lead, signals, ...(watch ? { watch } : {}), resources: resourcesFor(lang, date), ...(connect ? { connect } : {}) });
   } catch (e) {
     say(e instanceof Error ? e.message : 'could not be read');
     return null;

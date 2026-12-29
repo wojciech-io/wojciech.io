@@ -6,8 +6,8 @@ import { coverFile } from '../../apps/revolution-home/src/data/cover-file';
  * image of its frontmatter, so nothing on a list is ever without a picture. */
 const DIR = '/revolution/h/covers';
 
-/** The three cards on Resources carry a cover too, under these ids. */
-export const RESOURCE_COVERS = ['resource-page-optimizer', 'resource-claude-md', 'resource-newsletter'];
+/** Four cards on Resources carry a cover too, under these ids. */
+export const RESOURCE_COVERS = ['resource-page-optimizer', 'resource-claude-md', 'resource-newsletter', 'resource-connect'];
 
 /** Covers of the site's own pages: the problem list on Solutions and "Read more" on the Home. */
 export const PAGE_COVERS = [

@@ -47,6 +47,9 @@ Fields worth knowing:
 - `watch`: a video. For a YouTube address the card shows the video's own thumbnail; `poster` sets another picture.
 - `podcast`: the latest episode, with `title`, `url`, `date`, `length` and `cover`. The cover is the `thumbnail_url`
   of `https://open.spotify.com/oembed?url=<episode address>`. Left out, the card shows the show.
+- `connect`: the banner of the model ranking (`connect.ts`): `pad`, or `photos` and `copy` with `model`, `maker`, `price` and
+  `points`. The daily Worker adds it on Wednesdays, the three in turn (`apps/espresso/src/connect.ts`). The pictures come from
+  `scripts/gen-connect-promo.mjs`.
 - `consult`: other words for the call card; left out, the standing ones.
 
 The HTML holds two placeholders the sender fills in per reader: `{{UNSUBSCRIBE_URL}}` and `{{PREFERENCES_URL}}`. The
