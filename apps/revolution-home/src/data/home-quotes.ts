@@ -12,7 +12,7 @@ type Translations = Record<Exclude<PreviewLocaleKey, 'en'>, string>;
 
 export const quotes: Record<typeof ON_HOME[number], Translations> = {
   'Daniel Kajak': {
-    pl: '„W danych zawsze jest w najwyższej formie: każdy raport trafia w punkt i można założyć, że już szuka odpowiedzi, co stoi za każdą liczbą. Najbardziej wyróżnia go to, jak dobrze zgrywa się z naszym zespołem sprzedaży.”',
+    pl: '„W danych zawsze jest w najwyższej formie: każdy raport trafia w punkt i można się założyć, że już szuka odpowiedzi, co stoi za każdą liczbą. Najbardziej wyróżnia go to, jak dobrze zgrywa się z naszym zespołem sprzedaży.”',
     de: '„Wenn es um Daten geht, ist er immer in Bestform. Jeder Bericht trifft ins Schwarze und Sie können sicher sein, dass er bereits den Gründen hinter jeder Zahl nachgeht. Besonders fällt auf, wie gut er sich mit unserem Vertriebsteam abstimmt.“',
     es: '«Cuando se trata de datos, siempre está en plena forma. Cada informe da en el clavo y puedes apostar a que ya está investigando el porqué de cada cifra. Lo que más destaca es lo bien que se coordina con nuestro equipo de ventas.»',
     it: '«Quando si tratta di dati, è sempre al meglio. Ogni report centra il punto e puoi scommettere che sta già cercando di capire il perché di ogni numero. Quello che spicca di più è la sua sintonia con il nostro team di vendita.»',
