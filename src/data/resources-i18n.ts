@@ -50,7 +50,6 @@ export const RESOURCES_COPY: Record<LocaleKey, ResourcesPageCopy> = {
       ['So bauen Sie einen GTM-Agenten mit Claude Code', 'Das Outbound-System hinter dem Ordner, Schicht für Schicht: CLAUDE.md, Datentools, Memory-Dateien und fünf Skills, inklusive der Kosten pro Durchlauf.', 'Anleitung lesen'],
       ['AI-Tools, die ich nutze oder wieder gestrichen habe', 'Tools aus Kundenprojekten und eigenen Produkten in vier Schichten: Denken, Ausführen, Recherche und CRM. Oft hilft die Liste der gestrichenen Tools am meisten.', 'Liste lesen'],
       ['Apps, die ich gebaut und veröffentlicht habe', 'Spendra, Relora, ein Buchungssystem für Camper, NotchCue für macOS und ein paar kleinere Tools. Klicken Sie ein Projekt an, um Oberfläche und Aufbau zu sehen.', 'Arbeiten ansehen'],
-      ['AI Espresso: der Newsletter', 'Drei AI-Meldungen, die den Alltag in Vertrieb und Marketing verändern, jeden Werktag morgens im Postfach. In unter drei Minuten gelesen.', 'Abonnieren'],
     ],
   },
   dk: {
@@ -79,7 +78,6 @@ export const RESOURCES_COPY: Record<LocaleKey, ResourcesPageCopy> = {
       ['Sådan bygger du en GTM-agent med Claude Code', 'Outbound-systemet bag mappen, lag for lag: CLAUDE.md, dataværktøjer, hukommelsesfiler og fem skills. Med prisen på én kørsel.', 'Læs guiden'],
       ['AI-værktøjer, jeg bruger, og dem, jeg droppede', 'Værktøjer fra kundearbejde og egne produkter i fire lag: ræsonnement, udførelse, research og CRM. Listen over dem, jeg droppede, er ofte den mest nyttige.', 'Læs listen'],
       ['Apps, jeg har bygget og udgivet', 'Spendra, Relora, et bookingsystem til autocampere, NotchCue til macOS og nogle mindre værktøjer. Åbn en af dem for at se skærmbilleder, og hvordan den er bygget.', 'Se arbejdet'],
-      ['AI Espresso: nyhedsbrevet', 'Tre AI-nyheder, der ændrer arbejdet i salg og marketing, i din indbakke hver hverdagsmorgen. Det tager under tre minutter at læse.', 'Tilmeld dig'],
     ],
   },
   no: {
@@ -108,7 +106,6 @@ export const RESOURCES_COPY: Record<LocaleKey, ResourcesPageCopy> = {
       ['Slik bygger du en GTM-agent med Claude Code', 'Outbound-systemet bak mappen, lag for lag: CLAUDE.md, dataverktøy, minnefiler og fem skills. Du ser også hva én kjøring koster.', 'Les guiden'],
       ['AI-verktøyene jeg bruker, og de jeg droppet', 'Verktøy fra kundearbeid og egne produkter i fire lag: resonnering, utførelse, research og CRM. Listen over dem jeg droppet er ofte den nyttigste.', 'Les listen'],
       ['Apper jeg har bygget og lansert', 'Spendra, Relora, et bookingsystem for bobiler, NotchCue for macOS og noen små verktøy. Åpne en av dem for å se skjermbilder og hvordan den er bygget.', 'Se arbeidet'],
-      ['AI Espresso: nyhetsbrevet', 'Tre AI-nyheter for salg og marked i innboksen din hver ukedagsmorgen. Det tar under tre minutter å lese.', 'Meld deg på'],
     ],
   },
   jp: {
@@ -137,7 +134,6 @@ export const RESOURCES_COPY: Record<LocaleKey, ResourcesPageCopy> = {
       ['Claude CodeでGTMエージェントを作る方法', '無料フォルダーの元になったアウトバウンドの仕組みを、CLAUDE.md、データツール、記憶ファイル、5つのスキルの順に解説します。1回の実行費用も載せています。', 'ガイドを読む'],
       ['使っているAIツールと、やめたAIツール', '顧客の仕事と自社製品で使うツールを、推論、実行、調査、CRMの4層で紹介します。やめたツールの一覧のほうが役に立つこともあります。', '一覧を読む'],
       ['開発して公開したアプリ', 'Spendra、Relora、キャンピングカーの予約システム、macOS用のNotchCueなどの小さなツールを紹介しています。各ページで画面と作り方を見られます。', '制作物を見る'],
-      ['AI Espresso: ニュースレター', '営業とマーケティングの実務に効くAIニュースを3本、平日の朝にメールで届けます。3分で読めます。', '登録する'],
     ],
   },
   it: {
@@ -166,7 +162,6 @@ export const RESOURCES_COPY: Record<LocaleKey, ResourcesPageCopy> = {
       ['Come costruire un agente GTM con Claude Code', 'Il sistema outbound dietro la cartella, strato per strato: CLAUDE.md, strumenti per i dati, file di memoria e cinque skill. Con il costo di ogni esecuzione.', 'Leggi la guida'],
       ['Gli strumenti AI che uso e quelli che ho scartato', 'Quelli che uso con i clienti e nei miei prodotti, in quattro livelli: ragionamento, esecuzione, ricerca e CRM. La lista di quelli che non uso più è spesso la più utile.', 'Leggi l’elenco'],
       ['App che ho costruito e pubblicato', 'Spendra, Relora, un sistema di prenotazione camper, NotchCue per macOS e qualche piccola utility. Aprine una per vedere le schermate e come è fatta.', 'Guarda i lavori'],
-      ['AI Espresso: la newsletter', 'Tre notizie AI che cambiano il lavoro in vendite e marketing, nella tua casella ogni mattina dal lunedì al venerdì. La leggi in meno di tre minuti.', 'Iscriviti'],
     ],
   },
   es: {
@@ -195,7 +190,6 @@ export const RESOURCES_COPY: Record<LocaleKey, ResourcesPageCopy> = {
       ['Cómo construir un agente GTM con Claude Code', 'El sistema de outbound que hay detrás de la carpeta, capa por capa: CLAUDE.md, herramientas de datos, archivos de memoria y cinco skills. Incluye el coste de cada ejecución.', 'Lee la guía'],
       ['Las herramientas de IA que uso y las que dejé', 'Las que uso con clientes y en mis productos, en cuatro capas: razonamiento, ejecución, investigación y CRM. La lista de las que dejé suele ser la más útil.', 'Lee la lista'],
       ['Apps que he construido y publicado', 'Spendra, Relora, un motor de reservas de campers, NotchCue para macOS y varias utilidades. Abre una para ver sus pantallas y cómo se hizo.', 'Ver los trabajos'],
-      ['AI Espresso: la newsletter', 'Tres noticias de IA que afectan a ventas y marketing, cada mañana laborable en tu correo. Se lee en menos de tres minutos.', 'Suscríbete'],
     ],
   },
   pl: {
@@ -224,7 +218,6 @@ export const RESOURCES_COPY: Record<LocaleKey, ResourcesPageCopy> = {
       ['Jak zbudować agenta GTM w Claude Code', 'System, na którym powstał darmowy folder, warstwa po warstwie: CLAUDE.md, narzędzia do danych, pliki pamięci i pięć umiejętności. Podaję też koszt jednego uruchomienia.', 'Czytaj poradnik'],
       ['Narzędzia AI, których używam, i te, z których zrezygnowałem', 'Narzędzia z pracy dla klientów i z moich produktów w czterech warstwach: rozumowanie, wykonanie, research i CRM. Lista tych, które wyleciały, bywa ciekawsza.', 'Zobacz listę'],
       ['Aplikacje, które zbudowałem i wydałem', 'Spendra, Relora, system rezerwacji kamperów, NotchCue na macOS i kilka małych narzędzi. Otwórz dowolną, żeby zobaczyć ekrany i przeczytać, jak powstała.', 'Zobacz prace'],
-      ['AI Espresso: newsletter', 'W każdy roboczy poranek trzy wiadomości o tym, jak AI zmienia pracę sprzedaży i marketingu. Przeczytasz w niecałe trzy minuty.', 'Zapisz się'],
     ],
   },
 };

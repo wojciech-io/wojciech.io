@@ -89,7 +89,7 @@ export function usesOf(m: MediaModel, t: T = EN): { job: Job; text: string }[] {
 }
 
 /** When to take another model: the best result when this one is not it, and a cheaper one that holds up. Every reason is a number from the list. */
-export interface Instead { model: MediaModel; title: string; text: string }
+export interface Instead { model: MediaModel; title: string; text: string; label: string; mine: string; value: string }
 export function insteadOf(m: MediaModel, t: T = EN): Instead[] {
   const main = spotsOf(m, t)[0]; if (!main) return [];
   const job = main.job; const all = picks(job, undefined, t); const best = all.find((p) => p.role === 'best'); const out: Instead[] = [];
@@ -97,14 +97,16 @@ export function insteadOf(m: MediaModel, t: T = EN): Instead[] {
   /* the best result, when it is more than a gap too small to call ahead of this one */
   if (best && best.name !== m.name && best.pts - main.pts > LEVEL) {
     out.push({ model: mediaOf(best.name)!, title: t('For the best result, take {name}', { name: best.name }),
-      text: t('{n} of 100 where this one has {mine}, at {price}. In a vote between the two, {name} wins {wins} times in 100.', { n: best.pts, mine: main.pts, price: priced(best), name: best.name, wins: winsOf100(best.score, main.score) }) });
+      text: t('It wins {wins} votes in 100 against {name}, at {price}.', { wins: winsOf100(best.score, main.score), name: m.name, price: priced(best) }),
+      label: t('Points of 100'), mine: String(main.pts), value: String(best.pts) });
   }
   /* the cheapest pick that still holds up and costs a third less or more: a few cents either way is no reason to switch */
   const cheaper = [...all].reverse().find((p) => p.name !== m.name && p.name !== best?.name && main.cost / p.cost >= 1.5);
   if (cheaper) {
     const x = main.cost / cheaper.cost;
     out.push({ model: mediaOf(cheaper.name)!, title: t('To spend less, take {name}', { name: cheaper.name }),
-      text: t('{price}, {x}× cheaper, with {n} of 100 where this one has {mine}.', { price: priced(cheaper), x: x >= 10 ? String(Math.round(x)) : t.num(x, 1), n: cheaper.pts, mine: main.pts }) });
+      text: t('{x}× cheaper, with {n} of 100 where this one has {mine}.', { x: x >= 10 ? String(Math.round(x)) : t.num(x, 1), n: cheaper.pts, mine: main.pts }),
+      label: t(priceLabel[m.kind]), mine: money(main.cost, t.lang), value: money(cheaper.cost, t.lang) });
   }
   return out.filter((x) => x.model);
 }

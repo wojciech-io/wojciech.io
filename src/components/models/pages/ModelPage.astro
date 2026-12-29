@@ -16,6 +16,7 @@ import Marks from '../Marks.astro';
 import Cover from '../Cover.astro';
 import Sub from '../Sub.astro';
 import JobIcon from '../JobIcon.astro';
+import PairPicture from '../PairPicture.astro';
 import RankPicture from '../RankPicture.astro';
 import Articles from '../Articles.astro';
 import Prompt from '../Prompt.astro';
@@ -32,6 +33,8 @@ const jobs = jobsOf(m.name); const arts = articlesFor(posts, [m.name], 6);
 const gone = m.retired && t('{maker} retired it from its API on {day}.', { maker: makerName(m.maker), day: t.date(m.retired) });
 const text = about(m, t); if (gone) { text.good = ''; text.bad = ''; }
 const written = modelText(m, lang); const more = gone ? undefined : written; const instead = more?.instead && MODELS.find((x) => x.name === more.instead!.model);
+/* the job where the other model stands highest above this one: its place there is what the picture shows */
+const mine = jobsOf(m.name); const gain = instead && jobsOf(instead.name).flatMap((j) => { const own = mine.find((x) => x.job.id === j.job.id); return own && j.rank < own.rank ? [{ job: j.job, rank: j.rank, mine: own.rank }] : []; })[0];
 /* a retired model keeps its questions: they say that it is gone and what replaced it. The data carries exactly what the page shows. */
 const faq = written?.faq ?? [];
 const made = JOBS.filter((j) => j.output?.model === m.name);
@@ -81,7 +84,7 @@ const schema = [
       <div class="m-use">{more.use.map((p) => <article><div><h3 class="t-h3">{p.title}</h3><p>{p.text}</p></div>{p.prompt && <Prompt text={p.prompt} t={t} tip={p.tip} maker={m.maker} />}</article>)}</div></section>}
     {more && (more.skip.length > 0 || instead) && <section class="pg-sec"><h2 class="t-h2">{t('When to take another model')}</h2>
       <dl class="m-about">{more.skip.map((p) => <div><dt>{p.title}</dt><dd>{p.text}</dd></div>)}</dl>
-      {instead && <a class="m-inst" href={t.path(`/models/${instead.slug}/`)}><svg viewBox="0 0 24 24" aria-hidden="true"><use href={`#mk-${instead.maker}`}></use></svg><span><b>{t('Take {name} instead', { name: instead.name })}</b>{more.instead!.text}</span></a>}</section>}
+      {instead && <div class="dw-two"><a href={t.path(`/models/${instead.slug}/`)}>{gain && <PairPicture label={t(gain.job.name)} mine={{ maker: m.maker, name: m.name, value: `#${gain.mine}` }} other={{ maker: instead.maker, name: instead.name, value: `#${gain.rank}` }} />}<span><b class="dw-two__h">{t('Take {name} instead', { name: instead.name })}</b><span class="dw-two__p">{more.instead!.text}</span></span></a></div>}</section>}
     {!more?.use.length && (text.good || text.bad) && <section class="pg-sec"><h2 class="t-h2">{t('When to use it')}</h2>
       <dl class="m-about">{text.good && <div><dt>{t('Good for')}</dt><dd>{text.good}</dd></div>}{text.bad && <div><dt>{t('Think twice')}</dt><dd>{text.bad}</dd></div>}</dl></section>}
     {jobs.length > 0 && <section class="pg-sec"><h2 class="t-h2">{t('Its place for each job')}</h2>

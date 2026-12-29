@@ -1,0 +1,16 @@
+---
+// Two models set against each other on one number, drawn: this one small and grey, the one to take instead on the lime key
+// of its maker. `label` says what the number is. The values come from the lists, so the picture changes when they do.
+import '../../styles/drawings.css';
+
+interface One { maker: string; name: string; value: string }
+interface Props { label: string; mine: One; other: One }
+const { label, mine, other } = Astro.props;
+const long = other.name.length + other.value.length * 1.5 > 24;
+---
+
+<div class="dw" aria-hidden="true"><div class="dw__s dw-rk dw-pair">
+  <small>{label}</small>
+  <p class="dw__p"><span><svg viewBox="0 0 24 24"><use href={`#mk-${mine.maker}`}></use></svg></span><b dir="ltr">{mine.name}</b><i dir="ltr">{mine.value}</i></p>
+  <p class:list={['dw__p is-me', long && 'is-long']}><span><svg viewBox="0 0 24 24"><use href={`#mk-${other.maker}`}></use></svg></span><b dir="ltr">{other.name}</b><i dir="ltr">{other.value}</i></p>
+</div></div>
