@@ -11,7 +11,8 @@ import { jobsOf, money, tokens } from './models';
 import type { Lang } from './models-i18n';
 import { fill, typed, type Filled } from './model-slots';
 
-interface Piece { title: string; text: string; prompt?: string }
+/** A tip is one sentence on how to ask: it stands under the prompt of a use and leaves alone when it no longer holds. */
+interface Piece { title: string; text: string; prompt?: string; tip?: string }
 export interface ModelText { lead: string; use: Piece[]; skip: Piece[]; instead?: { model: string; text: string }; faq: { q: string; a: string }[]; meta: string }
 export interface JobText { choose: string; checks: string[]; prompts: string[]; meta: string }
 
@@ -49,7 +50,7 @@ export function say(template: string, m: Model, also: Model[] = []): Filled {
 export function modelText(m: Model, lang: Lang): (Partial<Pick<ModelText, 'lead' | 'meta' | 'instead'>> & Pick<ModelText, 'use' | 'skip' | 'faq'>) | undefined {
   const x = TEXTS.models[m.slug]?.[lang]; if (!x) return undefined;
   const one = (s: string) => say(s, m).text; const other = MODELS.find((o) => o.name === x.instead?.model && !o.retired);
-  const piece = (p: Piece) => { const text = one(p.text); return text === undefined ? [] : [{ ...p, text }]; };
+  const piece = ({ tip, ...p }: Piece) => { const text = one(p.text); const said = tip === undefined ? undefined : one(tip); return text === undefined ? [] : [{ ...p, text, ...(said !== undefined && { tip: said }) }]; };
   const lead = one(x.lead); const meta = one(x.meta); const instead = x.instead && other ? say(x.instead.text, m, [other]).text : undefined;
   return {
     ...(lead !== undefined && { lead }), ...(meta !== undefined && { meta }), ...(instead !== undefined && { instead: { model: x.instead!.model, text: instead } }),
@@ -69,7 +70,7 @@ export function leftOut(): { model: string; lang: Lang; part: string; why: strin
       const other = MODELS.find((o) => o.name === x.instead?.model && !o.retired);
       const check = (part: string, text: string, also: Model[] = []) => { const r = say(text, m, also); if (r.why) out.push({ model: m.slug, lang, part, why: r.why }); };
       check('lead', x.lead); check('meta', x.meta); if (x.instead) other ? check('instead', x.instead.text, [other]) : out.push({ model: m.slug, lang, part: 'instead', why: `${x.instead.model} is not offered` });
-      x.use.forEach((p, i) => check(`use ${i + 1}`, p.text)); x.skip.forEach((p, i) => check(`skip ${i + 1}`, p.text));
+      x.use.forEach((p, i) => { check(`use ${i + 1}`, p.text); if (p.tip) check(`use ${i + 1} tip`, p.tip); }); x.skip.forEach((p, i) => check(`skip ${i + 1}`, p.text));
       x.faq.forEach((f, i) => { check(`faq ${i + 1} question`, f.q); check(`faq ${i + 1} answer`, f.a); });
     }
   }
