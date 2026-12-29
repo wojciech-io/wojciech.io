@@ -1,6 +1,7 @@
 /* The six problem pages (solutions/<slug>.html) and their index (solutions.html). Content: data/solutions.ts.
    Built from the parts of the other inner pages (q-* in pages3.css); what is new is in solutions.css (s-*). */
 import './solutions.css';
+import { AppCover } from './app-cards';
 import { Cover } from './covers';
 import { NextPic } from './next-card';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
@@ -12,6 +13,8 @@ import { Ph } from './ph';
 import { Closing } from './closing';
 import { SceneFilm } from './scene-film';
 import { SixBlocks } from './six-blocks';
+import { proofPicture } from './data/proof-pictures';
+import { hasReasonArt, ReasonArt } from './reason-art';
 
 /* phone: a title this short would leave the second line empty (solutions.css) */
 const CUT: Record<string, string> = { 'crm-is-a-mess': '7em', 'nobody-trusts-the-number': '7em', 'ad-budget-leaks': '8.3em' };
@@ -85,12 +88,20 @@ function Screen({ s }: { s: Solution }) {
   );
 }
 
+/* the picture names nothing the words do not say, so it is decoration */
+function ProofPic({ href }: { href: string }) {
+  const p = proofPicture(href);
+  if (!p) return null;
+  if (p.kind === 'app') return <AppCover k={p.scene} className="s-pp s-pp--app" />;
+  return <Cover id={p.id} className="s-pp" sizes="(max-width: 599px) 92vw, (max-width: 899px) 46vw, 440px" />;
+}
 function ProofCard({ p, i }: { p: ProofItem; i: number }) {
   return (
-    <a className="q-relc s-proofc" href={p.href} {...ext(p.href)} style={{ ['--i' as string]: i }}>
-      <small>{p.kind === p.status ? p.kind : `${p.kind} · ${p.status}`}</small>
+    <a className="s-proofc" href={p.href} {...ext(p.href)} style={{ ['--i' as string]: i + 1 }}>
+      <ProofPic href={p.href} />
       <b>{p.title}</b>
       <span>{p.line}</span>
+      <small>{p.kind === p.status ? p.kind : `${p.kind} · ${p.status}`}</small>
     </a>
   );
 }
@@ -141,7 +152,7 @@ export function SolutionPage() {
       <In className="wrap q-sec">
         <div className="sec__top q-top"><h2 className="h2">{s.where.h}</h2></div>
         {s.where.items
-          ? <div className="q-steps"><ol>{s.where.items.map(([t, d], i) => <li key={t} style={{ ['--i' as string]: i }}><span className="num">{String(i + 1).padStart(2, '0')}</span><b>{t}</b><p>{d}</p></li>)}</ol></div>
+          ? <div className={`q-steps${hasReasonArt(s.slug) ? ' s-why' : ''}`}><ol>{s.where.items.map(([t, d], i) => <li key={t} style={{ ['--i' as string]: i }}><ReasonArt slug={s.slug} i={i} /><span className="num">{String(i + 1).padStart(2, '0')}</span><b>{t}</b><p>{d}</p></li>)}</ol></div>
           : <p className="s-stm">{s.where.x}</p>}
       </In>
 
@@ -149,9 +160,10 @@ export function SolutionPage() {
         <div className="q-sec__l"><p className="q-kick">The system</p><h2 className="h2">{s.builds.h}</h2><Screen s={s} /></div>
         <ol className="s-builds">{s.builds.items.map((x, i) => <li key={x} style={{ ['--i' as string]: i }}><span className="num">{String(i + 1).padStart(2, '0')}</span>{x}</li>)}</ol>
         <div className="s-proof">
-          <p className="q-kick">Proof</p>
-          <p className="q-p">Each case and app shows its status. Screens run on sample data.</p>
-          <div className={`q-rel__grid s-fill s-fill--${s.proof.length}`}>{s.proof.map((p, i) => <ProofCard key={p.href} p={p} i={i} />)}</div>
+          <div className={`s-pgrid s-pgrid--${s.proof.length}`}>
+            <div className="s-proof__h"><h2 className="h2"><mark>Proof</mark></h2><p>Each case and app shows its status. Screens run on sample data.</p></div>
+            {s.proof.map((p, i) => <ProofCard key={p.href} p={p} i={i} />)}
+          </div>
         </div>
       </In>
 

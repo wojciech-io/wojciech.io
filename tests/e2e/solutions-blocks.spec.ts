@@ -49,6 +49,8 @@ for (const lang of ['', 'de/', 'es/', 'jp/', 'ar/']) for (const size of [{ width
 // A sticky left column once slid over the Proof block, which sits below it in the same grid.
 for (const slug of ['leads-go-cold', 'ad-budget-leaks', 'funnel-drops', 'nobody-trusts-the-number', 'crm-is-a-mess', 'internal-tool']) {
   test(`the product screen never covers Proof (${slug})`, async ({ page }) => {
+    // 44 frames at three times the pixels: Safari on the CI machine needs 18 to 26 s for any of these pages
+    test.setTimeout(60_000);
     await page.setViewportSize({ width: 1440, height: 900 });
     await page.route(/^https?:\/\/(?!127\.0\.0\.1|localhost)/, (r) => r.abort());
     await page.goto(`/solutions/${slug}/`);
