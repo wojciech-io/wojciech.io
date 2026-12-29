@@ -14,7 +14,7 @@ featured: false
 draft: false
 tldr:
   - "Nischenmärkte sind bei Buchungen schlecht versorgt, weil allgemeine Plattformen den Aufwand an der falschen Stelle treiben"
-  - "Die wichtigste Erkenntnis: Campingplätze brauchen Kalender, Preise und eine Bestätigung per SMS. Mehr zählt zum Start nicht"
+  - "Campingplatzbetreiber brauchen einen Kalender, Preise und eine Bestätigung per SMS. Mehr zählt zum Start nicht"
   - "Zuerst fürs Handy gebaut, denn über 80% der Campingplatz-Suchen laufen mobil, oft direkt an der Schranke"
   - "Verdient wird über eine Gebühr pro Buchung statt über ein Abo. So wollen beide Seiten dasselbe"
 locale: "de"
@@ -28,27 +28,27 @@ faq:
     a: "In meinen Tests wurden 94% der SMS innerhalb von 2 Minuten geöffnet, gegenüber 34% der E-Mails innerhalb von 10 Minuten. Das zählt, wenn in der Nachricht der Torcode und die Stellplatznummer stehen."
 ---
 
-Der polnische Markt für Zelt- und Wohnmobilplätze hatte ein Problem: Gebucht wird meist am Telefon oder über einen Eintrag bei booking.com, der den Betreiber 15 bis 18% pro Reservierung kostet. Beides ist nicht gut.
+In Polen werden Zelt- und Wohnmobilplätze meist am Telefon oder über einen Eintrag bei booking.com gebucht, der den Betreiber 15 bis 18% pro Reservierung kostet. Beides ist nicht gut.
 
-Buchungen am Telefon bedeuten entgangenen Umsatz (keine Anfragen spät am Abend, nicht auffindbar, kein Zusatzverkauf). [Booking.com](https://www.booking.com/) funktioniert für Hotels. Für einen Campingplatz mit 40 Stellplätzen, einem Picknicktisch und einer Komposttoilette ist es teuer und viel zu groß.
+Bei telefonischen Buchungen entgeht den Betreibern Umsatz, weil sie spätabends Anfragen verpassen, über die Suche nicht gefunden werden und keine Zusatzleistungen anbieten können. [Booking.com](https://www.booking.com/) funktioniert für Hotels, ist aber für einen Campingplatz mit 40 Stellplätzen, einem Picknicktisch und einer Komposttoilette zu teuer und viel zu aufwendig.
 
 Also habe ich genau für diese Lücke ein eigenes Buchungssystem gebaut.
 
 ## Die Vorgaben, die das Produkt geprägt haben
 
-**Die Betreiber sind keine Technikleute.** Die Verwaltung musste auf einem Samsung Galaxy mit Chrome im WLAN eines Campingplatzes laufen. Kein Einführungsgespräch, keine Hilfeseiten, kein Budget für Schulungen. Die Oberfläche musste sich selbst erklären.
+**Die Betreiber sind keine Technikleute.** Die Verwaltung musste auf einem Samsung Galaxy mit Chrome im WLAN eines Campingplatzes laufen. Da es weder ein Einführungsgespräch noch Hilfeseiten oder ein Budget für Schulungen gab, musste sich die Oberfläche selbst erklären.
 
-**Gäste buchen am Handy.** Die alte Website des ersten Betreibers kam laut Statistik auf 82% mobile Zugriffe. Die Buchung musste mit einem Daumen gehen: Daten wählen, Stellplatz wählen, zahlen, fertig. Ohne Benutzerkonto.
+**Gäste buchen am Handy.** Die alte Website des ersten Betreibers kam laut Statistik auf 82% mobile Zugriffe. Gäste mussten mit einem Daumen den Zeitraum und einen Stellplatz auswählen und anschließend bezahlen können, ohne ein Benutzerkonto anzulegen.
 
 **Die Preise sind unregelmäßig.** Es gibt Wochenendpreise, Hochsaisonpreise, Frühbucherrabatte, Last-Minute-Preise und je nach Betreiber Preise pro Stellplatz oder pro Person. Allgemeine Buchungssysteme machen das entweder zu simpel oder zu kompliziert. Ich habe eine flexible Preismatrix gebaut, die 80% der Fälle abdeckt und sich ohne Doktortitel einrichten lässt.
 
 ## Technische Entscheidungen
 
 <Tabs labels={["Backend", "Zahlungen", "Benachrichtigungen", "Verwaltung"]}>
-  <Fragment slot="0">Postgres mit einem einfachen Modell für die Verfügbarkeit: Stellplätze, gesperrte Tage, Reservierungen. Die zentrale Prüfung ist eine schlichte Abfrage auf überlappende Zeiträume. Das ist Absicht, denn sie muss schnell und richtig sein, nicht raffiniert.</Fragment>
-  <Fragment slot="1">[Stripe](https://stripe.com/), nicht Przelewy24 oder PayU. Für Entwickler ist das angenehmer, und bei Touristen zählt, dass ausländische Karten funktionieren. Polnische Karten nimmt Stripe problemlos an.</Fragment>
-  <Fragment slot="2">SMS über [Twilio](https://www.twilio.com/). Im Test wurden 34% der Bestätigungen per E-Mail innerhalb von 10 Minuten geöffnet. Bei SMS waren es 94% innerhalb von 2 Minuten. Bei einer Buchungsbestätigung mit Torcode und Platznummer macht das im Betrieb einen Unterschied.</Fragment>
-  <Fragment slot="3">Einfache Oberfläche zum Anlegen und Bearbeiten, mit einem Kalender für die Verfügbarkeit. Am meisten genutzt werden die Ankünfte von heute, der Kalender dieser Woche und die Preise. Alles andere ist Nebensache.</Fragment>
+  <Fragment slot="0">Ich habe in Postgres ein einfaches Modell für die Verfügbarkeit verwendet, das Stellplätze, gesperrte Tage und Reservierungen abbildet. Im Kern prüft eine Abfrage, ob sich Zeiträume überschneiden. Ich habe sie einfach gehalten, weil sie schnell korrekte Ergebnisse liefern muss.</Fragment>
+  <Fragment slot="1">Ich habe mich für [Stripe](https://stripe.com/) statt für Przelewy24 oder PayU entschieden. Für Entwickler ist das angenehmer, und bei Touristen zählt, dass ausländische Karten funktionieren. Polnische Karten nimmt Stripe problemlos an.</Fragment>
+  <Fragment slot="2">Für den SMS-Versand habe ich [Twilio](https://www.twilio.com/) verwendet. Im Test wurden 34% der Bestätigungen per E-Mail innerhalb von 10 Minuten geöffnet, bei SMS waren es 94% innerhalb von 2 Minuten. Bei einer Buchungsbestätigung mit Torcode und Platznummer macht das einen Unterschied.</Fragment>
+  <Fragment slot="3">Über eine einfache Verwaltungsoberfläche können die Betreiber Einträge anlegen, ansehen, bearbeiten und löschen. Ein Kalender zeigt die Verfügbarkeit an. Am häufigsten nutzen die Betreiber die Übersicht der heutigen Ankünfte, den Kalender für die laufende Woche und die Preiseinstellungen. Die übrigen Funktionen spielen eine untergeordnete Rolle.</Fragment>
 </Tabs>
 
 ## Was ich ändern würde
@@ -60,13 +60,13 @@ Richtig wäre von Anfang an eine Anzahlung gewesen: ein kleiner Betrag online, d
 ## Was die Nische lehrt
 
 <KeyTakeaway title="Nische heißt nicht klein">
-Nischenmärkte sind keine kleinen Märkte. Camping wächst in Polen, und bei der Buchung klafft eine echte Lücke. Der Markt ist nicht winzig, er wird nur nicht bedient. Richtig ist es, weniger zu machen, das aber gut. Eine Plattform für eine Nische kann drei Dinge hervorragend beherrschen und gewinnen, weil die Alternativen dreißig Dinge mittelmäßig machen.
+Nischenmärkte sind keine kleinen Märkte. Camping wächst in Polen, und bei der Buchung klafft eine echte Lücke. Der Markt ist groß genug, wird aber bisher nicht bedient. Es lohnt sich, weniger zu machen, das aber gut. Eine Nischenplattform kann sich durchsetzen, wenn sie drei Dinge sehr gut macht und die Alternativen dreißig Dinge nur passabel erledigen.
 </KeyTakeaway>
 
 <BeforeAfter
   label="Wie sich das Bezahlen entwickelt hat"
-  before={{ title: "Volle Vorauszahlung", body: "Mehr Verbindlichkeit, weniger Conversion. Polnische Campinggäste sind es gewohnt, bei der Ankunft zu zahlen. Stornierungen liefen sauber, aber es kamen wenige Buchungen." }}
-  after={{ title: "Anzahlung + Rest bei Ankunft", body: "Kleine Anzahlung online, der Rest vor Ort. Mehr Conversion, etwas Stornorisiko, aber im Betrieb für beide Seiten besser. Das hätte es vom ersten Tag an geben sollen." }}
+  before={{ title: "Volle Vorauszahlung", body: "Die volle Vorauszahlung war ein stärkeres Zeichen für Vertrauen, allerdings war die Conversion niedriger. Polnische Campinggäste sind es gewohnt, bei der Ankunft zu zahlen. Stornierungen liefen sauber, aber es kamen wenige Buchungen." }}
+  after={{ title: "Anzahlung + Rest bei Ankunft", body: "Die Gäste leisten online eine kleine Anzahlung und zahlen den Rest vor Ort. Damit stieg die Conversion, und trotz eines geringen Stornorisikos war die Abwicklung für beide Seiten einfacher. Das hätte ich von Anfang an einbauen sollen." }}
 />
 
 ---
