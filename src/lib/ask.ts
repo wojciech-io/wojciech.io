@@ -2,7 +2,7 @@
 // it answers at once, costs nothing and always picks from the same public scores as the rest of the page.
 import { JOBS, MODELS, type Job, type Model } from '../data/models';
 import { BUNDLES, SAY, WEAK, WORDS } from '../data/model-takes';
-import { MORE_BEST, MORE_BUNDLES, MORE_CHEAP, MORE_LANGS, MORE_VALUE, MORE_WEAK, MORE_WORDS } from '../data/model-words';
+import { MORE_BEST, MORE_BUNDLES, MORE_CHEAP, MORE_LANGS, MORE_VALUE, MORE_WEAK, MORE_WORDS, MORE_WRITE } from '../data/model-words';
 import { EN, type T } from './models-i18n';
 
 export interface Ask { jobs: Job[]; lead?: 'best' | 'value' | 'cheap'; makers: string[]; models: Model[] }
@@ -17,13 +17,17 @@ const MAKER_WORD: Record<string, string> = { claude: 'anthropic', anthropic: 'an
 const CHEAP = 'cheap =free afford inexpensive tani najtan darmo';
 const VALUE = '=value everyday =daily reasonabl oplacal';
 const BEST = '=best top-notch najleps';
+const WRITE = 'writ =wrote napis =pisze =pisac';
+const LANDING = plain('landing ランディング هبوط');
+/* somebody who names the language of the page wants it built, whatever the verb */
+const BUILT = '=html =css =react javascript typescript';
 
 /** The word lists of a language: English and Polish for every page, and the language of the page on top. */
 function lists(lang: T['lang']) {
   const i = (MORE_LANGS as readonly string[]).indexOf(lang); const more = (x: Record<string, string[]>) => Object.fromEntries(Object.entries(x).map(([k, v]) => [k, plain(v[i])]));
-  if (i < 0) return { words: WORDS, weak: WEAK, cheap: CHEAP, value: VALUE, best: BEST, bundles: BUNDLES };
+  if (i < 0) return { words: WORDS, weak: WEAK, cheap: CHEAP, value: VALUE, best: BEST, write: WRITE, bundles: BUNDLES };
   const add = (a: Record<string, string>, b: Record<string, string>) => Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map((k) => [k, [a[k], b[k]].filter(Boolean).join(' ')]));
-  return { words: add(WORDS, more(MORE_WORDS)), weak: add(WEAK, more(MORE_WEAK)), cheap: `${CHEAP} ${plain(MORE_CHEAP)}`, value: `${VALUE} ${plain(MORE_VALUE)}`, best: `${BEST} ${plain(MORE_BEST)}`, bundles: { ...BUNDLES, ...MORE_BUNDLES } };
+  return { words: add(WORDS, more(MORE_WORDS)), weak: add(WEAK, more(MORE_WEAK)), cheap: `${CHEAP} ${plain(MORE_CHEAP)}`, value: `${VALUE} ${plain(MORE_VALUE)}`, best: `${BEST} ${plain(MORE_BEST)}`, write: `${WRITE} ${plain(MORE_WRITE)}`, bundles: { ...BUNDLES, ...MORE_BUNDLES } };
 }
 
 const alias = (m: Model) => { const n = plain(m.name); const x = [n, n.replace(/^(claude|gemini) /, '')]; return [...x, ...x.map((y) => y.replace(/-/g, ' '))]; };
@@ -43,6 +47,9 @@ export function understand(text: string, t: T = EN): Ask {
   const said = t.lang === 'en' ? [] : SAY.filter((s) => line.includes(` ${split(t(s.text)).join(' ')} `)).flatMap((s) => s.jobs);
   let ids = [...new Set([...said, ...find(L.words)])];
   if (!ids.length) { const b = Object.keys(L.bundles).find((w) => tokens.some((x) => x.startsWith(w))); ids = b ? L.bundles[b] : find(L.weak).slice(0, 1); }
+  /* "who writes my landing page" is about its words first, and the page after them */
+  const has = (list: string) => tokens.some((x) => hits(list, x, line));
+  if (!said.length && ids.length === 1 && ids[0] === 'frontend' && has(L.write) && has(LANDING) && !has(BUILT)) ids = ['copy', 'frontend'];
   const makers = [...new Set(tokens.flatMap((x, i) => (MAKER_WORD[x] && !(x === 'google' && /^ads?$/.test(tokens[i + 1] ?? '')) ? [MAKER_WORD[x]] : [])))];
   return {
     jobs: ids.slice(0, 4).map((id) => JOBS.find((j) => j.id === id)!),

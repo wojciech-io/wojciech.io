@@ -6,9 +6,9 @@ import pad from '../../../data/models-connect-pad.json';
 import { ASSISTANTS, CLAUDE_CODE, CONNECT, MCP_URL, PASTE } from '../../../data/models-connect';
 import { CHECKED } from '../../../data/models';
 import { SITE } from '../../../data/site';
-import { jobOf, pageOf } from '../../../lib/media';
+import { answersOf } from '../../../lib/connect';
+import { pageOf } from '../../../lib/media';
 import { coverOf } from '../../../lib/model-cover';
-import { picks } from '../../../lib/models';
 import { LANG_META, fill, modelAlternates, type Lang } from '../../../lib/models-i18n';
 import { tFor } from '../../../lib/models-i18n-tables';
 import Marks from '../Marks.astro';
@@ -28,10 +28,8 @@ const prompt = fill(w.prompt, { url: `${SITE.url}${t.path('/models/')}` });
 const box = (b: number[], p: 'w' | 'f') => [['l', b[0]], ['t', b[1]], ['w', b[2] - b[0]], ['h', b[3] - b[1]]].map(([k, v]) => `--${p}${k}:${(Number(v) * 100).toFixed(2)}%`).join(';');
 const pictures = (id: string) => [['lw', 'light-wide'], ['dw', 'dark-wide'], ['lp', 'light-phone'], ['dp', 'dark-phone']].map(([k, f]) => `--${k}:url(/models/connect/${f}-${id}.webp)`).join(';');
 
-/* three real answers, read from the data of the encyclopedia */
-const photo = jobOf('images'), copy = jobOf('copy');
-const cheap = (list: ReturnType<typeof picks>) => list.find((p) => p.role === 'cheap') ?? list[list.length - 1];
-const [a, b, c] = [cheap(picks(photo, undefined, t)), picks(copy, undefined, t)[0], picks(copy, undefined, t).find((p) => p.role === 'value') ?? cheap(picks(copy, undefined, t))];
+/* three real answers, the ones the server gives to the same questions */
+const { photo, copy, a, b, c } = answersOf(t);
 /* the amount keeps its own direction inside an Arabic sentence */
 const price = (amount: string) => `${lang === 'ar' ? `\u2068${amount}\u2069` : amount} ${t(copy.unit)}`;
 const answers = [

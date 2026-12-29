@@ -2,7 +2,10 @@ import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
 import { ASSISTANTS, CONNECT, MCP_URL, PASTE, type Words } from '../data/models-connect';
 import pad from '../data/models-connect-pad.json';
-import { MODEL_LANGS } from '../lib/models-i18n';
+import { understand } from '../lib/ask';
+import { answersOf } from '../lib/connect';
+import { MODEL_LANGS, type Lang } from '../lib/models-i18n';
+import { tFor } from '../lib/models-i18n-tables';
 
 // /models/connect/: the words in nine languages, the buttons to press, and the pictures of the pad.
 const flat = (w: Words): string[] => Object.values(w).flatMap((v: string | Record<string, string>) => (typeof v === 'string' ? [v] : Object.values(v)));
@@ -31,5 +34,14 @@ describe('the assistants', () => {
   });
   it('point at sources that exist', () => {
     for (const f of ['scripts/render-connect-pad.py', 'scripts/connect-pad-web.mjs']) { expect(existsSync(f)).toBe(true); expect(readFileSync(f, 'utf8')).not.toMatch(/\/Users\//); }
+  });
+});
+
+describe('the questions on the tiles', () => {
+  it.each(['en', ...MODEL_LANGS] as Lang[])('%s: are read as the jobs the tiles answer', (lang) => {
+    const t = tFor(lang); const w = CONNECT[lang]; const { photo, copy, a, b, c } = answersOf(t);
+    expect(understand(w.photos, t)).toMatchObject({ jobs: [{ id: photo.id }], lead: 'cheap' });
+    expect(understand(w.landing, t).jobs[0].id).toBe(copy.id); expect(understand(w.landing, t).lead).toBeUndefined();
+    expect(a.role).toBe('cheap'); expect(b.role).toBe('best'); expect(c.cost).toBeLessThan(b.cost);
   });
 });

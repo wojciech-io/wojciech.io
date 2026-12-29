@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { JOBS } from '../data/models';
 import { SAY, TAKES } from '../data/model-takes';
 import { suggest, understand } from '../lib/ask';
+import { tFor } from '../lib/models-i18n-tables';
 import { offered, picks, ranking, winsOf100 } from '../lib/models';
 
 const jobs = (t: string) => understand(t).jobs.map((j) => j.id);
@@ -12,6 +13,11 @@ describe('what somebody needs', () => {
     ['prezentację dla zarządu', ['slides']], ['grafikę do reklamy', ['images', 'ads']], ['napisać książkę', ['stories']], ['analiza finansowa w excelu', ['finance']],
     ['a booking app', ['frontend']], ['google ads', ['ads']], ['a campaign', ['copy', 'ads', 'video']], ['website copy', ['frontend', 'copy']], ['a sandwich', []], ['', []],
   ])('%s', (text, want) => expect(jobs(text)).toEqual(want));
+  it.each([
+    ['who writes my landing page', 'en', ['copy', 'frontend']], ['build a landing page', 'en', ['frontend']], ['write a landing page in react', 'en', ['frontend']], ['write code for a landing page', 'en', ['backend', 'frontend']],
+    ['napisz landing page', 'pl', ['copy', 'frontend']], ['zbuduj landing page', 'pl', ['frontend']], ['ランディングページを作る', 'jp', ['frontend']],
+    ['una foto de producto', 'es', ['images']], ['foto del prodotto', 'it', ['images']], ['fotos til en brochure', 'dk', ['images']], ['pannello fotovoltaico', 'it', []],
+  ] as const)('%s (%s)', (text, lang, want) => expect([...understand(text, tFor(lang)).jobs.map((j) => j.id)].sort()).toEqual([...want].sort()));
   it('hears the price and the plan', () => {
     expect(understand('a cheap deck')).toMatchObject({ lead: 'cheap' });
     expect(understand('a video on a tight budget')).toMatchObject({ lead: 'cheap', jobs: [{ id: 'video' }] });
