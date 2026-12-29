@@ -1,0 +1,38 @@
+---
+// Counts at three points of one line of work, with what stands between them. The figures carry the picture.
+import '../../styles/widgets.css';
+
+interface Step {
+  label: string;
+  value: string;
+  unit: string;
+  /** What stands between this step and the next one. */
+  link?: string;
+}
+interface Props {
+  steps: [Step, Step, Step];
+  caption?: string;
+}
+const { steps, caption } = Astro.props;
+---
+
+<figure class="w w-thru">
+  <div class="w-thru__line">
+    {steps.map(({ label, value, unit, link }) => (
+      <>
+        <p class="w-thru__step">
+          <span class="w-thru__label">{label}</span>{' '}
+          <span class="w-thru__value">{value}</span>{' '}
+          <span class="w-thru__unit">{unit}</span>
+        </p>
+        {link && (
+          <p class="w-thru__link">
+            <span>{link}</span>
+            <svg viewBox="0 0 44 16" aria-hidden="true"><path d="M1 8H42M36 2l6 6-6 6" /></svg>
+          </p>
+        )}
+      </>
+    ))}
+  </div>
+  {caption && <figcaption class="w-cap">{caption}</figcaption>}
+</figure>

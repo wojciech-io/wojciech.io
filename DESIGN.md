@@ -79,6 +79,15 @@ Newest first. Add to this list when you reject something, so the next session do
   The answers are three covers the encyclopedia already has, with one large figure each, read from the data. Nothing flat lies
   on the object. Models: Teenage Engineering and Apple (one large object), Raycast (a row of keys), Zapier (the connection).
   Turned down by the owner: a page of text with a table of steps, called wordy, generic and not visual.
+- **2026-12-29, proof is drawn, never a screenshot.** Proof on the problem pages shows an app as the drawing it has on the
+  Home (`AppCover` in `app-cards.tsx`), and a case or a note as its cover. Weft, Vetta and Unisono have their own drawings
+  there: one large thing, one black chip, one lime field. The three reasons on "leads go cold" are an inbox, notes and a
+  calendar. NotchCue shows its panel on the screen of a laptop, drawn, because there is no real capture; the film with an
+  artificial person is gone. Lekto has four objects without words, and a pack page the three things you do. The AI CMO
+  article has a plug that fits no socket and three lanes sorted by risk instead of generated images. The Stack keys stand
+  straight and carry the mark of the tool they name. Turned down: raw app screens as pictures, cropped or whole; layers as
+  a stack of plates in an article whose cover already shows one; comparisons as a wall of rows grouped by maker; the cup
+  on a dark strip under every article; tilted tiles.
 - **2026-12-29, a number is written the way the page's language writes it.** Polish, German, Spanish, Italian, Danish and Norwegian pages said "24.8%", "2,683 patients" and "$11.54" the English way. Now one function (`localNumber` in `src/lib/revolutionI18n.ts`, the marks of the CLDR) writes the decimal mark and the thousands mark per language: the string tables hold "24,8%" and "2683", a text that is only a number ("18.0%", "€12,400", "1.18M") is rewritten when the page is built and again by the React page, and prices on the model pages go through `money(n, lang)`. English, Japanese and Arabic keep the English form. The version of a product ("Opus 5.6") is a name, not a number, and never changes. Not chosen: a blanket replace of every point between digits, which rewrites versions; Intl in the browser, which can differ from the build. A test fails when an amount, a share or a number with thousands stays English in a table.
 - **2026-12-28, films outside the problem pages.** On a company page with a film (Tekhuset) the scene is the first screen. It
   shows one lime object that rolls out from a row of grey ones; the wall is plain, so the title stands on its upper half with
