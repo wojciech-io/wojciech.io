@@ -5,7 +5,7 @@ import { html, meta, requireDist } from './helpers';
 /** Search results cut a description after about 160 characters. Read on the built page, with its numbers and dates filled in. */
 requireDist();
 const LIMIT = 160;
-const PAGES = ['/models/', '/models/jobs/', '/models/compare/', '/models/all/', '/models/method/'];
+const PAGES = ['/models/', '/models/jobs/', '/models/compare/', '/models/all/', '/models/method/', '/models/connect/'];
 const text = (s: string) =>
   s.replace(/&#(\d+);/g, (_, n: string) => String.fromCodePoint(Number(n)))
     .replace(/&#x([0-9a-f]+);/gi, (_, n: string) => String.fromCodePoint(parseInt(n, 16)))

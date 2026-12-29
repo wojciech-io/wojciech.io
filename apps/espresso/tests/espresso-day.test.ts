@@ -7,6 +7,9 @@ import { planFor } from '../src/clock.ts';
 import { articleText, cleanUrl, fresh, parseAnthropicNews, parseFeed, type Item } from '../src/feeds.ts';
 import { changes, readers, type Contact } from '../src/list.ts';
 import { RESOURCES } from '../src/resources.ts';
+import { connectFor } from '../src/connect.ts';
+import { answersOf } from '../../../src/lib/connect';
+import { CONNECT_URL } from '../../subscribe/src/email/connect.ts';
 import { OWNER, mailsOf, reportOf, send } from '../src/send.ts';
 import { MAX_ATTEMPTS, figures, readChoice, readIssues, strangers, writeIssues, type Material } from '../src/write.ts';
 
@@ -155,5 +158,34 @@ describe('the standing resources', () => {
     const u = new URL(url);
     expect(u.origin).toBe('https://wojciech.io');
     expect(exists(u.pathname), url).toBe(true);
+  });
+});
+
+describe('the banner of the model ranking', () => {
+  const root = join(__dirname, '../../..');
+  const weeks = ['2027-01-06', '2027-01-13', '2027-01-20', '2027-01-27'];
+  it('stands in one issue a week, and three of them take turns', () => {
+    expect(weeks.map((d) => connectFor('pl', d)?.banner)).toEqual(['pad', 'photos', 'copy', 'pad']);
+    expect(connectFor('en', '2026-12-30')?.banner).toBe('copy');
+    for (const d of ['2027-01-04', '2027-01-05', '2027-01-07', '2027-01-08']) expect(connectFor('en', d), d).toBeUndefined();
+  });
+  it('gives the answers of the ranking, written the way of the language', () => {
+    const { a, c } = answersOf();
+    expect(connectFor('en', weeks[1])).toMatchObject({ banner: 'photos', model: a.name, maker: a.maker, price: a.amount });
+    expect(connectFor('pl', weeks[2])).toMatchObject({ banner: 'copy', model: c.name, points: c.pts, price: c.amount.replace('.', ',') });
+  });
+  it('is in the mail with its picture and a tracked link, and in no other issue', () => {
+    for (const date of weeks) for (const lang of ['en', 'pl'] as const) {
+      const v = readIssues(answer(), date, materials, null);
+      if (!v.ok) throw new Error(v.wrong);
+      const { html, text } = issueEmail(v.issues[lang]);
+      const src = html.match(/espresso\/(connect-[a-z-]+\.jpg)/)![1];
+      expect(existsSync(join(root, 'public/images/email/espresso', src)), src).toBe(true);
+      expect(html).toContain(`${CONNECT_URL[lang]}?utm_source=ai_espresso`);
+      expect(text).toContain(CONNECT_URL[lang]);
+      expect(Buffer.byteLength(html)).toBeLessThan(102 * 1024);
+    }
+    const other = readIssues(answer(), '2026-12-21', materials, null);
+    expect(other.ok && issueEmail(other.issues.en).html).not.toContain('models/connect');
   });
 });

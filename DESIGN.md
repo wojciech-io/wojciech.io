@@ -73,6 +73,16 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
+- **2026-12-29, one lime key sends people to the connector.** The section on `/models/`, the first card on `/resources/` and
+  the banner in Wednesday's AI Espresso show the pad or the lime key of the covers, nothing new. The banners take turns: the
+  pad, a price beside a white key, points beside a black key. Their figures are text and come from the ranking. Left out:
+  an entry in the menu, whose panel is full, and a strip on the Home, which already has AI Wrapped.
+- **2026-12-29, connecting an assistant is one pad with four keys.** `/models/connect/` opens on one rendered object the width
+  of the page (`scripts/render-connect-pad.py`): a key for ChatGPT, Claude, Grok and Gemini and a lime cable. The pressed key
+  chooses everything below it, and the steps are keys too, with the real names of the buttons and the paste step in lime.
+  The answers are three covers the encyclopedia already has, with one large figure each, read from the data. Nothing flat lies
+  on the object. Models: Teenage Engineering and Apple (one large object), Raycast (a row of keys), Zapier (the connection).
+  Turned down by the owner: a page of text with a table of steps, called wordy, generic and not visual.
 - **2026-12-29, the Weft page draws one figure per view.** Screens of the app in small panels were rejected as unreadable. Each view has one drawing with one number, on the demo's synthetic data, in the page's language. Not chosen: a gradient across a figure, which turns muddy in the light theme, a switch as large as the picture, and filled blocks for the pipeline: the stages are one thin line that goes down.
 - **2026-12-29, the comparison hub is a scale per model, not a wall of cards.** A key per maker with its logo opens that maker's models. Each has a thin line from zero to its score, a small square at the end and faint ticks where the other models stand, so 65 against 34 is seen before it is read. Lime is only the maker's best. Not chosen: filled columns, a card per model.
 - **2026-12-29, layers are thin corners, one inside the next.** The four layers of the agent article were four boxes with arrows. Now the indents say which layer works inside which, and lime marks only the last name. Not chosen: grey and black slabs, arrows.

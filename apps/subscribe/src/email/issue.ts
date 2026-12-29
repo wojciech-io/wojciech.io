@@ -9,6 +9,7 @@
    or of its topic where the site has no mark for the company. */
 import { MARKS } from './marks.ts';
 import { beside, bleed, button, card, esc, footer, frame, keep, label, link, marked, pair, pic, plain, plainFooter, row, rule, segment, table, text, tile, tracked, unmarked, C, type Mail } from './frame.ts';
+import { CONNECT_CSS, KEYS, connectCard, connectPlain, type Connect } from './connect.ts';
 import { isSpotifyCover, meetingCard, meetingPlain, podcastCard, podcastPlain, type Episode, type Meeting } from './promo.ts';
 import { TOPICS, topicOf, type Lang } from './topics.ts';
 
@@ -57,6 +58,8 @@ export interface Issue {
   /** The latest episode of the podcast; left out, the card points at the show. */
   podcast?: Episode;
   consult?: Partial<Consult>;
+  /** The banner of the model ranking, on the days it has one (apps/espresso/src/connect.ts). */
+  connect?: Connect;
 }
 
 const T = {
@@ -181,6 +184,19 @@ export function parseIssue(raw: unknown): Issue {
       ...(c.url === undefined ? {} : { url: url(c.url, 'consult.url') }),
     };
   }
+  if (r.connect !== undefined) {
+    const c = rec(r.connect, 'connect');
+    if (c.banner === 'pad') issue.connect = { banner: 'pad' };
+    else if (c.banner === 'photos' || c.banner === 'copy') {
+      issue.connect = {
+        banner: c.banner,
+        model: str(c.model, 'connect.model', 40),
+        maker: typeof c.maker === 'string' && KEYS[c.banner].includes(c.maker) ? c.maker : fail('connect.maker', 'has no picture of its key'),
+        price: typeof c.price === 'string' && /^\$\d+([.,]\d+)?$/.test(c.price) ? c.price : fail('connect.price', 'must be a price such as $0.01'),
+        points: typeof c.points === 'number' && Number.isInteger(c.points) && c.points > 0 && c.points <= 100 ? c.points : fail('connect.points', 'must be a whole number from 1 to 100'),
+      };
+    } else fail('connect.banner', 'must be "pad", "photos" or "copy"');
+  }
   return issue;
 }
 
@@ -264,11 +280,13 @@ export function issueEmail(issue: Issue): Mail {
     date: `${dateLine(issue.date, lang)} \u00B7 ${t.minutes(minutes)}`,
     cards: head
       + signals(t.signals, issue.signals, { lang, campaign })
+      + (issue.connect ? connectCard(lang, campaign, issue.connect) : '')
       + watch
       + podcastCard(lang, issue.podcast)
       + (issue.resources?.length ? resources(t.resources, issue.resources, { lang, campaign }) : '')
       + meetingCard(lang, campaign, issue.consult),
     footer: footer(foot),
+    ...(issue.connect ? { css: CONNECT_CSS } : {}),
   });
 
   const plainStory = (s: Story) => [`${topicLabel(s.topic, lang)}: ${s.title}`, s.summary, s.take, `${s.source.label}: ${s.source.url}`, ''];
@@ -276,6 +294,7 @@ export function issueEmail(issue: Issue): Mail {
     `AI Espresso, ${dateLine(issue.date, lang)}`, '', unmarked(issue.title), '',
     ...plainStory(lead),
     `== ${t.signals} ==`, '', ...issue.signals.flatMap(plainStory),
+    ...(issue.connect ? connectPlain(lang, issue.connect) : []),
     ...(issue.watch ? [`== ${t.watch} ==`, '', issue.watch.title, issue.watch.summary, `${t.watchCta}: ${issue.watch.url}`, ''] : []),
     ...(issue.resources?.length ? [`== ${t.resources} ==`, '', ...issue.resources.flatMap(plainStory)] : []),
     ...podcastPlain(lang, issue.podcast),
