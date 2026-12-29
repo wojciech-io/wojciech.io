@@ -27,6 +27,22 @@ test.describe('Cookie banner', () => {
     await expect(page.locator('#cookie-banner')).toHaveAttribute('data-state', 'shown');
   });
 
+  for (const height of [667, 844]) {
+    test(`waits on the connect page until the address and its steps are out of the way, ${height} px high`, async ({ page }) => {
+      await page.addInitScript((key) => localStorage.removeItem(key), COOKIE_KEY);
+      await page.setViewportSize({ width: 390, height });
+      await page.goto(pageUrl('/models/connect/'));
+      await page.waitForTimeout(4500);
+      const banner = page.locator('#cookie-banner');
+      await expect(banner).toHaveAttribute('data-state', 'hidden');
+      await page.locator('.mc-go:not([hidden]) .mc-bar').evaluate((el) => el.scrollIntoView({ block: 'end', behavior: 'instant' }));
+      await page.waitForTimeout(300);
+      await expect(banner).toHaveAttribute('data-state', 'hidden');
+      await page.locator('.mc-ask').evaluate((el) => el.scrollIntoView({ block: 'start', behavior: 'instant' }));
+      await expect(banner).toHaveAttribute('data-state', 'shown');
+    });
+  }
+
   test('is visible on first load', async ({ page }) => {
     await page.addInitScript((key) => localStorage.removeItem(key), COOKIE_KEY);
     await page.goto(pageUrl('/'));
