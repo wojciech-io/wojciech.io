@@ -52,11 +52,11 @@ function line(t: T, id: string, label: string, note: string, models: Model[], of
 
 export function sheet(models: Model[], t: T = EN): Sheet {
   const facts = [
-    line(t, 'task', _('Price of one task'), _('An average task of a broad test'), models, (m) => m.task, (n) => [money(n), t('a task')], 'low'),
+    line(t, 'task', _('Price of one task'), _('An average task of a broad test'), models, (m) => m.task, (n) => [money(n, t.lang), t('a task')], 'low'),
     line(t, 'minutes', _('Time for one task'), _('The same task, start to finish'), models, (m) => m.minutes, (n) => [`${Math.round(n)}`, t('minutes')], 'low'),
     line(t, 'index', _('Overall score'), _('A broad test of general ability'), models, (m) => m.index, (n) => [`${n}`, t('points')], 'high', false),
     line(t, 'speed', _('Writing speed'), _('Tokens are pieces of words'), models, (m) => m.speed, (n) => [`${Math.round(n)}`, t('tokens a second')], 'high'),
-    line(t, 'price', _('A million tokens'), _('What the API charges for reading and writing'), models, (m) => (m.priceIn === undefined || m.priceOut === undefined ? undefined : m.priceIn + m.priceOut), (_n, m) => [money(m.priceIn!), t('in, {price} out', { price: money(m.priceOut!) })], 'low'),
+    line(t, 'price', _('A million tokens'), _('What the API charges for reading and writing'), models, (m) => (m.priceIn === undefined || m.priceOut === undefined ? undefined : m.priceIn + m.priceOut), (_n, m) => [money(m.priceIn!, t.lang), t('in, {price} out', { price: money(m.priceOut!, t.lang) })], 'low'),
     line(t, 'context', _('Reads at once'), _('How much text fits in one conversation'), models, (m) => m.context, (n) => [tokens(n), t('tokens')], 'high'),
     line(t, 'open', _('Open weights'), _('You can download it and run it yourself'), models, (m) => (m.open === undefined ? undefined : Number(m.open)), (n) => [n ? t('Yes') : t('No'), '']),
   ];
@@ -78,7 +78,7 @@ function verdict(models: Model[], won: number[], at: string[][], of: number, t: 
   const most = Math.max(...won); if (!most) return { take: t('No winner here'), why: t('None of them is ahead in any job.'), points: [{ yes: false, who: -1, text: t('None of them is ahead in any job'), value: '' }] };
   const tops = models.filter((_, i) => won[i] === most); const one = tops.length === 1 ? tops[0] : undefined;
   const priced = models.filter((m) => m.task !== undefined); const low = priced.length > 1 ? priced.reduce((a, b) => (b.task! < a.task! ? b : a)) : undefined;
-  const cost = (who: number): Point => ({ yes: who < 0, who, text: who < 0 ? t('Cheapest task') : t('{name} is the cheapest', { name: low!.name }), value: who < 0 ? money(low!.task!) : t('{price} a task', { price: money(low!.task!) }) });
+  const cost = (who: number): Point => ({ yes: who < 0, who, text: who < 0 ? t('Cheapest task') : t('{name} is the cheapest', { name: low!.name }), value: who < 0 ? money(low!.task!, t.lang) : t('{price} a task', { price: money(low!.task!, t.lang) }) });
   if (!one) return { take: t('It is a draw'), why: [t.n(most, '{names} are best in {n} job each.', '{names} are best in {n} jobs each.', { names: t.list(tops.map((m) => m.name)) }), ...(low ? [t('{name} costs the least per task.', { name: low.name })] : [])].join(' '),
     points: [{ yes: true, who: -1, text: t.n(most, 'Best in {n} job each', 'Best in {n} jobs each'), value: '' }, ...(low ? [cost(models.indexOf(low))] : [])] };
   const out = [low === one ? t.n(of, 'It is best in {most} of {n} job and costs the least per task.', 'It is best in {most} of {n} jobs and costs the least per task.', { most }) : t.n(of, 'It is best in {most} of {n} job.', 'It is best in {most} of {n} jobs.', { most })];
@@ -88,20 +88,20 @@ function verdict(models: Model[], won: number[], at: string[][], of: number, t: 
     out.push(t('{name} is better for {jobs}.', { name: m.name, jobs: t.list(own.length > 4 ? [...own.slice(0, 3), t.n(own.length - 3, '{n} more job', '{n} more jobs')] : own) }));
   });
   const r = one.task && low && low !== one ? one.task / low.task! : 0;
-  if (r >= 1.5) { out.push(t('{name} does the average task {x} cheaper.', { name: low!.name, x: times(r, t) })); points.push({ yes: false, who: models.indexOf(low!), text: t('{name} is {x} cheaper', { name: low!.name, x: times(r, t) }), value: t('{price} a task', { price: money(low!.task!) }) }); }
+  if (r >= 1.5) { out.push(t('{name} does the average task {x} cheaper.', { name: low!.name, x: times(r, t) })); points.push({ yes: false, who: models.indexOf(low!), text: t('{name} is {x} cheaper', { name: low!.name, x: times(r, t) }), value: t('{price} a task', { price: money(low!.task!, t.lang) }) }); }
   return { take: t('{name} wins', { name: one.name }), why: out.join(' '), points };
 }
 
 /** The map: every language model with a score, against what a task costs, how long it takes and how fast the model writes. */
 export const VIEWS = [
-  { id: 'price', name: _('Price'), axis: _('Price of one task'), corner: _('Better and cheaper'), low: true, of: (m: Model) => m.task, show: (n: number, t: T = EN) => t('{price} a task', { price: money(n) }) },
+  { id: 'price', name: _('Price'), axis: _('Price of one task'), corner: _('Better and cheaper'), low: true, of: (m: Model) => m.task, show: (n: number, t: T = EN) => t('{price} a task', { price: money(n, t.lang) }) },
   { id: 'time', name: _('Time'), axis: _('Minutes for one task'), corner: _('Better and sooner'), low: true, of: (m: Model) => m.minutes, show: (n: number, t: T = EN) => t('{n} min a task', { n: t.num(n, n < 10 ? 1 : 0) }) },
   { id: 'speed', name: _('Speed'), axis: _('Tokens a second'), corner: _('Better and faster'), low: false, of: (m: Model) => m.speed, show: (n: number, t: T = EN) => t('{n} tokens a second', { n: Math.round(n) }) },
 ] as const;
 /** `x`: one place per view, 0 the left edge and 1 the right, or undefined where the number is not measured. `y`: 0 is the bottom of the scale, 1 the top. */
 export interface Dot { slug: string; name: string; maker: string; x: (number | undefined)[]; y: number; score: number; reads: string[]; says: string }
 /** What a model on the map says about itself: its score and its price. */
-const says = (m: Model, t: T) => (m.task === undefined ? t('{n} points', { n: m.index! }) : t('{n} points, {price} a task', { n: m.index!, price: money(m.task) }));
+const says = (m: Model, t: T) => (m.task === undefined ? t('{n} points', { n: m.index! }) : t('{n} points, {price} a task', { n: m.index!, price: money(m.task, t.lang) }));
 /** A dot in a language: what it reads in a view, and what it says. The English ones are in MAP. */
 const dotIn = (d: Dot, t: T) => { const m = MODELS.find((x) => x.slug === d.slug)!; return { reads: VIEWS.map((v) => { const n = v.of(m); return n === undefined ? t('Not measured yet') : v.show(n, t); }), says: says(m, t) }; };
 /** The labels of the axes across, in a language: the minutes carry a word. */
@@ -169,7 +169,7 @@ function map(s: Sheet, take: number, mark: (maker: string) => string, t: T): { m
       + MAP.dots.filter((d) => !pins.some((p) => p.dot === d)).map((d) => `<button type="button" class="cx-dot${gone(d)}" data-add="${d.slug}" style="${xs(d)}--y:${d.y.toFixed(3)}" aria-label="${esc(t('Put {name} in: {says}', { name: d.name, says: dotIn(d, t).says }))}">${mark(d.maker)}</button>`).join('')
       + pins.map((p) => `<span class="cx-pin${p.i === take ? ' is-take' : ''}${gone(p.dot)}${laid.map((m, v) => (m.get(p.i)?.left ? ` l${v}` : '')).join('')}" style="${xs(p.dot)}--y:${p.dot.y.toFixed(3)};${laid.map((m, v) => `--d${v}:${m.get(p.i)?.dy ?? 0}px;`).join('')}"><i class="ky${p.i === take ? ' on' : ''}" aria-hidden="true">${mark(p.dot.maker)}</i><b>${esc(p.dot.name)}<span class="sr-only">: ${esc(dotIn(p.dot, t).says)}</span></b></span>`).join(''),
     /* the same models as a short list: how far each one is from the middle of the field */
-    legend: on.map((p) => { const up = p.dot ? p.dot.score - MAP.mid.score : 0; const r = p.model.task === undefined ? 0 : p.model.task / MAP.mid.task; const price = money(p.model.task ?? 0);
+    legend: on.map((p) => { const up = p.dot ? p.dot.score - MAP.mid.score : 0; const r = p.model.task === undefined ? 0 : p.model.task / MAP.mid.task; const price = money(p.model.task ?? 0, t.lang);
       const score = p.dot ? (up === 0 ? t('{n} points, level with the middle model', { n: p.dot.score }) : t(up > 0 ? '{n} points, {d} over the middle model' : '{n} points, {d} under the middle model', { n: p.dot.score, d: Math.abs(up) })) : '';
       const cost = r >= 1.05 ? t('{price} a task, {x} the middle price', { price, x: times(r, t) }) : r <= 0.95 ? t('{price} a task, {x} under the middle price', { price, x: times(1 / r, t) }) : t('{price} a task, the middle price', { price });
       return `<li${p.i === take ? ' class="is-take"' : ''}><i class="ky${p.i === take ? ' on' : ''}" aria-hidden="true">${mark(s.sides[p.i].maker)}</i><b>${esc(s.sides[p.i].name)}</b>${p.dot ? `<span>${esc(score)}</span>${r ? `<span>${esc(cost)}</span>` : ''}` : `<span>${esc(t('No score yet'))}</span>`}</li>`; }).join(''),

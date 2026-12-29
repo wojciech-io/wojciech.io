@@ -33,13 +33,13 @@ const coins = kind === 'coins' ? [a, b].sort((x, y) => y.task! - x.task!) : [];
       <span class="pa__h is-b"><svg viewBox="0 0 24 24"><use href={`#mk-${b.maker}`}></use></svg></span>
       <p class="pa__duo is-lit"><b>{n.wonA}</b><b>{n.wonB}</b></p>
     </>}
-    {kind === 'slabs' && [a, b].map((m) => <div class:list={['pa__slab', m.task! < wide && 'is-on']} style={`--h:${(m.task! / wide).toFixed(4)}`}><p><b>{money(m.task!)}</b><span dir={dir}>{t('for one finished task')}</span></p></div>)}
+    {kind === 'slabs' && [a, b].map((m) => <div class:list={['pa__slab', m.task! < wide && 'is-on']} style={`--h:${(m.task! / wide).toFixed(4)}`}><p><b>{money(m.task!, t.lang)}</b><span dir={dir}>{t('for one finished task')}</span></p></div>)}
     {kind === 'score' && <><p class="pa__num is-a">{top.a}</p><p class="pa__num is-b">{top.b}</p><p class="pa__job" dir={dir}><JobIcon id={top.job.id} s={32} />{t(top.job.name)}</p></>}
     {kind === 'dial' && <>
       <svg class="pa__dial" viewBox="0 0 1000 510">{ticks.map((k) => <path d="M22 500H150" transform={`rotate(${k.deg.toFixed(2)} 500 500)`} class={k.on ? 'is-on' : ''} style={k.on ? `--m:${k.mix}%` : undefined}></path>)}<path class="is-hand" d="M-6 500H176" transform={`rotate(${(a.minutes! / b.minutes! * 180).toFixed(2)} 500 500)`}></path></svg>
       <p class="pa__mid"><b>{Math.round(a.minutes!)}</b><span dir={dir}>{t('minutes, not {n}', { n: Math.round(b.minutes!) })}</span></p>
     </>}
     {kind === 'keys' && <div class="pa__kb">{board.map((d) => <i class:list={[d && (d.lead > 0 ? 'is-on' : 'is-off')]}>{d && <JobIcon id={d.job.id} s={48} />}</i>)}</div>}
-    {coins.map((m, i) => <p class={`pa__c ${i ? 'is-a' : 'is-b'}`} style={i ? undefined : `--r:${Math.sqrt(taskRatio(pair)).toFixed(3)}`}><b>{money(m.task!)}</b><span dir={dir}>{t('for one finished task')}</span></p>)}
+    {coins.map((m, i) => <p class={`pa__c ${i ? 'is-a' : 'is-b'}`} style={i ? undefined : `--r:${Math.sqrt(taskRatio(pair)).toFixed(3)}`}><b>{money(m.task!, t.lang)}</b><span dir={dir}>{t('for one finished task')}</span></p>)}
   </div>
 </div>

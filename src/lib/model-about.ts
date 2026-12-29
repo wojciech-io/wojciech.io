@@ -30,9 +30,9 @@ export function about(m: Model, t: T = EN): { what: string; good: string; bad: s
   /* a best result in the lower half of a list is no reason to pick the model, so it is not called good */
   const best = jobs[0]; const fair = best && best.rank / best.of <= 0.5;
   const good = [top.length ? t('{jobs}. It is in the top three there.', { jobs: top.map((j, i) => (i ? low(j.job.name) : t(j.job.name))).join(', ') }) : fair ? t('{job}, its best result: number {rank} of {of}.', { job: t(best.job.name), rank: best.rank, of: best.of }) : '',
-    third((x) => x.task, m) === 0 ? t('Simple work in large amounts: an average task costs {price}.', { price: money(m.task!) }) : ''].filter(Boolean).join(' ');
+    third((x) => x.task, m) === 0 ? t('Simple work in large amounts: an average task costs {price}.', { price: money(m.task!, t.lang) }) : ''].filter(Boolean).join(' ');
   const worst = [...jobs].sort((a, b) => b.rank / b.of - a.rank / a.of)[0]; const dear = third((x) => x.task, m) === 2; const slow = third((x) => x.minutes, m) === 2; const times = dear ? m.task! / middle((x) => x.task) : 0;
-  const bad = [dear ? (times >= 1.5 ? t('An average task costs {price}, about {times} times the middle price here.', { price: money(m.task!), times: t.num(times, 1) }) : t('An average task costs {price}.', { price: money(m.task!) })) : '',
+  const bad = [dear ? (times >= 1.5 ? t('An average task costs {price}, about {times} times the middle price here.', { price: money(m.task!, t.lang), times: t.num(times, 1) }) : t('An average task costs {price}.', { price: money(m.task!, t.lang) })) : '',
     slow ? t('It takes about {n} minutes for an average task, longer than most.', { n: Math.round(m.minutes!) }) : '',
     worst && worst !== best && worst.rank / worst.of > 0.6 ? t('Its weakest result is {job}: number {rank} of {of}.', { job: low(worst.job.name), rank: worst.rank, of: worst.of }) : ''].filter(Boolean).slice(0, 2).join(' ');
   return { what, good, bad };

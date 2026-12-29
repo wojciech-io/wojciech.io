@@ -50,8 +50,8 @@ describe('the longer texts of the model pages', () => {
   });
 
   it('type no number by hand: every number is a slot, so the refresh moves it', () => {
-    const texts = (x: { lead: string; meta: string; instead?: { text: string }; use: { text: string }[]; skip: { text: string }[]; faq: { q: string; a: string }[] }) =>
-      [x.lead, x.meta, x.instead?.text ?? '', ...x.use.map((p) => p.text), ...x.skip.map((p) => p.text), ...x.faq.flatMap((f) => [f.q, f.a])];
+    const texts = (x: { lead: string; meta: string; instead?: { text: string }; use: { text: string; tip?: string }[]; skip: { text: string }[]; faq: { q: string; a: string }[] }) =>
+      [x.lead, x.meta, x.instead?.text ?? '', ...x.use.flatMap((p) => [p.text, p.tip ?? '']), ...x.skip.map((p) => p.text), ...x.faq.flatMap((f) => [f.q, f.a])];
     const typedBy = MODELS.filter((m) => !m.retired && m.slug in DATA.models).flatMap((m) => Object.keys((DATA.models as Record<string, object>)[m.slug]).flatMap((l) =>
       texts((DATA.models as Record<string, any>)[m.slug][l]).flatMap((t) => numbersIn(typed(t)).map((n) => `${m.slug}/${l}: ${n} in "${t.slice(0, 60)}"`))));
     expect(typedBy).toEqual([]);

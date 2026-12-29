@@ -286,7 +286,7 @@ export function buildLocalePage(page: string, source: string, locale: PreviewLoc
   if (!table) throw new Error(`revolutionLocalePages: no string table for ${locale.key}`);
   const finished = finishedLocales(i18n);
 
-  const text = translateSegments(markBookingLinks(source), table, i18n.invariant);
+  const text = translateSegments(markBookingLinks(source), table, i18n.invariant, locale.key);
   const scripts = translateScripts(text.html, i18n.script, table, i18n.invariant);
   let html = renderLanguageLists(translateData(scripts.html, table), locale.key, languageHrefs(i18n, page));
   html = setRoot(html, locale);
