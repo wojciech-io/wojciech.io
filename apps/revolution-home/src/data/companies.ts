@@ -160,6 +160,7 @@ export const COMPANIES: Company[] = [
     sector: 'SEO, paid, social and content',
     h1: 'Leads for local property',
     lede: 'Lilla House Digital is a Polish marketing agency. As Head of Marketing, I ran campaigns for local real estate and service offers.',
+    line: 'I ran campaigns for local real estate and service offers.',
     did: [
       ['Search and paid', 'I built lead generation from SEO and paid ads, down to the sales page.'],
       ['Offer pages', 'I improved the pages, tracking, and local content to raise lead quality.'],

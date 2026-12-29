@@ -14,7 +14,7 @@ import { tag } from './track';
 import { Numbers } from './career';
 import { LogoLink } from './logo-link';
 import { SceneFilm } from './scene-film';
-import { FILMS } from './data/films';
+import { FILMS, SUBJECT } from './data/films';
 
 const CAL = 'https://cal.com/wojciech-luszczynski/30-minutes';
 const calm = () => matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -49,7 +49,7 @@ export function CompanyPage() {
   );
   return (
     <main id="main" className="q-pg co-pg">
-      {FILMS[c.slug] ? <header className="co-hero">
+      {FILMS[c.slug] ? <header className={`co-hero${SUBJECT[c.slug] ? ' is-tall' : ''}`} style={SUBJECT[c.slug] ? { ['--subject' as string]: `${SUBJECT[c.slug]}vw` } : undefined}>
         <SceneFilm name={c.slug} lines={false} />
         <div className="wrap co-hero__tx">
           <nav className="x-crumbs" aria-label="Breadcrumb"><a href="cases.html">Cases</a><i aria-hidden="true">/</i><b aria-current="page">{c.name}</b></nav>
