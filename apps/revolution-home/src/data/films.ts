@@ -10,11 +10,12 @@ export const FILMS: Record<string, FilmVersion[]> = {
   'internal-tool': ['d'],
   tekhuset: ['l', 'd', 'lm', 'dm'],
   codilime: ['l', 'd', 'lm', 'dm'],
+  webwave: ['l', 'd', 'lm', 'dm'],
   about: ['l', 'd'],
 };
 
 /* Scenes that fill the first screen (a company page): the still is there once more at 2880 px (<name>-l-2x.webp), and the phone version is 3:5. */
-export const FULL = new Set(['tekhuset', 'codilime']);
+export const FULL = new Set(['tekhuset', 'codilime', 'webwave']);
 
 /* The two lines over each film: what goes wrong, then what changes and the second at which the film shows it.
    A company page has none: its title stands on the scene (company.tsx). */

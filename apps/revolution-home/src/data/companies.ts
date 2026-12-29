@@ -60,6 +60,7 @@ export const COMPANIES: Company[] = [
     sector: 'AI website builder',
     h1: 'From first visit to paid plan',
     lede: 'Six months of growth and GTM advisory for an AI website builder. I worked on positioning, plus the trial and post-signup messaging.',
+    line: 'I advised an AI website builder on growth and GTM for six months.',
     stats: { of: 'company', items: [['550k+', 'users'], ['94', 'countries with customers'], ['2023', 'joined the WeNet group', '', ['antyweb.pl', 'https://antyweb.pl/webwave-dolacza-do-grupy-wenet']]], src: ['webwave.me', 'https://webwave.me/about-us'] },
     did: [
       ['Positioning', 'I rewrote the AI messaging around three things: using the builder, starting a trial, and bringing in partners.'],
