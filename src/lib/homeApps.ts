@@ -32,7 +32,7 @@ export function homeApps(lang: AiSystemsLang): string {
   if (lang === 'en') return linked;
   const table = JSON.parse(read(`src/data/revolution-i18n/${lang}.json`)) as Table;
   const invariant = new Set(JSON.parse(read('src/data/revolution-i18n/_invariant.json')) as string[]);
-  const { html, missing } = translateSegments(linked, table, invariant);
+  const { html, missing } = translateSegments(linked, table, invariant, lang);
   if (missing.length) throw new Error(`homeApps: no ${lang} text for ${missing.join(' | ')}`);
   return html;
 }

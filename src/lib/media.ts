@@ -81,7 +81,7 @@ export function leadOf(m: MediaModel, t: T = EN): string {
 /** What it is for: one line for each list it is on, with its part in the picks where it has one. */
 export function usesOf(m: MediaModel, t: T = EN): { job: Job; text: string }[] {
   return spotsOf(m, t).map((s) => {
-    const priced = t('{amount} {unit}', { amount: money(s.cost), unit: t(s.job.unit) });
+    const priced = t('{amount} {unit}', { amount: money(s.cost, t.lang), unit: t(s.job.unit) });
     const text = s.pick ? t('{role}: {n} of 100 at {price}.', { role: s.pick.label, n: s.pts, price: priced })
       : s.rank === 1 ? t('Number 1 of {of}, at {price}.', { of: s.of, price: priced }) : t('Number {rank} of {of}: {n} of 100 against the best one, at {price}.', { rank: s.rank, of: s.of, n: s.pts, price: priced });
     return { job: s.job, text };
@@ -116,7 +116,7 @@ export function faqOf(m: MediaModel, t: T = EN): { q: string; a: string }[] {
   const out = [{ q: t('Who makes {name}?', { name: m.name }), a: kin.length ? t('{maker}. It also makes {models}.', { maker: makerName(m.maker), models: t.list(kin) }) : t('{maker}.', { maker: makerName(m.maker) }) }];
   if (!main) return out;
   const unit = t(main.job.unit); const best = ranking(main.job.id)[0];
-  out.push({ q: t('What does {name} cost?', { name: m.name }), a: `${t('{amount} {unit} through the API.', { amount: money(main.cost), unit })}${m.kind === 'video' ? ` ${t(CLIP_NOTE)}` : ''}` });
+  out.push({ q: t('What does {name} cost?', { name: m.name }), a: `${t('{amount} {unit} through the API.', { amount: money(main.cost, t.lang), unit })}${m.kind === 'video' ? ` ${t(CLIP_NOTE)}` : ''}` });
   out.push({ q: t(BEST_Q[m.kind], { name: m.name }),
     a: main.rank === 1 ? t('Yes. On this list it is first of {of} for {job}.', { of: main.of, job: t.low(t(main.job.name)) }) : t('No. On this list {best} is first of {of} for {job}, and {name} is number {rank}.', { best: best.name, of: main.of, job: t.low(t(main.job.name)), name: m.name, rank: main.rank }) });
   return out;
@@ -151,7 +151,7 @@ function row(id: string, label: string, note: string, n: (number | undefined)[],
 export function mediaSheet(models: MediaModel[], t: T = EN): MSheet {
   const kind = models[0].kind; const spots = models.map((m) => spotsOf(m, t)); const main = mainJob(kind); const at = spots.map((s) => s.find((x) => x.job.id === main.id));
   const rows: MRow[] = [
-    row('price', t(priceLabel[kind]), kind === 'video' ? t('Of the clip, length not given') : kind === 'voice' ? t('Read aloud through the API') : t('Through the API'), at.map((s) => s?.cost), (v) => [money(v), t(main.unit)], 'low', t),
+    row('price', t(priceLabel[kind]), kind === 'video' ? t('Of the clip, length not given') : kind === 'voice' ? t('Read aloud through the API') : t('Through the API'), at.map((s) => s?.cost), (v) => [money(v, t.lang), t(main.unit)], 'low', t),
     ...kindOf(kind).jobs.map((id) => { const job = jobOf(id); return row(`job-${id}`, t(job.name), t('Points of 100'), spots.map((s) => s.find((x) => x.job.id === id)?.pts), (v, i) => { const s = spots[i].find((x) => x.job.id === id)!; return [String(v), t('number {rank} of {of}', { rank: s.rank, of: s.of })]; }, 'high', t, id); }),
     row('score', t('Score in the vote'), t('{source}, more is better', { source: main.source }), at.map((s) => s?.score), (v) => [String(v), ''], 'high', t),
   ];
@@ -181,7 +181,7 @@ export function mediaHtml(s: MSheet, icon: (id: string) => string, t: T = EN): {
     why: s.why.map((x) => `<li>${esc(x)}</li>`).join(''),
     cards: s.models.map((m, i) => { const sp = spotsOf(m, t).find((x) => x.job.id === job.id);
       return `<article class="mx-c${i === s.take ? ' is-take' : ''}">${mark(m.maker, i === s.take)}<div><h3><a href="${t.path(`/models/${m.slug}/`)}">${esc(m.name)}</a></h3><p>${esc(makerName(m.maker))}</p></div>`
-        + `<dl><div><dt>${esc(t(job.name))}</dt><dd>${sp ? `${sp.pts}<small> ${esc(t('of 100'))}</small>` : esc(t('Not on this list'))}</dd></div><div><dt>${esc(t('Price'))}</dt><dd>${sp ? `${esc(money(sp.cost))}<small> ${esc(t(job.unit))}</small>` : esc(t('No data'))}</dd></div></dl></article>`; }).join(''),
+        + `<dl><div><dt>${esc(t(job.name))}</dt><dd>${sp ? `${sp.pts}<small> ${esc(t('of 100'))}</small>` : esc(t('Not on this list'))}</dd></div><div><dt>${esc(t('Price'))}</dt><dd>${sp ? `${esc(money(sp.cost, t.lang))}<small> ${esc(t(job.unit))}</small>` : esc(t('No data'))}</dd></div></dl></article>`; }).join(''),
     table: `<table class="mx-t"><thead><tr><td></td>${s.models.map((m, i) => `<th scope="col">${mark(m.maker, i === s.take)}<span>${esc(m.name)}</span></th>`).join('')}</tr></thead><tbody>${s.rows.map((r) => `<tr data-line="${r.id}"><th scope="row">${r.icon ? icon(r.icon) : ''}<span>${esc(r.label)}<small>${esc(r.note)}</small></span></th>${r.cells.map((c) => `<td${c.win ? ' class="is-w"' : c.big ? '' : ' class="is-no"'}><b>${c.big ? esc(c.big) : esc(t('No data'))}</b>${c.small ? `<small>${esc(c.small)}</small>` : ''}${c.win ? `<span class="sr-only">${esc(t(', the best here'))}</span>` : ''}</td>`).join('')}</tr>`).join('')}</tbody></table>`,
   };
 }

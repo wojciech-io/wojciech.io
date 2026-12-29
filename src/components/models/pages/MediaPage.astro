@@ -34,7 +34,7 @@ const rivals = kin.map((k) => k.x).filter((x) => x.slug !== m.slug).slice(0, 2);
 /* everything else its maker has on the site: models of this kind first */
 const family = [...MEDIA.filter((x) => x.maker === m.maker && x.slug !== m.slug).sort((a, b) => Number(b.kind === m.kind) - Number(a.kind === m.kind)), ...MODELS.filter((x) => x.maker === m.maker)];
 const EVERY: Record<string, string> = { image: _('Every image model on the list'), video: _('Every video model on the list'), voice: _('Every voice model on the list') };
-const facts: [string, string, string][] = main ? [[t(priceLabel[m.kind]), money(main.cost), ''], [t('Points of 100'), `${main.pts}`, t('for {job}', { job: t.low(t(job.name)) })], [t('Score in the vote'), `${main.score}`, job.source]] : [];
+const facts: [string, string, string][] = main ? [[t(priceLabel[m.kind]), money(main.cost, t.lang), ''], [t('Points of 100'), `${main.pts}`, t('for {job}', { job: t.low(t(job.name)) })], [t('Score in the vote'), `${main.score}`, job.source]] : [];
 const title = t('{name}: what it is good at', { name: m.name });
 const ABOUT = {
   image: _('What {name} by {maker} is, what it costs {unit} and when to take another image model, from the public lists.'),
@@ -51,7 +51,7 @@ const schema = [
   ] },
   { '@context': 'https://schema.org', '@type': 'WebPage', '@id': `${url}#page`, name: title, description, url, inLanguage: meta.html, dateModified: CHECKED, isPartOf: { '@id': `${SITE.url}/#website` }, author: { '@id': `${SITE.url}/#person` },
     about: { '@type': 'SoftwareApplication', name: m.name, applicationCategory: 'AI model', applicationSubCategory: t(kind.models), creator: { '@type': 'Organization', name: makerName(m.maker) },
-      ...(main ? { offers: { '@type': 'Offer', price: main.cost, priceCurrency: 'USD', description: t('{amount} {unit}', { amount: money(main.cost), unit: t(job.unit) }) } } : {}) },
+      ...(main ? { offers: { '@type': 'Offer', price: main.cost, priceCurrency: 'USD', description: t('{amount} {unit}', { amount: money(main.cost, t.lang), unit: t(job.unit) }) } } : {}) },
     ...(spots.length ? { mainEntity: { '@type': 'ItemList', name: t('{name}: place for each job', { name: m.name }), itemListElement: spots.map((s, i) => ({ '@type': 'ListItem', position: i + 1, name: t('{job}: number {rank} of {of}', { job: t(s.job.name), rank: s.rank, of: s.of }) })) } } : {}) },
   { '@context': 'https://schema.org', '@type': 'FAQPage', '@id': `${url}#faq`, inLanguage: meta.html, mainEntity: faq.map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })) },
 ];
@@ -85,7 +85,7 @@ const schema = [
             <td class="mk__r">{i + 1}</td>
             <th scope="row"><a href={t.path(`/models/${x.slug}/`)}><Mark maker={x.maker} s={36} on={me} /><span><b>{x.name}</b><small>{makerName(x.maker)}</small></span></a></th>
             {kind.jobs.map((id) => { const s = ss.find((y) => y.job.id === id); return <td class="mk__n">{s ? <Fragment><b>{s.pts}</b><small>{t('of 100')}</small></Fragment> : <small>{t('Not on this list')}</small>}</td>; })}
-            <td class="mk__n">{ss[0] ? <b>{money(ss[0].cost)}</b> : <small>{t('No data')}</small>}</td>
+            <td class="mk__n">{ss[0] ? <b>{money(ss[0].cost, t.lang)}</b> : <small>{t('No data')}</small>}</td>
           </tr>); })}</tbody>
       </table></div>
       <p class="m-miss">{t(job.test)} {sourceIn(t)} <a href={t.path('/models/method/')}>{t('Where the numbers come from')}</a></p>
