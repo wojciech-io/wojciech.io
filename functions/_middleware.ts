@@ -5,6 +5,7 @@
 
 import { verifyToken } from './_utils/crypto';
 import { PUBLIC_SECURITY_HEADERS, resourcePolicyFor } from '../src/lib/securityHeaders';
+import { cacheControlFor, versionedAsset, VERSION_LIST, type AssetVersions } from '../src/lib/versionedAssets';
 import { isGateAsset, loginPageFor } from '../src/lib/appGate';
 
 interface Env {
@@ -54,6 +55,25 @@ function applySecurityHeaders(response: Response, pathname: string): Response {
   return new Response(response.body, { status: response.status, headers });
 }
 
+// The list belongs to this deployment and never changes, so one read per isolate is enough. A failed read is not kept.
+let versionList: Promise<AssetVersions | null> | null = null;
+
+async function loadVersionList(env: Env, url: URL): Promise<AssetVersions | null> {
+  try {
+    const response: Response = await env.ASSETS.fetch(new Request(new URL(`/${VERSION_LIST}`, url).toString()));
+    if (response.ok) return (await response.json()) as AssetVersions;
+  } catch {
+    // Without the list the file is sent with the headers it had.
+  }
+  versionList = null;
+  return null;
+}
+
+function readVersionList(env: Env, url: URL): Promise<AssetVersions | null> {
+  versionList = versionList ?? loadVersionList(env, url);
+  return versionList;
+}
+
 export const onRequest: PagesFunction<Env> = async (ctx) => {
   const { request, env, next } = ctx;
   const url = new URL(request.url);
@@ -79,8 +99,11 @@ export const onRequest: PagesFunction<Env> = async (ctx) => {
   // visit and blocked edge caching of the root. Visitors land on the canonical
   // EN page and switch language via the nav. Locale homepages stay at /<locale>/.
   if (!isGatedHost(url.hostname)) {
-    const response = await next();
-    return applySecurityHeaders(response, url.pathname);
+    const response = applySecurityHeaders(await next(), url.pathname);
+    const asset = versionedAsset(url);
+    const keep = asset && cacheControlFor(asset, await readVersionList(env, url), response.status);
+    if (keep) response.headers.set('cache-control', keep);
+    return response;
   }
 
   // The files of the Woody sign-in screen (picture, fonts, icon) are public too.
