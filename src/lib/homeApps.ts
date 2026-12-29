@@ -1,10 +1,10 @@
 /**
  * The apps section of the Home, for a page of the Astro half.
  *
- * The section is a React component (apps/revolution-home/src/apps.tsx). Its finished English markup is committed in the
- * prerendered Home, and its words are in the string tables of the React pages. A page here takes the markup from there,
- * so the two can never show different apps. The stylesheet is apps.css, imported as it is; homeAppsClient.ts
- * makes the tabs and the approve buttons work without React.
+ * The section is a React component (apps/revolution-home/src/app-cards.tsx). Its finished English markup is committed in
+ * the prerendered Home, and its words are in the string tables of the React pages. A page here takes the markup from
+ * there, so the two can never show different apps. The stylesheet is app-cards.css, imported as it is; the cards are
+ * links, and homeAppsClient.ts only moves the mark under them when they are a row to swipe.
  */
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -28,9 +28,7 @@ export function elementAt(html: string, open: string): string {
 }
 
 export function homeApps(lang: AiSystemsLang): string {
-  const own = elementAt(read('public/revolution/index.html'), '<div class="ax');
-  // The Home links its pages by file name; on the main domain the page about an app is /app/?app=<name>.
-  const linked = own.replaceAll('href="app.html?app=', `href="${lang === 'en' ? '' : `/${lang}`}/app/?app=`);
+  const linked = elementAt(read('public/revolution/index.html'), '<div class="apc"');
   if (lang === 'en') return linked;
   const table = JSON.parse(read(`src/data/revolution-i18n/${lang}.json`)) as Table;
   const invariant = new Set(JSON.parse(read('src/data/revolution-i18n/_invariant.json')) as string[]);
