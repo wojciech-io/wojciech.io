@@ -1,0 +1,110 @@
+---
+// A request that fits none of the bets: a plug lying between two sockets, connected to neither.
+// Every word comes from the article, so the picture reads in the language of the page.
+import '../styles/widgets.css';
+
+interface Bet {
+  label: string;
+  text: string;
+}
+interface Props {
+  /** The request, broken into lines by the article. */
+  request: string[];
+  bets: Bet[];
+  /** The answer on the lime tag. Short. */
+  verdict: string;
+  caption?: string;
+}
+const { request, bets, verdict, caption } = Astro.props;
+
+/** Rough width of a line in em: a Japanese character is a full em, a Latin or Arabic letter about half. */
+const em = (line: string) => [...line].reduce((sum, ch) => sum + (ch > '\u2e80' ? 1 : 0.52), 0);
+/** The largest size, in percent of the picture, at which the words stay clear of the sockets. */
+const fit = (width: number, largest: number) => Math.min(largest, Math.round((39 / width) * 100) / 100);
+/** A hyphen inside a word (month-end) is no place for a line to break. */
+const whole = (text: string) => text.replace(/(\w)-(\w)/g, '$1\u2060-\u2060$2');
+const requestSize = fit(Math.max(...request.map(em)), 8.5);
+const verdictSize = fit(em(verdict) + 0.64, 6.4);
+---
+
+<figure class="w">
+  <div class="w-scene w-jack">
+    <p class="w-jack__request" style={`--fit: ${requestSize}cqi`}>{request.map((line) => <span>{line}{' '}</span>)}</p>
+    <svg class="w-jack__plug" viewBox="0 0 450 90" aria-hidden="true">
+      <defs>
+        <linearGradient id="jk-rubber" x2="0" y2="1">
+          <stop stop-color="#161616"/>
+          <stop offset=".14" stop-color="#414141"/>
+          <stop offset=".3" stop-color="#535353"/>
+          <stop offset=".56" stop-color="#202020"/>
+          <stop offset=".87" stop-color="#050505"/>
+          <stop offset="1" stop-color="#292929"/>
+        </linearGradient>
+        <linearGradient id="jk-barrel" x2="0" y2="1">
+          <stop stop-color="#090909"/>
+          <stop offset=".04" stop-color="#343434"/>
+          <stop offset=".19" stop-color="#555"/>
+          <stop offset=".29" stop-color="#3a3a3a"/>
+          <stop offset=".48" stop-color="#181818"/>
+          <stop offset=".8" stop-color="#050505"/>
+          <stop offset=".94" stop-color="#151515"/>
+          <stop offset="1" stop-color="#000"/>
+        </linearGradient>
+        <linearGradient id="jk-chrome" x2="0" y2="1">
+          <stop stop-color="#4c4c4c"/>
+          <stop offset=".07" stop-color="#aaa"/>
+          <stop offset=".2" stop-color="#f8f8f8"/>
+          <stop offset=".29" stop-color="#fff"/>
+          <stop offset=".37" stop-color="#c5c5c5"/>
+          <stop offset=".58" stop-color="#696969"/>
+          <stop offset=".69" stop-color="#292929"/>
+          <stop offset=".79" stop-color="#545454"/>
+          <stop offset=".94" stop-color="#ccc"/>
+          <stop offset="1" stop-color="#383838"/>
+        </linearGradient>
+        <linearGradient id="jk-shine">
+          <stop stop-color="#000" stop-opacity=".7"/>
+          <stop offset=".11" stop-color="#000" stop-opacity=".08"/>
+          <stop offset=".4" stop-color="#fff" stop-opacity=".3"/>
+          <stop offset=".67" stop-color="#fff" stop-opacity="0"/>
+          <stop offset=".94" stop-color="#000" stop-opacity=".12"/>
+          <stop offset="1" stop-color="#fff" stop-opacity=".34"/>
+        </linearGradient>
+        <pattern id="jk-grip" width="5" height="6" patternUnits="userSpaceOnUse">
+          <path d="M0 0 5 6M5 0 0 6" stroke="#000" stroke-opacity=".62" stroke-width="1.25"/>
+          <path d="M0 1 4 6M5 1 1 6" stroke="#fff" stroke-opacity=".13" stroke-width=".85"/>
+        </pattern>
+        <pattern id="jk-rib" width="9" height="60" patternUnits="userSpaceOnUse">
+          <path d="M1 0V60" stroke="black" stroke-opacity=".7" stroke-width="3"/>
+          <path d="M3 0V60" stroke="white" stroke-opacity=".22"/>
+        </pattern>
+      </defs>
+      <path fill="url(#jk-rubber)" d="M0 32H104V58H0z"/>
+      <path fill="url(#jk-rubber)" d="M79 27Q79 25 84 25L154 19V71L84 65Q79 65 79 63Z"/>
+      <path fill="url(#jk-rib)" d="M96 24 141 21V69L96 66Z"/>
+      <rect x="282" y="29" width="136" height="32" fill="url(#jk-barrel)"/>
+      <rect x="296" y="28" width="63" height="34" fill="url(#jk-chrome)"/>
+      <rect x="296" y="28" width="63" height="34" fill="url(#jk-shine)"/>
+      <rect x="366" y="28" width="36" height="34" fill="url(#jk-chrome)"/>
+      <rect x="366" y="28" width="36" height="34" fill="url(#jk-shine)"/>
+      <path id="jk-tip" fill="url(#jk-chrome)" d="M409 28H412C418 28 421 34 426 34S433 29 436 29H438L449 41V49L438 61H436C433 61 431 56 426 56S418 62 412 62H409Z"/>
+      <use href="#jk-tip" fill="url(#jk-shine)" opacity=".12"/>
+      <path fill="#ffffff61" d="M414 34Q425 43 436 34L444 40L436 38Q422 42 414 34"/>
+      <rect x="277" y="16" width="23" height="58" rx="4" fill="url(#jk-chrome)"/>
+      <rect x="277" y="16" width="23" height="58" rx="4" fill="url(#jk-shine)"/>
+      <rect x="146" y="11" width="140" height="68" rx="6" fill="url(#jk-barrel)"/>
+      <rect x="156" y="9" width="110" height="72" rx="4" fill="url(#jk-barrel)"/>
+      <rect x="156" y="9" width="110" height="72" rx="4" fill="url(#jk-grip)"/>
+      <path d="M155 13V77M267 12V78M277 12V78" stroke="#000" stroke-width="2"/>
+      <path d="M157 12V78M268 12V78M279 12V78" stroke="#fff" stroke-opacity=".16"/>
+    </svg>
+    {bets.map(({ label, text }) => (
+      <div class="w-jack__bet">
+        <span class="w-jack__socket" aria-hidden="true"></span>
+        <p class="w-jack__copy"><span class="w-scene__label">{label}</span>{whole(text)}</p>
+      </div>
+    ))}
+    <p class="w-jack__verdict" style={`--fit: ${verdictSize}cqi`}>{verdict}</p>
+  </div>
+  {caption && <figcaption class="w-cap">{caption}</figcaption>}
+</figure>

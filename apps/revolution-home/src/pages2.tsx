@@ -105,7 +105,7 @@ type Tool = { n: string; mk: string; cat: string; url: string };
 /* what each one is for: data/toolkit.ts */
 const STACK: Tool[] = [
   { n: 'Claude', mk: 'Claude', cat: 'AI models and agents', url: 'https://claude.ai' },
-  { n: 'Claude Code', mk: 'Claude Code', cat: 'AI models and agents', url: 'https://claude.com/claude-code' },
+  { n: 'Claude Code', mk: 'Claude Code CLI', cat: 'AI models and agents', url: 'https://claude.com/claude-code' },
   { n: 'Codex', mk: 'Codex', cat: 'AI models and agents', url: 'https://openai.com/codex' },
   { n: 'OpenAI', mk: 'OpenAI', cat: 'AI models and agents', url: 'https://openai.com' },
   { n: 'Gemini', mk: 'Gemini', cat: 'AI models and agents', url: 'https://gemini.google.com' },
@@ -127,10 +127,10 @@ const STACK: Tool[] = [
   { n: 'Sentry', mk: 'Sentry', cat: 'Data and analytics', url: 'https://sentry.io' },
 ];
 const CATS = ['All', ...Array.from(new Set(STACK.map((t) => t.cat)))];
-/* The tiles sit in the margins either side of the title, never on it: [side, how far across that margin (0 to 1), top in %, tilt].
+/* The tiles sit in the margins either side of the title, never on it: [side, how far across that margin (0 to 1), top in %, whose mark].
    On one side the tops are more than a tile apart, so two never touch whatever the width, and the title may be as long as its
    language makes it (app.css, .y-band--float). */
-const FLOAT: ['l' | 'r', number, number, number][] = [['l', 0.25, 8, -8], ['r', 0.7, 14, 6], ['l', 0.9, 31, 4], ['r', 0.15, 36, -6], ['l', 0.1, 54, 0], ['r', 0.85, 58, 8], ['l', 0.6, 76, 6], ['r', 0.35, 78, -4]];
+const FLOAT: ['l' | 'r', number, number, string][] = [['l', 0.25, 8, 'Claude'], ['r', 0.35, 14, 'Pipedrive'], ['l', 0.9, 31, 'HubSpot'], ['r', 0.85, 36, 'Supabase'], ['l', 0.1, 54, 'Claude Code CLI'], ['r', 0.15, 57, 'GA4'], ['l', 0.6, 76, 'Next.js'], ['r', 0.7, 78, 'PostHog']];
 export function StackPage({ Mark }: { Mark: ComponentType<{ n: string }> }) {
   const [c, setC] = useState('All');
   const [q, setQ] = useState('');
@@ -138,7 +138,7 @@ export function StackPage({ Mark }: { Mark: ComponentType<{ n: string }> }) {
   return (
     <main id="main" className="y-pg">
       <header className="y-band y-band--float">
-        {FLOAT.map(([side, fx, y, r], k) => <span key={k} className={`ky y-float y-float--${side}`} style={{ '--fx': fx, top: `${y}%`, rotate: `${r}deg`, animationDelay: `${k * -0.7}s` } as CSSProperties}><Mark n={STACK[[1, 7, 14, 11, 0, 18, 9, 19][k]].mk} /></span>)}
+        {FLOAT.map(([side, fx, y, mk], k) => <span key={mk} className={`ky y-float y-float--${side}`} style={{ '--fx': fx, top: `${y}%`, animationDelay: `${k * -0.7}s` } as CSSProperties}><Mark n={mk} /></span>)}
         <div className="wrap y-band__c">
           <p className="y-kick">Stack</p>
           <h1>The tools that power my CLI</h1>

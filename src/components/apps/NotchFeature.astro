@@ -1,0 +1,75 @@
+---
+/* One drawing for each of the six features of NotchCue. The words in it are in the language of the page. */
+import '../../styles/app-pics.css';
+import type { AppCopy } from '../../data/apps';
+const { n, pics: p } = Astro.props as { n: number; pics: AppCopy['notchcue']['pics'] };
+/* a Japanese character is as wide as two Latin ones */
+const width = (s: string) => [...s].reduce((w, ch) => w + (/[\u3000-\u9fff\uff00-\uffef]/.test(ch) ? 2 : 1), 0);
+/** Smaller type for a line longer than the drawing holds. */
+const fit = (words: string | string[], max: number) => `--f:${Math.min(1, max / Math.max(...[words].flat().map(width))).toFixed(3)}`;
+---
+
+{n === 0 && (
+  <div aria-hidden="true" class="nc-art nc-launch">
+    <div class="nc-camera"></div>
+    <div class="nc-cue" style={fit(p.changed, 17)}>{p.changed}</div>
+    <div class="nc-keys">
+      <span>
+        <svg viewBox="0 0 40 40" class="nc-line">
+          <path d="M13 13V8a5 5 0 1 0-5 5h24a5 5 0 1 0-5-5v24a5 5 0 1 0 5-5H8a5 5 0 1 0 5 5Z"/>
+        </svg>
+      </span>
+    </div>
+  </div>
+)}
+{n === 1 && (
+  <div aria-hidden="true" class="nc-art nc-close">
+    <div class="nc-camera"></div>
+    <div class="nc-cue" style={fit(p.present, 16)}>
+      {p.present}
+    </div>
+  </div>
+)}
+{n === 2 && (
+  <div aria-hidden="true" class="nc-art nc-pace">
+    <div class="nc-camera"></div>
+    <div class="nc-cue" style={fit([p.changed, p.ask, p.next], 19)}>
+      <span>{p.changed}</span>
+      {p.ask}
+      <span>{p.next}</span>
+    </div>
+    <div class="nc-tool">{p.speed}<i class="nc-slider"></i></div>
+  </div>
+)}
+{n === 3 && (
+  <div aria-hidden="true" class="nc-art nc-voice">
+    <div class="nc-camera"></div>
+    <div class="nc-cue" style={fit(p.thanks.join(' '), 14)}>
+      <div><span class="nc-spoken">{p.thanks[0]}</span> <strong>{p.thanks[1]}</strong></div>
+    </div>
+    <div class="nc-tool">
+      <svg viewBox="0 0 56 32" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round">
+        <path d="M4 13v6M12 8v16M20 3v26M28 10v12M36 5v22M44 11v10M52 8v16"/>
+      </svg>
+      {p.follows}
+    </div>
+  </div>
+)}
+{n === 4 && (
+  <div aria-hidden="true" class="nc-art nc-local">
+    <div class="nc-camera"></div>
+    <div class="nc-note" style={fit([p.time, p.since, p.ask], 23)}>
+      <small>{p.intro}</small>
+      <span>{p.time}</span>
+      {p.since}
+      <mark>{p.ask}</mark>
+    </div>
+  </div>
+)}
+{n === 5 && (
+  <div aria-hidden="true" class="nc-art nc-resize">
+    <div class="nc-camera"></div>
+    <div class="nc-size-guide" style={fit(p.next, 15)}>{p.next}</div>
+    <div class="nc-cue" style={fit(p.next, 15)}>{p.next}</div>
+  </div>
+)}

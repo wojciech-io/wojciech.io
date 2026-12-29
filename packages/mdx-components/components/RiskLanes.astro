@@ -1,0 +1,37 @@
+---
+// Three lanes of work sorted by risk: one runs freely, one has every fourth piece checked, one queues at a gate.
+import '../styles/widgets.css';
+
+interface Lane {
+  label: string;
+  outcome: string;
+}
+interface Props {
+  /** In this order: goes out on its own, checked one in four, waits for a person. */
+  lanes: [Lane, Lane, Lane];
+  caption?: string;
+}
+const { lanes, caption } = Astro.props;
+const FILES = [4, 4, 9];
+---
+
+<figure class="w">
+  <ul class="w-scene w-lanes" role="list">
+    {lanes.map(({ label, outcome }, i) => (
+      <li class="w-lanes__lane">
+        <p class="w-lanes__outcome"><span class="w-scene__label">{label}</span>{outcome}</p>
+        <div class="w-lanes__rail" data-queue={i === 2 ? '' : undefined} aria-hidden="true">
+          {Array.from({ length: FILES[i] }, (_, n) =>
+            i === 1 && n === 3 ? (
+              <i class="w-lanes__file" data-checked><svg viewBox="0 0 32 32"><path d="m5 16 7 7 15-15" fill="none" stroke="currentColor" stroke-width="3.5" /></svg></i>
+            ) : (
+              <i class="w-lanes__file"></i>
+            ),
+          )}
+          {i === 2 && <i class="w-lanes__gate"></i>}
+        </div>
+      </li>
+    ))}
+  </ul>
+  {caption && <figcaption class="w-cap">{caption}</figcaption>}
+</figure>
