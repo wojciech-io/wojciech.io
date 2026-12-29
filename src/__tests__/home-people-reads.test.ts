@@ -1,3 +1,5 @@
+import { createElement, Fragment } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
@@ -64,8 +66,8 @@ describe('Prerendered voices and reading list', () => {
   const i18n = loadRevolutionI18n();
   const { tables, reads } = i18n;
   const shell = readFileSync('public/revolution/index.html', 'utf8');
-  const escaped = (value: string) => value.replaceAll('&', '&amp;').replaceAll("'", '&#x27;')
-    .replaceAll('"', '&quot;').replaceAll('<', '&lt;').replaceAll('>', '&gt;');
+  // The shell is prerendered by React, so React itself says how a piece of text is written in it.
+  const escaped = (value: string) => renderToStaticMarkup(createElement(Fragment, null, value));
   const sections = shell.match(/<section [^>]*(?:id="people"|aria-labelledby="reads-h")[^>]*>[\s\S]*?<\/section>/g)!.join('');
 
   // Keep the language menu required by the preview builder and only the sections under test.
