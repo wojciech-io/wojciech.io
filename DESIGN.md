@@ -73,6 +73,7 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
+- **2026-12-29, a number is written the way the page's language writes it.** Polish, German, Spanish, Italian, Danish and Norwegian pages said "24.8%", "2,683 patients" and "$11.54" the English way. Now one function (`localNumber` in `src/lib/revolutionI18n.ts`, the marks of the CLDR) writes the decimal mark and the thousands mark per language: the string tables hold "24,8%" and "2683", a text that is only a number ("18.0%", "€12,400", "1.18M") is rewritten when the page is built and again by the React page, and prices on the model pages go through `money(n, lang)`. English, Japanese and Arabic keep the English form. The version of a product ("Opus 5.6") is a name, not a number, and never changes. Not chosen: a blanket replace of every point between digits, which rewrites versions; Intl in the browser, which can differ from the build. A test fails when an amount, a share or a number with thousands stays English in a table.
 - **2026-12-28, films outside the problem pages.** On a company page with a film (Tekhuset) the scene is the first screen. It
   shows one lime object that rolls out from a row of grey ones; the wall is plain, so the title stands on its upper half with
   one sentence under it. The title takes the size of the scale (`--fs-h1`) and is centred, a deliberate exception from the

@@ -4,6 +4,8 @@ import { describe, expect, it } from 'vitest';
 import { PREVIEW_LOCALES, SCRIPT_PATCHES, TRANSLATED_LOCALES, TRANSLATED_PAGES } from '../data/revolution-i18n/locales';
 import {
   keysOf,
+  localBareNumbers,
+  localNumber,
   lookup,
   normalise,
   numbersOf,
@@ -98,6 +100,42 @@ describe('revolution i18n: segments', () => {
   });
 });
 
+describe('revolution i18n: numbers', () => {
+  it('writes a number the way the language does', () => {
+    expect(['2.70', '2,683', '12,400', '1,284.5', '142', '2024'].map((n) => localNumber(n, 'pl'))).toEqual(['2,70', '2683', '12\u00a0400', '1284,5', '142', '2024']);
+    expect(['2.70', '2,683', '12,400'].map((n) => localNumber(n, 'de'))).toEqual(['2,70', '2.683', '12.400']);
+    expect(['2,683', '12,400'].map((n) => localNumber(n, 'es'))).toEqual(['2683', '12.400']);
+    expect(['2,683', '6.8'].map((n) => localNumber(n, 'no'))).toEqual(['2\u00a0683', '6,8']);
+    for (const lang of ['en', 'jp', 'ar', undefined]) expect(localNumber('12,400.5', lang)).toBe('12,400.5');
+  });
+
+  it('rewrites the numbers of a text without a letter and leaves dates, times and versions alone', () => {
+    expect(localBareNumbers('18.0%', 'pl')).toBe('18,0%');
+    expect(localBareNumbers('€12,400', 'de')).toBe('€12.400');
+    expect(localBareNumbers('−6.8', 'it')).toBe('−6,8');
+    expect(localBareNumbers('~$0.15', 'dk')).toBe('~$0,15');
+    for (const s of ['24.12.2026', '18:00', '1.2.3', '2026', 'Opus 5.6']) expect(localBareNumbers(s, 'pl')).toBe(s);
+    expect(localBareNumbers('18.0%', 'jp')).toBe('18.0%');
+    expect(['1.18M', '27.8 KB', '5.7M'].map((x) => localBareNumbers(x, 'pl'))).toEqual(['1,18M', '27,8 KB', '5,7M']);
+    for (const x of ['Grok 4.7', 'v2.4', 'GPT-6.1 Sol']) expect(localBareNumbers(x, 'pl')).toBe(x);
+  });
+
+  it('rewrites them on a translated page, outside segments, scripts and styles', () => {
+    const html = '<p>Share</p><b>18.0%</b><i>€12,400</i><script>var a = 18.0;</script><style>a{opacity:0.5}</style>';
+    expect(translateSegments(html, { Share: 'Udział' }, new Set(), 'pl').html).toBe('<p>Udział</p><b>18,0%</b><i>€12\u00a0400</i><script>var a = 18.0;</script><style>a{opacity:0.5}</style>');
+    expect(translateSegments(html, { Share: 'シェア' }, new Set(), 'jp').html).toContain('<b>18.0%</b>');
+    expect(translateSegments('<p>1.18M</p><p>Fable 5.2</p>', {}, new Set(['1.18M', 'Fable 5.2']), 'de').html).toBe('<p>1,18M</p><p>Fable 5.2</p>');
+  });
+
+  it('puts a live number into a translation in the form the translation uses', () => {
+    const table = { 'Return 2.70×': 'Zwrot 2,70×', 'Opus 5.6 is out': 'Opus 5.6 już jest', '12,400 views': '12\u00a0400 wyświetleń' };
+    expect(lookup(table, 'Return 5.90×', 'pl')).toBe('Zwrot 5,90×');
+    expect(lookup(table, 'Opus 5.7 is out', 'pl')).toBe('Opus 5.7 już jest');
+    expect(lookup(table, '1,200 views', 'pl')).toBe('1200 wyświetleń');
+    expect(lookup(table, '31,500 views', 'pl')).toBe('31\u00a0500 wyświetleń');
+  });
+});
+
 describe('revolution i18n: script strings', () => {
   const html = '<body><script>const a={t:"List built"},b=[\'Score\',\'x\'];btn.setAttribute(\'aria-label\',\'Menu\');</script><script src="x.js"></script></body>';
   it('replaces a registered string only where its context stands', () => {
@@ -145,7 +183,7 @@ describe.each(TRANSLATED_LOCALES.filter((l) => i18n.tables[l.key]))('revolution 
   const entries = Object.entries(table);
 
   it('covers every English string of the page (nothing is left in English by accident)', () => {
-    const missing = [...required].filter((k) => lookup(table, k) === undefined && !i18n.invariant.has(k));
+    const missing = [...required].filter((k) => lookup(table, k, locale.key) === undefined && !i18n.invariant.has(k));
     expect(missing, `strings without a ${locale.key} translation or an invariant entry:\n${show(missing)}`).toEqual([]);
   });
 
@@ -158,20 +196,32 @@ describe.each(TRANSLATED_LOCALES.filter((l) => i18n.tables[l.key]))('revolution 
     expect(entries.map(([k]) => k).filter((k) => i18n.invariant.has(k))).toEqual([]);
   });
 
-  it('carries every number over unchanged', () => {
-    // Where the language writes digits for spelled-out numbers, extra digits are fine; none may be lost or changed.
-    const contains = (have: string[], need: string[]) => {
-      const rest = [...have];
-      return need.every((n) => {
-        const i = rest.indexOf(n);
+  it('carries every number over, as English writes it or as the language does', () => {
+    // "2.70" may stay (the version of a product) or become "2,70"; no number may be lost or changed.
+    // Where the language writes digits for spelled-out numbers, extra digits are fine.
+    const same = (k: string, v: string) => {
+      const rest = numbersOf(v);
+      const kept = numbersOf(k).every((n) => {
+        const i = Math.max(rest.indexOf(n), rest.indexOf(localNumber(n, locale.key)));
         if (i < 0) return false;
         rest.splice(i, 1);
         return true;
       });
+      return kept && (locale.extraDigits || rest.length === 0);
     };
-    const same = (k: string, v: string) => (locale.extraDigits ? contains(numbersOf(v), numbersOf(k)) : numbersOf(k).join('|') === numbersOf(v).join('|'));
     const drift = entries.filter(([k, v]) => !same(k, v)).map(([k, v]) => `${k}  =>  ${v}`);
     expect(drift, `numbers differ between English and ${locale.key}:\n${show(drift)}`).toEqual([]);
+  });
+
+  it('writes amounts, shares and thousands the way the language does', () => {
+    // A number with a currency sign, a percent sign, "×" or "pp", and any number with grouped thousands, is a
+    // quantity and never the version of a product, so the English form has no reason to stay.
+    const QUANTITY = /[$€£]\d+\.\d+|\d+\.\d+\s?(?:%|×|pp\b)|(?<![\d.,])\d{1,3}(?:,\d{3})+(?:\.\d+)?/g;
+    const left = entries.flatMap(([k, v]) => (k.match(QUANTITY) ?? [])
+      .map((q) => q.match(/\d[\d.,]*\d/)![0])
+      .filter((n) => localNumber(n, locale.key) !== n && numbersOf(v).includes(n))
+      .map((n) => `${n} in: ${v}`));
+    expect(left, `numbers written the English way in ${locale.key}:\n${show(left)}`).toEqual([]);
   });
 
   it('keeps the markup of every segment (tags, links and their attributes)', () => {

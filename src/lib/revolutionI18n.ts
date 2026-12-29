@@ -218,12 +218,71 @@ export function segmentsOf(html: string): Segment[] {
   return out;
 }
 
+/** The text nodes that hold a digit and no letter, outside scripts, styles and segments: "18.0%", "€12,400". */
+function bareTextsOf(html: string): Array<{ start: number; end: number }> {
+  const out: Array<{ start: number; end: number }> = [];
+  const visit = (node: Node) => {
+    if (node.type !== 'el' || RAW_TEXT.has(node.name)) return;
+    if (node.name !== '#root' && ownText(html, node) && inlineOnly(node)) return;
+    for (const c of node.children) {
+      if (c.type !== 'text') visit(c);
+      else if (/\d[.,]\d/.test(html.slice(c.start, c.end)) && !hasLetter(html.slice(c.start, c.end))) out.push({ start: c.start, end: c.end });
+    }
+  };
+  visit(parse(html));
+  return out;
+}
+
+/* ---------------------------------------------------------------- numbers */
+
+/**
+ * How a language writes what English writes as 12,400.5: its decimal mark, its thousands mark and the
+ * length a whole number has to reach before it is grouped (Polish writes 2683 but 12 400). The values are
+ * those of the CLDR. A language that is not listed writes numbers the English way.
+ */
+const NUMBER_STYLE: Record<string, { decimal: string; group: string; from: number }> = {
+  pl: { decimal: ',', group: '\u00a0', from: 5 },
+  de: { decimal: ',', group: '.', from: 4 },
+  es: { decimal: ',', group: '.', from: 5 },
+  it: { decimal: ',', group: '.', from: 5 },
+  dk: { decimal: ',', group: '.', from: 4 },
+  no: { decimal: ',', group: '\u00a0', from: 4 },
+};
+
+/** An English number with a decimal point or grouped thousands: "2.70", "12,400", "1,284.5". */
+const ENGLISH_NUMBER = /^(\d{1,3}(?:,\d{3})+|\d+)(?:\.(\d+))?$/;
+
+/** "12,400.5" as `lang` writes it; a number with neither mark, and any number in a language that is not listed, comes back as it is. */
+export function localNumber(n: string, lang: string | undefined): string {
+  const style = lang === undefined ? undefined : NUMBER_STYLE[lang];
+  const m = ENGLISH_NUMBER.exec(n);
+  if (!style || !m || (!n.includes(',') && m[2] === undefined)) return n;
+  const whole = m[1].replace(/,/g, '');
+  const grouped = whole.length >= style.from ? whole.replace(/\B(?=(?:\d{3})+$)/g, style.group) : whole;
+  return m[2] === undefined ? grouped : grouped + style.decimal + m[2];
+}
+
+/** A number of a text that holds no letter: not part of a date, a time or a dotted version. */
+const BARE_NUMBER = /(?<![\d.,:/])(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?![\d:/]|[.,]\d)/g;
+
+/** A number with its unit and nothing else: "1.18M", "27.8 KB". Such a text is the same in every language, apart from the number. */
+const MEASURE = /^[−+~]?[€$£]?\d[\d.,]*\s?\p{Lu}{1,2}$/u;
+
+/**
+ * A text that is a number and no word ("18.0%", "€12,400", "−6.8", "1.18M") as `lang` writes it. No table
+ * holds such a text; with no word in it, it cannot be the version of a product either.
+ */
+export function localBareNumbers(text: string, lang: string | undefined): string {
+  if (lang === undefined || !NUMBER_STYLE[lang] || (hasLetter(text) && !MEASURE.test(text.trim()))) return text;
+  return text.replace(BARE_NUMBER, (n) => localNumber(n, lang));
+}
+
 /* ---------------------------------------------------------------- tables */
 
 export type Table = Record<string, string>;
 
-/** Numbers outside entities: "€113 today" -> ["113"]. `&#8203;` and the like are skipped. */
-const NUMBER = /&#?\w+;|\d+(?:[.,]\d+)*/g;
+/** Numbers outside entities: "€113 today" -> ["113"]. `&#8203;` and the like are skipped. A no-break space groups thousands. */
+const NUMBER = /&#?\w+;|\d+(?:[.,\u00a0]\d+)*/g;
 const numbersIn = (s: string): Array<{ n: string; at: number }> =>
   [...s.matchAll(NUMBER)].filter((m) => /^\d/.test(m[0])).map((m) => ({ n: m[0], at: m.index ?? 0 }));
 
@@ -237,10 +296,11 @@ const shapes = new WeakMap<Table, Map<string, string>>();
 /**
  * The translation of `key`: its own entry or, for a number that changes as the page runs (a ticking budget,
  * a count), the entry of the same shape with `key`'s numbers put in its place. The numbers of the matched
- * entry are found in its translation one by one; when one is not there, or appears twice, nothing is
+ * entry are found in its translation one by one, as English writes them or as `lang` does, and the number
+ * that takes the place is written the same way; when one is not there, or appears twice, nothing is
  * returned, so a guess never reaches the page.
  */
-export function lookup(table: Table, key: string): string | undefined {
+export function lookup(table: Table, key: string, lang?: string): string | undefined {
   const own = table[key];
   if (own !== undefined) return own;
   const live = numbersIn(key);
@@ -256,12 +316,14 @@ export function lookup(table: Table, key: string): string | undefined {
   const from = numbersIn(model).map((x) => x.n);
   if (from.length !== live.length || new Set(from).size !== from.length) return undefined;
   const value = table[model];
+  const local = from.map((n) => localNumber(n, lang));
+  const indexOf = (n: string) => (from.includes(n) ? from.indexOf(n) : local.indexOf(n));
   const found = numbersIn(value);
-  if (found.filter((x) => from.includes(x.n)).length !== from.length) return undefined;
+  if (found.filter((x) => indexOf(x.n) >= 0).length !== from.length) return undefined;
   let out = value;
   for (const x of [...found].reverse()) {
-    const i = from.indexOf(x.n);
-    if (i >= 0) out = out.slice(0, x.at) + live[i].n + out.slice(x.at + x.n.length);
+    const i = indexOf(x.n);
+    if (i >= 0) out = out.slice(0, x.at) + (x.n === from[i] ? live[i].n : localNumber(live[i].n, lang)) + out.slice(x.at + x.n.length);
   }
   return out;
 }
@@ -283,19 +345,29 @@ function applyEdits(html: string, edits: Array<{ start: number; end: number; tex
 /**
  * Replace every segment of `html` that `table` has a translation for. Segments in `invariant` stay as
  * they are. Anything else is reported in `missing` and stays English, so a half-finished table still
- * builds (the freshness test is what fails).
+ * builds (the freshness test is what fails). With `lang`, the numbers of the texts that are no segment
+ * (no letter in them) are written the way that language writes numbers.
  */
-export function translateSegments(html: string, table: Table, invariant: ReadonlySet<string>): Translated {
+export function translateSegments(html: string, table: Table, invariant: ReadonlySet<string>, lang?: string): Translated {
   const edits: Array<{ start: number; end: number; text: string }> = [];
   const missing = new Set<string>();
   for (const s of segmentsOf(html)) {
-    if (invariant.has(s.key)) continue;
-    const tr = lookup(table, s.key);
+    if (invariant.has(s.key)) {
+      // "1.18M" stays as it is in every language, apart from the way its number is written
+      const own = localBareNumbers(html.slice(s.start, s.end), lang);
+      if (own !== html.slice(s.start, s.end)) edits.push({ start: s.start, end: s.end, text: own });
+      continue;
+    }
+    const tr = lookup(table, s.key, lang);
     if (tr === undefined) {
       missing.add(s.key);
       continue;
     }
     edits.push({ start: s.start, end: s.end, text: tr });
+  }
+  for (const t of bareTextsOf(html)) {
+    const text = localBareNumbers(html.slice(t.start, t.end), lang);
+    if (text !== html.slice(t.start, t.end)) edits.push({ ...t, text });
   }
   return { html: applyEdits(html, edits), missing: [...missing] };
 }
@@ -410,7 +482,7 @@ export function cssContentOverrides(entries: readonly CssEntry[], table: Table, 
 
 /** Digit groups of a string, sorted: "6 December, 18:00" -> ["18:00", "6"]. */
 export function numbersOf(s: string): string[] {
-  return (s.replace(/&[#\w]+;/g, ' ').match(/\d+(?:[.,:]\d+)*/g) ?? []).sort();
+  return (s.replace(/&[#\w]+;/g, ' ').match(/\d+(?:[.,:\u00a0]\d+)*/g) ?? []).sort();
 }
 
 /** The tags of a segment in order, attributes included, `br` and `wbr` left out (line breaks move between languages). */
