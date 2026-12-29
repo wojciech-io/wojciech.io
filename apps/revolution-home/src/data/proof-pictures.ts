@@ -14,7 +14,7 @@ const tool = (src: string, x: number, y: number, w: number): Piece => ({ src: `l
 
 const PIECES: Record<string, Piece> = {
   'app.html?app=relora': screen('relora/relora-reply', 274, 384, 404),
-  'app.html?app=spendra': screen('adsai/adsai-today', 11, 81, 366),
+  'app.html?app=spendra': screen('adsai/adsai-today', 11, 81, 354),
   'app.html?app=dacapo': screen('growth/growth-change', 118, 332, 352),
   'app.html?app=woody': screen('woody/woody-review', 80, 394, 390),
   'https://gh.wojciech.io/demo/': screen('weft/weft-week', 88, 271.5, 248),
