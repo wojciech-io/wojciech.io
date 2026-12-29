@@ -14,7 +14,7 @@ featured: false
 draft: false
 tldr:
   - "I mercati di nicchia sono serviti male perché le piattaforme generiche complicano le cose dove non serve"
-  - "L'idea centrale: un campeggio ha bisogno di calendario, prezzi e conferma via SMS. All'inizio non conta altro"
+  - "A chi gestisce un campeggio servono un calendario, i prezzi e la conferma via SMS. All'inizio non conta altro"
   - "Pensato anzitutto per il telefono, perché oltre l'80% delle ricerche di campeggi avviene lì, spesso già davanti al cancello"
   - "Il ricavo è una commissione per prenotazione, non un abbonamento: così gli interessi coincidono con quelli del campeggio"
 locale: "it"
@@ -28,45 +28,45 @@ faq:
     a: "Nei miei test il 94% degli SMS è stato aperto entro 2 minuti, contro il 34% delle email entro 10 minuti. Conta, quando il messaggio contiene il codice del cancello e il numero della piazzola."
 ---
 
-Il mercato polacco dei campeggi e delle piazzole per camper aveva un problema: si prenota quasi sempre per telefono o con un annuncio su booking.com che costa al gestore dal 15 al 18% a prenotazione. Nessuna delle due strade è buona.
+In Polonia la maggior parte delle prenotazioni nei campeggi e nelle aree di sosta per camper avviene per telefono o tramite un annuncio su Booking.com che costa al gestore dal 15 al 18% a prenotazione. Nessuna delle due strade è buona.
 
-Le prenotazioni telefoniche sono ricavi persi (niente richieste a tarda sera, niente ricerche online, niente vendite aggiuntive). [Booking.com](https://www.booking.com/) va bene per gli hotel; per un campeggio da 40 piazzole con un tavolo da picnic e un bagno a secco è caro e sproporzionato.
+Con le prenotazioni telefoniche i gestori perdono ricavi perché si lasciano sfuggire le richieste a tarda sera, non compaiono nei risultati di ricerca e non hanno modo di proporre servizi aggiuntivi. [Booking.com](https://www.booking.com/) va bene per gli hotel, ma per un campeggio da 40 piazzole con un tavolo da picnic e un bagno a secco è caro e sproporzionato.
 
 Così ho costruito un motore di prenotazione fatto apposta per quel vuoto.
 
 ## I vincoli che hanno dato forma al prodotto
 
-**I gestori non sono pratici di tecnologia.** Il pannello doveva funzionare su un Samsung Galaxy con Chrome e il wifi di un campeggio. Niente chiamata introduttiva, niente guide, niente budget per la formazione. L'interfaccia doveva spiegarsi da sola.
+**I gestori non sono pratici di tecnologia.** Il pannello doveva funzionare su un Samsung Galaxy con Chrome e il wifi di un campeggio. Senza una chiamata introduttiva, guide o un budget per la formazione, l'interfaccia doveva spiegarsi da sola.
 
-**Gli ospiti prenotano dal telefono.** Le statistiche del vecchio sito del primo gestore dicevano 82% di traffico mobile. La prenotazione doveva potersi fare con un pollice: scegli le date, scegli la piazzola, paghi, fatto. Senza creare un account.
+**Gli ospiti prenotano dal telefono.** Le statistiche del vecchio sito del primo gestore dicevano 82% di traffico mobile. Dovevi poter scegliere le date e la piazzola e poi pagare con un solo pollice, senza creare un account.
 
 **I prezzi sono irregolari.** Ci sono tariffe del weekend, di alta stagione, sconti per chi prenota presto, prezzi last minute e tariffe a piazzola o a persona, a seconda del gestore. Un motore generico semplifica troppo o complica troppo. Ho costruito una matrice di prezzi flessibile che copre l'80% dei casi senza chiedere un dottorato per configurarla.
 
 ## Scelte tecniche
 
 <Tabs labels={["Backend", "Pagamenti", "Notifiche", "Amministrazione"]}>
-  <Fragment slot="0">Postgres con un modello di disponibilità lineare: piazzole, blocchi di date, prenotazioni. Il controllo centrale è una semplice query sugli intervalli sovrapposti. È semplice di proposito, perché dev'essere veloce e corretta, non ingegnosa.</Fragment>
-  <Fragment slot="1">[Stripe](https://stripe.com/), non Przelewy24 o PayU. È più comodo per chi sviluppa, e con i turisti conta che funzionino le carte estere. Le carte polacche con Stripe sono coperte del tutto.</Fragment>
-  <Fragment slot="2">SMS con [Twilio](https://www.twilio.com/). Nei test, l'email di conferma è stata aperta dal 34% entro 10 minuti. L'SMS dal 94% entro 2 minuti. Per una conferma con il codice del cancello e il numero della piazzola, sul campo la differenza conta.</Fragment>
-  <Fragment slot="3">Un'interfaccia semplice per creare e modificare, con un calendario visivo delle disponibilità. Le viste più usate: gli arrivi di oggi, il calendario della settimana e l'editor dei prezzi. Il resto è secondario.</Fragment>
+  <Fragment slot="0">Ho usato Postgres con un modello di disponibilità semplice che tiene conto delle piazzole, dei blocchi di date e delle prenotazioni. Per verificare la disponibilità uso una query che controlla se gli intervalli si sovrappongono. L'ho tenuta semplice perché dev'essere veloce e corretta.</Fragment>
+  <Fragment slot="1">Ho preferito [Stripe](https://stripe.com/) a Przelewy24 e PayU. È più comodo per chi sviluppa, e con i turisti conta che funzionino le carte estere. Le carte polacche con Stripe sono coperte del tutto.</Fragment>
+  <Fragment slot="2">Per gli SMS ho usato [Twilio](https://www.twilio.com/). Nei test il 34% delle email di conferma è stato aperto entro 10 minuti, mentre per gli SMS si è arrivati al 94% entro 2 minuti. Quando la conferma contiene il codice del cancello e il numero della piazzola, la differenza conta.</Fragment>
+  <Fragment slot="3">Il pannello di amministrazione ha una semplice interfaccia CRUD con un calendario visivo delle disponibilità. Le viste più usate sono gli arrivi di oggi, il calendario della settimana e l'editor dei prezzi, mentre il resto è secondario.</Fragment>
 </Tabs>
 
 ## Cosa cambierei
 
-Nel primo gruppo di gestori si è pagato online meno del previsto. In Polonia chi va in campeggio è abituato a pagare all'arrivo. La conversione con pagamento anticipato completo era accettabile; con «prenota ora, paghi all'arrivo» era molto più alta, ma portava grane con le cancellazioni.
+Nel primo gruppo di gestori si è pagato online meno del previsto. In Polonia chi va in campeggio è abituato a pagare all'arrivo. Con il pagamento anticipato completo la conversione era accettabile. Con «prenota ora, paga all'arrivo» era molto più alta, ma le cancellazioni diventavano un problema.
 
 La scelta giusta dal primo giorno sarebbe stata una caparra: una piccola somma online, il saldo all'arrivo. L'ho aggiunta al terzo mese.
 
 ## La lezione della nicchia
 
 <KeyTakeaway title="Nicchia non vuol dire piccolo">
-Un mercato di nicchia non è un mercato piccolo. In Polonia il campeggio cresce e nelle prenotazioni c'è un vuoto strutturale. Il mercato non è minuscolo: è che nessuno lo serve. La strada giusta è fare meno, ma bene. Una piattaforma di nicchia può fare benissimo tre cose e vincere, perché le alternative ne fanno trenta così così.
+Un mercato di nicchia non è un mercato piccolo. In Polonia il campeggio cresce e nelle prenotazioni c'è un vuoto strutturale. Il mercato è abbastanza grande, ma ancora nessuno lo serve. La strada giusta è fare meno, ma bene. Una piattaforma di nicchia può fare molto bene tre cose e vincere perché le alternative ne fanno trenta discretamente.
 </KeyTakeaway>
 
 <BeforeAfter
   label="Com'è cambiato il modello di pagamento"
-  before={{ title: "Pagamento anticipato completo", body: "Più impegno, meno conversione. In Polonia chi va in campeggio è abituato a pagare all'arrivo. Le cancellazioni erano lineari, ma le prenotazioni poche." }}
-  after={{ title: "Caparra + saldo all'arrivo", body: "Una piccola caparra online, il resto sul posto. Più conversione, un po' di rischio di cancellazione, ma nella pratica meglio per entrambi. Avrei dovuto partire così dal primo giorno." }}
+  before={{ title: "Pagamento anticipato completo", body: "Il pagamento anticipato completo era un segnale di maggiore fiducia da parte degli ospiti, anche se la conversione era più bassa. In Polonia chi va in campeggio è abituato a pagare all'arrivo. Le cancellazioni erano lineari, ma le prenotazioni poche." }}
+  after={{ title: "Caparra + saldo all'arrivo", body: "Gli ospiti pagano una piccola caparra online e il resto sul posto. La conversione è aumentata e la gestione è diventata più semplice per entrambe le parti, anche se restava un piccolo rischio di cancellazione. Avrei dovuto prevedere questa opzione fin dal primo giorno." }}
 />
 
 ---

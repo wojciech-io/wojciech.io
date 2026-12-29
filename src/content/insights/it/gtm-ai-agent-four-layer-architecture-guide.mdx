@@ -1,6 +1,6 @@
 ---
 title: "I quattro strati di un agente GTM"
-description: "Identità, strumenti MCP, memoria del cliente e skill riutilizzabili: ecco l'architettura quando l'agente fa un lavoro GTM reale e non una demo."
+description: "Per svolgere il lavoro di un operatore GTM, un agente ha bisogno di un'identità, di strumenti MCP, della memoria del cliente e di skill riutilizzabili."
 publishedAt: "2026-03-08"
 tags:
   - AI
@@ -14,7 +14,7 @@ coverImage: "/images/insights/gtm-ai-agent-four-layer-architecture-guide.webp"
 featured: false
 draft: false
 tldr:
-  - "Strato 1: CLAUDE.md definisce chi è l'agente. Ruolo, contesto del cliente, regole di ingaggio"
+  - "Strato 1: CLAUDE.md definisce il ruolo dell'agente, il contesto del cliente e le regole di ingaggio"
   - "Strato 2: gli strumenti MCP danno all'agente capacità reali: cercare sul web, scrivere nel CRM, inviare email"
   - "Strato 3: i file di memoria del cliente contengono ICP, storico degli account e contesto per personalizzare"
   - "Strato 4: le skill sono programmi di prompt riutilizzabili: ricerca, arricchimento, bozza, aggiornamento"
@@ -31,7 +31,7 @@ faq:
 
 Il mio agente GTM in [Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview) ha un'architettura a quattro strati. Una versione più semplice, che puoi avviare da solo, è nel [pacchetto di partenza gratuito](/it/packs/gtm-agent/). Ogni strato ha un compito preciso. Se capisci gli strati gestisci un sistema, altrimenti gestisci un chatbot che tra una sessione e l'altra dimentica tutto.
 
-Questo è uno sguardo dall'interno: come funziona ogni strato, perché li tengo separati e cosa si rompe quando ne manca uno. Li ho saltati tutti almeno una volta, e ogni volta si è rotto qualcosa di diverso.
+Tengo separati i quattro strati. Ho saltato ogni strato almeno una volta e ogni volta si è rotto qualcosa di diverso.
 
 <Diagram direction="column" caption="Ogni strato poggia su quello sopra. L'identità si carica per prima e fissa i limiti per tutto il resto. Le skill arrivano per ultime perché presuppongono gli altri tre.">
   <Box variant="accent" label="Strato 1: CLAUDE.md" sub="Ruolo dell'agente, regole di ingaggio" />
@@ -45,7 +45,7 @@ Questo è uno sguardo dall'interno: come funziona ogni strato, perché li tengo 
 
 ## Strato 1: CLAUDE.md, l'identità dell'agente
 
-CLAUDE.md è il primo file che Claude Code legge quando apre una sessione. Dice chi è l'agente, non cosa sa fare.
+CLAUDE.md è il primo file che Claude Code legge quando apre una sessione. Definisce chi è l'agente. Quello che può fare dipende dallo strato 2.
 
 Per un agente GTM, CLAUDE.md contiene:
 
@@ -63,11 +63,11 @@ Il tuo compito è accelerare la pipeline outbound con ricerca, arricchimento ed 
 - Registra ogni azione completata in /memory/activity-log.md`}
 />
 
-Il principio è che l'identità resta. Claude Code legge CLAUDE.md all'avvio di ogni sessione, quindi l'agente ha sempre gli stessi limiti. Non devi rispiegargli il contesto ogni volta.
+L'identità resta la stessa perché Claude Code legge CLAUDE.md all'avvio di ogni sessione. L'agente ha sempre gli stessi limiti e tu non devi rispiegargli il contesto ogni volta.
 
 ## Strato 2: strumenti MCP, capacità reali
 
-Gli strumenti [MCP (Model Context Protocol)](https://modelcontextprotocol.io/) permettono all'agente di agire su altri sistemi, non solo di generare testo.
+Gli strumenti [MCP (Model Context Protocol)](https://modelcontextprotocol.io/) permettono all'agente di agire su sistemi esterni.
 
 Lo stack GTM usa:
 
@@ -91,34 +91,32 @@ La cartella `/memory/` contiene tutto quello che l'agente deve sapere del client
   objections.md  : obiezioni frequenti e risposte approvate
 ```
 
-È lo strato in cui il lavoro si somma. La ricerca di martedì è ancora lì giovedì. La risposta approvata il mese scorso a un'obiezione compare in ogni sessione successiva, senza che nessuno la incolli.
-
-Nessuno deve aggiornare l'agente a voce. Legge i file.
+Grazie a questo strato, ogni sessione riparte dal lavoro già fatto. Giovedì hai ancora a disposizione la ricerca di martedì. La risposta approvata il mese scorso per gestire un'obiezione compare in ogni sessione successiva senza che tu debba incollarla di nuovo. Non devi rimettere al corrente l'agente perché legge i file.
 
 ## Strato 4: skill, programmi di prompt riutilizzabili
 
 Una skill è un programma di prompt con un compito. Il mio agente ne ha cinque (il [pacchetto di partenza](/it/packs/gtm-agent/) ne ha altre cinque, con nomi diversi):
 
-**research**: dal nome di un'azienda prepara un brief strutturato: profilo, segnali recenti, problemi probabili, punteggio di aderenza all'ICP.
+**research** parte dal nome di un'azienda e prepara un brief di ricerca strutturato con il profilo dell'azienda, i segnali recenti, i probabili problemi e il punteggio di aderenza all'ICP.
 
-**enrich**: dal nome di un contatto e dell'azienda trova profilo LinkedIn, ruolo e priorità probabili, e li aggiunge al file di memoria dell'account.
+**enrich** usa il nome del contatto e quello dell'azienda per trovare il profilo LinkedIn, il ruolo e le probabili priorità del contatto. Poi aggiunge queste informazioni al file di memoria dell'account.
 
-**draft**: da un contatto e dal brief del suo account scrive una prima email personalizzata, partendo dal modello di sequenza adatto.
+**draft** scrive una prima email personalizzata usando i dati del contatto, il brief del suo account e il modello di sequenza adatto.
 
-**update**: quando un'azione è completata, la annota nel registro e aggiorna la scheda dell'account nel CRM.
+**update** annota l'azione completata nel registro delle attività e aggiorna la scheda dell'account nel CRM.
 
-**score**: assegna un punteggio a un gruppo di lead in base alla definizione dell'ICP e restituisce l'elenco in ordine di priorità.
+**score** assegna a ciascun lead del gruppo un punteggio in base alla definizione dell'ICP e restituisce l'elenco in ordine di priorità.
 
-Ognuna dichiara gli input, il formato dell'output e le regole; poi la chiami per nome: `/research Acme Corp`. L'agente legge la definizione, la esegue e restituisce un output dal formato prevedibile: il senso è tutto lì. Una risposta che devi riformattare a mano è una risposta che hai scritto tu.
+Ogni skill definisce gli input, il formato dell'output e le regole. La chiami per nome, ad esempio con `/research Acme Corp`, e l'agente segue la definizione per restituirti un output dal formato prevedibile. Se devi riformattare a mano una risposta, tanto valeva scrivertela da solo. Una risposta che devi riformattare a mano è una risposta che hai scritto tu.
 
 ## Perché gli strati contano
 
-Quasi tutti i setup GTM fatti solo di prompt crollano per lo stesso motivo. Non hanno memoria, quindi ogni conversazione riparte da zero e i primi dieci minuti se ne vanno a ricostruire un contesto già spiegato la settimana prima. Per evitarlo mi sono serviti quattro strati:
+La maggior parte dei setup GTM basati sui prompt crolla perché non ha memoria. Ogni conversazione riparte da zero e passi i primi dieci minuti a ricostruire il contesto che avevi già spiegato la settimana prima. Per evitarlo mi sono serviti quattro strati.
 
 <Accordion items={[
-  { title: "Strato 1: l'identità resta", body: "CLAUDE.md si carica all'avvio della sessione. L'agente sa chi è, quali regole valgono e quali limiti non si discutono. Senza rispiegare nulla." },
-  { title: "Strato 2: le capacità sono reali", body: "Gli strumenti MCP si collegano a sistemi veri: CRM, ricerca, email, note. L'agente lavora sui dati, non si limita a scriverne." },
-  { title: "Strato 3: il contesto si accumula", body: "I file di memoria restano tra una sessione e l'altra. La ricerca di martedì c'è giovedì. Le risposte approvate il mese scorso alle obiezioni valgono ancora." },
+  { title: "Strato 1: l'identità resta", body: "CLAUDE.md si carica all'avvio della sessione, quindi l'agente sa chi è e quali regole deve seguire senza che tu debba rispiegargli nulla." },
+  { title: "Strato 2: le capacità sono reali", body: "Gli strumenti MCP si collegano al CRM e ai servizi di ricerca, email e note, così l'agente può lavorare direttamente sui dati." },
+  { title: "Strato 3: il contesto si accumula", body: "I file di memoria restano tra una sessione e l'altra. Giovedì hai ancora a disposizione la ricerca di martedì e l'agente continua a usare le risposte approvate il mese scorso per gestire le obiezioni." },
   { title: "Strato 4: l'esecuzione è costante", body: "Le skill sono programmi di prompt definiti, con input e output strutturati. La qualità è la stessa ogni volta e non dipende da come formuli la richiesta." },
 ]} />
 
@@ -127,10 +125,10 @@ Quasi tutti i setup GTM fatti solo di prompt crollano per lo stesso motivo. Non 
   <Stat value="$200-500/mese" label="Stack commerciale equivalente" />
 </StatRow>
 
-La differenza non sta nelle capacità. Sta nel modo di lavorare.
+La differenza dipende dal modello operativo, non dalle capacità.
 
 <KeyTakeaway title="Cosa si rompe se salti uno strato">
-Senza identità l'agente chiede di nuovo il contesto a ogni sessione. Senza strumenti hai qualcuno che scrive, non qualcuno che agisce. Senza memoria, giovedì la ricerca di martedì non c'è più. Senza skill la qualità dipende da come hai formulato la richiesta quella mattina. Con tutti e quattro gli strati un agente GTM smette di essere un chatbot.
+Senza identità l'agente ti chiede di nuovo il contesto a ogni sessione. Senza strumenti può solo scrivere. Se togli la memoria, giovedì la ricerca di martedì non c'è più. Se salti le skill, la qualità dipende da come hai formulato la richiesta quella mattina. Perché un agente GTM smetta di essere un chatbot, servono tutti e quattro gli strati.
 </KeyTakeaway>
 
 ---

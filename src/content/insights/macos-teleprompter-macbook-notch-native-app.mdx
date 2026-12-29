@@ -14,10 +14,10 @@ coverImage: "/images/insights/macos-teleprompter-macbook-notch-native-app.webp"
 featured: false
 draft: false
 tldr:
-  - "Native macOS app built with Codex + Xcode: no prior Swift experience required"
-  - "Core idea: notes float around the camera notch so eye contact stays natural on calls"
-  - "Codex handled Swift syntax; I handled product decisions, UX, and iteration loops"
-  - "Shipping a native app with AI assistance is now a realistic solo weekend project"
+  - "Native macOS app built with Codex + Xcode without prior Swift experience"
+  - "Notes float around the camera notch so eye contact stays natural on calls"
+  - "Codex handled Swift syntax, and I handled product decisions, UX, and iteration"
+  - "Building a native app with AI assistance is now a realistic solo weekend project"
 faq:
   - q: "How can I read notes on a call and keep eye contact?"
     a: "Keep the text right next to the camera. On a MacBook with a notch, NotchCue shows short notes just below it, so your eyes stay close to the lens."
@@ -27,39 +27,37 @@ faq:
     a: "Most of them scroll a long script for recording video. NotchCue is a small window with points you move through with the arrow keys, and it does not take focus away from the meeting."
 ---
 
-Eye contact on video calls is a solved problem in theory and a broken one in practice. Your notes are on a second screen, in Notion, or, worse, in your head. The moment you glance left, the call reads it.
+Eye contact on video calls is simple in theory. In practice, your notes are on a second screen, in Notion, or in your head, and the moment you glance left, people on the call notice.
 
-I wanted a utility that sits exactly where the camera is. On a MacBook Pro, that means the notch area at the top of the display. Text there is visually tied to the camera, which means reading while maintaining natural eye contact becomes possible for the first time.
+I wanted a utility that sits exactly where the camera is. On a MacBook Pro, that means the notch area at the top of the display. Text there sits close enough to the camera that I can read my notes and keep natural eye contact.
 
 ## Why build instead of buy
 
-I looked at existing teleprompter apps. Most are designed for video recording: they scroll a large script at a fixed speed. That's not what I needed. I needed:
+I looked at existing teleprompter apps. Most are designed for video recording and scroll a large script at a fixed speed. I needed:
 
 - A small, persistent window near the notch
 - Bullet points I can step through manually
 - No full-screen takeover
 - Something that launches and disappears without ceremony
 
-Nothing on the App Store matched that. So I built it.
+Nothing on the App Store matched that, so I built it.
 
 ## The Codex workflow
 
-I came into this with minimal [Swift](https://developer.apple.com/swift/) and no recent [AppKit](https://developer.apple.com/documentation/appkit) experience. [Codex](https://openai.com/codex/) changed what was feasible.
-
-The workflow was:
+I came into this with minimal [Swift](https://developer.apple.com/swift/) and no recent [AppKit](https://developer.apple.com/documentation/appkit) experience. [Codex](https://openai.com/codex/) made the project doable, and every feature followed the same loop.
 
 <Steps
   items={[
-    { title: "Describe the UI", meta: "1", body: "Plain language description of what I wanted: window position, behavior, keyboard shortcuts." },
-    { title: "Codex generates", meta: "2", body: "Swift/AppKit scaffolding, boilerplate, window chrome, NSPanel configuration." },
-    { title: "Review and test", meta: "3", body: "Run in simulator, check behavior against the mental model, adjust the description." },
-    { title: "Repeat", meta: "4", body: "Iterate until the behavior matches. Usually 3-5 rounds per feature." }
+    { title: "Describe the UI", meta: "1", body: "I wrote a plain-language description of what I wanted, including window position, behavior, and keyboard shortcuts." },
+    { title: "Codex generates", meta: "2", body: "Codex generated the Swift/AppKit scaffolding, boilerplate, window chrome, and NSPanel configuration." },
+    { title: "Review and test", meta: "3", body: "I ran it in the simulator to check the behavior against what I expected, then adjusted the description." },
+    { title: "Repeat", meta: "4", body: "I repeated the loop until the behavior matched, which usually took 3-5 rounds per feature." }
   ]}
 />
 
-Codex handles boilerplate well: window chrome, keyboard shortcuts, menu bar icons, NSPanel configuration. It also handles the conceptual gaps: I'd describe behavior ("I want this window to stay on top, not appear in Mission Control, not take focus") and get back the correct NSPanel configuration flags.
+Codex handles boilerplate well, including window chrome, keyboard shortcuts, menu bar icons, and NSPanel configuration. It also filled in the conceptual gaps. I'd describe behavior ("I want this window to stay on top, not appear in Mission Control, not take focus") and get back the correct NSPanel configuration flags.
 
-What Codex doesn't handle is taste. The initial window size was wrong, the padding felt tight, the font choices were off. Every UX decision was mine. Codex executes; I decide.
+Codex doesn't handle taste. The initial window size and font choices were off, and the padding felt tight. It wrote the code, and I made every UX decision.
 
 ## Technical shape
 
@@ -78,16 +76,16 @@ NotchCue is a standard macOS utility with a few intentional constraints:
   ]}
 />
 
-The notch detection piece was the most interesting challenge. Codex got me 80% there; the remaining 20% (multi-display support, detecting the exact notch height per MacBook model) required digging through Apple documentation myself.
+Notch detection was the most interesting part. Codex got me 80% there. For the remaining 20%, including multi-display support and detecting the exact notch height per MacBook model, I had to dig through Apple documentation myself.
 
 ## What this proves
 
 The ceiling for solo, AI-assisted native app development is higher than most people think. NotchCue went from idea to working build in a weekend. A year ago that would have required either prior Swift knowledge or a contractor.
 
-The pattern (describe intent, review output, adjust taste, ship) is reproducible. I've used it for three other small macOS utilities since.
+Describing what I want, checking the output, fixing the details, and releasing a build turned out to be a repeatable loop. I've used it for three other small macOS utilities since.
 
 <Callout type="tip" title="The pattern is reproducible">
-Describe intent, review output, adjust taste, ship. Works for Swift, works for Astro, works for anything where the syntax is learnable but the product decisions are yours. Start small, own the decisions, let the model handle syntax.
+Describe what you want, review the output, adjust the details to your taste, and release. It works in Swift and Astro, or in any stack where the syntax is learnable and the product decisions stay yours. Start small, and keep the decisions while the model handles the syntax.
 </Callout>
 
 ---

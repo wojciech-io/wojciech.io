@@ -1,6 +1,6 @@
 ---
 title: "Las cuatro capas de un agente de GTM"
-description: "Identidad, herramientas MCP, memoria del cliente y skills reutilizables: así es la arquitectura cuando el agente hace trabajo real de GTM y no una demo."
+description: "Para encargarse de tareas reales de GTM, el agente necesita una identidad de operador, herramientas MCP, memoria del cliente y skills reutilizables."
 publishedAt: "2026-03-08"
 tags:
   - AI
@@ -14,7 +14,7 @@ coverImage: "/images/insights/gtm-ai-agent-four-layer-architecture-guide.webp"
 featured: false
 draft: false
 tldr:
-  - "Capa 1: CLAUDE.md define quién es el agente. Su papel, el contexto del cliente y las reglas del juego"
+  - "Capa 1: CLAUDE.md define la identidad del operador, el contexto del cliente y las reglas del juego"
   - "Capa 2: las herramientas MCP dan al agente capacidades reales: buscar en la web, escribir en el CRM, enviar correo"
   - "Capa 3: los archivos de memoria del cliente guardan el ICP, el historial de cuentas y el contexto para personalizar"
   - "Capa 4: las skills son programas de prompts reutilizables: investigar, enriquecer, redactar, actualizar"
@@ -31,7 +31,7 @@ faq:
 
 Mi agente de GTM en [Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview) tiene una arquitectura de cuatro capas. En [el paquete de inicio gratuito](/es/packs/gtm-agent/) hay una versión más sencilla que puedes poner en marcha por tu cuenta. Cada capa cumple una función concreta. Si entiendes las capas, tienes un sistema. Si no, tienes un chatbot que lo olvida todo entre una sesión y otra.
 
-Así se ve por dentro: cómo funciona cada capa, por qué las mantengo separadas y qué se rompe cuando falta una. Me he saltado cada una al menos una vez, y cada vez falló de una forma distinta.
+Mantengo las cuatro capas separadas. Me he saltado cada una al menos una vez y, según cuál falte, falla una cosa distinta.
 
 <Diagram direction="column" caption="Cada capa se apoya en la anterior. La identidad se carga primero y pone límites a todo. Las skills van al final porque dan por hecho que las otras tres ya están.">
   <Box variant="accent" label="Capa 1: CLAUDE.md" sub="Papel del agente, reglas del juego" />
@@ -45,7 +45,7 @@ Así se ve por dentro: cómo funciona cada capa, por qué las mantengo separadas
 
 ## Capa 1: CLAUDE.md, la identidad del agente
 
-CLAUDE.md es lo primero que lee Claude Code al empezar una sesión. Define quién es el agente, no lo que sabe hacer.
+CLAUDE.md es el primer archivo que lee Claude Code al empezar una sesión. Define quién es el agente. Lo que puede hacer depende de la capa 2.
 
 En un agente de GTM, CLAUDE.md contiene:
 
@@ -63,11 +63,11 @@ Tu trabajo es acelerar el pipeline outbound con investigación, enriquecimiento 
 - Registra cada acción terminada en /memory/activity-log.md`}
 />
 
-El principio de diseño es que la identidad persiste. Claude Code lee CLAUDE.md al empezar cada sesión, así que el agente tiene siempre los mismos límites. No tienes que volver a explicarle el contexto cada vez.
+La identidad persiste porque Claude Code lee CLAUDE.md al empezar cada sesión. El agente tiene siempre los mismos límites y tú no tienes que volver a explicarle el contexto cada vez.
 
 ## Capa 2: herramientas MCP, capacidades reales
 
-Las herramientas de [MCP (Model Context Protocol)](https://modelcontextprotocol.io/) permiten al agente actuar en otros sistemas y no solo generar texto.
+Las herramientas de [MCP (Model Context Protocol)](https://modelcontextprotocol.io/) permiten al agente actuar en otros sistemas.
 
 El stack de GTM usa:
 
@@ -91,34 +91,32 @@ El directorio `/memory/` guarda todo lo que el agente debe saber del cliente y q
   objections.md  : objeciones frecuentes y respuestas aprobadas
 ```
 
-Es la capa que hace que el trabajo sume. Lo investigado el martes sigue ahí el jueves. La respuesta a una objeción aprobada el mes pasado aparece en todas las sesiones posteriores sin que nadie la pegue a mano.
-
-Nadie vuelve a poner al agente al día. Lee los archivos.
+Esta capa te permite aprovechar el trabajo de sesiones anteriores. Lo investigado el martes sigue ahí el jueves. Si el mes pasado se aprobó una respuesta a una objeción, aparece en todas las sesiones posteriores sin que nadie tenga que volver a pegarla. Nadie tiene que poner al agente al día porque lee los archivos.
 
 ## Capa 4: skills, programas de prompts reutilizables
 
 Una skill es un programa de prompts con una tarea. Mi agente tiene cinco (el [paquete de inicio](/es/packs/gtm-agent/) trae otras cinco, con otros nombres):
 
-**research**: a partir del nombre de una empresa, prepara un informe estructurado: perfil de la empresa, señales recientes, problemas probables y encaje con el ICP.
+**research** parte del nombre de una empresa y prepara un informe estructurado con su perfil, las señales recientes, los problemas que podría tener y la puntuación de encaje con el ICP.
 
-**enrich**: con el nombre de un contacto y su empresa, encuentra el perfil de LinkedIn, el cargo y las prioridades probables, y los añade al archivo de memoria de la cuenta.
+**enrich** usa el nombre del contacto y el de su empresa para buscar su perfil de LinkedIn, averiguar qué cargo ocupa y estimar cuáles son sus prioridades. Luego añade esos datos al archivo de memoria de la cuenta.
 
-**draft**: con un contacto y el informe de su cuenta, escribe un primer correo personalizado a partir de la plantilla de secuencia adecuada.
+**draft** redacta un primer correo personalizado a partir de los datos del contacto y el informe de su cuenta, con la plantilla de secuencia adecuada.
 
-**update**: cuando se termina una acción, la anota en el registro y actualiza la ficha de la cuenta en el CRM.
+**update** anota cada acción terminada en el registro de actividad y actualiza la ficha de la cuenta correspondiente en el CRM.
 
-**score**: puntúa un lote de leads según la definición del ICP y devuelve la lista ordenada por prioridad.
+**score** puntúa cada lead del lote según la definición del ICP y devuelve la lista ordenada por prioridad.
 
-Cada una declara sus entradas, el formato de salida y sus reglas, y luego la llamas por su nombre: `/research Acme Corp`. El agente lee la definición, la ejecuta y devuelve algo con una estructura previsible, que es de lo que se trata. Una respuesta que tienes que reformatear a mano es una respuesta que has escrito tú.
+Cada skill define sus entradas, el formato de salida y sus reglas. La llamas por su nombre, por ejemplo con `/research Acme Corp`, y el agente sigue la definición para devolverte el resultado en el formato previsto. Una respuesta que tienes que reformatear a mano es una respuesta que has escrito tú.
 
 ## Por qué importan las capas
 
-Casi todos los sistemas de GTM hechos solo con prompts se caen por lo mismo. No guardan estado, así que cada conversación empieza de cero y pasas los primeros diez minutos reconstruyendo un contexto que ya explicaste la semana pasada. Para dejar de hacer eso necesité cuatro capas:
+La mayoría de los sistemas de GTM basados en prompts fallan porque no guardan estado. Cada conversación empieza de cero y pasas los primeros diez minutos reconstruyendo un contexto que ya explicaste la semana pasada. Necesité cuatro capas para dejar de hacer eso.
 
 <Accordion items={[
-  { title: "Capa 1: la identidad persiste", body: "CLAUDE.md se carga al empezar la sesión. El agente sabe quién es, qué reglas hay y qué límites no se negocian. Sin volver a explicarlo." },
-  { title: "Capa 2: las capacidades son reales", body: "Las herramientas MCP conectan con sistemas de verdad: CRM, búsqueda, correo, notas. El agente trabaja con los datos, no solo escribe sobre ellos." },
-  { title: "Capa 3: el contexto se acumula", body: "Los archivos de memoria se conservan entre sesiones. Lo del martes está el jueves. Las respuestas a objeciones aprobadas el mes pasado siguen valiendo." },
+  { title: "Capa 1: la identidad persiste", body: "CLAUDE.md se carga al empezar la sesión, así que el agente sabe quién es y qué reglas debe seguir sin que tengas que volver a explicárselo." },
+  { title: "Capa 2: las capacidades son reales", body: "Las herramientas MCP conectan al agente con el CRM, los buscadores, el correo y las aplicaciones de notas para que pueda trabajar directamente con los datos." },
+  { title: "Capa 3: el contexto se acumula", body: "Los archivos de memoria se conservan entre sesiones. Lo investigado el martes sigue ahí el jueves y el agente sigue usando las respuestas a objeciones que se aprobaron el mes pasado." },
   { title: "Capa 4: la ejecución es constante", body: "Las skills son programas de prompts definidos, con entradas y salidas estructuradas. La calidad es la misma siempre y no depende de cómo formules la petición." },
 ]} />
 
@@ -127,10 +125,10 @@ Casi todos los sistemas de GTM hechos solo con prompts se caen por lo mismo. No 
   <Stat value="$200-500/mes" label="Stack comercial equivalente" />
 </StatRow>
 
-La diferencia no está en las capacidades. Está en la forma de trabajar.
+La diferencia se debe a la forma de trabajar, no a las capacidades del agente.
 
 <KeyTakeaway title="Qué se rompe si te saltas una capa">
-Sin identidad, el agente vuelve a pedir contexto en cada sesión. Sin herramientas tienes a alguien que escribe, no a alguien que opera. Sin memoria, lo investigado el martes ha desaparecido el jueves. Sin skills, la calidad depende de cómo formulaste la petición esa mañana. Con las cuatro capas, un agente de GTM deja de ser un chatbot.
+Sin identidad, el agente vuelve a pedirte contexto en cada sesión. Sin herramientas, solo puede redactar. Si quitas la memoria, el jueves ya se ha perdido lo investigado el martes. Si te saltas las skills, la calidad depende de cómo formulaste la petición esa mañana. Un agente de GTM necesita las cuatro capas para dejar de ser un chatbot.
 </KeyTakeaway>
 
 ---

@@ -14,7 +14,7 @@ featured: false
 draft: false
 tldr:
   - "Niche booking markets are underserved because generic platforms over-engineer the wrong things"
-  - "Core insight: campsite operators need a calendar, pricing, and SMS confirmation; nothing else matters at launch"
+  - "Campsite operators need a calendar, pricing, and SMS confirmation. Nothing else matters at launch"
   - "Built mobile-first because 80%+ of campsite searches happen on a phone, often at the gate"
   - "The revenue model is a transaction fee rather than a SaaS subscription, which aligns incentives with operators"
 faq:
@@ -26,45 +26,45 @@ faq:
     a: "In my tests, 94% of text messages were opened within 2 minutes, compared to 34% of emails within 10 minutes. That matters when the message carries the gate code and the pitch number."
 ---
 
-The Polish campsite and RV pitch market had a problem: most bookings happen by phone or through a Booking.com listing that costs the operator 15 to 18% per reservation. Neither option is good.
+In the Polish campsite and RV pitch market, most bookings happen by phone or through a Booking.com listing that costs the operator 15 to 18% per reservation. Neither option is good.
 
-Phone bookings are lost revenue (no late-night inquiries, no searchability, no upsell). [Booking.com](https://www.booking.com/) works for hotels; it's expensive overkill for a 40-pitch campsite with a picnic table and a composting toilet.
+Phone bookings mean lost revenue because operators miss late-night inquiries, can't be found in search, and have no way to upsell. [Booking.com](https://www.booking.com/) works for hotels, but it's expensive overkill for a 40-pitch campsite with a picnic table and a composting toilet.
 
 So I built a vertical booking engine specifically for this gap.
 
 ## Product constraints that shaped the build
 
-**Operators are not tech-native.** The admin interface needed to work on a Samsung Galaxy running Chrome over a campsite's Wi-Fi signal. No onboarding call, no help docs, no training budget. The UI had to be self-evident.
+**Operators are not tech-native.** The admin interface needed to work on a Samsung Galaxy running Chrome over a campsite's Wi-Fi signal. Without an onboarding call, help docs, or a training budget, the UI had to be self-evident.
 
-**Guests book on mobile.** Analytics from the first operator's old site showed 82% mobile. The booking flow had to be usable with one thumb: select dates, select a pitch, pay, done. No account creation required.
+**Guests book on mobile.** Analytics from the first operator's old site showed 82% mobile. The booking flow had to be usable with one thumb, so a guest could select dates and a pitch, then pay without creating an account.
 
 **Pricing is irregular.** Campsites have weekend pricing, peak-season pricing, early-bird discounts, last-minute pricing, and per-pitch or per-person pricing depending on the operator. Any generic booking engine either over-simplifies or over-engineers this. I built a flexible pricing matrix that covers the 80% case without requiring a PhD to configure.
 
 ## Technical decisions
 
 <Tabs labels={['Backend', 'Payments', 'Notifications', 'Admin']}>
-  <Fragment slot="0">Postgres with a straightforward availability model: pitch inventory, date blocks, and reservations. The core availability check is an overlapping-intervals query, kept intentionally simple because it needs to be fast and correct, not clever.</Fragment>
-  <Fragment slot="1">[Stripe](https://stripe.com/), not Przelewy24 or PayU. The developer experience is better and international card coverage matters for tourist traffic. Polish cards are fully supported through Stripe.</Fragment>
-  <Fragment slot="2">SMS via [Twilio](https://www.twilio.com/). In testing, email confirmation had a 34% open rate within 10 minutes. SMS had a 94% open rate within 2 minutes. For a booking confirmation with the gate code and pitch number, that difference matters in practice.</Fragment>
-  <Fragment slot="3">Simple CRUD interface with a visual availability calendar. Most-used views: today's arrivals, this week's calendar, and the pricing editor. Everything else is secondary.</Fragment>
+  <Fragment slot="0">I used Postgres with a straightforward availability model covering pitch inventory, date blocks, and reservations. The core availability check is an overlapping-intervals query, kept simple because it needs to be fast and correct.</Fragment>
+  <Fragment slot="1">I chose [Stripe](https://stripe.com/) over Przelewy24 and PayU. The developer experience is better and international card coverage matters for tourist traffic. Polish cards are fully supported through Stripe.</Fragment>
+  <Fragment slot="2">I used [Twilio](https://www.twilio.com/) for SMS. In testing, email confirmation had a 34% open rate within 10 minutes, while SMS reached 94% within 2 minutes. For a booking confirmation with the gate code and pitch number, that difference matters.</Fragment>
+  <Fragment slot="3">The admin side is a simple CRUD interface with a visual availability calendar. Its most-used views are today's arrivals, this week's calendar, and the pricing editor, while everything else is secondary.</Fragment>
 </Tabs>
 
 ## What I'd change
 
-Online payment adoption was lower than expected in the first cohort of operators. Polish campsite guests are used to paying on arrival. The conversion rate on full prepayment was acceptable; the conversion rate on "reserve now, pay on arrival" was significantly higher but created cancellation headaches.
+Online payment adoption was lower than expected in the first cohort of operators. Polish campsite guests are used to paying on arrival. The conversion rate on full prepayment was acceptable. On "reserve now, pay on arrival" it was much higher, but that created cancellation headaches.
 
 A better holdback model, with a small deposit online and the balance on arrival, would have been the right product decision from day one. I added it in the third month.
 
 ## The niche market lesson
 
 <KeyTakeaway title="Niche is not small">
-Niche markets are not small markets. Camping in Poland is a growing category with a structural gap in booking infrastructure. The total market isn't tiny; it's just unserved. The right approach is to do less, correctly. A niche platform can do three things extremely well and win because the alternatives do thirty things adequately.
+Niche markets are not small markets. Camping in Poland is a growing category with a structural gap in booking infrastructure. The market is large enough but still unserved. The right approach is to do less, correctly. A niche platform can do three things very well and win because the alternatives do thirty things adequately.
 </KeyTakeaway>
 
 <BeforeAfter
   label="Payment model evolution"
-  before={{ title: "Full prepayment", body: "Higher trust signal, lower conversion. Polish campsite guests are used to paying on arrival. Cancellation handling was clean but volume was weak." }}
-  after={{ title: "Deposit + balance at arrival", body: "Small deposit online, the rest on site. Higher conversion with a slight cancellation risk, but operationally better for both sides. Should have shipped this on day one." }}
+  before={{ title: "Full prepayment", body: "Full prepayment carried a higher trust signal, though conversion was lower. Polish campsite guests are used to paying on arrival. Cancellation handling was clean but volume was weak." }}
+  after={{ title: "Deposit + balance at arrival", body: "Guests pay a small deposit online and the rest on site. It brought higher conversion with a slight cancellation risk and worked better operationally for both sides. I should have built this on day one." }}
 />
 
 ---

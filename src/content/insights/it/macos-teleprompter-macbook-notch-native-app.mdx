@@ -15,9 +15,9 @@ featured: false
 draft: false
 tldr:
   - "App nativa per macOS fatta con Codex + Xcode, senza esperienza precedente in Swift"
-  - "L'idea: gli appunti stanno attorno al notch della fotocamera e lo sguardo in videochiamata resta naturale"
-  - "Codex si è occupato della sintassi Swift; io delle scelte di prodotto, dell'esperienza d'uso e delle iterazioni"
-  - "Pubblicare un'app nativa con l'aiuto dell'AI è ormai un progetto realistico per una persona in un weekend"
+  - "Gli appunti stanno attorno al notch della fotocamera, così in videochiamata puoi mantenere il contatto visivo in modo naturale"
+  - "Codex si è occupato della sintassi Swift e io delle scelte di prodotto, dell'esperienza d'uso e delle iterazioni"
+  - "Con l'aiuto dell'AI oggi puoi sviluppare un'app nativa da solo in un weekend"
 locale: "it"
 translationOf: "macos-teleprompter-macbook-notch-native-app"
 faq:
@@ -29,39 +29,37 @@ faq:
     a: "La maggior parte fa scorrere un copione lungo per registrare video. NotchCue è una piccola finestra con punti che scorri con le frecce, e non toglie il focus alla riunione."
 ---
 
-Il contatto visivo in videochiamata è un problema risolto in teoria, ma nella pratica non funziona. Gli appunti sono su un secondo schermo, in Notion o, peggio, nella tua testa. Appena guardi a sinistra, dall'altra parte se ne accorgono.
+In teoria è facile mantenere il contatto visivo in videochiamata. In pratica hai gli appunti su un secondo schermo, in Notion o in testa e, appena guardi a sinistra, dall'altra parte se ne accorgono.
 
-Volevo uno strumento che stesse esattamente dov'è la fotocamera. Su un MacBook Pro è la zona del notch, in cima allo schermo. Un testo in quel punto è visivamente vicino alla fotocamera, quindi per la prima volta si può leggere e mantenere uno sguardo naturale.
+Volevo uno strumento che stesse esattamente dov'è la fotocamera. Su un MacBook Pro è la zona del notch, in cima allo schermo. In quel punto il testo è abbastanza vicino alla fotocamera da permettermi di leggere gli appunti mantenendo il contatto visivo in modo naturale.
 
 ## Perché costruire invece di comprare
 
-Ho guardato le app di teleprompter esistenti. Quasi tutte sono pensate per registrare video: fanno scorrere un copione lungo a velocità fissa. Non era quello che mi serviva. Mi serviva:
+Ho guardato le app di teleprompter esistenti. La maggior parte è pensata per registrare video e fa scorrere un copione lungo a velocità fissa. A me serviva:
 
 - Una finestra piccola e sempre presente vicino al notch
 - Punti elenco da scorrere a mano
 - Niente che occupi tutto lo schermo
 - Qualcosa che si apra e sparisca senza fronzoli
 
-Sull'App Store non c'era niente del genere. Così l'ho costruito.
+Sull'App Store non c'era niente del genere, così l'ho costruito.
 
 ## Il lavoro con Codex
 
-Sono partito conoscendo pochissimo [Swift](https://developer.apple.com/swift/) e senza esperienza recente con [AppKit](https://developer.apple.com/documentation/appkit). [Codex](https://openai.com/codex/) ha cambiato ciò che era possibile fare.
-
-Il processo era questo:
+Sono partito conoscendo pochissimo [Swift](https://developer.apple.com/swift/) e senza esperienza recente con [AppKit](https://developer.apple.com/documentation/appkit). Con [Codex](https://openai.com/codex/) sono riuscito a realizzare il progetto e per ogni funzione ho seguito lo stesso procedimento.
 
 <Steps
   items={[
-    { title: "Descrivere l'interfaccia", meta: "1", body: "Dire con parole normali cosa volevo: posizione della finestra, comportamento, scorciatoie da tastiera." },
-    { title: "Codex genera", meta: "2", body: "Struttura in Swift/AppKit, codice ripetitivo, cornice della finestra, configurazione di NSPanel." },
-    { title: "Rivedere e provare", meta: "3", body: "Avviare nel simulatore, confrontare il comportamento con quello che avevo in mente, correggere la descrizione." },
-    { title: "Ripetere", meta: "4", body: "Continuare finché il comportamento torna. Di solito 3-5 giri per funzione." }
+    { title: "Descrivere l'interfaccia", meta: "1", body: "Descrivevo a parole mie dove volevo la finestra, come doveva comportarsi e quali scorciatoie da tastiera volevo usare." },
+    { title: "Codex genera", meta: "2", body: "Codex generava la struttura in Swift/AppKit, il codice ripetitivo, la cornice della finestra e la configurazione di NSPanel." },
+    { title: "Rivedere e provare", meta: "3", body: "Provavo l'app nel simulatore per vedere se si comportava come mi aspettavo, poi correggevo la descrizione." },
+    { title: "Ripetere", meta: "4", body: "Ripetevo il procedimento finché l'app si comportava come volevo. Di solito ci volevano 3-5 giri per funzione." }
   ]}
 />
 
-Codex se la cava bene con il codice ripetitivo: cornice della finestra, scorciatoie, icone nella barra dei menu, configurazione di NSPanel. Colma anche i vuoti di conoscenza: descrivevo il comportamento («questa finestra deve restare sopra, non comparire in Mission Control, non prendere il focus») e ricevevo le impostazioni giuste di NSPanel.
+Codex se la cava bene con il codice ripetitivo, come quello per la cornice della finestra, le scorciatoie da tastiera, le icone nella barra dei menu e la configurazione di NSPanel. Mi ha anche aiutato a colmare alcune lacune. Gli descrivevo il comportamento che volevo («questa finestra deve restare sopra, non comparire in Mission Control, non prendere il focus») e mi dava le impostazioni giuste di NSPanel.
 
-Quello che a Codex manca è il gusto. La dimensione iniziale della finestra era sbagliata, i margini stretti, i caratteri fuori posto. Ogni scelta sull'esperienza d'uso è stata mia. Codex esegue; io decido.
+A Codex manca il gusto. Le dimensioni iniziali della finestra e i caratteri scelti non andavano bene e lo spazio tra il testo e i bordi mi sembrava troppo ridotto. Codex ha scritto il codice e io ho preso tutte le decisioni sull'esperienza d'uso.
 
 ## Com'è fatto dentro
 
@@ -80,16 +78,16 @@ NotchCue è un normale strumento per macOS con qualche vincolo voluto:
   ]}
 />
 
-La parte più interessante è stata riconoscere il notch. Codex mi ha portato all'80%; per il restante 20% (più schermi, l'altezza esatta del notch per ogni MacBook) ho dovuto scavare io nella documentazione di Apple.
+La parte più interessante è stata riconoscere il notch. Con Codex sono arrivato all'80%. Per il restante 20% ho dovuto spulciare io la documentazione di Apple, tra l'altro per gestire più schermi e rilevare l'altezza esatta del notch su ogni modello di MacBook.
 
 ## Cosa dimostra
 
 Lavorando da soli con l'AI, con le app native si arriva più lontano di quanto si pensi. NotchCue è passata dall'idea a una versione funzionante in un weekend. Un anno prima sarebbe servito conoscere Swift o pagare qualcuno.
 
-Lo schema si può ripetere: descrivere l'obiettivo, controllare il risultato, aggiustare con gusto, pubblicare. Da allora l'ho usato per altri tre piccoli strumenti per macOS.
+Mi sono accorto che potevo seguire ogni volta lo stesso schema. Descrivevo cosa volevo, controllavo il risultato, sistemavo i dettagli e pubblicavo una versione dell'app. Da allora ho usato lo stesso schema per altri tre piccoli strumenti per macOS.
 
 <Callout type="tip" title="Lo schema si può ripetere">
-Descrivere l'obiettivo, controllare il risultato, aggiustare con gusto, pubblicare. Vale per Swift, per Astro e per tutto ciò che ha una sintassi che si impara e scelte di prodotto che restano tue. Inizia in piccolo, tieni per te le decisioni e lascia la sintassi al modello.
+Descrivi cosa vuoi, controlla il risultato, sistema i dettagli come preferisci e pubblica. Funziona con Swift e Astro e con qualsiasi altro stack di cui puoi imparare la sintassi e in cui le scelte di prodotto restano tue. Parti da qualcosa di piccolo e continua a decidere tu mentre il modello si occupa della sintassi.
 </Callout>
 
 ---
