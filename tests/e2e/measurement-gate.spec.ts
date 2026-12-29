@@ -189,13 +189,13 @@ test.describe('what GA4 receives', () => {
     await page.goto('/insights/');
     await expect.poll(() => wire.gtm).toEqual(GTAG);
 
-    const box = page.locator('[data-nlf][data-location="nl-foot"]');
+    const box = page.locator('[data-nlf][data-location="nl-insights"]');
     await box.scrollIntoViewIfNeeded();
     await box.locator('input[type="email"]').fill('ada@acme.example.test');
     await box.locator('input[type="checkbox"]').check();
     await box.locator('button[type="submit"]').click();
 
-    await expect.poll(() => gaEvents(page)).toContainEqual(['newsletter_signup', { signup_location: 'nl-foot' }]);
+    await expect.poll(() => gaEvents(page)).toContainEqual(['newsletter_signup', { signup_location: 'nl-insights' }]);
     await page.waitForTimeout(600);
     expect((await gaEvents(page)).filter((e) => e[0] === 'newsletter_signup')).toHaveLength(1);
     expect(JSON.stringify([await calls(page), await gaEvents(page)])).not.toContain('ada@');

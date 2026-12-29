@@ -1,0 +1,28 @@
+---
+// The AI Espresso invite under an article and under the list of articles: the form, and beside it an issue that really went out.
+import type { UiLocale } from '../../data/uiStrings';
+import { sentIssue } from '../../data/espressoIssue';
+import NewsletterForm from '../layout/chrome/NewsletterForm.astro';
+import '../../styles/newsletter-strip.css';
+
+interface Props { locale: UiLocale; heading: string; body: string; id: string }
+const { locale, heading, body, id } = Astro.props;
+const issue = sentIssue(locale);
+---
+
+<section class="wrap pg-sec page-ask" data-pagefind-ignore>
+  <div class="nls">
+    <div class="nls__t">
+      <h2 class="t-h2">{heading}</h2>
+      <p>{body}</p>
+      <NewsletterForm locale={locale} id={id} />
+    </div>
+    <div class="nls__pile" lang={issue.lang} dir="ltr">
+      <div class="nls__sheet">
+        <p class="nls__h"><img src="/revolution/h/espresso/cup-w.webp" alt="" width="144" height="144" loading="lazy" decoding="async" /><b>AI Espresso</b><time datetime={issue.sent}>{issue.date}</time></p>
+        <p class="nls__lead">{issue.title}</p>
+        <ol>{issue.items.map((item) => <li>{item}</li>)}</ol>
+      </div>
+    </div>
+  </div>
+</section>

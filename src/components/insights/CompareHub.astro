@@ -9,9 +9,7 @@ import { getLocaleFromPath } from '../../data/uiStrings';
 import { chromeHref } from '../../data/chrome';
 import { insightLocaleLabels, insightSlug, readTime, type InsightLocale, type InsightPost } from '../../lib/insights';
 import { comparisonOf } from '../../lib/insightIndex';
-import { COMPARE_SOURCES, countOf, finding, groupEntries, hubChangedOn, hubPosts, makerGroups, makerId, modelGroups, type CompareLabels } from '../../lib/compare';
-import { MAKER_MARK } from '../../data/model-marks';
-import { modelOf } from '../../lib/models';
+import { COMPARE_SOURCES, countOf, finding, groupEntries, hubChangedOn, hubPosts, modelGroups, VENDOR_ORDER, type CompareLabels } from '../../lib/compare';
 
 interface Props {
   /** The articles this page links to, all in one language. */
@@ -39,10 +37,13 @@ const rows = posts.map((post) => {
 });
 const ROWS_VISIBLE = 10;
 
-// One key per maker, one chart for all of them: every scored model on sale, best first. A key lights the models of its maker.
-const makers = makerGroups(groups, (model) => modelOf(model)?.index);
-const chart = makers.flatMap((m) => m.scored).sort((a, b) => b.score - a.score);
-const height = (score: number) => `--h:${((score / chart[0].score) * 100).toFixed(1)}%`;
+const vendorRank = (v: string) => {
+  const i = VENDOR_ORDER.indexOf(v as (typeof VENDOR_ORDER)[number]);
+  return i === -1 ? VENDOR_ORDER.length : i;
+};
+const current = groups
+  .filter((g) => g.current)
+  .sort((a, b) => vendorRank(a.vendor) - vendorRank(b.vendor) || b.posts.length - a.posts.length);
 const past = groups.filter((g) => !g.current);
 const day = (d: Date) => d.toLocaleDateString(intl, { day: '2-digit', month: 'short', year: 'numeric' });
 ---
@@ -67,36 +68,17 @@ const day = (d: Date) => d.toLocaleDateString(intl, { day: '2-digit', month: 'sh
         <h2 id="by-model-heading" class="t-h2">{t.byModel}</h2>
         <p>{t.byModelLead}</p>
       </div>
-      <div class="cmp-mk" role="radiogroup" aria-labelledby="by-model-heading">
-        {makers.map(({ vendor, scored, rest }, i) => (
-          <>
-            <label class="cmp-key">
-              <input type="radio" name="cmp-maker" value={makerId(vendor)} checked={i === 0} />
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d={MAKER_MARK[makerId(vendor)]} /></svg>
-              <span class="sr-only">{vendor}</span>
-            </label>
-            <div class="cmp-of">
-              <ol class="cmp-cols" aria-label={t.scores}>
-                {chart.map((g) => (
-                  <li class:list={{ on: g.vendor === vendor, top: g.model === scored[0]?.model }} style={height(g.score)} aria-hidden={g.vendor !== vendor || undefined}>
-                    <b>{g.score}</b><span>{g.model.replace(/ (?=[^ ]*$)/, "\u00a0")}</span>
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d={MAKER_MARK[makerId(g.vendor)]} /></svg>
-                  </li>
-                ))}
-              </ol>
-              <ul class="cmp-list">
-                {[...scored, ...rest].map((group) => (
-                  <li>
-                    <h3>{group.model}</h3>
-                    {groupEntries(group, day).map(({ post, label, note }) => (
-                      <a href={href(post)}><i>vs</i> <span><Title text={label} />{note && <small> {note}</small>}</span></a>
-                    ))}
-                  </li>
-                ))}
-              </ul>
-              <p class="cmp-src-note">{t.scores}</p>
-            </div>
-          </>
+      <div class="cmp-grid">
+        {current.map((group) => (
+          <div class="panel panel--pad">
+            <h3>{group.model}</h3>
+            <p class="kick">{group.vendor} · {countOf(t, group.posts.length, intl)}</p>
+            <ul>
+              {groupEntries(group, day).map(({ post, label, note }) => (
+                <li><a href={href(post)}><i>vs</i> <span><Title text={label} />{note && <small> {note}</small>}</span></a></li>
+              ))}
+            </ul>
+          </div>
         ))}
       </div>
     </section>

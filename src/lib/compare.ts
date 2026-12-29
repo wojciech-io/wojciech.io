@@ -225,29 +225,12 @@ export function modelGroups(posts: Post[]): ModelGroup[] {
     );
 }
 
-/** Id of a maker in the model encyclopedia: 'Z.ai' is `zai`. */
-export const makerId = (vendor: string) => vendor.toLowerCase().replace(/[^a-z0-9]/g, '');
-
-export interface ScoredGroup extends ModelGroup { score: number }
-export interface MakerGroup { vendor: Vendor | 'Other'; scored: ScoredGroup[]; rest: ModelGroup[] }
-
-/** The models on sale by maker, best score first. A tool, or a model without a score yet, goes to `rest`. */
-export function makerGroups(groups: ModelGroup[], scoreOf: (model: string) => number | undefined): MakerGroup[] {
-  const rank = (v: string) => (VENDOR_ORDER as string[]).indexOf(v) + 1 || VENDOR_ORDER.length + 1;
-  const vendors = [...new Set(groups.filter((g) => g.current).map((g) => g.vendor))].sort((a, b) => rank(a) - rank(b));
-  return vendors.map((vendor) => {
-    const own = groups.filter((g) => g.current && g.vendor === vendor);
-    const scored = own.flatMap((g) => { const score = scoreOf(g.model); return score ? [{ ...g, score }] : []; });
-    return { vendor, scored: scored.sort((a, b) => b.score - a.score), rest: own.filter((g) => !scoreOf(g.model)) };
-  });
-}
-
 /** The other model in a pair, for a link label inside a model's own group. */
 export function opponents(post: Post, model: string): string {
   const others = (post.data.models ?? []).filter((m) => m !== model);
   if (!others.length) return model;
   // An article on two models that also scores five more puts its own pair first; the rest is a count, not a paragraph.
-  return others.length > 3 ? `${others.slice(0, 2).join(', ')}\u00a0+${others.length - 2}` : others.join(', ');
+  return others.length > 3 ? `${others.slice(0, 2).join(', ')} +${others.length - 2}` : others.join(', ');
 }
 
 export function comparePath(post: Post, locale: string): string {
@@ -283,8 +266,6 @@ export interface CompareLabels {
   sourcesLead: string;
   sourceIndex: string;
   sourcePrices: string;
-  /** Under the chart: where the scores come from. */
-  scores: string;
   menuInsights: string;
   menuCompare: string;
 }
@@ -336,7 +317,6 @@ export const compareLabels = {
       'Prices and scores come from these pages, unless an article says I ran the test myself. Every article links the pages it used.',
     sourceIndex: 'Intelligence Index, speed and the cost of one index task',
     sourcePrices: 'token prices',
-    scores: 'Scores from the Intelligence Index.',
   },
   pl: {
     title: 'Porównania modeli AI: cena, wynik, koszt zadania',
@@ -371,7 +351,6 @@ export const compareLabels = {
       'Ceny i wyniki pochodzą z tych stron, chyba że artykuł mówi, że test zrobiłem sam. W każdym są linki do użytych źródeł.',
     sourceIndex: 'Intelligence Index, szybkość i koszt jednego zadania z indeksu',
     sourcePrices: 'ceny tokenów',
-    scores: 'Wyniki z Intelligence Index.',
   },
   de: {
     title: 'KI-Modellvergleiche: Preis, Score, Kosten pro Aufgabe',
@@ -405,7 +384,6 @@ export const compareLabels = {
       'Preise und Scores stammen von diesen Seiten, außer ein Artikel sagt, dass ich selbst getestet habe. Jeder Artikel verlinkt seine Quellen.',
     sourceIndex: 'Intelligence Index, Geschwindigkeit und Kosten pro Aufgabe im Index',
     sourcePrices: 'Token-Preise',
-    scores: 'Scores aus dem Intelligence Index.',
   },
   es: {
     title: 'Comparativas de modelos de IA: precio, puntuación, coste',
@@ -439,7 +417,6 @@ export const compareLabels = {
       'Los precios y las puntuaciones vienen de estas páginas, salvo que el artículo diga que hice la prueba yo. Cada artículo enlaza sus fuentes.',
     sourceIndex: 'Intelligence Index, velocidad y coste de una tarea del índice',
     sourcePrices: 'precios por token',
-    scores: 'Puntuaciones del Intelligence Index.',
   },
   it: {
     title: 'Confronti tra modelli AI: prezzo, punteggio, costo',
@@ -473,7 +450,6 @@ export const compareLabels = {
       'Prezzi e punteggi vengono da queste pagine, salvo quando un articolo dice che il test l’ho fatto io. Ogni articolo ha i link alle sue fonti.',
     sourceIndex: 'Intelligence Index, velocità e costo di un’attività dell’indice',
     sourcePrices: 'prezzi dei token',
-    scores: 'Punteggi dell’Intelligence Index.',
   },
   dk: {
     title: 'Sammenligning af AI-modeller: pris, score, opgavepris',
@@ -505,7 +481,6 @@ export const compareLabels = {
       'Priser og score kommer fra disse sider, medmindre en artikel siger, at jeg selv har lavet testen. Hver artikel linker til sine kilder.',
     sourceIndex: 'Intelligence Index, hastighed og pris for én opgave i indekset',
     sourcePrices: 'tokenpriser',
-    scores: 'Scorer fra Intelligence Index.',
   },
   no: {
     title: 'Sammenligning av AI-modeller: pris, score, oppgavepris',
@@ -537,7 +512,6 @@ export const compareLabels = {
       'Priser og score kommer fra disse sidene, med mindre en artikkel sier at jeg har gjort testen selv. Hver artikkel lenker til kildene sine.',
     sourceIndex: 'Intelligence Index, hastighet og pris for én oppgave i indeksen',
     sourcePrices: 'tokenpriser',
-    scores: 'Poengene er fra Intelligence Index.',
   },
   jp: {
     title: 'AIモデル比較：価格、スコア、1タスクの費用',
@@ -569,7 +543,6 @@ export const compareLabels = {
       '価格とスコアは以下のページの数字です。自分で試した場合は、記事にそう書いています。各記事に出典へのリンクがあります。',
     sourceIndex: 'Intelligence Index、速度、インデックス1タスクあたりの費用',
     sourcePrices: 'トークン価格',
-    scores: 'スコアは Intelligence Index のものです。',
   },
   ar: {
     title: 'مقارنات نماذج الذكاء الاصطناعي: السعر والنتيجة والتكلفة',
@@ -602,7 +575,6 @@ export const compareLabels = {
       'مصدر الأسعار والنتائج هذه الصفحات، إلا إذا ذكر المقال أنني أجريت الاختبار بنفسي. وفي كل مقال روابط إلى مصادره.',
     sourceIndex: 'مؤشر Intelligence Index والسرعة وتكلفة مهمة واحدة من المؤشر',
     sourcePrices: 'أسعار الرموز (tokens)',
-    scores: 'النتائج من مؤشر Intelligence Index.',
   },
 } as const satisfies Record<string, CompareLabels>;
 

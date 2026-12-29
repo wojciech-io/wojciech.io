@@ -11,6 +11,8 @@ const num = (x: string) => localBareNumbers(x, locale);
 /** Two weeks of sessions, a bar per day, in percent of the picture. */
 const DAYS = [52, 60, 48, 66, 62, 30, 26, 68, 74, 66, 72, 62, 58, 68];
 const DEALS = [47, 23, 14, 9, 5, 3];
+/** How high a stage stands, in percent of the picture. */
+const step = (v: number) => Math.round(15 + v * 0.98);
 const ROAS = [['Google Ads', '3.4'], ['LinkedIn', '2.8'], ['Meta', '2.1']];
 ---
 
@@ -24,7 +26,7 @@ const ROAS = [['Google Ads', '3.4'], ['LinkedIn', '2.8'], ['Meta', '2.1']];
   {n === 1 && (
     <>
       <div class="wp__end"><p>{t.stages}</p><b class="wp__n"><bdi>{`$${num('494.2')}k`}</bdi></b></div>
-      <div class="wp-steps">{DEALS.map((v, i) => <div style={`--h:${(11 + v * 1.06).toFixed(1)}%`}><b>{v}</b><small>{t.stage[i]}</small></div>)}</div>
+      <div class="wp-steps">{DEALS.map((v, i) => <div style={`--h:${step(v)}%;--up:${step(DEALS[i - 1] ?? v) - step(v)}%`}><b>{v}</b><small>{t.stage[i]}</small></div>)}</div>
     </>
   )}
   {n === 2 && (
