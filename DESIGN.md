@@ -20,7 +20,7 @@ The point of this file is to stop the site drifting toward the average of everyt
 |---|---|---|---|---|
 | **Content** (A) | an edited page | Callout, KeyPoint, KeyTakeaway, TLDR, Quote, PullQuote, Steps, Compare, Comparison, DoDont, BeforeAfter, Accordion, Tabs, TwoUp, ThreadBlock, CaseStudyBlock | wojciech-io 400/500 | rule segment, square diode |
 | **Numbers** (C) | an instrument | Stat, StatRow, StatGrid, MetricRow, MetricBoard, MetricDelta, StatCallout, ResultCard, NumberTicker, Benchmark, DataTable | wojciech-io 500 figures, 400 labels and source line | lime highlighter on one figure |
-| **Code and process** (B) | a log | CodeBlock, Terminal, AgentFlow, Flow, ProcessFlow, StackLayer, TechStack, ToolCard, Diagram, ArticleTimeline | code font for commands and identifiers only | status diode, index numbers |
+| **Code and process** (B) | a log | CodeBlock, Terminal, AgentFlow, Flow, ProcessFlow, StackLayer, TechStack, ToolCard, Diagram, Layers, ArticleTimeline | code font for commands and identifiers only | status diode, index numbers |
 
 Margin notes belong to the content register: a `Callout` of type `note` or `tip`, placed inside `.prose-content`, floats into the right margin at 1100px and wider. Warnings and criticals stay in the column because they are not asides.
 
@@ -79,6 +79,10 @@ Newest first. Add to this list when you reject something, so the next session do
   The answers are three covers the encyclopedia already has, with one large figure each, read from the data. Nothing flat lies
   on the object. Models: Teenage Engineering and Apple (one large object), Raycast (a row of keys), Zapier (the connection).
   Turned down by the owner: a page of text with a table of steps, called wordy, generic and not visual.
+- **2026-12-29, the Weft page draws one figure per view.** Screens of the app in small panels were rejected as unreadable. Each view has one drawing with one number, on the demo's synthetic data, in the page's language. Not chosen: a gradient across a figure, which turns muddy in the light theme, a switch as large as the picture, and filled blocks for the pipeline: the stages are one thin line that goes down.
+- **2026-12-29, the comparison hub is a scale per model, not a wall of cards.** A key per maker with its logo opens that maker's models. Each has a thin line from zero to its score, a small square at the end and faint ticks where the other models stand, so 65 against 34 is seen before it is read. Lime is only the maker's best. Not chosen: filled columns, a card per model.
+- **2026-12-29, layers are thin corners, one inside the next.** The four layers of the agent article were four boxes with arrows. Now the indents say which layer works inside which, and lime marks only the last name. Not chosen: grey and black slabs, arrows.
+- **2026-12-29, the invite under an article holds the form and a real issue.** It was a lime field with a button to another page. Now the form is right there, beside a straight sheet with the last issue that went out, and the only lime is the button and the small cup with the W. The footer leaves its own invite out on those pages. Not chosen: a tilted sheet, a large cup, a generic coffee icon.
 - **2026-12-29, proof is drawn, never a screenshot.** Proof on the problem pages shows an app as the drawing it has on the
   Home (`AppCover` in `app-cards.tsx`), and a case or a note as its cover. Weft, Vetta and Unisono have their own drawings
   there: one large thing, one black chip, one lime field. The three reasons on "leads go cold" are an inbox, notes and a

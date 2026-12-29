@@ -1,0 +1,13 @@
+---
+import '../../styles/widgets.css';
+
+interface Props { layers: { name: string; note: string; items?: string[] }[] }
+// A name such as /memory keeps its slash in front on a page that runs from right to left.
+const [{ name, note, items }, ...rest] = Astro.props.layers;
+---
+
+<div class="w-nest__l">
+  <div class="w-nest__t"><b>{rest.length ? <bdi dir={/^[ -~]+$/.test(name) ? 'ltr' : 'auto'}>{name}</bdi> : <mark>{name}</mark>}</b><span>{note}</span></div>
+  {items && <div class="w-nest__i">{items.map((item) => <span>{item}</span>)}</div>}
+  {rest.length > 0 && <Astro.self layers={rest} />}
+</div>
