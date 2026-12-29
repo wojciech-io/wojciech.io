@@ -7,6 +7,7 @@ import { useRef, useState, type ReactNode } from 'react';
 import { APPS } from './showcase';
 import { INTO, SPEND, SPRITE, WINDOWS } from './data/app-windows';
 import { LEADS } from './data/hero-story';
+import type { AppScene } from './data/proof-pictures';
 import { ICONS } from './icons.js';
 import './app-cards.css';
 
@@ -116,7 +117,6 @@ const SCENE: Record<string, ReactNode> = {
 };
 
 /** The cover of one app on its own, for a card outside the Home (the proof cards in solutions.tsx). */
-export type AppScene = 'relora' | 'adsai' | 'growth' | 'woody' | 'weft' | 'vetta' | 'unisono';
 export const AppCover = ({ k, className = '' }: { k: AppScene; className?: string }) => (
   <div className={`apc apc-t__cover ${className}`} aria-hidden="true"><div className={`apc-sc apc-sc--${k}`}>{SCENE[k]}</div></div>
 );
