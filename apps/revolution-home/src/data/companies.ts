@@ -93,6 +93,7 @@ export const COMPANIES: Company[] = [
     sector: 'B2B SaaS, social listening and conversational AI',
     h1: 'Five markets, one weekly rhythm',
     lede: 'A buyer in Chicago has no reference point for a software company from Central Europe. I ran growth in the EU, UK, US, LATAM and the UAE as one operation.',
+    line: 'I ran growth in all five markets as one operation.',
     stats: { of: 'results', items: [['+80%', 'new customers', 'Launch messages tied to the product roadmap, and tests across the customer lifecycle.'], ['+50%', 'website traffic', 'SEO, articles that explain the category, and work with analysts.'], ['+20%', 'sales', 'Tests of landing pages and offers.']], src: ['wojciech.io/cv', 'https://wojciech.io/cv/'], covers: ['Category content', 'Experiments'] },
     did: [
       ['One rhythm', 'The same weekly routine, the same pipeline definitions and one log of experiments in every market.'],
