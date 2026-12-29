@@ -2,6 +2,8 @@
 import CTABand from '../ui/CTABand.astro';
 import Icon from '../ui/Icon.astro';
 import AppScreen from './AppScreen.astro';
+import NotchCall from './NotchCall.astro';
+import NotchFeature from './NotchFeature.astro';
 import Layout from '../../layouts/Layout.astro';
 import { APP_COPY, appPage, type AppLocale } from '../../data/apps';
 import { personName } from '../../data/site';
@@ -12,7 +14,6 @@ const { common: c, notchcue: t } = APP_COPY[locale];
 const { base, url, home, layout } = appPage('notchcue', locale);
 const DMG = '/apps/notchcue/downloads/NotchCue.dmg';
 const OG = '/apps/notchcue/assets/notchcue-og.jpg';
-const shots = ['call', 'hero', 'desk'].map((name) => `/apps/notchcue/assets/notchcue-${name}-20260510`);
 const schema = [
   breadcrumbSchema([{ name: 'wojciech.io', url: home }, { name: 'NotchCue', url }]),
   appSchema({
@@ -91,16 +92,14 @@ const schema = [
 
   <section class="pg-sec">
     <div class="wrap">
-      <div class="grid md:grid-cols-2 gap-12 items-center">
-        <div>
-          <p class="kick reveal-up text-[var(--color-text-dim)] mb-3">{t.calls[0]}</p>
-          <h2 class="reveal-up t-h2 text-[var(--color-text)] mb-4">{t.calls[1]}</h2>
-          <p class="t-small reveal-up text-[var(--color-text-muted)]">{t.calls[2]}</p>
-        </div>
-        <div class="reveal-up rounded-[var(--radius-card)] overflow-hidden">
-          <video autoplay muted loop playsinline preload="metadata" poster={`${shots[1]}-800.webp`} class="w-full h-auto block">
-            <source src="/apps/notchcue/assets/notchcue-demo.mp4" type="video/mp4" />
-          </video>
+      <div class="nc-in">
+        <div class="nc-calls">
+          <div class="md:pe-6">
+            <p class="kick reveal-up text-[var(--color-text-dim)] mb-3">{t.calls[0]}</p>
+            <h2 class="reveal-up t-h2 text-[var(--color-text)] mb-4">{t.calls[1]}</h2>
+            <p class="t-body reveal-up text-[var(--color-text-muted)]">{t.calls[2]}</p>
+          </div>
+          <NotchCall pics={t.pics} alt={t.alt} />
         </div>
       </div>
     </div>
@@ -109,13 +108,18 @@ const schema = [
   <section class="pg-sec">
     <div class="wrap">
       <h2 class="t-h2 reveal-up mb-8">{c.does}</h2>
-      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        {t.features.map(([title, body]) => (
-          <article class="panel reveal-up p-6">
-            <h3 class="t-lead font-medium text-[var(--color-text)] mb-2">{title}</h3>
-            <p class="t-small text-[var(--color-text-muted)]">{body}</p>
-          </article>
-        ))}
+      <div class="nc-in">
+        <div class="nc-features">
+          {t.features.map(([title, body], i) => (
+            <article class:list={['nc-card', { 'nc-card--wide': i === 2 || i === 3 }]}>
+              <NotchFeature n={i} pics={t.pics} />
+              <div class="nc-copy">
+                <h3 class="t-lead font-medium text-[var(--color-text)] mb-2">{title}</h3>
+                <p class="t-small text-[var(--color-text-muted)]">{body}</p>
+              </div>
+            </article>
+          ))}
+        </div>
       </div>
     </div>
   </section>

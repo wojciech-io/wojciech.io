@@ -1,7 +1,7 @@
 ---
 import CTABand from '../ui/CTABand.astro';
 import Layout from '../../layouts/Layout.astro';
-import SectionHeader from '../ui/SectionHeader.astro';
+import WeftView from './WeftView.astro';
 import { APP_COPY, appPage, type AppLocale } from '../../data/apps';
 import { appSchema, breadcrumbSchema } from '../../data/siteSchema';
 
@@ -9,6 +9,8 @@ const { locale } = Astro.props as { locale: AppLocale };
 const { common: c, weft: t } = APP_COPY[locale];
 const { base, url, home, layout } = appPage('weft', locale);
 // The dashboard itself sits behind a login; the public link is the demo.
+// The last word of the heading carries the lime line; Japanese has no spaces, so there the line is left out.
+const cut = t.inside[1].lastIndexOf(' ') + 1;
 const DEMO = 'https://gh.wojciech.io/demo/';
 const schema = [
   breadcrumbSchema([{ name: 'wojciech.io', url: home }, { name: 'Weft', url }]),
@@ -41,14 +43,21 @@ const schema = [
 
   <section class="pg-sec">
     <div class="wrap">
-      <SectionHeader eyebrow={t.inside[0]} heading={t.inside[1]} lead={t.inside[2]} />
-      <div class="mt-10 grid md:grid-cols-2 gap-6">
-        {t.features.map(([title, body]) => (
-          <article class="panel p-6">
-            <h3 class="t-lead font-semibold text-[var(--color-text)] mb-2">{title}</h3>
-            <p class="t-small text-[var(--color-text-muted)]">{body}</p>
-          </article>
-        ))}
+      <p class="obs-label-accent mb-3 block">{t.inside[0]}</p>
+      <h2 class="wf-h t-h2 text-[var(--color-text)]">{cut > 0 ? <>{t.inside[1].slice(0, cut)}<mark>{t.inside[1].slice(cut)}</mark></> : t.inside[1]}</h2>
+      <p class="t-lead mt-4 max-w-2xl text-[var(--color-text-muted)]">{t.inside[2]}</p>
+      <div class="wf-in mt-10">
+        <div class="wf-views">
+          {t.features.map(([title, body], i) => (
+            <article>
+              <WeftView n={i} />
+              <div>
+                <h3 class="t-lead font-semibold text-[var(--color-text)] mb-2">{title}</h3>
+                <p class="t-small max-w-[60ch] text-[var(--color-text-muted)]">{body}</p>
+              </div>
+            </article>
+          ))}
+        </div>
       </div>
     </div>
   </section>
