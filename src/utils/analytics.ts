@@ -114,7 +114,7 @@ export function trackNewsletterCtaClicked(props: { location: string; hero_varian
 
 /**
  * The AI Espresso form was accepted by /api/subscribe. The double opt-in confirmation comes later and is not seen
- * here. `location` is the form's id on the page (nl-foot, nl-top, nl-end, esp-rail) or "resource" for a download gate.
+ * here. `location` is the form's id on the page (nl-foot, nl-article, nl-insights, nl-top, nl-end, esp-rail) or "resource" for a download gate.
  */
 export function trackNewsletterSignup(props: { location: string; hero_variant?: string }) {
   posthog.capture('newsletter_signup', props);

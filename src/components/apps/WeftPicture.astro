@@ -1,0 +1,44 @@
+---
+// The four views of Weft, drawn: one figure per picture, from the public demo (synthetic data).
+import { APP_COPY, type AppLocale } from '../../data/apps';
+import { WEFT_MARKS } from '../../data/weft-marks';
+import { localBareNumbers } from '../../lib/revolutionI18n';
+
+interface Props { n: number; locale: AppLocale }
+const { n, locale } = Astro.props;
+const t = APP_COPY[locale].weft.pictures;
+const num = (x: string) => localBareNumbers(x, locale);
+/** Two weeks of sessions, a bar per day, in percent of the picture. */
+const DAYS = [52, 60, 48, 66, 62, 30, 26, 68, 74, 66, 72, 62, 58, 68];
+const DEALS = [47, 23, 14, 9, 5, 3];
+/** How high a stage stands, in percent of the picture. */
+const step = (v: number) => Math.round(15 + v * 0.98);
+const ROAS = [['Google Ads', '3.4'], ['LinkedIn', '2.8'], ['Meta', '2.1']];
+---
+
+<div class="wp" aria-hidden="true">
+  {n === 0 && (
+    <>
+      <p>{t.sessions}</p><b class="wp__n">{num('9,970')}</b><span class="wp__chip">{t.change}</span>
+      <div class="wp-days">{DAYS.map((h, i) => <i class:list={{ on: i > 6, now: i === 13 }} style={`--h:${h}%`} />)}</div>
+    </>
+  )}
+  {n === 1 && (
+    <>
+      <div class="wp__end"><p>{t.stages}</p><b class="wp__n"><bdi>{`$${num('494.2')}k`}</bdi></b></div>
+      <div class="wp-steps">{DEALS.map((v, i) => <div style={`--h:${step(v)}%;--up:${step(DEALS[i - 1] ?? v) - step(v)}%`}><b>{v}</b><small>{t.stage[i]}</small></div>)}</div>
+    </>
+  )}
+  {n === 2 && (
+    <>
+      <p>{t.roas}</p>
+      <div class="wp-roas">{ROAS.map(([name, x]) => <div><svg viewBox="0 0 24 24"><path d={WEFT_MARKS[name].d} /></svg><b>{num(x)}<small>x</small></b></div>)}</div>
+    </>
+  )}
+  {n === 3 && (
+    <>
+      <div class="wp-sw"><span>{t.demo}</span><span>{t.yours}</span></div>
+      <div class="wp-src">{Object.values(WEFT_MARKS).map(({ d, box }) => <svg viewBox={box ?? '0 0 24 24'}><path d={d} /></svg>)}</div>
+    </>
+  )}
+</div>
