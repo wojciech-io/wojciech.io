@@ -1,12 +1,14 @@
 ---
-// A prompt to take: its words and a button that copies them.
+// A prompt to take: its words and a button that copies them. On a model page it may end with one tip under the mark of the maker.
 import type { T } from '../../lib/models-i18n';
 
-interface Props { text: string; t: T }
-const { text, t } = Astro.props;
+interface Props { text: string; t: T; tip?: string; maker?: string }
+const { text, t, tip, maker } = Astro.props;
 ---
 
-<div class="m-prompt" data-prompt><p>{text}</p><button type="button" class="btnx" data-done={t('Copied')}>{t('Copy the prompt')}</button></div>
+{/* the tip comes after the button: the script copies the paragraph that stands before it */}
+<div class:list={['m-prompt', tip && 'm-prompt--tip']} data-prompt><p>{text}</p><button type="button" class="btnx" data-done={t('Copied')}>{t('Copy the prompt')}</button>
+  {tip && <p class="m-ptip">{maker && <svg viewBox="0 0 24 24" aria-hidden="true"><use href={`#mk-${maker}`}></use></svg>}<span><b>{t('Pro tip')}</b>{tip}</span></p>}</div>
 
 <script>
   document.addEventListener('click', async (e) => {
