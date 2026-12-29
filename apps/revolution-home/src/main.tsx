@@ -9,7 +9,7 @@ import { SPOTIFY } from './podcast';
 import { markPath } from './brand-marks';
 import { feedHref } from './i18n';
 import { Pipeline } from './showcase';
-import { Apps } from './apps';
+import { AppCards } from './app-cards';
 import { Broken } from './broken';
 import { WrappedPromo } from './wrapped-promo';
 import { shownHero, HERO_SRCSET, HERO_SIZES } from './hero-test';
@@ -693,7 +693,7 @@ export function HomeBlocks({ theme }: { theme?: string }) {
         <h2 className="h2">Apps I <mark>built</mark></h2>
         <a className="btn" href={R('library.html')}>Everything in the Library</a>
       </div>
-      <Apps />
+      <AppCards />
     </section>
     <Cases />
     <Receipts />
