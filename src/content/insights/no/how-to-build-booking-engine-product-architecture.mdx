@@ -16,7 +16,7 @@ featured: false
 draft: false
 tldr:
   - "Små bookingmarkeder blir oversett fordi generelle plattformer bygger for mye av feil ting"
-  - "Den viktigste innsikten: campingplasser trenger kalender, priser og bekreftelse på SMS. Ingenting annet betyr noe ved lansering"
+  - "Campingplasser trenger kalender, priser og bekreftelse på SMS. Ingenting annet betyr noe ved lansering"
   - "Bygd for mobil først fordi 80%+ av søkene etter campingplasser skjer på mobilen, ofte ved porten"
   - "Inntekten er et gebyr per transaksjon, ikke et SaaS-abonnement, så vi har felles interesser med campingplassene"
 faq:
@@ -28,27 +28,27 @@ faq:
     a: "I testene mine ble 94% av tekstmeldingene åpnet innen 2 minutter, mot 34% av e-postene innen 10 minutter. Det betyr noe når meldingen inneholder koden til porten og nummeret på plassen."
 ---
 
-Det polske markedet for campingplasser og bobilplasser hadde et problem: de fleste bestillingene skjer på telefon eller via en oppføring på booking.com som koster eieren 15 til 18% per reservasjon. Ingen av delene er bra.
+I Polen skjer de fleste bestillingene av camping- og bobilplasser på telefon eller via Booking.com, som tar 15 til 18 % i provisjon per bestilling. Ingen av delene er bra.
 
-Telefonbestilling er tapt inntekt (ingen henvendelser sent på kvelden, ingen synlighet i søk, ikke noe mersalg). [Booking.com](https://www.booking.com/) fungerer for hoteller. For en campingplass med 40 plasser, et bord med benker og et komposttoalett er det dyrt og altfor mye.
+Når gjestene bestiller på telefon, taper eierne inntekter fordi de går glipp av henvendelser sent på kvelden, ikke er synlige i søk og ikke har mulighet til mersalg. [Booking.com](https://www.booking.com/) fungerer for hoteller, men er både dyrt og unødvendig omfattende for en campingplass med 40 plasser, et bord med benker og et komposttoalett.
 
 Så jeg bygde en bookingløsning for akkurat dette hullet.
 
 ## Rammene som formet produktet
 
-**Eierne er ikke teknisk anlagte.** Administrasjonspanelet måtte fungere på en Samsung Galaxy med Chrome på campingplassens wifi. Ingen innføring på telefon, ingen hjelpetekster, ikke noe budsjett til opplæring. Grensesnittet måtte være selvforklarende.
+**Eierne er ikke teknisk anlagte.** Administrasjonspanelet måtte fungere på en Samsung Galaxy med Chrome på campingplassens wifi. Uten innføring på telefon, hjelpetekster eller budsjett til opplæring måtte grensesnittet være selvforklarende.
 
-**Gjestene bestiller på mobilen.** Tall fra den første eierens gamle side viste 82% på mobil. Bestillingen måtte kunne gjøres med én tommel: velg datoer, velg plass, betal, ferdig. Uten å opprette konto.
+**Gjestene bestiller på mobilen.** Tall fra den første eierens gamle side viste 82% på mobil. Gjestene måtte kunne gjøre hele bestillingen med én tommel, fra valg av datoer og plass til betaling, uten å opprette konto.
 
 **Prisene er uregelmessige.** Campingplasser har helgepriser, høysesongpriser, rabatt for tidlig bestilling, siste liten-priser og pris per plass eller per person avhengig av eieren. En generell bookingløsning gjør dette enten for enkelt eller for komplisert. Jeg bygde en fleksibel prismatrise som dekker 80% av tilfellene uten at du må ha doktorgrad for å sette den opp.
 
 ## Tekniske valg
 
 <Tabs labels={['Backend', 'Betaling', 'Varsler', 'Administrasjon']}>
-  <Fragment slot="0">Postgres med en rettfram modell for ledighet: plasser, datoblokker, reservasjoner. Sjekken av ledighet er en enkel spørring på overlappende intervaller. Den er enkel med vilje, for den må være rask og riktig, ikke smart.</Fragment>
-  <Fragment slot="1">[Stripe](https://stripe.com/), ikke Przelewy24 eller PayU. Stripe er bedre å utvikle med, og støtte for internasjonale kort betyr noe når gjestene er turister. Polske kort fungerer helt fint gjennom Stripe.</Fragment>
-  <Fragment slot="2">SMS via [Twilio](https://www.twilio.com/). I tester ble 34% av e-postbekreftelsene åpnet innen 10 minutter. For SMS var det 94% innen 2 minutter. Når bekreftelsen inneholder koden til porten og nummeret på plassen, betyr den forskjellen noe i praksis.</Fragment>
-  <Fragment slot="3">Enkel CRUD-flate med en visuell kalender over ledighet. De mest brukte visningene: dagens ankomster, ukens kalender og redigering av priser. Alt annet er sekundært.</Fragment>
+  <Fragment slot="0">Jeg brukte Postgres med en enkel modell for ledighet som omfatter plasser, datoblokker og reservasjoner. For å sjekke om en plass er ledig, bruker jeg en spørring som finner overlappende intervaller. Jeg holdt spørringen enkel fordi den må være rask og gi riktig svar.</Fragment>
+  <Fragment slot="1">Jeg valgte [Stripe](https://stripe.com/) fremfor Przelewy24 og PayU. Stripe er bedre å utvikle med, og støtte for internasjonale kort betyr noe når gjestene er turister. Polske kort fungerer helt fint gjennom Stripe.</Fragment>
+  <Fragment slot="2">Jeg brukte [Twilio](https://www.twilio.com/) til å sende SMS. I testene ble 34 % av e-postbekreftelsene åpnet innen 10 minutter, mot 94 % av SMS-ene innen 2 minutter. Når bekreftelsen inneholder koden til porten og nummeret på plassen, betyr den forskjellen noe.</Fragment>
+  <Fragment slot="3">Administrasjonspanelet er et enkelt CRUD-grensesnitt med en kalender som viser hvilke plasser som er ledige. De mest brukte visningene er dagens ankomster, ukens kalender og redigering av priser, mens alt annet er sekundært.</Fragment>
 </Tabs>
 
 ## Dette ville jeg endret
@@ -60,13 +60,13 @@ En bedre modell, et lite depositum på nett og resten ved ankomst, ville vært r
 ## Lærdommen om nisjemarkeder
 
 <KeyTakeaway title="Nisje er ikke det samme som lite">
-Nisjemarkeder er ikke små markeder. Camping i Polen er en kategori i vekst der det mangler en ordentlig løsning for booking. Det samlede markedet er ikke bittelite, det er bare ikke betjent. Riktig vei er å gjøre mindre, men gjøre det riktig. En nisjeplattform kan gjøre tre ting svært godt og vinne, fordi alternativene gjør tretti ting greit nok.
+Nisjemarkeder er ikke små markeder. Camping i Polen er en kategori i vekst der det mangler en ordentlig løsning for booking. Markedet er stort nok, men ingen har dekket behovet ennå. Riktig vei er å gjøre mindre, men gjøre det riktig. En nisjeplattform kan gjøre tre ting svært godt og vinne, fordi alternativene gjør tretti ting greit nok.
 </KeyTakeaway>
 
 <BeforeAfter
   label="Slik endret betalingen seg"
-  before={{ title: "Full forhåndsbetaling", body: "Sterkere tegn på tillit, lavere konvertering. Polske campinggjester er vant til å betale ved ankomst. Avbestillinger var enkle å håndtere, men det kom for få bestillinger." }}
-  after={{ title: "Depositum + resten ved ankomst", body: "Lite depositum på nett, resten på stedet. Høyere konvertering, litt risiko for avbestilling, men bedre i praksis for begge parter. Dette burde vært med fra dag én." }}
+  before={{ title: "Full forhåndsbetaling", body: "Full forhåndsbetaling var et sterkere tegn på tillit, men ga lavere konvertering. Polske campinggjester er vant til å betale ved ankomst. Avbestillinger var enkle å håndtere, men det kom for få bestillinger." }}
+  after={{ title: "Depositum + resten ved ankomst", body: "Gjestene betaler et lite depositum på nett og resten på stedet. Det ga høyere konvertering og fungerte bedre i praksis for begge parter, selv om det var en liten risiko for avbestillinger. Jeg burde ha bygd denne løsningen fra dag én." }}
 />
 
 ---

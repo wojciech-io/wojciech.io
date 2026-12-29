@@ -17,9 +17,9 @@ featured: false
 draft: false
 tldr:
   - "Native app for macOS bygd med Codex og Xcode, uten tidligere erfaring med Swift"
-  - "Ideen: notatene ligger rundt kamerahakket, så øyekontakten er naturlig i møter"
-  - "Codex tok syntaksen i Swift. Jeg tok produktvalg, UX og rundene med justeringer"
-  - "Å lansere en native app med hjelp fra AI er nå et realistisk prosjekt for én person på en helg"
+  - "Notatene ligger rundt kamerahakket, så øyekontakten er naturlig i møter"
+  - "Codex tok seg av syntaksen i Swift, og jeg sto for produktvalg, UX og justeringer underveis"
+  - "Med hjelp fra AI er det nå realistisk for én person å bygge en native app på en helg"
 faq:
   - q: "Hvordan leser jeg notater i et møte og holder øyekontakt?"
     a: "Hold teksten rett ved siden av kameraet. På en MacBook med hakk viser NotchCue korte notater rett under det, så øynene dine holder seg nær linsen."
@@ -29,39 +29,37 @@ faq:
     a: "De fleste ruller et langt manus for videoopptak. NotchCue er et lite vindu med punkter du går gjennom med piltastene, og det tar ikke fokus bort fra møtet."
 ---
 
-Øyekontakt i videomøter er løst i teorien, men virker ikke i praksis. Notatene dine ligger på en annen skjerm, i Notion eller, enda verre, i hodet. I det øyeblikket du ser til venstre, merker de andre det.
+I teorien er det enkelt å holde øyekontakt i videomøter. I praksis har du notatene på en annen skjerm, i Notion eller i hodet, og de andre merker det så fort du ser til venstre.
 
-Jeg ville ha et verktøy som ligger nøyaktig der kameraet er. På en MacBook Pro er det området ved hakket øverst på skjermen. Tekst der ligger visuelt nær kameraet, så du for første gang kan lese og samtidig holde naturlig øyekontakt.
+Jeg ville ha et verktøy som ligger nøyaktig der kameraet er. På en MacBook Pro er det området ved hakket øverst på skjermen. Der er teksten så nær kameraet at jeg kan lese notatene mine og samtidig holde naturlig øyekontakt.
 
 ## Hvorfor bygge i stedet for å kjøpe
 
-Jeg så på teleprompter-appene som finnes. De fleste er laget for videoopptak: de ruller et langt manus i fast tempo. Det var ikke det jeg trengte. Jeg trengte:
+Jeg så på teleprompter-appene som finnes. De fleste er laget for videoopptak og ruller et langt manus i fast tempo. Jeg trengte:
 
 - Et lite vindu som blir værende ved hakket
 - Punkter jeg selv kan bla gjennom
 - Ikke noe som tar over hele skjermen
 - Noe som åpnes og forsvinner uten noe styr
 
-Ingenting i App Store passet til det. Så jeg bygde det.
+Jeg fant ingen apper i App Store som passet, så jeg bygde min egen.
 
 ## Arbeidet med Codex
 
-Jeg startet med svært lite [Swift](https://developer.apple.com/swift/) og ingen nyere erfaring med [AppKit](https://developer.apple.com/documentation/appkit). [Codex](https://openai.com/codex/) endret hva som var mulig.
-
-Slik jobbet vi:
+Da jeg begynte, kunne jeg svært lite [Swift](https://developer.apple.com/swift/) og hadde ingen fersk erfaring med [AppKit](https://developer.apple.com/documentation/appkit). Med [Codex](https://openai.com/codex/) ble prosjektet gjennomførbart, og jeg fulgte samme fremgangsmåte for hver funksjon.
 
 <Steps
   items={[
-    { title: "Beskriv flaten", meta: "1", body: "En beskrivelse i vanlig språk av det jeg ville ha: vinduets plassering, oppførsel, tastatursnarveier." },
-    { title: "Codex skriver", meta: "2", body: "Oppbygning i Swift/AppKit, standardkode, vindusramme, oppsett av NSPanel." },
-    { title: "Gå gjennom og test", meta: "3", body: "Kjør den i simulatoren, hold oppførselen opp mot det jeg hadde i hodet, og juster beskrivelsen." },
-    { title: "Gjenta", meta: "4", body: "Fortsett til oppførselen stemmer. Som regel 3-5 runder per funksjon." }
+    { title: "Beskriv flaten", meta: "1", body: "Jeg beskrev med egne ord hvor vinduet skulle ligge, hvordan det skulle oppføre seg, og hvilke tastatursnarveier jeg ville ha." },
+    { title: "Codex skriver", meta: "2", body: "Codex laget grunnstrukturen i Swift/AppKit, skrev standardkoden, laget vindusrammen og satte opp NSPanel." },
+    { title: "Gå gjennom og test", meta: "3", body: "Jeg kjørte appen i simulatoren for å se om den oppførte seg som forventet, og justerte deretter beskrivelsen." },
+    { title: "Gjenta", meta: "4", body: "Jeg gjentok dette til appen oppførte seg slik jeg ville. Det tok som regel 3-5 runder per funksjon." }
   ]}
 />
 
-Codex er god på standardkode: vindusramme, tastatursnarveier, ikoner i menylinjen, oppsett av NSPanel. Den dekker også hullene i forståelsen: jeg beskrev oppførselen ("vinduet skal ligge øverst, ikke vises i Mission Control og ikke ta fokus") og fikk de riktige innstillingene for NSPanel tilbake.
+Codex er god til å skrive standardkode for blant annet vindusrammer, tastatursnarveier, ikoner i menylinjen og oppsett av NSPanel. Codex hjalp meg også når jeg ikke visste hvordan jeg skulle få til noe. Jeg beskrev hvordan vinduet skulle oppføre seg ("vinduet skal ligge øverst, ikke vises i Mission Control og ikke ta fokus") og fikk tilbake de riktige innstillingene for NSPanel.
 
-Det Codex ikke klarer, er smak. Den første vindusstørrelsen var feil, avstandene føltes trange, og skrifttypene stemte ikke. Hvert UX-valg var mitt. Codex utfører, jeg bestemmer.
+Codex har ingen sans for hva som ser bra ut. I første utkast passet verken størrelsen på vinduet eller skrifttypene, og jeg syntes det var for lite luft rundt innholdet. Codex skrev koden, og jeg tok alle UX-valgene selv.
 
 ## Teknisk oppbygning
 
@@ -80,16 +78,16 @@ NotchCue er et vanlig macOS-verktøy med noen få bevisste begrensninger:
   ]}
 />
 
-Det mest interessante var å finne hakket. Codex fikk meg 80% av veien. De siste 20% (flere skjermer og den nøyaktige høyden på hakket for hver MacBook-modell) krevde at jeg selv gravde i Apples dokumentasjon.
+Det mest interessante var å finne hakket. Codex fikk meg 80% av veien. For å få på plass de siste 20 % måtte jeg selv grave i Apples dokumentasjon. Det gjaldt blant annet støtte for flere skjermer og hvordan jeg kunne finne den nøyaktige høyden på hakket for hver MacBook-modell.
 
 ## Hva dette viser
 
 Taket for native apper som én person bygger med hjelp fra AI, er høyere enn de fleste tror. NotchCue gikk fra idé til en versjon som virket, på en helg. For et år siden hadde det krevd enten kunnskap om Swift eller en innleid utvikler.
 
-Mønsteret kan gjentas: beskriv hensikten, gå gjennom resultatet, juster etter smak, lanser. Jeg har siden brukt det til tre andre små verktøy for macOS.
+Jeg beskrev hva jeg ville ha, gikk gjennom resultatet, justerte detaljene og lanserte en ny versjon. Det viste seg at jeg kunne jobbe slik hver gang. Siden har jeg brukt samme fremgangsmåte til tre andre små verktøy for macOS.
 
 <Callout type="tip" title="Mønsteret kan gjentas">
-Beskriv hensikten, gå gjennom resultatet, juster etter smak, lanser. Det virker for Swift, for Astro og for alt der syntaksen kan læres, men produktvalgene er dine. Start i det små, ta beslutningene selv, og la modellen ta syntaksen.
+Beskriv hva du vil ha, gå gjennom resultatet, juster detaljene etter egen smak og lanser. Det fungerer i Swift og Astro og med andre teknologier der syntaksen kan læres og du selv tar produktvalgene. Start i det små og ta beslutningene selv mens modellen tar seg av syntaksen.
 </Callout>
 
 ---

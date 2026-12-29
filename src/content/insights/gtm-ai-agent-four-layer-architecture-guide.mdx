@@ -1,6 +1,6 @@
 ---
 title: "The four layers of a working GTM agent"
-description: "Operator identity, MCP tools, client memory, reusable skills. Here is what the architecture looks like when the agent runs real GTM work, not a demo."
+description: "A GTM agent needs operator identity, MCP tools, client memory, and reusable skills to run real GTM work."
 publishedAt: "2026-03-08"
 tags:
   - AI
@@ -14,7 +14,7 @@ coverImage: "/images/insights/gtm-ai-agent-four-layer-architecture-guide.webp"
 featured: false
 draft: false
 tldr:
-  - "Layer 1: CLAUDE.md defines who the agent is. Operator identity, client context, rules of engagement"
+  - "Layer 1: CLAUDE.md defines the operator identity, client context, and rules of engagement"
   - "Layer 2: MCP tools give the agent real capabilities: web search, CRM write, email send"
   - "Layer 3: Client memory files hold the ICP, account history, and personalization context"
   - "Layer 4: Operator skills are reusable prompt programs: research, enrich, draft, update"
@@ -29,7 +29,7 @@ faq:
 
 My GTM agent in [Claude Code](https://docs.anthropic.com/en/docs/claude-code/overview) has a four-layer architecture. A simpler version you can run yourself is in [the free starter pack](/packs/gtm-agent/). Each layer has a specific job. Understanding the layers is the difference between running a system and running a chatbot that forgets everything between sessions.
 
-This is the internal view: how each layer works, why I keep them separate, and what breaks when one is missing. I have skipped each of them at least once and the failure mode is different every time.
+I keep the four layers separate. I have skipped each of them at least once, and something different breaks every time one is missing.
 
 <Layers
   caption="Each layer works inside the one before it."
@@ -43,7 +43,7 @@ This is the internal view: how each layer works, why I keep them separate, and w
 
 ## Layer 1: CLAUDE.md: operator identity
 
-CLAUDE.md is the first file Claude Code reads when it starts a session. It defines who the agent is, not what it can do.
+CLAUDE.md is the first file Claude Code reads when it starts a session. It defines who the agent is. What it can do lives in Layer 2.
 
 For a GTM agent, CLAUDE.md contains:
 
@@ -61,11 +61,11 @@ Your job is to accelerate outbound pipeline through research, enrichment, and se
 - Log all completed actions to /memory/activity-log.md`}
 />
 
-The key design principle: the identity is persistent. Claude Code reads CLAUDE.md at session start, which means the agent has the same operating constraints every time. You're not re-explaining the context each session.
+Identity stays persistent because Claude Code reads CLAUDE.md at session start. The agent has the same operating constraints every time, and you're not re-explaining the context each session.
 
 ## Layer 2: MCP tools: real capabilities
 
-[MCP (Model Context Protocol)](https://modelcontextprotocol.io/) tools give the agent the ability to act on external systems, not just generate text.
+[MCP (Model Context Protocol)](https://modelcontextprotocol.io/) tools let the agent act on external systems.
 
 The GTM stack uses:
 
@@ -89,35 +89,33 @@ The `/memory/` directory holds everything the agent needs to know about the clie
   objections.md  : common objections and approved responses
 ```
 
-This is the layer that makes the work compound. Tuesday's research is still there on Thursday. An objection response approved last month shows up in every session after it, without anyone pasting it back in.
-
-Nobody re-briefs the agent. It reads the files.
+This layer makes the work compound. Tuesday's research is still there on Thursday. An objection response approved last month shows up in every session after it, without anyone pasting it back in. Nobody re-briefs the agent because it reads the files.
 
 ## Layer 4: Operator skills: reusable prompt programs
 
 A skill is a prompt program with a job. My agent has five (the [starter pack](/packs/gtm-agent/) has five of its own, with different names):
 
-**research**: Given a company name, produces a structured research brief: company overview, recent signals, likely pain points, ICP fit score.
+**research** takes a company name and produces a structured research brief covering the company overview, recent signals, likely pain points, and ICP fit score.
 
-**enrich**: Given a contact name and company, finds their LinkedIn profile, role, and likely priorities, and adds them to the accounts memory file.
+**enrich** looks up a contact's LinkedIn profile, role, and likely priorities from their name and company, then adds them to the accounts memory file.
 
-**draft**: Given a contact and their account brief, produces a personalized first-touch email using the appropriate sequence template.
+**draft** writes a personalized first-touch email from a contact and their account brief, using the appropriate sequence template.
 
-**update**: Given a completed action, logs it to the activity log and updates the relevant account file in the CRM.
+**update** logs a completed action to the activity log and updates the relevant account file in the CRM.
 
-**score**: Given a batch of leads, scores each against the ICP definition and returns a prioritized list.
+**score** scores each lead in a batch against the ICP definition and returns a prioritized list.
 
-Each one declares its inputs, its output shape, and its rules. Then you call it by name: `/research Acme Corp`. The agent reads the definition, runs it, and hands back something with a predictable shape, which is the whole point. An answer you have to reformat by hand is an answer you wrote yourself.
+Each skill defines its inputs, output shape, and rules. You call it by name, like `/research Acme Corp`, and the agent follows the definition to return output in a predictable shape. An answer you have to reformat by hand is an answer you wrote yourself.
 
 ## Why the layers matter
 
-Most prompt-based GTM setups collapse for one reason. They are stateless, so every conversation starts from zero, and the operator spends the first ten minutes rebuilding context they already explained last week. Four layers is what it took to stop doing that:
+Most prompt-based GTM setups collapse because they are stateless. Every conversation starts from zero, and the operator spends the first ten minutes rebuilding context they already explained last week. It took four layers to stop doing that.
 
 <Accordion items={[
-  { title: "Layer 1: Identity is persistent", body: "CLAUDE.md loads at session start. The agent knows who it is, what rules apply, and what constraints are non-negotiable. No re-briefing." },
-  { title: "Layer 2: Capabilities are real", body: "MCP tools connect to actual systems: CRM, search, email, notes. The agent acts on data instead of just generating text about it." },
-  { title: "Layer 3: Context accumulates", body: "Memory files persist between sessions. Research from Tuesday is available Thursday. Objection handling approved last month carries forward." },
-  { title: "Layer 4: Execution is consistent", body: "Skills are defined prompt programs with structured inputs and outputs. Same quality every run, not dependent on how you phrase the request." },
+  { title: "Layer 1: Identity is persistent", body: "CLAUDE.md loads at session start, so the agent knows who it is and what rules apply without any re-briefing." },
+  { title: "Layer 2: Capabilities are real", body: "MCP tools connect to actual systems like CRM, search, email, and notes, so the agent can act directly on data." },
+  { title: "Layer 3: Context accumulates", body: "Memory files persist between sessions. Research from Tuesday is still there on Thursday, and objection handling approved last month carries forward." },
+  { title: "Layer 4: Execution is consistent", body: "Skills are defined prompt programs with structured inputs and outputs. You get the same quality on every run regardless of how you phrase the request." },
 ]} />
 
 <StatRow>
@@ -125,10 +123,10 @@ Most prompt-based GTM setups collapse for one reason. They are stateless, so eve
   <Stat value="$200-500/mo" label="Equivalent commercial stack" />
 </StatRow>
 
-The gap is the operating model, not capability.
+That gap comes down to the operating model rather than capability.
 
-<KeyTakeaway title="Skip a layer and here is what breaks">
-Drop identity and the agent re-asks for context every session. Drop tools and you have a writer, not an operator. Drop memory and Tuesday's research is gone by Thursday. Drop skills and quality depends on how you phrased the request that morning. The four layers are how a GTM agent stops being a chatbot.
+<KeyTakeaway title="What breaks when you skip a layer">
+Without identity, the agent asks for context again every session. Without tools, you only have a writer. Drop memory and Tuesday's research is gone by Thursday. Skip skills and quality depends on how you phrased the request that morning. A GTM agent needs all four in place before it stops being a chatbot.
 </KeyTakeaway>
 
 ---
