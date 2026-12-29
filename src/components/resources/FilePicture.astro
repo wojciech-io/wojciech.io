@@ -1,0 +1,51 @@
+---
+/* The picture of one download: a part of the file, large. What it shows comes from lib/filePictures.ts. */
+import '../../styles/drawings.css';
+import { filePicture } from '../../lib/filePictures';
+import type { LeadMagnet, MagnetFile } from '../../data/leadMagnets';
+
+const { magnet, file, rtl = false } = Astro.props as { magnet: LeadMagnet; file: MagnetFile; rtl?: boolean };
+const p = filePicture(magnet, file);
+const pct = (x: number) => `${(x * 100).toFixed(1)}%`;
+---
+
+<div class="dw" aria-hidden="true" dir={rtl ? 'rtl' : undefined}>
+  <div class:list={['dw__s', `is-${p.kind}`]}>
+    {p.kind === 'points' && <>
+      <div class="dw__p dw-doc is-back" />
+      <div class="dw__p dw-doc">
+        {p.points.map((x) => <p>{x.n ? <b class:list={{ 'is-long': x.n.length > 2 }} dir="ltr">{x.n}</b> : <svg viewBox="0 0 20 20" fill="none"><circle cx="10" cy="10" r="9" fill="#D2FF00" /><path d="m5.9 10.2 2.65 2.7 5.65-5.8" stroke="#0A0A0A" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" /></svg>}<span>{x.t}</span></p>)}
+        <p><i /><u /></p>
+      </div>
+    </>}
+    {p.kind === 'table' && (
+      <div class="dw__p dw-tab" style={`--cols:${p.cols}`}>
+        <p>{p.head.map((x) => <span>{x}</span>)}</p>
+        {p.rows.map((r, i) => <p class:list={{ 'is-on': i === p.on }}>{r.map((x) => <span dir="auto">{x}</span>)}</p>)}
+        <p>{p.head.map(() => <span><u /></span>)}</p>
+      </div>
+    )}
+    {p.kind === 'moves' && (
+      <div class="dw-moves" dir="ltr">
+        {p.rows.map((r, i) => <p class:list={['dw__p', { 'is-on': i === p.on }]}><span>{r[0]}</span><b>{r[1]}</b><small>{r[2]}</small></p>)}
+      </div>
+    )}
+    {p.kind === 'code' && (
+      <div class="dw-code" dir="ltr">
+        <p class="dw-code__h">{p.head}</p>
+        {p.rows.map((x, i) => <p class:list={['dw__p', { 'is-on': i === p.on }]}>{x}</p>)}
+      </div>
+    )}
+    {p.kind === 'bars' && (
+      <div class="dw-bars">
+        <p class="dw-bars__h">{p.head}</p>
+        {p.rows.map((r, i) => (
+          <div>
+            <p><span dir="auto">{r.t}</span><b dir="ltr">{r.v}</b></p>
+            <div class="dw-bars__t"><i class:list={{ 'is-on': !r.more && i === p.rows.length - 1 }} style={`width:${pct(r.share)}`} />{r.more > 0 && <i class="is-on" style={`width:${pct(r.more)}`} />}</div>
+          </div>
+        ))}
+      </div>
+    )}
+  </div>
+</div>

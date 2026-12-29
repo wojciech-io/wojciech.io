@@ -1,6 +1,7 @@
 /* The three service pages of the preview (GTM, Marketing, Growth). Copy taken over from the previous
    public/revolution/{gtm,marketing,growth}.html; nothing here is new claim or new number. */
 
+import type { AppScene } from './next-pictures';
 import type { ObjName } from './objects';
 /** `pic`: the object on the card (data/objects.ts). */
 export type Build = { t: string; pic: ObjName; d: string; pts: string[]; tools: string[]; link?: [string, string] };
@@ -13,15 +14,8 @@ export type Lens = {
   lede: string;
   builds: { h: [string, string]; items: Build[] };
   proof: 'cost' | 'pov' | 'cohort';
-  case: {
-    h: string; d: string;
-    bar?: { label: string; before: [string, number]; after: [string, number]; max: string };
-    stats: [string, string][];
-    notes: string[];
-    system: { h: string; steps: [string, string][]; foot: string };
-    problem: { d: string; pts: string[] };
-    handed: { pts: string[]; d?: string };
-  };
+  /** `cards`: the drawing (app-drawings.tsx), its title and one line. A drawing carries a number only when the case has it. */
+  case: { h: string; d: string; cards: [AppScene, string, string][] };
   faq: [string, string][];
   cta: string;
   related: [string, string, string][];
@@ -47,13 +41,12 @@ export const LENSES: Record<Lens['key'], Lens> = {
     proof: 'cost',
     case: {
       h: 'Outbound intelligence system',
-      d: 'Replaced spreadsheets and guesswork with an AI agent loop that handles enrichment, scoring, and sequence drafting.',
-      bar: { label: 'List to sent sequence', before: ['2–3 weeks', 100], after: ['Under a day', 5], max: '3 weeks' },
-      stats: [['< 1 hour', 'time to sequence'], ['50+', 'accounts per run']],
-      notes: ['Sequences reference actual account-specific signals rather than generic personalization tokens.', 'The system compounds: by month three, the operator context is deep enough that new runs start well ahead of the first.'],
-      system: { h: 'One operator loop', steps: [['Account scoring', 'Four MCP integrations: LinkedIn, Apollo, HubSpot, Clearbit'], ['ICP classification', ''], ['Signal extraction', ''], ['Sequence drafting', ''], ['Human review', 'Scored accounts and drafted sequences for human review']], foot: 'Claude Code with a client-specific CLAUDE.md operator brief and named skills for each stage.' },
-      problem: { d: 'A B2B SaaS team was running outbound from a mix of manually enriched spreadsheets, Apollo exports, and instinct.', pts: ['Coverage was inconsistent', 'Personalization was template-based', 'The cycle from list to sent sequence was two to three weeks'] },
-      handed: { pts: ['CLAUDE.md brief', 'Four MCP connections', 'Five named skills'], d: 'A 50-account cold CSV becomes scored accounts and personalized sequence drafts in under an hour. Nothing goes out until a person approves it.' },
+      d: 'A B2B SaaS team ran outbound from spreadsheets, Apollo exports and instinct. An AI agent loop now scores the accounts and drafts the sequences.',
+      cards: [
+        ['gtm-1', 'Under a day', 'From list to sent sequence. It took two to three weeks.'],
+        ['gtm-2', 'Scored on real signals', 'A cold list becomes scored accounts and drafts in under an hour.'],
+        ['gtm-3', 'A person approves', 'Every draft refers to that account. Nothing goes out on its own.'],
+      ],
     },
     faq: [
       ['What does a GTM audit actually cover?', 'The CRM data model, lifecycle stages, routing, attribution and the outbound stack. I trace one real deal end to end and show you the exact point where the signal drops.'],
@@ -82,14 +75,14 @@ export const LENSES: Record<Lens['key'], Lens> = {
     },
     proof: 'pov',
     case: {
-      h: 'Full-stack growth system, mid-market B2B SaaS',
-      d: 'I built a five-layer growth system from scratch for a B2B SaaS product. All five shipped together.',
-      /* no figures here: Wojciech, 15.12.2026 (the +30% was Symfonia's); the result is said in words */
-      stats: [['5 in 1', 'systems unified'], ['Winback', 'a written-off segment buying again'], ['Full view', 'of the pipeline, for the first time']],
-      notes: ['Winback reactivated a dormant segment that had been written off.', 'Full pipeline visibility for the first time.'],
-      system: { h: 'Five layers, one model', steps: [['CRM', 'Lifecycle stages and lead scoring'], ['SEO', 'Architecture with content and technical foundations'], ['CRO', 'A/B testing and conversion tracking'], ['Winback', 'Automation for churned and inactive segments'], ['Analytics', 'One layer tying all of it to revenue outcomes']], foot: 'Five layers running as one operating model.' },
-      problem: { d: 'Marketing was a series of one-off campaigns with no operating model underneath.', pts: ['CRM held contact data but no lifecycle logic', 'SEO was ad hoc', 'Winback didn’t exist', 'There was no single place that showed where revenue came from and what to do next'] },
-      handed: { pts: ['Dashboards', 'Playbooks', 'Automation workflows', 'CRM configuration', 'A handoff operating manual'], d: 'The system ran without me: that was the acceptance criterion.' },
+      h: 'Full-stack growth system',
+      d: 'A mid-market B2B SaaS ran one-off campaigns with no operating model underneath. I built five layers and shipped them together.',
+      /* no figures here: Wojciech, 15.12.2026; the result is said in words */
+      cards: [
+        ['mkt-1', 'Five layers, one model', 'Analytics ties all of them to revenue.'],
+        ['mkt-2', 'A written-off segment buys again', 'Winback brought back a dormant segment.'],
+        ['mkt-3', 'The whole pipeline in view', 'For the first time.'],
+      ],
     },
     faq: [
       ['Do you do content or paid?', 'Both, when they feed the same pipeline. I will not run paid into a funnel that cannot convert, and I will not write content that no one has a reason to find.'],
@@ -117,14 +110,13 @@ export const LENSES: Record<Lens['key'], Lens> = {
     },
     proof: 'cohort',
     case: {
-      h: 'Revenue architecture, Series A vertical SaaS',
-      d: 'Rebuilt the commercial model for a vertical SaaS company approaching Series A: ICP definition, pipeline architecture, and a conversion system that reduced founder dependency.',
-      bar: { label: 'Deals closed without the founder', before: ['15%', 15], after: ['60%', 60], max: '100%' },
-      stats: [['+35%', 'ICP-to-SQL over the following two quarters'], ['< 45 days', 'deal velocity, primary ICP segment']],
-      notes: [],
-      system: { h: 'Four changes', steps: [['ICP redefinition', 'Scoped to the three highest-converting customer profiles'], ['Pipeline stages', 'Rebuilt around buying signals rather than time-in-stage'], ['Qualification framework', 'Lets AEs triage and advance deals independently'], ['Conversion metrics', 'Tracked for the first time so progress was clear']], foot: '' },
-      problem: { d: 'The company had strong product-market fit in a tight vertical but a commercial model built for the founder’s network, not for scale.', pts: ['Pipeline was unpredictable', 'ICP was broadly defined', 'Every deal above a threshold needed the founder to close'] },
-      handed: { pts: ['ICP playbook', 'Stage-gate qualification framework', 'Deal velocity benchmarks by segment', 'A handoff protocol that moved the founder from primary closer to deal sponsor on strategic accounts only'] },
+      h: 'Revenue architecture',
+      d: 'A vertical SaaS near Series A needed its founder in every larger deal. I rebuilt the commercial model for scale.',
+      cards: [
+        ['gro-1', 'Deals close without the founder', 'The founder joins strategic accounts only.'],
+        ['gro-2', 'More of the right leads', 'Three customer profiles instead of a broad one.'],
+        ['gro-3', 'Faster to a signature', 'In the primary customer segment.'],
+      ],
     },
     faq: [
       ['Is this growth hacking?', 'No. Growth hacking looks for tricks. I find the step in the funnel that leaks the most and fix it, usually activation.'],

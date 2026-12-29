@@ -180,7 +180,7 @@ Newest first. Add to this list when you reject something, so the next session do
   comes forward and the other three dim. On a phone the cards are one row to swipe. AI Systems shows the same cards,
   taken from the prerendered Home (`src/lib/homeApps.ts`). Rejected: real screenshots at an angle, which were too
   small to read and brought the colours of each app onto the page, and a grid of two wide and two narrow cards with
-  drawn panels that ran into each other. The Library keeps the window as the cover of an app (`apps.tsx`).
+  drawn panels that ran into each other. The Library shows every app as a drawing too (`app-drawings.tsx`).
   In the tiles of What is broken the row of the big figure is now as high in every tile, so the name of the measure
   and the figure of today stand on one line across the row.
 - **2026-12-28, What is broken is six tiles, and the one under the pointer comes forward.** The owner saw the list

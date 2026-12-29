@@ -790,7 +790,7 @@ const INNER: Record<string, () => Promise<Inner>> = {
   insights: async () => { const { InsightsPage } = await import('./pages'); return () => <InsightsPage />; },
   insight: async () => { const { InsightPage } = await import('./pages'); return () => <InsightPage />; },
   about: async () => { const { AboutPage } = await import('./pages'); return ({ Mark, Quote }) => <AboutPage Mark={Mark} Quote={Quote} />; },
-  library: async () => { const { LibraryPage } = await import('./pages2'); return ({ theme }) => <LibraryPage theme={theme} />; },
+  library: async () => { const { LibraryPage } = await import('./pages2'); return () => <LibraryPage />; },
   cases: async () => { const { CasesPage } = await import('./pages2'); return () => <CasesPage />; },
   stack: async () => { const { StackPage } = await import('./pages2'); return ({ Mark }) => <StackPage Mark={Mark} />; },
   app: async () => { const { AppPage } = await import('./pages2'); return ({ theme }) => <AppPage theme={theme} />; },

@@ -1,4 +1,4 @@
-/* Library: everything built in the open. Apps are windows. The rest is a list, one row per file or repo, and a reader
+/* Library: everything built in the open. Apps are drawings, the same as on the Home. The rest is a list, one row per file or repo, and a reader
    beside it that shows the real file at a size you can read. On a phone the reader opens under its row. */
 import { FileDrawer } from './page-pics';
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
@@ -7,7 +7,8 @@ import './library.css';
 import docCss from './library-doc.css?inline';
 import { library } from './data/library';
 import { APPS } from './showcase';
-import { AppCover, AppSprite } from './apps';
+import { AppCover } from './app-cards';
+import { LIBRARY_SCENES } from './data/next-pictures';
 import { Ph, type PhName } from './ph';
 import { packHref } from './i18n';
 
@@ -21,7 +22,7 @@ type Item = {
 const items = () => (library().items as Item[]).filter((i) => i.type !== 'insight');
 const ext = (h?: string) => (h && /^https?:/.test(h) ? { target: '_blank', rel: 'noopener' } : {});
 
-/* apps whose cover is the window from the Home, and the page that explains each one */
+/* apps with an interface on the site: the page that shows each one */
 const KIT: Record<string, string> = { adsai: 'adsai', relora: 'relora', woody: 'woody', 'growth-analytics-b2c': 'growth' };
 /* the order of the app shelf: two large, nine demos and products, two large prototypes */
 const ORDER = ['relora', 'adsai', 'inbound-lead-review-agent', 'marketing-performance-hub', 'service-growth-analytics', 'team-task-board', 'ai-search-visibility', 'growthhub', 'notchcue', 'recruitify', 'apex', 'growth-analytics-b2c', 'woody'];
@@ -38,22 +39,18 @@ const GROUPS: [string, (i: Item) => boolean][] = [
 ];
 
 /* ---------- apps ---------- */
-function Cover({ i, dark }: { i: Item; dark: boolean }) {
-  const app = APPS.find((a) => a.k === KIT[i.slug]);
-  if (app) return <AppCover k={app.k} />;
-  const p = i.preview;
-  const src = p?.kind === 'screen' ? (dark && p.srcDark ? p.srcDark : p.src) : undefined;
-  if (src) return <img className="lb-shot" src={src.startsWith('/') ? src : `/revolution/h/library/${src}`} alt="" loading="lazy" decoding="async" />;
-  return <img className="lb-mark" src={`/revolution/h/screen/${i.app?.mark}-mark.svg`} alt="" loading="lazy" />;
-}
+const Pic = ({ i }: { i: Item }) => {
+  const k = LIBRARY_SCENES[i.slug];
+  return k ? <AppCover k={k} /> : <span className="lb-mk"><img src={`/revolution/h/screen/${i.app?.mark}-mark.svg`} alt="" loading="lazy" /></span>;
+};
 /** Apps with a page of their own on the site; the card's button opens the demo or the download, the name opens the page. */
 const PAGE: Record<string, string> = { growthhub: '/apps/weft/', notchcue: '/apps/notchcue/' };
-function AppCard({ i, dark }: { i: Item; dark: boolean }) {
+function AppCard({ i }: { i: Item }) {
   const page = i.open?.kind === 'none' && KIT[i.slug] ? `/revolution/app.html?app=${APPS.find((a) => a.k === KIT[i.slug])?.q ?? KIT[i.slug]}` : undefined;
   const href = i.open?.kind === 'none' ? page : i.open?.href;
   return (
     <article className={`lb-card${LARGE.includes(i.slug) ? ' lb-card--l' : ''}`}>
-      <span className="lb-pic" aria-hidden="true"><Cover i={i} dark={dark} /></span>
+      <Pic i={i} />
       <div className="lb-say">
         <h3>{PAGE[i.slug] ? <a href={PAGE[i.slug]}>{i.title}</a> : i.title}</h3>
         <p>{i.line}</p>
@@ -191,7 +188,7 @@ function usePick() {
   return [at, on, set] as const;
 }
 
-export function LibraryPage({ theme }: { theme: string }) {
+export function LibraryPage() {
   const [sh, setSh] = useState(-1);
   const [at, on, set] = usePick();
   const n = library().counts;
@@ -202,7 +199,6 @@ export function LibraryPage({ theme }: { theme: string }) {
   const first = at === null ? files[0]?.[1][0]?.slug : undefined;
   return (
     <main id="main" className="y-pg lb-pg">
-      <AppSprite />
       <header className="y-band y-band--files">
         <div className="wrap">
           <div className="lb-hd">
@@ -217,7 +213,7 @@ export function LibraryPage({ theme }: { theme: string }) {
       {apps && (
         <section className="wrap lb-apps">
           <div className="lb-top"><h2>Apps and demos</h2><p>Demos run on sample data.</p></div>
-          <div className="lb-grid">{apps.map((i) => <AppCard key={i.slug} i={i} dark={theme === 'dark'} />)}</div>
+          <div className="lb-grid">{apps.map((i) => <AppCard key={i.slug} i={i} />)}</div>
         </section>
       )}
       {files.length > 0 && (
