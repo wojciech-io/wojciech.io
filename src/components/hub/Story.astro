@@ -12,6 +12,7 @@ import { pairT } from '../../lib/pair-i18n';
 import PairArt from '../pairs/PairArt.astro';
 import JobIcon from '../models/JobIcon.astro';
 import Mark from '../models/Mark.astro';
+import { CONNECT_PROMO } from '../../data/connect-promo';
 import '../../styles/hub.css';
 
 interface Props { t?: T; articles: string }
@@ -24,6 +25,8 @@ const beats = [
   t('For {n} jobs it names the best one, the best value and the cheapest.', { n: JOBS.length }),
   t('Every answer comes with a price and the reason.'),
 ].map((b) => b.replace(/(\d) /g, '$1\u00a0')); /* a number never ends a line */
+const plug = CONNECT_PROMO[t.lang].section; const [before, after] = plug.title.replace(/ (\p{L}) /gu, ' $1\u00a0').split('ChatGPT');
+const PAD = '/models/connect/';
 ---
 
 <div class="hs" data-hub>
@@ -85,6 +88,14 @@ const beats = [
       <div class="hs-all__k"><h3>{t(k.models)} <span>{k.list.length}</span></h3>
         <ul>{k.list.map((m) => <li data-lit><a href={t.path(`/models/${m.slug}/`)}><svg viewBox="0 0 24 24" aria-hidden="true"><use href={`#mk-${m.maker}`}></use></svg>{m.name}</a></li>)}</ul></div>
     ))}</div>
+  </section>
+
+  {/* The pad of /models/connect/, the way into the reader's own assistant. Each theme has its picture; the hidden one is never fetched. */}
+  <section class="hs-plug" aria-labelledby="hs-plug">
+    <h2 class="t-h1 hs-h" id="hs-plug">{before}<mark translate="no">ChatGPT</mark>{after}</h2>
+    <p class="hs-p">{plug.text}</p>
+    <a class="btnx btnx--ink" href={t.path('/models/connect/')} data-mp-cta="Connect assistant" data-mp-location="models_hub">{plug.go}</a>
+    {['light', 'dark'].map((theme) => <picture class={`is-${theme}`}><source media="(max-width: 767px)" srcset={`${PAD}${theme}-phone-openai.webp`} width="1100" height="1100" /><img src={`${PAD}${theme}-wide-openai.webp`} width="2200" height="924" alt="" loading="lazy" decoding="async" /></picture>)}
   </section>
 
   <section class="hs-film hs-how" aria-labelledby="hs-how" data-reel="/models/film/columns.bin">

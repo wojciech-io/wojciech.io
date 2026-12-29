@@ -5,6 +5,8 @@ import { MAGNETS_BY_LANG } from './leadMagnetsByLang';
 import { SITE } from './site';
 import type { LocaleKey } from './locale-codes';
 import { RESOURCES_COPY } from './resources-i18n';
+import { CONNECT_PROMO, PROMO_SINCE } from './connect-promo';
+import type { Lang } from '../lib/models-i18n';
 
 export interface Resource {
   title: string;
@@ -19,7 +21,14 @@ export interface Resource {
   download?: boolean;
 }
 
+/** The first card: the ranking of the encyclopedia inside the reader's own assistant (/models/connect/). */
+const connectCard = (lang: Lang): Resource => {
+  const { title, text, go } = CONNECT_PROMO[lang].card;
+  return { title, description: text, tags: ['ChatGPT', 'Claude', 'MCP'], href: `${lang === 'en' ? '' : `/${lang}`}/models/connect/`, label: go, cover: 'resource-connect' };
+};
+
 export const RESOURCES: Resource[] = [
+  connectCard('en'),
   ...LEAD_MAGNETS.map((m): Resource => ({
     title: m.title, description: m.card.description, tags: m.card.tags, href: `/resources/${m.slug}/`, label: m.card.label, cover: m.cover,
   })),
@@ -93,6 +102,7 @@ const MAGNETS_AR: Record<string, [string, string, string]> = {
 };
 
 export const RESOURCES_AR: Resource[] = [
+  connectCard('ar'),
   ...LEAD_MAGNETS.map((m): Resource => {
     const [title, description, label] = MAGNETS_AR[m.slug];
     return { title, description, tags: m.card.tags, href: `/ar/resources/${m.slug}/`, label, cover: m.cover };
@@ -166,15 +176,15 @@ const restHref = (href: string, lang: LocaleKey) => {
 /** The same cards in one of the seven languages of [locale]. */
 export function localizedResources(lang: LocaleKey): Resource[] {
   const copy = RESOURCES_COPY[lang];
-  return RESOURCES.map((r, i): Resource => {
+  return [connectCard(lang), ...RESOURCES.slice(1).map((r, i): Resource => {
     const magnet = LEAD_MAGNETS[i];
     const [title, description, label] = magnet ? copy.magnets[magnet.slug] : copy.rest[i - LEAD_MAGNETS.length];
     return { ...r, title, description, label, href: magnet ? `/${lang}/resources/${magnet.slug}/` : restHref(r.href, lang) };
-  });
+  })];
 }
 
-/** The day the index of a language last changed: it lists the downloads, so the newest of them. */
-export const resourcesChanged = (lang: string) => ((MAGNETS_BY_LANG as Partial<Record<string, typeof LEAD_MAGNETS>>)[lang] ?? LEAD_MAGNETS).map((m) => m.updated).sort().at(-1)!;
+/** The day the index of a language last changed: the newest of its downloads, or the day the first card came. */
+export const resourcesChanged = (lang: string) => [PROMO_SINCE, ...((MAGNETS_BY_LANG as Partial<Record<string, typeof LEAD_MAGNETS>>)[lang] ?? LEAD_MAGNETS).map((m) => m.updated)].sort().at(-1)!;
 export const RESOURCES_CHANGED = resourcesChanged('en');
 
 /** Breadcrumbs and the list, as structured data. */
