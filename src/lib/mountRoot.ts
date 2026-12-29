@@ -152,7 +152,7 @@ const icons = (ar: string) => [
   `<link rel="icon" type="image/svg+xml" href="/favicon${ar}.svg?v=13">`,
   `<link rel="icon" type="image/png" sizes="32x32" href="/favicon${ar}-32x32.png?v=13">`,
   `<link rel="icon" type="image/x-icon" href="/favicon${ar}.ico?v=13">`,
-  `<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon${ar}.png?v=13">`,
+  `<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon${ar}.png?v=14">`,
   `<link rel="manifest" href="/site${ar}.webmanifest">`,
 ].join('\n');
 

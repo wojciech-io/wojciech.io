@@ -21,10 +21,14 @@ export interface Company {
   sector: string;
   h1: string;
   lede: string;
+  /** the shorter line under the title when a film fills the first screen (the page has no lede then) */
+  line?: string;
   did: [string, string][];
   /** whose the numbers are, the numbers (a result also says what brought it, from the same cv.ts bullet), their source;
       `covers`: points of `did` the results already tell, left out beside them */
   stats?: { of: 'results' | 'scope' | 'promoted' | 'company'; items: [string, string, string?, [string, string]?][]; src?: [string, string]; covers?: string[] };
+  /** the brands that belonged to the company; `h` evens out the logos: a wordmark in capitals and one with a round badge */
+  brands?: { src: string; site: string; alt: string; h: number }[];
   /** names in `references` (about.ts), people who worked with me there */
   refs?: string[];
   /** label, title, address: at most two */
@@ -40,6 +44,7 @@ export const COMPANIES: Company[] = [
     sector: 'B2B technology services',
     h1: 'Which account to call first',
     lede: 'CodiLime sells cloud and network security work to technical buyers. I built the lead score, and the funnel dashboard that went out with it.',
+    line: 'I built their lead score and the funnel dashboard.',
     stats: { of: 'company', items: [['250', 'engineers'], ['>90%', 'of clients are based in Silicon Valley']], src: ['codilime.com', 'https://codilime.com/about/'] },
     did: [
       ['Lead scoring', 'The score sets account priority. The dashboard shows whether that account got worked, and how fast.'],
@@ -55,6 +60,7 @@ export const COMPANIES: Company[] = [
     sector: 'AI website builder',
     h1: 'From first visit to paid plan',
     lede: 'Six months of growth and GTM advisory for an AI website builder. I worked on positioning, plus the trial and post-signup messaging.',
+    line: 'I advised an AI website builder on growth and GTM for six months.',
     stats: { of: 'company', items: [['550k+', 'users'], ['94', 'countries with customers'], ['2023', 'joined the WeNet group', '', ['antyweb.pl', 'https://antyweb.pl/webwave-dolacza-do-grupy-wenet']]], src: ['webwave.me', 'https://webwave.me/about-us'] },
     did: [
       ['Positioning', 'I rewrote the AI messaging around three things: using the builder, starting a trial, and bringing in partners.'],
@@ -69,7 +75,7 @@ export const COMPANIES: Company[] = [
     description: 'Reporting on margin, checkout, product pages and search for two brands new to Nordic buyers.',
     sector: 'Nordic ecommerce',
     h1: 'An unknown brand loses at checkout',
-    lede: 'I ran Nordic growth for IVISKIN and Neatsvor. Both stores had to earn trust before more traffic was worth buying.',
+    lede: 'At Tekhuset I was responsible for two brands new to Nordic buyers: IVISKIN and Neatsvor.',
     stats: { of: 'results', items: [['+25%', 'conversion in the Nordic stores', 'Checkout, product pages, and tracking came first, then store tests.'], ['Top 3', 'in Nordic search results', 'IVISKIN and Neatsvor climbed into the top 3 and top 5.', ['LinkedIn', 'https://www.linkedin.com/in/wojciech-luszczynski/']]], src: ['wojciech.io/cv', 'https://wojciech.io/cv/'], covers: ['Checkout first', 'Search results'] },
     did: [
       ['Reporting on margin', 'I rebuilt the analytics so trading decisions start from ad spend, conversion and margin together.'],
@@ -77,6 +83,7 @@ export const COMPANIES: Company[] = [
       ['Search results', 'Top search positions grew across the Nordic stores.'],
       ['Two brands, one owner', 'I owned SEO, PPC, conversion, and merchandising for both brands.'],
     ],
+    brands: [{ src: '/revolution/h/img/iviskin.svg', site: 'https://iviskin.no', alt: 'IVISKIN', h: 21 }, { src: '/revolution/h/img/neatsvor.svg', site: 'https://neatsvor.no', alt: 'Neatsvor', h: 28 }],
     refs: ['Johanna Elise Adolfsen', 'Ida Sofie Fritzø Visnes'],
     read: [['Article', 'Selling into the Nordics when nobody there has heard of you', `${LIVE}nordic-market-entry-unknown-brand/`], ['Article', 'Find the ecommerce step worth testing', 'insights/find-ecommerce-friction.html']],
   },
@@ -86,6 +93,7 @@ export const COMPANIES: Company[] = [
     sector: 'B2B SaaS, social listening and conversational AI',
     h1: 'Five markets, one weekly rhythm',
     lede: 'A buyer in Chicago has no reference point for a software company from Central Europe. I ran growth in the EU, UK, US, LATAM and the UAE as one operation.',
+    line: 'I ran growth in all five markets as one operation.',
     stats: { of: 'results', items: [['+80%', 'new customers', 'Launch messages tied to the product roadmap, and tests across the customer lifecycle.'], ['+50%', 'website traffic', 'SEO, articles that explain the category, and work with analysts.'], ['+20%', 'sales', 'Tests of landing pages and offers.']], src: ['wojciech.io/cv', 'https://wojciech.io/cv/'], covers: ['Category content', 'Experiments'] },
     did: [
       ['One rhythm', 'The same weekly routine, the same pipeline definitions and one log of experiments in every market.'],
@@ -118,6 +126,7 @@ export const COMPANIES: Company[] = [
     sector: 'Email and marketing automation',
     h1: 'What a customer hears after signing up',
     lede: 'GetResponse is a global email and marketing automation company. I ran its lifecycle marketing, from onboarding to expansion.',
+    line: 'I ran lifecycle marketing there, from onboarding to expansion.',
     stats: { of: 'company', items: [['350k+', 'customers worldwide'], ['183', 'countries'], ['27', 'languages in the platform', '', ['destinationcrm.com, 2018', 'https://www.destinationcrm.com/Articles/CRM-News/CRM-Across-the-Wire/GetResponse-Enhances-Its-Marketing-Platform-128020.aspx']]], src: ['getresponse.com', 'https://www.getresponse.com/about'] },
     did: [
       ['Segments and tests', 'CRM segmentation, A/B tests and one way to measure campaigns globally.'],
