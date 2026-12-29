@@ -8,6 +8,7 @@ import { readFileSync, readdirSync, existsSync } from 'fs';
 import { fileURLToPath } from 'url';
 import { ALL_LOCALES } from './src/data/locale-codes.ts';
 import { versionPreviewTree } from './src/lib/previewAssetVersions.ts';
+import { writeAssetVersions } from './src/lib/assetVersionList.ts';
 import { cardsForAstroPages, mountedUrls, mountNewSite } from './src/lib/mountRoot.ts';
 import { startTreeAfterStyles } from './src/lib/startAfterStyles.ts';
 import { buildPreviewLocales } from './src/lib/revolutionLocalePages.ts';
@@ -89,6 +90,20 @@ function mountNewSiteAtRoot() {
       'astro:build:done': async ({ dir, logger }) => {
         logger.info(`put ${await mountNewSite(fileURLToPath(dir))} new pages on their root addresses`);
         logger.info(`drew ${await cardsForAstroPages(fileURLToPath(dir))} share cards for the other pages`);
+      },
+    },
+  };
+}
+
+/** The versions of the CSS and JS this build has, for the middleware. Runs last, on finished files. See src/lib/assetVersionList.ts. */
+function listRevolutionAssetVersions() {
+  return {
+    name: 'list-revolution-asset-versions',
+    hooks: {
+      /** @param {{ dir: URL, logger: { info: (message: string) => void } }} options */
+      'astro:build:done': ({ dir, logger }) => {
+        if (!existsSync(new URL('revolution/assets/', dir))) return;
+        logger.info(`listed the versions of ${writeAssetVersions(fileURLToPath(dir))} CSS and JS files`);
       },
     },
   };
@@ -183,6 +198,7 @@ export default defineConfig({
     versionRevolutionAssets(),
     mountNewSiteAtRoot(),
     startHomeAfterStyles(),
+    listRevolutionAssetVersions(),
     mdx(),
     sitemap({
       filter: isIndexableSitemapUrl,
