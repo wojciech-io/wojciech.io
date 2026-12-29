@@ -16,6 +16,7 @@ import Marks from '../Marks.astro';
 import Cover from '../Cover.astro';
 import Sub from '../Sub.astro';
 import JobIcon from '../JobIcon.astro';
+import RankPicture from '../RankPicture.astro';
 import Articles from '../Articles.astro';
 import Prompt from '../Prompt.astro';
 import '../../../../apps/revolution-home/src/keys.css';
@@ -84,11 +85,12 @@ const schema = [
     {!more?.use.length && (text.good || text.bad) && <section class="pg-sec"><h2 class="t-h2">{t('When to use it')}</h2>
       <dl class="m-about">{text.good && <div><dt>{t('Good for')}</dt><dd>{text.good}</dd></div>}{text.bad && <div><dt>{t('Think twice')}</dt><dd>{text.bad}</dd></div>}</dl></section>}
     {jobs.length > 0 && <section class="pg-sec"><h2 class="t-h2">{t('Its place for each job')}</h2>
-      <p class="m-rkh" aria-hidden="true"><span>{t('First')}</span><span>{t('Last')}</span></p>
-      <ul class="m-ranks">{jobs.map((j) => <li><a href={`${t.path('/models/')}#${j.job.id}`} class:list={[j.rank <= 3 && 'is-top']}>
-        <span class="m-rk__j"><JobIcon id={j.job.id} s={22} />{t(j.job.name)}</span>
-        <span class="m-rk__t" aria-hidden="true">{Array.from({ length: j.of }, (_, i) => <i class:list={[i + 1 === j.rank && 'is-me']}></i>)}</span>
-        <span class="m-rk__n"><b>{j.rank}</b> <small>{t('of {n}', { n: j.of })}</small></span></a></li>)}</ul></section>}
+      <ul class="m-place">{jobs.slice(0, 3).map((j) => <li><a href={`${t.path('/models/')}#${j.job.id}`}><RankPicture job={j.job.id} name={m.name} />
+        <span class="m-place__t"><b>{t(j.job.name)}</b> <small>{j.rank} {t('of {n}', { n: j.of })}</small></span></a></li>)}</ul>
+      {jobs.length > 3 && <ul class="m-ranks">{jobs.slice(3).map((j) => { const best = ranking(j.job.id)[0]; const maker = MODELS.find((x) => x.name === best.name)?.maker ?? 'any'; return <li><a href={`${t.path('/models/')}#${j.job.id}`}>
+        <span class="m-rk__k"><JobIcon id={j.job.id} s={22} /></span>
+        <span class="m-rk__j"><b>{t(j.job.name)}</b>{best.name !== m.name && <small><svg viewBox="0 0 24 24" aria-hidden="true"><use href={`#mk-${maker}`}></use></svg>{t('First: {name}', { name: best.name })}</small>}</span>
+        <span class="m-rk__n"><b>{j.rank}</b> <small>{t('of {n}', { n: j.of })}</small></span></a></li>; })}</ul>}</section>}
     {made.length > 0 && <section class="pg-sec"><h2 class="t-h2">{t('What it made from one brief')}</h2>
       <div class="m-wall">{made.map((j) => <figure><img src={`/models/${j.output!.src}.webp`} width="1600" height="1000" alt={t(j.output!.alt)} loading="lazy" decoding="async" /><figcaption><b>{t('{job}.', { job: t(j.name) })}</b> {t('{note}.', { note: t(j.output!.note) })}</figcaption></figure>)}</div></section>}
     {faq.length > 0 && <section class="pg-sec"><h2 class="t-h2">{t('Questions people ask')}</h2><dl class="m-about">{faq.map((f) => <div><dt>{f.q}</dt><dd>{f.a}</dd></div>)}</dl></section>}

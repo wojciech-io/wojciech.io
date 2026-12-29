@@ -7,7 +7,7 @@ interface Props {
   labelB: string;
   tagA?: string;
   tagB?: string;
-  /** The side the article picks. It stands on the page's own ground, in full ink, with lime on its mark or its tag. */
+  /** The side the article picks. It comes first, on a raised card, in full ink, with lime ticks and a lime key. */
   pick?: 'a' | 'b';
   /** Mark a picked side at all. Default true. */
   colorCode?: boolean;
@@ -15,18 +15,17 @@ interface Props {
 }
 
 const { labelA, labelB, tagA, tagB, pick = 'b', colorCode = true, caption } = Astro.props;
-const sides = [{ id: 'a', label: labelA, tag: tagA }, { id: 'b', label: labelB, tag: tagB }];
+const both = [{ id: 'a', label: labelA, tag: tagA }, { id: 'b', label: labelB, tag: tagB }];
+const sides = colorCode && pick === 'b' ? both.reverse() : both;
 ---
 
 <figure class="w">
   <div class="w-pair">
     {sides.map((s) => (
       <section class="w-pair__side" data-pick={colorCode && pick === s.id ? '' : undefined}>
-        <p class="w-pair__label">
-          {LOGOS[s.label] && <span class="w-pair__key" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={LOGOS[s.label]} /></svg></span>}
-          <span>{s.label}</span>
-          {s.tag && <span class="w-pair__tag">{s.tag}</span>}
-        </p>
+        {LOGOS[s.label] && <span class="w-pair__key" aria-hidden="true"><svg viewBox="0 0 24 24"><path d={LOGOS[s.label]} /></svg></span>}
+        <p class="w-pair__label">{s.label}</p>
+        {s.tag && <p class="w-pair__tag">{s.tag}</p>}
         <div class="w-pair__body">{s.id === 'a' ? <slot name="a" /> : <slot name="b" />}</div>
       </section>
     ))}

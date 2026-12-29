@@ -73,6 +73,10 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
+- **2026-12-29, a place on a list is drawn between its neighbours.** The place of a model for each job was a table of grey bars.
+  The three best places are now pictures (`RankPicture.astro`): the model on its lime key, with the one above and the one below.
+  The rest are one list: a white key with the job, who is first, and the place at the end of the row. `Compare` in an article puts the picked side first, on a raised card with
+  ticks, and the other side lies on the ground beside it. Not chosen: whole lime rows, grey tiles with a number each, two halves of one ruled box.
 - **2026-12-29, a case is three drawings, and a download shows its own rows.** The cases on GTM, Marketing and Growth were
   a dark box with bars, stats and a list, and nobody read them. Each is now a heading and three drawn cards
   (`app-drawings.tsx`, `data/lens.ts`), and a card carries a number only when the case has it: Marketing has none. A

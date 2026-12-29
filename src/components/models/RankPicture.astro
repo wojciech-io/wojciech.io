@@ -1,0 +1,17 @@
+---
+// A model's place for one job, drawn: the model on the lime key of its maker, between the two that stand next to it on the
+// list. The names and places come from the ranking, so the picture changes when the list does.
+import { MODELS } from '../../data/models';
+import { ranking } from '../../lib/models';
+import '../../styles/drawings.css';
+
+interface Props { job: string; name: string }
+const { job, name } = Astro.props;
+const list = ranking(job); const at = list.findIndex((e) => e.name === name);
+const from = Math.max(0, Math.min(at - 1, list.length - 3));
+const rows = list.slice(from, from + 3).map((e) => ({ ...e, maker: MODELS.find((m) => m.name === e.name)?.maker ?? 'any' }));
+---
+
+<div class="dw" aria-hidden="true"><div class="dw__s dw-rk">
+  {rows.map((e) => <p class:list={['dw__p', e.name === name && 'is-me']}><i>{e.rank}</i><span><svg viewBox="0 0 24 24"><use href={`#mk-${e.maker}`}></use></svg></span><b dir="ltr">{e.name}</b></p>)}
+</div></div>
