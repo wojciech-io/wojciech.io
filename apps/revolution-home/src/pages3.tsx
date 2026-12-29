@@ -399,28 +399,30 @@ export function LegalPage({ kind }: { kind: 'privacy' | 'cookies' }) {
 }
 
 /* ---------- 404 ---------- */
+/* The keyboard of the site with the 0 of 404 thrown out of its place (scripts/render-404-keys.py). The picture is a background,
+   so each theme, direction and width loads only its own file. */
 const WHERE: [string, string, string][] = [
-  ['Apps and demos', 'Systems I built, with real screens you can click.', 'library.html'],
-  ['GTM', 'CRM, outbound and paid in one pipeline.', 'gtm.html'],
-  ['Marketing', 'Positioning and demand you can trace to revenue.', 'marketing.html'],
-  ['Growth', 'Experiments, activation and retention, measured in revenue.', 'growth.html'],
-  ['Insights', '65 notes on AI systems, GTM architecture and revenue system design.', 'insights.html'],
-  ['AI Espresso', 'Three AI changes for GTM work, every weekday.', 'newsletter.html'],
+  ['Apps and demos', 'Open and try them', 'library.html'],
+  ['GTM', 'CRM and outbound', 'gtm.html'],
+  ['Marketing', 'Demand you can trace', 'marketing.html'],
+  ['Growth', 'One test a week', 'growth.html'],
+  ['Insights', 'Notes on AI and sales', 'insights.html'],
+  ['AI Espresso', 'Three stories, weekdays', 'newsletter.html'],
 ];
 export function NotFound() {
   return (
     <main id="main" className="q-pg q-nf">
-      <header className="wrap q-nf__hd">
-        <Obj n="chain" className="q-nf__pic" />
-        <p className="q-nf__code num" aria-hidden="true">404</p>
-        <h1 className="q-h1">This page <mark>leads nowhere</mark></h1>
-        <p className="q-lede">The link is old or mistyped. Everything else still runs: pick one of the pages below or book a call.</p>
-        <div className="q-acts"><a className="q-btn q-btn--lime" href="./index.html">Homepage</a><a className="q-btn q-btn--ghost" href={CAL} target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="not_found">Book a call</a></div>
-      </header>
-      <In className="wrap q-sec">
-        <h2 className="q-h3">Where to next</h2>
-        <ol className="q-where">{WHERE.map(([t, d, h], i) => <li key={h} style={{ ['--i' as string]: i }}><a href={h} {...mp(h, 'not_found')}><span className="num">{String(i + 1).padStart(2, '0')}</span><b>{t}</b><small>{d}</small></a></li>)}</ol>
-      </In>
+      <div className="wrap">
+        <header className="q-nf__hd">
+          <div className="q-nf__pic" role="img" aria-label="404" />
+          <div className="q-nf__tx">
+            <h1>This page came loose</h1>
+            <p>The link is old or mistyped. Everything else is still in place.</p>
+            <div className="q-acts"><a className="q-btn q-btn--lime" href="./index.html">Homepage</a><a className="q-btn q-btn--ghost" href={CAL} target="_blank" rel="noopener" data-mp-cta="Book a call" data-mp-location="not_found">Book a call</a></div>
+          </div>
+        </header>
+        <nav className="q-nf__go" aria-label="Where to next"><ul>{WHERE.map(([t, d, h]) => <li key={h}><a href={h} {...mp(h, 'not_found')}><b>{t}</b><small>{d}</small></a></li>)}</ul></nav>
+      </div>
     </main>
   );
 }
