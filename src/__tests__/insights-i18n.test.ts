@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { localNumber } from '../lib/revolutionI18n';
 
 const ROOT = new URL('../content/insights/', import.meta.url);
 const LOCALES = ['pl'] as const;
@@ -146,9 +147,16 @@ describe.each(BATCH_LOCALES)('insight articles translated so far: %s', (locale) 
     expect(kept).toEqual([]);
   });
 
-  it('keeps the price and percentage figures of the source', () => {
-    const figures = (text: string) => [...new Set(text.match(/\$\d[\d.,]*\d|\$\d|\d+\.\d+%/g) ?? [])].sort();
-    for (const slug of slugs) expect(figures(own(slug)), slug).toEqual(figures(english(slug)));
+  it('keeps the price and percentage figures of the source, written the way the language writes them', () => {
+    const local = (figure: string) => figure.replace(/\d[\d.,]*\d|\d/, (n) => localNumber(n, locale));
+    const figures = (text: string) => text.match(/\$\d[\d.,\u00a0]*\d|\$\d|\d+[.,]\d+%/g) ?? [];
+    const sorted = (list: string[]) => [...new Set(list)].sort();
+    for (const slug of slugs) {
+      const source = new Set(english(slug).split('\n'));
+      // A line kept as the source has it (a quote, a claim, a row of figures alone) may keep the English form.
+      const mine = own(slug).split('\n').flatMap((line) => (source.has(line) ? figures(line).map(local) : figures(line)));
+      expect(sorted(mine), slug).toEqual(sorted(figures(english(slug)).map(local)));
+    }
   });
 
   it('has no redirect left that would hide the article', () => {
