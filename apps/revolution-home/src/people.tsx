@@ -1,51 +1,78 @@
-/* People on the Home: still quotes from decision makers, and a link to the rest on About
-   (Wojciech, 15.12.2026, BENCHMARKI-STATUS 5.4; TRESC-HOME 4.4 and 5.9). Nothing moves on its own.
-   The count in the link is the references on About minus the ones shown here, never a typed number.
-   References is the other half: everyone in the data, on About. */
 import './home-sections.css';
 import './references.css';
+import React, { useState } from 'react';
 import { references } from './data/about';
+import { ON_HOME, quoteLabels, quotes } from './data/home-quotes';
+import { readConfig } from './i18n';
 import { useLit } from './lit';
 import { Ph } from './ph';
 
-/* TRESC-HOME 5.9: decision makers or people above Wojciech, in this fixed order. */
-const ON_HOME = ['Daniel Kajak', 'Rob Sikorski'];
-/* The third card is everyone else (21.12.2026: two cards and an empty column read as "only two people"): their count, the
-   first faces of the About wall in its order, and the whole card leads to all of them. No quote is shown that is not theirs. */
-const FACES = 8;
+const logos = {
+  'Daniel Kajak': { src: '/revolution/assets/logos/sentione.png', alt: 'SentiOne' },
+  'Rob Sikorski': { src: '/revolution/assets/logos/getresponse.svg', alt: 'GetResponse' },
+};
+const shown = ON_HOME.map((name) => {
+  const person = references.find((p) => p.name === name);
+  if (!person) throw new Error(`Missing reference for ${name}`);
+  return { ...person, name };
+});
+const rest = references.filter((p) => !shown.some(({ name }) => name === p.name));
+const more = rest.length;
+const faces = rest.filter((p) => p.img).slice(0, 5);
 
-export function People() {
-  const shown = ON_HOME.map((n) => references.find((r) => r.name === n)).filter((r): r is (typeof references)[number] => !!r);
-  const rest = references.filter((r) => !shown.includes(r));
-  const more = rest.length;
+export function People({ lang = readConfig()?.lang ?? 'en' }: { lang?: string }) {
+  const [active, select] = useState(0);
+  const [original, setOriginal] = useState(false);
   return (
     <section className="hs wrap" id="people" aria-labelledby="people-h">
       <div className="hs__top">
         <h2 className="hs__h2" id="people-h">People I <mark>worked with</mark></h2>
       </div>
-      <ul className="hs-people">
-        {shown.map((p) => (
-          <li key={p.name}>
-            <figure className="hs-person">
-              <blockquote lang="en" dir="ltr">“{p.text}”</blockquote>
+      <div className="hs-voices" aria-live="polite">
+        {shown.map((p, i) => {
+          const translations: Record<string, string> = quotes[p.name];
+          const translation = translations[lang];
+          return (
+            <figure key={p.name} id={`voice-${i}`} className="hs-person" aria-hidden={active !== i}>
+              <div className="hs-portrait">
+                <img src={p.img} alt="" width="800" height="704" loading="lazy" decoding="async" />
+              </div>
+              <div className="hs-words">
+                <img className="hs-logo" {...logos[p.name]} loading="lazy" decoding="async" />
+                {translation && !original
+                  ? <blockquote data-own>{translation}</blockquote>
+                  : <blockquote data-own lang="en" dir="ltr">“{p.text}”</blockquote>}
+              </div>
               <figcaption>
-                {p.img && <img src={p.img} alt="" width="88" height="88" loading="lazy" decoding="async" />}
-                <span><b>{p.name}</b><small>{p.role}</small><small>{p.rel}</small>{p.translated && <small>Translated from Polish</small>}</span>
+                <span><b>{p.name}</b><small>{p.role}</small><small>{p.rel}</small></span>
+                {translation && (
+                  <span className="hs-original">
+                    <span aria-hidden={original}>{quoteLabels.source}</span>
+                    <button type="button" onClick={() => setOriginal(!original)}>{original ? quoteLabels.translation : quoteLabels.original}</button>
+                  </span>
+                )}
               </figcaption>
             </figure>
-          </li>
+          );
+        })}
+      </div>
+      <div className="hs-selector">
+        {shown.map((p, i) => (
+          <button key={p.name} type="button" aria-controls={`voice-${i}`} aria-pressed={i === active}
+            onClick={() => { select(i); setOriginal(false); }}>
+            <Face p={p} size={44} kind="wall" />
+            <span><b>{p.name}</b><small>{p.role}</small></span>
+          </button>
         ))}
         {more > 0 && (
-          <li className="hs-people__more">
-            <a className="hs-person hs-person--more" href="about.html#references">
-              <span className="hs-faces" aria-hidden="true">
-                {rest.filter((p) => p.img).slice(0, FACES).map((p) => <img key={p.name} src={pic(p.img!, 'wall')} alt="" width="96" height="96" loading="lazy" decoding="async" />)}
-              </span>
-              <b>{`${more} more people I worked with`}</b>
-            </a>
-          </li>
+          <a href="about.html#references">
+            <span className="hs-faces" aria-hidden="true">
+              {faces.map((p) => <Face key={p.name} p={p} size={36} kind="wall" />)}
+            </span>
+            <b>{`${more} more people I worked with`}</b>
+          </a>
         )}
-      </ul>
+      </div>
     </section>
   );
 }
