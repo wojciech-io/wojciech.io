@@ -402,7 +402,7 @@ Component docs list source path, public props, intended use, and a minimal examp
 
 #### Compare
 **Path:** `packages/mdx-components/components/Compare.astro`
-**Props:** labelA (string), labelB (string), tagA? (string), tagB? (string), colorCode? (boolean), caption? (string)
+**Props:** labelA (string), labelB (string), tagA? (string), tagB? (string), pick? ("a" or "b", default "b"), colorCode? (boolean), caption? (string)
 **Use:** Two-column comparison wrapper using slots for richer MDX content.
 **Example:** `<Compare {...props} />`
 

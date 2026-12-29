@@ -3,10 +3,8 @@
  * cover of a case, an article or a checklist. A new proof needs a line here or in next-pictures.ts;
  * src/__tests__/next-pictures.test.ts fails without one.
  */
-import { nextPicture } from './next-pictures';
+import { nextPicture, type AppScene } from './next-pictures';
 
-/** The names of the drawings in app-cards.tsx. They live here, because the type check of the site does not read React files. */
-export type AppScene = 'relora' | 'adsai' | 'growth' | 'woody' | 'weft' | 'vetta' | 'unisono';
 export type ProofPicture = { kind: 'cover'; id: string } | { kind: 'app'; scene: AppScene };
 
 const SCENES: Record<string, AppScene> = {

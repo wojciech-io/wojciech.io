@@ -1,9 +1,9 @@
 /**
  * The picture on a "Next up", "Go deeper" or "Other problems" card, found by the address the card opens: a cover
- * (public/revolution/h/covers) or the screen of an app (public/revolution/h/library/tools). Both come in a light and a dark
+ * (public/revolution/h/covers) or the drawing of an app (app-cards.tsx, app-drawings.tsx). Both come in a light and a dark
  * version. A new page these cards open needs a line here; src/__tests__/next-pictures.test.ts fails without one.
  */
-export type NextPicture = { kind: 'cover' | 'app'; id: string };
+export type NextPicture = { kind: 'cover'; id: string } | { kind: 'app'; scene: AppScene };
 
 /** Cases by the cover they carry on the Home (cases.tsx). Lifecycle is not on the Home and has one of its own. */
 export const CASE_COVERS: Record<string, string> = {
@@ -20,13 +20,29 @@ export const COMPANY_COVERS: Record<string, string> = Object.fromEntries(Object.
   'city-of-lodz': 'lodz', mbank: 'mbank', 'marquard-media': 'marquard', 'lilla-house': 'lilla', moliera2: 'moliera2', lcdnikp: 'lcdnikp',
 }).map(([slug, key]) => [slug, `work-${key}`]));
 
-/** Apps by the file of their screen. */
-export const APP_SCREENS: Record<string, string> = {
-  vetta: 'inbound-lead-review-agent', unisono: 'marketing-performance-hub', eligo: 'service-growth-analytics', tack: 'team-task-board', spendra: 'adsai',
+/** The names of the drawings in app-cards.tsx and app-drawings.tsx. They live here, because the type check of the site does not
+    read React files. The numbered ones are the three steps on the
+    page of an app and the cases on GTM, Marketing and Growth (data/lens.ts). */
+export type AppScene = 'relora' | 'adsai' | 'growth' | 'woody' | 'weft' | 'vetta' | 'unisono' | 'eligo' | 'tack' | 'footnote' | 'notchcue' | 'rolio' | 'chicane'
+  | 'tack-1' | 'tack-2' | 'tack-3' | 'vetta-1' | 'vetta-2' | 'vetta-3' | 'unisono-1' | 'unisono-2' | 'eligo-1' | 'eligo-2' | 'eligo-3'
+  | 'gtm-1' | 'gtm-2' | 'gtm-3' | 'mkt-1' | 'mkt-2' | 'mkt-3' | 'gro-1' | 'gro-2' | 'gro-3';
+
+/** Apps by their drawing. */
+export const APP_SCENES: Record<string, AppScene> = { vetta: 'vetta', unisono: 'unisono', eligo: 'eligo', tack: 'tack', spendra: 'adsai' };
+/** The three steps on the page of an app, by the key of the page. */
+export const STEP_SCENES: Record<string, AppScene[]> = {
+  'apps/tack': ['tack-1', 'tack-2', 'tack-3'], 'apps/vetta': ['vetta-1', 'vetta-2', 'vetta-3'],
+  'apps/unisono': ['unisono-1', 'unisono-2', 'unisono'], 'apps/eligo': ['eligo-1', 'eligo-2', 'eligo-3'],
+};
+/** The app shelf of the Library, by the slug of the item. */
+export const LIBRARY_SCENES: Record<string, AppScene> = {
+  relora: 'relora', adsai: 'adsai', 'inbound-lead-review-agent': 'vetta', 'marketing-performance-hub': 'unisono', 'service-growth-analytics': 'eligo',
+  'team-task-board': 'tack', 'ai-search-visibility': 'footnote', growthhub: 'weft', notchcue: 'notchcue', recruitify: 'rolio', apex: 'chicane',
+  'growth-analytics-b2c': 'growth', woody: 'woody',
 };
 
 const cover = (id?: string): NextPicture | null => (id ? { kind: 'cover', id } : null);
-const app = (slug: string): NextPicture | null => (APP_SCREENS[slug] ? { kind: 'app', id: APP_SCREENS[slug] } : null);
+const app = (slug: string): NextPicture | null => (APP_SCENES[slug] ? { kind: 'app', scene: APP_SCENES[slug] } : null);
 
 export function nextPicture(href: string): NextPicture | null {
   if (href === 'insight.html') return cover('lead-scoring-that-survives-sales'); // the one article whose page has no slug
