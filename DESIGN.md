@@ -73,6 +73,11 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
+- **2026-12-29, a case is three drawings, and a download shows its own rows.** The cases on GTM, Marketing and Growth were
+  a dark box with bars, stats and a list, and nobody read them. Each is now a heading and three drawn cards
+  (`app-drawings.tsx`, `data/lens.ts`), and a card carries a number only when the case has it: Marketing has none. A
+  resource page shows one picture per file, and every word and number on it is read out of the file in the language of
+  the page (`lib/filePictures.ts`). Kade is one wide drawing of saving a link, in place of three blocks of text.
 - **2026-12-29, one lime key sends people to the connector.** The section on `/models/`, the first card on `/resources/` and
   the banner in Wednesday's AI Espresso show the pad or the lime key of the covers, nothing new. The banners take turns: the
   pad, a price beside a white key, points beside a black key. Their figures are text and come from the ranking. Left out:

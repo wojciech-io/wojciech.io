@@ -49,8 +49,8 @@ export function filePicture(magnet: LeadMagnet, file: MagnetFile): FilePicture {
     return { kind: 'table', head: pick([head], cols)[0], rows: pick(rows.slice(from, to), cols), on, cols: widths };
   };
   switch (name) {
-    case 'test-submission-sheet.csv': return table([0, 5, 20], '6em 1fr 8em', 0, 4, 2);
-    case 'monthly-run-log-template.csv': return table([4, 7, 10], '6em 1fr 1fr', 0, 3, 1);
+    case 'test-submission-sheet.csv': return table([0, 5, 20], '6em 1fr 9em', 0, 4, 2);
+    case 'monthly-run-log-template.csv': return table([4, 7, 10], '8em 1fr 1fr', 0, 3, 1);
     case 'test-set-30-questions.csv': return { kind: 'points', points: csvRows(read(file.href)).slice(1, 4).map((r) => ({ n: r[0], t: r[4] })) };
     case 'redirect-map-template.csv': return { kind: 'moves', rows: csvRows(read(file.href)).slice(3, 6).map((r) => [r[0], r[6], r[7]]), on: 0 };
     case 'monthly-summary-template.csv': {
