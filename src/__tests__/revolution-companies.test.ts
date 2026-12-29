@@ -41,7 +41,7 @@ describe('company pages of the /revolution/ preview', () => {
   it.each(each)('%s is prerendered with its role, period and facts', (_slug, c) => {
     const text = textOf(mainOf(read(companyHref(c.slug))));
     const role = roles.find((r) => r.key === c.key)!;
-    for (const x of [c.h1, c.lede, role.title, role.period, c.sector, ...c.did.flat()]) expect(text).toContain(x);
+    for (const x of [c.h1, c.line ?? c.lede, role.title, role.period, c.sector, ...c.did.flat()]) expect(text).toContain(x);
   });
 
   it.each(each)('%s names only people who are in the references, and only files that exist', (_slug, c) => {

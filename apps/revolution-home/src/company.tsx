@@ -54,7 +54,7 @@ export function CompanyPage() {
         <div className="wrap co-hero__tx">
           <nav className="x-crumbs" aria-label="Breadcrumb"><a href="cases.html">Cases</a><i aria-hidden="true">/</i><b aria-current="page">{c.name}</b></nav>
           <h1 className="q-h1">{c.h1}</h1>
-          <p className="q-lede">{c.lede}</p>
+          <p className="q-lede">{c.line ?? c.lede}</p>
         </div>
         <div className="wrap co-hero__who">
           <p>{role.logos[0] && <LogoLink l={role.logos[0]}><img src={role.logos[0].src} alt={role.logos[0].alt} /></LogoLink>}<span>{role.title}</span><span className="co-years">{role.period}</span><span>{c.sector}</span></p>

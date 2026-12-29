@@ -33,7 +33,12 @@
 .co-hero__who small { color: var(--mut); font-size: inherit; }
 .co-hero__who img { display: block; width: auto; height: 20px; filter: brightness(0); } :root[data-theme="dark"] .co-hero__who img { filter: brightness(0) invert(1); }
 @media (min-width: 760px) {
-  .co-hero .s-film { height: clamp(520px, 100svh - 60px - 72px, 1200px); }
+  /* on a wide, low window the picture is as tall as the window's width makes it, so the subject takes the lower 28.5vw: the scene
+     grows until the title, the line and that subject fit above each other, and the haze ends where the subject starts */
+  .co-hero { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .co-hero .s-film { grid-area: 1 / 1; height: auto; min-height: clamp(520px, 100svh - 60px - 72px, 1200px); }
+  .co-hero .s-film::after { background: linear-gradient(to top, var(--paper), transparent 6%), linear-gradient(to bottom, var(--paper) 0, color-mix(in srgb, var(--paper) 70%, transparent) min(30%, 100% - 38vw), transparent min(56%, 100% - 28vw)); }
+  .co-hero__tx { grid-area: 1 / 1; position: relative; align-self: start; padding-bottom: calc(28.5vw + 28px); }
   .co-hero .q-h1 { max-width: 18ch; font-size: var(--fs-h1); } .co-hero .q-lede { max-width: 42ch; margin-top: 22px; font-size: var(--fs-h4); }
   @media (max-height: 800px) { .co-hero__tx { padding-top: 20px; } .co-hero .x-crumbs { margin-bottom: 12px; } .co-hero .q-h1 { font-size: var(--fs-h2); } .co-hero .q-lede { margin-top: 14px; font-size: var(--fs-h5); } }
   .co-hero__who { grid-template-columns: auto auto; justify-content: space-between; min-height: 72px; align-items: center; }
