@@ -216,13 +216,11 @@ describe('People on the Home', () => {
   const people = read(src, 'people.tsx');
   const sections = read(src, 'home-sections.css');
 
-  it('stacks all voices in one cell and keeps the remaining references in the selector', () => {
+  it('sets the voices side by side and links to the remaining references', () => {
     expect(people).toContain('href="about.html#references"');
     expect(people).toContain('${more} more people I worked with');
-    expect(rule(sections, '.hs-voices')).toContain('display: grid');
-    expect(rule(sections, '.hs-person')).toContain('grid-area: 1 / 1');
-    expect(rule(sections, '.hs-person[aria-hidden="true"]')).toContain('visibility: hidden');
-    expect(rule(sections, '.hs-selector img')).toContain('filter: grayscale(1)');
+    expect(rule(sections, '.hs-voices')).toContain('grid-template-columns: repeat(2, minmax(0, 1fr))');
+    expect(rule(sections, '.hs-faces img')).toContain('filter: grayscale(1)');
   });
 
   it('keeps the original left to right on the right edge of an Arabic page', () => {
