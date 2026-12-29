@@ -3,6 +3,7 @@
    Every cover exists twice, on a light and on a dark ground: public/revolution/h/covers/<slug>[-d][-s].webp.
    The card names the article, so the cover is decoration and stays out of the accessibility tree. */
 import './covers.css';
+import React from 'react';
 import { coverFile } from './data/cover-file';
 
 export function Cover({ id, className, sizes = '(max-width: 899px) 92vw, 380px' }: { id: string; className?: string; sizes?: string }) {

@@ -1,5 +1,7 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
+import { quoteLabels } from '../../apps/revolution-home/src/data/home-quotes';
+import { homeSections } from '../../apps/revolution-home/scripts/home-sections.mjs';
 import { describe, expect, it } from 'vitest';
 import { PREVIEW_LOCALES, SCRIPT_PATCHES, TRANSLATED_LOCALES, TRANSLATED_PAGES } from '../data/revolution-i18n/locales';
 import {
@@ -36,7 +38,13 @@ const sources = new Map(TRANSLATED_PAGES.map((p) => [p, readFileSync(join(root, 
 /** Every string a table has to cover, with the page it comes from. */
 function requiredKeys(): Set<string> {
   const keys = new Set<string>();
-  for (const html of sources.values()) for (const k of keysOf(html)) keys.add(k);
+  for (const [page, html] of sources) {
+    const source = page === 'index.html' ? homeSections(html, 'en', i18n.reads) : html;
+    for (const k of keysOf(source)) keys.add(k);
+  }
+  for (const label of Object.values(quoteLabels)) keys.add(label);
+  // Any MDX category can appear in the next three reads.
+  for (const category of ['AI Systems', 'AI Marketing', 'GTM Architecture', 'Operator Playbooks', 'Products']) keys.add(category);
   for (const entry of i18n.script) keys.add(scriptTextOf(entry));
   for (const entry of i18n.css) keys.add(entry.text);
   // what React draws only after an interaction, collected by apps/revolution-home/scripts/prerender.mjs

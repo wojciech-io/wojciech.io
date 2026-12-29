@@ -7,7 +7,7 @@ import { lazy, Suspense, Component, type ReactNode as RN } from 'react';
 const Arch3D = (() => null) as unknown as React.FC; /* the 3D arch stays in the workshop */
 import { SPOTIFY } from './podcast';
 import { markPath } from './brand-marks';
-import { feedHref } from './i18n';
+import { feedHref, readConfig } from './i18n';
 import { Pipeline } from './showcase';
 import { AppCards } from './app-cards';
 import { Broken } from './broken';
@@ -22,8 +22,8 @@ import { Receipts } from './receipts';
 import { People } from './people';
 class Safe extends Component<{ children: RN }, { bad: boolean }> { state = { bad: false }; static getDerivedStateFromError() { return { bad: true }; } render() { return this.state.bad ? null : this.props.children; } }
 import { ICONS } from './icons.js';
-import { Cover } from './covers';
-import { latest, type Post } from './data/insights';
+import { ReadSection } from './reads';
+import type { homeReads } from '../scripts/home-reads';
 import { Ph } from './ph';
 import { LogoLink } from './logo-link';
 import { mp, trackCta, tag } from './track';
@@ -617,30 +617,13 @@ const FOOT: [string, [string, string, string, boolean?][]][] = [
   ['Talk', [['chat', 'How can I help', PROMPT], ['cal', 'Book a call', CAL, true], ['mail', 'Contact', 'contact.html']]],
 ];
 
-/* r21: the end is the hero again, at night: dark room, quiet photo, the question on the lime slab, then a real footer */
-/* Read more is three articles, each with its own cover, and one way to the rest. AI Espresso is not a card here: its bar
-   stands right under the ending, and until 28.12.2026 it showed twice in a row. */
-const READS: Post[] = [latest[0], latest[1], latest[2]];
+declare const __HOME_READS__: ReturnType<typeof homeReads>;
 function Reads() {
-  const [ref, seen] = useSeen<HTMLElement>('-10%');
-  return (
-    <section ref={ref} className={`reads wrap${seen ? ' in' : ''}`} aria-labelledby="reads-h">
-      <div className="sec__top">
-        <h2 className="h2" id="reads-h">Read <mark>more</mark></h2>
-        <a className="btn" href={R('insights.html')} {...mp('insights.html', 'reads')}>All articles</a>
-      </div>
-      <div className="reads__grid">
-        {READS.map((p, i) => (
-          <a key={p.slug} className="read" href={`https://wojciech.io/insights/${p.slug}/`} style={vars({ '--i': i })}>
-            <Cover id={p.slug} sizes="(max-width: 899px) 92vw, 440px" />
-            <span className="read__txt"><small>{p.cat} · {p.min} min read</small><b>{p.title}</b></span>
-          </a>
-        ))}
-      </div>
-    </section>
-  );
+  const lang = readConfig()?.lang ?? 'en';
+  return <ReadSection posts={__HOME_READS__} lang={lang} href={R('insights.html')} {...mp('insights.html', 'reads')} />;
 }
 
+/* r21: the end is the hero again, at night: dark room, quiet photo, the question on the lime slab, then a real footer */
 function End() {
   const [ref, seen] = useSeen<HTMLElement>('-10%');
   return (
