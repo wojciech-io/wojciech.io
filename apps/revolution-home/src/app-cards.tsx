@@ -7,9 +7,11 @@ import { useRef, useState, type ReactNode } from 'react';
 import { APPS } from './showcase';
 import { INTO, SPEND, SPRITE, WINDOWS } from './data/app-windows';
 import { LEADS } from './data/hero-story';
-import type { AppScene } from './data/proof-pictures';
+import type { AppScene } from './data/next-pictures';
 import { ICONS } from './icons.js';
+import { DRAWN } from './app-drawings';
 import './app-cards.css';
+import './app-drawings.css';
 
 const COPY: Record<string, { h: string; p: string }> = {
   relora: {
@@ -116,9 +118,9 @@ const SCENE: Record<string, ReactNode> = {
   </>,
 };
 
-/** The cover of one app on its own, for a card outside the Home (the proof cards in solutions.tsx). */
+/** The cover of one app on its own, for a card outside the Home: the Library, the proof cards, the next cards, the app pages. */
 export const AppCover = ({ k, className = '' }: { k: AppScene; className?: string }) => (
-  <div className={`apc apc-t__cover ${className}`} aria-hidden="true"><div className={`apc-sc apc-sc--${k}`}>{SCENE[k]}</div></div>
+  <div className={`apc apc-t__cover apc-one ${className}`} aria-hidden="true"><div className={`apc-sc apc-sc--${k}${DRAWN[k] ? ' k' : ''}`}>{SCENE[k] ?? DRAWN[k]}</div></div>
 );
 
 export function AppCards() {

@@ -4,6 +4,7 @@ import ClosingPicture from '../ui/ClosingPicture.astro';
 import Layout from '../../layouts/Layout.astro';
 import Cover from '../ui/Cover.astro';
 import Icon from '../ui/Icon.astro';
+import FilePicture from './FilePicture.astro';
 import { SITE, CAL_BOOKING_LINK, personName } from '../../data/site';
 import { everyLanguageAlternates } from '../../data/localizedPages';
 import '../../styles/insights.css';
@@ -87,21 +88,29 @@ const owner = personName(locale);
   </section>
 
   <section class="pg-sec">
-    <div class="wrap magnet-main">
-      <div>
-        <h2 class="t-h3 mb-6">{t.gets}</h2>
-        <ul class="magnet-list">
-          {magnet.gets.map((item) => <li>{item}</li>)}
-        </ul>
-      </div>
+    <div class="wrap">
+      <h2 class="t-h2 sr-only">{t.gets}</h2>
+      <ul class={`dw-row is-${magnet.files.length}`} style={`--n:${magnet.files.length}`}>
+        {magnet.files.map((file) => (
+          <li>
+            {magnet.gated ? <Fragment><FilePicture magnet={magnet} file={file} rtl={locale === 'ar'} /><h3>{file.label}</h3></Fragment> : (
+              <a href={file.href} download class="magnet-card">
+                <FilePicture magnet={magnet} file={file} rtl={locale === 'ar'} />
+                <h3>{file.label}<Icon name="download" class="h-[18px] w-[18px]" /></h3>
+              </a>
+            )}
+            <p>{file.note}</p>
+          </li>
+        ))}
+      </ul>
 
-      <aside class="magnet-panel" aria-label={magnet.gated ? t.getFiles : t.files}>
-        {magnet.gated && (
+      {magnet.gated && (
+        <aside class="magnet-panel" aria-label={t.getFiles}>
           <div id="gate" data-gated>
-            <h2 class="t-h3 text-[var(--color-text)] mb-2">{t.getFiles}</h2>
-            <p class="t-small text-[var(--color-text-muted)] mb-5">
-              {t.gateText}
-            </p>
+            <div>
+              <h2 class="t-h3 text-[var(--color-text)] mb-2">{t.getFiles}</h2>
+              <p class="t-small text-[var(--color-text-muted)]">{t.gateText}</p>
+            </div>
             <form id="magnet-form" class="magnet-form" novalidate data-bad-email={t.badEmail} data-no-consent={t.noConsent} data-sending={t.sending} data-failed={t.failed}>
               <label class="sr-only" for="magnet-email">{t.email}</label>
               <input
@@ -126,39 +135,25 @@ const owner = personName(locale);
               <p id="magnet-status" class="magnet-status" role="status" aria-live="polite"></p>
             </form>
           </div>
-        )}
 
-        <div id="files" class:list={['magnet-files', { 'is-locked': magnet.gated }]} hidden={magnet.gated}>
-          <h2 class="t-h3 text-[var(--color-text)] mb-2">{t.downloads}</h2>
-          {magnet.gated && (
-            <p class="t-small text-[var(--color-text-muted)] mb-4">
-              {t.confirm}
-            </p>
-          )}
-          <ul class="magnet-file-list">
-            {magnet.files.map((file) => (
-              <li>
-                <a href={file.href} download class="magnet-file">
-                  <span class="magnet-file-icon" aria-hidden="true"><Icon name="download" class="h-[18px] w-[18px]" /></span>
-                  <span>
-                    <span class="t-small block font-semibold text-[var(--color-text)]">{file.label}</span>
-                    <span class="t-caption block text-[var(--color-text-muted)]">{file.note}</span>
-                  </span>
-                </a>
-              </li>
-            ))}
-          </ul>
-        </div>
-      </aside>
-    </div>
-  </section>
-
-  <section class="pg-sec">
-    <div class="wrap">
-      <h2 class="t-h3">{magnet.sample.heading}</h2>
-      <ul class="magnet-sample">
-        {magnet.sample.items.map((x) => <li><h3>{x.t}</h3><p>{x.d}</p></li>)}
-      </ul>
+          <div id="files" class="magnet-files is-locked" hidden>
+            <div>
+              <h2 class="t-h3 text-[var(--color-text)] mb-2">{t.downloads}</h2>
+              <p class="t-small text-[var(--color-text-muted)]">{t.confirm}</p>
+            </div>
+            <ul class="magnet-file-list">
+              {magnet.files.map((file) => (
+                <li>
+                  <a href={file.href} download class="magnet-file">
+                    <span class="magnet-file-icon" aria-hidden="true"><Icon name="download" class="h-[18px] w-[18px]" /></span>
+                    <span class="t-small font-semibold text-[var(--color-text)]">{file.label}</span>
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </aside>
+      )}
     </div>
   </section>
 
@@ -278,22 +273,25 @@ const owner = personName(locale);
 </script>
 
 <style>
-  .magnet-top, .magnet-main { display: grid; gap: 40px; }
+  .magnet-top { display: grid; gap: 40px; }
   @media (min-width: 1024px) {
-    .magnet-top, .magnet-main { grid-template-columns: minmax(0, 1fr) minmax(0, 30rem); gap: 64px; }
+    .magnet-top { grid-template-columns: minmax(0, 1fr) minmax(0, 30rem); gap: 64px; }
     .magnet-top { align-items: center; }
   }
-  .magnet-sample { display: grid; gap: 28px 32px; margin: 24px 0 0; padding: 0; list-style: none; }
-  @media (min-width: 768px) { .magnet-sample { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-  .magnet-sample li { padding-top: 20px; border-top: 1px solid var(--line-strong); }
-  .magnet-sample h3 { margin: 0 0 8px; font: var(--w-head) var(--fs-body)/1.35 var(--font); text-wrap: balance; }
-  .magnet-sample p { margin: 0; color: var(--ink-2); font: var(--w-text) var(--fs-ui)/1.55 var(--font); text-wrap: pretty; }
   .magnet-more li { grid-template-columns: minmax(0, 1fr) auto; }
-  .magnet-list { display: grid; gap: 18px; margin: 0; padding: 0; list-style: none; }
-  .magnet-list li { position: relative; max-width: 40rem; padding-inline-start: 20px; color: var(--ink-2); font: var(--w-text) var(--fs-body)/1.55 var(--font); text-wrap: pretty; }
-  .magnet-list li::before { content: ''; position: absolute; inset-inline-start: 0; top: 0.75em; width: 9px; height: 1px; background: var(--ink-3); }
-  .magnet-panel { align-self: start; padding: 28px; border-radius: var(--r-md); background: var(--paper-2); }
+  .magnet-card { display: block; color: inherit; text-decoration: none; } .magnet-card h3 { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .magnet-card:focus-visible { outline: 2px solid var(--ink); outline-offset: 4px; border-radius: var(--r-md); }
+  .magnet-panel { margin-top: 44px; padding: 32px 36px; border-radius: var(--r-md); background: var(--paper-2); }
+  :is(#gate, #files):not([hidden]) { display: grid; gap: 20px 64px; }
+  :is(#gate, #files) > div > p { max-width: 38ch; text-wrap: pretty; }
   .magnet-form { display: grid; gap: 14px; }
+  @media (min-width: 1024px) {
+    :is(#gate, #files):not([hidden]) { grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); align-items: center; }
+    .magnet-form { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
+    .magnet-form > :is(.magnet-consent, .magnet-status) { grid-column: 1 / -1; }
+    .magnet-form > .btnx { grid-area: 1 / 2; padding-inline: 24px; }
+  }
+  @media (max-width: 767px) { .magnet-panel { margin-top: 28px; padding: 22px 20px; } }
   .magnet-input { width: 100%; height: 48px; padding: 0 14px; border: 1px solid var(--line-strong); border-radius: var(--r-sm); background: var(--paper); color: var(--ink); font: inherit; }
   .magnet-input:focus-visible, .magnet-file:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
   .magnet-hp { position: absolute; inset-inline-start: -9999px; width: 1px; height: 1px; overflow: hidden; }
@@ -301,7 +299,8 @@ const owner = personName(locale);
   .magnet-consent input { flex: none; width: 18px; height: 18px; margin: 1px 0 0; accent-color: var(--ink); }
   .magnet-consent a { text-decoration: underline; }
   .magnet-form .btnx:disabled { opacity: 0.6; cursor: progress; }
-  .magnet-status { min-height: 20px; margin: 0; color: var(--ink-2); font: var(--w-text) var(--fs-small)/1.5 var(--font); }
+  .magnet-status:empty { position: absolute; }
+  .magnet-status { margin: 0; color: var(--ink-2); font: var(--w-text) var(--fs-small)/1.5 var(--font); }
   .magnet-status.is-error { color: #b42318; }
   :global(:root[data-theme='dark']) .magnet-status.is-error { color: #f87171; }
   .magnet-file-list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }

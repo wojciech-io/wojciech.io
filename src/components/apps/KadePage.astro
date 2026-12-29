@@ -2,7 +2,7 @@
 import CTABand from '../ui/CTABand.astro';
 import AppScreen from './AppScreen.astro';
 import Layout from '../../layouts/Layout.astro';
-import Ph from '../ui/Ph.astro';
+import KadePicture from './KadePicture.astro';
 import { APP_COPY, appPage, type AppLocale } from '../../data/apps';
 import { personName } from '../../data/site';
 import { appSchema, breadcrumbSchema } from '../../data/siteSchema';
@@ -10,7 +10,6 @@ import { appSchema, breadcrumbSchema } from '../../data/siteSchema';
 const { locale } = Astro.props as { locale: AppLocale };
 const { common: c, kade: t } = APP_COPY[locale];
 const { base, url, home, layout } = appPage('kade', locale);
-const icons = ['link-simple', 'notch', 'moon', 'plus', 'seal', 'magnifying-glass'];
 const schema = [
   breadcrumbSchema([{ name: 'wojciech.io', url: home }, { name: 'Kade', url }]),
   appSchema({ type: 'SoftwareApplication', name: 'Kade', url, lang: layout.htmlLang, category: 'UtilitiesApplication', description: t.description, more: { operatingSystem: 'macOS' } }),
@@ -35,44 +34,20 @@ const schema = [
   </section>
 
   <section class="pg-sec">
-    <div class="wrap grid md:grid-cols-2 gap-3">
-      {[[c.problem, ...t.problem], [c.fix, ...t.fix]].map(([kick, heading, text]) => (
-        <div class="panel reveal-up p-8 md:p-10">
-          <p class="kick text-[var(--color-text-dim)] mb-3">{kick}</p>
-          <h2 class="t-h3 text-[var(--color-text)] mb-4">{heading}</h2>
-          <p class="t-small text-[var(--color-text-muted)]">{text}</p>
-        </div>
-      ))}
-    </div>
-  </section>
-
-  <section class="pg-sec">
     <div class="wrap">
-      <h2 class="t-h2 reveal-up mb-8">{c.does}</h2>
-      <div class="grid sm:grid-cols-2 lg:grid-cols-3 gap-3">
-        {t.features.map(([title, body], i) => (
-          <article class="panel reveal-up p-6">
-            <span class="mb-4 block" aria-hidden="true"><Ph n={icons[i]} s={24} /></span>
-            <h3 class="t-lead font-medium text-[var(--color-text)] mb-2">{title}</h3>
-            <p class="t-small text-[var(--color-text-muted)]">{body}</p>
-          </article>
-        ))}
+      <div class="reveal-up mb-10 grid gap-4 md:grid-cols-2 md:items-end md:gap-5">
+        <h2 class="t-h2 text-[var(--color-text)]">{t.keeps[0]}</h2>
+        <p class="t-body max-w-[52ch] text-[var(--color-text-muted)]">{t.keeps[1]}</p>
       </div>
-    </div>
-  </section>
-
-  <section class="pg-sec">
-    <div class="wrap">
-      <h2 class="t-h2 reveal-up mb-8">{c.how}</h2>
-      <div class="grid md:grid-cols-3 gap-8">
-        {t.steps.map(([title, body], i) => (
-          <div class="reveal-up">
-            <span class="t-caption font-semibold text-[var(--color-accent)] mb-2 block">0{i + 1}</span>
-            <h3 class="t-lead font-medium text-[var(--color-text)] mb-2">{title}</h3>
-            <p class="t-small text-[var(--color-text-muted)]">{body}</p>
-          </div>
+      <KadePicture links={t.links} rtl={locale === 'ar'} />
+      <ul class="mt-7 grid gap-6 md:grid-cols-3 md:gap-5">
+        {t.points.map(([title, body]) => (
+          <li>
+            <h3 class="t-lead mb-1 font-medium text-[var(--color-text)]">{title}</h3>
+            <p class="t-body max-w-[40ch] text-[var(--color-text-muted)]">{body}</p>
+          </li>
         ))}
-      </div>
+      </ul>
     </div>
   </section>
 

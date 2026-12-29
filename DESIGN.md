@@ -73,6 +73,18 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
+- **2026-12-29, the lower half of the Library is pictures and tiles.** It was one long list beside a reader, half empty. The four
+  workflows show a part of their file (`data/file-pics.ts`, held to the files by a test). Prompts, repos and downloads are tiles
+  with a key, one line and one action. Not chosen: the reader, which put a wall of text next to the list.
+- **2026-12-29, a place on a list is drawn between its neighbours.** The place of a model for each job was a table of grey bars.
+  The three best places are now pictures (`RankPicture.astro`): the model on its lime key, with the one above and the one below.
+  The rest are one list: a white key with the job, who is first, and the place at the end of the row. `Compare` in an article puts the picked side first, on a raised card with
+  ticks, and the other side lies on the ground beside it. Not chosen: whole lime rows, grey tiles with a number each, two halves of one ruled box.
+- **2026-12-29, a case is three drawings, and a download shows its own rows.** The cases on GTM, Marketing and Growth were
+  a dark box with bars, stats and a list, and nobody read them. Each is now a heading and three drawn cards
+  (`app-drawings.tsx`, `data/lens.ts`), and a card carries a number only when the case has it: Marketing has none. A
+  resource page shows one picture per file, and every word and number on it is read out of the file in the language of
+  the page (`lib/filePictures.ts`). Kade is one wide drawing of saving a link, in place of three blocks of text.
 - **2026-12-29, one lime key sends people to the connector.** The section on `/models/`, the first card on `/resources/` and
   the banner in Wednesday's AI Espresso show the pad or the lime key of the covers, nothing new. The banners take turns: the
   pad, a price beside a white key, points beside a black key. Their figures are text and come from the ranking. Left out:
@@ -180,7 +192,7 @@ Newest first. Add to this list when you reject something, so the next session do
   comes forward and the other three dim. On a phone the cards are one row to swipe. AI Systems shows the same cards,
   taken from the prerendered Home (`src/lib/homeApps.ts`). Rejected: real screenshots at an angle, which were too
   small to read and brought the colours of each app onto the page, and a grid of two wide and two narrow cards with
-  drawn panels that ran into each other. The Library keeps the window as the cover of an app (`apps.tsx`).
+  drawn panels that ran into each other. The Library shows every app as a drawing too (`app-drawings.tsx`).
   In the tiles of What is broken the row of the big figure is now as high in every tile, so the name of the measure
   and the figure of today stand on one line across the row.
 - **2026-12-28, What is broken is six tiles, and the one under the pointer comes forward.** The owner saw the list

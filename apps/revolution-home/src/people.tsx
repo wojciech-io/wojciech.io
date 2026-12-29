@@ -20,60 +20,53 @@ const rest = references.filter((p) => !shown.some(({ name }) => name === p.name)
 const more = rest.length;
 const faces = rest.filter((p) => p.img).slice(0, 5);
 
+/* Two voices side by side, both readable at once (Wojciech, 29.12.2026: not one large portrait at a time). */
 export function People({ lang = readConfig()?.lang ?? 'en' }: { lang?: string }) {
-  const [active, select] = useState(0);
-  const [original, setOriginal] = useState(false);
   return (
     <section className="hs wrap" id="people" aria-labelledby="people-h">
       <div className="hs__top">
         <h2 className="hs__h2" id="people-h">People I <mark>worked with</mark></h2>
       </div>
-      <div className="hs-voices" aria-live="polite">
-        {shown.map((p, i) => {
-          const translations: Record<string, string> = quotes[p.name];
-          const translation = translations[lang];
-          return (
-            <figure key={p.name} id={`voice-${i}`} className="hs-person" aria-hidden={active !== i}>
-              <div className="hs-portrait">
-                <img src={p.img} alt="" width="800" height="704" loading="lazy" decoding="async" />
-              </div>
-              <div className="hs-words">
-                <img className="hs-logo" {...logos[p.name]} loading="lazy" decoding="async" />
-                {translation && !original
-                  ? <blockquote data-own>{translation}</blockquote>
-                  : <blockquote data-own lang="en" dir="ltr">“{p.text}”</blockquote>}
-              </div>
-              <figcaption>
-                <span><b>{p.name}</b><small>{p.role}</small><small>{p.rel}</small></span>
-                {translation && (
-                  <span className="hs-original">
-                    <span aria-hidden={original}>{quoteLabels.source}</span>
-                    <button type="button" onClick={() => setOriginal(!original)}>{original ? quoteLabels.translation : quoteLabels.original}</button>
-                  </span>
-                )}
-              </figcaption>
-            </figure>
-          );
-        })}
+      <div className="hs-voices">
+        {shown.map((p) => <Voice key={p.name} p={p} lang={lang} />)}
       </div>
-      <div className="hs-selector">
-        {shown.map((p, i) => (
-          <button key={p.name} type="button" aria-controls={`voice-${i}`} aria-pressed={i === active}
-            onClick={() => { select(i); setOriginal(false); }}>
-            <Face p={p} size={44} kind="wall" />
-            <span><b>{p.name}</b><small>{p.role}</small></span>
-          </button>
-        ))}
-        {more > 0 && (
-          <a href="about.html#references">
-            <span className="hs-faces" aria-hidden="true">
-              {faces.map((p) => <Face key={p.name} p={p} size={36} kind="wall" />)}
-            </span>
-            <b>{`${more} more people I worked with`}</b>
-          </a>
-        )}
-      </div>
+      {more > 0 && (
+        <a className="hs-rest" href="about.html#references">
+          <span className="hs-faces" aria-hidden="true">
+            {faces.map((p) => <Face key={p.name} p={p} size={36} kind="wall" />)}
+          </span>
+          <b>{`${more} more people I worked with`}</b>
+        </a>
+      )}
     </section>
+  );
+}
+
+function Voice({ p, lang }: { p: (typeof shown)[number]; lang: string }) {
+  const [original, setOriginal] = useState(false);
+  const translations: Record<string, string> = quotes[p.name];
+  const translation = translations[lang];
+  return (
+    <figure className="hs-person">
+      <div className="hs-person__top">
+        <Face p={p} size={84} kind="wall" />
+        <img className="hs-logo" {...logos[p.name]} loading="lazy" decoding="async" />
+      </div>
+      <div aria-live="polite">
+        {translation && !original
+          ? <blockquote data-own>{translation}</blockquote>
+          : <blockquote data-own lang="en" dir="ltr">“{p.text}”</blockquote>}
+      </div>
+      <figcaption>
+        <span><b>{p.name}</b><small>{p.role}</small><small>{p.rel}</small></span>
+        {translation && (
+          <span className="hs-original">
+            <span aria-hidden={original}>{quoteLabels.source}</span>
+            <button type="button" onClick={() => setOriginal(!original)}>{original ? quoteLabels.translation : quoteLabels.original}</button>
+          </span>
+        )}
+      </figcaption>
+    </figure>
   );
 }
 

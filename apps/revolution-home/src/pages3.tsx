@@ -18,6 +18,8 @@ import { APPS } from './showcase';
 import { AppUI } from './ui';
 import { Ph } from './ph';
 import { Closing } from './closing';
+import { AppCover } from './app-cards';
+import { STEP_SCENES, type AppScene } from './data/next-pictures';
 import { mp } from './track';
 import { CASE_SCENES } from './case-scene';
 
@@ -147,32 +149,10 @@ function Cohort() {
 /* ---------- the case, on a dark slab ---------- */
 function Case({ c }: { c: Lens['case'] }) {
   return (
-    <In className="wrap q-sec" id="case">
-      <div className="q-case">
-        <p className="q-kick">Case</p>
-        <h2 className="q-case__h">{c.h}</h2>
-        <p className="q-case__d">{c.d}</p>
-        <div className="q-case__grid">
-          <div className="q-case__out">
-            {c.bar && <div className="q-cbar"><p>{c.bar.label}</p>
-              <div><span>Before</span><span className="q-cbar__t"><i style={{ width: `${c.bar.before[1]}%` }} /></span><b>{c.bar.before[0]}</b></div>
-              <div className="is-after"><span>After</span><span className="q-cbar__t"><i style={{ width: `${c.bar.after[1]}%` }} /></span><b>{c.bar.after[0]}</b></div></div>}
-            <div className="q-case__stats">{c.stats.map(([n, l]) => <div key={l}><b className="num">{n}</b><span>{l}</span></div>)}</div>
-            {c.notes.length > 0 && <ul className="q-ticks q-ticks--dark">{c.notes.map((n) => <li key={n}><Tick />{n}</li>)}</ul>}
-          </div>
-          <div className="q-case__sys">
-            <p className="q-case__k">System: {c.system.h.charAt(0).toLowerCase() + c.system.h.slice(1)}</p>
-            <ol>{c.system.steps.map(([t, d], i) => <li key={t} style={{ ['--i' as string]: i }}><span className="num">{String(i + 1).padStart(2, '0')}</span><b>{t}</b>{d && <small>{d}</small>}</li>)}</ol>
-            {c.system.foot && <p className="q-case__foot">{c.system.foot}</p>}
-          </div>
-        </div>
-        <div className="q-case__two">
-          <div><p className="q-case__k">Problem</p><p>{c.problem.d}</p><ul className="q-ticks q-ticks--dark">{c.problem.pts.map((x) => <li key={x}><i aria-hidden="true" />{x}</li>)}</ul></div>
-          <div><p className="q-case__k">Handed over</p><ul className="q-ticks q-ticks--dark">{c.handed.pts.map((x) => <li key={x}><Tick />{x}</li>)}</ul>{c.handed.d && <p>{c.handed.d}</p>}</div>
-        </div>
-      </div>
-    </In>
-  );
+    <In className="wrap q-sec" id="case"><div className="q-shown">
+      <div className="q-shown__h"><h2>{c.h}</h2><p>{c.d}</p></div>
+      <ul>{c.cards.map(([scene, t, d]) => <li key={scene}><AppCover k={scene} /><h3>{t}</h3><p>{d}</p></li>)}</ul>
+    </div></In>);
 }
 function Book({ h }: { h: string }) {
   return (
@@ -268,6 +248,14 @@ function Check({ b }: { b: Blk }) {
     </In>
   );
 }
+function DrawnSteps({ feat, steps, scenes }: { feat: Blk; steps: Blk; scenes: AppScene[] }) {
+  return (
+    <In className="wrap q-sec"><div className="q-shown">
+      <div className="q-shown__h"><h2>{feat.h}</h2>{feat.x && <p>{feat.x}</p>}</div>
+      <ol>{(steps.items as [string, string][]).map(([w, d], k) => <li key={w}><AppCover k={scenes[k]} /><h3>{w}</h3><p>{d}</p></li>)}</ol>
+      {steps.last && <p className="q-small">{steps.last}</p>}
+    </div></In>);
+}
 export function NotePage() {
   const key = document.body.dataset.note ?? '';
   const N = (NOTES as unknown as Record<string, Note>)[key];
@@ -286,6 +274,7 @@ export function NotePage() {
     if (prose && Array.isArray(last)) last.push(b); else groups.push(prose ? [b] : b);
   }
   const Scene = CASE_SCENES[key];
+  const drawn = STEP_SCENES[key];
   const visual = Scene ? <Scene /> : P ? <ProofPanel p={P} /> : N.img ? <figure className="q-shot"><span className="q-shot__bar" aria-hidden="true"><i /><i /><i /><b>{N.title}</b><em>Sample data</em></span><img src={N.img} alt={N.imgAlt ?? ''} /></figure> : null;
   return (
     <main id="main" className={`q-pg q-note q-note--${N.kind}`}>
@@ -314,6 +303,9 @@ export function NotePage() {
               : <p key={k}>{b.x}</p>)}</div></In>);
         const b = g;
         if (b.t === 'stm') return <In key={i} className="wrap q-sec q-stm"><p className="q-kick">{b.cap ?? 'Problem'}</p><p className="q-stm__x">{b.x}</p></In>;
+        /* an app with drawings: the solution and its steps are one section, a drawing for every step */
+        if (b.t === 'feat' && drawn) return null;
+        if (b.t === 'steps' && drawn) return <DrawnSteps key={i} feat={rest.find((x) => x.t === 'feat')!} steps={b} scenes={drawn} />;
         if (b.t === 'feat') return (
           <In key={i} className="wrap q-sec"><div className={`q-feat${b.img ? ' has-img' : ''}`}>
             <div><p className="q-kick">{b.cap ?? 'Solution'}</p><h2 className="q-h3">{b.h}</h2>{b.x && <p className="q-p">{b.x}</p>}{b.notes && <ul className="q-ticks">{b.notes.map((x) => <li key={x}><Tick />{x}</li>)}</ul>}</div>
