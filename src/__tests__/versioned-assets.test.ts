@@ -57,13 +57,16 @@ describe('the list of versions', () => {
   });
 });
 
+// Its Workers types belong to tsconfig.workers.json; a literal import would pull it into the site's own type check.
+const MIDDLEWARE: string = '../../functions/_middleware';
+
 describe('the middleware', () => {
   async function get(url: string, listed: Response | Error) {
     vi.resetModules();
-    const { onRequest } = await import('../../functions/_middleware');
+    const { onRequest } = (await import(MIDDLEWARE)) as { onRequest: (context: unknown) => Promise<Response> };
     const ASSETS = { fetch: vi.fn(async () => { if (listed instanceof Error) throw listed; return listed; }) };
     const next = async () => new Response('code', { headers: { 'cache-control': 'no-cache' } });
-    const response = await onRequest({ request: new Request(url), env: { ASSETS }, next } as never);
+    const response = await onRequest({ request: new Request(url), env: { ASSETS }, next });
     return { cache: response.headers.get('cache-control'), asked: ASSETS.fetch.mock.calls.length, body: await response.text() };
   }
   const list = () => Response.json({ 'assets/home/home.js': ['new'] });
