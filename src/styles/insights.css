@@ -272,10 +272,7 @@
 .cmp-h p { max-width: 640px; margin: 12px 0 0; color: var(--ink-2); font: var(--w-text) var(--fs-body)/1.5 var(--font); }
 .cmp-h--row > .kick { flex: none; white-space: nowrap; }
 .cmp-h--row { display: flex; align-items: end; justify-content: space-between; gap: 24px; margin-bottom: 20px; }
-.cmp-past ul { display: grid; gap: 2px; margin: 16px 0 0; padding: 0; list-style: none; }
-.cmp-past li a { display: flex; align-items: baseline; gap: 8px; padding-block: 4px; color: var(--ink); font: var(--w-text) var(--fs-ui)/1.4 var(--font); text-decoration: none; }
-.cmp-past li small { color: var(--ink-3); font-size: var(--fs-small); }
-.cmp-past i, .cmp-row i { color: var(--ink-3); font-style: normal; font-weight: 400; }
+.cmp-row i { color: var(--ink-3); font-style: normal; font-weight: 400; }
 /* a last row that is not full is filled: its cards share the width */
 /* One key per maker (radio buttons, no script), then its models by score. A key is followed by its panel in the page and
    `order` puts all keys in one row, so the panel of the chosen key is the next thing a keyboard or a screen reader meets. */
@@ -318,10 +315,31 @@
   .cmp-line { height: 48px; margin-inline-end: 64px; }
   .cmp-line b { inset-inline-start: calc(var(--at) + 14px); font-size: 32px; }
 }
-.cmp-past { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 32px 24px; }
-.cmp-past h3 { margin: 0; font: var(--w-ui) var(--fs-body)/1.3 var(--font); }
-.cmp-past ul { margin-top: 8px; }
-.cmp-past li a { color: var(--ink-2); }
+/* "Which model do you use now?": the makers as keys, their replaced models as buttons, then the one the reader has beside
+   the one to take. Radio buttons, so it works without a script and every comparison is in the page. */
+.cmp-past { --g1: #fff; --g2: #F1F1F0; --b1: #D3D5D4; display: flex; flex-wrap: wrap; gap: 10px; } :root[data-theme="dark"] .cmp-past { --g1: #3A3C3D; --g2: #2A2B2C; --b1: #161718; }
+.old-key, .old-k { position: relative; display: grid; flex: none; place-items: center; width: 56px; height: 56px; border-radius: 13px; background: linear-gradient(155deg, var(--g1), var(--g2)); box-shadow: inset 0 -3px 0 rgb(0 0 0 / .07), inset 0 1px 0 rgb(255 255 255 / .3), 0 10px 16px -8px rgb(0 0 0 / .3); color: var(--ink); }
+.old-key svg, .old-k svg { width: 48%; height: 48%; fill: currentColor; }
+.old-key.is-on, .old-k:has(:checked) { background: linear-gradient(150deg, #E8FF80, var(--lime) 50%); box-shadow: inset 0 -4px 0 #A9CE00, 0 16px 24px -10px rgb(150 185 0 / .6); color: #0A0A0A; }
+.old-k input, .old-v input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.old-k:has(:focus-visible), .old-v:has(:focus-visible) { outline: 2px solid var(--ink); outline-offset: 3px; }
+.old-of { display: none; order: 1; flex-wrap: wrap; gap: 8px; width: 100%; margin-top: 10px; } .old-k:has(:checked) + .old-of { display: flex; }
+.old-v { position: relative; display: inline-flex; align-items: center; min-height: 44px; padding: 0 16px; border-radius: var(--r-sm, 6px); box-shadow: inset 0 0 0 1px var(--line-strong); color: var(--ink); font: 500 var(--fs-ui)/1 var(--font); letter-spacing: -.015em; }
+.old-v:has(:checked) { background: var(--ink); box-shadow: none; color: var(--paper); }
+.old-s { display: none; order: 1; width: 100%; margin-top: 12px; } .old-v:has(:checked) + .old-s { display: block; }
+@supports not selector(:has(a)) { .old-of { display: flex; order: 0; } .old-s { display: block; order: 0; } }
+.old-st { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); border-radius: var(--r-md); background: var(--paper-2); }
+.old-st h3 { margin: 26px 0 0; font: 500 clamp(1.75rem, 2.9vw, 2.625rem)/1.04 var(--font); letter-spacing: -.05em; } .old-st small { margin-top: 6px; color: var(--ink-2); font: var(--w-text) var(--fs-body)/1.4 var(--font); }
+.old-a, .old-b { display: flex; flex-direction: column; min-height: 380px; } .old-a { padding: 40px; } .old-a .old-key { width: 84px; height: 84px; border-radius: 19px; } .old-a h3 { color: var(--ink-2); } .old-a p { max-width: 26ch; margin: auto 0 0; padding-top: 24px; color: var(--ink-2); font: var(--w-text) var(--fs-body)/1.5 var(--font); text-wrap: balance; }
+.old-b { min-height: 352px; margin: 14px; padding: 28px 40px 32px; border-radius: 7px; background: linear-gradient(165deg, #FFF, #FAFAF9); box-shadow: 0 30px 50px -28px rgb(0 0 0 / .4), inset 0 0 0 1px var(--line); } :root[data-theme="dark"] .old-b { background: linear-gradient(165deg, #3A3C3D, #2C2E2F); }
+.old-b__t { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; } .old-b .old-key { width: 108px; height: 108px; border-radius: 25px; } .old-b h3 { font-size: clamp(2.25rem, 4.4vw, 4rem); letter-spacing: -.06em; }
+.old-b dl { display: flex; flex-wrap: wrap; gap: 16px 44px; margin: auto 0 0; padding-top: 28px; } .old-b dt { color: var(--ink-2); font: var(--w-text) var(--fs-ui)/1.4 var(--font); } .old-b dd { margin: 0; font: 500 clamp(1.625rem, 2.4vw, 2.125rem)/1.1 var(--font); letter-spacing: -.045em; }
+:root[dir="rtl"] .old-st h3, :root[dir="rtl"] .old-f :is(b, small), :root[dir="rtl"] .old-b dd { text-align: right; }
+.old-h { margin: 40px 0 16px; font: var(--w-ui) var(--fs-h5)/1.3 var(--font); letter-spacing: -.02em; }
+.old-f { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; } .old-f li { display: flex; }
+.old-f a { display: flex; flex: 1; flex-direction: column; min-width: 0; padding: 22px; border-radius: var(--r-md); background: var(--paper-2); color: var(--ink); text-decoration: none; } .old-f a:hover b { text-decoration: underline; text-underline-offset: .2em; }
+.old-p { display: flex; margin-bottom: 18px; } .old-p .old-key { width: 50px; height: 50px; border-radius: 12px; } .old-p .old-key + .old-key { margin-inline-start: -8px; }
+.old-f small { color: var(--ink-2); font: var(--w-text) var(--fs-small)/1.4 var(--font); } .old-f b { font: 500 var(--fs-body)/1.3 var(--font); letter-spacing: -.02em; text-wrap: balance; }
 .cmp-tab { border-top: 1px solid var(--line-strong); }
 .cmp-row { display: grid; grid-template-columns: minmax(0, 21rem) minmax(0, 1fr) 12.5rem; align-items: baseline; gap: 4px 32px; padding-block: 16px; border-bottom: 1px solid var(--line); color: var(--ink-2); font: var(--w-text) var(--fs-ui)/1.45 var(--font); text-decoration: none; }
 .cmp-row.hidden { display: none; }
@@ -340,11 +358,13 @@
 .cmp-ask .pg-lede { margin-top: 12px; font-size: var(--fs-body); }
 .cmp-ask .btnx { flex: none; }
 .cmp-ask__go { display: flex; flex: none; flex-wrap: wrap; gap: 8px; }
-@media (hover: hover) { .cmp-past li a:hover span, a.cmp-row:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; } }
-@media (max-width: 1099px) { .cmp-past { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cmp-row { grid-template-columns: minmax(0, 16rem) minmax(0, 1fr) 12.5rem; gap: 4px 20px; } }
+@media (hover: hover) { a.cmp-row:hover b { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 4px; } }
+@media (max-width: 1099px) { .old-f { grid-template-columns: repeat(3, minmax(0, 1fr)); } .cmp-row { grid-template-columns: minmax(0, 16rem) minmax(0, 1fr) 12.5rem; gap: 4px 20px; } }
 @media (max-width: 899px) {
   .cmp-new { grid-template-columns: minmax(0, 1fr); margin-top: 40px; }
-  .cmp-past { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px 16px; }
+  .old-f { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; } .old-f a { padding: 16px; } .old-p .old-key { width: 44px; height: 44px; }
+  .old-st { grid-template-columns: minmax(0, 1fr); } .old-a { display: grid; grid-template-columns: 56px minmax(0, 1fr); column-gap: 14px; min-height: 0; padding: 22px 22px 8px; } .old-a .old-key { grid-row: 1 / 3; width: 56px; height: 56px; border-radius: 13px; } .old-a h3 { margin: 0; font-size: 1.5rem; } .old-a small { margin: 0; } .old-a p { display: none; }
+  .old-b { min-height: 0; margin: 10px; padding: 20px; } .old-b .old-key { width: 84px; height: 84px; border-radius: 19px; } .old-b h3 { margin-top: 20px; font-size: 2.5rem; } :root[dir="rtl"] .old-b h3 { font-size: 2.125rem; } .old-b dl { gap: 16px 28px; padding-top: 24px; }
   .cmp-row { grid-template-columns: minmax(0, 1fr); }
   .cmp-src li { grid-template-columns: minmax(0, 1fr); }
   .cmp-row--h { display: none; }

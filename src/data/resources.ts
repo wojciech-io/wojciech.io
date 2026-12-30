@@ -82,14 +82,6 @@ export const RESOURCES: Resource[] = [
     href: '/work/',
     label: 'See the work',
   },
-  {
-    title: 'AI Espresso: the newsletter',
-    cover: 'resource-newsletter',
-    description: 'Three AI stories that change how a revenue team works, in your inbox every weekday morning. Under three minutes to read.',
-    tags: ["Newsletter", "AI", "GTM"],
-    href: '/newsletter/',
-    label: 'Subscribe',
-  },
 ];
 
 /** The five downloads on the Arabic index: name, description, label. */
@@ -157,17 +149,9 @@ export const RESOURCES_AR: Resource[] = [
     href: '/ar/work/',
     label: 'شاهد الأعمال',
   },
-  {
-    title: 'النشرة البريدية AI Espresso',
-    cover: 'resource-newsletter',
-    description: 'ثلاثة أخبار عن الذكاء الاصطناعي تؤثر في عمل فرق الإيرادات، في بريدك صباح كل يوم عمل. تقرؤها في أقل من ثلاث دقائق.',
-    tags: ["Newsletter", "AI", "GTM"],
-    href: '/ar/newsletter/',
-    label: 'اشترك',
-  },
 ];
 
-/** Where the seven cards after the downloads lead in a language. */
+/** Where the six cards after the downloads lead in a language. */
 const restHref = (href: string, lang: LocaleKey) => {
   if (href.startsWith('/bites/')) return href;
   return `/${lang}${href}`;

@@ -144,6 +144,7 @@ export const COMPANIES: Company[] = [
     sector: 'Media group',
     h1: 'Nine portals, one strategy',
     lede: 'I was responsible for the digital strategy of all nine portals: Playboy, Cosmopolitan, Harper’s Bazaar, Joy, Esquire, CKM, Kozaczek, Papilot and Zeberka.',
+    line: 'I was responsible for the digital strategy of all nine portals.',
     stats: { of: 'scope', items: [['9', 'portals'], ['21', 'people in five teams, sales included'], ['1.18M', 'users of Kozaczek.pl in September 2019', '', ['wirtualnemedia.pl', 'https://www.wirtualnemedia.pl/artykul/koniec-playboy-ckm-cosmopolitan-esquire-harper-s-bazaar-joy-marquard-media-polska-rezygnuje-z-tytulow-prasowych-prace-straci-ok-50-osob']]], src: ['LinkedIn', 'https://www.linkedin.com/in/wojciech-luszczynski/'] },
     did: [
       ['Strategy', 'SEO, UX, PPC, audience growth and monetization, planned together.'],
@@ -160,6 +161,7 @@ export const COMPANIES: Company[] = [
     sector: 'SEO, paid, social and content',
     h1: 'Leads for local property',
     lede: 'Lilla House Digital is a Polish marketing agency. As Head of Marketing, I ran campaigns for local real estate and service offers.',
+    line: 'I ran campaigns for local real estate and service offers.',
     did: [
       ['Search and paid', 'I built lead generation from SEO and paid ads, down to the sales page.'],
       ['Offer pages', 'I improved the pages, tracking, and local content to raise lead quality.'],
@@ -172,6 +174,7 @@ export const COMPANIES: Company[] = [
     sector: 'Fashion e-commerce',
     h1: 'Campaigns for designer fashion',
     lede: 'Moliera2 is an online store with designer clothes for women and men. I ran a project for it in 2018.',
+    line: 'I ran a project for this store in 2018.',
     did: [
       ['E-commerce campaigns', 'I ran the campaigns for the online store.'],
       ['Marketing and PR strategy', 'I built the marketing and PR strategy behind those campaigns.'],

@@ -4,6 +4,7 @@ import Icon from '../ui/Icon.astro';
 import AppScreen from './AppScreen.astro';
 import NotchCall from './NotchCall.astro';
 import NotchFeature from './NotchFeature.astro';
+import NotchGap from './NotchGap.astro';
 import Layout from '../../layouts/Layout.astro';
 import { APP_COPY, appPage, type AppLocale } from '../../data/apps';
 import { personName } from '../../data/site';
@@ -12,6 +13,9 @@ import { appSchema, breadcrumbSchema } from '../../data/siteSchema';
 const { locale } = Astro.props as { locale: AppLocale };
 const { common: c, notchcue: t } = APP_COPY[locale];
 const { base, url, home, layout } = appPage('notchcue', locale);
+/* the last lines of the panel, one sentence to a line */
+const cues = [t.pics.present, ...t.pics.stay.split(/(?<=[.。])\s*/).filter(Boolean)];
+const notes = [t.pics.changed, t.pics.ask, t.pics.next];
 const DMG = '/apps/notchcue/downloads/NotchCue.dmg';
 const OG = '/apps/notchcue/assets/notchcue-og.jpg';
 const schema = [
@@ -48,26 +52,12 @@ const schema = [
 
   <section class="pg-sec">
     <div class="wrap">
-      <div class="grid gap-3 sm:grid-cols-3">
-        {t.trust.map(([title, body]) => (
-          <div class="panel panel--pad reveal-up flex flex-col gap-1">
-            <strong class="t-small font-semibold text-[var(--color-text)]">{title}</strong>
-            <span class="t-caption text-[var(--color-text-muted)]">{body}</span>
-          </div>
+      <div class="dw-two mt-0">
+        {([['notes', t.problem], ['cue', t.fix]] as const).map(([kind, [heading, text]]) => (
+          <div><NotchGap kind={kind} lines={notes} /><h2>{heading}</h2><p class="dw-two__p">{text}</p></div>
         ))}
       </div>
-    </div>
-  </section>
-
-  <section class="pg-sec">
-    <div class="wrap grid md:grid-cols-2 gap-3">
-      {[[c.problem, ...t.problem], [c.fix, ...t.fix]].map(([kick, heading, text]) => (
-        <div class="panel reveal-up p-8 md:p-10">
-          <p class="kick text-[var(--color-text-dim)] mb-3">{kick}</p>
-          <h2 class="t-h3 text-[var(--color-text)] mb-4">{heading}</h2>
-          <p class="t-small text-[var(--color-text-muted)]">{text}</p>
-        </div>
-      ))}
+      <ul class="ap-facts">{t.trust.map(([title, body]) => <li><b>{title}</b>{body}</li>)}</ul>
     </div>
   </section>
 
@@ -141,17 +131,17 @@ const schema = [
 
   <section class="pg-sec">
     <div class="wrap">
-      <img src="/apps/notchcue/assets/notchcue-icon.webp" alt="NotchCue" class="reveal-up w-16 h-16 mb-6 rounded-[var(--r-md)]" />
-      <h2 class="reveal-up t-h2 text-[var(--color-text)] mb-5">
-        {t.tryIt[0]}<br><span class="text-[var(--color-text-muted)]">{t.tryIt[1]}</span>
-      </h2>
-      <p class="t-body reveal-up text-[var(--color-text-muted)] mb-8 max-w-xl">{t.tryText}</p>
-      <div class="reveal-up flex flex-wrap items-center gap-3">
-        <a href={DMG} class="btnx btnx--lime">
-          <span>{t.download}</span>
-          <small class="font-normal" dir="ltr">NotchCue.dmg / macOS 14+</small>
-        </a>
-        <a href="mailto:hello@wojciech.io?subject=NotchCue early access" class="btnx btnx--ghost">{t.feedback}</a>
+      <div class="ap-end">
+        <div>
+          <h2 class="t-h2">{t.tryIt[0]} {t.tryIt[1]}</h2>
+          <p class="t-body">{t.tryText}</p>
+          <div class="mt-7 flex flex-wrap items-center gap-3">
+            <a href={DMG} class="btnx btnx--lime">{t.download}</a>
+            <a href="mailto:hello@wojciech.io?subject=NotchCue early access" class="btnx btnx--ghost">{t.feedback}</a>
+          </div>
+          <small dir="ltr">macOS 14+</small>
+        </div>
+        <NotchGap kind="cue" lines={cues} now={0} />
       </div>
     </div>
   </section>

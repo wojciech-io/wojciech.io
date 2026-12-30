@@ -80,6 +80,12 @@ Newest first. Add to this list when you reject something, so the next session do
   side on, lines labelled at both ends, and shares as a hundred squares.
   How sure he is of a bet is a scale of five steps from a coin toss to almost sure (`lib/betLevel.ts`), with the lime key on its
   step and the word as the figure. Rejected: a bare percentage, which readers did not understand.
+- **2026-12-29, the 404 is a key out of its place.** An outlined 404, a small chain and a numbered list said nothing. Now it is the
+  keyboard of the site with the lime 0 thrown out between two 4s, the text beside it and never on the keys, and six short links.
+- **2026-12-29, the stack is one lead in four drawings.** `/stack/` showed its 21 tools twice, on a map and as a list of cards.
+  Now one lead opens the page, is counted, gets a reply and lands in the CRM, each a drawing with its tools as keys under it.
+- **2026-12-29, a replaced model stands beside the one to take now.** On `/compare/` the replaced models were lists of links. The
+  reader picks a maker and a version, and sees the new model with its score, cost and place. Every comparison stays in the page.
 - **2026-12-29, the lower half of the Library is pictures and tiles.** It was one long list beside a reader, half empty. The four
   workflows show a part of their file (`data/file-pics.ts`, held to the files by a test). Prompts, repos and downloads are tiles
   with a key, one line and one action. Not chosen: the reader, which put a wall of text next to the list.

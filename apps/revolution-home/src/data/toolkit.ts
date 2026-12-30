@@ -5,7 +5,7 @@
  * No `c`: the brand is black and white, so the plate takes the ink of the theme.
  * `go`: a place on this site where the same job is shown. About lists the names in TOOLKIT, in this order.
  */
-export interface Use { d: string; x: string; c?: string; dk?: boolean; mk?: string; go?: [string, string] }
+export interface Use { d: string; x?: string; c?: string; dk?: boolean; mk?: string; go?: [string, string] }
 
 export const USES: Record<string, Use> = {
   HubSpot: { c: '#FF5C35', d: 'CRM, marketing automation and reporting.', x: 'Keep the score, the owner and the last reply on one contact card.', go: ['Clean up a CRM', 'solutions/crm-is-a-mess.html'] },
@@ -32,15 +32,15 @@ export const USES: Record<string, Use> = {
   GitHub: { d: 'Repos, pull requests and the CI that gates every deploy.', x: 'Let nothing go live until the tests pass and someone approves.', go: ['My code on GitHub', 'https://github.com/wojciechluszczynski'] },
   Sentry: { c: '#6A5FC1', d: 'Errors from the apps, before a user reports them.', x: 'Hear about a broken form before a customer tells you.', go: ['The full stack', 'stack.html'] },
   Notion: { d: 'Where I write notes, briefs and plans.', x: 'Keep decisions and their owners on a page everyone can find.', go: ['Read about handoffs', 'insights/keep-ownership-through-handoffs.html'] },
-  /* only on the Stack page */
-  Codex: { mk: 'OpenAI', d: 'Another coding agent for a second opinion on the same task.', x: 'Have one agent write the change and another one review it.' },
-  Gemini: { c: '#4C7DF0', d: 'Google models, scored on the same work.', x: 'Read a long document or recording in one go.' },
-  Grok: { d: 'xAI models, in the same comparisons.', x: 'See how another model handles your task before you commit.' },
-  MCP: { d: 'The protocol that lets agents reach the CRM, docs and data.', x: 'Ask the CRM a question in plain words instead of building a report.' },
-  'Next.js': { d: 'For the newer apps, Relora among them.', x: 'Build full apps that handle accounts and payments.' },
-  React: { c: '#61DAFB', dk: true, d: 'The interface layer of every app and demo.', x: 'Build a form or a chart once and use it everywhere.' },
-  Stripe: { c: '#635BFF', d: 'Payment processing for apps that charge.', x: 'Take payments and subscriptions without storing card numbers.' },
-  Clay: { d: 'Enrichment and account research before outreach.', x: 'Find companies that look like your best customers.' },
+  /* only on the Stack page, which has no room for the second sentence */
+  Codex: { mk: 'OpenAI', d: 'Another coding agent for a second opinion on the same task.' },
+  Gemini: { c: '#4C7DF0', d: 'Google models, scored on the same work.' },
+  Grok: { d: 'xAI models, in the same comparisons.' },
+  MCP: { d: 'The protocol that lets agents reach the CRM, docs and data.' },
+  'Next.js': { d: 'For the newer apps, Relora among them.' },
+  React: { c: '#61DAFB', dk: true, d: 'The interface layer of every app and demo.' },
+  Stripe: { c: '#635BFF', d: 'Payment processing for apps that charge.' },
+  Clay: { d: 'Enrichment and account research before outreach.' },
 };
 
 export const TOOLKIT = ['HubSpot', 'Salesforce', 'Pipedrive', 'Apollo', 'Smartlead', 'LinkedIn', 'BigQuery', 'GA4', 'PostHog', 'Looker', 'Mixpanel', 'Tag Manager', 'Claude', 'Claude Code', 'OpenAI', 'n8n', 'Make', 'Zapier', 'Cloudflare', 'Astro', 'Supabase', 'GitHub', 'Sentry', 'Notion'];

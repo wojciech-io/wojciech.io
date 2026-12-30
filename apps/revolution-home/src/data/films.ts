@@ -3,7 +3,7 @@
 export type FilmVersion = 'l' | 'd' | 'lm' | 'dm';
 export const FILMS: Record<string, FilmVersion[]> = {
   'ad-budget-leaks': ['l', 'd', 'lm', 'dm'],
-  'leads-go-cold': ['d', 'lm', 'dm'],
+  'leads-go-cold': ['l', 'd', 'lm', 'dm'],
   'funnel-drops': ['l', 'd'],
   'nobody-trusts-the-number': ['l', 'd'],
   'crm-is-a-mess': ['d'],
@@ -14,11 +14,16 @@ export const FILMS: Record<string, FilmVersion[]> = {
   sentione: ['l', 'd', 'lm', 'dm'],
   getresponse: ['l', 'd', 'lm', 'dm'],
   'gi-group': ['l', 'd', 'lm', 'dm'],
+  'lilla-house': ['l', 'd', 'lm', 'dm'],
+  moliera2: ['l', 'd', 'lm', 'dm'],
+  'marquard-media': ['l', 'd', 'lm', 'dm'],
   about: ['l', 'd'],
 };
 
 /* Scenes that fill the first screen (a company page): the still is there once more at 2880 px (<name>-l-2x.webp), and the phone version is 3:5. */
-export const FULL = new Set(['tekhuset', 'codilime', 'webwave', 'sentione', 'getresponse', 'gi-group']);
+export const FULL = new Set(['tekhuset', 'codilime', 'webwave', 'sentione', 'getresponse', 'gi-group', 'lilla-house', 'moliera2', 'marquard-media']);
+/* How tall the subject of a company scene stands, in vw from the bottom, where it is taller than the usual 28.5: the text is set wider and ends above it. */
+export const SUBJECT: Record<string, number> = { 'lilla-house': 34.5, moliera2: 32, 'marquard-media': 31.5 };
 
 /* The two lines over each film: what goes wrong, then what changes and the second at which the film shows it.
    A company page has none: its title stands on the scene (company.tsx). */

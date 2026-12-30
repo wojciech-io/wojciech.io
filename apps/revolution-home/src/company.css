@@ -32,14 +32,27 @@
 .co-hero__who p { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 20px; margin: 0; font-size: var(--fs-ui); }
 .co-hero__who small { color: var(--mut); font-size: inherit; }
 .co-hero__who img { display: block; width: auto; height: 20px; filter: brightness(0); } :root[data-theme="dark"] .co-hero__who img { filter: brightness(0) invert(1); }
+/* a phone: the logo and the years on one line, the role under them, the sector last, the same on every company page */
+@media (max-width: 759px) {
+  .co-hero__who { gap: 0; padding-block: 22px; }
+  .co-hero__who p { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 4px 16px; }
+  .co-hero__who p:first-child > :not(span) { grid-area: 1 / 1; justify-self: start; margin-bottom: 14px; }
+  .co-hero__who p:first-child img { height: 26px; max-width: 124px; object-fit: contain; object-position: left center; }
+  .co-hero__who span { grid-column: 1 / -1; color: var(--mut); }
+  .co-hero__who a + span, .co-hero__who span:first-child { color: var(--ink); font-size: var(--fs-lead); font-weight: var(--w-head); }
+  .co-hero__who .co-years { grid-area: 1 / 2; align-self: center; margin-bottom: 14px; }
+  .co-hero__who p + p { display: flex; gap: 12px 24px; margin-top: 20px; padding-top: 18px; border-top: 1px solid var(--line); }
+}
 @media (min-width: 760px) {
-  /* on a wide, low window the picture is as tall as the window's width makes it, so the subject takes the lower 28.5vw: the scene
+  /* on a wide, low window the picture is as tall as the window's width makes it, so the subject takes the lower 28.5vw (--subject where it is taller): the scene
      grows until the title, the line and that subject fit above each other, and the haze ends where the subject starts */
   .co-hero { display: grid; grid-template-columns: minmax(0, 1fr); }
   .co-hero .s-film { grid-area: 1 / 1; height: auto; min-height: clamp(520px, 100svh - 60px - 72px, 1200px); }
-  .co-hero .s-film::after { background: linear-gradient(to top, var(--paper), transparent 6%), linear-gradient(to bottom, var(--paper) 0, color-mix(in srgb, var(--paper) 70%, transparent) min(30%, 100% - 38vw), transparent min(56%, 100% - 28vw)); }
-  .co-hero__tx { grid-area: 1 / 1; position: relative; align-self: start; padding-bottom: calc(28.5vw + 28px); }
+  .co-hero .s-film::after { background: linear-gradient(to top, var(--paper), transparent 6%), linear-gradient(to bottom, var(--paper) 0, color-mix(in srgb, var(--paper) 70%, transparent) min(30%, 100% - var(--subject, 28.5vw) - 9.5vw), transparent min(56%, 100% - var(--subject, 28.5vw) + .5vw)); }
+  .co-hero__tx { grid-area: 1 / 1; position: relative; align-self: start; padding-bottom: calc(var(--subject, 28.5vw) + 28px); }
   .co-hero .q-h1 { max-width: 18ch; font-size: var(--fs-h1); } .co-hero .q-lede { max-width: 42ch; margin-top: 22px; font-size: var(--fs-h4); }
+  /* a taller subject leaves less wall, so the title and the line each stand on one line where the window allows it */
+  .co-hero.is-tall .q-h1 { max-width: none; } .co-hero.is-tall .q-lede { max-width: 80ch; }
   @media (max-height: 800px) { .co-hero__tx { padding-top: 20px; } .co-hero .x-crumbs { margin-bottom: 12px; } .co-hero .q-h1 { font-size: var(--fs-h2); } .co-hero .q-lede { margin-top: 14px; font-size: var(--fs-h5); } }
   .co-hero__who { grid-template-columns: auto auto; justify-content: space-between; min-height: 72px; align-items: center; }
 }
