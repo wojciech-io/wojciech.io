@@ -1,0 +1,29 @@
+---
+/**
+ * BetPages: the pages of the yearly predictions as big keys, one per category. The first page shows them large; a page of
+ * the set shows them small with its own key pressed.
+ *
+ *   <BetPages items={[{ sign: "power", name: "Home", text: "Power, flats, bottles", href: "/insights/2027-predictions-home/" }]} />
+ */
+import '../styles/widgets.css';
+import { BET_SIGN, type BetSign } from '../lib/betSigns';
+
+interface Item { sign: BetSign; name: string; text?: string; href: string }
+interface Props { items: Item[]; label: string; small?: boolean }
+const { items, label, small = false } = Astro.props;
+const here = Astro.url.pathname.replace(/\/?$/, '/');
+---
+
+<nav class="w w-pages" aria-label={label} data-small={small ? '' : undefined}>
+  <ul role="list">
+    {items.map(({ sign, name, text, href }) => (
+      <li>
+        <a href={href} aria-current={href === here ? 'page' : undefined}>
+          <span class="w-key" data-hot={href === here ? '' : undefined} aria-hidden="true"><svg viewBox="0 0 24 24"><path d={BET_SIGN[sign]} /></svg></span>
+          <span class="w-pages__name">{name}</span>
+          {text && !small && <span class="w-pages__text">{text}</span>}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>

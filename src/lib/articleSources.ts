@@ -9,6 +9,8 @@ export interface ArticleSource {
   who: string;
   /** The page's name as a reader would say it: "Pricing", "Claude Opus 5.6". Always English, like the pages. */
   what: string;
+  /** `what` was written for this article, in its language. */
+  own?: true;
   url: string;
   /** Day of the archived copy, when the link goes to one. */
   copied?: Date;
@@ -25,6 +27,16 @@ const PUBLISHERS: Record<string, string> = {
   'modelcontextprotocol.io': 'Model Context Protocol',
   'web.dev': 'Google', 'hubspot.com': 'HubSpot', 'stripe.com': 'Stripe', 'clay.com': 'Clay', 'apollo.io': 'Apollo',
   'ngrok.com': 'ngrok', 'sentry.io': 'Sentry',
+  'mbank.pl': 'mBank', 'bik.pl': 'BIK', 'cbos.pl': 'CBOS', 'uke.gov.pl': 'UKE', 'idc.com': 'IDC',
+  'ec.europa.eu': 'European Commission', 'spidersweb.pl': 'Spider\u2019s Web', 'biometricupdate.com': 'Biometric Update',
+  'newsroom-deezer.com': 'Deezer', 'zrsa.pl': 'ZRSA',
+  'microsoft.com': 'Microsoft', 'ramp.com': 'Ramp', 'vertice.one': 'Vertice', 'zylo.com': 'Zylo', 'ciodive.com': 'CIO Dive',
+  'ibtimes.co.uk': 'International Business Times', 'gramwzielone.pl': 'Gramwzielone', 'globenergia.pl': 'GLOBEnergia',
+  'x.com': 'X', 'substack.com': 'Substack', 'pacjent.gov.pl': 'Pacjent.gov.pl', 'tabletowo.pl': 'Tabletowo', 'macrumors.com': 'MacRumors',
+  'ppc.land': 'PPC Land', 'telepolis.pl': 'Telepolis', 'xyz.pl': 'XYZ', 'just-food.com': 'Just Food', 'otodom.pl': 'Otodom',
+  'bezprawnik.pl': 'Bezprawnik', 'brusselssignal.eu': 'Brussels Signal', 'stat.gov.pl': 'GUS', 'fm-magazine.com': 'FM magazine',
+  'computing.co.uk': 'Computing', 'digiday.com': 'Digiday', 'imagazine.pl': 'iMagazine', 'acea.auto': 'ACEA',
+  'autocentrum.pl': 'AutoCentrum', 'blik.com': 'BLIK', 'instalki.pl': 'Instalki.pl', 'ecb.europa.eu': 'ECB',
   'github.com': 'GitHub', 'linkedin.com': 'LinkedIn', 'youtube.com': 'YouTube',
 };
 
@@ -93,7 +105,7 @@ const ARCHIVED = /^https:\/\/web\.archive\.org\/web\/(\d{4})(\d{2})(\d{2})\d*(?:
 /** Each page once, in the order the article cites them, at the address meant for people. */
 export function articleSources(post: Pick<InsightPost, 'data'>): ArticleSource[] {
   const out = new Map<string, ArticleSource>();
-  for (const { url: cited } of post.data.sources ?? []) {
+  for (const { url: cited, title } of post.data.sources ?? []) {
     const copy = ARCHIVED.exec(cited);
     // The checker reads the plain-text twin of a documentation page (`.md`) and the raw archive copy (`id_`).
     // An archived twin keeps its ending: nobody promised that the page itself was archived on the same day.
@@ -102,13 +114,17 @@ export function articleSources(post: Pick<InsightPost, 'data'>): ArticleSource[]
     const host = page.hostname.replace(/^www\./, '');
     out.set(url, {
       who: publisher(host),
-      what: pageName(host, page.pathname.replace(/\/$/, '').replace(/\.md$/, '') + page.hash),
+      what: title ?? pageName(host, page.pathname.replace(/\/$/, '').replace(/\.md$/, '') + page.hash),
+      ...(title ? { own: true as const } : {}),
       url,
       ...(copy ? { copied: new Date(`${copy[1]}-${copy[2]}-${copy[3]}T00:00:00Z`) } : {}),
     });
   }
   return [...out.values()];
 }
+
+/** What stands on the key of a publisher without a mark: a short name as it is, else its first letter. */
+export const initials = (who: string) => (/^[A-Z0-9]{2,4}$/.test(who) ? who : who === 'European Commission' ? 'EU' : who[0].toUpperCase());
 
 /** One entry for each publisher, in the order they first appear, with all of its pages. */
 export function sourcesByPublisher(post: Pick<InsightPost, 'data'>): { who: string; mark?: string; pages: ArticleSource[] }[] {

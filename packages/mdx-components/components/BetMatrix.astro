@@ -1,0 +1,40 @@
+---
+/**
+ * BetMatrix: all the forecasts at once, a row for each topic. Across: how sure the author is, in the five steps of Bet.
+ * Each key leads to its page. The lime one is the bet to start with.
+ *
+ *   <BetMatrix x="How sure I am" rows={["Money", "Home"]} items={[{ sign: "call", name: "Bank", odds: 75, row: 0, href: "#bank" }]} caption="..." />
+ */
+import '../styles/widgets.css';
+import { BET_SIGN, type BetSign } from '../lib/betSigns';
+import { betLevel, levelWords } from '../lib/betLevel';
+
+interface Item { sign: BetSign; name: string; odds: number; row: number; href: string; hot?: boolean }
+interface Props { x: string; rows: string[]; items: Item[]; caption?: string }
+const { x, rows, items, caption } = Astro.props;
+const words = levelWords(Astro.url.pathname);
+---
+
+<figure class="w w-matrix">
+  <div class="w-matrix__plot">
+    <div class="w-matrix__axis"><p>{x}</p><ul role="list">{words.map((w) => <li>{w}</li>)}</ul></div>
+    {rows.map((label, r) => (
+      <div class="w-matrix__row">
+        <p class="w-matrix__label">{label}</p>
+        <ul role="list">
+          {words.map((_, level) => (
+            <li>
+              {items.filter((i) => i.row === r && betLevel(i.odds) === level).sort((a, b) => a.odds - b.odds).map((it) => (
+                <a href={it.href}>
+                  <span class="w-key" data-hot={it.hot ? '' : undefined} aria-hidden="true"><svg viewBox="0 0 24 24"><path d={BET_SIGN[it.sign]} /></svg></span>
+                  <span class="w-matrix__name">{it.name}</span>
+                </a>
+              ))}
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+  {caption && <figcaption class="w-cap">{caption}</figcaption>}
+</figure>

@@ -38,6 +38,8 @@ const insights = defineCollection({
     // matches, but a paraphrase will not and should not.
     sources: z.array(z.object({
       url: z.string().url(),
+      /** The page's name as the reader sees it, in the language of the article. Without it the address is read out. */
+      title: z.string().max(70).optional(),
       /** Exact fragment that must still be present. Omit to check reachability only. */
       quote: z.string().optional(),
       /** What this source is being cited for. Shown in the drift report. */

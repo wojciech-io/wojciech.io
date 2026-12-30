@@ -16,6 +16,10 @@ const LABELS = {
   copyBets: { en: 'Copy my answers', pl: 'Skopiuj odpowiedzi', de: 'Antworten kopieren', es: 'Copiar respuestas', it: 'Copia le risposte', dk: 'Kopiér mine svar', no: 'Kopier svarene mine', jp: '回答をコピー', ar: 'انسخ إجاباتي' },
   copied: { en: 'Copied', pl: 'Skopiowane', de: 'Kopiert', es: 'Copiado', it: 'Copiato', dk: 'Kopieret', no: 'Kopiert', jp: 'コピーしました', ar: 'تم النسخ' },
   myBets: { en: 'My bets for 2027', pl: 'Moje zakłady na 2027', de: 'Meine Wetten für 2027', es: 'Mis apuestas para 2027', it: 'Le mie scommesse per il 2027', dk: 'Mine væddemål for 2027', no: 'Mine veddemål for 2027', jp: '2027年の私の予想', ar: 'رهاناتي لعام 2027' },
+  outOf: { en: '{n} out of 100', pl: '{n} na 100', de: '{n} von 100', es: '{n} de 100', it: '{n} su 100', dk: '{n} ud af 100', no: '{n} av 100', jp: '100のうち{n}', ar: '{n} من 100' },
+  sure: { en: 'How sure I am', pl: 'Jak bardzo jestem pewien', de: 'Wie sicher ich bin', es: 'Qué tan seguro estoy', it: 'Quanto sono sicuro', dk: 'Hvor sikker jeg er', no: 'Hvor sikker jeg er', jp: '私の確信度', ar: 'مدى ثقتي' },
+  today: { en: 'Today', pl: 'Dziś', de: 'Heute', es: 'Hoy', it: 'Oggi', dk: 'I dag', no: 'I dag', jp: '現在', ar: 'اليوم' },
+  winAt: { en: 'I win at', pl: 'Wygrywam, gdy', de: 'Ich gewinne bei', es: 'Gano con', it: 'Vinco con', dk: 'Jeg vinder ved', no: 'Jeg vinner ved', jp: '的中の条件', ar: 'أكسب عند' },
 } as const;
 
 export type BoxLabel = keyof typeof LABELS;

@@ -13,7 +13,7 @@ import { topicName, topicsOf } from '../../lib/topics';
 import { insightLocaleLabels, insightSlug, readTime, type InsightPost } from '../../lib/insights';
 import { MODELS } from '../../data/models';
 import { articleFaq, modelsIn, serviceOf } from '../../lib/articleLinks';
-import { sourcesByPublisher } from '../../lib/articleSources';
+import { initials, sourcesByPublisher } from '../../lib/articleSources';
 import Cover from '../ui/Cover.astro';
 import FAQ from '../ui/FAQ.astro';
 import Ph from '../ui/Ph.astro';
@@ -87,12 +87,14 @@ const share = { url: canonicalURL, title: post.data.title, copyLabel: labels.cop
   data-pagefind-meta={`date:${iso(post.data.publishedAt)},category:${category ?? 'Insights'}${locale === 'en' ? '' : `,locale:${locale}`}`}
 >
   <header class="wrap z-ahero">
-    <div class="z-ahero__tx">
+    <div class="z-ahero__top">
       <nav class="z-crumbs" aria-label={t('Breadcrumb')}>
         <a href={at(isComparison ? '/compare/' : '/insights/')}>{isComparison ? (locale === 'en' ? 'All model comparisons' : hub.eyebrow) : t('Insights')}</a>
         {topic && <><Ph n="caret-right" s={12} class="flip" /><a href={`${at('/insights/')}?cat=${topic}`}>{topicName(topic, locale as UiLocale)}</a></>}
       </nav>
       <h1 class="t-h1" transition:name={`article-title-${slug}`} data-pagefind-weight="10"><Title text={post.data.title} /></h1>
+    </div>
+    <div class="z-ahero__tx">
       <p class="z-ahero__l" data-pagefind-weight="5">{post.data.description}</p>
       <div class="z-by">
         <a href={at('/about/')} aria-label={name} tabindex="-1"><img src="/revolution/h/me-avatar.webp" alt="" width="52" height="52" loading="eager" decoding="async" /></a>
@@ -105,7 +107,7 @@ const share = { url: canonicalURL, title: post.data.title, copyLabel: labels.cop
         </div>
       </div>
     </div>
-    <Cover slug={coverSlug(post)} image={post.data.coverImage} names={comparisonOf(post)?.names} sizes="(max-width: 899px) 92vw, 680px" eager />
+    <Cover slug={coverSlug(post)} image={post.data.coverImage} names={comparisonOf(post)?.names} sizes="(max-width: 899px) 92vw, 760px" eager />
   </header>
 
   <div class="wrap z-agrid">
@@ -139,17 +141,19 @@ const share = { url: canonicalURL, title: post.data.title, copyLabel: labels.cop
         <section class="z-src" aria-labelledby="sources-heading" data-pagefind-ignore>
           <h2 class="t-h3" id="sources-heading">{t('Sources')}</h2>
           <p>{t('The pages behind the numbers and quotes in this article.')}</p>
-          <dl>
-            {sources.map(({ who, mark, pages }) => (
-              <div>
-                <dt lang="en" translate="no">
-                  <i aria-hidden="true">{mark ? <svg viewBox="0 0 24 24"><path d={mark} fill="currentColor" /></svg> : who[0].toUpperCase()}</i>
-                  {who}
-                </dt>
-                {pages.map((s) => <dd><a href={s.url} target="_blank" rel="noopener noreferrer"><bdi lang="en" translate="no">{s.what}</bdi>{s.copied && <time datetime={iso(s.copied)}>{short(s.copied)}</time>}</a></dd>)}
-              </div>
-            ))}
-          </dl>
+          <ul role="list">
+            {sources.flatMap(({ who, mark, pages }) => pages.map((s) => (
+              <li>
+                <a href={s.url} target="_blank" rel="noopener noreferrer">
+                  <i aria-hidden="true" data-n={mark ? undefined : initials(who).length}>{mark ? <svg viewBox="0 0 24 24"><path d={mark} fill="currentColor" /></svg> : initials(who)}</i>
+                  <span>
+                    <b lang={s.own ? undefined : 'en'} translate={s.own ? undefined : 'no'}>{s.what}</b>
+                    <small><bdi lang="en" translate="no">{who}</bdi>{s.copied && <time datetime={iso(s.copied)}>{short(s.copied)}</time>}</small>
+                  </span>
+                </a>
+              </li>
+            )))}
+          </ul>
         </section>
       )}
 

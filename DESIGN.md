@@ -78,6 +78,8 @@ Newest first. Add to this list when you reject something, so the next session do
   block. Rejected by Wojtek: small white line icons on black tiles, and the cup with the logo in its foam as the small mark
   in the head and the foot of a mail (now the plain lime key with the logo). In the article: a list the reader can take a
   side on, lines labelled at both ends, and shares as a hundred squares.
+  How sure he is of a bet is a scale of five steps from a coin toss to almost sure (`lib/betLevel.ts`), with the lime key on its
+  step and the word as the figure. Rejected: a bare percentage, which readers did not understand.
 - **2026-12-29, the lower half of the Library is pictures and tiles.** It was one long list beside a reader, half empty. The four
   workflows show a part of their file (`data/file-pics.ts`, held to the files by a test). Prompts, repos and downloads are tiles
   with a key, one line and one action. Not chosen: the reader, which put a wall of text next to the list.
