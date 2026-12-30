@@ -98,8 +98,9 @@ Newest first. Add to this list when you reject something, so the next session do
   (`app-drawings.tsx`, `data/lens.ts`), and a card carries a number only when the case has it: Marketing has none. A
   resource page shows one picture per file, and every word and number on it is read out of the file in the language of
   the page (`lib/filePictures.ts`). Kade is one wide drawing of saving a link, in place of three blocks of text.
-- **2026-12-30, the end of an article and the predictions hub.** The hub of the predictions is a list of headlines, each with its
-  first bet, today's number and the winning one, read from the articles (`lib/predictions.ts`). At the top
+- **2026-12-30, the end of an article and the predictions hub.** The hub of the predictions is a list of headlines, each with
+  the sign of its topic on a grey key (`BetPages.astro`). The first bet, today's number and the winning one stood in every
+  row at first; the owner found the page heavy with text, so they stay on the topic pages. At the top
   the keyboard of the cover is drawn live (`KeyBoard.astro`): the lime key goes down and a ripple runs through the rest. The
   owner turned down the grid of eleven grey keys, generated scenes with short names under them, a split-flap board of the
   bets, and the questions at the end. The map of all bets and
