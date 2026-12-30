@@ -15,6 +15,7 @@ import { MODELS } from '../../data/models';
 import { articleFaq, modelsIn, serviceOf } from '../../lib/articleLinks';
 import { sourcesByPublisher } from '../../lib/articleSources';
 import Cover from '../ui/Cover.astro';
+import KeyBoard from './KeyBoard.astro';
 import FAQ from '../ui/FAQ.astro';
 import Ph from '../ui/Ph.astro';
 import Title from '../ui/Title.astro';
@@ -62,6 +63,8 @@ const models = modelsIn(post, MODELS, original);
 const service = serviceOf(post);
 const questions = articleFaq(post).show;
 const sources = sourcesByPublisher(post);
+// The yearly predictions open with the keyboard of their cover, drawn live.
+const [, year, page] = slug.match(/^(\d{4})-predictions(?:-([a-z]+))?$/) ?? [];
 const share = { url: canonicalURL, title: post.data.title, copyLabel: labels.copyLink, copiedLabel: labels.linkCopied };
 ---
 
@@ -107,7 +110,7 @@ const share = { url: canonicalURL, title: post.data.title, copyLabel: labels.cop
         </div>
       </div>
     </div>
-    <Cover slug={coverSlug(post)} image={post.data.coverImage} names={comparisonOf(post)?.names} sizes="(max-width: 899px) 92vw, 760px" eager />
+    {year ? <KeyBoard year={year} page={page} /> : <Cover slug={coverSlug(post)} image={post.data.coverImage} names={comparisonOf(post)?.names} sizes="(max-width: 899px) 92vw, 760px" eager />}
   </header>
 
   <div class="wrap z-agrid">

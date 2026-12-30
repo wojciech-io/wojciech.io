@@ -29,3 +29,20 @@ export const BET_SIGN = {
   office: 'M4 20.500V5.500L13 3v17.500M13 9h7v11.500M3 20.500h18M7.5 9h2M7.5 12.500h2M7.5 16h2M16.5 13h.01M16.5 16.500h.01',
 } as const;
 export type BetSign = keyof typeof BET_SIGN;
+
+/** The signs on the grey keys around the year, on the covers and on the live keyboard of the predictions. */
+export const KEY_SIGN = [
+  'M6 3h4l1.6 5-2.4 1.6a12 12 0 0 0 5.2 5.2L16 12.4l5 1.6v4a3 3 0 0 1-3.2 3A16 16 0 0 1 3 6.2A3 3 0 0 1 6 3', // the bank calls
+  'M6 11V8a6 6 0 0 1 12 0v3M4.5 11h15v10h-15zM12 15v2.5', // an account locked until 15
+  'M5 11V8a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v3M3 13a2 2 0 0 1 4 0v2h10v-2a2 2 0 0 1 4 0v5H3zM6 18v2M18 18v2', // the sofa
+  'M8 2.5h8a1.5 1.5 0 0 1 1.5 1.5v16a1.5 1.5 0 0 1-1.5 1.5H8A1.5 1.5 0 0 1 6.5 20V4A1.5 1.5 0 0 1 8 2.5M11 18.5h2', // the phone you keep
+  'M4 6h16v15H4zM4 10.5h16M8 3v5M16 3v5M9 15.5l2 2 4-4', // the appointment
+  'M9 18V5l11-2v13M9 18a3 3 0 1 1-6 0 3 3 0 0 1 6 0M20 16a3 3 0 1 1-6 0 3 3 0 0 1 6 0', // the song
+  'M12 3v9M6.5 6.5a8 8 0 1 0 11 0', // switched off
+  'M13 2 5 13.5h6L10.5 22 19 10h-6.2z', // power
+  'M12 3a3 3 0 0 1 3 3v5a3 3 0 0 1-6 0V6a3 3 0 0 1 3-3M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7', // the microphone
+  'M6 6m-3 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0M18 18m-3 0a3 3 0 1 0 6 0 3 3 0 1 0-6 0M6 9v5a4 4 0 0 0 4 4h5M18 15v-5a4 4 0 0 0-4-4h-1', // agents
+] as const;
+
+/** The sign on the lime key of each page of the predictions. */
+export const PAGE_SIGN: Record<string, BetSign> = { money: 'cash', shopping: 'box', cars: 'car', work: 'office', software: 'money', health: 'heart', home: 'home', kids: 'book', politics: 'vote', defence: 'drone', culture: 'song' };

@@ -20,6 +20,8 @@ const LABELS = {
   sure: { en: 'How sure I am', pl: 'Jak bardzo jestem pewien', de: 'Wie sicher ich bin', es: 'Qué tan seguro estoy', it: 'Quanto sono sicuro', dk: 'Hvor sikker jeg er', no: 'Hvor sikker jeg er', jp: '私の確信度', ar: 'مدى ثقتي' },
   today: { en: 'Today', pl: 'Dziś', de: 'Heute', es: 'Hoy', it: 'Oggi', dk: 'I dag', no: 'I dag', jp: '現在', ar: 'اليوم' },
   winAt: { en: 'I win at', pl: 'Wygrywam, gdy', de: 'Ich gewinne bei', es: 'Gano con', it: 'Vinco con', dk: 'Jeg vinder ved', no: 'Jeg vinner ved', jp: '的中の条件', ar: 'أكسب عند' },
+  pause: { en: 'Pause the animation', pl: 'Zatrzymaj animację', de: 'Animation anhalten', es: 'Pausar la animación', it: 'Metti in pausa l’animazione', dk: 'Sæt animationen på pause', no: 'Sett animasjonen på pause', jp: 'アニメーションを一時停止', ar: 'إيقاف الحركة مؤقتًا' },
+  play: { en: 'Play the animation', pl: 'Uruchom animację', de: 'Animation starten', es: 'Reproducir la animación', it: 'Avvia l’animazione', dk: 'Afspil animationen', no: 'Spill av animasjonen', jp: 'アニメーションを再生', ar: 'تشغيل الحركة' },
 } as const;
 
 export type BoxLabel = keyof typeof LABELS;

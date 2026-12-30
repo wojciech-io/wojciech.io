@@ -1,0 +1,23 @@
+---
+// BetPages with its numbers: the first page of the predictions lists every topic by the headline of its article and by
+// its first bet, both read from the article. See the component in mdx-components for the markup.
+import { getCollection } from 'astro:content';
+import Pages from '@wojciech/mdx-components/components/BetPages.astro';
+import { insightSlug } from '../../lib/insights';
+import { betsOf, topicPages } from '../../lib/predictions';
+
+const { items, ...rest } = Astro.props as { items: { name: string; href: string }[]; label: string; small?: boolean };
+const [, first, second, third] = Astro.url.pathname.split('/');
+const locale = first === 'insights' ? 'en' : first;
+const slug = locale === 'en' ? second : third;
+const all = rest.small ? [] : await getCollection('insights');
+const page = all.find((p) => (p.data.locale ?? 'en') === locale && insightSlug(p) === slug);
+const topics = page ? topicPages(page, all) : [];
+const full = items.map((item) => {
+  const post = topics.find((p) => item.href.endsWith(`/${insightSlug(p)}/`));
+  const bet = post && betsOf(post)[0];
+  return bet ? { ...item, title: post.data.title, text: bet.title, today: bet.today, win: bet.win } : item;
+});
+---
+
+<Pages {...rest} items={full} />

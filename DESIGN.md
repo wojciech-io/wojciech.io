@@ -98,8 +98,11 @@ Newest first. Add to this list when you reject something, so the next session do
   (`app-drawings.tsx`, `data/lens.ts`), and a card carries a number only when the case has it: Marketing has none. A
   resource page shows one picture per file, and every word and number on it is read out of the file in the language of
   the page (`lib/filePictures.ts`). Kade is one wide drawing of saving a link, in place of three blocks of text.
-- **2026-12-30, the end of an article and the predictions hub.** The hub of the predictions shows the scene of each page with
-  its name under it, the first one wide; the owner turned down the grid of eleven grey keys. The map of all bets and
+- **2026-12-30, the end of an article and the predictions hub.** The hub of the predictions is a list of headlines, each with its
+  first bet, today's number and the winning one, read from the articles (`lib/predictions.ts`). At the top
+  the keyboard of the cover is drawn live (`KeyBoard.astro`): the lime key goes down and a ripple runs through the rest. The
+  owner turned down the grid of eleven grey keys, generated scenes with short names under them, a split-flap board of the
+  bets, and the questions at the end. The map of all bets and
   the poll wait closed at the end (`Fold`): he found them in the way. Sources are plain rows: the
   page, who published it, an arrow. A mark stands there only when we have drawn it; the tiles with a first letter are gone.
   On a phone the contents list stays under the menu, names the section being read, opens over the text and closes after a

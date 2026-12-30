@@ -1,43 +1,38 @@
 ---
 /**
- * BetPages: the pages of the yearly predictions, one per category. The first page shows the scene of each page with its
- * name under it, the first one wide; a page of the set shows small keys with its own key pressed. The scene comes from the
- * address: /insights/2027-predictions-home/ has /images/insights/scenes/2027-home-800.webp.
+ * BetPages: the pages of the yearly predictions, one per category. The first page lists them as rows: the headline of the
+ * page, then its first bet: what it says, the number of today and the number that wins. A page of the set shows the names
+ * alone, with its own one marked. The site fills in the headline and the numbers from the articles.
  *
- *   <BetPages items={[{ sign: "power", name: "Home", text: "Power, flats, bottles", href: "/insights/2027-predictions-home/" }]} />
+ *   <BetPages label="Eleven topics" items={[{ name: "Home", href: "/insights/2027-predictions-home/" }]} />
  */
 import '../styles/widgets.css';
-import { BET_SIGN, type BetSign } from '../lib/betSigns';
+import { boxLabel } from '../lib/labels';
 
-interface Item { sign: BetSign; name: string; text?: string; href: string }
+interface Item { name: string; href: string; title?: string; text?: string; today?: string; win?: string }
 interface Props {
   items: Item[];
   label: string;
   small?: boolean;
 }
 const { items, label, small = false } = Astro.props;
-/** Where the lime object of a scene stands, so that a square crop keeps it. */
-const FOCUS: Record<string, string> = { cars: '45%', culture: '0%', health: '100%', kids: '35%', politics: '55%', shopping: '60%', software: '35%', work: '30%' };
-const scene = (href: string) => {
-  const [, year, topic] = href.match(/(\d{4})-predictions-([a-z]+)/) ?? [];
-  return topic ? { src: `/images/insights/scenes/${year}-${topic}-800.webp`, at: FOCUS[topic] ?? '50%' } : null;
-};
+const t = (k: Parameters<typeof boxLabel>[0]) => boxLabel(k, Astro.url.pathname);
 const here = Astro.url.pathname.replace(/\/?$/, '/');
 ---
 
 <nav class="w w-pages" aria-label={label} data-small={small ? '' : undefined}>
   <ul role="list">
-    {items.map(({ sign, name, text, href }) => {
-      const pic = small ? null : scene(href);
-      return (<li>
+    {items.map(({ name, href, title, text, today, win }) => (
+      <li>
         <a href={href} aria-current={href === here ? 'page' : undefined}>
-          {small
-            ? <span class="w-key" data-hot={href === here ? '' : undefined} aria-hidden="true"><svg viewBox="0 0 24 24"><path d={BET_SIGN[sign]} /></svg></span>
-            : pic && <span class="w-pages__pic"><img src={pic.src} alt="" width="800" height="533" loading="lazy" decoding="async" style={`object-position:${pic.at} 50%`} /></span>}
-          <span class="w-pages__name">{name}</span>
-          {text && !small && <span class="w-pages__text">{text}</span>}
+          {small || !title ? <span class="w-pages__name">{name}</span> : (
+            <>
+              <span class="w-pages__tx"><span class="w-pages__title">{title}</span><span class="w-pages__name">{text ?? name}</span></span>
+              <span class="w-pages__bet"><span><small>{t('today')}</small>{today}</span><span><small>{t('winAt')}</small><b>{win}</b></span></span>
+            </>
+          )}
         </a>
-      </li>);
-    })}
+      </li>
+    ))}
   </ul>
 </nav>

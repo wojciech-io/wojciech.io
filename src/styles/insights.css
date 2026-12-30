@@ -141,6 +141,43 @@
 .z-ahero__top { grid-column: 1 / -1; display: grid; gap: 20px; }
 .z-ahero h1 { max-width: 17em; font-size: clamp(2.375rem, 5.4vw, 4.75rem); line-height: 1; letter-spacing: -.045em; text-wrap: balance; }
 :root[lang='ar'] .z-ahero h1 { letter-spacing: 0; line-height: 1.2; }
+/* The keyboard of the predictions: the cover of scripts/predictions-cover.mjs drawn live. --u is one pixel of the 1200 px
+   cover and --h the height a key stands at. The lime key goes down and a ripple runs through the others. */
+@property --h { syntax: '<number>'; inherits: true; initial-value: 1; }
+.kb { container-type: inline-size; position: relative; aspect-ratio: 8 / 5; overflow: hidden; border: 1px solid var(--line); border-radius: 8px; background: #dcdfe0; }
+:root[data-theme=dark] .kb { background: #070708; }
+.kb__in { --u: calc(100cqi / 1200); position: absolute; width: calc(1200 * var(--u)); height: calc(750 * var(--u)); }
+.kb[data-page] .kb__in { --u: calc(100cqi / 650); inset: calc(-205 * var(--u)) auto auto calc(-550 * var(--u)); direction: ltr; }
+.kb__b { position: absolute; left: 50%; top: 50%; display: grid; grid-template-columns: repeat(8, calc(186 * var(--u))); gap: calc(20 * var(--u)); transform: translate(-50%, -50%) perspective(calc(2200 * var(--u))) rotateX(38deg) rotateZ(-13deg) scale(1.14); direction: ltr; }
+.kb__k { --w: #b6babc; --s: calc(var(--h) * var(--u)); position: relative; z-index: 1; display: grid; place-items: center; height: calc(186 * var(--u)); border-radius: calc(36 * var(--u)); background: linear-gradient(150deg, #fff, #f3f4f4 55%, #e2e4e5); color: #8b9093;
+  translate: calc((1 - var(--h)) * -9 * var(--u)) calc((1 - var(--h)) * 17 * var(--u));
+  box-shadow: inset 0 calc(2 * var(--u)) calc(1 * var(--u)) rgb(255 255 255 / var(--hi, .95)), calc(-1.6 * var(--s)) calc(3 * var(--s)) 0 var(--w), calc(-3.2 * var(--s)) calc(6 * var(--s)) 0 var(--w), calc(-4.8 * var(--s)) calc(9 * var(--s)) 0 var(--w), calc(-6.4 * var(--s)) calc(12 * var(--s)) 0 var(--w), calc(-8 * var(--s)) calc(15 * var(--s)) 0 var(--w), calc(-9.6 * var(--s)) calc(18 * var(--s)) 0 var(--w), calc(-24 * var(--s)) calc(44 * var(--s)) calc(44 * var(--u)) rgb(0 0 0 / .2); }
+.kb__k svg { width: calc(74 * var(--u)); height: calc(74 * var(--u)); fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+.kb__k b { font: 500 calc(158 * var(--u))/1 var(--font); letter-spacing: -.04em; }
+.kb__k[data-digit] { color: #0a0a0a; }
+.kb__k[data-hot] { --w: #9dbf00; z-index: 3; margin: calc(-16 * var(--u)) calc(-8 * var(--u)) calc(16 * var(--u)) calc(8 * var(--u)); background: linear-gradient(150deg, #ecff8f, #d2ff00 42%, #c2ea00); color: #0a0a0a;
+  translate: calc((1 - var(--h)) * -17 * var(--u)) calc((1 - var(--h)) * 32 * var(--u));
+  box-shadow: inset 0 calc(2 * var(--u)) calc(1 * var(--u)) rgb(255 255 255 / .95), calc(-2.5 * var(--s)) calc(4.7 * var(--s)) 0 var(--w), calc(-5 * var(--s)) calc(9.4 * var(--s)) 0 var(--w), calc(-7.5 * var(--s)) calc(14.1 * var(--s)) 0 var(--w), calc(-10 * var(--s)) calc(18.8 * var(--s)) 0 var(--w), calc(-12.5 * var(--s)) calc(23.5 * var(--s)) 0 var(--w), calc(-15 * var(--s)) calc(28.2 * var(--s)) 0 var(--w), calc(-17.6 * var(--s)) calc(33 * var(--s)) 0 var(--w), calc(-24 * var(--s)) calc(44 * var(--s)) calc(44 * var(--u)) rgb(0 0 0 / .2); }
+.kb__k[data-hot] svg { width: calc(104 * var(--u)); height: calc(104 * var(--u)); }
+:root[data-theme=dark] .kb__k:not([data-hot]) { --w: #0a0b0c; --hi: .25; background: linear-gradient(150deg, #3d4043, #1f2123 55%, #17181a); color: #777c80; }
+:root[data-theme=dark] .kb__k[data-digit]:not([data-hot]) { color: #f4f5f5; } :root[data-theme=dark] .kb__k[data-hot] { --w: #8fae00; }
+.kb__g { position: absolute; z-index: 2; left: calc(743 * var(--u)); top: calc(331 * var(--u)); width: calc(760 * var(--u)); height: calc(760 * var(--u)); background: radial-gradient(closest-side, rgb(210 255 0 / .6), rgb(210 255 0 / .2) 52%, transparent); pointer-events: none; }
+:root[data-theme=dark] .kb__g { opacity: .5; }
+.kb__in::before, .kb__in::after { content: ''; position: absolute; z-index: 4; inset: 0; background: radial-gradient(63% 69% at 50% 52%, transparent 48%, rgb(238 240 240 / .88)); pointer-events: none; }
+.kb__in::after { background: radial-gradient(75% 56% at 16% 0, rgb(255 255 255 / .6), transparent); }
+:root[data-theme=dark] .kb__in::before { background: radial-gradient(63% 69% at 50% 52%, transparent 48%, rgb(7 7 8 / .9)); } :root[data-theme=dark] .kb__in::after { opacity: .16; }
+.kb__p { position: absolute; z-index: 5; inset-inline-end: 10px; bottom: 10px; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 8px; background: #0a0a0a; color: #fff; opacity: 0; transition: opacity .15s; cursor: pointer; }
+.kb__p[hidden] { display: none; } .kb:hover .kb__p, .kb__p:focus-visible, .kb[data-off] .kb__p { opacity: 1; } .kb__p:focus-visible { outline: 2px solid var(--lime); outline-offset: -4px; }
+.kb[data-off] [data-i=pause], .kb:not([data-off]) [data-i=play] { display: none; }
+@keyframes kb-press { 0%, 7%, 100% { --h: 1; } 1.6%, 2.6% { --h: .22; } }
+@keyframes kb-dip { 0%, 7%, 100% { --h: 1; } 2.2% { --h: .55; } }
+@keyframes kb-glow { 0%, 14%, 100% { scale: 1; } 3% { scale: 1.28; } }
+@media (prefers-reduced-motion: no-preference) {
+  .kb__k { animation: kb-dip 5.5s cubic-bezier(.3, 0, .2, 1) calc(var(--d) * 1s) infinite; }
+  .kb__k:is([data-digit], [data-hot]) { animation-name: kb-press; }
+  .kb__g { animation: kb-glow 5.5s ease-out 1.75s infinite; }
+  .kb:not([data-seen]) *, .kb[data-off] * { animation-play-state: paused; }
+}
 .z-ahero__tx { display: flex; flex-direction: column; align-self: stretch; justify-content: space-between; gap: 28px; }
 .z-ahero__l { margin: 0; color: var(--ink); font: var(--w-text) clamp(1.125rem, 1.6vw, 1.375rem)/1.45 var(--font); text-wrap: pretty; }
 .z-ahero .z-by a { color: inherit; text-decoration: none; }
