@@ -682,12 +682,12 @@ export function HomeBlocks({ theme }: { theme?: string }) {
     <Pipeline Mark={Mark} />
     {/* the proof stands on one grey ground: the apps, then the cases and the results */}
     <div className="hs-proof">
-    <section className="apps wrap" id="work">
+    <section className="apps wrap has-all" id="work">
       <div className="sec__top">
         <h2 className="h2">Apps I <mark>built</mark></h2>
-        <a className="btn" href={R('library.html')}>Everything in the Library</a>
       </div>
       <AppCards />
+      <a className="sec-all" href={R('library.html')}>All apps and tools</a>
     </section>
     <Cases />
     <Receipts />

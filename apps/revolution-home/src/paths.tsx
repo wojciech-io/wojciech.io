@@ -1,9 +1,8 @@
-/* Pick a way in: Audit, Build, Fractional operator (TRESC-HOME 3 and 5.3), as three plans of a price list that turn like a
-   carousel. The plan in front is sharp; its neighbours stand turned and blurred behind it and come forward on a click, on
-   the two round buttons, or when the keyboard reaches them. Each plan opens with a cover built like the covers of the
-   articles: the object of the plan on a grey studio field with a lime glow, and the time it takes where a price would
-   stand. Under it: the promise, what you keep, the button, then what you get. A plan is as wide as a card of Cases and
-   is set like one (corner, edge, type), so the section reads as part of the same page.
+/* Pick a way in: Audit, Build, Fractional operator (TRESC-HOME 3 and 5.3), as three plans of a price list side by side, all
+   sharp and all readable at once. Each plan opens with a cover built like the covers of the articles: the object of the plan
+   on a grey studio field with a lime glow, and the time it takes where a price would stand. Under it: the promise, what you
+   keep, the button, then what you get. A plan is as wide as a card of Cases and is set like one (corner, edge, type), so the
+   section reads as part of the same page.
    Under 1200px the plans are a row to swipe, and the line of marks under it follows the scroll.
    The "Most teams start here" badge waits for question 13: null hides it.
    Every CTA is a Cal.com link tagged for analytics; BookDialog opens the two-step form with the path chip
@@ -43,15 +42,10 @@ export const PATHS: Path[] = [
     time: ['4', 'months', 'minimum, usually 6'], keep: 'A team that runs it without me', cta: 'Talk about a role' },
 ];
 
-const Arrow = ({ back }: { back?: boolean }) => (
-  <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" aria-hidden="true"><path d={back ? 'M10 3 5 8l5 5' : 'M6 3l5 5-5 5'} /></svg>
-);
-
 export function Paths() {
   const N = PATHS.length;
   const [k, setK] = useState(0);
   const rail = useRef<HTMLOListElement>(null);
-  const go = (i: number) => setK(((i % N) + N) % N);
   /* as a row to swipe, the plan in view is the current one */
   const onScroll = () => {
     const r = rail.current;
@@ -67,12 +61,8 @@ export function Paths() {
         <h2 className="hs__h2" id="paths-h">Pick <mark>a way in</mark></h2>
       </div>
       <ol className="hs-paths" ref={rail} onScroll={onScroll}>
-        {PATHS.map((p, i) => {
-          let pos = i - k;
-          if (pos > 1) pos -= N;
-          if (pos < -1) pos += N;
-          return (
-            <li key={p.id} className="hs-path" data-pos={pos} onFocus={() => { if (i !== k) setK(i); }}>
+        {PATHS.map((p) => (
+            <li key={p.id} className="hs-path">
               {/* the cover: the number and name of the plan, its object, and the time it takes */}
               <div className="hs-path__cover">
                 <p className="hs-path__k"><span><b translate="no">{p.n}</b> · {p.label}</span></p>
@@ -88,17 +78,10 @@ export function Paths() {
                 </a>
                 <ul className="hs-path__pts">{p.pts.map((x) => <li key={x}><Ph n="check" />{x}</li>)}</ul>
               </div>
-              {/* a plan that stands behind comes forward on a click anywhere on it; the keyboard gets there through the links */}
-              <button type="button" className="hs-path__turn" tabIndex={-1} aria-hidden="true" onClick={() => setK(i)} />
             </li>
-          );
-        })}
+        ))}
       </ol>
-      <div className="hs-paths__nav">
-        <button type="button" aria-label="Previous plan" onClick={() => go(k - 1)}><Arrow back /></button>
-        <div className="hs-paths__dots" aria-hidden="true">{PATHS.map((p, i) => <i key={p.id} data-on={i === k ? '' : undefined} />)}</div>
-        <button type="button" aria-label="Next plan" onClick={() => go(k + 1)}><Arrow /></button>
-      </div>
+      <div className="hs-paths__dots" aria-hidden="true">{PATHS.map((p, i) => <i key={p.id} data-on={i === k ? '' : undefined} />)}</div>
     </section>
   );
 }

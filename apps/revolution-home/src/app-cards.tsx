@@ -155,7 +155,6 @@ export function AppCards() {
         ))}
       </ul>
       <div className="apc__dots" aria-hidden="true">{APPS.map((x, i) => <i key={x.k} data-on={i === k ? '' : undefined} />)}</div>
-      <p className="apc__note">Sample data</p>
     </div>
   );
 }

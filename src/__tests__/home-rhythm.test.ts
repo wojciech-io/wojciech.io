@@ -100,7 +100,8 @@ describe('What is broken, Read more and the stops of the Home (28.12.2026)', () 
     expect(broken).toMatch(/PROBLEMS\.map\(\(p\) => \(\s*<li key=\{p\.slug\} className="brk-t">/);
     expect(broken).toMatch(/className="brk-t__go"[^>]*href=\{SOLUTION\(p\.slug\)\}/);
     expect(broken).not.toMatch(/aria-expanded|brk__st|<button/);
-    expect(broken).toContain('Sample data');
+    // one line above the tiles says that the figures are an example
+    expect(broken).toMatch(/hs__lede">[^<]*shows an example/);
     // the pair of figures says what it measures, above the figures
     expect(broken).toMatch(/<p className="brk-t__q">\{p\.ask\}<\/p><dl>/);
   });
@@ -118,7 +119,7 @@ describe('What is broken, Read more and the stops of the Home (28.12.2026)', () 
     const reads = main.slice(main.indexOf('function Reads'), main.indexOf('function End'));
     expect(reads).toContain('posts={__HOME_READS__}');
     expect(reads).toContain("href={R('insights.html')}");
-    expect(read(src, 'reads.tsx')).toContain('className="reads__more"');
+    expect(read(src, 'reads.tsx')).toContain('className="sec-all"');
     expect(reads).not.toMatch(/newsletter|AI Espresso<|library\.html/);
     expect(reads).toContain("mp('insights.html', 'reads')");
   });
@@ -143,10 +144,10 @@ describe('Apps I built as four cards (28.12.2026)', () => {
     expect(tsx).not.toMatch(/role="tab/);
   });
 
-  it('draws the covers from the sample data of the demos, and says it is sample data', () => {
+  it('draws the covers from the sample data of the demos, and the state of an app says what it is', () => {
     expect(tsx).toMatch(/from '\.\/data\/app-windows'/);
     expect(tsx).toMatch(/from '\.\/data\/hero-story'/);
-    expect(tsx).toMatch(/<p className="apc__note">Sample data<\/p>/);
+    expect(tsx).toMatch(/'Live demo' \? 'Open the live demo' : 'Open the prototype'/);
   });
 
   it('keeps the cover out of the reading order and makes the whole card one link', () => {
@@ -171,6 +172,17 @@ describe('Apps I built as four cards (28.12.2026)', () => {
   });
 });
 
+describe('the way to the rest of a section (30.12.2026)', () => {
+  it('is one link of one look, after the cards, in the apps, the cases and the articles', () => {
+    for (const f of ['main.tsx', 'cases.tsx', 'reads.tsx']) expect(read(src, f), f).toMatch(/(<AppCards \/>|<\/ul>|<\/div>)\s*(\{!full && )?<a className="sec-all"/);
+  });
+
+  it('shows all three plans at once: no arrows, no blur', () => {
+    expect(read(src, 'paths.tsx')).not.toMatch(/<button/);
+    expect(read(src, 'home-sections.css')).not.toMatch(/blur\(/);
+  });
+});
+
 describe('the four parts of the Home', () => {
   const main = read(src, 'main.tsx');
   const sections = read(src, 'home-sections.css');
@@ -191,7 +203,7 @@ describe('the four parts of the Home', () => {
     expect(rule(sections, '.hs-proof')).toMatch(/margin-top: var\(--section\); background: var\(--paper-2\)/);
     expect(rule(sections, '.hs-proof .app')).toMatch(/background: var\(--paper\)/);
     expect(rule(sections, '.hs-case')).toMatch(/background: var\(--paper\)/);
-    expect(rule(sections, '.hs-proof + .hs')).toMatch(/padding-top: var\(--section\)/);
+    expect(rule(sections, '.hs-proof + .hs')).toMatch(/padding-top: var\(--section-edge\)/);
     // the band of 27.12 is gone: one section alone no longer changes the ground
     expect(sections + read(src, 'paths.tsx')).not.toMatch(/hs--band/);
   });

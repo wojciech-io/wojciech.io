@@ -56,7 +56,7 @@ export function Cases({ full = false }: { full?: boolean }) {
   const [role, setRole] = useRole();
   const cards = full && !role ? Object.values(CASES) : PICK[role ?? 'all'].map((k) => CASES[k]);
   return (
-    <section className={`hs wrap${full ? ' hs--full' : ''}`} id="cases" aria-labelledby="cases-h">
+    <section className={`hs wrap${full ? ' hs--full' : ' has-all'}`} id="cases" aria-labelledby="cases-h">
       <div className="hs__top hs__top--row">
         <div>
           <h2 className="hs__h2" id="cases-h">Problems I fixed and <mark>what changed</mark></h2>
@@ -83,7 +83,7 @@ export function Cases({ full = false }: { full?: boolean }) {
           </li>
         ))}
       </ul>
-      {!full && <a className="hs-link" href="cases.html">All cases</a>}
+      {!full && <a className="sec-all" href="cases.html">All cases</a>}
     </section>
   );
 }

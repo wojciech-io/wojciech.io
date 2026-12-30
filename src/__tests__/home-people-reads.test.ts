@@ -50,7 +50,8 @@ describe('Newest reads', () => {
       expect(html).toContain('lang="en" dir="ltr">Title: b');
       expect(html).not.toContain('Title: pl/b');
       expect(html.match(/<h3 /g)).toHaveLength(3);
-      expect(html.match(/<p /g)).toHaveLength(1);
+      // three equal cards: a title each, no summary
+      expect(html).not.toMatch(/<p[ >]/);
       expect(html).toContain('href="https://wojciech.io/insights/a/"');
       const ctx = { lang: 'pl', here: '/pl/', own: ['insights/a/'], pages: [] };
       expect(rootHref('https://wojciech.io/insights/a/', ctx)).toBe('/pl/insights/a/');
@@ -105,12 +106,11 @@ describe('Prerendered voices and reading list', () => {
     expect(html).toContain(table['Translated from English']);
     expect(html).toContain(table['Show original']);
     expect(table['Show translation']).toBeTruthy();
-    for (const [i, post] of reads.entries()) {
+    for (const post of reads) {
       const copy = post.copy[key] ?? post.copy.en;
       expect(html).toContain(`href="${post.copy[key] ? '/' + key : ''}/insights/${post.slug}/"`);
       expect(html).toContain(escaped(copy.title));
       expect(html).toContain(lookup(table, `${copy.minutes} min read`, key));
-      if (i === 0) expect(html).toContain(escaped(copy.summary));
     }
   });
 });
