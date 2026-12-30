@@ -1,0 +1,41 @@
+---
+/**
+ * People: who the article talks about, in the shape of the author card. The figure is cut out and stands higher than its
+ * lime panel. `yes` and `no` say where the author agrees with them and where not. Only with the consent of the person
+ * shown; without a photo the card is text alone.
+ *
+ *   <People yesLabel="I agree" noLabel="I see it differently" items={[{ name: "Name", role: "What they do", photo: "/images/people/name.webp", text: "One sentence.", yes: "...", no: "...", links: [{ label: "LinkedIn", href: "https://..." }] }]} />
+ */
+import '../styles/widgets.css';
+
+interface Person {
+  name: string;
+  role: string;
+  /** Cut out, square, the shoulders reaching both sides and the bottom. */
+  photo?: string;
+  text: string;
+  yes: string;
+  no: string;
+  links: { label: string; href: string }[];
+}
+interface Props { items: Person[]; yesLabel: string; noLabel: string }
+const { items, yesLabel, noLabel } = Astro.props;
+---
+
+<div class="w w-people">
+  {items.map(({ name, role, photo, text, yes, no, links }) => (
+    <section class="w-people__one" aria-label={name} data-photo={photo ? '' : undefined}>
+      {photo && <div class="w-people__pic"><img src={photo} alt={name} width="720" height="720" loading="lazy" decoding="async" /></div>}
+      <div class="w-people__tx">
+        <p class="w-people__name">{name}</p>
+        <p class="w-people__role">{role}</p>
+        <p class="w-people__text">{text}</p>
+        <dl>
+          <div><dt>{yesLabel}</dt><dd>{yes}</dd></div>
+          <div><dt>{noLabel}</dt><dd>{no}</dd></div>
+        </dl>
+        <p class="w-people__links">{links.map((l) => <a href={l.href} target="_blank" rel="noopener noreferrer">{l.label}</a>)}</p>
+      </div>
+    </section>
+  ))}
+</div>

@@ -2,7 +2,7 @@
    Three of them take turns, one a week (apps/espresso/src/connect.ts). The words and the figures are text, so they are there
    when a program blocks pictures; the pictures come from scripts/gen-connect-promo.mjs. A dark banner has no class for the
    dark theme: its picture and its ground are the same black, and a turned ground would show the edge of the picture. */
-import { C, button, esc, pic, row, bleed, table, text, tracked } from './frame.ts';
+import { C, button, esc, keep, pic, row, bleed, table, text, tracked } from './frame.ts';
 import { light } from './promo.ts';
 import type { Lang } from './topics.ts';
 
@@ -18,13 +18,13 @@ export const KEYS: Record<'photos' | 'copy', readonly string[]> = {
 type Figures = Extract<Connect, { model: string }>;
 const T = {
   en: {
-    pad: { title: 'Ask Claude which model to pick', text: 'Connect my AI model ranking to Claude or ChatGPT. It\'s free and you don\'t need a new account.', go: 'Connect' },
+    pad: { title: 'Your assistant can read my AI encyclopedia', text: 'Prices, test scores and sources for AI models. Connect it once over MCP, then ask Claude or ChatGPT which model fits the job. Free, with no new account.', go: 'Connect' },
     photos: { ask: 'Cheap model for product photos?', text: (c: Figures) => `per photo with ${c.model}. Claude gets this from my ranking.` },
     copy: { ask: 'What writes good copy cheaply?', of: 'of 100', text: (c: Figures) => `and ${c.price} per draft. Claude picks ${c.model} from my ranking.` },
     go: 'Connect the ranking',
   },
   pl: {
-    pad: { title: 'Zapytaj Claude, który model wybrać', text: 'Podłącz mój ranking modeli do Claude albo ChatGPT. Za darmo i bez zakładania konta.', go: 'Podłącz' },
+    pad: { title: 'Twój asystent przeczyta moją encyklopedię AI', text: 'Ceny, wyniki testów i źródła dla modeli AI. Podłącz ją raz przez MCP i pytaj Claude albo ChatGPT, który model pasuje do zadania. Za darmo i bez zakładania konta.', go: 'Podłącz' },
     photos: { ask: 'Tani model do zdjęć produktu?', text: (c: Figures) => `za zdjęcie z ${c.model}. Claude wie to z mojego rankingu.` },
     copy: { ask: 'Co dobrze i tanio pisze teksty?', of: 'na 100', text: (c: Figures) => `i ${c.price} za tekst. Claude poleca ${c.model} z mojego rankingu.` },
     go: 'Podłącz ranking',
@@ -45,7 +45,7 @@ export function connectCard(lang: Lang, campaign: string, c: Connect): string {
   const picture = (file: string, h: number, w: number, radius: string) => `<a href="${esc(url)}" style="display:block;text-decoration:none;">${pic({ src: file, w, h, alt: '', fluid: true, radius })}</a>`;
   if (c.banner === 'pad') {
     return box(bleed(picture('connect-pad.jpg', 240, 600, '8px 8px 0 0'))
-      + row(light(esc(t.pad.title), { tag: 'h2', size: 28, lh: 33, weight: 500, track: '-0.03em', color: '#F5F5F5' })
+      + row(light(esc(keep(t.pad.title)), { tag: 'h2', size: 28, lh: 33, weight: 500, track: '-0.03em', color: '#F5F5F5' })
         + light(esc(t.pad.text), { size: 16, lh: 24, color: '#A9A9A9', top: 10 }) + gap(20) + button(t.pad.go, url, 'lime'), 20, 32), C.ink);
   }
   const dark = c.banner === 'copy';

@@ -6,8 +6,8 @@ Public operating brief for AI coding assistants working on `wojciech.io`.
 
 `wojciech.io` is a public Astro site for Wojciech Łuszczyński, an AI-native
 revenue operator: he builds revenue systems for B2B SaaS and technology
-companies, then runs them. The site names no city and no address: he works
-remotely and travels to clients across Europe.
+companies, then runs them. The site names no city and no address. His
+clients are all over the world; never write that he travels to them.
 
 ## Stack
 

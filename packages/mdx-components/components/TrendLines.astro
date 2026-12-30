@@ -1,0 +1,68 @@
+---
+/**
+ * TrendLines: one or more small line charts on one shared timeline. Every line starts at zero and carries its own first and
+ * last figure, so no axis is needed. Lime marks the one line the text is about.
+ *
+ *   <TrendLines
+ *     label="What the picture shows, for a screen reader"
+ *     ticks={["Jun", "Nov"]}
+ *     panels={[{ title: "Searches", lines: [{ name: "AI agent", values: [94, 26], accent: true }] }]}
+ *   />
+ */
+import '../styles/widgets.css';
+
+interface Line {
+  name?: string;
+  values: number[];
+  /** What to print at the first and the last point. The values themselves when left out. */
+  from?: string;
+  to?: string;
+  accent?: boolean;
+}
+interface Props {
+  label: string;
+  panels: { title: string; lines: Line[] }[];
+  ticks: string[];
+  caption?: string;
+}
+const { label, panels, ticks, caption } = Astro.props;
+const H = 100;
+---
+
+<figure class="w w-trend">
+  <div role="img" aria-label={label}>
+    {panels.map(({ title, lines }) => {
+      const max = Math.max(...lines.flatMap((l) => l.values)) * 1.08;
+      const y = (v: number) => H - (v / max) * H;
+      return (
+        <div class="w-trend__panel" aria-hidden="true">
+          <p class="w-trend__title">{title}</p>
+          <div class="w-trend__plot" dir="ltr">
+            <svg viewBox={`0 0 100 ${H}`} preserveAspectRatio="none">
+              {lines.map((l) => {
+                const d = l.values.map((v, i) => `${i ? 'L' : 'M'}${((i / (l.values.length - 1)) * 100).toFixed(2)} ${y(v).toFixed(2)}`).join('');
+                return (
+                  <>
+                    {l.accent && <path class="w-trend__area" d={`${d}L100 ${H}L0 ${H}Z`} />}
+                    <path class="w-trend__line" data-accent={l.accent ? '' : undefined} d={d} />
+                  </>
+                );
+              })}
+            </svg>
+            {lines.map((l) => {
+              const first = l.values[0], last = l.values.at(-1)!;
+              return (
+                <>
+                  <span class="w-trend__from" style={`--y:${y(first).toFixed(1)}%`} data-accent={l.accent ? '' : undefined}>{l.from ?? first}</span>
+                  <span class="w-trend__to" style={`--y:${y(last).toFixed(1)}%`} data-accent={l.accent ? '' : undefined}><b>{l.to ?? last}</b>{l.name && <i>{l.name}</i>}</span>
+                </>
+              );
+            })}
+          </div>
+        </div>
+      );
+    })}
+    <p class="w-trend__ticks" dir="ltr" aria-hidden="true">{ticks.map((x) => <span>{x}</span>)}</p>
+  </div>
+  {caption && <figcaption class="w-cap">{caption}</figcaption>}
+</figure>

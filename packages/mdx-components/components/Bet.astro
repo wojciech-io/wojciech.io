@@ -1,0 +1,38 @@
+---
+/**
+ * Bet: the terms of one forecast, under its heading. A scale from a coin toss to almost sure with the key of the bet
+ * standing on its step, the step in words, then where the number stands today and where it has to be. The exact condition
+ * follows as text in the slot.
+ *
+ *   <Bet sign="call" odds={75} today="1 bank" win="5 banks">By December 2027 ...</Bet>
+ */
+import '../styles/widgets.css';
+import { BET_SIGN, type BetSign } from '../lib/betSigns';
+import { betLevel, levelWords } from '../lib/betLevel';
+import { boxLabel } from '../lib/labels';
+
+interface Props { sign: BetSign; odds: number; today: string; win: string }
+const { sign, odds, today, win } = Astro.props;
+const t = (k: Parameters<typeof boxLabel>[0]) => boxLabel(k, Astro.url.pathname);
+const level = betLevel(odds);
+const words = levelWords(Astro.url.pathname);
+---
+
+<div class="w w-bet">
+  <div class="w-bet__top">
+    <p class="w-bet__sure"><span>{t('sure')}</span><b>{words[level]}</b><span>{t('outOf').replace('{n}', String(odds))}</span></p>
+    <dl class="w-bet__terms">
+      <div><dt>{t('today')}</dt><dd>{today}</dd></div>
+      <div><dt>{t('winAt')}</dt><dd>{win}</dd></div>
+    </dl>
+  </div>
+  <ol class="w-bet__scale" role="list" aria-hidden="true">
+    {words.map((w, i) => (
+      <li data-on={i <= level ? '' : undefined}>
+        <span class="w-bet__step">{i === level && <span class="w-key" data-hot><svg viewBox="0 0 24 24"><path d={BET_SIGN[sign]} /></svg></span>}</span>
+        <span class="w-bet__word" data-now={i === level ? '' : undefined}>{w}</span>
+      </li>
+    ))}
+  </ol>
+  <div class="w-bet__text"><slot /></div>
+</div>

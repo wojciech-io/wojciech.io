@@ -15,6 +15,7 @@ import { MODELS } from '../../data/models';
 import { articleFaq, modelsIn, serviceOf } from '../../lib/articleLinks';
 import { sourcesByPublisher } from '../../lib/articleSources';
 import Cover from '../ui/Cover.astro';
+import KeyBoard from './KeyBoard.astro';
 import FAQ from '../ui/FAQ.astro';
 import Ph from '../ui/Ph.astro';
 import Title from '../ui/Title.astro';
@@ -62,6 +63,8 @@ const models = modelsIn(post, MODELS, original);
 const service = serviceOf(post);
 const questions = articleFaq(post).show;
 const sources = sourcesByPublisher(post);
+// The yearly predictions open with the keyboard of their cover, drawn live.
+const [, year, page] = slug.match(/^(\d{4})-predictions(?:-([a-z]+))?$/) ?? [];
 const share = { url: canonicalURL, title: post.data.title, copyLabel: labels.copyLink, copiedLabel: labels.linkCopied };
 ---
 
@@ -87,12 +90,14 @@ const share = { url: canonicalURL, title: post.data.title, copyLabel: labels.cop
   data-pagefind-meta={`date:${iso(post.data.publishedAt)},category:${category ?? 'Insights'}${locale === 'en' ? '' : `,locale:${locale}`}`}
 >
   <header class="wrap z-ahero">
-    <div class="z-ahero__tx">
+    <div class="z-ahero__top">
       <nav class="z-crumbs" aria-label={t('Breadcrumb')}>
         <a href={at(isComparison ? '/compare/' : '/insights/')}>{isComparison ? (locale === 'en' ? 'All model comparisons' : hub.eyebrow) : t('Insights')}</a>
         {topic && <><Ph n="caret-right" s={12} class="flip" /><a href={`${at('/insights/')}?cat=${topic}`}>{topicName(topic, locale as UiLocale)}</a></>}
       </nav>
       <h1 class="t-h1" transition:name={`article-title-${slug}`} data-pagefind-weight="10"><Title text={post.data.title} /></h1>
+    </div>
+    <div class="z-ahero__tx">
       <p class="z-ahero__l" data-pagefind-weight="5">{post.data.description}</p>
       <div class="z-by">
         <a href={at('/about/')} aria-label={name} tabindex="-1"><img src="/revolution/h/me-avatar.webp" alt="" width="52" height="52" loading="eager" decoding="async" /></a>
@@ -105,7 +110,7 @@ const share = { url: canonicalURL, title: post.data.title, copyLabel: labels.cop
         </div>
       </div>
     </div>
-    <Cover slug={coverSlug(post)} image={post.data.coverImage} names={comparisonOf(post)?.names} sizes="(max-width: 899px) 92vw, 680px" eager />
+    {year ? <KeyBoard year={year} page={page} /> : <Cover slug={coverSlug(post)} image={post.data.coverImage} names={comparisonOf(post)?.names} sizes="(max-width: 899px) 92vw, 760px" eager />}
   </header>
 
   <div class="wrap z-agrid">
@@ -139,17 +144,17 @@ const share = { url: canonicalURL, title: post.data.title, copyLabel: labels.cop
         <section class="z-src" aria-labelledby="sources-heading" data-pagefind-ignore>
           <h2 class="t-h3" id="sources-heading">{t('Sources')}</h2>
           <p>{t('The pages behind the numbers and quotes in this article.')}</p>
-          <dl>
-            {sources.map(({ who, mark, pages }) => (
-              <div>
-                <dt lang="en" translate="no">
-                  <i aria-hidden="true">{mark ? <svg viewBox="0 0 24 24"><path d={mark} fill="currentColor" /></svg> : who[0].toUpperCase()}</i>
-                  {who}
-                </dt>
-                {pages.map((s) => <dd><a href={s.url} target="_blank" rel="noopener noreferrer"><bdi lang="en" translate="no">{s.what}</bdi>{s.copied && <time datetime={iso(s.copied)}>{short(s.copied)}</time>}</a></dd>)}
-              </div>
-            ))}
-          </dl>
+          <ul role="list">
+            {sources.flatMap(({ who, mark, pages }) => pages.map((s) => (
+              <li>
+                <a href={s.url} target="_blank" rel="noopener noreferrer">
+                  <b lang={s.own ? undefined : 'en'} translate={s.own ? undefined : 'no'}>{s.what}</b>
+                  <small>{mark && <svg viewBox="0 0 24 24" aria-hidden="true"><path d={mark} fill="currentColor" /></svg>}<bdi lang="en" translate="no">{who}</bdi>{s.copied && <time datetime={iso(s.copied)}>{short(s.copied)}</time>}</small>
+                  <Ph n="arrow-up-right" s={18} class="flip" />
+                </a>
+              </li>
+            )))}
+          </ul>
         </section>
       )}
 
@@ -236,6 +241,14 @@ const share = { url: canonicalURL, title: post.data.title, copyLabel: labels.cop
     })), 400);
 
     const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-toc-rail] a')];
+    // On a phone the contents list stays under the menu, names the section being read and closes after a choice.
+    const fold = document.querySelector<HTMLDetailsElement>('[data-toc]');
+    const foldLinks = fold ? [...fold.querySelectorAll<HTMLAnchorElement>('a')] : [];
+    const foldNow = fold?.querySelector<HTMLElement>('[data-toc-now]');
+    const shut = () => { if (fold) fold.open = false; };
+    foldLinks.forEach((a) => a.addEventListener('click', shut, { signal: off!.signal }));
+    document.addEventListener('click', (e) => { if (fold?.open && !fold.contains(e.target as Node)) shut(); }, { signal: off.signal });
+    fold?.addEventListener('keydown', (e) => { if (e.key === 'Escape' && fold.open) { shut(); fold.querySelector('summary')?.focus(); } }, { signal: off.signal });
     const heads = links.map((a) => document.getElementById(decodeURIComponent(a.hash.slice(1))));
     const milestones = new Set<number>();
 
@@ -249,6 +262,9 @@ const share = { url: canonicalURL, title: post.data.title, copyLabel: labels.cop
       let on = -1;
       heads.forEach((h, i) => { if (h && h.getBoundingClientRect().top < innerHeight * 0.35) on = i; });
       links.forEach((a, i) => (i === on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+      foldLinks.forEach((a, i) => (i === on ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current')));
+      const now = foldLinks[on]?.textContent ?? '';
+      if (foldNow && foldNow.textContent !== now) foldNow.textContent = now;
 
       for (const depth of [25, 50, 75, 100] as const) {
         if (pct >= depth && !milestones.has(depth)) {

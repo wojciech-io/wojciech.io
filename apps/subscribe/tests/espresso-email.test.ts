@@ -218,6 +218,24 @@ const signUp = (env: Record<string, unknown>) => subscribe({
   env: env as never,
 });
 
+describe('an issue of bets', () => {
+  const raw = (lang: 'en' | 'pl') => JSON.parse(readFileSync(join(__dirname, `../src/email/samples/2026-12-30.${lang}.json`), 'utf8'));
+  it.each(['en', 'pl'] as const)('shows how sure each bet is, a key that exists and one way to the encyclopedia (%s)', (lang) => {
+    const { html, text } = issueEmail(parseIssue(raw(lang)));
+    for (const s of raw(lang).signals) expect(text).toMatch(new RegExp(`${s.bet.odds} (?:na|out of) 100: `));
+    const pictures = [...html.matchAll(/images\/email\/espresso\/([\w-]+\.(?:jpg|png))/g)].map((m) => m[1]);
+    expect(pictures.filter((f) => f.startsWith('bet-'))).toHaveLength(3);
+    for (const f of pictures) expect(existsSync(join(ASSET_ROOT, 'images/email/espresso', f)), f).toBe(true);
+    expect(html).toContain('/models/connect/');
+  });
+  it('refuses odds and pictures it cannot show', () => {
+    const first = (bet: unknown) => () => parseIssue({ ...raw('en'), signals: raw('en').signals.map((s: object, i: number) => (i ? s : { ...s, bet })) });
+    expect(first({ odds: 100, key: 'car' })).toThrow('odds');
+    expect(first({ odds: 75, key: 'moon' })).toThrow('no picture');
+    expect(() => parseIssue({ ...raw('en'), head: 'moon' })).toThrow('no picture');
+  });
+});
+
 describe('the subscribe and confirm functions', () => {
   it('send the confirmation with its plain part and a reply address', async () => {
     const env = { SUBSCRIBE_KV: kv(), RESEND_API_KEY: 'k' };

@@ -73,6 +73,13 @@ These are the visual tells of a generated site, ranked by how often people name 
 
 Newest first. Add to this list when you reject something, so the next session does not propose it again.
 
+- **2026-12-29, the predictions article and its mail use the lime key.** The cover is the keyboard with the year on four keys.
+  In the mail every bet has its own lime key on black beside its odds, and the encyclopedia with its MCP connector is one
+  block. Rejected by Wojtek: small white line icons on black tiles, and the cup with the logo in its foam as the small mark
+  in the head and the foot of a mail (now the plain lime key with the logo). In the article: a list the reader can take a
+  side on, lines labelled at both ends, and shares as a hundred squares.
+  How sure he is of a bet is a scale of five steps from a coin toss to almost sure (`lib/betLevel.ts`), with the lime key on its
+  step and the word as the figure. Rejected: a bare percentage, which readers did not understand.
 - **2026-12-29, the 404 is a key out of its place.** An outlined 404, a small chain and a numbered list said nothing. Now it is the
   keyboard of the site with the lime 0 thrown out between two 4s, the text beside it and never on the keys, and six short links.
 - **2026-12-29, the stack is one lead in four drawings.** `/stack/` showed its 21 tools twice, on a map and as a list of cards.
@@ -91,6 +98,18 @@ Newest first. Add to this list when you reject something, so the next session do
   (`app-drawings.tsx`, `data/lens.ts`), and a card carries a number only when the case has it: Marketing has none. A
   resource page shows one picture per file, and every word and number on it is read out of the file in the language of
   the page (`lib/filePictures.ts`). Kade is one wide drawing of saving a link, in place of three blocks of text.
+- **2026-12-30, the end of an article and the predictions hub.** The hub of the predictions is a list of headlines, each with
+  the sign of its topic on a grey key (`BetPages.astro`). The first bet, today's number and the winning one stood in every
+  row at first; the owner found the page heavy with text, so they stay on the topic pages. At the top
+  the keyboard of the cover is drawn live (`KeyBoard.astro`): the lime key goes down and a ripple runs through the rest. The
+  owner turned down the grid of eleven grey keys, generated scenes with short names under them, a split-flap board of the
+  bets, and the questions at the end. The map of all bets and
+  the poll wait closed at the end (`Fold`): he found them in the way. Sources are plain rows: the
+  page, who published it, an arrow. A mark stands there only when we have drawn it; the tiles with a first letter are gone.
+  On a phone the contents list stays under the menu, names the section being read, opens over the text and closes after a
+  choice, with the same round button as the questions. The links of a quoted person
+  (`People`) are outlined buttons at the foot of the card, as on the author card. The card is outlined, not grey, agree
+  and disagree carry a sign each, and the rows of two cards stand level (subgrid).
 - **2026-12-29, one lime key sends people to the connector.** The section on `/models/`, the first card on `/resources/` and
   the banner in Wednesday's AI Espresso show the pad or the lime key of the covers, nothing new. The banners take turns: the
   pad, a price beside a white key, points beside a black key. Their figures are text and come from the ranking. Left out:

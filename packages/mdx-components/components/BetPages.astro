@@ -1,0 +1,39 @@
+---
+/**
+ * BetPages: the pages of the yearly predictions, one per category. The first page lists them with the sign of the topic,
+ * its name and the headline of its page. A page of the set shows the names alone, with its own one marked. The site fills
+ * in the headlines from the articles.
+ *
+ *   <BetPages label="Eleven topics" items={[{ name: "Home", href: "/insights/2027-predictions-home/" }]} />
+ */
+import '../styles/widgets.css';
+import { BET_SIGN, PAGE_SIGN } from '../lib/betSigns';
+
+interface Item { name: string; href: string; title?: string }
+interface Props {
+  items: Item[];
+  label: string;
+  small?: boolean;
+}
+const { items, label, small = false } = Astro.props;
+const here = Astro.url.pathname.replace(/\/?$/, '/');
+/** The sign of the page, by the last word of its address. */
+const signOf = (href: string) => BET_SIGN[PAGE_SIGN[href.match(/-([a-z]+)\/$/)?.[1] ?? ''] ?? 'agent'];
+---
+
+<nav class="w w-pages" aria-label={label} data-small={small ? '' : undefined}>
+  <ul role="list">
+    {items.map(({ name, href, title }) => (
+      <li>
+        <a href={href} aria-current={href === here ? 'page' : undefined}>
+          {small || !title ? <span class="w-pages__name">{name}</span> : (
+            <>
+              <span class="w-pages__key" aria-hidden="true"><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d={signOf(href)} /></svg></span>
+              <span class="w-pages__tx"><span class="w-pages__name">{name}</span><span class="w-pages__title">{title}</span></span>
+            </>
+          )}
+        </a>
+      </li>
+    ))}
+  </ul>
+</nav>

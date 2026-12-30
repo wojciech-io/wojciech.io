@@ -11,6 +11,7 @@ import { MARKS } from './marks.ts';
 import { beside, bleed, button, card, esc, footer, frame, keep, label, link, marked, pair, pic, plain, plainFooter, row, rule, segment, table, text, tile, tracked, unmarked, C, type Mail } from './frame.ts';
 import { CONNECT_CSS, KEYS, connectCard, connectPlain, type Connect } from './connect.ts';
 import { isSpotifyCover, meetingCard, meetingPlain, podcastCard, podcastPlain, type Episode, type Meeting } from './promo.ts';
+import { LEVELS, betLevel } from '../../../../packages/mdx-components/lib/betLevel.ts';
 import { TOPICS, topicOf, type Lang } from './topics.ts';
 
 export const UNSUBSCRIBE_URL = '{{UNSUBSCRIBE_URL}}';
@@ -25,7 +26,13 @@ export interface Story {
   summary: string;
   take?: string;
   source: Source;
+  /** A forecast: its odds in percent and its lime key (BET_KEYS). An issue whose signals all carry one shows them as bets. */
+  bet?: { odds: number; key: string };
 }
+/** The keys drawn by scripts/predictions-cover.mjs: bet-<key>.jpg. */
+export const BET_KEYS = ['visit', 'car', 'phone'] as const;
+/** Heads drawn for one issue: hero-<name>.jpg, 600 by 300. */
+export const HEADS = ['2027-predictions'] as const;
 export interface Watch {
   title: string;
   summary: string;
@@ -51,6 +58,8 @@ export interface Issue {
   preheader: string;
   /** Kept in the record for the archive; the mail does not print it, because it restated the title (DESIGN.md). */
   intro?: string;
+  /** A head picture of its own instead of the mark and the day (HEADS). */
+  head?: string;
   lead: Story;
   signals: Story[];
   watch?: Watch;
@@ -64,12 +73,12 @@ export interface Issue {
 
 const T = {
   en: {
-    signals: 'Short signals', watch: 'Watch it work', watchCta: 'Watch on YouTube', resources: 'Resources', take: 'My take',
+    signals: 'Short signals', bets: 'Three of the 23', watch: 'Watch it work', watchCta: 'Watch on YouTube', resources: 'Resources', take: 'My take',
     readOn: (s: string) => `Read on ${s}`, minutes: (n: number) => `${n} min read`,
     reason: 'You get this because you subscribed to AI Espresso at wojciech.io.', locale: 'en-GB',
   },
   pl: {
-    signals: 'Krótkie sygnały', watch: 'Zobacz w praktyce', watchCta: 'Obejrzyj na YouTube', resources: 'Materiały', take: 'Moim zdaniem',
+    signals: 'Krótkie sygnały', bets: 'Trzy z 29', watch: 'Zobacz w praktyce', watchCta: 'Obejrzyj na YouTube', resources: 'Materiały', take: 'Moim zdaniem',
     readOn: (s: string) => `Czytaj na stronie ${s}`, minutes: (n: number) => `${n} min czytania`,
     reason: 'Dostajesz tę wiadomość, bo ten adres jest zapisany na AI Espresso na wojciech.io.', locale: 'pl-PL',
   },
@@ -129,6 +138,14 @@ function url(v: unknown, where: string): string {
 }
 const rec = (v: unknown, where: string): Record<string, unknown> => (v && typeof v === 'object' && !Array.isArray(v) ? v as Record<string, unknown> : fail(where, 'is missing'));
 
+function bet(v: unknown, where: string): NonNullable<Story['bet']> {
+  const r = rec(v, where);
+  return {
+    odds: typeof r.odds === 'number' && Number.isInteger(r.odds) && r.odds >= 45 && r.odds < 100 ? r.odds : fail(`${where}.odds`, 'must be a whole number from 45 to 99'),
+    key: typeof r.key === 'string' && (BET_KEYS as readonly string[]).includes(r.key) ? r.key : fail(`${where}.key`, 'has no picture'),
+  };
+}
+
 function story(v: unknown, where: string): Story {
   const r = rec(v, where);
   const source = rec(r.source, `${where}.source`);
@@ -139,6 +156,7 @@ function story(v: unknown, where: string): Story {
     summary: str(r.summary, `${where}.summary`, 320),
     ...(r.take === undefined ? {} : { take: str(r.take, `${where}.take`, 240) }),
     source: { label: str(source.label, `${where}.source.label`, 40), url: url(source.url, `${where}.source.url`) },
+    ...(r.bet === undefined ? {} : { bet: bet(r.bet, `${where}.bet`) }),
   };
 }
 
@@ -154,6 +172,7 @@ export function parseIssue(raw: unknown): Issue {
     title: str(r.title, 'title', 80),
     preheader: str(r.preheader, 'preheader', 140),
     ...(r.intro === undefined ? {} : { intro: str(r.intro, 'intro', 260) }),
+    ...(r.head === undefined ? {} : { head: typeof r.head === 'string' && (HEADS as readonly string[]).includes(r.head) ? r.head : fail('head', 'has no picture') }),
     lead: story(r.lead, 'lead'),
     signals,
   };
@@ -225,6 +244,22 @@ const signals = (title: string, stories: Story[], o: { lang: Lang; campaign: str
   + stories.map((s, i) => (i ? rule(24) : '') + signal(s, { ...o, slot: `signal_${i + 1}`, top: i ? 24 : 20, left: i % 2 === 1 })).join(''),
 );
 
+/** The step of the scale in words, as in the article, and the number behind it. */
+const sure = (odds: number, lang: Lang): string => LEVELS[betLevel(odds)][lang];
+const outOf = (odds: number, lang: Lang): string => (lang === 'pl' ? `${odds} na 100` : `${odds} out of 100`);
+
+/** Bets: words and a key picture meet at the middle of the card and change sides line by line, so the pictures form a board. */
+const bets = (title: string, stories: Story[], o: { lang: Lang; campaign: string }): string => card(
+  sectionHead(title) + row('', 24)
+  + stories.map((s, i) => {
+    const url = tracked(s.source.url, o.campaign, `bet_${i + 1}`);
+    const words = `<td class="cw sh" dir="ltr" align="left" width="300" valign="middle" style="width:300px;padding:0 24px 0 ${i % 2 ? 24 : 32}px;">${text(esc(sure(s.bet!.odds, o.lang)), { size: 34, lh: 38, weight: 500, track: '-0.04em' })}${text(esc(outOf(s.bet!.odds, o.lang)), { size: 14, lh: 20, tone: 'ink2', top: 2 })}${text(esc(keep(s.title)), { tag: 'h3', size: 19, lh: 24, weight: 500, track: '-0.015em', top: 8 })}${text(esc(s.summary), { size: 15, lh: 22, tone: 'ink2', top: 6 })}${text(link(s.source.label, url), { size: 15, lh: 20, top: 10 })}</td>`;
+    const picture = `<td class="cp" width="300" valign="top" style="width:300px;font-size:0;line-height:0;">${pic({ src: `bet-${s.bet!.key}.jpg`, w: 300, h: 300, alt: '', fluid: true })}</td>`;
+    // the picture comes first in the code, so on a phone it always stands above its words; rtl only moves it to the right
+    return `<tr><td style="padding:0;">${table(`<tr>${picture}${words}</tr>`, i % 2 ? '' : ' dir="rtl"')}</td></tr>`;
+  }).join(''),
+);
+
 /** Resources are things to take away, not news: a ruled list with no pictures, each with its own button. */
 const resources = (title: string, items: Story[], o: { lang: Lang; campaign: string }): string => card(
   sectionHead(title)
@@ -241,11 +276,12 @@ export function issueEmail(issue: Issue): Mail {
   const day = Number(issue.date.slice(8, 10));
   const foot = { lang, campaign, reason: t.reason, unsubscribeUrl: UNSUBSCRIBE_URL, preferencesUrl: PREFERENCES_URL, year: Number(issue.date.slice(0, 4)), photo: false };
   const leadMark = markOf(lead);
+  const asBets = issue.signals.every((s) => s.bet);
 
   // the head and the lead story share a card, said once: the title is the thesis, one paragraph is the news (its own
   // headline in bold at the start), the take follows in plain text under a lime segment, then the way to the source
   const head = card(
-    bleed(pair({ src: `hero-${leadMark}.jpg`, alt: MARKS[leadMark] || topicLabel(lead.topic, lang) }, { src: `day-${day}.jpg`, alt: `AI Espresso, ${dateLine(issue.date, lang)}` }))
+    (issue.head ? bleed(pic({ src: `hero-${issue.head}.jpg`, w: 600, h: 300, alt: `AI Espresso, ${dateLine(issue.date, lang)}`, fluid: true, radius: '8px 8px 0 0' })) : bleed(pair({ src: `hero-${leadMark}.jpg`, alt: MARKS[leadMark] || topicLabel(lead.topic, lang) }, { src: `day-${day}.jpg`, alt: `AI Espresso, ${dateLine(issue.date, lang)}` })))
     + row(label(topicLabel(lead.topic, lang)), 28)
     + row(text(marked(keep(issue.title)), { tag: 'h1', size: 34, lh: 39, weight: 500, track: '-0.035em', top: 6, cls: 'h1' }), 0)
     + row(text(`<b class="i1" style="font-weight:600;color:${C.ink};">${esc(closed(lead.title))}</b> ${esc(lead.summary)}`, { size: 17, lh: 26, tone: 'ink2', top: 14, cls: 'ld' }), 0)
@@ -279,21 +315,21 @@ export function issueEmail(issue: Issue): Mail {
     campaign,
     date: `${dateLine(issue.date, lang)} \u00B7 ${t.minutes(minutes)}`,
     cards: head
-      + signals(t.signals, issue.signals, { lang, campaign })
+      + (asBets ? bets(t.bets, issue.signals, { lang, campaign }) : signals(t.signals, issue.signals, { lang, campaign }))
       + (issue.connect ? connectCard(lang, campaign, issue.connect) : '')
       + watch
       + podcastCard(lang, issue.podcast)
       + (issue.resources?.length ? resources(t.resources, issue.resources, { lang, campaign }) : '')
       + meetingCard(lang, campaign, issue.consult),
     footer: footer(foot),
-    ...(issue.connect ? { css: CONNECT_CSS } : {}),
+    ...(issue.connect || asBets ? { css: CONNECT_CSS } : {}),
   });
 
-  const plainStory = (s: Story) => [`${topicLabel(s.topic, lang)}: ${s.title}`, s.summary, s.take, `${s.source.label}: ${s.source.url}`, ''];
+  const plainStory = (s: Story) => [`${s.bet ? `${sure(s.bet.odds, lang)}, ${outOf(s.bet.odds, lang)}` : topicLabel(s.topic, lang)}: ${s.title}`, s.summary, s.take, `${s.source.label}: ${s.source.url}`, ''];
   const body = plain([
     `AI Espresso, ${dateLine(issue.date, lang)}`, '', unmarked(issue.title), '',
     ...plainStory(lead),
-    `== ${t.signals} ==`, '', ...issue.signals.flatMap(plainStory),
+    `== ${asBets ? t.bets : t.signals} ==`, '', ...issue.signals.flatMap(plainStory),
     ...(issue.connect ? connectPlain(lang, issue.connect) : []),
     ...(issue.watch ? [`== ${t.watch} ==`, '', issue.watch.title, issue.watch.summary, `${t.watchCta}: ${issue.watch.url}`, ''] : []),
     ...(issue.resources?.length ? [`== ${t.resources} ==`, '', ...issue.resources.flatMap(plainStory)] : []),

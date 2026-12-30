@@ -1,0 +1,24 @@
+---
+// Shares as squares: a hundred in each group, the counted ones filled. For two or three shares that are far apart.
+import '../styles/widgets.css';
+
+interface Props {
+  groups: { label: string; count: number; value: string }[];
+  caption?: string;
+}
+const { groups, caption } = Astro.props;
+---
+
+<figure class="w w-cent">
+  <div class="w-cent__groups">
+    {groups.map(({ label, count, value }) => (
+      <div class="w-cent__group">
+        <p class="w-cent__label"><b>{value}</b>{label}</p>
+        <div class="w-cent__grid" aria-hidden="true">
+          {Array.from({ length: 100 }, (_, i) => <i data-on={i < count ? '' : undefined}></i>)}
+        </div>
+      </div>
+    ))}
+  </div>
+  {caption && <figcaption class="w-cap">{caption}</figcaption>}
+</figure>

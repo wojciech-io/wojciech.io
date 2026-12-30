@@ -1,0 +1,53 @@
+---
+// The top of a predictions page: the keyboard of its cover, drawn live. The first page types the year on four keys, a
+// page of the set has its own sign on the lime key. The lime key goes down and a ripple runs through the keys around it.
+// It moves only while it is on screen, stops with its button, and stands still when motion is reduced.
+import { boxLabel } from '@wojciech/mdx-components/lib/labels';
+import { BET_SIGN, KEY_SIGN, PAGE_SIGN } from '@wojciech/mdx-components/lib/betSigns';
+
+interface Props { year: string; page?: string }
+const { year, page } = Astro.props;
+const t = (k: Parameters<typeof boxLabel>[0]) => boxLabel(k, Astro.url.pathname);
+const COLS = 8, ROWS = 6;
+const first = COLS * 3 + 2; // where the year starts, as on the cover
+const hot = first + 3;
+let n = 0;
+const keys = Array.from({ length: COLS * ROWS }, (_, i) => {
+  const digit = !page && i >= first && i <= hot ? year[i - first] : undefined;
+  const away = Math.hypot((i % COLS) - (hot % COLS), Math.floor(i / COLS) - Math.floor(hot / COLS));
+  // Seconds: the year is typed key by key, then the ripple leaves the lime key.
+  const wait = i === hot ? 1.7 : digit ? 0.5 + (i - first) * 0.36 : 1.72 + away * 0.085;
+  return { digit, hot: i === hot, wait, sign: digit ? '' : i === hot ? BET_SIGN[PAGE_SIGN[page ?? ''] ?? 'agent'] : KEY_SIGN[(n++ * 3 + 1) % KEY_SIGN.length] };
+});
+---
+
+<div class="kb" data-kb data-page={page}>
+  <div class="kb__in" aria-hidden="true">
+    <div class="kb__b">
+      {keys.map((k) => (
+        <span class="kb__k" data-hot={k.hot ? '' : undefined} data-digit={k.digit ? '' : undefined} style={`--d:${k.wait.toFixed(2)}`}>
+          {k.digit ? <b>{k.digit}</b> : <svg viewBox="0 0 24 24"><path d={k.sign} /></svg>}
+        </span>
+      ))}
+      <i class="kb__g"></i>
+    </div>
+  </div>
+  <button class="kb__p" type="button" aria-label={t('pause')} data-pause={t('pause')} data-play={t('play')} hidden><svg viewBox="0 0 16 16" width="16" height="16" fill="currentColor" aria-hidden="true"><path data-i="pause" d="M4 3h3v10H4zM9 3h3v10H9z" /><path data-i="play" d="M5 2.8v10.4L13 8z" /></svg></button>
+</div>
+
+<script>
+  let eye: IntersectionObserver | null = null;
+  document.addEventListener('astro:page-load', () => {
+    eye?.disconnect();
+    eye = new IntersectionObserver((all) => all.forEach((e) => e.target.toggleAttribute('data-seen', e.isIntersecting)), { threshold: 0.3 });
+    document.querySelectorAll<HTMLElement>('[data-kb]').forEach((kb) => {
+      eye!.observe(kb);
+      const button = kb.querySelector<HTMLButtonElement>('.kb__p')!;
+      button.hidden = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      button.addEventListener('click', () => {
+        const off = kb.toggleAttribute('data-off');
+        button.setAttribute('aria-label', (off ? button.dataset.play : button.dataset.pause) ?? '');
+      });
+    });
+  });
+</script>
