@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { holdShortWords } from '../../apps/revolution-home/src/i18n';
+import { holdHeadings } from '../lib/holdHeadings';
 
 const NB = '\u00a0';
 
@@ -10,5 +11,12 @@ describe('Polish one-letter words hold on to the next word', () => {
   });
   it('leaves longer words and tags alone', () => {
     expect(holdShortWords('na stronie <a href="/pl/">tu</a>')).toBe('na stronie <a href="/pl/">tu</a>');
+  });
+});
+
+describe('the headings of the Polish Astro pages', () => {
+  it('hold one-letter words, and leave attributes and other text alone', () => {
+    expect(holdHeadings('<h2 class="a b">Ta strona w dziewięciu <em title="i tu">i w</em> językach</h2><p>w tekście</p>'))
+      .toBe(`<h2 class="a b">Ta strona w${NB}dziewięciu <em title="i tu">i${NB}w</em> językach</h2><p>w tekście</p>`);
   });
 });

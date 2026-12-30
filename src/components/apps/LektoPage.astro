@@ -12,6 +12,8 @@ const { locale } = Astro.props as { locale: AppLocale };
 const { common: c, lekto: t } = APP_COPY[locale];
 const { base, url, home, layout } = appPage('lekto', locale);
 const name = personName(locale);
+// the first picture has no words, the other three are drawn once for each language
+const words = (i: number) => (i === 0 || locale === 'en' ? '' : `-${locale}`);
 const numbers = ['20', '10', '10', '200+'];
 const schema = [
   breadcrumbSchema([{ name: 'wojciech.io', url: home }, { name: 'Lekto', url }]),
@@ -77,7 +79,7 @@ const schema = [
       <div class="grid md:grid-cols-2 gap-5">
         {t.series.map(([title, body], i) => (
           <article class="panel reveal-up overflow-hidden">
-            {['', '-d'].map((d) => <img src={`/images/lekto/series-${i + 1}${d}.webp`} alt="" width="1200" height="750" loading="lazy" decoding="async" class:list={['h-auto w-full', d ? 'hidden dark:block' : 'dark:hidden']} />)}
+            {['', '-d'].map((d) => <img src={`/images/lekto/series-${i + 1}${words(i)}${d}.webp`} alt="" width="1200" height="750" loading="lazy" decoding="async" class:list={['h-auto w-full', d ? 'hidden dark:block' : 'dark:hidden']} />)}
             <div class="p-6 md:p-8">
             <p class="t-caption text-[var(--color-text-muted)] mb-1">{t.seriesNo.replace('{n}', String(i + 1))}</p>
             <h3 class="t-h3 text-[var(--color-text)] mb-3">{title}</h3>
