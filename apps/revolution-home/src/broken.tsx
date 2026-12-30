@@ -25,7 +25,7 @@ export function Broken({ ask }: { ask?: ReactNode }) {
       <svg className="brk__defs" width="0" height="0" aria-hidden="true" dangerouslySetInnerHTML={{ __html: `<defs>${BK_DEFS}</defs>` }} />
       <div className="hs__top">
         <h2 className="hs__h2" id="brk-h">What is <mark>broken?</mark></h2>
-        <p className="hs__lede">Find your problem. Each one shows today and after the fix.</p>
+        <p className="hs__lede">Find your problem. Each one shows an example, today and after the fix.</p>
       </div>
       <ul className="brk__ts" ref={rail} onScroll={onScroll}>
         {PROBLEMS.map((p) => (
@@ -46,7 +46,6 @@ export function Broken({ ask }: { ask?: ReactNode }) {
         ))}
       </ul>
       <div className="brk__dots" aria-hidden="true">{PROBLEMS.map((p, i) => <i key={p.slug} data-on={i === k ? '' : undefined} />)}</div>
-      <p className="brk__note">Sample data</p>
       {ask && <div className="brk__ask"><p>Something else? Write it in your own words.</p>{ask}</div>}
     </section>
   );
