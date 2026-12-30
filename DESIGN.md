@@ -104,7 +104,8 @@ Newest first. Add to this list when you reject something, so the next session do
   page, who published it, an arrow. A mark stands there only when we have drawn it; the tiles with a first letter are gone.
   On a phone the contents list stays under the menu, names the section being read, opens over the text and closes after a
   choice, with the same round button as the questions. The links of a quoted person
-  (`People`) are outlined buttons at the foot of the card, as on the author card.
+  (`People`) are outlined buttons at the foot of the card, as on the author card. The card is outlined, not grey, agree
+  and disagree carry a sign each, and the rows of two cards stand level (subgrid).
 - **2026-12-29, one lime key sends people to the connector.** The section on `/models/`, the first card on `/resources/` and
   the banner in Wednesday's AI Espresso show the pad or the lime key of the covers, nothing new. The banners take turns: the
   pad, a price beside a white key, points beside a black key. Their figures are text and come from the ranking. Left out:
