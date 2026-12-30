@@ -144,6 +144,7 @@ export const COMPANIES: Company[] = [
     sector: 'Media group',
     h1: 'Nine portals, one strategy',
     lede: 'I was responsible for the digital strategy of all nine portals: Playboy, Cosmopolitan, Harper’s Bazaar, Joy, Esquire, CKM, Kozaczek, Papilot and Zeberka.',
+    line: 'I was responsible for the digital strategy of all nine portals.',
     stats: { of: 'scope', items: [['9', 'portals'], ['21', 'people in five teams, sales included'], ['1.18M', 'users of Kozaczek.pl in September 2019', '', ['wirtualnemedia.pl', 'https://www.wirtualnemedia.pl/artykul/koniec-playboy-ckm-cosmopolitan-esquire-harper-s-bazaar-joy-marquard-media-polska-rezygnuje-z-tytulow-prasowych-prace-straci-ok-50-osob']]], src: ['LinkedIn', 'https://www.linkedin.com/in/wojciech-luszczynski/'] },
     did: [
       ['Strategy', 'SEO, UX, PPC, audience growth and monetization, planned together.'],
