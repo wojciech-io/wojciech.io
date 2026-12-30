@@ -1,7 +1,8 @@
 ---
 /**
- * BetPages: the pages of the yearly predictions as big keys, one per category. The first page shows them large; a page of
- * the set shows them small with its own key pressed.
+ * BetPages: the pages of the yearly predictions, one per category. The first page shows the scene of each page with its
+ * name under it, the first one wide; a page of the set shows small keys with its own key pressed. The scene comes from the
+ * address: /insights/2027-predictions-home/ has /images/insights/scenes/2027-home-800.webp.
  *
  *   <BetPages items={[{ sign: "power", name: "Home", text: "Power, flats, bottles", href: "/insights/2027-predictions-home/" }]} />
  */
@@ -9,21 +10,34 @@ import '../styles/widgets.css';
 import { BET_SIGN, type BetSign } from '../lib/betSigns';
 
 interface Item { sign: BetSign; name: string; text?: string; href: string }
-interface Props { items: Item[]; label: string; small?: boolean }
+interface Props {
+  items: Item[];
+  label: string;
+  small?: boolean;
+}
 const { items, label, small = false } = Astro.props;
+/** Where the lime object of a scene stands, so that a square crop keeps it. */
+const FOCUS: Record<string, string> = { cars: '45%', culture: '0%', health: '100%', kids: '35%', politics: '55%', shopping: '60%', software: '35%', work: '30%' };
+const scene = (href: string) => {
+  const [, year, topic] = href.match(/(\d{4})-predictions-([a-z]+)/) ?? [];
+  return topic ? { src: `/images/insights/scenes/${year}-${topic}-800.webp`, at: FOCUS[topic] ?? '50%' } : null;
+};
 const here = Astro.url.pathname.replace(/\/?$/, '/');
 ---
 
 <nav class="w w-pages" aria-label={label} data-small={small ? '' : undefined}>
   <ul role="list">
-    {items.map(({ sign, name, text, href }) => (
-      <li>
+    {items.map(({ sign, name, text, href }) => {
+      const pic = small ? null : scene(href);
+      return (<li>
         <a href={href} aria-current={href === here ? 'page' : undefined}>
-          <span class="w-key" data-hot={href === here ? '' : undefined} aria-hidden="true"><svg viewBox="0 0 24 24"><path d={BET_SIGN[sign]} /></svg></span>
+          {small
+            ? <span class="w-key" data-hot={href === here ? '' : undefined} aria-hidden="true"><svg viewBox="0 0 24 24"><path d={BET_SIGN[sign]} /></svg></span>
+            : pic && <span class="w-pages__pic"><img src={pic.src} alt="" width="800" height="533" loading="lazy" decoding="async" style={`object-position:${pic.at} 50%`} /></span>}
           <span class="w-pages__name">{name}</span>
           {text && !small && <span class="w-pages__text">{text}</span>}
         </a>
-      </li>
-    ))}
+      </li>);
+    })}
   </ul>
 </nav>

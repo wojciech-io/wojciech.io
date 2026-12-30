@@ -3,7 +3,7 @@ import Ph from '../ui/Ph.astro';
 
 /* "On this page", built from the rendered MDX headings (h2 only). Two shapes of one list: `rail` sits beside the
    text on a wide screen and marks the part being read (the script is in ArticlePage.astro), `fold` is a closed
-   list above the text where there is no room for a rail. The stylesheet shows one of them. */
+   list where there is no room for a rail: it stays under the menu while you read and names the current section. The stylesheet shows one of them. */
 interface Props {
   headings: { depth: number; slug: string; text: string }[];
   label?: string;
@@ -21,7 +21,7 @@ const items = headings.filter((h) => h.depth === 2);
   </nav>
 ) : (
   <details class="z-fold" data-toc data-pagefind-ignore>
-    <summary>{label}<Ph n="caret-down" s={16} /></summary>
+    <summary><b>{label}</b><span data-toc-now aria-hidden="true"></span><i aria-hidden="true"><Ph n="caret-down" s={16} /></i></summary>
     <nav aria-label={label}><ol>{items.map((h) => <li><a href={`#${h.slug}`}>{h.text}</a></li>)}</ol></nav>
   </details>
 ))}

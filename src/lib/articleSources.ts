@@ -83,7 +83,7 @@ const PAGE_NAMES: Record<string, string> = {
   'models/claude-4-5-haiku-reasoning': 'Claude Haiku 4.5', 'grok-bot/skills-routines-and-automations': 'Skills, routines and automations',
   'about-claude/pricing#long-context-pricing': 'Long context pricing',
 };
-/** The marks we have drawn. Everyone else gets the first letter of the name. */
+/** The marks we have drawn. Everyone else goes by the name alone. */
 const MARKS: Record<string, string> = { ...PUBLISHER_MARK, Anthropic: MAKER_MARK.anthropic, OpenAI: MAKER_MARK.openai, xAI: MAKER_MARK.xai, Meta: MAKER_MARK.meta, DeepSeek: MAKER_MARK.deepseek };
 
 const NAMED = Object.entries(PAGE_NAMES).sort(([a], [b]) => b.length - a.length);
@@ -122,9 +122,6 @@ export function articleSources(post: Pick<InsightPost, 'data'>): ArticleSource[]
   }
   return [...out.values()];
 }
-
-/** What stands on the key of a publisher without a mark: a short name as it is, else its first letter. */
-export const initials = (who: string) => (/^[A-Z0-9]{2,4}$/.test(who) ? who : who === 'European Commission' ? 'EU' : who[0].toUpperCase());
 
 /** One entry for each publisher, in the order they first appear, with all of its pages. */
 export function sourcesByPublisher(post: Pick<InsightPost, 'data'>): { who: string; mark?: string; pages: ArticleSource[] }[] {
