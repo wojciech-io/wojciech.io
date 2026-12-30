@@ -10,6 +10,7 @@ import { ALL_LOCALES } from './src/data/locale-codes.ts';
 import { versionPreviewTree } from './src/lib/previewAssetVersions.ts';
 import { writeAssetVersions } from './src/lib/assetVersionList.ts';
 import { cardsForAstroPages, mountedUrls, mountNewSite } from './src/lib/mountRoot.ts';
+import { holdTreeHeadings } from './src/lib/holdHeadings.ts';
 import { startTreeAfterStyles } from './src/lib/startAfterStyles.ts';
 import { buildPreviewLocales } from './src/lib/revolutionLocalePages.ts';
 import { NOTE_PUBLISHED, NOTES_CHANGED, SOLUTIONS_CHANGED } from './src/data/rootSeo.ts';
@@ -73,6 +74,19 @@ function startHomeAfterStyles() {
       /** @param {{ dir: URL, logger: { info: (message: string) => void } }} options */
       'astro:build:done': ({ dir, logger }) => {
         logger.info(`${startTreeAfterStyles(fileURLToPath(dir))} pages load their scripts after their stylesheet`);
+      },
+    },
+  };
+}
+
+/** A one-letter word never ends a line of a Polish heading. See src/lib/holdHeadings.ts. */
+function holdPolishHeadings() {
+  return {
+    name: 'hold-polish-headings',
+    hooks: {
+      /** @param {{ dir: URL, logger: { info: (message: string) => void } }} options */
+      'astro:build:done': ({ dir, logger }) => {
+        logger.info(`${holdTreeHeadings(fileURLToPath(new URL('pl/', dir)))} Polish pages keep one-letter words with the next word`);
       },
     },
   };
@@ -198,6 +212,7 @@ export default defineConfig({
     versionRevolutionAssets(),
     mountNewSiteAtRoot(),
     startHomeAfterStyles(),
+    holdPolishHeadings(),
     listRevolutionAssetVersions(),
     mdx(),
     sitemap({
